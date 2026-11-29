@@ -77,7 +77,7 @@ const SITUATIONS = [
   // 報告區域控制獎勵（通訊員）：作戰桌上每一區一格＋全區一格，經費、異質碎片在 data/rewards.js（🏅 獎勵編輯器）
   ...(typeof MISSIONS !== 'undefined' ? MISSIONS : []).filter(m => m.map).map(m => ({
     group: '報告任務（通訊員）', key: 'zoneReward_' + m.id, label: '控制獎勵：' + m.name, ordered: true,
-    when: '控制「' + m.name + '」後回到應變中心，他會走過來<b>依序</b>報告（每次控制都會報告，排在特別獎金後面）。<b>{money}</b> 會換成經費、<b>{crystals}</b> 會換成異質碎片（控制好幾次會加總）。金額在 🏅 獎勵編輯器改。沒填就用預設的一句。',
+    when: '<b>徹底控制</b>「' + m.name + '」（核心全破＋異質體清光）後回到應變中心，他會走過來<b>依序</b>報告（每次徹底控制都會報告，排在特別獎金後面）。<b>{money}</b> 會換成經費、<b>{crystals}</b> 會換成異質碎片（控制好幾次會加總）。金額在 🏅 獎勵編輯器改。沒填就用預設的一句。',
   })),
   { group: '報告任務（通訊員）', key: 'zoneReward_all', label: '全區控制獎勵', ordered: true,
     when: '作戰桌上<b>所有區域都控制</b>後回到應變中心，他會報告全區控制獎勵（只有一次）。<b>{money}</b>、<b>{crystals}</b> 會換成經費、異質碎片。金額在 🏅 獎勵編輯器改。沒填就用預設的一句。' },

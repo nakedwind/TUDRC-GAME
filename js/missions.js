@@ -50,7 +50,8 @@ function markMissionMapCleared(mapId) {
 }
 
 // ---- 區域控制獎勵、全區控制獎勵（金額在 data/rewards.js，「🏅 獎勵編輯器」改）----
-// 每次控制（打贏結算）都給，重新出擊再清一次可以再領；全區控制獎勵只給一次。
+// 每次「徹底控制」（核心全破＋異質體全部清光）都給，只打破核心不給；重新出擊再徹底控制一次可以再領；全區控制獎勵只給一次。
+// 新手區例外：看完救援劇情離開就算（markMissionMapCleared）。
 // 控制當下只記下來（missionState.zoneReward），回應變中心時由通訊員（艾德林）跟 BOSS 特別獎金一起報告、存進錢包
 // 回傳要顯示在結算畫面的文字（沒有獎勵＝空陣列）；測試模式不給
 const rewardText = (money, crystals) => [money > 0 ? '經費 +$' + money.toLocaleString() : '', crystals > 0 ? '異質碎片 +' + crystals : ''].filter(Boolean).join('、');
@@ -72,7 +73,7 @@ function payZoneRewards(m) {
   if (!missionState.zonePaid.includes(m.id)) missionState.zonePaid.push(m.id);   // 控制過的區域（只是紀錄，不會擋下次再領）
   const r = bountyByDifficulty(zoneRewardOf(m.id));
   if (hasReward(r)) { missionState.zoneReward.push(m.id); out.push('控制獎勵：' + rewardText(r.money, r.crystals) + laterBy()); }
-  const all = MISSIONS.filter(x => x.map);   // 作戰桌上的區域都控制了：全區控制獎勵（只給一次）
+  const all = MISSIONS.filter(x => x.map);   // 作戰桌上的區域都控制了（打破核心就算）：全區控制獎勵（只給一次）
   if (!missionState.zonePaid.includes('all') && all.length && all.every(missionCleared)) {
     missionState.zonePaid.push('all');
     const a = bountyByDifficulty(zoneRewardOf('all'));
@@ -332,13 +333,22 @@ function missionWinOverlay() {
   const m = missionOfMap(MAP && MAP.id); if (!m) return false;
   const first = !missionCleared(m);
   if (first) { missionState.cleared.push(m.id); saveMissions(); }
-  const got = payZoneRewards(m);   // 每次控制都給區域控制獎勵（＋全區控制獎勵只給一次，data/rewards.js）
+  // 區域控制獎勵要「徹底控制」（核心全破＋異質體清光）才給：打破核心時剛好也清光了就在這裡給，
+  // 還沒清光的話，留下來清光時由 missionFullControlRewards 給（js/core-clear.js 呼叫）
+  const full = !!G.fullControl || typeof checkCoreClear !== 'function';   // 沒載入 core-clear.js 的頁面：本來就要清光才會打贏
+  const got = full ? payZoneRewards(m) : [];   // 每次徹底控制都給（＋全區控制獎勵只給一次，data/rewards.js）
+  const waiting = !full && !window.TEST_MODE && typeof REWARDS_DATA !== 'undefined' && hasReward(zoneRewardOf(m.id))
+    ? '<br>🏅 把剩下的異質體清光（徹底控制），才會有<b>控制獎勵</b>。' : '';
   const next = nextMission();
   showOverlay('✅ ' + m.name + ' 已控制',
-    (first ? '所有異質核心與殘存異質體已清除！' : '再次清除了這一區的異質體！') + '異質結晶已儲存，可用於哨兵培養。' +
-    got.map(t => '<br>🏅 <b>' + t + '</b>').join('') +
+    (first ? '所有異質核心已清除！' : '再次打破了這一區的異質核心！') + '異質結晶已儲存，可用於哨兵培養。' +
+    got.map(t => '<br>🏅 <b>' + t + '</b>').join('') + waiting +
     (first && next ? '<br>新區域開放：<b>' + next.name + '</b>' : ''), '返回應變中心');
   return true;
+}
+// 留下來把異質體清光（徹底控制）：給區域控制獎勵，回傳要寫在「已徹底控制」結算畫面的文字（js/core-clear.js 的 markFullControl 呼叫）
+function missionFullControlRewards() {
+  const m = missionOfMap(MAP && MAP.id); return m ? payZoneRewards(m) : [];
 }
 // 戰敗時能不能撤退回應變中心（有基地地圖、而且不是在安全區域）
 const missionCanRetreat = () => !!MAP && !MAP_SAFE && mapIndexOf(MISSION_BASE.map) >= 0;
