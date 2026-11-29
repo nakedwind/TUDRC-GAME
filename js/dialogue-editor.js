@@ -151,7 +151,7 @@ const COMBAT_SITUATIONS = {
   sentinel: ['battle', 'ultimate', 'bitten', ...MATE_HURT_SITUATIONS, 'friendlyHit', 'taintWarn', 'berserk', 'relief', 'soothed'],
   guide: ['battle', 'bitten', ...MATE_HURT_SITUATIONS, 'friendlyHit', 'lowSp'],
 };
-const NO_ULTIMATE = ['tino'];   // 沒有大招的哨兵（大招在 js/game.js 的 ULTIMATES），不補「放大招時喊的話」
+const NO_ULTIMATE = ['tino'];   // 沒有大招的哨兵（大招數值在 data/characters.js 的 combat.ultimate），不補「放大招時喊的話」
 const autoAdded = new Set();
 // 哨兵的「狂戰士人格」：還沒有的補一組關著的（勾「啟用」、寫台詞才會在遊戲裡出現；沒動過的匯出時拿掉）
 const emptyRage = () => ({ enabled: false, at: 60, talkGap: .5, bubble: { bg: '#3a1012', bd: '#ff4d4d', tx: '#ffd0d0' },

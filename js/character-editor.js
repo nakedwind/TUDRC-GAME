@@ -19,6 +19,12 @@ const FIELD_LABELS = {
   mag:'彈匣容量', reloadTime:'裝填時間・秒', aggro:'玩家仇恨時間・秒', cone:'瞄準容許角度・弧度',
   drawSize:'角色圖尺寸・px'
 };
+// 大招（combat.ultimate）的欄位名稱：跟一般欄位同名但意思不同的（例如 taint、duration），在這裡另外寫
+const ULT_LABELS = {
+  cd:'冷卻・秒', dmgMul:'傷害倍率（攻擊力的幾倍）', splash:'範圍半徑・格', radius:'範圍半徑・格', scale:'特效放大倍率',
+  knockback:'擊退距離・格', healHp:'自己恢復 HP', healTaint:'自己降低精神負荷', stun:'暈眩時間・秒',
+  stabDmg:'每一刺的傷害', duration:'整招時間・秒', breakMul:'破甲時受到的傷害倍率', breakT:'破甲時間・秒', taint:'整招增加的負荷'
+};
 const CORE_COMBAT = ['hp','dmg','rate','range','aggroRange','accuracy','defense','walkSpeed','taint','taintRegen','splash','color'];
 const BASIC_COMBAT = ['role','ability'];   // 評級（rank）先不顯示，資料保留在 data/characters.js
 const PLAYER_FIELDS = ['hp','speed','r','drawSize'];
@@ -118,7 +124,8 @@ function makeField(path) {
   if (value === undefined || value === null || typeof value === 'object') return null;
   const label = document.createElement('label');
   label.className = 'field' + (['trait','intro','captainImpression'].includes(key) ? ' wide' : '');
-  const title = document.createElement('span'); title.textContent = isRating ? (RATING_LABELS[key] || labelFor(key)) + '・1～5 星' : labelFor(key);
+  const isUlt = path.startsWith('combat.ultimate.');
+  const title = document.createElement('span'); title.textContent = isRating ? (RATING_LABELS[key] || labelFor(key)) + '・1～5 星' : isUlt ? (ULT_LABELS[key] || labelFor(key)) : labelFor(key);
   let input;
   if (typeof value === 'boolean') { input = document.createElement('input'); input.type = 'checkbox'; input.checked = value; }
   else if (['trait','intro','captainImpression'].includes(key)) { input = document.createElement('textarea'); input.value = value; }
@@ -128,7 +135,8 @@ function makeField(path) {
     if (isRating) { input.min = '1'; input.max = '5'; input.step = '1'; }
     else {
       if (['hp','dmg','rate','range','speed','walkSpeed','reloadTime','mag','drawSize'].includes(key)) input.min = '0.01';
-      if (['accuracy','defense'].includes(key)) { input.min = '0'; input.max = '1'; }
+      if (['accuracy','defense'].includes(key) && !isUlt) { input.min = '0'; input.max = '1'; }
+      if (isUlt) input.min = ['cd','dmgMul','scale','duration','breakMul'].includes(key) ? '0.1' : '0';   // 大招：冷卻、倍率不能是 0，其他可以填 0（等於沒有）
     }
   }
   input.dataset.path = path;
@@ -186,8 +194,10 @@ function renderCharacter() {
   addSection('基本資料', c.combat ? ['name','sprite',...BASIC_COMBAT.map(key => 'combat.' + key)] : ['name','sprite'], '角色 ID 固定為 ' + c.id + '，避免編隊與存檔失效。');
   if (c.combat) {
     addSection('戰鬥數值', CORE_COMBAT.map(key => 'combat.' + key), '攻速以每秒攻擊次數表示；防禦與命中率以 0～1 表示。');
-    const special = Object.fromEntries(Object.entries(c.combat).filter(([key]) => !BASIC_COMBAT.includes(key) && !CORE_COMBAT.includes(key) && key !== 'ratings' && key !== 'trait' && key !== 'rank'));
+    const special = Object.fromEntries(Object.entries(c.combat).filter(([key]) => !BASIC_COMBAT.includes(key) && !CORE_COMBAT.includes(key) && key !== 'ratings' && key !== 'trait' && key !== 'rank' && key !== 'ultimate'));
     if (Object.keys(special).length) addObjectGroup('特殊能力', 'combat', special);
+    // 大招：kind（衝撞／重擊是哪一種）和 stabs（柯林第幾秒刺）跟程式綁在一起，不開放改
+    if (c.combat.ultimate) addSection('大招', Object.keys(c.combat.ultimate).filter(key => key !== 'kind' && key !== 'stabs').map(key => 'combat.ultimate.' + key), '技能樹的「大招傷害 +%、冷卻 −%」會再加在這些數字上。改了記得同步「能力說明」裡寫的數字。');
     if (c.combat.ratings) addSection('星級評價', Object.keys(c.combat.ratings).map(key => 'combat.ratings.' + key), '星級是人物介紹用的評價，實際戰鬥仍以數值欄位為準。');
   } else {
     addSection('玩家本體', PLAYER_FIELDS.map(key => 'player.' + key));

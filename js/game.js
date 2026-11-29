@@ -1909,17 +1909,14 @@ const SOOTHE_CHANNEL = 1;  // 嚮導疏導時站定、閉眼施法的秒數（�
 const ACID_TICK = 1;   // 阿瓦倫腐蝕池：每隔幾秒扣一次血（每次扣「每秒傷害 × 間隔」）
 const ACID_ALLY_HIT = 5, ACID_ALLY_TICK = 2;   // 阿瓦倫腐蝕池對溫特、隊友：每 4 秒扣一次 10（固定，不跟著阿瓦倫的攻擊力變；怪物照樣每秒吃「攻擊力的一半」）
 // 大招：平時普攻，冷卻好時放一次（傷害高、範圍大、特效大）；喊的話在 data/dialogues.js 的 ultimate
-const ULTIMATES = {
-  theonie: { cd: 8,  dmgMul: 2.6, splash: 2.2, scale: 1.9 },
-  amber:   { cd: 9,  dmgMul: 2.6, splash: 2.4, scale: 1.9 },
-  avaren:  { cd: 10, dmgMul: 2.3, splash: 2.8, scale: 2.0 },
-  // 近戰大招（大範圍）：red 盾牌衝撞＋回HP回污染、擊退；luther 大範圍重擊＋暈眩、傷害更高
-  red:     { cd: 10, dmgMul: 2.2, radius: 2.8, kind: 'bash',  knockback: 1.6, healHp: 25, healTaint: 10 },   // 2026-11-30 削弱：原本回 40 HP、降 40 負荷，負荷根本不會漲
-  luther:  { cd: 11, dmgMul: 3.0, radius: 3.0, kind: 'smash', knockback: 0.8, stun: 2.5 },
-  // 柯林：突擊連刺（stabs＝第幾秒刺：先往後蓄力 0.25 秒，接著 0.5 秒內連刺 3 下，再收招，整招 duration 秒；每下 stabDmg；
-  //       第一刺起目標破甲 breakT 秒＝受到所有人的傷害 ×breakMul；整招只加 taint 汙染）
-  colyn:   { cd: 8, stabs: [.25, .42, .59], stabDmg: 20, duration: 1, breakMul: 1.1, breakT: 3, taint: 3 },
-};
+// 數值放在 data/characters.js 每個人的 combat.ultimate（角色資料頁的「大招」可以改），這裡只是照角色 id 整理出來
+//   遠程大招（希奧妮、琥珀、阿瓦倫）：cd 冷卻秒數、dmgMul 傷害倍率、splash 範圍半徑格、scale 特效放大
+//   近戰大招：kind 'bash'＝雷德盾牌衝撞（擊退＋自己回 healHp、降 healTaint 負荷）、'smash'＝路德重擊（擊退＋暈眩 stun 秒）；radius 範圍格
+//   柯林：突擊連刺（stabs＝第幾秒刺：先往後蓄力 0.25 秒，接著 0.5 秒內連刺 3 下，再收招，整招 duration 秒；每下 stabDmg；
+//         第一刺起目標破甲 breakT 秒＝受到所有人的傷害 ×breakMul；整招只加 taint 汙染）
+const ULTIMATES = Object.fromEntries(Object.values(CHARACTERS)
+  .filter(c => c.combat && c.combat.ultimate)
+  .map(c => [c.id, c.combat.ultimate]));
 const ULT_SWING = { wind: .6, impact: .8, duration: 1.2 };   // 大招：長前搖→放招→收招
 // 哨兵的精神負荷增加（出勤補給可以減少）；到 100 暴走。嚮導沒有負荷
 function addSentryTaint(t, amount) {
