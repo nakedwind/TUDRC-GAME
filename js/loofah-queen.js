@@ -753,7 +753,7 @@ function loofahCoreShotTarget(aim) {
   for (const rec of G.loofahQueens || []) {
     const core = rec.core;
     if (!core || core.dead || rec.state !== 'hang') continue;
-    const len = CORE.h * .8, cy = core.y - rec.h;
+    const len = CORE.h, cy = core.y - rec.h;   // 吊著的核心照原本大小畫（以前縮成 0.8 倍）
     if (Math.abs(aim.x - core.x) > 26 || aim.y < cy - len / 2 - 70 || aim.y > cy + len / 2) continue;
     if (Math.hypot(core.x - p.x, core.y - p.y) > playerGun().range * CELL || !hasLineOfSight(p.x, p.y, core.x, core.y)) continue;
     return rec;
@@ -764,7 +764,7 @@ function loofahCoreShotTarget(aim) {
 // （一般子彈、分裂彈、雷電彈都用這一個；fromX＝子彈從哪一邊打過來，決定往哪邊晃）
 function loofahCoreVineHit(rec, fromX) {
   const core = rec.core; if (!core || core.dead || rec.state !== 'hang') return;
-  const hx = core.x, hy = core.y - rec.h - CORE.h * .8 * .5 - 10;
+  const hx = core.x, hy = core.y - rec.h - CORE.h * .5 - 10;
   for (let i = 0; i < 4; i++) G.effects.push({ particle: true, kind: 'spark', x: hx, y: hy, vx: (Math.random() - .5) * 90, vy: -(10 + Math.random() * 40), r: 1.5 + Math.random(), life: .35, life0: .35, color: i % 2 ? '#7a8432' : '#a6ae52' });
   if (typeof sfxAt === 'function') sfxAt('knock2', hx, hy, .3, 'loofah-core-vine-hit');
   rec.hits = (rec.hits || 0) + 1; rec.kick = fromX < core.x ? 8 : -8;   // 被打中：晃一下
@@ -779,7 +779,7 @@ function loofahHangRec(core) {
   return null;
 }
 function shootLoofahCoreVine(p, rec, aim, aimAng) {
-  const core = rec.core, hx = core.x, hy = core.y - rec.h - CORE.h * .8 * .5 - 10;   // 子彈打在核心上面那一段藤蔓
+  const core = rec.core, hx = core.x, hy = core.y - rec.h - CORE.h * .5 - 10;   // 子彈打在核心上面那一段藤蔓
   const m = gunMuzzleAt(p, aimAng), mx = m.x, my = m.y;
   G.effects.push({ muzzle: true, x: mx, y: my, ang: aimAng, life: .07, life0: .07 });
   addLightFlash('muzzle', mx, my);
@@ -801,7 +801,7 @@ function lqCoreLandSpot(core, rec) {
 }
 // 核心最多能吊多高：從地上往上找，碰到牆、地圖外面就停（核心整顆都要在房間裡看得到）
 function lqHangRoom(core, want) {
-  const floor = typeof mapFloorCells === 'function' ? mapFloorCells() : null, top = CORE.h * .8 * .5 + 8;
+  const floor = typeof mapFloorCells === 'function' ? mapFloorCells() : null, top = CORE.h * .5 + 8;
   for (let h = 0; h <= want; h += 8) {
     const [c, r] = cellAt(core.x, core.y - h - top);
     if (!inGrid(c, r) || isWall(c, r) || (floor && !floor.has(c + ',' + r))) return Math.max(24, h - 8);
@@ -930,7 +930,7 @@ function loofahQueenSortables(list) {
 function drawLoofahQueenCore(ctx, rec) {
   const core = rec.core, now = performance.now() / 1000;
   const sway = rec.state === 'falling' ? 0 : Math.sin(now * 1.1 + core.seed) * 4 + (rec.kick || 0) * Math.sin(now * 30);   // kick：被子彈打中晃一下
-  const len = CORE.h * .8, w = CORE.w * .8, cx = core.x + sway, cy = core.y - rec.h;   // 核心中心
+  const len = CORE.h, w = CORE.w, cx = core.x + sway, cy = core.y - rec.h;   // 核心中心；照核心原本的大小畫（以前縮成 0.8 倍，看起來變小顆）
   if (!isVisible(core.x, cy) && !isVisible(core.x, core.y)) return;
   // 地上的影子
   ctx.save();
