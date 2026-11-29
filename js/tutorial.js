@@ -8,7 +8,10 @@
      選「跳過教學」也照樣有這 3 隻，只是不說話、不跳動畫。
    ・動畫教學（艾德林說完話才開始）：遊戲暫停、畫面變暗，只有要操作的東西發光，旁邊的卡片播操作動畫；
      玩家照做才恢復（其他按鍵、點擊都沒反應）。「按 Space 知道了」的只是告訴玩家，不用照做。
-       HP 掉到 TUTORIAL.hpAt 以下 → 快捷欄的急救包（教學的名字還叫 medkit，看過的紀錄才不會重來）；第一次疏導完（SP 變少）→ 杏仁水
+       急救包（11-29 跟醫療包合併、改成範圍補血後重新設計，只教一次）：
+         隊員 HP 掉到 TUTORIAL.aidAt 以下 → 箭頭帶玩家走到他身邊 → 暫停，快捷欄的急救包和「會補到的人」一起發光 → 按快捷鍵 → 包紮完才恢復；
+         沒有隊員受傷、溫特自己 HP 掉到 TUTORIAL.hpAt 以下 → 直接教按快捷鍵（一樣讓會補到的人發光）
+       第一次疏導完（SP 變少）→ 杏仁水
        SP 掉到 TUTORIAL.spLowAt 以下 → 提醒喝杏仁水（身上沒有就先叫玩家去營地物資箱拿，物資箱浮出 Space 鍵；拿到了才教）
        第一次站在暗處 → 滾輪換照明彈、朝暗處開槍；照亮之後 → 把探照燈拖到發光的格子 → 示範右鍵抓建築
        第一次看到怪物 → 右鍵點隊員 → 指派位置巡邏 → 點地圖 → 示範右鍵抓隊員
@@ -24,9 +27,9 @@ const TUTORIAL = {
   darkDelay: .6,              // 站在暗處幾秒才跳「照明彈」提示（只是路過一下不跳）
   enemyCells: 8,              // 怪物在溫特幾格內、看得到，才算「第一次看到怪物」
   taintAt: 40,                // 隊員汙染到多少跳「疏導」提示
-  hpAt: .7,                   // 溫特 HP 掉到幾成以下跳「用急救包包紮自己」教學
+  hpAt: .7,                   // 溫特 HP 掉到幾成以下跳「急救包」教學（沒有隊員受傷時）
   spLowAt: .5,                // 溫特 SP 掉到幾成以下跳「SP 偏低，喝杏仁水」提醒
-  aidAt: .7,                  // 隊員 HP 掉到幾成以下跳「急救包」教學
+  aidAt: .7,                  // 隊員 HP 掉到幾成以下跳「急救包」教學（先帶玩家走過去）
   coreCells: 7,               // 核心在溫特幾格內、看得到，才跳「異質核心」提示
   coreDarkCells: 4,           // 核心在暗處：走到幾格內也算看到（核心很大顆）
   exitCells: 3,               // 離出口幾格內跳「出口」提示
@@ -72,8 +75,9 @@ const TUTORIAL = {
       '這是彈藥箱。每次出勤，照明彈和開發好的子彈都會放一組在這裡。',
       '子彈用完了，按打開就能補；也可以把身上的子彈放進去。',
     ],
-    hp: [
-      '隊長，你受傷了！先用急救包包紮一下，旁邊的人也會一起補到。',
+    hp: [   // 溫特自己受傷（沒有隊員受傷時）
+      '隊長，你受傷了！用急救包包紮一下。',
+      '急救包會把身邊受傷的人一起補好，大家靠在一起時用最划算。',
     ],
     almond: [
       '疏導會用掉 SP。SP 太低會頭暈，還會聽到奇怪的聲音。',
@@ -103,9 +107,9 @@ const TUTORIAL = {
       '{name}的汙染升高了！哨兵的汙染太高會暴走而失去理智，會不分敵我攻擊的！',
       '快去幫他疏導。疏導會用掉 SP。',
     ],
-    aid: [
+    aid: [   // 隊員受傷：先帶玩家走過去
       '{name}受傷了！',
-      '你身上有急救包，走過去幫他包紮。',
+      '走到他旁邊用急救包。急救包會把身邊受傷的人一起補好，你自己受傷也會補到。',
     ],
     core: [
       '那個就是異質核心，異質體都是從它那裡跑出來的。',
@@ -120,7 +124,7 @@ const TUTORIAL = {
   },
   // 動畫卡片上的字（{key}＝快捷鍵、{name}＝隊員名字；可以用 <small> 寫小字）
   cards: {
-    medkit: '按 <b>{key}</b> 用急救包包紮<br><small>要站著不動一下，身邊的隊員也會一起補血</small>',
+    firstaid: '按 <b>{key}</b> 用急救包<br><small>發光的人都會補到血（身邊受傷的人，包括你）<br>走到受傷的隊員旁邊按 F 也可以</small>',
     almond: '按 <b>{key}</b> 喝杏仁水，把 SP 補回來',
     flareSwitch: '轉<b>滑鼠滾輪</b>，換成照明彈',
     flareShoot: '朝發光的暗處點<b>左鍵</b>，射出照明彈',
@@ -132,7 +136,6 @@ const TUTORIAL = {
     grabMate: '也可以<b>按住右鍵</b>把隊員抓起來，拖到想要的地方放下，他就會在那裡巡邏',
     walkTo: '走到{name}旁邊',
     soothe: '按 <b>C</b> 幫{name}疏導<br><small>身邊的隊員會一起疏導，會用掉 SP</small>',
-    aid: '按 <b>F</b> 用急救包幫{name}補血<br><small>身邊受傷的人（包括你）也會一起補</small>',
     treating: '{label}……<br><small>完成之前時間會停著</small>',
     ack: '按 <kbd>Space</kbd> 知道了',
     ackClick: '按 <kbd>Space</kbd> 或點一下滑鼠 知道了',   // 也能用滑鼠點的步驟（ackClick，例如開發工坊教學）
@@ -785,16 +788,30 @@ function startMateKeyLesson(id, key, t) {
   if (id === 'aid') steps.push(tutTreatStep(() => [tutMateRect(t)], 0));   // 急救：急救完才恢復遊戲（疏導照常，按了就恢復）
   startTutorialLesson(id, steps);
 }
+// 急救包教學（範圍補血）：快捷欄的急救包和「這次會補到的人」一起發光，按快捷鍵（或點那一格）→ 包紮完才恢復遊戲
+// 教完記成看過 'firstaid'（以前分開的「醫療包」「急救」兩段已經合併成這一段）
+function startFirstAidLesson() {
+  const k = tutQuickSlotFor('hp'); if (!k) return false;
+  const who = () => (typeof aidAreaTargets === 'function' ? aidAreaTargets() : []).map(tutMateRect);   // 會補到的人（溫特自己受傷也算）
+  startTutorialLesson('firstaid', [{
+    spots: () => [tutElRect(tutQuickEl(k)), ...who()],   // 第 0 個（快捷格）旁邊放卡片
+    demo: tutKeyDemo(k), text: tutCard('firstaid', { key: k }),
+    allow: e => tutKey(e, k) || ((e.type === 'mousedown' || e.type === 'click') && e.button === 0 && tutIn(e, tutQuickEl(k))) ? 'done' : false,
+    done: () => typeof aidAreaTargets === 'function' && !aidAreaTargets().length,   // 萬一大家已經滿血了：這段直接結束
+  }, tutTreatStep(who, 0)]);
+  return true;
+}
 // 帶路中：走到旁邊就開始教（頭上出現「C 疏導」「F 急救」那個距離）
 function tutGuideStep() {
   const g = tutGuide; if (!g) return false;
   const t = g.t, need = g.kind === 'soothe' ? t.taint > 0 || t.berserk : aidUsableOn(t);
   if (t.hp <= 0 || !G.towers.includes(t) || !need) { tutGuide = null; return false; }
-  // 要走到「這位」隊員旁邊才算（路上經過別的受傷隊員不算）：急救看 FIRST_AID.reach，疏導看對話距離（跟頭上出現 C 疏導一樣）
-  const reach = g.kind === 'soothe' ? NPC_TALK.radius * (typeof equipTalkReach === 'function' ? equipTalkReach() : 1) : (typeof equipAidReach === 'function' ? equipAidReach() : FIRST_AID.reach * CELL);
+  // 要走到「這位」隊員旁邊才算（路上經過別的受傷隊員不算）：急救看急救包的範圍（FIRST_AID.area，留一點餘裕），疏導看對話距離（跟頭上出現 C 疏導一樣）
+  const reach = g.kind === 'soothe' ? NPC_TALK.radius * (typeof equipTalkReach === 'function' ? equipTalkReach() : 1) : FIRST_AID.area * CELL * .85;
   if (Math.hypot(t.x - G.player.x, t.y - G.player.y) > reach || (typeof playerChannel !== 'undefined' && playerChannel)) return false;
   tutGuide = null;
-  startMateKeyLesson(g.kind, g.kind === 'soothe' ? 'c' : 'f', t);
+  if (g.kind === 'soothe') startMateKeyLesson('soothe', 'c', t);
+  else startFirstAidLesson();
   return true;
 }
 
@@ -813,8 +830,9 @@ function updateTutorial(dt) {
   if (tutGuideStep()) return;
   const p = G.player, near = (x, y, cells) => Math.hypot(x - p.x, y - p.y) <= tutorialCells(cells);
   const busy = typeof playerChannel !== 'undefined' && playerChannel;   // 正在包紮、疏導、急救
-  // 受傷：急救包（自己包紮）
-  if (!tutLessonSeen('medkit') && !busy && p.hp < p.maxhp * TUTORIAL.hpAt && tutQuickSlotFor('hp')) { tutorialSay('hp'); tutQueued = () => startSupplyLesson('medkit', 'hp'); return; }
+  // 急救包（只教一次）：有隊員受傷就先帶玩家走過去（在下面）；只有溫特自己受傷就直接教
+  const aidHurtMate = () => (G.towers || []).find(t => t.hp > 0 && t.hp <= t.maxhp * TUTORIAL.aidAt && typeof aidUsableOn === 'function' && aidUsableOn(t));
+  if (!tutLessonSeen('firstaid') && !tutGuide && !busy && p.hp < p.maxhp * TUTORIAL.hpAt && tutQuickSlotFor('hp') && !aidHurtMate()) { tutorialSay('hp'); tutQueued = () => startFirstAidLesson(); return; }
   // 疏導完、SP 變少：杏仁水
   if (!tutLessonSeen('almond') && tutLessonSeen('soothe') && !busy && G.guide < G.guideMax && tutQuickSlotFor('sp')) { tutorialSay('almond'); tutQueued = () => startSupplyLesson('almond', 'sp'); return; }
   // SP 偏低：提醒喝杏仁水（身上沒有就先叫玩家去物資箱拿）；只說一次
@@ -850,9 +868,9 @@ function updateTutorial(dt) {
     const tainted = (G.towers || []).find(t => t.hp > 0 && !t.berserk && (t.taint || 0) >= TUTORIAL.taintAt);
     if (tainted) { tutorialSay('taint', { name: tutMateName(tainted) }); tutGuide = { kind: 'soothe', t: tainted }; return; }
   }
-  // 隊員受傷、HP 掉到 TUTORIAL.aidAt 以下（溫特身上有急救包）：帶玩家走過去急救
-  if (!tutLessonSeen('aid') && !tutGuide && typeof aidUsableOn === 'function') {
-    const hurt = (G.towers || []).find(t => t.hp > 0 && t.hp <= t.maxhp * TUTORIAL.aidAt && aidUsableOn(t));
+  // 隊員受傷、HP 掉到 TUTORIAL.aidAt 以下（快捷欄有急救包）：帶玩家走過去，走到旁邊才教（tutGuideStep → startFirstAidLesson）
+  if (!tutLessonSeen('firstaid') && !tutGuide && tutQuickSlotFor('hp')) {
+    const hurt = aidHurtMate();
     if (hurt) { tutorialSay('aid', { name: tutMateName(hurt) }); tutGuide = { kind: 'aid', t: hurt }; return; }
   }
   // 看到異質核心
