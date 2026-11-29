@@ -63431,7 +63431,6 @@ const BATTLE_MAPS = [
       "80,40",
       "80,39",
       "80,38",
-      "81,37",
       "81,36",
       "81,35",
       "81,34",
@@ -64763,27 +64762,27 @@ const BATTLE_MAPS = [
       {
         "c": 82,
         "r": 36,
-        "to": "map_mv1bzur4"
-      },
-      {
-        "c": 84,
-        "r": 36,
-        "to": "map_mv1bzur4"
+        "to": "map_89aacb92-4b89-47ec-a76b-0908972d3fdf"
       },
       {
         "c": 83,
         "r": 36,
-        "to": "map_mv1bzur4"
+        "to": "map_89aacb92-4b89-47ec-a76b-0908972d3fdf"
+      },
+      {
+        "c": 84,
+        "r": 36,
+        "to": "map_89aacb92-4b89-47ec-a76b-0908972d3fdf"
       },
       {
         "c": 85,
         "r": 36,
-        "to": "map_mv1bzur4"
+        "to": "map_89aacb92-4b89-47ec-a76b-0908972d3fdf"
       },
       {
         "c": 86,
         "r": 36,
-        "to": "map_mv1bzur4"
+        "to": "map_89aacb92-4b89-47ec-a76b-0908972d3fdf"
       }
     ],
     "hiddenPickups": [
@@ -96084,18 +96083,18 @@ const BATTLE_MAPS = [
         "c": 37,
         "r": 77,
         "layer": "object3",
-        "oy": 30,
         "fx": true,
-        "ox": 10
+        "ox": 30,
+        "oy": 30
       },
       {
         "id": "tile_mwfznsie",
-        "c": 44,
+        "c": 43,
         "r": 77,
         "layer": "object3",
-        "oy": 30,
         "fx": true,
-        "ox": 10
+        "ox": 20,
+        "oy": 30
       },
       {
         "id": "tile_hq_potted_plant",
@@ -96904,11 +96903,10 @@ const BATTLE_MAPS = [
       },
       {
         "id": "tile_bg_electric_light",
-        "c": 35,
-        "r": 77,
+        "c": 42,
+        "r": 78,
         "layer": "object14",
-        "ox": 20,
-        "oy": 20
+        "ox": 20
       },
       {
         "id": "tile_bg_electric_light",
@@ -104729,7 +104727,8 @@ const BATTLE_MAPS = [
       "77,73",
       "76,73",
       "75,73",
-      "74,73"
+      "74,73",
+      "19,103"
     ],
     "breakable": [],
     "coreSpots": [
