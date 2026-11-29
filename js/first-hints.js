@@ -1,8 +1,11 @@
-/* ===== 基地裡的提示：基地裡的東西頭上飄名字（常駐，用過也一直在） =====
+/* ===== 基地裡的提示：基地裡的東西頭上飄名字 =====
+   ・2F應變中心（FIRST_HINT_STYLE.alwaysMaps）的提示一直都在；餐廳的「拿餐盤吃飯」（alwaysIds）也一直在
+   ・其他地方（例如寢室的衣櫃）：用過一次就不再飄。用過是「哪張地圖＋哪一項」分開記，
+     所以在 A 地圖用過衣櫃，B 地圖的衣櫃還是會飄
    ・目前有：諾亞（開發工坊）、置物櫃、衣櫃、防具箱（裝備箱）、電腦、射擊練習桌、販賣機、飲料店、商店、餐廳的餐盤架、醫院病床
    ・後室（戰鬥地圖）裡的商店、販賣機不飄：只在基地畫，紫色的後室販賣機也排除
    ・只在基地（安全區 MAP_SAFE）畫；溫特走到旁邊、已經出現「按空白鍵」的互動提示時先藏起來，免得兩個框疊在一起
-   ・提示一直都在（FIRST_HINT_STYLE.persistent＝true）；改成 false 就回到「第一次打開就記下來（firstHintDone），之後不再飄」：
+   ・persistent 改成 true＝全部地方都常駐；記錄「用過」的地方（firstHintDone）：
        開發工坊＝js/equipment.js 的 openWorkshop、置物櫃＝js/storage-cabinet.js 的 openCabinet、
        衣櫃＝js/costumes.js 的 openWardrobe（溫特自己的衣櫃）、防具箱＝js/backpack.js 的 openArmorPanel、
        電腦＝js/bestiary.js 的 useBestiaryNearPlayer、射擊練習＝js/target-practice.js 的 useTargetTableNearPlayer、
@@ -20,15 +23,23 @@ const FIRST_HINT_STYLE = {
   hideNear: 64,         // 溫特離物件幾像素內就先不畫（那時候會出現互動提示）
   screenTop: 40,        // 提示最高只到畫面頂端往下幾像素（遊戲座標），免得跑出畫面或被「目前任務」那行字蓋住
   merge: 60,           // 同一種東西靠得很近（例如並排的 3 個衣櫃）：左右幾像素內合成一個提示，不要擠成一排
-  persistent: true,     // true＝提示常駐（用過也不會消失）；false＝第一次用過就不再飄
+  persistent: false,    // true＝所有地方的提示都常駐；false＝只有下面兩種常駐，其他用過一次就不再飄
+  alwaysMaps: ['2F應變中心'],   // 這些地圖（地圖名稱）的提示一直都在
+  alwaysIds: ['meal'],          // 這些提示不管在哪都一直在（meal＝餐廳的拿餐盤）
   gap: 2,               // 泡泡下面小三角形的尖端離物件（看得到的部分）頂端幾像素
 };
 let firstHintSeen = {};
 try { firstHintSeen = JSON.parse(localStorage.getItem(FIRST_HINT_KEY) || '{}') || {}; } catch (_) { firstHintSeen = {}; }
-// 用過某樣東西：記下來，之後不再飄
+// 記錄的名字：「地圖名稱|提示名字」，每張地圖分開記
+const firstHintKeyOf = id => ((typeof MAP !== 'undefined' && MAP && MAP.name) || '') + '|' + id;
+// 這一項在目前的地圖要不要常駐
+const firstHintAlways = id => FIRST_HINT_STYLE.persistent || FIRST_HINT_STYLE.alwaysIds.includes(id)
+  || (typeof MAP !== 'undefined' && MAP && FIRST_HINT_STYLE.alwaysMaps.includes(MAP.name));
+// 用過某樣東西：記下來，之後這張地圖的它不再飄
 function firstHintDone(id) {
-  if (firstHintSeen[id]) return;
-  firstHintSeen[id] = true;
+  const key = firstHintKeyOf(id);
+  if (firstHintSeen[key]) return;
+  firstHintSeen[key] = true;
   try { localStorage.setItem(FIRST_HINT_KEY, JSON.stringify(firstHintSeen)); } catch (_) {}
 }
 // 每一項：label＝框裡的字；spots()＝要畫在哪些位置 [{ x, y（框的中心）, near（溫特靠近判定用的範圍） }]
@@ -130,8 +141,8 @@ function mergeHintSpots(spots, gap = FIRST_HINT_STYLE.merge) {
 function drawFirstHints(ctx) {
   if (typeof MAP_SAFE === 'undefined' || !MAP_SAFE || !G || !G.player || G.over) return;
   // 醫院病床：溫特在醫院躺上病床就算用過（躺床是 js/game.js 的 toggleSit，這裡每幀看一下就好）
-  if (!firstHintSeen.hospital && G.player.sitting && G.player.sitting.bed && typeof onHospitalMap === 'function' && onHospitalMap()) firstHintDone('hospital');
-  const ids = Object.keys(FIRST_HINTS).filter(id => FIRST_HINT_STYLE.persistent || !firstHintSeen[id]);
+  if (!firstHintSeen[firstHintKeyOf('hospital')] && G.player.sitting && G.player.sitting.bed && typeof onHospitalMap === 'function' && onHospitalMap()) firstHintDone('hospital');
+  const ids = Object.keys(FIRST_HINTS).filter(id => firstHintAlways(id) || !firstHintSeen[firstHintKeyOf(id)]);
   if (!ids.length) return;
   const p = G.player, now = performance.now() / 1000;
   ctx.save();
