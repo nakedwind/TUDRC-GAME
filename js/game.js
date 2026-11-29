@@ -2016,7 +2016,7 @@ function playerShotCheck(p, e, aim, angDiff) {
   if (isCore && typeof poolCoreSubmerged === 'function' && poolCoreSubmerged(e)) return null;   // 泡在深水裡的核心（深水區還沒抽乾）：打不到（js/pool-tide.js）
   if (!isCore && !sameFloor(p, e)) return null;   // 不同樓層的怪物打不到（js/pathfinding.js）   // carried：抱在珍珠大童身上的核心打不到（js/pearl-elder.js）
   const box = targetBodyBox(e);
-  const lit = bodyVisible(box, e.x, e.y) || isLit(e.x, e.y) || isLit(box.cx, box.cy);   // 畫面上看得到就打得到
+  const lit = bodyShotLit(box, e.x, e.y);   // 稍微暗一點也打得到（門檻在 data/balance.js 的 LIGHT.shotSeeMin、shotDarkCells；js/lighting.js）
   if (!lit) return null;
   const d = Math.hypot(e.x - p.x, e.y - p.y);
   if (d > playerGun().range * CELL) return null;
@@ -2090,7 +2090,7 @@ function updatePlayerAttack(dt) {
     const isOil = oilItem(o), isOre = o.ore && typeof oreProxy === 'function';
     if ((!isOil && !isOre) || o.hp <= 0) continue;
     const c = isOil ? oilCenter(o) : oreCenter(o), d = Math.hypot(c.x - p.x, c.y - p.y);
-    if (d > playerGun().range * CELL || !isLit(c.x, c.y) || !hasLineOfSight(p.x, p.y, c.x, c.y)) continue;
+    if (d > playerGun().range * CELL || !shotLit(c.x, c.y) || !hasLineOfSight(p.x, p.y, c.x, c.y)) continue;   // shotLit：稍微暗一點也打得到（js/lighting.js）
     // 點在油桶、異質礦的圖上：一定打它（不看扇形角度）。異質礦的「中心」算在底下擋路那排格子，
     // 站在礦旁邊時點礦圖的上半部或邊緣，跟中心的角度會差很多，不這樣做的話子彈會直接飛過去、礦也不會閃白
     {

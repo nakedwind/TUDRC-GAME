@@ -203,6 +203,8 @@ const LIGHT = {
   playerR: 140,      // 玩家（嚮導）身上的光圈半徑（像素；playerLightOn 為 true 時生效）
   poweredLampR: 250, // 電源控制日光燈：比探照燈 300 像素小
   poweredLampIntensity: .85, // 相對亮度
+  shotSeeMin: .03,   // 溫特開槍：目標身上任何一點的畫面亮度超過這個就打得到（0～1；越小越容易打到。隊員、畫怪物用的是 .08）
+  shotDarkCells: 1,  // 溫特開槍：目標離最近的亮格幾格以內也算打得到（光圈邊緣稍微暗一點的怪物、礦石、石頭）
   campR: 120,        // 營地每一格的光圈半徑
   baseR: 300,        // 基地本體的常亮範圍
   baseLampR: 190,    // 基地四角燈的獨立光圈半徑
