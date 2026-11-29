@@ -4,6 +4,7 @@
      ・BOSS：在任務地圖討伐後，回應變中心由通訊員報告並入帳（每次討伐都給）
      ・區域：每次徹底控制（核心全破＋異質體清光）都給，回應變中心由通訊員報告並存進錢包
      ・全區：作戰桌上所有區域都控制了，再多給一次
+     ・慶功宴士氣補助：出完任務後的第一場慶功宴，看全場平均滿意程度分段發經費（js/party.js 讀）
    改動會自動暫存在這台瀏覽器（跟專案檔自動合併，js/draft-sync.js），按「💾 存到專案」或「下載」才會寫進 data/rewards.js。 */
 const REWARD_KEY = 'tudrc_rewards_v1';
 const FILE_REWARDS = typeof REWARDS_DATA !== 'undefined' ? REWARDS_DATA : { bosses: [], zones: {}, allZones: { money: 0, crystals: 0 } };
@@ -11,6 +12,19 @@ const $ = id => document.getElementById(id);
 // 戰鬥地圖（data/maps.js 的 BATTLE_MAPS；基地、劇情地圖不算）
 const battleMaps = () => (typeof BATTLE_MAPS !== 'undefined' ? BATTLE_MAPS : []).filter(m => m && m.id && !m.safe && !m.story);
 const num = v => Math.max(0, Math.floor(Number(v) || 0));
+// 慶功宴士氣補助：固定三段（很滿意／普通／不太滿意），檔案裡沒有時用這份當起始值
+const PARTY_TIER_NAMES = ['很滿意', '普通', '不太滿意'];
+const PARTY_DEFAULT = { tiers: [
+  { min: 75, money: 1000, line: '大家的士氣很好，上面撥了一筆士氣補助下來，{money} 元已經存進經費了。' },
+  { min: 45, money: 500, line: '上面撥了士氣補助下來，{money} 元已經存進經費了。' },
+  { min: 0, money: 200, line: '上面還是撥了一點士氣補助，{money} 元已經存進經費了。' },
+] };
+// 門檻 0～100；三段照門檻由高到低排（遊戲由上往下找第一個符合的）
+function cleanParty(p) {
+  const base = (FILE_REWARDS.party && FILE_REWARDS.party.tiers) || PARTY_DEFAULT.tiers, src = (p && Array.isArray(p.tiers)) ? p.tiers : base;
+  const tiers = PARTY_TIER_NAMES.map((_, i) => { const t = src[i] || base[i] || PARTY_DEFAULT.tiers[i]; return { min: Math.min(100, num(t.min)), money: num(t.money), line: String(t.line ?? '') }; });
+  return { tiers: tiers.sort((a, b) => b.min - a.min) };
+}
 // 整理成存檔的樣子：每個數字都是 0 以上的整數；區域只留作戰桌上有的、不是 0 的
 function cleanRewards(d) {
   const src = d && typeof d === 'object' ? d : {};
@@ -26,7 +40,7 @@ function cleanRewards(d) {
   // 第一次進入的作戰經費：每張戰鬥地圖都存（沒填過的用地圖規則裡的舊經費當起始值）
   const entryFunds = {};
   for (const m of battleMaps()) { const v = (src.entryFunds || {})[m.id] ?? (FILE_REWARDS.entryFunds || {})[m.id] ?? (m.rules && m.rules.money); entryFunds[m.id] = num(v); }
-  return { bosses, zones, allZones: { money: num(a.money), crystals: num(a.crystals) }, entryFunds };
+  return { bosses, zones, allZones: { money: num(a.money), crystals: num(a.crystals) }, entryFunds, party: cleanParty(src.party || FILE_REWARDS.party) };
 }
 let data = cleanRewards((typeof DraftSync !== 'undefined' && DraftSync.load(REWARD_KEY, FILE_REWARDS, { label: '獎勵' })) || FILE_REWARDS);
 
@@ -69,7 +83,27 @@ function render() {
   }
   const all = $('allRows'); all.replaceChildren();
   all.append(row('全區控制', '作戰桌上所有區域都控制了', () => data.allZones, (k, v) => { data.allZones[k] = v; }));
+  renderParty();
   renderTotals();
+}
+// 慶功宴士氣補助：每段一列（門檻 %、經費 $、艾德林的台詞）
+function renderParty() {
+  const body = $('partyRows'); body.replaceChildren();
+  data.party.tiers.forEach((t, i) => {
+    const tr = document.createElement('tr');
+    const name = document.createElement('td'); name.innerHTML = '<b></b><small></small>'; name.querySelector('b').textContent = PARTY_TIER_NAMES[i];
+    name.querySelector('small').textContent = i === data.party.tiers.length - 1 ? '平均滿意程度低於所有門檻：不發' : '';
+    const cell = (inp, label) => { inp.setAttribute('aria-label', PARTY_TIER_NAMES[i] + ' ' + label); const td = document.createElement('td'); td.append(inp); return td; };
+    const min = Object.assign(document.createElement('input'), { type: 'number', min: 0, max: 100, step: 5, value: t.min, className: 'pct' });
+    const money = Object.assign(document.createElement('input'), { type: 'number', min: 0, step: 100, value: t.money });
+    const line = Object.assign(document.createElement('input'), { type: 'text', value: t.line, className: 'line', placeholder: '艾德林在結算說的話，{money}＝金額' });
+    min.onchange = () => { t.min = Math.min(100, num(min.value)); save(); renderParty(); };   // 改門檻可能換順序，重畫
+    money.onchange = () => { t.money = num(money.value); money.value = t.money; tr.classList.toggle('zero', !t.money); save(); };
+    line.onchange = () => { t.line = line.value; save(); };
+    tr.append(name, cell(min, '門檻'), cell(money, '經費'), cell(line, '台詞'));
+    tr.classList.toggle('zero', !t.money);
+    body.append(tr);
+  });
 }
 // 下面的合計：照現在填的數字，全部打完能拿多少（BOSS 各打一次）
 function renderTotals() {
@@ -83,19 +117,25 @@ function renderTotals() {
 // 匯出成 data/rewards.js 的內容（遊戲、對話編輯器都讀這份）
 function exportSource() {
   const d = cleanRewards(data);
+  // 一筆資料排成一行：{ "a": 1, "b": 2 }（只動鍵名旁邊的符號，不會改到台詞裡的字）
+  const inline = o => '{ ' + Object.entries(o).map(([k, v]) => JSON.stringify(k) + ': ' + JSON.stringify(v)).join(', ') + ' }';
   const lines = ['/* 獎勵設定（由「🏅 獎勵編輯器」匯出）：經費＝錢（$）、碎片＝異質碎片。0＝不給。',
     '   ・bosses：BOSS 特別獎金。在任務地圖討伐後，回應變中心由通訊員報告並入帳（每次討伐都給，重新出擊再打倒可以再領；js/missions.js）',
     '       flag＝怪物身上用來認出這隻 BOSS 的標記（程式用，不要改）；台詞在對話編輯器「報告任務」的 bounty_id（{money}＝經費、{crystals}＝碎片）',
     '   ・zones：區域控制獎勵。每次徹底控制都給（核心全破＋異質體全部清光；只打破核心不給；新手區看完救援劇情那次也算），重新出擊再徹底控制一次可以再領；回應變中心由通訊員報告並存進錢包，台詞在對話編輯器「報告任務」的 zoneReward_區域id',
     '   ・allZones：全區控制獎勵。作戰桌上所有區域都控制了，再多給一次（只給一次；一樣由通訊員報告，台詞 zoneReward_all）',
-    '   ・entryFunds：第一次進入的作戰經費（地圖 id → 經費）。每張戰鬥地圖第一次進去時撥一次（js/maploader.js 讀；沒寫的地圖才用地圖編輯器「規則」裡舊的經費） */',
+    '   ・entryFunds：第一次進入的作戰經費（地圖 id → 經費）。每張戰鬥地圖第一次進去時撥一次（js/maploader.js 讀；沒寫的地圖才用地圖編輯器「規則」裡舊的經費）',
+    '   ・party：慶功宴士氣補助。出完任務後辦的第一場才有（不累積），看全場平均滿意程度：由上往下找，到 min（%）以上就發 money，艾德林在結算說 line（{money}＝金額）；js/party.js */',
     'const REWARDS_DATA = {',
     '  "bosses": [',
-    d.bosses.map(b => '    ' + JSON.stringify(b).replace(/,"/g, ', "').replace(/":/g, '": ').replace(/^\{/, '{ ').replace(/\}$/, ' }')).join(',\n'),
+    d.bosses.map(b => '    ' + inline(b)).join(',\n'),
     '  ],',
     '  "zones": ' + JSON.stringify(d.zones, null, 2).replace(/\n/g, '\n  ') + ',',
     '  "entryFunds": ' + JSON.stringify(d.entryFunds, null, 2).replace(/\n/g, '\n  ') + ',',
-    '  "allZones": ' + JSON.stringify(d.allZones).replace(/,"/g, ', "').replace(/":/g, '": ').replace(/^\{/, '{ ').replace(/\}$/, ' }'),
+    '  "allZones": ' + inline(d.allZones) + ',',
+    '  "party": { "tiers": [',
+    d.party.tiers.map(t => '    ' + inline(t)).join(',\n'),
+    '  ] }',
     '};',
     '// 遊戲和對話編輯器讀這個名字（js/missions.js、js/dialogue-editor.js）',
     'const BOSS_BOUNTIES = REWARDS_DATA.bosses;', ''];

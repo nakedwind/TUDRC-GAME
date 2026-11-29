@@ -923,10 +923,10 @@ function partyFinish() {
     });
   });
 }
-// 士氣補助：出完任務後的第一場才有，看全場平均滿意程度（data/party.js 的 funding）發經費、存進錢包
+// 士氣補助：出完任務後的第一場才有，看全場平均滿意程度（data/rewards.js 的 party，🏅 獎勵編輯器改）發經費、存進錢包
 // 回傳結算畫面要加的一列和艾德林多說的一句話
 function partyPayFund(moods) {
-  const F = PARTY.funding, ready = F && typeof partyFundReady === 'function' && partyFundReady();
+  const F = typeof REWARDS_DATA !== 'undefined' && REWARDS_DATA.party, ready = F && typeof partyFundReady === 'function' && partyFundReady();
   const avg = moods.length ? Math.round(moods.reduce((s, m) => s + m.mood, 0) / moods.length) : 0;
   const tier = ready ? (F.tiers || []).find(t => avg >= t.min) : null;
   const money = tier ? Math.max(0, Math.floor(Number(tier.money) || 0)) : 0;
