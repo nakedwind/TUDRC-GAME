@@ -372,7 +372,9 @@ function escalatorRiderKey(a, y) {
   if (!L || L.map !== MAP) return { floor: visualFloor(a), band: DRAW_BAND.obj, y };
   // 快到 2 樓：畫在 2 樓地板之上，跟 2 樓的牆、人一樣照腳底 Y 排前後。
   // （以前一律排在 2 樓的牆底下：手扶梯頂端貼著 2 樓的牆時，頭超過牆底那條線就會被牆切掉）
-  if (escalatorRiderHigh(a, L)) return { floor: 2, band: DRAW_BAND.obj, y: escalatorRiderSortY(a, L, y) };
+  // noEdgeClip：畫 2 樓時會把「平台邊緣牆的下半段」挖掉不讓東西畫上去（js/render.js、js/maploader.js 的 clipOutEdgeWallFaces），
+  // 但手扶梯就靠在那面牆前面，乘客本來就在牆前面；大隻的（葫蘆猴）頭會伸進挖掉的範圍，看起來像頭躲到牆後面，所以乘客不挖
+  if (escalatorRiderHigh(a, L)) return { floor: 2, band: DRAW_BAND.obj, y: escalatorRiderSortY(a, L, y), noEdgeClip: true };
   return { floor: visualFloor(a), band: DRAW_BAND.obj, y: L.sortY + a.y * 1e-4 };
 }
 // 快到 2 樓的乘客排前後用的 Y：至少算到「走道前緣」（前面扶手那條線）。
