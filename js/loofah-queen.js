@@ -927,7 +927,7 @@ function loofahQueenSortables(list) {
     list.push({ y: core.y + 14, draw: () => drawLoofahQueenCore(ctx, rec) });
   }
 }
-const LQ_CORE_WRAP_SCALE = 1.7;   // 纏在吊著的核心上那圈藤畫多大（1＝跟纏住隊員一樣大）
+const LQ_CORE_WRAP_SCALE = 1.5;   // 纏在吊著的核心上那圈藤畫多大（1＝跟纏住隊員一樣大）
 function drawLoofahQueenCore(ctx, rec) {
   const core = rec.core, now = performance.now() / 1000;
   const sway = rec.state === 'falling' ? 0 : Math.sin(now * 1.1 + core.seed) * 4 + (rec.kick || 0) * Math.sin(now * 30);   // kick：被子彈打中晃一下
