@@ -36,7 +36,7 @@ function rockShotTarget(p, aim, range) {
     const b = rockArtBox(o), pad = 4;
     if (aim.x < b.x - pad || aim.x > b.x + b.w + pad || aim.y < b.y - pad || aim.y > b.y + b.h + pad) continue;
     const c = rockCenter(o), d = Math.hypot(c.x - p.x, c.y - p.y);
-    if (d > range || (typeof isLit === 'function' && !isLit(c.x, c.y)) || !hasLineOfSight(p.x, p.y, c.x, c.y)) continue;
+    if (d > range || (typeof shotLit === 'function' && !shotLit(c.x, c.y)) || !hasLineOfSight(p.x, p.y, c.x, c.y)) continue;
     if (!best || d < best.d) best = { proxy: rockProxy(o), d };
   }
   return best;

@@ -311,10 +311,23 @@ function visualLightAt(x, y) {
 }
 // 怪物（或任何目標）看不看得到：身上任何一個地方在畫面上夠亮就看得到（腳底、身體中間、頭、左右兩側）
 const SEE_MIN = .08;   // 畫面亮度超過這個就算看得到（0～1；越小越容易看到）
-function bodyVisible(box, x, y) {
+function bodyVisible(box, x, y, min = SEE_MIN) {   // min：亮度門檻（溫特開槍用比較寬鬆的 LIGHT.shotSeeMin）
   if (!LIGHT.enabled) return true;
   const pts = [[x, y], [box.cx, box.cy], [box.cx, box.y0 + 4], [box.x0 + 4, box.cy], [box.x1 - 4, box.cy]];
-  return pts.some(([px, py]) => isVisible(px, py) || visualLightAt(px, py) > SEE_MIN);
+  return pts.some(([px, py]) => isVisible(px, py) || visualLightAt(px, py) > min);
+}
+// 溫特開槍時，這個點夠不夠亮、打不打得到。比「隊員看不看得到」寬鬆：
+// 畫面上有一點點亮（LIGHT.shotSeeMin）、或離亮格 LIGHT.shotDarkCells 格以內，都算打得到（光圈邊緣稍暗的地方不會打不到）
+function shotLit(x, y) {
+  if (!LIGHT.enabled || isVisible(x, y) || visualLightAt(x, y) > (LIGHT.shotSeeMin ?? SEE_MIN)) return true;
+  const n = LIGHT.shotDarkCells || 0;
+  if (n <= 0) return false;
+  const [c, r] = cellAt(x, y);
+  return cellNearLight(c, r, n * CELL);
+}
+// 溫特開槍時，怪物、核心打不打得到：身上任何一點夠亮（寬鬆門檻），或腳底、身體中間在亮格附近
+function bodyShotLit(box, x, y) {
+  return bodyVisible(box, x, y, LIGHT.shotSeeMin ?? SEE_MIN) || shotLit(x, y) || shotLit(box.cx, box.cy);
 }
 const enemyVisible = e => !(typeof inHiddenArea === 'function' && inHiddenArea(e.x, e.y)) && bodyVisible(targetBodyBox(e), e.x, e.y);
 const BASE_ART_LAMPS = [
