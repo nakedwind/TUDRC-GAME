@@ -256,6 +256,14 @@ function gourdTrackSpot(e, s, dt) {
   const fx = s.spot.x - s.from.x, fy = s.spot.y - s.from.y, fd = Math.hypot(fx, fy), max = C.maxLeap * CELL;
   if (fd > max) { s.spot.x = s.from.x + fx / fd * max; s.spot.y = s.from.y + fy / fd * max; }
 }
+// 有沒有被壓到：跟地上的紅色落點圈（扁的橢圓，js/gourd-monkey.js 的 drawGourdGround）用同一個範圍。
+// 紅圈畫在葫蘆猴腳下（中心往下 12 像素），左右半徑 R、上下只有 R×0.45（透視壓扁）；
+// 被壓的人也看「腳」的位置（人往下 14 像素、怪物往下 10 像素）。pad＝範圍多放寬幾像素（例如怪物的身體寬度）
+const GOURD_RING_FLAT = .45;   // 紅圈上下壓扁的比例（畫圈和判定共用這一個數字）
+function gourdInRing(a, x, y, R, pad = 0, footDy = 14) {
+  const rx = R + pad, ry = rx * GOURD_RING_FLAT, dx = a.x - x, dy = (a.y + footDy) - (y + 12);
+  return (dx / rx) ** 2 + (dy / ry) ** 2 <= 1;
+}
 function gourdImpact(e) { withBlastFloor(actorFloor(e), () => gourdImpactNow(e)); }   // 葫蘆猴在幾樓，壓扁、震飛就只算那一層（js/pathfinding.js）
 function gourdImpactNow(e) {
   const C = gmCfg(e), g = e.gm, R = C.hitRadius, x = e.x, y = e.y, quick = !!(g.slam && g.slam.quick);
@@ -275,12 +283,12 @@ function gourdImpactNow(e) {
   // 畫面震動：越近震越大，被壓到再加一點頓格
   const p = G.player, pd = p ? Math.hypot(p.x - x, p.y - y) : Infinity, near = Math.max(0, 1 - pd / (C.shakeRange * CELL));
   if (near > 0) addShake(C.shakeMin + (C.shakeMax - C.shakeMin) * near);
-  if (pd <= R) addHitstop(.07); else if (pd <= C.knockRadius) addHitstop(.04);
+  if (p && gourdInRing(p, x, y, R)) addHitstop(.07); else if (pd <= C.knockRadius) addHitstop(.04);
   // 壓到人：溫特、隊友（沒惹牠的阿瓦倫不算，跟史萊姆撲擊一樣）
   let crushed = false;
-  if (p && p.hp > 0 && blastHits(p) && pd <= R && !parryMiss(p, true)) { gourdHitPlayer(e, p); crushed = true; }
+  if (p && p.hp > 0 && blastHits(p) && gourdInRing(p, x, y, R) && !parryMiss(p, true)) { gourdHitPlayer(e, p); crushed = true; }
   for (const t of G.towers) {
-    if (t.hp <= 0 || !blastHits(t) || Math.hypot(t.x - x, t.y - y) > R + 6 || !enemyNoticesSentry(e, t) || parryMiss(t, false)) continue;
+    if (t.hp <= 0 || !blastHits(t) || !gourdInRing(t, x, y, R, 6) || !enemyNoticesSentry(e, t) || parryMiss(t, false)) continue;
     gourdHitSentry(e, t); crushed = true;
   }
   if (crushed) g.laughAt = C.laughDelay;   // 壓到人：喘氣時得意地笑
@@ -345,7 +353,7 @@ function gourdHitMonsters(e, x, y, R, C) {
     if (typeof burrowUnderground === 'function' && burrowUnderground(m)) continue;   // 鑽在地底的老鼠壓不到
     const dx = m.x - x, dy = m.y - y, d = Math.hypot(dx, dy);
     if (d > C.knockRadius) continue;
-    if (d <= R + (m.drawWidth || 40) * .2) {   // 被壓到：扣血
+    if (gourdInRing(m, x, y, R, (m.drawWidth || 40) * .2, 10)) {   // 被壓到（跟紅圈同一個橢圓）：扣血
       m.hp -= dmg; m.hitT = .2; m.hitColor = '#c8b590';
       flashDmg('-' + dmg, m.x, m.y - 26, '#e0c890');
       if (typeof enemyHitReact === 'function') enemyHitReact(m, x, y, true);
@@ -534,9 +542,9 @@ function drawGourdGround(ctx) {
     const done = s.phase === 'crouch' ? s.t : s.phase === 'rise' ? C.crouch + s.t : s.phase === 'hang' ? C.crouch + C.rise + s.t : total;
     const k = Math.min(1, done / (total - C.drop)), R = C.hitRadius, gx = s.spot.x, gy = s.spot.y + 12;
     ctx.globalAlpha = .12 + .25 * k; ctx.fillStyle = '#ff4b3a';
-    ctx.beginPath(); ctx.ellipse(gx, gy, R * k, R * .45 * k, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(gx, gy, R * k, R * GOURD_RING_FLAT * k, 0, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = .4 + .5 * k; ctx.strokeStyle = s.phase === 'hang' && Math.sin(s.t * 40) > 0 ? '#ffd2c4' : '#ff8665'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(gx, gy, R, R * .45, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(gx, gy, R, R * GOURD_RING_FLAT, 0, 0, Math.PI * 2); ctx.stroke();
   }
   ctx.restore();
   if (typeof drawGourdKingGround === 'function') { drawGourdKingAuras(ctx); drawGourdKingGround(ctx); }   // 葫蘆猴王：暴怒紅光、落石影子（js/gourd-king.js）
