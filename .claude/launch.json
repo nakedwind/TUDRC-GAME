@@ -72,6 +72,16 @@
       ],
       "port": 8776,
       "autoPort": false
+    },
+    {
+      "name": "game-7",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "tools/editor-server.py",
+        "8783"
+      ],
+      "port": 8783,
+      "autoPort": false
     }
   ]
 }
