@@ -196,7 +196,7 @@ const BULLET_SET = 20;
 const BULLET_FOE_MUL = BULLET_TUNING.foeMul;   // 數字在 data/bullet-tuning.js（🔫 彈藥編輯器）
 // 諾亞的開發工坊「彈藥」頁：子彈一發多少經費（$）。可以自己選要買幾發。
 // 只能在後室（戰鬥區域）找到的子彈（source: 'field'）不賣；開發工坊編輯器可以改價錢（data/workshop.js 的 items['b:子彈id'].price）
-const BULLET_PRICE = { flare: 5, tranq: 15, paint: 10, split: 15, knock: 12, confuse: 15, default: 10 };
+const BULLET_PRICE = { flare: 5, tranq: 15, paint: 10, split: 20, knock: 12, confuse: 15, default: 10 };
 // 子彈的名字、圖、顏色、說明、一組幾發、怎麼拿到；數值另外放在 data/bullet-tuning.js（見下面）
 const BULLETS = {
   pistol:     { name: '一般子彈', icon: '•', image: 'images/weapon/bullet/Ordinarybullets.png', color: '#ffe79a' },
