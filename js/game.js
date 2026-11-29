@@ -1914,7 +1914,7 @@ const ULTIMATES = {
   amber:   { cd: 9,  dmgMul: 2.6, splash: 2.4, scale: 1.9 },
   avaren:  { cd: 10, dmgMul: 2.3, splash: 2.8, scale: 2.0 },
   // 近戰大招（大範圍）：red 盾牌衝撞＋回HP回污染、擊退；luther 大範圍重擊＋暈眩、傷害更高
-  red:     { cd: 10, dmgMul: 2.2, radius: 2.8, kind: 'bash',  knockback: 1.6, healHp: 40, healTaint: 40 },
+  red:     { cd: 10, dmgMul: 2.2, radius: 2.8, kind: 'bash',  knockback: 1.6, healHp: 25, healTaint: 10 },   // 2026-11-30 削弱：原本回 40 HP、降 40 負荷，負荷根本不會漲
   luther:  { cd: 11, dmgMul: 3.0, radius: 3.0, kind: 'smash', knockback: 0.8, stun: 2.5 },
   // 柯林：突擊連刺（stabs＝第幾秒刺：先往後蓄力 0.25 秒，接著 0.5 秒內連刺 3 下，再收招，整招 duration 秒；每下 stabDmg；
   //       第一刺起目標破甲 breakT 秒＝受到所有人的傷害 ×breakMul；整招只加 taint 汙染）
