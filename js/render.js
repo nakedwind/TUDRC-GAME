@@ -1178,6 +1178,8 @@ function draw() {
   for (const it of sortables) {
     if (edgeClip === 'on' && (it.floor !== 2 || it.band === DRAW_BAND.top)) { ctx.restore(); edgeClip = 'done'; }
     if (edgeClip === 'none' && it.floor === 2 && it.band !== DRAW_BAND.top && hasFloors && typeof clipOutEdgeWallFaces === 'function' && clipOutEdgeWallFaces(ctx)) edgeClip = 'on';
+    // 站在側面手扶梯上、算 2 樓的乘客（noEdgeClip，js/escalators.js）：手扶梯就在牆前面，畫這個人時暫時不挖，畫完再挖回去
+    if (edgeClip === 'on' && it.noEdgeClip) { ctx.restore(); it.draw(); if (!clipOutEdgeWallFaces(ctx)) edgeClip = 'done'; continue; }
     it.draw();
   }
   if (edgeClip === 'on') ctx.restore();
