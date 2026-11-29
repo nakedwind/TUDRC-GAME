@@ -927,6 +927,7 @@ function loofahQueenSortables(list) {
     list.push({ y: core.y + 14, draw: () => drawLoofahQueenCore(ctx, rec) });
   }
 }
+const LQ_CORE_WRAP_SCALE = 1.7;   // 纏在吊著的核心上那圈藤畫多大（1＝跟纏住隊員一樣大）
 function drawLoofahQueenCore(ctx, rec) {
   const core = rec.core, now = performance.now() / 1000;
   const sway = rec.state === 'falling' ? 0 : Math.sin(now * 1.1 + core.seed) * 4 + (rec.kick || 0) * Math.sin(now * 30);   // kick：被子彈打中晃一下
@@ -965,7 +966,10 @@ function drawLoofahQueenCore(ctx, rec) {
   // 纏在核心上的藤（絲瓜小姐纏人的畫法）
   if ((rec.state === 'hang' || (rec.state === 'move' && rec.mv && (rec.mv.phase !== 'grab' || rec.mv.t >= LOOFAH_QUEEN.core.move.grab * .8))) && typeof drawWrap === 'function') {
     ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    drawWrap(ctx, { x: cx, y: cy - 4, rootT: 1, struggleT: 0 }, 1, now, core.seed);
+    // 纏人的藤本來是照隊員的身材畫的，纏在大顆核心上太小：以纏的位置為中心放大 LQ_CORE_WRAP_SCALE 倍
+    const wx = cx, wy = cy - 4;
+    ctx.translate(wx, wy); ctx.scale(LQ_CORE_WRAP_SCALE, LQ_CORE_WRAP_SCALE); ctx.translate(-wx, -wy);
+    drawWrap(ctx, { x: wx, y: wy, rootT: 1, struggleT: 0 }, 1, now, core.seed);
     ctx.restore();
   }
 }
