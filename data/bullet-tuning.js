@@ -14,7 +14,7 @@ const BULLET_TUNING = {
     "incendiary": { "gap": 0.6, "range": 8, "r": 1.5, "burn": 8, "fireDps": 25, "ignite": 0, "burnDmg": 8 },
     "tranq": { "gap": 0.35, "range": 12, "sleep": 40, "mist": 0.5 },
     "paint": { "gap": 0.3 },
-    "split": { "gap": 0.5, "pellets": 8, "spread": 0.7, "dmg": 20, "range": 6, "near": 1, "farMul": 0.4 },
+    "split": { "gap": 0.5, "pellets": 8, "spread": 0.7, "dmg": 15, "range": 6, "near": 1, "farMul": 0.4 },
     "flash": { "gap": 0.7, "r": 5, "stun": 10, "range": 12 },
     "shock": { "gap": 0.5, "dmg": 30, "chain": 4, "chainR": 3, "stun": 5 },
     "heal": { "gap": 0.8, "heal": 40 },
