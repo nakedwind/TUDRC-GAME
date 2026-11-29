@@ -65,6 +65,7 @@ function updateSpecialGun(id, p, dt, aim, canFire) {
 function aimPose(p, ang) {
   p.dir = Math.abs(Math.cos(ang)) >= Math.abs(Math.sin(ang)) ? (Math.cos(ang) < 0 ? 'left' : 'right') : (Math.sin(ang) < 0 ? 'back' : 'front');
   p.gunT = .45; p.recoilT = .14; p.recoilAng = ang;
+  if (typeof ringRecoil === 'function') ringRecoil(p, ang);   // 坐泳圈：每種特殊子彈開一槍也會往後飄（js/water-monsters.js）
 }
 // 沿著瞄準線走，碰到牆就停在牆前；回傳能走多遠
 function clearDistance(p, ang, want) {
