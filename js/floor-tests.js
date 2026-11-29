@@ -223,6 +223,30 @@ window.runFloorTests = async function (report) {
     } finally { LIGHT.enabled = keep.light; }
   });
 
+  // 溫特搭側面手扶梯上去、停在最上面的平台（樓層出入口格，程式還記著 1 樓、畫面上已經在 2 樓）：
+  // 6 格內的隊員也要跟上 2 樓（以前以為溫特還在 1 樓，整隊站在手扶梯下面不動；js/sentry.js 的 sentryFollowFloor）
+  await test('溫特停在手扶梯頂端的平台：隊員也跟上 2 樓', async () => {
+    const links = typeof sentryEscalatorLinks === 'function' ? sentryEscalatorLinks(true).filter(l => rampCells.has(l.b.join(','))) : [];
+    if (!links.length) return { ok: true, note: '這張地圖沒有頂端是樓層出入口的側面手扶梯，略過' };
+    const ln = links[0], p = G.player, keep = { light: LIGHT.enabled };
+    LIGHT.enabled = false;   // 只測跟隨，不管暗處
+    try {
+      G.enemies.length = 0; G.cores.forEach(c => { c.timer = 1e9; });
+      const [lx, ly] = center(...ln.a);
+      G.towers.forEach((t, i) => { t.x = lx + CELL * (i % 2); t.y = ly + CELL * (i >> 1); t.floor = 1; t._fk = null; t.escSide = null; t.navPath = null; t.navGoal = null; t.mode = 'free'; t.target = null; t.hp = t.maxhp; t.frozenT = 0; });
+      const [hx, hy] = center(...ln.b);
+      let upT = null;
+      for (let i = 0; i < 30 * 25; i++) {
+        p.x = hx; p.y = hy; p.floor = 1; p._fk = ln.b.join(','); p.escSide = null;   // 溫特一直站在頂端的出入口格上（還記著 1 樓）
+        update(1 / 30);
+        if (G.towers.every(t => t.floor === 2 && !onMovingEscalator(t))) { upT = i / 30; break; }
+        if (i % 300 === 0) await wait(0);
+      }
+      const stuck = G.towers.filter(t => t.floor !== 2).map(t => (t.type || '?') + '@' + cellAt(t.x, t.y).join(',')).join('、');
+      return { ok: upT != null, note: upT != null ? upT.toFixed(1) + ' 秒全員上到 2 樓' : '25 秒內沒上去：' + stuck };
+    } finally { LIGHT.enabled = keep.light; }
+  });
+
   await test('實際打一分鐘：沒有漏設樓層、體檢乾淨、畫面沒有沒標樓層的東西', async () => {
     begin(false); await wait(800); window.TEST_MODE = true; G.player.hp = G.player.maxhp = 1e9;
     floorUnscopedLog.clear(); floorAuditSeen.clear(); drawFloorWarned.clear();
