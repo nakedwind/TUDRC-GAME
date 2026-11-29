@@ -97,10 +97,12 @@ function gourdNavigate(e, goalC, goalR, moveDt, key) {
 }
 
 // ---- 目標 ----
+// 葫蘆猴王有活動範圍（js/gourd-king.js 的 gkInArea）：範圍外的點一律不算；一般葫蘆猴沒有限制
+const gmInArea = (e, x, y) => !e.gourdKing || typeof gkInArea !== 'function' || gkInArea(x, y);
 function gmTargets(e) {
   const list = [], p = G.player;
-  if (p && p.hp > 0 && sameFloor(e, p)) list.push(p);   // 不同樓層的打不到（js/pathfinding.js）
-  for (const t of G.towers) if (t.hp > 0 && !t.berserk && enemyNoticesSentry(e, t)) list.push(t);
+  if (p && p.hp > 0 && sameFloor(e, p) && gmInArea(e, p.x, p.y)) list.push(p);   // 不同樓層的打不到（js/pathfinding.js）
+  for (const t of G.towers) if (t.hp > 0 && !t.berserk && enemyNoticesSentry(e, t) && gmInArea(e, t.x, t.y)) list.push(t);
   return list;
 }
 function gmPickTarget(e) {
@@ -138,8 +140,15 @@ function stepGourdEnemy(e, dt) {
 }
 function gourdThink(e, dt, moveDt) {
   const C = gmCfg(e), g = e.gm;
+  // 葫蘆猴王跑出活動範圍（被撞飛、震飛之類）：先走回範圍裡，什麼都不管
+  if (!gmInArea(e, e.x, e.y) && typeof gkClampArea === 'function') {
+    g.target = null;
+    const back = gkClampArea({ x: e.x, y: e.y }), [gc, gr] = cellAt(back.x, back.y);
+    gourdNavigate(e, gc, gr, moveDt, 'home:' + gc + ',' + gr);
+    return;
+  }
   let target = gmPickTarget(e);
-  if (!target && g.target && g.target.hp > 0 && Math.hypot(g.target.x - e.x, g.target.y - e.y) <= C.loseRange * CELL) target = g.target;
+  if (!target && g.target && g.target.hp > 0 && gmInArea(e, g.target.x, g.target.y) && Math.hypot(g.target.x - e.x, g.target.y - e.y) <= C.loseRange * CELL) target = g.target;   // 目標跑出活動範圍就放棄
   if (target && !g.target) gourdLaugh(e);   // 發現目標：笑一聲
   g.target = target;
   if (target) {
@@ -155,7 +164,7 @@ function gourdThink(e, dt, moveDt) {
   }
   // 葫蘆猴王（hunt）：看不到人也知道溫特在哪，慢慢拖過去
   const p = G.player;
-  if (C.hunt && p && p.hp > 0 && sameFloor(e, p)) {
+  if (C.hunt && p && p.hp > 0 && sameFloor(e, p) && gmInArea(e, p.x, p.y)) {   // 溫特在活動範圍外：不追
     const [gc, gr] = cellAt(p.x, p.y);
     const nav = gourdNavigate(e, gc, gr, moveDt, 'hunt:' + gc + ',' + gr);
     if (nav.blocker) gourdSmashBlocker(e, nav.blocker);
@@ -181,7 +190,7 @@ function gourdThink(e, dt, moveDt) {
     const [ec, er] = cellAt(e.x, e.y), choices = [];
     for (let i = 0; i < 10; i++) {
       const c = ec + Math.round(gmRand(-C.wanderSteps, C.wanderSteps)), r = er + Math.round(gmRand(-C.wanderSteps, C.wanderSteps));
-      if ((c !== ec || r !== er) && gourdWide(c, r) && !enemyBarrierAt(c, r)) choices.push([c, r]);
+      if ((c !== ec || r !== er) && gourdWide(c, r) && !enemyBarrierAt(c, r) && gmInArea(e, ...center(c, r))) choices.push([c, r]);
     }
     g.spot = choices.length ? choices[Math.floor(Math.random() * choices.length)] : null;
     g.wait = gmRand(C.idleMin, C.idleMax);
@@ -206,6 +215,7 @@ function gourdStartSlam(e, aim, target) {
   const C = gmCfg(e), g = e.gm;
   const dx = aim.x - e.x, dy = aim.y - e.y, d = Math.hypot(dx, dy), k = d > C.maxLeap * CELL ? C.maxLeap * CELL / d : 1;
   g.slam = { phase: 'crouch', t: 0, target, from: { x: e.x, y: e.y }, spot: { x: e.x + dx * k, y: e.y + dy * k } };
+  if (e.gourdKing && typeof gkClampArea === 'function') gkClampArea(g.slam.spot);   // 葫蘆猴王：落點不出活動範圍
   g.path = null;
   e.faceRight = aim.x > e.x;
 }
@@ -255,6 +265,7 @@ function gourdTrackSpot(e, s, dt) {
   if (d > .5) { const m = Math.min(d, C.track * dt); s.spot.x += dx / d * m; s.spot.y += dy / d * m; }
   const fx = s.spot.x - s.from.x, fy = s.spot.y - s.from.y, fd = Math.hypot(fx, fy), max = C.maxLeap * CELL;
   if (fd > max) { s.spot.x = s.from.x + fx / fd * max; s.spot.y = s.from.y + fy / fd * max; }
+  if (e.gourdKing && typeof gkClampArea === 'function') gkClampArea(s.spot);   // 葫蘆猴王：落點不出活動範圍
 }
 // 有沒有被壓到：跟地上的紅色落點圈（扁的橢圓，js/gourd-monkey.js 的 drawGourdGround）用同一個範圍。
 // 紅圈畫在葫蘆猴腳下（中心往下 12 像素），左右半徑 R、上下只有 R×0.45（透視壓扁）；
