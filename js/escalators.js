@@ -334,6 +334,35 @@ function escalatorSideBlocks(x, y) {
   }
   return false;
 }
+// ---- 大體型怪物（怪物編輯器勾「大體型」，例如葫蘆猴、各 BOSS）不能走側面手扶梯 ----
+// 整張手扶梯圖的範圍都算擋住（走道、扶手，連手扶梯後面跟牆之間那塊空地也算，不然大隻的站在那裡看起來還是在手扶梯上）；
+// 2 樓地面的格子（手扶梯頂端接的平台）不擋。已經站在上面的（例如剛好生在上面）可以走下來
+function escalatorSideBody(x, y) {
+  for (const L of escalatorSideLanes()) {
+    if (x < L.x || x >= L.x + L.w || y < L.y || y >= L.y + L.h) continue;
+    const [c, r] = cellAt(x, y);
+    if (typeof deckCells !== 'undefined' && deckCells.has(c + ',' + r)) continue;
+    return true;
+  }
+  return false;
+}
+// 大體型怪物找路時不能走的格子（格子正中間落在手扶梯整座範圍裡）：js/enemy-ai.js 的 enemyWideOpen 用，換地圖、手扶梯變了才重算
+let escalatorBigCellCache = { lanes: null, cells: new Set() };
+function escalatorBigBlockedCell(c, r) {
+  const lanes = escalatorSideLanes();
+  if (escalatorBigCellCache.lanes !== lanes) {
+    const cells = new Set();
+    for (const L of lanes) {
+      for (let cc = Math.floor((L.x - OX) / CELL); (cc * CELL + OX) < L.x + L.w; cc++)
+        for (let rr = Math.floor((L.y - OY) / CELL); (rr * CELL + OY) < L.y + L.h; rr++) {
+          const [x, y] = center(cc, rr);
+          if (escalatorSideBody(x, y)) cells.add(cc + ',' + rr);
+        }
+    }
+    escalatorBigCellCache = { lanes, cells };
+  }
+  return escalatorBigCellCache.cells.has(c + ',' + r);
+}
 // 階梯往哪邊帶（世界 x 的方向）：沒翻轉的圖右邊高，往上＝往右；左右翻轉、勾了「往下」各反一次
 const escalatorSideDir = L => (L.fx ? -1 : 1) * (L.stamp.escDown ? -1 : 1);
 // 站在側面手扶梯上的角色：左右走跟著斜坡上下、被階梯帶著走、不能超出扶手。回傳這一幀有沒有被會動的階梯帶著
