@@ -691,6 +691,8 @@ function tmapMiniBuild() {
     'background:rgba(0,4,10,.6);box-shadow:0 0 0 1px rgba(255,255,255,.14),0 4px 14px rgba(0,0,0,.45);font-family:"Microsoft JhengHei",sans-serif}' +
     '#navMinimap .nmap-head{display:flex;align-items:center;gap:4px;height:' + TMAP_MINI.head + 'px;padding:0 3px 0 8px;pointer-events:auto;touch-action:none;background:rgba(143,211,255,.08);border-bottom:1px solid rgba(143,211,255,.14)}' +
     '#navMinimap .nmap-title{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#dbe8f3;font-size:12px;font-weight:700}' +
+    '#navMinimap .nmap-foe{flex:none;padding:1px 6px;border-radius:6px;background:rgba(255,90,90,.16);color:#ff9a9a;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}' +   // 異質探測器：還剩幾隻
+    '#navMinimap .nmap-foe.zero{background:rgba(95,211,138,.16);color:#8fe6ad}' +
     '#navMinimap button,#navMinimapShow{display:grid;place-items:center;padding:0;border:0;border-radius:6px;cursor:pointer;color:#cfe2f0;background:rgba(255,255,255,.06);transition:background .12s,color .12s}' +
     '#navMinimap button{width:20px;height:17px}' +
     '#navMinimap button:hover,#navMinimapShow:hover{background:rgba(127,215,255,.28);color:#fff}' +
@@ -702,7 +704,7 @@ function tmapMiniBuild() {
   document.head.appendChild(css);
   const wrap = document.getElementById('wrap') || document.body;
   tmapMiniEl = document.createElement('div'); tmapMiniEl.id = 'navMinimap';
-  tmapMiniEl.innerHTML = '<div class="nmap-head"><span class="nmap-title">導航記錄器</span>' +
+  tmapMiniEl.innerHTML = '<div class="nmap-head"><span class="nmap-title">導航記錄器</span><span class="nmap-foe" title="異質探測器：這一區還剩幾隻異質體" hidden></span>' +
     '<button type="button" data-nmap="full" title="打開完整地圖（T-Pad 地圖，M 鍵）">' + MINIMAP_ICON_FULL + '</button>' +
     '<button type="button" data-nmap="hide" title="收起小地圖">' + MINIMAP_ICON_HIDE + '</button></div>';
   const cv = document.createElement('canvas'); cv.width = TMAP_MINI.w; cv.height = TMAP_MINI.h;
@@ -742,6 +744,7 @@ function tmapMiniUpdate() {
   const p = hidden ? { x: 0, y: 0 } : minimapPlace(tmapMiniEl, 'field', TMAP_MINI);
   if (ammo) ammo.style.right = hidden ? (TMAP_MINI.right + 34 + TMAP_MINI.gap) + 'px' : (p.x === 0 && p.y === 0) ? (TMAP_MINI.right + TMAP_MINI.w + TMAP_MINI.gap) + 'px' : '';
   if (hidden) return;
+  tmapMiniFoe();
   const m = MAP, st = tmapExploreState(m), ctx = tmapMiniCtx, S = TMAP_MINI.cell, W = TMAP_MINI.w, H = TMAP_MINI.h;
   const [pc, pr] = tmapCellOf(G.player), ox = W / 2 - pc * S, oy = H / 2 - pr * S;   // 格子 → 小地圖上的 px（溫特在正中間）
   const c0 = Math.max(0, Math.floor(-ox / S)), c1 = Math.min(m.cols - 1, Math.ceil((W - ox) / S));
@@ -786,6 +789,14 @@ function tmapMiniUpdate() {
   ctx.fillStyle = '#4aa3ff'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.stroke();
 }
 setInterval(tmapMiniUpdate, 100);
+// 帶著異質探測器：小地圖標題列右邊寫這一區還剩幾隻異質體（算法跟結算畫面同一個：js/core-clear.js 的 fieldEnemiesLeft）；清光了變綠色
+function tmapMiniFoe() {
+  const el = tmapMiniEl && tmapMiniEl.querySelector('.nmap-foe'); if (!el) return;
+  const on = typeof equipLv === 'function' && !!equipLv('detector') && typeof fieldEnemiesLeft === 'function';
+  const n = on ? fieldEnemiesLeft() : 0, text = on ? (n ? '剩 ' + n + ' 隻' : '已清光') : '';
+  if (el.hidden !== !on) el.hidden = !on;
+  if (el.textContent !== text) { el.textContent = text; el.classList.toggle('zero', on && !n); }
+}
 
 // M 鍵：有右下角小地圖的地方（基地，見 js/base-minimap.js；戰鬥區域要裝備慣性導航記錄器），打開 T-Pad 的「地圖」；地圖開著時再按一次＝關掉
 window.addEventListener('keydown', e => {

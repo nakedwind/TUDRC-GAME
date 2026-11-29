@@ -158,10 +158,14 @@ function markFullControl(quiet) {
   systemNotice('✓ ' + coreClearMapName() + ' 已徹底控制');
   if (typeof sfx === 'function') sfx('win');
 }
+// 這張地圖還剩幾隻異質體（活著的怪物＋躲在地底的老鼠）：結算畫面、右下角小地圖（帶異質探測器時，js/tpad-map.js）共用這一個算法
+function fieldEnemiesLeft() {
+  return G.enemies.filter(e => !e.dead && e.hp > 0).length + (typeof burrowLurkerCount === 'function' ? burrowLurkerCount() : 0);
+}
 // 結算畫面：統計最上面寫剩幾隻異質體；「返回應變中心」旁邊多一個「留下來繼續探索」
 function addCoreClearChoices() {
   const box = document.getElementById('ov-text'), ok = document.getElementById('ov-btn'); if (!box || !ok) return;
-  const left = G.enemies.filter(e => !e.dead && e.hp > 0).length + (typeof burrowLurkerCount === 'function' ? burrowLurkerCount() : 0);
+  const left = fieldEnemiesLeft();
   const note = document.createElement('p'); note.className = 'core-clear-note' + (G.fullControl ? ' full' : '');
   const b = G.battle || {}, t = sec => '<b>' + coreClearTimeText(sec) + '</b>';
   const times = b.coreClearTime != null && b.fullControlTime != null && Math.floor(b.fullControlTime) > Math.floor(b.coreClearTime)
