@@ -8,7 +8,7 @@ const WORLD_PICKUPS = {
   adrenaline: { item: 'adrenaline', name: '腎上腺素' },
   doorKey: { item: 'backroom-door-key', name: '後室門鑰匙' },
   pen: { item: 'graffiti', name: '塗鴉筆' },
-  medkit: { item: 'medkit', name: '醫療包' },
+  medkit: { item: 'firstaid', name: '急救包' },   // 地圖上舊的「醫療包」拾取點：11-29 合併後撿到急救包
   firstaid: { item: 'firstaid', name: '急救包' },
   anomalyFirstaid: { item: 'anomaly-firstaid', name: '異質急救包' },
 };
@@ -16,7 +16,7 @@ const WORLD_PICKUPS = {
 // 擺在深水裡時畫成小圖、浮在水面上載浮載沉（不是藏起來只剩亮點）；水被抽乾就躺在地上。撿的方式跟拾取亮點一樣（靠近按空白鍵）
 const WATER_PICKUP_TILES = {
   tile_interactive_water_pickup_almond: 'almond',
-  tile_interactive_water_pickup_medkit: 'medkit',
+  tile_interactive_water_pickup_medkit: 'firstaid',   // 水上的醫療包：撿到急救包
   tile_interactive_water_pickup_firstaid: 'firstaid',
   tile_interactive_water_pickup_anomaly_firstaid: 'anomalyFirstaid',
   tile_interactive_water_pickup_locker_key: 'key',
@@ -195,7 +195,6 @@ function rollRandomContainerLoot(x,y,where,ammoChance,ammoCount){   // ammoCount
     ()=>typeof tryEquipDrop==='function'&&tryEquipDrop('anomaly-firstaid',x,y),   // 異質急救包
     ()=>typeof tryEquipDrop==='function'&&tryEquipDrop('toolbox',x,y),   // 工具箱
     ()=>typeof tryEquipDrop==='function'&&tryEquipDrop('almond-water',x,y),   // 杏仁水
-    ()=>typeof tryEquipDrop==='function'&&tryEquipDrop('medkit',x,y),   // 醫療包
     ()=>typeof tryEquipDrop==='function'&&tryEquipDrop('firstaid',x,y),   // 急救包
     ()=>typeof tryEquipDrop==='function'&&tryEquipDrop('eye-drops',x,y),   // 眼藥水
     ()=>typeof tryEquipDrop==='function'&&tryEquipDrop('battery',x,y),   // 電池
@@ -221,6 +220,7 @@ function tryLockerFoodFind(x,y){
 // loot：地圖編輯器指定的內容物；沒指定＝隨機，開得出來的都是「物品」分類，那一類格子滿了就算滿
 const lockerLootIsBullet=loot=>loot?.kind==='bullet'||loot?.kind==='weapon';
 function lockerBagFull(loot){
+  if(loot&&loot.kind==='item'&&loot.id==='medkit')loot={...loot,id:'firstaid'};   // 醫療包 11-29 合併成急救包
   if(!loot)return bagUsedSlots(supplyInventory,'consumable')>=bagCapacity('consumable');
   if(loot.kind==='item')return carryRoom(loot.id)<=0;
   if(lockerLootIsBullet(loot))return typeof bulletRoom==='function'&&bulletRoom(loot.id)<=0;
@@ -235,6 +235,7 @@ function showLockerBagFull(loot,where){
 }
 // where：飄字裡說在哪裡找到的（彈藥箱也用這裡，js/flare.js）
 function grantLockerLoot(loot,where='置物櫃'){
+  if(loot&&loot.kind==='item'&&loot.id==='medkit')loot={...loot,id:'firstaid'};   // 地圖上以前設成醫療包的置物櫃：給急救包
   if(loot.kind==='empty')return;
   if(loot.kind==='item'){
     const item=itemById(loot.id);if(!item)return;

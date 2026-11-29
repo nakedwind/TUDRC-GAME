@@ -19,7 +19,7 @@ const LEAF_PILE = {
   slimeChance: .35,     // 燒完跳出小史萊姆的機率（剩下的機率＝什麼都沒有）
   slimes: [1, 3],       // 跳出幾隻小史萊姆（最少、最多）
   // 露出的小道具：id＝data/supplies.js 的道具（'shard'＝異質碎片），數字＝抽到的比重
-  items: { medkit: 3, 'almond-water': 3, firstaid: 2, banana: 2, toolbox: 1, adrenaline: 1, shard: 3 },
+  items: { firstaid: 4, 'almond-water': 3, banana: 2, toolbox: 1, adrenaline: 1, shard: 3 },
   shards: 2,            // 抽到異質碎片時掉幾顆
   ashHold: 1.5,         // 燒成灰燼後停幾秒，才開始被風吹散
   ashFade: 3,           // 灰燼花幾秒飄散、消失

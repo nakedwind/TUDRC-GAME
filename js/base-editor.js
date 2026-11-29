@@ -2578,7 +2578,7 @@ function refreshLockerControl() {
   if (!picked) return;
   const loot = picked.s?.lockerLoot;
   const select = document.getElementById('lockerLootItem'), qty = document.getElementById('lockerLootQty');
-  select.value = loot ? loot.kind === 'empty' ? 'empty' : loot.kind + ':' + loot.id : 'random';
+  select.value = loot ? loot.kind === 'empty' ? 'empty' : loot.kind + ':' + (loot.id === 'medkit' ? 'firstaid' : loot.id) : 'random';   // 以前設成醫療包的：11-29 合併後顯示成急救包（遊戲裡也是給急救包）
   qty.value = loot?.qty || 1; qty.disabled = !select.value.startsWith('item:');
 }
 // 電源開關、電源控制的電燈：設定電路編號（1～5），同編號的開關只控制同編號的燈（js/powered-lights.js）

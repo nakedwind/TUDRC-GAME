@@ -1,10 +1,10 @@
 /* ===== 下方資訊條的快捷欄：幾格可以在「設定 → 快捷鍵」調（QUICK_COUNT，預設 8 格、最多 10 格＝1～9、0）=====
-   ・新拿到的道具（之前沒有、現在有）會依拿到的順序自動放進第一個空格；預設 1＝醫療包、2＝杏仁水。
+   ・新拿到的道具（之前沒有、現在有）會依拿到的順序自動放進第一個空格；預設 1＝急救包、2＝杏仁水。
      自己拿掉的不會馬上又放回去：要等用完、之後再拿到才會自動放。
    ・設定方式：打開背包，把道具拖到下方的快捷格；或在背包的說明欄按格子的數字鍵。
      快捷格之間也可以拖來拖去（兩格互換）；對快捷格按右鍵、或把它拖回背包＝拿掉。
    ・同一種道具只會在一格（放到別格＝搬過去）。用完（×0）就從快捷欄拿掉；之後再拿到，會優先放回原本那一格（那格還空著的話）。
-   ・可以放的：補 HP／SP 的道具（醫療包、杏仁水、保溫杯）、急救包、異質急救包（按了選要治療的隊員）、腎上腺素、塗鴉筆。零食飲料是送禮用的。
+   ・可以放的：補 SP 的道具（杏仁水、保溫杯）、急救包（範圍補血）、異質急救包（救最近倒下的隊員）、腎上腺素、塗鴉筆。零食飲料是送禮用的。
    ・設定存在 tudrc_quickslots_v1（js/new-game.js 的進度清單：開新遊戲會重設、存檔欄位會一起存）。
      內容：{ slots：每一格放什麼, seen：已經自動放過的道具 }；以前的 Q／E／Z／X 讀進來時搬到 1～4。
    必須在 js/shop.js、js/backpack.js、js/equipment.js、js/graffiti.js 之後載入（這裡的 renderQuickSupplies 取代 shop.js 的同名函式）。
@@ -19,7 +19,7 @@ let QUICK_KEYS = (() => {
   return QUICK_ALL_KEYS.slice(0, Math.max(QUICK_COUNT.min, Math.min(QUICK_COUNT.max, n | 0)));
 })();
 const QUICK_DEFAULT = Object.fromEntries(QUICK_ALL_KEYS.map(k => [k, null]));
-QUICK_DEFAULT['1'] = 'medkit'; QUICK_DEFAULT['2'] = 'almond-water';
+QUICK_DEFAULT['1'] = 'firstaid'; QUICK_DEFAULT['2'] = 'almond-water';
 const quickSeen = new Set();   // 已經自動放過的道具（自己拿掉的不會再自動放回去；用完了才清掉）
 let quickSlots = (() => {
   try {
@@ -32,7 +32,8 @@ let quickSlots = (() => {
       }
       if (s.slots && typeof s.slots === 'object') {
         // 舊的紅／藍／黑塗鴉筆換成同一支（同一種道具只能在一格，重複的格子清空）
-        const OLD_PENS = { 'graffiti-red': 'graffiti', 'graffiti-blue': 'graffiti', 'graffiti-black': 'graffiti' }, used = new Set();
+        // 醫療包 11-29 跟急救包合併：放醫療包的格子變成急救包
+        const OLD_PENS = { 'graffiti-red': 'graffiti', 'graffiti-blue': 'graffiti', 'graffiti-black': 'graffiti', medkit: 'firstaid' }, used = new Set();
         (Array.isArray(s.seen) ? s.seen : []).forEach(id => quickSeen.add(OLD_PENS[id] || id));
         return Object.fromEntries(QUICK_ALL_KEYS.map(k => {
           const id = OLD_PENS[s.slots[k]] || s.slots[k] || null;
@@ -130,8 +131,8 @@ function useQuickSlot(slot) {
   if (it.act === 'eyedrops') { if (typeof useEyeDrops === 'function') useEyeDrops(); return; }   // 眼藥水（js/equipment.js）
   if (it.act === 'food') { if (typeof useFood === 'function') useFood(it.id); return; }   // 怪物掉的食物（js/food.js）
   if (it.act === 'toolbox') { if (typeof useToolbox === 'function') useToolbox(); return; }   // 工具箱：修身邊 1.5 格內的建築（js/equipment.js）
-  if (it.act === 'firstaid') { if (typeof useFirstAid === 'function') useFirstAid(); return; }   // 急救包、異質急救包：選要治療的隊員（js/equipment.js；再按一次＝取消）
-  useSupply(it.id);   // 醫療包、杏仁水…（js/shop.js）
+  if (it.act === 'firstaid') { if (typeof useFirstAid === 'function') useFirstAid(it.id); return; }   // 急救包：範圍補血；異質急救包：救最近倒下的隊員（js/equipment.js）
+  useSupply(it.id);   // 杏仁水、保溫杯…（js/shop.js）
 }
 window.addEventListener('keydown', e => {
   const k = e.key;   // 1～9、0 裡現在有用到的格子（數字鍵盤的也算）

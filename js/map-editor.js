@@ -3760,7 +3760,7 @@ function refreshLockerControl() {
   document.getElementById('lockerLootTitle').textContent = picked.ammo ? '彈藥箱內容：' : '置物櫃內容：';
   select.options[0].textContent = picked.ammo ? '隨機掉落（原設定，子彈比較多）' : '隨機掉落（原設定）';
   select.options[1].textContent = picked.ammo ? '空箱' : '空櫃';
-  select.value = loot ? loot.kind === 'empty' ? 'empty' : loot.kind + ':' + loot.id : 'random';
+  select.value = loot ? loot.kind === 'empty' ? 'empty' : loot.kind + ':' + (loot.id === 'medkit' ? 'firstaid' : loot.id) : 'random';   // 以前設成醫療包的：11-29 合併後顯示成急救包（遊戲裡也是給急救包）
   select.querySelectorAll('option[data-story]').forEach(o => { o.hidden = o.value !== select.value; });   // 劇情道具、零食、飲料：只有本來就設成它的櫃子看得到
   qty.value = loot?.qty || 1; qty.disabled = !select.value.startsWith('item:');
 }

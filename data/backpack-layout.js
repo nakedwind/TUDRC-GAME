@@ -127,9 +127,6 @@ const BACKPACK_LAYOUT = {
     "item:charm": {
       "size": 50
     },
-    "item:medkit": {
-      "size": 65
-    },
     "item:firstaid": {
       "size": 60
     },

@@ -4543,7 +4543,7 @@ const SHARED_TILES = [
   },
   {
     "id": "tile_interactive_water_pickup_medkit",
-    "name": "水上拾取（醫療包）",
+    "name": "水上拾取（醫療包→撿到急救包）",
     "role": "floor",
     "file": "images/items/medical-kit-small.png",
     "w": 1,

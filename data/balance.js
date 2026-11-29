@@ -14,13 +14,17 @@ const START = {
 // ---- 疏導（點哨兵降汙染）----
 const SOOTHE = {
   cost: 30,   // 每次疏導花多少嚮導能量
-  heal: 55,   // 每次疏導降多少汙染值
-  time: 1.5,  // 溫特疏導隊員要幾秒（進度條跑完才算成功；期間溫特和隊員都不能動，js/channel-actions.js）
+  heal: 30,   // 每次疏導，範圍內每位哨兵降多少汙染值（11-29 從 55 改 30，因為改成範圍疏導）
+  time: 1.5,  // 溫特疏導要幾秒（進度條跑完才算成功；期間溫特不能動，js/channel-actions.js）
+  area: 2.5,  // 範圍疏導：以溫特為中心，幾格內需要疏導的哨兵一起降（SP 只扣一次）
+  calmBerserk: 59,   // 暴走的哨兵被疏導到：一定解除暴走，負荷最多剩這麼多（暴走要降到 60 以下才解除）
+  ashHeal: 55,       // 疏導室的亞許一位一位疏導，每次降多少（js/vitals.js；不跟著範圍疏導變少）
 };
-// 玩家親自補血、疏導的方式（疏導、急救包、醫療包都算）：乘在上面的 SOOTHE、data/equipment.js 的 FIRST_AID、醫療包的恢復量上
+// 玩家親自補血、疏導的方式（疏導、急救包都算）：乘在上面的 SOOTHE、data/equipment.js 的 FIRST_AID 上
 //   time：花的時間 ×幾倍（小＝比較快）　amount：補的血／降的負荷 ×幾倍
 //   area：範圍（格）＝身邊這麼多格內需要的人一起補（補血連自己也算）；沒寫＝一對一，只有選的那個人
-//   花的 SP、急救包、醫療包都只算一次
+//   花的 SP、急救包都只算一次
+//   （11-29 起急救包、疏導本來就是範圍效果，範圍取 area 和 SOOTHE.area／FIRST_AID.area 比較大的那個）
 const CARE_STYLE = {
   winter: { time: 0.75, amount: 1.3 },            // 溫特：一對一，比較快、補比較多
   eldrin: { time: 1.3, amount: 0.7, area: 3 },    // 艾德林帶隊：範圍，比較慢、補比較少
@@ -53,10 +57,10 @@ const RESCUE_DOG_HANDLERS = ['eldrin', 'avaren'];
 const NEWBIE_START = {
   mapId: 'map_a46c5e1a-9802-4db5-a3b9-486b4649c206',
   team: ['avaren', 'eldrin', 'colyn'],
-  box: { medkit: 6, firstaid: 7, 'almond-water': 7 },
+  box: { firstaid: 10, 'almond-water': 7 },   // 11-29 醫療包合併進急救包
   guideKit: { firstaid: 3, 'almond-water': 3 },
   flares: 10,         // 溫特身上的照明彈（已裝進彈匣）
-  bag: { medkit: 2, 'almond-water': 2, firstaid: 1 },   // 溫特背包一開始就有的補品（只在第一次進新手區時給一次，js/tutorial.js 的 tutorialStartBag）
+  bag: { firstaid: 3, 'almond-water': 2 },   // 溫特背包一開始就有的補品（只在第一次進新手區時給一次，js/tutorial.js 的 tutorialStartBag）
   gear: ['helmet'],    // 已經擁有、放在裝備箱裡（不穿上）的防具（data/equipment.js 的 id）
   monsterHp: .5,       // 怪物血量倍率（.5＝一半；異質核心不算）
   builds: ['searchlight', 'landmine', 'roadblocks', 'deco_oil_tank'],   // 能蓋的建築（探照燈、地雷、路障、油箱；js/build.js 的 buildAllowedHere）

@@ -124,7 +124,7 @@ const achieveBattleRec = () => G.battle.achv || (G.battle.achv = { medkits: 0, a
 function achieveOnSupply(item) {
   if (!item || typeof MAP_SAFE === 'undefined' || MAP_SAFE || !G || !G.battle) return;
   const b = achieveBattleRec();
-  if (item.use === 'hp') b.medkits++;
+  if (item.use === 'hp' || item.id === 'firstaid') b.medkits++;   // 用了急救包（以前是醫療包；欄位名字沿用 medkits）
   else if (item.use === 'sp') { b.almond++; achieveMax('almondInBattle', b.almond); }
 }
 // 進入戰鬥地圖、出勤隊伍出場（js/game.js 的 newGame）：「同時帶著○○出勤」

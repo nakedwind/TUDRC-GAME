@@ -261,7 +261,7 @@ function stepLeaving(t, dt) {
 }
 
 // ---- 疏導室：請亞許幫忙疏導（對話框的「🫶 請亞許疏導」）----
-// 亞許一位一位走過去，站定閉眼疏導 ashSootheTime 秒，每次降 SOOTHE.heal 負荷；負荷降到 0 才換下一位，沒人要疏導就回去平常的位置
+// 亞許一位一位走過去，站定閉眼疏導 ashSootheTime 秒，每次降 SOOTHE.ashHeal 負荷；負荷降到 0 才換下一位，沒人要疏導就回去平常的位置
 let ashJob = null;
 const ashNpc = () => (G.npcs || []).find(n => n.id === VITALS.ash) || null;
 const ashTargets = () => G.towers.filter(t => t.hp > 0 && !TYPES[t.type].guide && (t.taint > 0 || t.berserk) && !t.vitalsLeaving);
@@ -296,7 +296,7 @@ function updateAshSoothe(dt) {
   if (typeof spawnSootheMotes === 'function') spawnSootheMotes([ash, t], VITALS.ashSootheColor, dt, ashJob);
   if (ashJob.t > 0) return;
   const before = t.taint || 0;
-  t.taint = Math.max(0, before - SOOTHE.heal * (typeof equipSootheMul === 'function' ? equipSootheMul(null, t.type) : 1)); if (t.berserk && t.taint < 60) t.berserk = false;   // 跟溫特疏導一次一樣的量
+  t.taint = Math.max(0, before - (SOOTHE.ashHeal || SOOTHE.heal) * (typeof equipSootheMul === 'function' ? equipSootheMul(null, t.type) : 1)); if (t.berserk && t.taint < 60) t.berserk = false;   // 亞許一次降的量：data/balance.js 的 SOOTHE.ashHeal
   spawnSootheEffect(t.x, t.y - 8, VITALS.ashSootheColor, t);
   if (typeof sfxAt === 'function') sfxAt('sootheEnd', t.x, t.y, .5, 'ash-soothe-end');
   sentryStatus(t, '負荷 -' + Math.round(before - t.taint), '#7ee0c0');

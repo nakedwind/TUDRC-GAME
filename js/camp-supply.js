@@ -1,5 +1,5 @@
 // ============================================================
-//  營地物資箱：放醫療包、杏仁水、急救包（溫特也可以拿、可以補；嚮導拿杏仁水和急救包）
+//  營地物資箱：放急救包、杏仁水、電池（溫特也可以拿、可以補；嚮導拿杏仁水和急救包）
 //  ・箱子是地圖上放的「物資箱」物件（地圖編輯器的素材 tile_field_supply_box）；同一張地圖放幾個都共用同一份物資。第一次在這張地圖出任務時補滿 start 的數量，
 //    之後用掉就少了；第一次出勤只給 start 的數量，之後每次從應變中心出勤，急救包、杏仁水、電池各「多給」sortie 的數量（箱子放不下就只給放得下的；醫療包不補，要自己帶）。
 //    直接「重新開始」不算出勤，不會補。
@@ -11,10 +11,10 @@
 const CAMP_SUPPLY = {
   slots: 12,                                   // 箱子幾格
   stack: 20,                                   // 一格放幾個（同種物品每 20 個佔一格，跟背包一樣）：12 格最多 240 個
-  items: ['medkit', 'almond-water', 'firstaid', 'battery'],  // 能放什麼（電池：戴照明頭盔的隊友沒有備用電池時回來拿，js/squad-battery.js）
-  start: { medkit: 7, 'almond-water': 6, firstaid: 7, battery: 2 },   // 第一次出任務時箱子裡有多少
+  items: ['firstaid', 'almond-water', 'battery'],  // 能放什麼（電池：戴照明頭盔的隊友沒有備用電池時回來拿，js/squad-battery.js）
+  start: { firstaid: 10, 'almond-water': 6, battery: 2 },   // 第一次出任務時箱子裡有多少（11-29 醫療包 7＋急救包 7 合併成急救包 10）
   sortie: { 'almond-water': 2, firstaid: 2, battery: 2 },                 // 第二次出勤起，每次從應變中心出勤多給幾個（應變中心配發；第一次只有 start 的數量）
-  guideItems: ['firstaid', 'almond-water'],                   // 嚮導身上帶的（醫療包是給溫特自己用的）
+  guideItems: ['firstaid', 'almond-water'],                   // 嚮導身上帶的
   carry: 5,                                    // 嚮導每樣最多帶幾個
   minTaint: 30,                                // 隊員汙染到多少，嚮導才會花 SP 疏導（太少不浪費）
   minHeal: 30,                                 // 隊員少多少血，嚮導才會花一個急救包補血
@@ -27,7 +27,7 @@ const CAMP_SUPPLY = {
 const isSupplyBoxId = id => id === CAMP_SUPPLY.box.id || !!CAMP_SUPPLY.boxSkins[id];
 const supplyBoxArt = id => CAMP_SUPPLY.boxSkins[id] || CAMP_SUPPLY.box.art;
 const CAMP_SUPPLY_KEY = 'tudrc_camp_supply_v1';
-const SUPPLY_KEY_OF = { medkit: 'medkit', 'almond-water': 'almond' };
+const SUPPLY_KEY_OF = { 'almond-water': 'almond' };
 let campSupplyData = {};
 try { const d = JSON.parse(localStorage.getItem(CAMP_SUPPLY_KEY) || '{}'); if (d && typeof d === 'object') campSupplyData = d; } catch (_) {}
 function saveCampSupply() { try { localStorage.setItem(CAMP_SUPPLY_KEY, JSON.stringify(campSupplyData)); } catch (_) {} }
@@ -41,6 +41,9 @@ function campBox() {
     saveCampSupply();
   }
   if (!campSupplyData[id]) { campSupplyData[id] = { ...CAMP_SUPPLY.start }; saveCampSupply(); }
+  if ('medkit' in campSupplyData[id]) {   // 舊存檔的箱子還有醫療包（11-29 已跟急救包合併）：一個換一個急救包
+    const b = campSupplyData[id]; b.firstaid = (b.firstaid || 0) + (b.medkit || 0); delete b.medkit; saveCampSupply();
+  }
   else if (CAMP_SUPPLY.items.some(k => !(k in campSupplyData[id]))) {   // 舊存檔的箱子沒有後來加的物品（急救包）：補上初始數量
     for (const k of CAMP_SUPPLY.items) if (!(k in campSupplyData[id])) campSupplyData[id][k] = CAMP_SUPPLY.start[k] || 0;
     saveCampSupply();

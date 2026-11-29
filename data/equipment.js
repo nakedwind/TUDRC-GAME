@@ -130,7 +130,7 @@ const GEAR_V1_SQUAD_MAP = { 'sg-vest': 'vest_light', 'sg-gloves': 'gloves', 'sg-
 // 戰鬥區域掉落的機率（裝備：還沒拿到的時候；拿到之後就不會再掉）
 const EQUIP_DROPS = { detector: .5 };
 // 後室道具掉落的機率（data/supplies.js 的道具，可以重複拿）：平安符＝順順宮帽、保溫杯＝置物櫃、腎上腺素＝置物櫃（打怪不會掉）、異質急救包＝置物櫃
-const ITEM_DROPS = { charm: .35, thermos: .4, adrenaline: .2, 'anomaly-firstaid': .15, toolbox: .25, 'almond-water': .35, medkit: .3, firstaid: .2, 'eye-drops': .1, battery: .3 };   // charm＝順順宮帽掉的；其他：置物櫃、沒指定內容物的彈藥箱都會抽（一次只開出一樣：先抽子彈，沒中才從這些打亂抽一樣，js/storage-lockers.js）
+const ITEM_DROPS = { charm: .35, thermos: .4, adrenaline: .2, 'anomaly-firstaid': .15, toolbox: .25, 'almond-water': .35, firstaid: .35, 'eye-drops': .1, battery: .3 };   // charm＝順順宮帽掉的；其他：置物櫃、沒指定內容物的彈藥箱都會抽（一次只開出一樣：先抽子彈，沒中才從這些打亂抽一樣，js/storage-lockers.js）
 // 置物箱（沒指定內容物的）也有機會開到烤熟的食物：chance＝在「沒抽到子彈之後」被抽中的機率（跟上面 ITEM_DROPS 一起打亂抽，一次只給一樣），抽中就從 items 隨機挑一種；彈藥箱不會開到（js/storage-lockers.js）
 const LOCKER_FOOD = { chance: .3, items: ['grilled-banana', 'grilled-milkfish-belly', 'grilled-fish-slice', 'grilled-loofah', 'roasted-egg'] };
 // 工具箱（道具）：走到受損的建築旁邊按 R（或快捷欄、背包使用）。radius＝溫特身邊幾格內的建築才修得到；
@@ -140,8 +140,10 @@ const TOOLBOX = { repair: .3, radius: 1.5, time: 1.5 };
 const ADRENALINE = { speed: .45, dur: 8, side: 2, slow: .3 };
 // 眼藥水（道具）：dur 秒內黑幕的濃度改成 darkness（原本 data/balance.js 的 LIGHT.darkness＝1 全黑）；只改看起來多黑，照不照得到光（微笑者咬不咬）不變
 const EYE_DROPS = { dur: 180, darkness: .85 };
-// 急救包（道具，按 H）：heal 治療量、time 處理傷口要站著幾秒、reach 幾格內的隊員
-const FIRST_AID = { heal: 30, time: 2.5, reach: 1.8, reviveHp: .3 };   // time：急救要幾秒（進度條跑完才算成功）   // reviveHp：異質急救包救回倒下的隊員時，HP 變成幾成
+// 急救包（道具，快捷鍵 1）：11-29 跟醫療包合併、改成範圍補血
+//   heal：範圍內每個人補多少 HP（溫特自己也算）　area：以溫特為中心幾格內　time：要站著不動幾秒
+//   reach：異質急救包救倒下的隊員要站多近（格）　guideHeal：跟隊的嚮導用急救包補血，每人補多少（維持原本的 30）
+const FIRST_AID = { heal: 25, area: 2.5, time: 2.5, reach: 1.8, reviveHp: .3, guideHeal: 30 };   // time：急救要幾秒（進度條跑完才算成功）   // reviveHp：異質急救包救回倒下的隊員時，HP 變成幾成
 
 // 武器升級（找諾亞）：Lv1 是原本的樣子；cost：[升到 Lv2, 升到 Lv3, 升到 Lv4, 升到 Lv5]
 // 測試用：true＝所有槍都解鎖，每次開遊戲彈藥補滿（測完改成 false）

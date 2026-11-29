@@ -1408,15 +1408,16 @@ function finishSoothe(t) {
   if (G.guide < cost) { sfx('error'); sentryStatus(t, '嚮導能量不足', '#ff8f8f', true); return; }
   G.guide -= cost;
   const amount = Math.round(SOOTHE.heal * careStyle().amount);   // 溫特：降比較多；艾德林：降比較少但身邊的哨兵一起（data/balance.js 的 CARE_STYLE）
-  const list = typeof careTargets === 'function' ? careTargets(t, o => !TYPES[o.type].guide && ((o.taint || 0) > 0 || o.berserk), false) : [t];
+  const list = typeof careTargets === 'function' ? careTargets(t, o => !TYPES[o.type].guide && ((o.taint || 0) > 0 || o.berserk), false, SOOTHE.area) : [t];   // 範圍疏導：溫特身邊 SOOTHE.area 格內的哨兵一起（點的那位一定算）
   for (const o of list) {
     const amt = Math.round(amount * (typeof equipSootheMul === 'function' ? equipSootheMul(PLAYER_CHARACTER, o.type) : 1));   // 共感手環：疏導的人、被疏導的哨兵戴著都降更多（疊加）
     o.taint = Math.max(0, o.taint - amt);
+    if (o.berserk) o.taint = Math.min(o.taint, SOOTHE.calmBerserk ?? 59);   // 暴走的哨兵：疏導一次一定解除（負荷最多剩 SOOTHE.calmBerserk）
     if (o.berserk && o.taint < 60) o.berserk = false;
     spawnSootheEffect(o.x, o.y - 8, SOOTHE_COLORS[PLAYER_CHARACTER] || SOOTHE_COLORS.winter, o);   // 玩家溫特疏導：藍色（操作艾德林時用艾德林的綠色），光環跟隨哨兵
     sentryStatus(o, '負荷 -' + amt, '#7ee0c0');
   }
-  if (list.length > 1) spawnSootheCast(G.player, SOOTHE_COLORS[PLAYER_CHARACTER] || SOOTHE_COLORS.winter, careStyle().area * CELL);   // 範圍疏導：腳下的光圈
+  if (list.length > 1) spawnSootheCast(G.player, SOOTHE_COLORS[PLAYER_CHARACTER] || SOOTHE_COLORS.winter, Math.max(careStyle().area || 0, SOOTHE.area || 0) * CELL);   // 範圍疏導：腳下的光圈
   sfx('sootheEnd');   // 疏導成功：「疏導2」音效
   addStat('soothes');   // 成就：親自疏導次數
   updateHUD();

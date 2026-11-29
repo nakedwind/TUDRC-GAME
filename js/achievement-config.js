@@ -24,7 +24,7 @@ const ACHIEVE_STATS = [
   { id: 'acidDeaths', name: '溫特被阿瓦倫的腐蝕波及而倒下' },
   { id: 'pistolDamage', name: '溫特用手槍造成的傷害（累計）' },
   { id: 'flawlessWins', name: '守住營地，而且營地完全沒受傷' },
-  { id: 'controlNoMedkit', name: '一場戰鬥都沒用醫療包就徹底控制區域' },
+  { id: 'controlNoMedkit', name: '一場戰鬥都沒用急救包就徹底控制區域' },
   { id: 'fastWins', name: '10 分鐘內打贏（守住營地或徹底控制區域）' },
   { id: 'brokeInBattle', name: '在戰鬥中把經費花到 0' },
   { id: 'almondInBattle', name: '一場戰鬥中喝最多幾瓶杏仁水（含保溫杯）' },

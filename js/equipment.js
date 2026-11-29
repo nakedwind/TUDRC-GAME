@@ -451,32 +451,63 @@ function drawRepairPrompt() {
   ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#e6ebf2'; ctx.textAlign = 'left'; ctx.fillText(label, left + kw, y + 15);
   ctx.restore();
 }
-// ---- 急救包（道具，H）：先點左上角的隊員頭像，選要治療誰（倒地的也行） ----
-// ・不能用在溫特自己身上：溫特補血請用醫療包。
-// ・按 H 或點下方的「急救包」按鈕 → 進入「選隊員」：滑鼠停在哪位隊員的頭像上，那位就會發光＋出現箭頭（樣式在 css/style.css）。
-//   急救包按鈕上方也會出現一排隊員小頭像，點那裡也可以選。
-// ・大家都沒有受傷：提示「沒有人受傷」，不能用。
-// ・點頭像＝治療那位隊員（要站在他旁邊 FIRST_AID.reach 格內）；滿血、太遠時，溫特頭上會浮出「沒有受傷」「距離太遠了」。
-// ・再按一次 H／急救包按鈕、按 Esc、按右鍵或點地圖＝取消。
+// ---- 急救包（道具，快捷鍵 1／背包「使用」）：11-29 跟醫療包合併，改成範圍補血 ----
+// ・用了之後溫特站著不動 FIRST_AID.time 秒（頭上進度條），跑完時「溫特身邊 FIRST_AID.area 格內」受傷的人每人補 FIRST_AID.heal HP，溫特自己也算。
+// ・不用選隊員：附近（含自己）有人受傷就能用；都沒受傷：提示「附近沒有人受傷」，不會用掉。
+// ・走到受傷的隊員旁邊按 F 也一樣是範圍補血。
+// ・一次只用掉一個急救包，補到幾個人都一樣。
+// ・異質急救包（anomaly-firstaid）：救回倒下的隊員（一次一位，要站在他旁邊 FIRST_AID.reach 格內，HP 變 FIRST_AID.reviveHp）。
+//   在背包按「使用」／快捷鍵：救最近的那位倒下的隊員；或走到倒下的隊員旁邊按 F。
+// ・以前「按 H 選隊員頭像」的選擇模式已經不會再打開（firstAid.picking 一直是 false），相關畫面程式先留著。
 const firstAid = { channel: null, picking: false, hover: null };
-// 急救包（firstaid）只能幫還站著的隊員補血；異質急救包（anomaly-firstaid）才能救回倒下的隊員（HP 變 FIRST_AID.reviveHp）
 const aidKits = () => itemCount('firstaid') + itemCount('anomaly-firstaid');
 const aidKitFor = t => (t.hp <= 0 ? 'anomaly-firstaid' : 'firstaid');   // 這位隊員要用哪一種急救包
 const aidUsableOn = t => !!t && (t.hp <= 0 ? itemCount('anomaly-firstaid') > 0 : t.hp < t.maxhp && itemCount('firstaid') > 0);
-function useFirstAid() {
+const aidHurt = o => o.hp > 0 && o.hp < o.maxhp && !(typeof hospitalResting === 'function' && hospitalResting(o));   // 需要補血的人（住院中的不算）
+// 現在用急救包會補到誰（溫特自己＋身邊 FIRST_AID.area 格內受傷的隊員）
+const aidAreaTargets = () => !G || !G.player ? [] : typeof careTargets === 'function' ? careTargets(null, aidHurt, true, FIRST_AID.area) : (aidHurt(G.player) ? [G.player] : []);
+// 背包「使用」、快捷鍵：kit＝用哪一種（沒寫＝一般急救包）
+function useFirstAid(kit) {
   if (!G?.player || G.player.hp <= 0 || firstAid.channel) return;
-  if (firstAid.picking) { cancelFirstAidPick(); return; }   // 再按一次＝取消
-  if (aidKits() <= 0) { sfx('error'); flash('沒有急救包了', G.player.x, G.player.y - 54, '#c9d3dc'); return; }
-  if (MAP_SAFE) { sfx('error'); flash('戰鬥中才能用', G.player.x, G.player.y - 54, '#c9d3dc'); return; }
-  if (!(G.towers || []).length) { sfx('error'); flash('沒人需要治療', G.player.x, G.player.y - 54, '#c9d3dc'); return; }
-  if (!G.towers.some(aidUsableOn)) {
-    const downedOnly = G.towers.some(t => t.hp <= 0) && !G.towers.some(t => t.hp > 0 && t.hp < t.maxhp);
-    sfx('aidCannot'); flash(downedOnly ? '需要異質急救包' : itemCount('firstaid') <= 0 && G.towers.some(t => t.hp > 0 && t.hp < t.maxhp) ? '沒有急救包了' : '沒有人受傷', G.player.x, G.player.y - 54, '#c9d3dc'); return;
+  if (kit === 'anomaly-firstaid') { reviveNearest(); return; }
+  startAreaFirstAid();
+}
+// 範圍補血：開始站著包紮
+function startAreaFirstAid() {
+  const p = G && G.player;
+  if (!p || p.hp <= 0 || firstAid.channel) return false;
+  if (typeof playerChannel !== 'undefined' && playerChannel) return false;   // 正在做別的事
+  if (itemCount('firstaid') <= 0) { sfx('error'); flash('沒有急救包了', p.x, p.y - 54, '#c9d3dc'); return false; }
+  if (!aidAreaTargets().length) { showFirstAidTip('附近沒有人受傷'); return false; }
+  const v = FIRST_AID;
+  firstAid.channel = startChannel({ kind: 'firstaid', total: v.time * careStyle().time, target: p, heal: Math.round(v.heal * careStyle().amount), kit: 'firstaid', label: '急救中', color: '#79dbad',
+    onTick: dt => { if (typeof spawnSootheMotes === 'function') spawnSootheMotes([p], [121, 219, 173], dt, firstAid); },   // 包紮期間：溫特身邊飄綠色小光點
+    onDone: finishAreaFirstAid, onCancel: () => { firstAid.channel = null; if (SFX.fadeOut) SFX.fadeOut('first-aid-start', .3); } });
+  if (firstAid.channel) SFX.play('aidStart', 1, 'first-aid-start');   // 開始急救：「補血」音效；急救完成時播「疏導」
+  return !!firstAid.channel;
+}
+function finishAreaFirstAid() {
+  const c = firstAid.channel; firstAid.channel = null; if (!c || !G || !G.player) return;
+  const list = aidAreaTargets();
+  if (!list.length) { showFirstAidTip('附近沒有人受傷'); return; }   // 包紮完大家都已經滿血了：不用掉
+  if (itemCount('firstaid') <= 0) return;
+  consumeItem('firstaid');
+  if (typeof achieveOnSupply === 'function') achieveOnSupply({ id: 'firstaid' });   // 成就：一場戰鬥用了幾個急救包
+  for (const o of list) {
+    const before = o.hp; o.hp = Math.min(o.maxhp, o.hp + c.heal);
+    if (o.hp - before >= 1) flash('+' + Math.round(o.hp - before) + ' HP', o.x, o.y - 50, '#79dbad', 1.6);
+    for (let i = 0; i < 5; i++) G.effects.push({ ember: true, x: o.x + (Math.random() - .5) * 26, y: o.y - 10, vx: 0, vy: -40 - Math.random() * 30, r: 2, life: .7, life0: .7, color: '#9ff0c0' });
   }
-  firstAid.picking = true; firstAid.hover = null;
-  sfx('menu');
-  flash('⛑️ 選擇隊員', G.player.x, G.player.y - 54, '#9ff0c0', 1.8);
-  refreshFirstAidPick();
+  if (typeof spawnSootheCast === 'function') spawnSootheCast(G.player, [121, 219, 173], Math.max(careStyle().area || 0, FIRST_AID.area) * CELL);   // 腳下的綠色光圈：看得出補到多大範圍
+  sfx('soothe'); if (typeof updateHUD === 'function') updateHUD();
+}
+// 異質急救包：救最近的那位倒下的隊員
+function reviveNearest() {
+  const p = G.player;
+  if (itemCount('anomaly-firstaid') <= 0) { sfx('error'); flash('沒有異質急救包了', p.x, p.y - 54, '#c9d3dc'); return; }
+  const down = (G.towers || []).filter(t => t.hp <= 0).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+  if (!down) { showFirstAidTip('沒有倒下的隊員'); return; }
+  firstAidOn(down);
 }
 function cancelFirstAidPick() {
   if (!firstAid.picking) return;
@@ -488,31 +519,30 @@ function refreshFirstAidPick() {   // 下方按鈕、左上角隊員欄跟著更
   if (typeof applySquadCollapse === 'function') applySquadCollapse();   // 隊員欄收起來時：選隊員的期間先展開
   if (typeof renderFieldSquadHud === 'function') renderFieldSquadHud();
 }
-function showFirstAidTip(text) {   // 溫特頭上浮出的提示（往上飄、慢慢淡掉；跟「選擇要治療的隊員」同樣的樣子）
+function showFirstAidTip(text) {   // 溫特頭上浮出的提示（往上飄、慢慢淡掉）
   sfx('error');
   flash('⛑️ ' + text, G.player.x, G.player.y - 54, '#9ff0c0', 1.4);
 }
-// 在「選隊員」時點了某位隊員的頭像
+// 在「選隊員」時點了某位隊員的頭像（舊的選擇模式，現在不會打開）
 function firstAidPickMember(type) {
   const t = (G.towers || []).find(m => m.type === type);
   if (t) firstAidOn(t);
 }
-// 對這位隊員用急救包（選隊員頭像、或靠近按 F 都會走這裡）
+// 走到某位隊員旁邊按 F：還站著＝範圍補血；倒下了＝用異質急救包救他
 function firstAidOn(t) {
   const p = G && G.player;
   if (!p || !t || p.hp <= 0 || firstAid.channel) return;
+  if (t.hp > 0) { startAreaFirstAid(); return; }
+  if (itemCount('anomaly-firstaid') <= 0) { showFirstAidTip('要用異質急救包才能救回來'); return; }   // 倒下的隊員：一般急救包救不回來
   if (MAP_SAFE) { sfx('error'); flash('戰鬥中才能用', p.x, p.y - 54, '#c9d3dc'); return; }
-  if (t.hp <= 0 && itemCount('anomaly-firstaid') <= 0) { showFirstAidTip('要用異質急救包才能救回來'); return; }   // 倒下的隊員：一般急救包救不回來
-  if (t.hp > 0 && t.hp >= t.maxhp) { showFirstAidTip('沒有受傷'); return; }   // 滿血不能用
-  if (t.hp > 0 && itemCount('firstaid') <= 0) { cancelFirstAidPick(); sfx('error'); flash('沒有急救包了', p.x, p.y - 54, '#c9d3dc'); return; }
   if (Math.hypot(t.x - p.x, t.y - p.y) > equipAidReach()) { showFirstAidTip('距離太遠了'); return; }   // 要走到隊員旁邊
   cancelFirstAidPick();
   const v = FIRST_AID;
   if (typeof playerChannel !== 'undefined' && playerChannel) return;   // 正在做別的事
-  // 站著不動處理傷口：進度條跑完才治好（js/channel-actions.js；溫特和隊員都不能動）
-  firstAid.channel = startChannel({ kind: 'firstaid', total: v.time * careStyle().time, target: t, heal: Math.round(v.heal * careStyle().amount), kit: aidKitFor(t), label: t.hp <= 0 ? '救援中' : '急救中', color: '#79dbad',   // 秒數、補血量：溫特快又多、艾德林慢又少但範圍（data/balance.js 的 CARE_STYLE）
+  // 站著不動處理傷口：進度條跑完才救回來（js/channel-actions.js；溫特和隊員都不能動）
+  firstAid.channel = startChannel({ kind: 'firstaid', total: v.time * careStyle().time, target: t, kit: 'anomaly-firstaid', label: '救援中', color: '#79dbad',
     onDone: finishFirstAid, onCancel: () => { firstAid.channel = null; if (SFX.fadeOut) SFX.fadeOut('first-aid-start', .3); } });
-  if (firstAid.channel) SFX.play('aidStart', 1, 'first-aid-start');   // 開始急救：「補血」音效；急救完成時播「疏導」
+  if (firstAid.channel) SFX.play('aidStart', 1, 'first-aid-start');
 }
 // 選隊員時：按 Esc 取消（先攔下來，才不會同時打開別的選單）
 window.addEventListener('keydown', e => {
@@ -520,19 +550,15 @@ window.addEventListener('keydown', e => {
 }, true);
 // 選隊員時：點地圖（或在地圖上按右鍵）＝取消
 cv.addEventListener('pointerdown', () => { if (firstAid.picking) cancelFirstAidPick(); });
-function finishFirstAid() {
+function finishFirstAid() {   // 異質急救包救人跑完
   const c = firstAid.channel; firstAid.channel = null; if (!c || !G) return;
-  const t = c.target, isPlayer = t === G.player, wasDown = !isPlayer && t.hp <= 0, kit = wasDown ? 'anomaly-firstaid' : 'firstaid';
-  if (c.kit && c.kit !== kit) { showFirstAidTip('隊員倒下了，急救包救不回來'); return; }   // 急救到一半隊員倒下：一般急救包不能用
-  if (itemCount(kit) <= 0) return;
-  consumeItem(kit);
-  if (wasDown) { t.hp = Math.max(1, Math.round(t.maxhp * FIRST_AID.reviveHp)); flash('✚ 救回來了！HP ' + t.hp, t.x, t.y - 50, '#79dbad', 1.8); }   // 異質急救包：HP 變 30%
-  else for (const o of typeof careTargets === 'function' ? careTargets(t, o => o.hp < o.maxhp, true) : [t]) {   // 艾德林：身邊受傷的人（含自己）一起補，只用一個急救包
-    const before = o.hp; o.hp = Math.min(o.maxhp, o.hp + c.heal);
-    if (o === t || o.hp - before >= 1) flash('+' + Math.round(o.hp - before || c.heal), o.x, o.y - 50, '#79dbad', 1.6);
-  }
-  if (!isPlayer && wasDown && typeof sentryStatus === 'function') sentryStatus(t, '獲救了！', '#79dbad');
-  if (!isPlayer && wasDown && typeof addStat === 'function') addStat('revives');   // 成就：把倒下的隊員救回來
+  const t = c.target;
+  if (!t || t.hp > 0) return;   // 救到一半自己站起來了（例如被別人救了）：不用掉
+  if (itemCount('anomaly-firstaid') <= 0) return;
+  consumeItem('anomaly-firstaid');
+  t.hp = Math.max(1, Math.round(t.maxhp * FIRST_AID.reviveHp)); flash('✚ 救回來了！HP ' + t.hp, t.x, t.y - 50, '#79dbad', 1.8);   // HP 變 30%
+  if (typeof sentryStatus === 'function') sentryStatus(t, '獲救了！', '#79dbad');
+  if (typeof addStat === 'function') addStat('revives');   // 成就：把倒下的隊員救回來
   for (let i = 0; i < 8; i++) G.effects.push({ ember: true, x: t.x + (Math.random() - .5) * 26, y: t.y - 10, vx: 0, vy: -40 - Math.random() * 30, r: 2, life: .7, life0: .7, color: '#9ff0c0' });
   sfx('soothe'); if (typeof updateHUD === 'function') updateHUD();
 }

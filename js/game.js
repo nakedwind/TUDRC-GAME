@@ -2517,7 +2517,7 @@ function update(dt) {
           if (doSoothe) usedSP = true; if (doHeal) usedMedkit = true;
           const taintBefore = o.taint || 0;
           if (doSoothe) o.taint = Math.max(0, taintBefore - spec.aura.rate * (1 + sortieBuff(t, 'calm')) * AURA_CD * (typeof CAMP_SUPPLY !== 'undefined' ? CAMP_SUPPLY.sootheMul : 1) * (typeof equipSootheMul === 'function' ? equipSootheMul(t.type, o.type) : 1));   // 共感手環：嚮導、哨兵戴著都降更多   // 嚮導吃了鎮定類補給：疏導量增加          // 一次清一批（平均速率不變）
-          if (doHeal) o.hp = Math.min(o.maxhp, o.hp + FIRST_AID.heal);   // 用一個急救包：跟溫特用急救包補一樣的量（data/equipment.js）
+          if (doHeal) o.hp = Math.min(o.maxhp, o.hp + (FIRST_AID.guideHeal || FIRST_AID.heal));   // 用一個急救包：嚮導補的量在 data/equipment.js 的 FIRST_AID.guideHeal
           if (o.berserk && o.taint < 60) o.berserk = false;
           spawnSootheEffect(o.x, o.y - 8, sc, o);
           const cleared = Math.round(taintBefore - o.taint);

@@ -36,6 +36,10 @@ function carryRoom(x, inventory = supplyInventory) {
 }
 // 直接寫入也遵守容量；減少數量不受限制。讀檔另走原生 set，保留舊存檔物品。
 supplyInventory.set = function (id, n) {
+  if (id === 'medkit') {   // 醫療包已經跟急救包合併：不管從哪裡拿到醫療包，都變成急救包（多拿幾個醫療包＝多幾個急救包）
+    const add = (Number.isFinite(n) ? Math.floor(n) : 0) - (this.get('medkit') || 0);
+    id = 'firstaid'; n = (this.get('firstaid') || 0) + Math.max(0, add);
+  }
   const old = this.get(id) || 0;
   n = Number.isFinite(n) ? Math.max(0, Math.floor(n)) : old;
   return Map.prototype.set.call(this, id, n > old ? old + Math.min(n - old, carryRoom(id, this)) : n);
@@ -345,7 +349,7 @@ function renderBackpackDetail() {
   const kind = item.use && SUPPLY_KIND[item.use];
   const full = kind && supplyNeed(item.use) <= 0;
   const usable = !!kind || !!item.act || typeof item.use === 'function';
-  const actKey = { firstaid: 'H' }[item.act];   // 腎上腺素沒有固定按鍵了：放進快捷欄就用那一格的鍵（js/quick-slots.js）
+  const actKey = {}[item.act];   // 急救包（H 已停用）、腎上腺素都沒有固定按鍵了：放進快捷欄就用那一格的鍵（js/quick-slots.js）
   backpackDetail.innerHTML = `
     <div class="bag-detail-image"><img src="${item.image}" alt=""></div>
     <div class="bag-item-heading"><h3>${item.name}</h3>
@@ -378,7 +382,7 @@ function useBackpackItem(id) {
   const bl = bulletEntryById(id);   // 子彈：連點兩下＝裝進彈匣／從彈匣拿下
   if (bl) { if (bl.free) return; const slot = magState().load.slice(0, magSlotCount()).indexOf(bl.bullet); if (slot >= 0) unloadMagazineSlot(slot); else loadBulletToMagazine(bl.bullet); return; }
   const item = itemById(id); if (!item) return;
-  if (item.act === 'firstaid') { if (typeof useFirstAid === 'function') { closeBackpack(); useFirstAid(); } }   // 急救包、腎上腺素：關掉背包再用（js/equipment.js）
+  if (item.act === 'firstaid') { if (typeof useFirstAid === 'function') { closeBackpack(); useFirstAid(item.id); } }   // 急救包、腎上腺素：關掉背包再用（js/equipment.js）
   else if (item.act === 'adrenaline') { if (typeof useAdrenaline === 'function') { closeBackpack(); useAdrenaline(); } }
   else if (item.act === 'eyedrops') { if (typeof useEyeDrops === 'function') { closeBackpack(); useEyeDrops(); } }   // 眼藥水：黑幕變淡（js/equipment.js）
   else if (item.act === 'food') { if (typeof useFood === 'function') useFood(id); }   // 怪物掉的食物：馬上吃（js/food.js）

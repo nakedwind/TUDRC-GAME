@@ -8,7 +8,7 @@
      選「跳過教學」也照樣有這 3 隻，只是不說話、不跳動畫。
    ・動畫教學（艾德林說完話才開始）：遊戲暫停、畫面變暗，只有要操作的東西發光，旁邊的卡片播操作動畫；
      玩家照做才恢復（其他按鍵、點擊都沒反應）。「按 Space 知道了」的只是告訴玩家，不用照做。
-       HP 掉到 TUTORIAL.hpAt 以下 → 快捷欄的醫療包；第一次疏導完（SP 變少）→ 杏仁水
+       HP 掉到 TUTORIAL.hpAt 以下 → 快捷欄的急救包（教學的名字還叫 medkit，看過的紀錄才不會重來）；第一次疏導完（SP 變少）→ 杏仁水
        SP 掉到 TUTORIAL.spLowAt 以下 → 提醒喝杏仁水（身上沒有就先叫玩家去營地物資箱拿，物資箱浮出 Space 鍵；拿到了才教）
        第一次站在暗處 → 滾輪換照明彈、朝暗處開槍；照亮之後 → 把探照燈拖到發光的格子 → 示範右鍵抓建築
        第一次看到怪物 → 右鍵點隊員 → 指派位置巡邏 → 點地圖 → 示範右鍵抓隊員
@@ -24,7 +24,7 @@ const TUTORIAL = {
   darkDelay: .6,              // 站在暗處幾秒才跳「照明彈」提示（只是路過一下不跳）
   enemyCells: 8,              // 怪物在溫特幾格內、看得到，才算「第一次看到怪物」
   taintAt: 40,                // 隊員汙染到多少跳「疏導」提示
-  hpAt: .7,                   // 溫特 HP 掉到幾成以下跳「醫療包」教學
+  hpAt: .7,                   // 溫特 HP 掉到幾成以下跳「用急救包包紮自己」教學
   spLowAt: .5,                // 溫特 SP 掉到幾成以下跳「SP 偏低，喝杏仁水」提醒
   aidAt: .7,                  // 隊員 HP 掉到幾成以下跳「急救包」教學
   coreCells: 7,               // 核心在溫特幾格內、看得到，才跳「異質核心」提示
@@ -61,7 +61,7 @@ const TUTORIAL = {
       'WASD 移動，滑鼠瞄準，按住左鍵開槍，把牠們打掉！',
     ],
     supply: [
-      '這是物資箱，裡面有醫療包、急救包和杏仁水。',
+      '這是物資箱，裡面有急救包和杏仁水。',
       '我身上的急救包、杏仁水用完了，會自己回來這裡拿。你也可以按打開，把東西拿出來或放進去。',
     ],
     armor: [
@@ -73,7 +73,7 @@ const TUTORIAL = {
       '子彈用完了，按打開就能補；也可以把身上的子彈放進去。',
     ],
     hp: [
-      '隊長，你受傷了！先用醫療包包紮一下。',
+      '隊長，你受傷了！先用急救包包紮一下，旁邊的人也會一起補到。',
     ],
     almond: [
       '疏導會用掉 SP。SP 太低會頭暈，還會聽到奇怪的聲音。',
@@ -120,7 +120,7 @@ const TUTORIAL = {
   },
   // 動畫卡片上的字（{key}＝快捷鍵、{name}＝隊員名字；可以用 <small> 寫小字）
   cards: {
-    medkit: '按 <b>{key}</b> 用醫療包包紮<br><small>要站著不動 2 秒</small>',
+    medkit: '按 <b>{key}</b> 用急救包包紮<br><small>要站著不動一下，身邊的隊員也會一起補血</small>',
     almond: '按 <b>{key}</b> 喝杏仁水，把 SP 補回來',
     flareSwitch: '轉<b>滑鼠滾輪</b>，換成照明彈',
     flareShoot: '朝發光的暗處點<b>左鍵</b>，射出照明彈',
@@ -131,8 +131,8 @@ const TUTORIAL = {
     patrolCell: '點<b>左鍵</b>指定{name}巡邏的位置<br><small>發光的格子；其他亮的地方也可以</small>',
     grabMate: '也可以<b>按住右鍵</b>把隊員抓起來，拖到想要的地方放下，他就會在那裡巡邏',
     walkTo: '走到{name}旁邊',
-    soothe: '按 <b>C</b> 幫{name}疏導<br><small>要站著 3 秒，會用掉 SP</small>',
-    aid: '按 <b>F</b> 用急救包幫{name}補血',
+    soothe: '按 <b>C</b> 幫{name}疏導<br><small>身邊的隊員會一起疏導，會用掉 SP</small>',
+    aid: '按 <b>F</b> 用急救包幫{name}補血<br><small>身邊受傷的人（包括你）也會一起補</small>',
     treating: '{label}……<br><small>完成之前時間會停著</small>',
     ack: '按 <kbd>Space</kbd> 知道了',
     ackClick: '按 <kbd>Space</kbd> 或點一下滑鼠 知道了',   // 也能用滑鼠點的步驟（ackClick，例如開發工坊教學）
@@ -158,7 +158,7 @@ function tutorialSay(id, vars = {}) {
   return true;
 }
 
-// 新手區開場：背包先放醫療包、杏仁水、急救包（只給一次；updateTutorial 呼叫，開新遊戲才會再給）
+// 新手區開場：背包先放急救包、杏仁水（只給一次；updateTutorial 呼叫，開新遊戲才會再給）
 function tutorialStartBag() {
   if (tutorialState.bagGiven || typeof supplyGain !== 'function') return;
   for (const [id, n] of Object.entries(NEWBIE_START.bag || {})) supplyGain(id, n, true);
@@ -652,7 +652,7 @@ function tutorialFrame(dt) {
 // 這段期間什麼都不能按（不然按移動鍵會中斷）；按了卻沒開始（例如 HP 剛好是滿的）就退回上一步
 function tutTreatStep(spots, back) {
   return { enter: L => { L.data.treated = false; }, spots, text: '',
-    allow: (e, L) => e.type === 'click' && !L.data.treated,   // 上一步是點快捷格：放開滑鼠的 click 才會真的用醫療包
+    allow: (e, L) => e.type === 'click' && !L.data.treated,   // 上一步是點快捷格：放開滑鼠的 click 才會真的用急救包
     tick: (dt, L) => {
       if (typeof playerChannel === 'undefined' || !playerChannel) return;
       L.data.treated = true;
@@ -665,16 +665,18 @@ function tutTreatStep(spots, back) {
     back: L => !L.data.treated && L.t > .25 ? back : null };
 }
 // 補血／杏仁水：快捷欄那一格發光，按那個數字鍵（或點那一格）
+// use：'hp'＝急救包（醫療包 11-29 合併後，補血就是急救包）、'sp'＝杏仁水這類
 function tutQuickSlotFor(use) {
   if (typeof QUICK_KEYS === 'undefined') return null;
-  for (const k of QUICK_KEYS) { const it = quickItem(quickSlots[k]); if (it && it.use === use && (supplyInventory.get(it.id) || 0) > 0) return k; }
+  const match = it => use === 'hp' ? it.id === 'firstaid' : it.use === use;
+  for (const k of QUICK_KEYS) { const it = quickItem(quickSlots[k]); if (it && match(it) && (supplyInventory.get(it.id) || 0) > 0) return k; }
   return null;
 }
 const tutQuickEl = k => document.querySelector('#quickSupplies [data-qs-slot="' + k + '"]');
 // id＝教學的名字（記成看過用）；card＝卡片上的字用哪一句（不寫＝跟 id 一樣）；onEnd＝教完要做的事
 function startSupplyLesson(id, use, card = id, onEnd = null) {
   const k = tutQuickSlotFor(use); if (!k) return false;
-  const treat = use === 'hp';   // 醫療包要包紮 2 秒：包紮完才恢復遊戲（杏仁水是馬上喝）
+  const treat = use === 'hp';   // 急救包要站著包紮：包紮完才恢復遊戲（杏仁水是馬上喝）
   const steps = [{
     spots: () => [tutElRect(tutQuickEl(k))],
     demo: tutKeyDemo(k), text: tutCard(card, { key: k }),
@@ -811,7 +813,7 @@ function updateTutorial(dt) {
   if (tutGuideStep()) return;
   const p = G.player, near = (x, y, cells) => Math.hypot(x - p.x, y - p.y) <= tutorialCells(cells);
   const busy = typeof playerChannel !== 'undefined' && playerChannel;   // 正在包紮、疏導、急救
-  // 受傷：醫療包
+  // 受傷：急救包（自己包紮）
   if (!tutLessonSeen('medkit') && !busy && p.hp < p.maxhp * TUTORIAL.hpAt && tutQuickSlotFor('hp')) { tutorialSay('hp'); tutQueued = () => startSupplyLesson('medkit', 'hp'); return; }
   // 疏導完、SP 變少：杏仁水
   if (!tutLessonSeen('almond') && tutLessonSeen('soothe') && !busy && G.guide < G.guideMax && tutQuickSlotFor('sp')) { tutorialSay('almond'); tutQueued = () => startSupplyLesson('almond', 'sp'); return; }
