@@ -39,6 +39,7 @@ function bossCoreGuards() {
   for (const e of enemies) if (e.pearlBoss && e.carryCore) add([e], [e.carryCore], { shield: true });   // 珍珠大童（抱著的時候本來就打不到）
   const rk = G.ratKing;   // 花蓮老鼠王：全場的核心都是牠的護甲（防禦照 js/rat-king.js 的 ratKingDamageMul 算；核心有自己的「每次露出來最多被打幾成」）
   if (rk && rk.e && rk.phase !== 'dead') add([rk.e], G.cores || [], { def: false });
+  else if (rk && rk.phase === 'rumble') add([], G.cores || [], { def: false, alive: true });   // 核心醒了、老鼠王還在鐵軌底下震動（還沒冒出來）：核心也打不破
   const gk = G.gourdKing;   // 葫蘆猴王：核心一醒就開始撞牆，撞牆時（還沒出來）和出來之後到倒下為止，整張地圖的核心都打不破
   if (gk && (gk.phase === 'knock' || gk.phase === 'out')) add(gk.e ? [gk.e] : [], G.cores || [], { def: false, alive: gk.phase === 'knock' || bclAlive(gk.e) });
   return out;
