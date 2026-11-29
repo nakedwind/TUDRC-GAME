@@ -156,6 +156,7 @@ function helmetBatterySeconds() {
 // 無線電：疏導距離（js/game.js）、急救距離（下面的 firstAid）、指派時隊員跑更快（js/sentry.js）；跟慣性導航記錄器一起帶：地圖上看得到隊員（js/tpad-map.js）
 const equipTalkReach = () => { const v = equipLv('radio'); return v && !MAP_SAFE ? 1 + v.reach : 1; };
 const equipAidReach = () => FIRST_AID.reach * CELL * equipTalkReach();   // 急救要站多近（px）
+const aidArea = () => FIRST_AID.area * equipTalkReach();   // 急救包範圍補血幾格（無線電的「距離 +%」也讓範圍變大）
 const equipRushMul = () => { const v = equipLv('radio'); return v && v.rush ? 1 + v.rush : 1; };
 // 照明（js/lighting.js 的 getLights 呼叫，只有戰鬥區域）：
 //   照明頭盔＝溫特身邊一小圈光；高亮度手電筒（有電時）＝朝滑鼠方向的扇形光，照得遠
@@ -452,7 +453,7 @@ function drawRepairPrompt() {
   ctx.restore();
 }
 // ---- 急救包（道具，快捷鍵 1／背包「使用」）：11-29 跟醫療包合併，改成範圍補血 ----
-// ・用了之後溫特站著不動 FIRST_AID.time 秒（頭上進度條），跑完時「溫特身邊 FIRST_AID.area 格內」受傷的人每人補 FIRST_AID.heal HP，溫特自己也算。
+// ・用了之後溫特站著不動 FIRST_AID.time 秒（頭上進度條），跑完時「溫特身邊 FIRST_AID.area 格內（戴無線電再乘上它的距離加成，aidArea）」受傷的人每人補 FIRST_AID.heal HP，溫特自己也算。
 // ・不用選隊員：附近（含自己）有人受傷就能用；都沒受傷：提示「附近沒有人受傷」，不會用掉。
 // ・走到受傷的隊員旁邊按 F 也一樣是範圍補血。
 // ・一次只用掉一個急救包，補到幾個人都一樣。
@@ -465,7 +466,7 @@ const aidKitFor = t => (t.hp <= 0 ? 'anomaly-firstaid' : 'firstaid');   // 這�
 const aidUsableOn = t => !!t && (t.hp <= 0 ? itemCount('anomaly-firstaid') > 0 : t.hp < t.maxhp && itemCount('firstaid') > 0);
 const aidHurt = o => o.hp > 0 && o.hp < o.maxhp && !(typeof hospitalResting === 'function' && hospitalResting(o));   // 需要補血的人（住院中的不算）
 // 現在用急救包會補到誰（溫特自己＋身邊 FIRST_AID.area 格內受傷的隊員）
-const aidAreaTargets = () => !G || !G.player ? [] : typeof careTargets === 'function' ? careTargets(null, aidHurt, true, FIRST_AID.area) : (aidHurt(G.player) ? [G.player] : []);
+const aidAreaTargets = () => !G || !G.player ? [] : typeof careTargets === 'function' ? careTargets(null, aidHurt, true, aidArea()) : (aidHurt(G.player) ? [G.player] : []);
 // 背包「使用」、快捷鍵：kit＝用哪一種（沒寫＝一般急救包）
 function useFirstAid(kit) {
   if (!G?.player || G.player.hp <= 0 || firstAid.channel) return;
@@ -498,7 +499,7 @@ function finishAreaFirstAid() {
     if (o.hp - before >= 1) flash('+' + Math.round(o.hp - before) + ' HP', o.x, o.y - 50, '#79dbad', 1.6);
     for (let i = 0; i < 5; i++) G.effects.push({ ember: true, x: o.x + (Math.random() - .5) * 26, y: o.y - 10, vx: 0, vy: -40 - Math.random() * 30, r: 2, life: .7, life0: .7, color: '#9ff0c0' });
   }
-  if (typeof spawnSootheCast === 'function') spawnSootheCast(G.player, [121, 219, 173], Math.max(careStyle().area || 0, FIRST_AID.area) * CELL);   // 腳下的綠色光圈：看得出補到多大範圍
+  if (typeof spawnSootheCast === 'function') spawnSootheCast(G.player, [121, 219, 173], Math.max(careStyle().area || 0, aidArea()) * CELL);   // 腳下的綠色光圈：看得出補到多大範圍
   sfx('soothe'); if (typeof updateHUD === 'function') updateHUD();
 }
 // 異質急救包：救最近的那位倒下的隊員

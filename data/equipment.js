@@ -84,7 +84,7 @@ const EQUIPMENT = [
     stat: lv => '腐蝕池、酸液傷害 −' + Math.round(lv.corrode * 100) + '%', levels: [{ corrode: .4 }, { corrode: .6 }, { corrode: .8 }, { corrode: .85 }, { corrode: .9 }] },
   { id: 'radio', name: '無線電', kind: 'acc', icon: '📻', image: 'images/裝備/handheld-radio.png', source: 'develop', cost: [60, 120, 200, 290, 390],
     ownedDesc: '指派隊員時，隊員跑得更快；疏導、急救可以站遠一點。同時帶著慣性導航記錄器：地圖上看得到隊員在哪。',
-    stat: lv => '指派時隊員移動 +' + Math.round(lv.rush * 100) + '%・疏導、急救距離 +' + Math.round(lv.reach * 100) + '%',
+    stat: lv => '指派時隊員移動 +' + Math.round(lv.rush * 100) + '%・疏導、急救距離 +' + Math.round(lv.reach * 100) + '%・急救包範圍 +' + Math.round(lv.reach * 100) + '%',
     levels: [{ reach: .15, rush: .2 }, { reach: .3, rush: .25 }, { reach: .4, rush: .3 }, { reach: .5, rush: .4 }, { reach: .7, rush: .5 }] },
   { id: 'detector', name: '異質探測器', kind: 'acc', icon: '📡', image: 'images/裝備/anomaly-detector.png', source: 'field', where: '只能在戰鬥區域取得：打碎異質核心時有機會拿到', cost: [0, 120, 200, 290, 390],
     ownedDesc: '看得見附近暗處的怪物、異質核心、異質礦。',
@@ -141,7 +141,7 @@ const ADRENALINE = { speed: .45, dur: 8, side: 2, slow: .3 };
 // 眼藥水（道具）：dur 秒內黑幕的濃度改成 darkness（原本 data/balance.js 的 LIGHT.darkness＝1 全黑）；只改看起來多黑，照不照得到光（微笑者咬不咬）不變
 const EYE_DROPS = { dur: 180, darkness: .85 };
 // 急救包（道具，快捷鍵 1）：11-29 跟醫療包合併、改成範圍補血
-//   heal：範圍內每個人補多少 HP（溫特自己也算）　area：以溫特為中心幾格內　time：要站著不動幾秒
+//   heal：範圍內每個人補多少 HP（溫特自己也算）　area：以溫特為中心幾格內（戴無線電再乘上它的距離加成，js/equipment.js 的 aidArea）　time：要站著不動幾秒
 //   reach：異質急救包救倒下的隊員要站多近（格）　guideHeal：跟隊的嚮導用急救包補血，每人補多少（維持原本的 30）
 const FIRST_AID = { heal: 25, area: 2.5, time: 2.5, reach: 1.8, reviveHp: .3, guideHeal: 30 };   // time：急救要幾秒（進度條跑完才算成功）   // reviveHp：異質急救包救回倒下的隊員時，HP 變成幾成
 
