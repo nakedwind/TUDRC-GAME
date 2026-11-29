@@ -3,7 +3,8 @@
        flag＝怪物身上用來認出這隻 BOSS 的標記（程式用，不要改）；台詞在對話編輯器「報告任務」的 bounty_id（{money}＝經費、{crystals}＝碎片）
    ・zones：區域控制獎勵。每次徹底控制都給（核心全破＋異質體全部清光；只打破核心不給；新手區看完救援劇情那次也算），重新出擊再徹底控制一次可以再領；回應變中心由通訊員報告並存進錢包，台詞在對話編輯器「報告任務」的 zoneReward_區域id
    ・allZones：全區控制獎勵。作戰桌上所有區域都控制了，再多給一次（只給一次；一樣由通訊員報告，台詞 zoneReward_all）
-   ・entryFunds：第一次進入的作戰經費（地圖 id → 經費）。每張戰鬥地圖第一次進去時撥一次（js/maploader.js 讀；沒寫的地圖才用地圖編輯器「規則」裡舊的經費） */
+   ・entryFunds：第一次進入的作戰經費（地圖 id → 經費）。每張戰鬥地圖第一次進去時撥一次（js/maploader.js 讀；沒寫的地圖才用地圖編輯器「規則」裡舊的經費）
+   ・party：慶功宴士氣補助。出完任務後辦的第一場才有（不累積），看全場平均滿意程度：由上往下找，到 min（%）以上就發 money，艾德林在結算說 line（{money}＝金額）；js/party.js */
 const REWARDS_DATA = {
   "bosses": [
     { "id": "bird", "name": "鳥頭大隊長", "flag": "elite", "money": 2000, "crystals": 0 },
@@ -71,7 +72,12 @@ const REWARDS_DATA = {
     "map_89aacb92-4b89-47ec-a76b-0908972d3fdf": 5000,
     "map_w118_deep_test": 5000
   },
-  "allZones": { "money": 10000, "crystals": 1000 }
+  "allZones": { "money": 10000, "crystals": 1000 },
+  "party": { "tiers": [
+    { "min": 75, "money": 1000, "line": "大家的士氣很好，上面撥了一筆士氣補助下來，{money} 元已經存進經費了。" },
+    { "min": 45, "money": 500, "line": "上面撥了士氣補助下來，{money} 元已經存進經費了。下次大家再開心一點，說不定會更多喔。" },
+    { "min": 0, "money": 200, "line": "上面還是撥了一點士氣補助，{money} 元已經存進經費了。下次我們再多準備一點吧。" }
+  ] }
 };
 // 遊戲和對話編輯器讀這個名字（js/missions.js、js/dialogue-editor.js）
 const BOSS_BOUNTIES = REWARDS_DATA.bosses;

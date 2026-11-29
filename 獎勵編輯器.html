@@ -17,6 +17,7 @@
   table { width:100%; border-collapse:collapse }
   th { text-align:left; color:#91a3b8; font-weight:500; font-size:13px; padding:4px 8px }
   td { padding:6px 8px; border-top:1px solid #29384a } td b { display:block; font-weight:600 } td small { color:#7f92a8; font-size:11.5px }
+  td input.pct { width:80px } #partyRows td:last-child { width:48% } td input.line { width:100%; min-width:220px; text-align:left }
   td input { width:120px; background:#121a23; color:#f3f6fb; border:1px solid #52677d; border-radius:7px; padding:7px 9px; font:inherit; text-align:right }
   tr.zero td b { color:#8696a8 }
   #status { min-height:22px; color:#84ddbd; margin:10px 0 0 } #totals { color:#ffd479; margin-top:8px }
@@ -50,12 +51,16 @@
     <small class="note">作戰桌上所有區域都控制了，再多給一次（只給一次）。一樣回應變中心由通訊員報告並存進錢包。</small>
     <table><thead><tr><th></th><th>經費 $</th><th>異質碎片</th></tr></thead><tbody id="allRows"></tbody></table>
   </section>
+  <section class="panel"><h2>🎉 慶功宴士氣補助</h2>
+    <small class="note">出完任務（打贏一次任務地圖，重打也算）後辦的第一場慶功宴才有；沒出任務再辦就沒有，出好幾次任務也只發一次。結算時看全場平均滿意程度，由上往下找第一個「門檻以上」的那一段發經費、存進錢包，艾德林說那一段的台詞（<code>{money}</code>＝金額）。</small>
+    <table><thead><tr><th>段落</th><th>平均滿意 % 以上</th><th>經費 $</th><th>艾德林的台詞</th></tr></thead><tbody id="partyRows"></tbody></table>
+  </section>
   <script src="data/missions.js?v=rewards-20261126"></script>   <!-- 作戰桌上的區域（區域控制獎勵每區一列） -->
   <script src="data/maps.js?v=funds-20261126"></script>   <!-- 戰鬥地圖（第一次進入的經費每張一列） -->
-  <script src="data/rewards.js?v=20261129full"></script>    <!-- 目前存在檔案裡的獎勵 -->
+  <script src="data/rewards.js?v=20261129party"></script>    <!-- 目前存在檔案裡的獎勵 -->
   <script src="js/draft-sync.js?v=orderfix-20261111"></script>   <!-- 編輯器暫存和專案檔自動合併（多人協作不掉資料） -->
   <script src="js/sfx.js?v=missingsfx2-20261127"></script><script src="js/ui-feedback.js"></script>
-  <script src="js/reward-editor.js?v=20261129full"></script>
+  <script src="js/reward-editor.js?v=20261129party"></script>
   <script src="js/project-save.js?v=savecheck-20261111"></script>   <!-- 一鍵存到專案 -->
   <script>ProjectSave.attach({ after: ['download'], files: [{ path: 'data/rewards.js', label: '獎勵', text: () => exportSource() }], status: (m, e) => setStatus(m, e) });</script>
   <script src="js/editor-nav.js?v=rewards-20261126"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
