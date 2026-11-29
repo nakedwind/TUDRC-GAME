@@ -133,7 +133,7 @@ const BOSS_LIST = [
   "file": "js/boss-core-link.js",
   "base": "bird_head",
   "artDir": "",
-  "desc": "===== BOSS 守護的異質核心（所有 BOSS 共用）=====\n   ・BOSS 還活著：牠守的核心最少留 minHp 滴血，打不破（要先打倒 BOSS，核心才會破）\n   ・核心護盾：有 BOSS 守的核心受到的傷害少 shield 成（BOSS 自己有核心護盾的照牠自己的：鳥頭大隊長、大夯吉寶、人面蝶后、\n     絲瓜女王、虱目魚王、花蓮老鼠王；這裡只補沒有護盾的：池核 BOSS、魚頭王、金蕉皇帝、珍珠大童）\n   ・核心血量越低，BOSS 防禦越低：核心滿血時 BOSS 少受 defMax 成傷害；核心血越少擋越少，核心剩最後一滴血＝完全不擋\n     （花蓮老鼠王本來就是「核心＝護甲」：改成照每顆核心剩下的血量算，js/rat-king.js 的 ratKingDamageMul）\n   ・哪個 BOSS 守哪顆核心：bossCoreGuards() 一個一個問各 BOSS 的檔案（葫蘆猴王沒有守核心）\n   ・什麼時候跑：js/anomalous-core.js 的 updateCores 開頭（核心）、js/game.js 判斷怪物死掉之前（BOSS 防禦）和判斷核心破掉之前（核心）\n   數值：怪物編輯器「👑 BOSS 數值」→「🛡️ BOSS 守護的核心（共用）」（data/monsters.js 的 BOSS_SETTINGS_DEFAULT.BOSS_CORE_LINK；\n         改了下面的欄位或註解要跑 tools/build-boss-fields.py，跑完把只有行尾變動的其他 BOSS 檔案還原）\n   必須在各 BOSS 檔案之後、game.js 之前載入",
+  "desc": "===== BOSS 守護的異質核心（所有 BOSS 共用）=====\n   ・BOSS 還活著：牠守的核心最少留 minHp 滴血，打不破（要先打倒 BOSS，核心才會破）\n   ・核心護盾：有 BOSS 守的核心受到的傷害少 shield 成（BOSS 自己有核心護盾的照牠自己的：鳥頭大隊長、大夯吉寶、人面蝶后、\n     絲瓜女王、虱目魚王、花蓮老鼠王；這裡只補沒有護盾的：池核 BOSS、魚頭王、金蕉皇帝、珍珠大童）\n   ・核心血量越低，BOSS 防禦越低：核心滿血時 BOSS 少受 defMax 成傷害；核心血越少擋越少，核心剩最後一滴血＝完全不擋\n     （花蓮老鼠王本來就是「核心＝護甲」：改成照每顆核心剩下的血量算，js/rat-king.js 的 ratKingDamageMul）\n   ・哪個 BOSS 守哪顆核心：bossCoreGuards() 一個一個問各 BOSS 的檔案\n     （葫蘆猴王：從開始撞牆到倒下，整張地圖的核心都打不破；只用「打不破」這條，不加核心護盾、不算 BOSS 防禦）\n   ・什麼時候跑：js/anomalous-core.js 的 updateCores 開頭（核心）、js/game.js 判斷怪物死掉之前（BOSS 防禦）和判斷核心破掉之前（核心）\n   數值：怪物編輯器「👑 BOSS 數值」→「🛡️ BOSS 守護的核心（共用）」（data/monsters.js 的 BOSS_SETTINGS_DEFAULT.BOSS_CORE_LINK；\n         改了下面的欄位或註解要跑 tools/build-boss-fields.py，跑完把只有行尾變動的其他 BOSS 檔案還原）\n   必須在各 BOSS 檔案之後、game.js 之前載入",
   "group": "shared"
  },
  {

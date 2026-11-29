@@ -4,7 +4,8 @@
      絲瓜女王、虱目魚王、花蓮老鼠王；這裡只補沒有護盾的：池核 BOSS、魚頭王、金蕉皇帝、珍珠大童）
    ・核心血量越低，BOSS 防禦越低：核心滿血時 BOSS 少受 defMax 成傷害；核心血越少擋越少，核心剩最後一滴血＝完全不擋
      （花蓮老鼠王本來就是「核心＝護甲」：改成照每顆核心剩下的血量算，js/rat-king.js 的 ratKingDamageMul）
-   ・哪個 BOSS 守哪顆核心：bossCoreGuards() 一個一個問各 BOSS 的檔案（葫蘆猴王沒有守核心）
+   ・哪個 BOSS 守哪顆核心：bossCoreGuards() 一個一個問各 BOSS 的檔案
+     （葫蘆猴王：從開始撞牆到倒下，整張地圖的核心都打不破；只用「打不破」這條，不加核心護盾、不算 BOSS 防禦）
    ・什麼時候跑：js/anomalous-core.js 的 updateCores 開頭（核心）、js/game.js 判斷怪物死掉之前（BOSS 防禦）和判斷核心破掉之前（核心）
    數值：怪物編輯器「👑 BOSS 數值」→「🛡️ BOSS 守護的核心（共用）」（data/monsters.js 的 BOSS_SETTINGS_DEFAULT.BOSS_CORE_LINK；
          改了下面的欄位或註解要跑 tools/build-boss-fields.py，跑完把只有行尾變動的其他 BOSS 檔案還原）
@@ -21,7 +22,7 @@ const bclAlive = e => !!(e && !e.dead && e.hp > 0);
 function bossCoreGuards() {
   const out = [], add = (bosses, cores, o = {}) => {
     cores = cores.filter(c => c && !c.dead); bosses = bosses.filter(Boolean);
-    if (!cores.length || !bosses.length) return;
+    if (!cores.length || (!bosses.length && o.alive == null)) return;   // 沒有 BOSS 本體時要明講 alive（葫蘆猴王還在牆後面撞牆）
     out.push({ bosses, cores, alive: o.alive ?? bosses.some(bclAlive), shield: !!o.shield, def: o.def !== false, name: o.name || '' });
   };
   if (typeof G === 'undefined' || !G) return out;
@@ -38,6 +39,8 @@ function bossCoreGuards() {
   for (const e of enemies) if (e.pearlBoss && e.carryCore) add([e], [e.carryCore], { shield: true });   // 珍珠大童（抱著的時候本來就打不到）
   const rk = G.ratKing;   // 花蓮老鼠王：全場的核心都是牠的護甲（防禦照 js/rat-king.js 的 ratKingDamageMul 算；核心有自己的「每次露出來最多被打幾成」）
   if (rk && rk.e && rk.phase !== 'dead') add([rk.e], G.cores || [], { def: false });
+  const gk = G.gourdKing;   // 葫蘆猴王：核心一醒就開始撞牆，撞牆時（還沒出來）和出來之後到倒下為止，整張地圖的核心都打不破
+  if (gk && (gk.phase === 'knock' || gk.phase === 'out')) add(gk.e ? [gk.e] : [], G.cores || [], { def: false, alive: gk.phase === 'knock' || bclAlive(gk.e) });
   return out;
 }
 
