@@ -5925,7 +5925,8 @@ const SHARED_TILES = [
     "role": "decor",
     "file": "images/森林/forest_gradient.png",
     "w": 1,
-    "h": 3
+    "h": 3,
+    "flat": true
   },
   {
     "id": "tile_forest_group_13_1",
