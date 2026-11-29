@@ -25,10 +25,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>台北地下災害應變中心 — 塔防原型</title>
 <script src="js/tab-key.js?v=tab-20261022"></script>   <!-- Tab 鍵只用來開關 T-Pad：最先載入，擋掉瀏覽器的「Tab 切換焦點」 -->
-<script src="js/new-game.js?v=difficulty-20261127"></script>
+<script src="js/new-game.js?v=mapmarks-20261130"></script>
 <!-- 樣式（畫面外觀）放在獨立檔案 -->
 <link rel="stylesheet" href="css/style.css?v=difficulty-20261127">
-<link rel="stylesheet" href="css/tpad-map.css?v=matenames-20261129">   <!-- T-Pad「地圖」App（js/tpad-map.js） -->
+<link rel="stylesheet" href="css/tpad-map.css?v=mapmarks-20261130">   <!-- T-Pad「地圖」App（js/tpad-map.js） -->
 <link rel="stylesheet" href="css/ui-feedback.css">
 <link rel="stylesheet" href="css/level-up-fx.css?v=lvfx2-20261102">   <!-- 升級特效（js/level-up-fx.js） -->
 <link rel="stylesheet" href="css/party.css?v=party4-20261107">   <!-- 慶功宴的畫面 -->
@@ -427,7 +427,7 @@
   <script src="js/claw-machine.js?v=firstaid-area-20261129"></script> <!-- 夾娃娃機：花經費下爪夾道具 -->
   <script src="js/sortie-supply.js?v=sqbat2-20261126"></script> <!-- 9l2. 出勤補給：隊員帶零食飲料出勤，戰鬥中加成 -->
   <script src="js/powered-lights.js?v=bluewhite1-20261125"></script>
-  <script src="js/storage-lockers.js?v=firstaid-area-20261129"></script>
+  <script src="js/storage-lockers.js?v=locker-noprompt-20261130"></script>
   <script src="data/prop-collisions.js?v=forestroot-20261115"></script>   <!-- 販賣機、營地箱子自帶的擋路格（物件編輯器設定） -->
   <script src="js/prop-collisions.js?v=offaudit2-20261122"></script>
   <script src="js/escalators.js?v=bigesc-20261129b"></script>   <!-- 捷運手扶梯：階梯動畫、站在上面會被帶著走 -->
@@ -512,7 +512,8 @@
   <script src="js/channel-actions.js?v=firstaid-area-20261129"></script>   <!-- 疏導、急救、包紮：站定跑進度條 -->
   <script src="js/grab.js?v=track-20261125"></script>   <!-- 右鍵按住抓隊友／應變中心的 NPC，拖到別處放下 -->
   <script src="js/tpad-missions.js?v=metroonly-20261122b"></script>   <!-- T-Pad 的「任務」App：主線、角色委託、回憶 -->
-  <script src="js/tpad-map.js?v=matenames-20261129"></script>   <!-- T-Pad 的「地圖」App：基地樓層示意圖、出入口、NPC 位置 -->
+  <script src="data/map-marks.js?v=mapmarks-20261130"></script>   <!-- 自己做的地圖標記有哪幾種（必須在 js/tpad-map.js 之前） -->
+  <script src="js/tpad-map.js?v=mapmarks-20261130"></script>   <!-- T-Pad 的「地圖」App：基地樓層示意圖、出入口、NPC 位置 -->
   <script src="js/tpad-memories.js?v=tana1-20261117"></script>   <!-- T-Pad 的「回憶」App：還沒解鎖的回憶、重看解鎖過的回憶 -->
   <script src="js/tpad.js?v=squad-v2-20261027"></script>   <!-- 📱 T-Pad：隊員、任務、成就、怪物圖鑑…（按 Tab）；出勤配置請到作戰桌 -->
   <script src="js/base-minimap.js?v=mmdrag-20261109"></script>   <!-- 基地右下角小地圖：目前樓層＋溫特位置；按鈕打開 T-Pad 地圖、收起（必須在 tpad-map.js、tpad.js 之後） -->

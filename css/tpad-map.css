@@ -101,3 +101,39 @@
 .tmf .tm-legend .lg-fog { background: #00040a; }
 .tmf-grid { fill: none; stroke: rgba(80,200,255,.09); stroke-width: calc(.06px * var(--u, 1)); }
 .tmf-grid.major { stroke: rgba(80,200,255,.2); stroke-width: calc(.1px * var(--u, 1)); }
+
+/* 自己做的地圖標記（js/tpad-map.js 的「自己做的地圖標記」；種類、顏色、圖案在 data/map-marks.js） */
+.tmf .tm-svg { cursor: crosshair; }   /* 點地圖＝放標記 */
+.tm-hitbox { fill: transparent; }
+.tm-umark { cursor: pointer; }
+.tm-umark-bg { stroke: #0b0e12; stroke-width: .3; }
+.tm-umark-fill { fill: #fff; }
+.tm-umark-line { fill: none; stroke: #fff; stroke-width: .3; stroke-linecap: round; stroke-linejoin: round; }
+.tm-umark .tm-ping { stroke: #fff; }
+.tm-umark:hover .tm-umark-bg { stroke: #fff; }
+.tm-legend .lg-umark { border-radius: 50%; background: #3b82d6; box-shadow: 0 0 0 1.5px #0b0e12 inset; }
+.tm-umark-sec { display: flex; justify-content: space-between; margin-top: 16px; }
+.tm-umark-sec em { font-style: normal; font-weight: 400; color: #6f7b88; }
+.tm-umark-row { display: flex; align-items: center; gap: 7px; padding: 5px 6px; border: 0; border-radius: 7px; background: none; color: #dfe6ee; cursor: pointer; font: 600 13px "Microsoft JhengHei", sans-serif; text-align: left; }
+.tm-umark-row i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.tm-umark-row span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tm-umark-row:hover { background: rgba(255,255,255,.06); }
+.tm-umark-row.on { background: rgba(255,255,255,.12); }
+.tm-umark-tip { margin: 6px 4px 0; font-size: 12px; line-height: 1.6; color: #6f7b88; }
+/* 放標記／修改標記的小視窗 */
+.tm-main { position: relative; }
+.tm-up { position: absolute; z-index: 5; width: 232px; padding: 10px; border-radius: 12px; background: #20252c; box-shadow: 0 0 0 1px rgba(143,211,255,.25), 0 8px 24px rgba(0,0,0,.55); color: #dfe6ee; font-family: "Microsoft JhengHei", sans-serif; cursor: default; }
+.tm-up-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+.tm-up-x { width: 24px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: rgba(255,255,255,.06); color: #cfd8e2; cursor: pointer; }
+.tm-up-x:hover { background: rgba(255,255,255,.16); }
+.tm-up-note { box-sizing: border-box; width: 100%; padding: 6px 8px; border: 1px solid rgba(255,255,255,.14); border-radius: 7px; background: #14181d; color: #eef3f8; font: 14px "Microsoft JhengHei", sans-serif; outline: none; }
+.tm-up-note:focus { border-color: #4aa3ff; }
+.tm-up-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 8px; }
+.tm-up-type { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px; border: 0; border-radius: 8px; background: rgba(255,255,255,.04); color: #cfd8e2; cursor: pointer; font: 12px "Microsoft JhengHei", sans-serif; }
+.tm-up-type svg { width: 24px; height: 24px; }
+.tm-up-type:hover { background: rgba(255,255,255,.12); }
+.tm-up-type.on { background: rgba(74,163,255,.25); box-shadow: 0 0 0 1px #4aa3ff inset; color: #fff; }
+.tm-up-tip { margin: 6px 0 0; font-size: 12px; color: #8592a0; }
+.tm-up-full { margin: 0; font-size: 13px; line-height: 1.6; color: #ffb3b3; }
+.tm-up-del { width: 100%; margin-top: 8px; padding: 6px; border: 0; border-radius: 7px; background: rgba(229,72,77,.16); color: #ff9a9d; cursor: pointer; font: 600 13px "Microsoft JhengHei", sans-serif; }
+.tm-up-del:hover { background: rgba(229,72,77,.3); }

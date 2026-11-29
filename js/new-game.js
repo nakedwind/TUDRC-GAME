@@ -26,6 +26,7 @@
     'tudrc_quickslots_v1',   // 下方快捷欄 1～0 放了什麼（js/quick-slots.js）
     'tudrc_vitals_v1',   // 溫特和隊員的 HP、負荷、住院（js/vitals.js）
     'tudrc_explored_v1',   // 慣性導航記錄器記下的戰鬥地圖（js/tpad-map.js）
+    'tudrc_map_marks_v1',   // 自己在戰鬥地圖上放的標記（js/tpad-map.js）
     'tudrc_story_builds_v1',   // 劇情地圖裡蓋的建築（js/combat-progress.js）
     'tudrc_tutorial_v1',   // 新手區教學：要不要看、看過哪些提示（js/tutorial.js）
     'tudrc_first_hints_v1',   // 基地裡首次提示（諾亞、置物櫃、衣櫃、防具箱）點開過哪些（js/first-hints.js）
