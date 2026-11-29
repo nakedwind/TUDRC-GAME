@@ -77,6 +77,23 @@ function playerWeapon(p) {
   if (p && !weaponUsable(p.weaponIndex || 0)) p.weaponIndex = 0;   // 這種子彈沒了（例如被編輯器拿掉）：換回一般子彈
   return WEAPONS[(p && p.weaponIndex) || 0];
 }
+// 滾輪換子彈的順序：跟背包「武器」分頁的彈匣格一樣——一般子彈在最前面，接著是彈匣 1、彈匣 2…（js/magazine.js）；
+// 訓練室試用彈藥（不看彈匣）時，沒裝進彈匣的子彈接在後面，照 WEAPONS 的順序。回傳 WEAPONS 的編號清單
+function weaponCycleOrder() {
+  const idx = id => WEAPONS.findIndex(w => w.id === id), out = [];
+  const add = i => { if (i >= 0 && !out.includes(i)) out.push(i); };
+  WEAPONS.forEach((w, i) => { if (typeof magIsFree === 'function' ? magIsFree(w.id) : w.id === 'pistol') add(i); });
+  if (typeof magState === 'function') magState().load.slice(0, magSlotCount()).forEach(id => { if (id) add(idx(id)); });
+  WEAPONS.forEach((w, i) => add(i));
+  return out;
+}
+// 從第 cur 種往下（d＝1）或往上（d＝-1）滾，會換到哪一種（跳過不能用的；都不能用就停在原地）
+function weaponStep(cur, d) {
+  const order = weaponCycleOrder(), n = order.length;
+  let k = Math.max(0, order.indexOf(cur));
+  for (let i = 0; i < n; i++) { k = (k + d + n) % n; if (weaponUsable(order[k])) return order[k]; }
+  return cur;
+}
 function ensureFlareAmmo() {}   // 舊的：照明彈數量現在跟其他子彈一起存（bulletState）
 let lastWeaponSwitch = 0;
 function switchWeapon(step, toIndex) {
@@ -86,9 +103,8 @@ function switchWeapon(step, toIndex) {
   if (toIndex == null && now - lastWeaponSwitch < 200) return;   // 滾一下不要連跳好幾種
   lastWeaponSwitch = now;
   let next = toIndex;
-  if (next == null) {   // 滾輪：只換到彈匣裡、還有子彈的（打完的跳過）
-    next = p.weaponIndex || 0;
-    for (let i = 0; i < WEAPONS.length; i++) { next = (next + step + WEAPONS.length) % WEAPONS.length; if (weaponUsable(next)) break; }
+  if (next == null) {   // 滾輪：只換到彈匣裡、還有子彈的（打完的跳過），順序跟背包的彈匣格一樣（weaponCycleOrder）
+    next = weaponStep(p.weaponIndex || 0, step);
   } else if (!weaponUsable(next)) return;
   if (next === (p.weaponIndex || 0)) return;
   p.weaponIndex = next; p.atkCd = Math.max(p.atkCd || 0, .15);

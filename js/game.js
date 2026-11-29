@@ -2212,12 +2212,11 @@ function updateAmmoHud() {
   const w = playerWeapon(p), wi = WEAPONS.indexOf(w), n = trialAmmo() ? Infinity : bulletCount(w.id), empty = w.id !== 'pistol' && n <= 0;   // 訓練室試用彈藥：顯示 ∞
   const text = w.id === 'pistol' ? ((p && p.reloadT > 0) ? 'Reload' : ammo + ' / ∞')
     : '<b>' + (n === Infinity ? '∞' : n) + '</b> 發' + (empty ? '<small>沒有子彈了・滾輪換子彈</small>' : '');
-  const usable = WEAPONS.map((x, i) => weaponUsable(i) ? 1 : 0).join('');
+  const usable = WEAPONS.map((x, i) => weaponUsable(i) ? 1 : 0).join('') + weaponCycleOrder().join(',');   // 彈匣順序換了也要重畫
   const key = w.id + '|' + text + '|' + usable;
   if (key === ammoHudKey) return;   // 沒變就不動 DOM（每幀都會呼叫）
   ammoHudKey = key;
-  const step = d => { let k = wi; for (let i = 0; i < WEAPONS.length; i++) { k = (k + d + WEAPONS.length) % WEAPONS.length; if (weaponUsable(k)) break; } return k; };
-  const nx = step(1), pv = step(-1);   // 滾輪往下、往上會換到的那顆（只有兩種時上面不重複顯示）
+  const nx = weaponStep(wi, 1), pv = weaponStep(wi, -1);   // 順序跟背包的彈匣格一樣（js/flare.js 的 weaponCycleOrder）   // 滾輪往下、往上會換到的那顆（只有兩種時上面不重複顯示）
   const hasNext = nx !== wi, hasPrev = pv !== wi && pv !== nx;
   ammoHudEl.style.setProperty('--stack-height', (24 + (hasNext ? 22 : 0) + (hasPrev ? 22 : 0)) + 'px');
   ammoHudEl.style.setProperty('--stack-top', (hasPrev ? 24 : 2) + 'px');
