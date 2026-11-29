@@ -97,6 +97,7 @@ function storagePropNearPlayer(filter){
   let nearest=null,distance=72;
   for(const prop of storagePropEntries()){
     if(filter&&!filter(prop))continue;
+    if(prop.open&&(prop.kind==='closed'||prop.kind==='open'))continue;   // 已經打開的置物箱裡面空了，不再跳「查看置物箱」的互動提示
     if(typeof poolPlatformPropBlocked==='function'&&poolPlatformPropBlocked(prop))continue;   // 深水裡平台上的發電機：要先上岸（js/pool-platform.js）
     const power=prop.kind==='power';   // 電源開關：判定範圍半徑 50、往下移 30 像素
     const d=Math.hypot(prop.x-p.x,prop.y+(power?30:0)-p.y);

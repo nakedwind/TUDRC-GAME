@@ -122980,7 +122980,7 @@ const BATTLE_MAPS = [
       {
         "id": "tile_obstacle_ore_small",
         "c": 91,
-        "r": 83,
+        "r": 84,
         "layer": "object11",
         "ox": 30,
         "oy": 20
