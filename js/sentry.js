@@ -444,7 +444,7 @@ function escapeDarkness(actor, dt) {
     actor.escortRouteT = (actor.escortRouteT || 0) - dt;
     if (actor.escortRouteT <= 0) {
       actor.escortRouteT = 1;
-      actor.escortRouteOk = buildSentryPath(actor, followAnchor.x, followAnchor.y, true, hasFloors ? actorFloor(followAnchor) : null) !== null;
+      actor.escortRouteOk = buildSentryPath(actor, followAnchor.x, followAnchor.y, true, hasFloors ? sentryFollowFloor(followAnchor) : null) !== null;
     }
     if (actor.escortRouteOk) return false;
     if (actor.mode === 'escort' && typeof watchSentryProgress === 'function' && !personnelInLight(actor.x, actor.y)) watchSentryProgress(actor, dt, leaderLabel(), () => sentryLeaderBlockReason(actor));   // 過不去又待在暗處：一樣說出原因（js/sentry-blocked.js）
@@ -834,7 +834,7 @@ function moveSentryWithPath(t, targetX, targetY, speed, dt, goalFloor = null) {
 // who：在誰身邊閒逛（有 2 樓的地圖才用）：只挑跟這個人同一層的地方，也不挑手扶梯上的格子。
 // 不然跟著溫特上了 2 樓的隊員，閒逛時會挑到平台底下的 1 樓、或手扶梯頂端，又走回樓下或被手扶梯帶下去，一直上上下下
 function sampleWanderTarget(cx, cy, radius, who = null) {
-  const floor = hasFloors && who ? actorFloor(who) : null;
+  const floor = hasFloors && who ? sentryFollowFloor(who) : null;   // 對方站在手扶梯頂端的平台上也算 2 樓
   for (let i = 0; i < 12; i++) {
     const ang = Math.random() * Math.PI * 2, d = 30 + Math.random() * radius;
     const x = cx + Math.cos(ang) * d, y = cy + Math.sin(ang) * d;
@@ -845,6 +845,30 @@ function sampleWanderTarget(cx, cy, radius, who = null) {
     return { x, y };
   }
   return null;
+}
+// 跟著別人走時，把對方「算在幾樓」：平常就是他記的樓層；但站在樓層出入口靠 2 樓那頭時
+// （側面手扶梯最上面的平台、正面手扶梯最上面那格），畫面上已經在 2 樓，程式卻要等他走出出入口才換成 2 樓。
+// 以前照記的樓層算：溫特停在手扶梯頂端的平台上，6 格內的隊員以為他還在 1 樓、就站在樓下不跟上去
+function sentryFollowFloor(a) {
+  if (!hasFloors || !a) return 1;
+  const f = actorFloor(a);
+  if (f === 2) return 2;
+  const k = cellAt(a.x, a.y).join(',');
+  if (!rampCells.has(k)) return f;
+  return rampUpperCells.has(k) || sentrySideTopRamps().has(k) ? 2 : f;
+}
+// 側面手扶梯高的那頭的樓層出入口格（整片平台都算，從手扶梯頂端那格往旁邊相連的出入口格找）；換地圖才重算
+let sideTopRampCache = null;
+function sentrySideTopRamps() {
+  if (sideTopRampCache && sideTopRampCache.map === MAP && sideTopRampCache.ramps === rampCells) return sideTopRampCache.set;
+  const set = new Set(), queue = [];
+  for (const ln of sentryEscalatorLinks(true)) { const k = ln.b.join(','); if (rampCells.has(k) && !set.has(k)) { set.add(k); queue.push(k); } }
+  for (let i = 0; i < queue.length; i++) {
+    const [c, r] = queue[i].split(',').map(Number);
+    for (const [dc, dr] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const n = (c + dc) + ',' + (r + dr); if (rampCells.has(n) && !set.has(n)) { set.add(n); queue.push(n); } }
+  }
+  if (set.size) sideTopRampCache = { map: MAP, ramps: rampCells, set };   // 手扶梯的圖還沒載好時找不到：下次再找
+  return set;
 }
 function sentryCompanionRule(t) {
   if (t.mode === 'escort' && G.player) {   // 跟隨護衛：貼在部隊長身邊，走得比平常快才跟得上
@@ -1052,7 +1076,7 @@ function updateSentryMain(t, dt) {
   const ashore = !!(companion && t.swimRing && !companion.anchor.swimRing && !(typeof deepWaterAtPoint === 'function' && deepWaterAtPoint(companion.anchor.x, companion.anchor.y)));
   if (companion && (ashore || !hasAggroTarget(t))) {   // 有敵可打時交給接敵邏輯，護衛圈先讓位（避免圈邊抖動）
     const companionDistance = Math.hypot(companion.anchor.x - t.x, companion.anchor.y - t.y);
-    const otherFloor = hasFloors && actorFloor(companion.anchor) !== actorFloor(t);   // 跟隨的人在另一層（例如溫特上了 2 樓）：再近也要跟過去
+    const otherFloor = hasFloors && sentryFollowFloor(companion.anchor) !== actorFloor(t);   // 跟隨的人在另一層（例如溫特上了 2 樓）：再近也要跟過去
     // 站在打開的門裡（門口只有一格寬）：就算已經在身邊也不要停在門裡，再往跟隨的人靠近一點、走出門口（不然會把後面的人堵住）
     const inDoorway = (typeof mapDoors !== 'undefined' && mapDoors.some(d => d.open && d.cells.includes(cellAt(t.x, t.y).join(','))))
       || (!!doorLanePoint(...cellAt(t.x, t.y)) && sentryBlocked(...center(...cellAt(t.x, t.y))));   // 沒對齊格子的門洞通道（格子正中間是牆、只能走門洞正中線的那幾格）也算門口，不要停在裡面（js/pathfinding.js）
@@ -1060,7 +1084,7 @@ function updateSentryMain(t, dt) {
     // 站在原地安靜等（看到怪照樣打），不一直說去不了；每秒看一次，部隊長回到走得到的地方就恢復跟隨
     if (t.leftBehind && t.mode === 'escort') {
       t.leftBehindT = (t.leftBehindT || 0) - dt;
-      if (t.leftBehindT <= 0) { t.leftBehindT = 1; if (buildSentryPath(t, companion.anchor.x, companion.anchor.y, true, hasFloors ? actorFloor(companion.anchor) : null) !== null) t.leftBehind = false; }
+      if (t.leftBehindT <= 0) { t.leftBehindT = 1; if (buildSentryPath(t, companion.anchor.x, companion.anchor.y, true, hasFloors ? sentryFollowFloor(companion.anchor) : null) !== null) t.leftBehind = false; }
     } else t.leftBehind = false;
     // 直線上很近、實際卻要繞一大圈（例如隔著停在月台的通道列車、隔著牆）：不算跟上了，要繞過去。
     // 不然隊員站在列車另一邊的月台，直線距離不到跟隨範圍就停下來，永遠不跟過來。每秒用找路算一次實際要走幾格
@@ -1069,7 +1093,7 @@ function updateSentryMain(t, dt) {
       t.detourCheckT = (t.detourCheckT || 0) - dt;
       if (t.detourCheckT <= 0) {
         t.detourCheckT = 1;
-        const gf = hasFloors ? actorFloor(companion.anchor) : null;
+        const gf = hasFloors ? sentryFollowFloor(companion.anchor) : null;
         const path = buildSentryPath(t, companion.anchor.x, companion.anchor.y, true, gf);
         // 用走的到不了（隔著深水），但身上有游泳圈、游得過去：一定要過去（不然直線很近就以為跟上了，站在對岸不動）
         const swim = !path && sentryCanSwim(t) && !!sentryAsSwimmer(t, () => buildSentryPath(t, companion.anchor.x, companion.anchor.y, true, gf));
@@ -1199,14 +1223,14 @@ function onMovingEscalator(a) {
 function followTarget(mover, target, cfg, dt) {
   if (!target) return false;
   const dx = target.x - mover.x, dy = target.y - mover.y, d = Math.hypot(dx, dy);
-  if (d <= cfg.dist && (!hasFloors || actorFloor(target) === actorFloor(mover)) && !onMovingEscalator(mover)) return true;   // 夠近了就停（不同樓層不算近：溫特在橋上、自己在橋下時要繞去上面；還站在手扶梯上就先走下來）
+  if (d <= cfg.dist && (!hasFloors || sentryFollowFloor(target) === actorFloor(mover)) && !onMovingEscalator(mover)) return true;   // 夠近了就停（不同樓層不算近：溫特在橋上、自己在橋下時要繞去上面；還站在手扶梯上就先走下來）
   const near = d <= cfg.dist || d < 1;   // 平面上已經很近（只是在另一層）：直接走去對方站的位置那一層
   let tx = near ? target.x : target.x - dx / d * cfg.dist, ty = near ? target.y : target.y - dy / d * cfg.dist;
   // 停的點是照直線算的，隔著牆時常常落在牆裡（例如溫特穿過門走到斜上方的走廊）：
   // 這時改成直接朝對方走，走到夠近（上面的 cfg.dist）自然會停。不然會去找「離牆裡那個點最近的空格」，常常就是門洞本身，整隊卡在門裡
   if (!near && !onFloorDo(mover, () => sentryCellWalkable(...cellAt(tx, ty), true, !!(mover.summonDark || mover.followDark)))) { tx = target.x; ty = target.y; }
   mover.navFallback = hasFloors && !near ? target : null;   // 有陸橋的地圖：停在中間的那個點找不到路（例如落在別的區塊）→ 改成直接找去對方站的地方
-  moveSentryWithPath(mover, tx, ty, cfg.speed, dt, hasFloors ? actorFloor(target) : null);
+  moveSentryWithPath(mover, tx, ty, cfg.speed, dt, hasFloors ? sentryFollowFloor(target) : null);
   mover.navFallback = null;   // 目的地在跟隨對象那一層（溫特上 2 樓就找上 2 樓的路）
   return true;
 }
