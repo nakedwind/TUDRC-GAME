@@ -137,3 +137,11 @@
 .tm-up-full { margin: 0; font-size: 13px; line-height: 1.6; color: #ffb3b3; }
 .tm-up-del { width: 100%; margin-top: 8px; padding: 6px; border: 0; border-radius: 7px; background: rgba(229,72,77,.16); color: #ff9a9d; cursor: pointer; font: 600 13px "Microsoft JhengHei", sans-serif; }
 .tm-up-del:hover { background: rgba(229,72,77,.3); }
+
+/* 帶著異質探測器：T-Pad 戰鬥地圖左邊「異質體 還剩 N 隻」（js/tpad-map.js 的 tmapFoeBox）；清光了變綠色 */
+.tmf-foe-sec { margin-top: 16px; }
+.tmf-foe { margin: 2px 4px 0; }   /* 左欄很窄：數字一行、說明一行 */
+.tmf-foe b { display: block; font-size: 28px; line-height: 1.2; color: #ff8a8a; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tmf-foe b small { font-size: 14px; margin-left: 3px; }
+.tmf-foe span { display: block; font-size: 13px; color: #8f9caa; }
+.tmf-foe.zero b { color: #6fe39a; }

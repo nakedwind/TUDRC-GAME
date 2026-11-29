@@ -87,7 +87,7 @@ const EQUIPMENT = [
     stat: lv => '指派時隊員移動 +' + Math.round(lv.rush * 100) + '%・疏導、急救距離 +' + Math.round(lv.reach * 100) + '%・急救包範圍 +' + Math.round(lv.reach * 100) + '%',
     levels: [{ reach: .15, rush: .2 }, { reach: .3, rush: .25 }, { reach: .4, rush: .3 }, { reach: .5, rush: .4 }, { reach: .7, rush: .5 }] },
   { id: 'detector', name: '異質探測器', kind: 'acc', icon: '📡', image: 'images/裝備/anomaly-detector.png', source: 'field', where: '只能在戰鬥區域取得：打碎異質核心時有機會拿到', cost: [0, 120, 200, 290, 390],
-    ownedDesc: '看得見附近暗處的怪物、異質核心、異質礦。和慣性導航記錄器一起帶，小地圖上會顯示這一區還剩幾隻異質體。',
+    ownedDesc: '看得見附近暗處的怪物、異質核心、異質礦。和慣性導航記錄器一起帶，T-Pad 地圖上會顯示這一區還剩幾隻異質體。',
     stat: lv => '暗處偵測範圍 ' + lv.range + ' 格（怪物、異質核心、異質礦）', levels: [{ range: 6 }, { range: 8 }, { range: 10 }, { range: 12 }, { range: 14 }] },
   // 戰鬥區域沒有訊號：靠計步和方向感應記錄走過的路，T-Pad「地圖」才看得到（js/tpad-map.js）；range＝溫特周圍幾格內會被記下來
   { id: 'navrecorder', name: '慣性導航記錄器', kind: 'acc', icon: '🧭', image: 'images/裝備/inertial-navigation-recorder-concept-v2.png', source: 'develop', cost: [60, 120, 200, 290, 390],
