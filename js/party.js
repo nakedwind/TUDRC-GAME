@@ -798,7 +798,8 @@ function partyPanel(html, bind) {   // 結算卡片：樣式跟訓練室、開�
 }
 function partyClosePanel() { if (partyPanelEl) partyPanelEl.remove(); partyPanelEl = null; partyPanelOpen = false; }
 function partyAsk() {
-  partyTalk(PARTY.lines.ask, [
+  const fund = typeof partyFundReady === 'function' && partyFundReady();   // 出完任務了：提醒這次有士氣補助
+  partyTalk(PARTY.lines.ask + (fund && PARTY.lines.fundAsk ? PARTY.lines.fundAsk : ''), [
     { label: '🎉 辦慶功宴', run: () => partyTalk(PARTY.lines.yes, null, partyGoToRestaurant) },
     { label: '不辦', run: () => partyTalk(PARTY.lines.no) },
   ]);
@@ -905,13 +906,14 @@ function partyFinish() {
   if (typeof favorPoints !== 'undefined') for (const g of fans) favorPoints[g.id] = Math.max(0, (favorPoints[g.id] || 0) + PARTY.favorPerGuest);
   const S = party.stats, moods = partyMoods();
   if (typeof addStat === 'function' && moods.every(m => m.mood >= PARTY.mood.high)) addStat('partyAllHappy');   // 成就：全場都滿意
+  const fund = partyPayFund(moods);
   const row = (k, v) => '<li><span>' + k + '</span><b>' + v + '</b></li>';
   // 好感度：滑鼠移過去才列出是誰加的
   const favorTip = fans.length ? fans.map(g => '<span>' + partyName(g.id) + ' <b>+' + PARTY.favorPerGuest + '</b></span>').join('') : '<span>這次沒有人加好感度</span>';
   const favorRow = '<li class="party-favor" tabindex="0"><span>好感度</span><b>' + fans.length + ' 人各 +' + PARTY.favorPerGuest + '</b><div class="party-favor-tip">' + favorTip + '</div></li>';
   const moodRows = moods.map(m => '<li>' + partyFaceTag(m.id) + '<span class="pm-name">' + partyName(m.id) + '</span><span class="pm-bar" title="滿意程度 ' + m.mood + '%"><i style="width:' + m.mood + '%"></i></span><button type="button" class="pm-btn" data-id="' + m.id + '">看評語</button></li>').join('');
-  partyPanel('<section class="workshop-card practice-card party-card" role="dialog" aria-modal="true" aria-label="慶功宴結算"><header class="workshop-head"><div class="workshop-title"><small>1F 餐廳・慶功宴</small><h2>慶功宴結算</h2><p>' + PARTY.lines.end + '</p></div></header><div class="workshop-body practice-body"><ul class="party-result">' +
-    row('送出餐點', S.served) + row('浪費食物', S.waste) + row('烤焦', S.burnt) + row('讓人等太久', S.late) + row('被克莉思偷吃', S.stolen) + row('用時', Math.round(party.time) + ' 秒') + favorRow + row('送錯餐的次數', S.wrong) +
+  partyPanel('<section class="workshop-card practice-card party-card" role="dialog" aria-modal="true" aria-label="慶功宴結算"><header class="workshop-head"><div class="workshop-title"><small>1F 餐廳・慶功宴</small><h2>慶功宴結算</h2><p>' + PARTY.lines.end + (fund.line ? '<br>' + fund.line : '') + '</p></div></header><div class="workshop-body practice-body"><ul class="party-result">' +
+    row('送出餐點', S.served) + row('浪費食物', S.waste) + row('烤焦', S.burnt) + row('讓人等太久', S.late) + row('被克莉思偷吃', S.stolen) + row('用時', Math.round(party.time) + ' 秒') + favorRow + row('送錯餐的次數', S.wrong) + fund.row +
     '</ul><h3>大家的滿意程度</h3><ul class="party-moods">' + moodRows + '</ul><div class="pr-actions"><button type="button" class="ws-btn pp-go">結束</button></div></div></section>', el => {
     el.querySelector('.pp-go').addEventListener('click', () => { sfx('button'); partyClosePanel(); partyLeave(); });
     el.addEventListener('click', e => {
@@ -920,6 +922,26 @@ function partyFinish() {
       if (!e.target.closest('.pm-comment')) el.querySelector('.pm-comment')?.remove();
     });
   });
+}
+// 士氣補助：出完任務後的第一場才有，看全場平均滿意程度（data/party.js 的 funding）發經費、存進錢包
+// 回傳結算畫面要加的一列和艾德林多說的一句話
+function partyPayFund(moods) {
+  const F = PARTY.funding, ready = F && typeof partyFundReady === 'function' && partyFundReady();
+  const avg = moods.length ? Math.round(moods.reduce((s, m) => s + m.mood, 0) / moods.length) : 0;
+  const tier = ready ? (F.tiers || []).find(t => avg >= t.min) : null;
+  const money = tier ? Math.max(0, Math.floor(Number(tier.money) || 0)) : 0;
+  if (ready) usePartyFund();   // 不管拿到多少，這張都用掉了
+  if (money > 0) {
+    G.money = (G.money || 0) + money;
+    if (typeof walletSet === 'function' && !window.TEST_MODE) walletSet(G.money);
+    if (typeof updateHUD === 'function') updateHUD();
+    sfx('blip');
+  }
+  const tip = '全場平均滿意程度 ' + avg + '%';
+  return {
+    row: '<li title="' + tip + '"><span>士氣補助</span><b>' + (money > 0 ? '$' + money.toLocaleString() : '沒有') + '</b></li>',
+    line: money > 0 ? (tier.line || '').replace(/\{money\}/g, money.toLocaleString()) : (window.TEST_MODE ? '' : PARTY.lines.noFund),
+  };
 }
 function partyLeave() {   // 全部還原，重新佈置成平常的餐廳
   practiceTravel(() => {
