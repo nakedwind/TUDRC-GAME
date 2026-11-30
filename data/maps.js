@@ -18995,7 +18995,8 @@ const BATTLE_MAPS = [
       "48,34",
       "24,36"
     ],
-    "coreCount": 1,
+    "coreCount": 7,
+    "seekBase": true,
     "spawnZone": [],
     "hiddenPickups": [],
     "monsterMix": [

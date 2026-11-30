@@ -6299,6 +6299,54 @@ const BASE_MAPS = [
     },
     "stamps": [
       {
+        "id": "tile_eoc_door_sign_401",
+        "c": 13,
+        "r": 8,
+        "layer": "overlay",
+        "ox": 0,
+        "oy": 12
+      },
+      {
+        "id": "tile_eoc_door_sign_402",
+        "c": 20,
+        "r": 8,
+        "layer": "overlay",
+        "ox": 0,
+        "oy": 8
+      },
+      {
+        "id": "tile_eoc_door_sign_403",
+        "c": 27,
+        "r": 8,
+        "layer": "overlay",
+        "ox": 0,
+        "oy": 8
+      },
+      {
+        "id": "tile_eoc_door_sign_404",
+        "c": 34,
+        "r": 8,
+        "layer": "overlay",
+        "ox": 0,
+        "oy": 8
+      },
+      {
+        "id": "tile_eoc_door_sign_405",
+        "c": 41,
+        "r": 8,
+        "layer": "overlay",
+        "ox": 0,
+        "oy": 8
+      },
+      {
+        "id": "tile_eoc_door_sign_406",
+        "c": 51,
+        "r": 8,
+        "layer": "overlay",
+        "ox": 2,
+        "oy": 8
+      },
+      {
         "id": "tile_new_bg_wall",
         "c": 40,
         "r": 7,
@@ -7198,6 +7246,7 @@ const BASE_MAPS = [
   {
     "id": "map_musbsgj3",
     "name": "1F餐廳",
+    "elevatorName": "餐廳、醫院",
     "desc": "",
     "layers": {
       "floor": {
@@ -15697,6 +15746,54 @@ const BASE_MAPS = [
       "object4": {}
     },
     "stamps": [
+      {
+        "id": "tile_eoc_door_sign_301",
+        "c": 13,
+        "r": 8,
+        "layer": "overlay",
+        "ox": 0,
+        "oy": 12
+      },
+      {
+        "id": "tile_eoc_door_sign_302",
+        "c": 20,
+        "r": 8,
+        "layer": "overlay",
+        "ox": 0,
+        "oy": 8
+      },
+      {
+        "id": "tile_eoc_door_sign_303",
+        "c": 27,
+        "r": 8,
+        "layer": "overlay",
+        "ox": 0,
+        "oy": 8
+      },
+      {
+        "id": "tile_eoc_door_sign_304",
+        "c": 34,
+        "r": 8,
+        "layer": "overlay",
+        "ox": 0,
+        "oy": 8
+      },
+      {
+        "id": "tile_eoc_door_sign_305",
+        "c": 41,
+        "r": 8,
+        "layer": "overlay",
+        "ox": 0,
+        "oy": 8
+      },
+      {
+        "id": "tile_eoc_door_sign_306",
+        "c": 51,
+        "r": 8,
+        "layer": "overlay",
+        "ox": 2,
+        "oy": 8
+      },
       {
         "id": "tile_new_bg_wall",
         "c": 40,

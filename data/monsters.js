@@ -1995,6 +1995,64 @@ const BOSS_SETTINGS_DEFAULT = {
       "fleeMul": 1.8
     }
   },
+  "FINAL_BOSS": {
+    "scale": 1,
+    "hover": 56,
+    "bob": 6,
+    "bobSpeed": 0.3,
+    "groups": {
+      "core": {
+        "amp": 3,
+        "speed": 0.4,
+        "phase": 0,
+        "sway": 0
+      },
+      "dark": {
+        "amp": 4,
+        "speed": 0.22,
+        "phase": 1.9,
+        "sway": 2
+      },
+      "light": {
+        "amp": 4,
+        "speed": 0.22,
+        "phase": 4.6,
+        "sway": 2
+      }
+    },
+    "shadow": {
+      "w": 88,
+      "h": 22,
+      "alpha": 0.34
+    },
+    "glow": {
+      "r": 120,
+      "alpha": 0.32,
+      "pulse": 0.5
+    },
+    "motes": 14,
+    "moteSpeed": 1
+  },
+  "FINAL_STAGE": {
+    "prepTime": 18,
+    "duration": 900,
+    "breakCut": 30,
+    "regrow": [
+      60,
+      90
+    ],
+    "regrowHp": 1.25,
+    "regrowAnim": 1.6,
+    "sizeMul": 1.2,
+    "atkMul": 1.3,
+    "spawnStart": 1,
+    "spawnEnd": 2,
+    "maxEnemies": 70,
+    "spawnRadius": [
+      1,
+      3
+    ]
+  },
   "WATER_MONSTERS": {
     "spawnChance": 0.4,
     "spawnMin": 5,
