@@ -96,6 +96,27 @@
     },
   };
   window.slotMigration = window.SlotDB.migrate().catch(error => console.warn('存檔欄位搬到 IndexedDB 失敗，先留在原處', error));
+  // 「開新遊戲前的備份」也放 IndexedDB：以前放 localStorage，進度大了之後備份（＝整份進度的複本）寫不進去，
+  // 會跳「exceeded the quota」連新遊戲都開不了；而且備份一直佔著一半空間，之後自動存檔也容易滿
+  const BACKUP_SLOT = 'before-new-game';
+  function saveNewGameBackup(backup) {
+    return window.SlotDB.put(BACKUP_SLOT, backup).catch(error => {
+      console.warn('開新遊戲前的備份存不進 IndexedDB，改存 localStorage', error);
+      try { localStorage.setItem(BACKUP, JSON.stringify(backup)); } catch (e) { console.warn('開新遊戲前的備份存不下來', e); }
+    });
+  }
+  // 舊版留在 localStorage 的備份：搬進 IndexedDB，搬好就刪掉，把空間還給進度存檔
+  try {
+    const oldRaw = localStorage.getItem(BACKUP);
+    // 這次正要開新遊戲就不搬：下面會直接存新的備份，搬家晚一步寫進去會把新備份蓋成舊的
+    if (oldRaw && sessionStorage.getItem(REQUEST) !== 'new') {
+      const old = JSON.parse(oldRaw);
+      window.SlotDB.get(BACKUP_SLOT)
+        .then(have => have || !old?.values ? null : window.SlotDB.put(BACKUP_SLOT, old))
+        .then(() => localStorage.removeItem(BACKUP))
+        .catch(error => console.warn('舊的開新遊戲備份搬家失敗，先留在原處', error));
+    }
+  } catch (_) {}
   if (window.STORY_PREVIEW) return;   // 回憶預覽不處理待執行的新遊戲／讀檔／測試要求。
   // ---- 地圖編輯器的「▶ 預覽遊戲」（網址帶 ?preview=1）：物品全解鎖 ----
   // 預覽分頁跟正式遊戲共用同一份瀏覽器存檔，所以預覽時「進度」那些存檔只寫在這個分頁的記憶體裡，
@@ -134,7 +155,7 @@
       sessionStorage.removeItem(REQUEST);
     }
     window.TEST_MODE = sessionStorage.getItem('tudrc-test-mode-v1') === '1';
-    if (request === 'new' || request === 'restore' || /^slot:[1-6]$/.test(request || '')) {
+    if (request === 'new' || /^slot:[1-6]$/.test(request || '')) {
       sessionStorage.removeItem(REQUEST);
       if (request === 'new') {
         const mapId = sessionStorage.getItem(START_MAP);
@@ -142,18 +163,15 @@
         if (mapId) resumeScene = { mapId };
         window.NEW_GAME_START_MAP = mapId || null;   // 開新遊戲要從哪張地圖開始（頁面載入完才換過去；js/tutorial.js 的開場黑幕要先知道）
         const values = Object.fromEntries(progressKeys.map(key => [key, localStorage.getItem(key)]));
-        localStorage.setItem(BACKUP, JSON.stringify({ at: Date.now(), values }));
+        localStorage.removeItem(BACKUP);   // 舊版放在 localStorage 的備份：等一下改存 IndexedDB，這份先刪掉空出位置
         progressKeys.forEach(key => localStorage.removeItem(key));
+        saveNewGameBackup({ at: Date.now(), values });   // 備份存進 IndexedDB（背景慢慢存，不會因為空間不足卡住開新遊戲）
         const picked = sessionStorage.getItem(PICKED_DIFFICULTY);   // 選難度畫面選的（沒選＝普通）
         sessionStorage.removeItem(PICKED_DIFFICULTY);
         if (/^(easy|normal|hard)$/.test(picked || '')) localStorage.setItem('tudrc_difficulty_v1', picked);
         startedFresh = true;
       } else if (request.startsWith('slot:')) {
         pendingSlot = Number(request.split(':')[1]); startedFresh = true;   // 進度在按「讀取」時就寫回去了（js/save.js），現場等一下從 IndexedDB 讀
-      } else {
-        const backup = JSON.parse(localStorage.getItem(BACKUP) || 'null');
-        if (!backup?.values) throw new Error('沒有可還原的存檔');
-        restoreProgress(backup.values);
       }
     }
   } catch (error) {
@@ -167,7 +185,20 @@
     // 開新遊戲：先跳選難度畫面（js/difficulty.js），選好才重新開始；沒有選難度畫面（例如其他頁面）才用確認框
     if (action === 'new' && typeof window.pickDifficulty === 'function') { window.pickDifficulty(text, id => go(id)); return; }
     if (!confirm(text)) return;
+    if (action === 'restore') { restoreBackup(); return; }
     go(null);
+    // 還原備份：從 IndexedDB 讀出來（要等一下才讀得到，所以在按鈕這裡就寫回去，跟讀存檔欄位一樣），再重新整理
+    async function restoreBackup() { try {
+      let backup = await window.SlotDB.get(BACKUP_SLOT).catch(() => null);
+      if (!backup?.values) backup = JSON.parse(localStorage.getItem(BACKUP) || 'null');   // 還沒搬家的舊備份
+      if (!backup?.values) throw new Error('沒有可還原的存檔');
+      if (window.TEST_MODE) {   // 測試模式裡還原：先離開測試模式，不然重新整理時會把測試前的進度寫回來蓋掉
+        sessionStorage.removeItem('tudrc-test-mode-v1'); localStorage.removeItem('tudrc-test-active-v1');
+      }
+      restoreProgress(backup.values);
+      window.freezeProgressWrites();   // 重新整理前不准再寫進度，免得關網頁前的自動存檔蓋掉
+      location.reload();
+    } catch (error) { alert('無法還原：' + error.message); } }
     function go(difficulty) { try {
       if (difficulty) sessionStorage.setItem(PICKED_DIFFICULTY, difficulty); else sessionStorage.removeItem(PICKED_DIFFICULTY);
       if (action === 'new' && fromStart && typeof NEWBIE_START !== 'undefined') sessionStorage.setItem(START_MAP, NEWBIE_START.mapId);
@@ -229,6 +260,7 @@
     const restore = document.getElementById('restoreBeforeNewGame');
     if (restore) {
       try { restore.hidden = !localStorage.getItem(BACKUP); } catch (_) { restore.hidden = true; }
+      window.SlotDB.get(BACKUP_SLOT).then(b => { if (b?.values) restore.hidden = false; }).catch(() => {});   // 備份在 IndexedDB 裡也要顯示按鈕
       restore.addEventListener('click', () => requestRestart('restore'));
     }
     // 等所有載入存檔的 DOMContentLoaded 處理完成後才進場。
