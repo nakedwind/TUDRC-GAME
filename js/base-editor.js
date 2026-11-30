@@ -3104,6 +3104,7 @@ function loadRules() {
   const m = curMap();
   document.getElementById('f_name').value = m.name;
   document.getElementById('f_desc').value = m.desc;
+  document.getElementById('f_elevatorName').value = m.elevatorName || '';   // 電梯選單顯示的樓層名稱（js/game.js 的 elevatorFloors）
   document.getElementById('f_cols').value = m.cols;
   document.getElementById('f_rows').value = m.rows;
   document.getElementById('f_npcs').checked = !!m.npcs;
@@ -3201,6 +3202,7 @@ document.getElementById('f_name').addEventListener('change', e => {   // 改完�
   e.target.dataset.oldName = curMap().name;
 });
 document.getElementById('f_desc').addEventListener('input', e => { curMap().desc = e.target.value; saveMaps(); });
+document.getElementById('f_elevatorName').addEventListener('input', e => { const v = e.target.value.trim(); if (v) curMap().elevatorName = v; else delete curMap().elevatorName; saveMaps(); });   // 空白＝拿掉，回到用地圖名稱
 document.getElementById('f_npcs').addEventListener('change', e => {
   curMap().npcs = e.target.checked; saveMaps();
   setStatus(e.target.checked ? '這張地圖會出現場景 NPC（克莉思、克萊兒、路德、穆恩、艾德林、諾亞、阿瓦倫）' : '這張地圖不會出現場景 NPC', '#8fd3ff');

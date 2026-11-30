@@ -373,18 +373,21 @@ function useEyeDrops() {
 //   修到一半按移動鍵＝中斷，不消耗（js/channel-actions.js）。
 // ・R 平常是手動裝填彈匣（js/game.js）；有「R 修理」提示時 R 改成修理。
 // ・地雷不算；地圖上本來就有的障礙物、礦石、被打壞（HP 歸零）的也不修。數值都在 data/equipment.js 的 TOOLBOX。
+// ・營地 HP 已經滿了還用工具箱＝「加固」：營地的 HP 上限和 HP 一起 +TOOLBOX.baseAdd，最多加到 TOOLBOX.baseMax（提示字變成「R 加固營地」）。
 const toolboxRepairable = o => (o.isBase || (o.playerBuilt && !o.trap)) && o.hp > 0 && o.maxhp > 0 && o.hp < o.maxhp;
+const toolboxReinforcable = o => o.isBase && o.hp > 0 && o.maxhp > 0 && o.hp >= o.maxhp && TOOLBOX.baseAdd > 0 && o.maxhp < (TOOLBOX.baseMax || 0);
+const toolboxCanUse = o => toolboxRepairable(o) || toolboxReinforcable(o);
 const toolboxRect = o => ({ x: o.artX ?? OX + o.c * CELL, y: o.artY ?? OY + o.r * CELL, w: (o.w || 1) * CELL, h: (o.h || 1) * CELL });   // artX／artY：基地本體照圖的位置（微調過也對齊）
 // 溫特到建築最近的那一點有多遠（px）：大建築站在任何一邊都算得到
 function toolboxDist(o, p) {
   const r = toolboxRect(o), dx = Math.max(r.x - p.x, 0, p.x - (r.x + r.w)), dy = Math.max(r.y - p.y, 0, p.y - (r.y + r.h));
   return Math.hypot(dx, dy);
 }
-// 溫特身邊 TOOLBOX.radius 格內、受損的建築（近的排前面）
+// 溫特身邊 TOOLBOX.radius 格內、受損的建築＋可以加固的營地（近的排前面）
 function toolboxTargets() {
   const p = G && G.player; if (!p) return [];
   const reach = TOOLBOX.radius * CELL;
-  return G.obstacles.filter(toolboxRepairable).map(o => ({ o, d: toolboxDist(o, p) })).filter(x => x.d <= reach).sort((a, b) => a.d - b.d).map(x => x.o);
+  return G.obstacles.filter(toolboxCanUse).map(o => ({ o, d: toolboxDist(o, p) })).filter(x => x.d <= reach).sort((a, b) => a.d - b.d).map(x => x.o);
 }
 let toolboxChannel = null;
 // 現在可以按 R 修理嗎：回傳要修的建築清單（不行就回傳 null）
@@ -402,7 +405,7 @@ function useToolbox() {
   if (itemCount('toolbox') <= 0) { sfx('error'); say('沒有工具箱了'); return; }
   if (MAP_SAFE) { sfx('error'); say('戰鬥中才能用'); return; }
   if (toolboxChannel) return;
-  if (!toolboxTargets().length) { sfx('error'); say('附近 ' + TOOLBOX.radius + ' 格內沒有損壞的建築'); return; }
+  if (!toolboxTargets().length) { sfx('error'); say('附近 ' + TOOLBOX.radius + ' 格內沒有損壞的建築（營地 HP 上限最多加固到 ' + TOOLBOX.baseMax + '）'); return; }
   startToolboxRepair();
 }
 function startToolboxRepair() {
@@ -417,14 +420,21 @@ function finishToolboxRepair() {
   const list = toolboxTargets();   // 修好那一刻還在範圍內、還沒修好的
   if (!list.length || itemCount('toolbox') <= 0) return;
   consumeItem('toolbox');
+  let fixed = 0, reinforced = null;
   for (const o of list) {
-    const add = Math.min(o.maxhp - o.hp, Math.round(o.maxhp * TOOLBOX.repair));
-    o.hp += add;
     const cx = (o.artX ?? OX + o.c * CELL) + (o.w || 1) * CELL / 2, cy = (o.artY ?? OY + o.r * CELL) + (o.h || 1) * CELL / 2;
-    flash('🔧 +' + add, cx, cy - (o.h || 1) * CELL / 2 - 10, '#7ee0c0', 1.6);
+    if (toolboxReinforcable(o)) {   // 營地滿血：加固，HP 上限和 HP 一起加
+      const add = Math.min(TOOLBOX.baseAdd, TOOLBOX.baseMax - o.maxhp);
+      o.maxhp += add; o.hp += add; reinforced = o;
+      flash('🔧 營地 HP 上限 +' + add + '（' + o.maxhp + ' / ' + TOOLBOX.baseMax + '）', cx, cy - (o.h || 1) * CELL / 2 - 10, '#ffd27a', 2);
+    } else {
+      const add = Math.min(o.maxhp - o.hp, Math.round(o.maxhp * TOOLBOX.repair));
+      o.hp += add; fixed++;
+      flash('🔧 +' + add, cx, cy - (o.h || 1) * CELL / 2 - 10, '#7ee0c0', 1.6);
+    }
     G.effects.push({ ring: true, x: cx, y: cy, r: 8, r2: Math.max(o.w || 1, o.h || 1) * CELL * .7, life: .5, life0: .5, color: '#7ee0c0' });
   }
-  flash('🔧 修好了 ' + list.length + ' 個建築', G.player.x, G.player.y - 54, '#7ee0c0'); sfx('soothe');
+  flash(fixed ? '🔧 修好了 ' + fixed + ' 個建築' + (reinforced ? '，營地加固了' : '') : '🔧 營地加固了', G.player.x, G.player.y - 54, '#7ee0c0'); sfx('soothe');
   if (typeof updateHUD === 'function') updateHUD();
 }
 // 提示（js/render.js 的互動提示呼叫）：要修的建築外面畫綠色虛線框，最近那個上方出現「R 修理」
@@ -435,7 +445,7 @@ function drawRepairPrompt() {
   for (const o of list) { const r = toolboxRect(o); ctx.strokeRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2); }
   ctx.setLineDash([]);
   const r = toolboxRect(list[0]), top = Math.min(r.y, list[0].artY ?? r.y);
-  const label = list.length > 1 ? '修理（' + list.length + ' 個）' : '修理', key = 'R', boxH = 20;
+  const label = list.every(toolboxReinforcable) ? '加固營地' : list.length > 1 ? '修理（' + list.length + ' 個）' : '修理', key = 'R', boxH = 20;   // 全部都是滿血的營地：加固
   ctx.textBaseline = 'alphabetic'; ctx.font = 'bold 10px sans-serif';
   const kw = ctx.measureText(key).width + 8 + 4;
   ctx.font = 'bold 13px sans-serif';

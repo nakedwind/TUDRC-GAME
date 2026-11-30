@@ -27,6 +27,8 @@ BOSSES = [
     ('RAT_KING', 'js/rat-king.js', '花蓮老鼠王', 'burrowing_mouse'),
     ('POOL_BOSS', 'js/pool-boss.js', '巨大比基尼小丑魚', 'clownfish'),
     ('FISH_KING', 'js/fish-king.js', '魚頭王', 'fish_head'),
+    ('FINAL_BOSS', 'js/final-boss.js', '最終BOSS（雙蛇核心）', ''),   # 台北車站大廳中心；列表的圖用設定裡的 thumb
+    ('FINAL_STAGE', 'js/final-stage.js', '🏁 最終關卡（塔防波次）', ''),   # 台北車站大廳：準備時間、倒數、核心倒帶長回來、怪物加強
     ('WATER_MONSTERS', 'js/water-monsters.js', '🐟 水中怪物（共用）', 'fish_head'),   # 不是一隻 BOSS：生在深水裡的魚頭君、虱目魚小子、小虱目魚小子、小丑魚
     ('WATER_COMBAT', 'js/water-monsters.js', '🛟 泳圈上戰鬥（共用）', 'fish_head'),   # 不是一隻 BOSS：坐泳圈攻擊的攻速、命中率、後座力
     ('BOSS_CINEMA', 'js/boss-cinema.js', '🎬 BOSS 出場演出（共用）', 'milkfish_king'),   # 不是一隻 BOSS：出場時停住時間、移鏡頭的共用數字
@@ -247,6 +249,7 @@ def build(key, path):
     head = re.findall(r'/\*(.*?)\*/', src[:m.start()], re.S)
     desc = head[-1].strip() if head else ''
     art = re.search(r"artDir:\s*'([^']+)'", src[start:])
+    thumb = re.search(r"thumb:\s*'([^']+)'", src[start:])   # 沒有基準怪物的 BOSS：列表直接用這張圖
     wrapped = src
     if 'applyBossSettings' not in m.group():
         lines = src.split('\n')
@@ -258,7 +261,7 @@ def build(key, path):
             '// 數字以 data/monsters.js 的 BOSS_SETTINGS_DEFAULT 為準（怪物編輯器「👑 BOSS 數值」）；這裡的數字只在那邊沒有這一格時才用。\n'
             '// 新增或刪掉數字欄位、改了註解之後，要跑一次 tools/build-boss-fields.py（編輯器的欄位和說明才會跟著更新）\n'
             "const %s = applyBossSettings('%s', {" % (key, key), 1)
-    return keep, values, desc, art.group(1) if art else '', wrapped
+    return keep, values, desc, art.group(1) if art else '', wrapped, thumb.group(1) if thumb else ''
 
 
 def merge_keep(new, old):   # 用新的欄位結構；data 裡已經有的值保留
@@ -278,10 +281,13 @@ def main():
     lst, rows_all, settings = [], {}, {}
     for key, path, name, base, *rest in BOSSES:
         group = rest[0] if rest else ('shared' if '共用' in name else 'boss')   # boss＝BOSS、shared＝共用、monster＝一般怪物
-        rows, values, desc, art, wrapped = build(key, path)
+        rows, values, desc, art, wrapped, thumb = build(key, path)
         rows_all[key] = rows
         settings[key] = merge_keep(values, old.get(key))
-        lst.append({'key': key, 'name': name, 'file': path, 'base': base, 'artDir': art, 'desc': desc, 'group': group})
+        item = {'key': key, 'name': name, 'file': path, 'base': base, 'artDir': art, 'desc': desc, 'group': group}
+        if thumb:
+            item['thumb'] = thumb
+        lst.append(item)
         if wrapped is not None:
             open(os.path.join(ROOT, path), 'w', encoding='utf-8', newline='\n').write(wrapped)
         print('%-15s %3d 個數字' % (key, sum(len(r['k']) for r in rows)))

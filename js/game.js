@@ -549,7 +549,7 @@ function elevatorFloors() {
     if (elevatorStoryOnly.has(m.id)) return null;   // 劇情地圖：電梯不停
     if (!(m.stamps || []).some(isElevatorStamp)) return null;   // 沒有電梯的房間：電梯不停
     const hit = ELEVATOR_FLOOR_RE.exec(String(m.name || '')); if (!hit) return null;
-    const label = hit[1].toUpperCase().replace('-', ''), rest = String(m.name).slice(hit[0].length).trim();   // 「B-3」顯示成「B3」（正式寫法不加 -）
+    const label = hit[1].toUpperCase().replace('-', ''), rest = String(m.elevatorName || '').trim() || String(m.name).slice(hit[0].length).trim();   // 「B-3」顯示成「B3」（正式寫法不加 -）；有填「電梯顯示名稱」就用它（例如 1F餐廳 顯示「餐廳、醫院」），沒填就用地圖名稱去掉樓層
     const n = label.startsWith('B') ? -Number(label.replace(/\D/g, '')) : Number(label.replace(/\D/g, ''));
     return { id: m.id, label, rest, n };
   }).filter(Boolean).sort((a, b) => b.n - a.n);
@@ -1369,6 +1369,7 @@ function newGame() {
   if (typeof restoreStoryBuilds === 'function') restoreStoryBuilds();   // 劇情地圖：上次蓋的建築擺回去（js/combat-progress.js）
   computeFlow();        // 地圖障礙物接管舊固定碰撞後，重算可走路線
   seedCores();
+  if (typeof seedFinalStage === 'function') seedFinalStage();   // 最終關卡（台北車站大廳）的塔防波次（js/final-stage.js）
   if (typeof seedFogTrees === 'function') seedFogTrees();   // 霧樹：燒掉就散掉那一區的霧（js/fog.js）
   if (typeof seedVines === 'function') seedVines();   // 森林的垂吊藤蔓（js/vines.js）
   if (typeof seedLeafPiles === 'function') seedLeafPiles();   // 森林的樹葉堆：燒掉露出道具或小史萊姆（js/leaf-piles.js）
@@ -2393,6 +2394,7 @@ function update(dt) {
   if (typeof updateRatKing === 'function') updateRatKing(dt);   // 花蓮老鼠王：冒出來、手、搬核心、列車撞飛（js/rat-king.js）
   if(typeof updateMrtGateAnimations==='function')updateMrtGateAnimations(dt);
   updateCores(dt);
+  if (typeof updateFinalStage === 'function') updateFinalStage(dt);   // 最終關卡：準備時間、倒數、核心倒帶長回來（js/final-stage.js）
   if (typeof updateTutorial === 'function') updateTutorial(dt);   // 新手區教學提示（js/tutorial.js）
   if (typeof updateCoreFrenzy === 'function') updateCoreFrenzy(dt);   // 核心醒著：異質體狂暴化（js/core-frenzy.js）
   if (typeof updatePoolTide === 'function') updatePoolTide(dt);   // 池核的抽水、漲潮、溺水（js/pool-tide.js）
@@ -2788,6 +2790,7 @@ function update(dt) {
   if (typeof updateDarkDrain === 'function') updateDarkDrain(dt);   // 站在全黑的地方：SP 慢慢下降（js/sanity.js）
   if (typeof updateChannel === 'function') updateChannel(dt);   // 疏導、急救、包紮的進度條（js/channel-actions.js）
   if (typeof updateVitals === 'function') updateVitals(dt);   // 應變中心：HP、SP 慢慢恢復，醫院病床上恢復得快（js/vitals.js）
+  if (typeof updateCampRaid === 'function') updateCampRaid(dt);   // 定時突襲營地：每隔幾分鐘派幾隻怪物衝營地（js/camp-raid.js）
   if (typeof updateCampBeds === 'function') updateCampBeds(dt);   // 戰鬥地圖：殘血的隊員回營地躺行軍床、溫特躺床（js/camp-beds.js）
   if (typeof updatePractice === 'function') updatePractice(dt);   // 訓練室：不扣血、不耗物資、補史萊姆（js/practice.js）
   updatePearls(dt);          // 珍珠小童噴出的珍珠（js/pearl-kid.js）

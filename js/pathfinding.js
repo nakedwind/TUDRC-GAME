@@ -414,11 +414,11 @@ const isCamp = (c, r) => campCells.size ? campCells.has(c + ',' + r) : (r === RO
 
 // ---- 流場（每格到營地的最短步數，會繞過固定牆）----
 let flow = [], flow2 = [];   // flow2＝二樓的人用的（有陸橋的地圖才有）
-// 地圖設定「怪物沒目標時去打基地」（MAP.seekBase，地圖編輯器勾選）：關著的手動門也算路（怪物走到門前會推開，js/enemy-ai.js 的 enemySeekBase）
+// 這張地圖有怪物會去打基地（地圖編輯器設的比例、或定時突襲，js/enemy-ai.js 的 mapSeekBaseOn）：關著的手動門也算路（怪物走到門前會推開，js/enemy-ai.js 的 enemySeekBase）
 // 上鎖、記憶之門、畫作門不算（怪物打不開）
 const monsterOpensDoor = d => !!d && d.mode === 'manual';
 function computeFlow() {
-  const doorPass = typeof MAP !== 'undefined' && MAP && MAP.seekBase && typeof mapDoors !== 'undefined'
+  const doorPass = typeof mapSeekBaseOn === 'function' && mapSeekBaseOn() && typeof mapDoors !== 'undefined'
     ? mapDoors.filter(d => !d.open && monsterOpensDoor(d)).flatMap(d => [...d.own].filter(k => mapWalls.has(k))) : [];
   for (const k of doorPass) mapWalls.delete(k);   // 算流場時先當門開著，算完馬上放回去
   try { computeFlowNow(); } finally { for (const k of doorPass) mapWalls.add(k); }

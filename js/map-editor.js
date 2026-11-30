@@ -4350,8 +4350,12 @@ function loadRules() {
   document.getElementById('f_cols').value = m.cols;
   document.getElementById('f_rows').value = m.rows;
   document.getElementById('f_npcs').checked = !!m.npcs;
-  const seekBaseField = document.getElementById('f_seekBase');   // 👾 怪物沒目標時去打基地（js/enemy-ai.js 的 enemySeekBase）；劇情地圖編輯器沒有這欄
-  if (seekBaseField) seekBaseField.checked = !!m.seekBase;
+  const seekBaseField = document.getElementById('f_seekBase');   // 👾 去打基地的怪物比例（js/enemy-ai.js 的 mapSeekBaseChance）；劇情地圖編輯器沒有這欄
+  if (seekBaseField) seekBaseField.value = Number.isFinite(Number(m.seekBaseChance)) ? m.seekBaseChance : (m.seekBase ? 100 : '');   // 舊資料只有打勾 seekBase:true ＝ 100%
+  const raidEveryField = document.getElementById('f_raidEvery');   // ⏰ 定時突襲（js/camp-raid.js）
+  if (raidEveryField) raidEveryField.value = m.raidEvery > 0 ? m.raidEvery : '';
+  const raidSizeField = document.getElementById('f_raidSize');
+  if (raidSizeField) raidSizeField.value = m.raidSize > 0 ? m.raidSize : '';
   const storyField = document.getElementById('f_story');
   if (storyField) storyField.checked = !!m.story;
   const safeField = document.getElementById('f_safe');
@@ -4515,10 +4519,19 @@ document.getElementById('f_npcs').addEventListener('change', e => {
   curMap().npcs = e.target.checked; saveMaps();
   setStatus(e.target.checked ? '這張地圖會出現場景 NPC（克莉思、克萊兒、路德、穆恩、艾德林、諾亞、阿瓦倫）' : '這張地圖不會出現場景 NPC', '#8fd3ff');
 });
-document.getElementById('f_seekBase')?.addEventListener('change', e => {
-  pushUndo(); if (e.target.checked) curMap().seekBase = true; else delete curMap().seekBase; saveMaps();
-  setStatus(e.target.checked ? '這張地圖的怪物沒目標時會去打基地（路上會推開手動門）' : '這張地圖的怪物沒目標時照原本在黑暗處遊蕩', '#8fd3ff');
+document.getElementById('f_seekBase')?.addEventListener('change', e => {   // 去打基地的怪物比例：存成 seekBaseChance（0～100），舊的打勾 seekBase 一併拿掉
+  const p = Math.round(Math.max(0, Math.min(100, Number(e.target.value) || 0)));
+  pushUndo(); const m = curMap(); delete m.seekBase; if (p > 0) m.seekBaseChance = p; else delete m.seekBaseChance; saveMaps();
+  e.target.value = p > 0 ? p : '';
+  setStatus(p > 0 ? '這張地圖有 ' + p + '% 的怪物沒目標時會去打基地（路上會推開手動門）' : '這張地圖的怪物沒目標時照原本在黑暗處遊蕩', '#8fd3ff');
 });
+['f_raidEvery', 'f_raidSize'].forEach(id => document.getElementById(id)?.addEventListener('change', e => {   // ⏰ 定時突襲：raidEvery＝幾分鐘一次、raidSize＝一次幾隻（js/camp-raid.js）
+  const key = id === 'f_raidEvery' ? 'raidEvery' : 'raidSize';
+  const n = Math.max(0, Number(e.target.value) || 0), v = key === 'raidSize' ? Math.floor(n) : Math.round(n * 10) / 10;
+  pushUndo(); const m = curMap(); if (v > 0) m[key] = v; else delete m[key]; saveMaps();
+  e.target.value = v > 0 ? v : '';
+  setStatus(m.raidEvery > 0 ? '這張地圖每 ' + m.raidEvery + ' 分鐘突襲營地一次，一次 ' + (m.raidSize || 4) + ' 隻' : '這張地圖不會定時突襲營地', '#8fd3ff');
+}));
 const storyField = document.getElementById('f_story');
 if (storyField) storyField.addEventListener('change', e => {
   pushUndo(); if (e.target.checked) curMap().story = true; else delete curMap().story; saveMaps();

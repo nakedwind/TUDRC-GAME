@@ -311,6 +311,7 @@ const BOSS_KEY_ZH = {
   height: '高度', life: '持續', damage: '傷害', dmg: '傷害', mul: '倍率', max: '最多', min: '最少', near: '最近', far: '最遠',
   playerDamage: '打溫特', sentryDamage: '打隊員', monsterDamage: '打怪物', chance: '機率', knockback: '擊退', dist: '距離', up: '往上',
   keepDistance: '保持距離', enrageAt: '暴怒血量', stunResist: '暈眩抗性', coreShield: '核心護盾',
+  amp: '上下幅度', phase: '時間差', sway: '左右晃', pulse: '閃爍速度', alpha: '深淺', hover: '離地高度', bob: '飄動幅度', bobSpeed: '飄動速度', motes: '光點數量', moteSpeed: '光點速度',
 };
 let bossSel = BOSS_LIST[0].key;
 const bossPick = (root, key, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), root[key]);
@@ -324,6 +325,7 @@ function bossSet(key, path, v) {
 function bossThumb(b) {   // 列表的圖：基準怪物的圖換成 BOSS 專用資料夾（找不到就用原圖）
   const m = monsters.find(x => x.id === b.base), src = m ? m.sprite : '';
   const img = new Image(); img.alt = '';
+  if (b.thumb) { img.src = b.thumb; return img; }   // 沒有基準怪物、自己帶小圖的 BOSS（最終BOSS）
   if (!src) { img.className = 'no-art'; return img; }   // 沒有基準怪物（Smiler、異質核心、掉食物）：留空位
   img.onerror = () => { img.onerror = null; img.src = src; };
   img.src = b.artDir && src ? b.artDir + src.split('/').pop() : src;
@@ -441,7 +443,39 @@ function renderBossPanel() {
   const cb = document.getElementById('bossCinemaBtns');   // 有出場演出的 BOSS：標題旁邊放播放鈕；共用那頁放三顆
   if (cb) cb.replaceChildren(...(b.key === 'BOSS_CINEMA' ? Object.keys(CINEMA_BOSSES).map(k => cinemaButton(k, '▶ ' + CINEMA_BOSSES[k])) : b.key === 'GOURD_KING' ? [cinemaButton('gourd')] : b.key === 'RAT_KING' ? [cinemaButton('rat')] : b.key === 'MOTH_BOSS' ? [cinemaButton('moth')] : []));
   document.getElementById('bossDesc').textContent = b.desc.replace(/^=+\s*|\s*=+$/gm, '');
-  renderBossList(); renderBossFields();
+  renderBossList(); renderBossFields(); renderFinalBossPreview(b);
+}
+// 最終BOSS：標題下面放一個即時預覽，用 js/final-boss.js 跟遊戲同一套畫法；改格子裡的數字馬上看得到（還沒存到專案也行）
+let finalBossPreviewOn = false;
+function fbPutNumbers(dst, src) {   // 把編輯器現在的數字蓋進 FINAL_BOSS（只蓋數字）
+  for (const [k, v] of Object.entries(src || {})) {
+    if (typeof v === 'number' && typeof dst[k] === 'number') dst[k] = v;
+    else if (v && typeof v === 'object' && dst[k] && typeof dst[k] === 'object') fbPutNumbers(dst[k], v);
+  }
+}
+function renderFinalBossPreview(b) {
+  let box = document.getElementById('finalBossPreview');
+  if (b.key !== 'FINAL_BOSS' || typeof drawFinalBossFull !== 'function') { if (box) box.remove(); finalBossPreviewOn = false; return; }
+  if (!box) {
+    box = document.createElement('div'); box.id = 'finalBossPreview'; box.style.cssText = 'margin:0 0 10px';
+    box.innerHTML = '<label style="font-size:13px;color:#aebccc"><input type="checkbox" id="fbDark"> 加黑幕（像遊戲裡暗的地方）</label><br><canvas width="520" height="460" style="background:#2a2630;border-radius:8px;image-rendering:pixelated;max-width:100%"></canvas>';
+    document.getElementById('bossDescBox').after(box);
+  }
+  if (finalBossPreviewOn) return;
+  finalBossPreviewOn = true;
+  const cv = box.querySelector('canvas'), ctx = cv.getContext('2d');
+  const frame = () => {
+    if (!finalBossPreviewOn || !document.getElementById('finalBossPreview')) { finalBossPreviewOn = false; return; }
+    fbPutNumbers(FINAL_BOSS, bossCfg.FINAL_BOSS);
+    const t = performance.now() / 1000;
+    for (let x = 0; x < cv.width; x += 40) for (let y = 0; y < cv.height; y += 40) { ctx.fillStyle = ((x + y) / 40) % 2 ? '#3a3540' : '#35303b'; ctx.fillRect(x, y, 40, 40); }   // 地板格子：一格 40 像素，跟遊戲一樣，看得出大小
+    const gx = cv.width / 2, gy = cv.height - 40;
+    drawFinalBossShadow(ctx, gx, gy, t); drawFinalBossArt(ctx, gx, gy, t);
+    if (document.getElementById('fbDark').checked) { ctx.fillStyle = 'rgba(0,0,0,.82)'; ctx.fillRect(0, 0, cv.width, cv.height); }
+    drawFinalBossGlowAt(ctx, gx, gy, t);
+    requestAnimationFrame(frame);
+  };
+  frame();
 }
 document.getElementById('bossSearch').addEventListener('input', renderBossFields);
 document.getElementById('bossReset').addEventListener('click', () => {

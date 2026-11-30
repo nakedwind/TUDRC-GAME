@@ -124,9 +124,9 @@ function coreSpawnRule(core) {
   const rate = difficultyOf('spawnRate');   // 難度的怪物出現量（怪物編輯器 🎚️ 難度）：召喚間隔跟著拉長
   return { ...rule, every: [rule.every[0] / rate, rule.every[1] / rate] };
 }
-const coreMaxEnemies = () => isNewbieMap() && NEWBIE_START.maxEnemies ? NEWBIE_START.maxEnemies : Math.max(4, Math.round(CORE.maxEnemies * difficultyOf('spawnRate')));   // 場上異質體上限（新手區另外設，data/balance.js 的 NEWBIE_START）
+const coreMaxEnemies = () => (typeof finalStageMaxEnemies === 'function' && finalStageMaxEnemies()) || (isNewbieMap() && NEWBIE_START.maxEnemies ? NEWBIE_START.maxEnemies : Math.max(4, Math.round(CORE.maxEnemies * difficultyOf('spawnRate'))));   // 最終關卡另外設上限（js/final-stage.js）   // 場上異質體上限（新手區另外設，data/balance.js 的 NEWBIE_START）
 function spawnCoreGroup(core) {
-  const cells = darkMonsterSpawnCells();
+  const cells = (typeof finalStageSpawnCells === 'function' && finalStageSpawnCells(core)) || darkMonsterSpawnCells();   // 最終關卡：怪物從核心旁邊冒出來（js/final-stage.js）
   if (!cells.length) return;
   const rule = coreSpawnRule(core);
   const want = Math.round(randRange([rule.group[0], rule.group[1] + .99]) - .49);
@@ -134,7 +134,7 @@ function spawnCoreGroup(core) {
   for (let i = 0; i < count; i++) {
     const index = Math.floor(Math.random() * cells.length), [c, r] = cells.splice(index, 1)[0];
     const [x, y] = center(c, r);
-    let spec = chooseMonster(MAP, ACTIVE_MONSTERS);
+    let spec = chooseMonster(MAP, typeof finalStageCatalog === 'function' ? finalStageCatalog(ACTIVE_MONSTERS) : ACTIVE_MONSTERS);   // 最終關卡的塔防波次：不出 BOSS、不出水中怪物（js/final-stage.js）
     if (typeof poolBossSpawnSpec === 'function') spec = poolBossSpawnSpec(spec, x, y);   // 池核 BOSS 開戰後：牠附近 8 成生小丑魚幼體（js/pool-boss.js）
     const wet = typeof aquaSpawnSpot === 'function' ? aquaSpawnSpot(spec) : null;   // 魚頭君、虱目魚小子、小虱目魚小子、比基尼小丑魚：有機會改生在深水裡、在水裡游（js/water-monsters.js）
     if (wet) { const m = createMonster(spec, wet.x, wet.y); aquaSpawned(m); G.enemies.push(m); continue; }
@@ -143,6 +143,7 @@ function spawnCoreGroup(core) {
     const m = createMonster(spec, spot.x, spot.y);
     if (hasFloors) m.floor = spawnFloorAt(c, r);   // 從出生區生的：照那一格的樓層（不看旁邊的人）
     m.speed *= rule.speed;   // 第二階段：召喚出的異質體跑得更快
+    if (typeof finalStageBuff === 'function') finalStageBuff(m);   // 最終關卡：體型、攻擊力加強（js/final-stage.js）
     G.enemies.push(m);
     G.recentMonsterSpawns = G.recentMonsterSpawns || [];
     G.recentMonsterSpawns.push(c + ',' + r);
@@ -224,11 +225,12 @@ function updateCores(dt) {
           vx: Math.cos(a) * (6 + Math.random() * 14), vy: -(10 + Math.random() * 22), r: 1.4 + Math.random() * 2.4, life: L, life0: L });
       }
     }
-    if (typeof tutorialHoldsSpawns === 'function' && tutorialHoldsSpawns()) continue;   // 新手區開場的 3 隻史萊姆打完之前不召喚（js/tutorial.js）
+    if (typeof tutorialHoldsSpawns === 'function' && tutorialHoldsSpawns()) continue;
+    if (typeof finalStageHoldsSpawns === 'function' && finalStageHoldsSpawns()) continue;   // 最終關卡的準備時間：先不冒怪（js/final-stage.js）   // 新手區開場的 3 隻史萊姆打完之前不召喚（js/tutorial.js）
     core.timer -= dt;
     if (core.timer <= 0 && G.enemies.length + (typeof burrowLurkerCount === 'function' ? burrowLurkerCount() : 0) < coreMaxEnemies()) {
       spawnCoreGroup(core);
-      core.timer = randRange(coreSpawnRule(core).every);
+      core.timer = randRange(coreSpawnRule(core).every) * (typeof finalStageSpawnScale === 'function' ? finalStageSpawnScale() : 1);   // 最終關卡：越後面冒得越快
     }
   }
   updateCoreShards(dt);
@@ -297,7 +299,8 @@ function drawCore(core) {
 
 // ---- 打破：碎成好幾塊往外噴飛，落地彈一下後淡出 ----
 function breakCore(core) {
-  if (typeof coreKeyDrop === 'function') coreKeyDrop(core);   // 掉一把異質鑰匙（js/core-clear.js）
+  if (typeof coreKeyDrop === 'function' && !core.fsRegrown) coreKeyDrop(core);   // 掉一把異質鑰匙（js/core-clear.js）；最終關卡倒帶長回來的核心不再掉
+  if (typeof finalStageCoreBroken === 'function') finalStageCoreBroken(core);   // 最終關卡：倒數減少、排時間長回來（js/final-stage.js）
   if (typeof questEvent === 'function') questEvent('breakCore');   // 支線進度（js/quests.js）
   if (typeof tryEquipDrop === 'function') tryEquipDrop('detector', core.x, core.y);   // 有機會拿到異質探測器（js/equipment.js）
   const lift = coreLift(core), bottom = core.y + 20, top = bottom - CORE.h - lift, left = core.x - CORE.w / 2;
