@@ -135,7 +135,8 @@ const ITEM_DROPS = { charm: .35, thermos: .4, adrenaline: .2, 'anomaly-firstaid'
 const LOCKER_FOOD = { chance: .3, items: ['grilled-banana', 'grilled-milkfish-belly', 'grilled-fish-slice', 'grilled-loofah', 'roasted-egg'] };
 // 工具箱（道具）：走到受損的建築旁邊按 R（或快捷欄、背包使用）。radius＝溫特身邊幾格內的建築才修得到；
 // time＝要站著修幾秒；repair＝範圍內每個受損的建築（營地、溫特蓋的）各修好最大 HP 的幾成；修一次用掉一個
-const TOOLBOX = { repair: .3, radius: 1.5, time: 1.5 };
+// baseAdd／baseMax：營地 HP 已經滿了還用工具箱＝「加固」，HP 上限和 HP 一起 +baseAdd，最多加到 baseMax（js/equipment.js 的 toolboxReinforcable）
+const TOOLBOX = { repair: .3, radius: 1.5, time: 1.5, baseAdd: 100, baseMax: 3000 };
 // 腎上腺素（道具；快捷欄或背包使用）：speed 跑速加成、dur 持續秒數、side 藥效退了變慢幾秒、slow 變慢多少
 const ADRENALINE = { speed: .45, dur: 8, side: 2, slow: .3 };
 // 眼藥水（道具）：dur 秒內黑幕的濃度改成 darkness（原本 data/balance.js 的 LIGHT.darkness＝1 全黑）；只改看起來多黑，照不照得到光（微笑者咬不咬）不變

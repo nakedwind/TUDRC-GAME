@@ -9,7 +9,7 @@ const SUPPLIES = [
   // 醫療包（medkit）11-29 已經跟急救包合併、拿掉了：舊存檔、地圖上擺的、物資箱裡的醫療包都會自動變成急救包（js/save.js 的 OLD_ITEM_IDS）
   { id:'almond-water', name:'杏仁水', kind:'medical', use:'sp', restore:30, price:25, file:'杏仁水.png', desc:'溫溫的杏仁水，喝了心情會平靜下來。' },
   // 工具箱：基地的便利商店買得到，後室的置物櫃、彈藥箱也撿得到（機率在 data/equipment.js 的 ITEM_DROPS）；修理效果在 data/equipment.js 的 TOOLBOX
-  { id:'toolbox', name:'工具箱', kind:'medical', act:'toolbox', price:50, image:'images/裝備/toolbox.png', effect:'🔧 附近建築 HP +30%', desc:'裝滿扳手、螺絲和膠帶的工具箱。走到受損的建築旁邊按 R 修理，身邊 1.5 格內的營地和你蓋的建築，各修好 30% 的 HP。被打壞（HP 歸零）的修不回來，地雷不算。用掉一個。' },
+  { id:'toolbox', name:'工具箱', kind:'medical', act:'toolbox', price:50, image:'images/裝備/toolbox.png', effect:'🔧 附近建築 HP +30%', desc:'裝滿扳手、螺絲和膠帶的工具箱。走到受損的建築旁邊按 R 修理，身邊 1.5 格內的營地和你蓋的建築，各修好 30% 的 HP。營地 HP 已經滿了的話改成加固：營地 HP 上限 +100，最多到 3000。被打壞（HP 歸零）的修不回來，地雷不算。用掉一個。' },
   // ---- 後室道具（special：基地的商店不賣，只在後室的店買得到、或在後室撿到）----
   //   act：在背包按「使用」或快捷鍵時做什麼（firstaid 急救包、adrenaline 腎上腺素）；note：背包裡的使用說明
   { id:'thermos', name:'杏仁水保溫杯', kind:'medical', use:'sp', restore:70, price:55, special:true, image:'images/裝備/almond-water-thermos.png', desc:'一整杯溫熱的杏仁水，能恢復大量 SP。' },

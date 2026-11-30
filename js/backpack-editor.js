@@ -212,7 +212,7 @@ $b('props').addEventListener('click', e => {
 $b('resetAll').addEventListener('click', () => {
   if (!confirm('確定把背包所有的位置、大小、文字（包含物品名稱、說明）都恢復預設？（存到專案後才會套用到遊戲；可以按 Ctrl+Z 回來）')) return;
   remember();
-  state = { layout: { elements: {}, texts: {} }, itemTexts: {} };
+  state = { layout: { elements: {}, texts: {} }, itemTexts: {}, ws: {} };   // ws 也要有（沒有的話存檔時會出錯）
   saveDraft(); sendState(); renderList(); renderProps(); setStatus('全部恢復預設（還沒存到專案）');
 });
 function select(key) { selKey = key; renderList(); renderProps(); toGame({ type: 'select', key }); }
@@ -293,7 +293,39 @@ function itemTextsText() {
     '   套用的程式在 js/backpack-layout.js。 */\n' +
     'const ITEM_TEXTS = ' + JSON.stringify(state.itemTexts, null, 2) + ';\n';
 }
-const bagSave = ProjectSave.attach({ after: [], files: [
+// ---- 存檔前檢查：這次存檔會不會把專案檔裡原本有的設定刪掉？ ----
+// 2026-11-30 出過事：瀏覽器裡留著一份很久以前「全部恢復預設」過、一直沒存的暫存，打開編輯器時看起來跟預設一樣，
+// 一按存檔就把專案檔裡 34 段物品說明、60 幾個版面設定一起清掉。所以存檔前先比對，有要刪掉的就先問。
+const BAG_FILE_AT_LOAD = clone({ layout: typeof BACKPACK_LAYOUT !== 'undefined' ? BACKPACK_LAYOUT : {}, itemTexts: typeof ITEM_TEXTS !== 'undefined' ? ITEM_TEXTS : {} });
+function bagRemovedFromFile() {   // 專案檔有、這次存檔卻沒有的：[{ where, key, sub?, label }]
+  const out = [], F = BAG_FILE_AT_LOAD, L = F.layout || {};
+  const itemName = id => { const d = dynParts.find(p => p.key === 'item:' + id); return d ? d.label : id.startsWith('bullet:') ? '子彈 ' + id.slice(7) : id; };
+  const FIELD = { name: '名稱', desc: '說明', effect: '效果標籤' };
+  for (const [id, o] of Object.entries(F.itemTexts || {}))
+    for (const f of Object.keys(o || {})) if (!(state.itemTexts[id] && f in state.itemTexts[id])) out.push({ where: 'itemTexts', key: id, sub: f, label: itemName(id) + '的' + (FIELD[f] || f) });
+  for (const k of Object.keys(L.elements || {})) if (!state.layout.elements[k]) out.push({ where: 'elements', key: k, label: labelOf(k) + '的位置／大小' });
+  for (const k of Object.keys(L.texts || {})) if (!(k in state.layout.texts)) out.push({ where: 'texts', key: k, label: labelOf(k) + '的文字' });
+  return out;
+}
+function bagBeforeSave() {
+  const gone = bagRemovedFromFile(); if (!gone.length) return true;
+  const list = gone.slice(0, 10).map(g => '・' + g.label).join('\n') + (gone.length > 10 ? '\n……還有 ' + (gone.length - 10) + ' 個' : '');
+  if (confirm('⚠️ 這次存檔會把專案檔裡原本有的 ' + gone.length + ' 個設定刪掉（變回預設）：\n' + list +
+    '\n\n如果你是故意按「恢復預設」的，按「確定」照樣存。\n如果你沒有要刪掉這些，按「取消」。')) return true;
+  if (confirm('要把這 ' + gone.length + ' 個設定從專案檔找回來嗎？\n（你這次改過的東西不會動，找回來之後再按一次「存到專案」就好）')) {
+    remember();
+    const F = BAG_FILE_AT_LOAD;
+    for (const g of gone) {
+      if (g.where === 'itemTexts') (state.itemTexts[g.key] = state.itemTexts[g.key] || {})[g.sub] = F.itemTexts[g.key][g.sub];
+      else if (g.where === 'elements') state.layout.elements[g.key] = clone(F.layout.elements[g.key]);
+      else state.layout.texts[g.key] = F.layout.texts[g.key];
+    }
+    saveDraft(); sendState(); renderList(); renderProps();
+    setTimeout(() => setStatus('已從專案檔找回 ' + gone.length + ' 個設定（還沒存到專案）'), 0);
+  }
+  return false;
+}
+const bagSave = ProjectSave.attach({ beforeSave: bagBeforeSave, after: [], files: [
   { path: 'data/backpack-layout.js', label: '背包版面', text: layoutText },
   { path: 'data/item-texts.js', label: '物品文字', text: itemTextsText },
   { path: 'data/workshop.js', label: '開發工坊（子彈、裝備、武器的名稱、說明）', text: workshopText },

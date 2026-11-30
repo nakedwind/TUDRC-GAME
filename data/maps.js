@@ -18996,7 +18996,7 @@ const BATTLE_MAPS = [
       "24,36"
     ],
     "coreCount": 7,
-    "seekBase": true,
+    "seekBaseChance": 100,
     "spawnZone": [],
     "hiddenPickups": [],
     "monsterMix": [
@@ -42198,7 +42198,7 @@ const BATTLE_MAPS = [
       "35,9",
       "36,9"
     ],
-    "seekBase": true,
+    "seekBaseChance": 100,
     "tileBoxes": {
       "tile_poolcore_pillar": [
         [
@@ -48904,6 +48904,9 @@ const BATTLE_MAPS = [
   },
   {
     "id": "map_mvtnqrs7",
+    "seekBaseChance": 20,
+    "raidEvery": 10,
+    "raidSize": 4,
     "name": "02. Y25區-地下街",
     "desc": "",
     "layers": {
@@ -64897,6 +64900,9 @@ const BATTLE_MAPS = [
   },
   {
     "id": "map_mvvdbiyx",
+    "seekBaseChance": 20,
+    "raidEvery": 10,
+    "raidSize": 4,
     "name": "02-a. Z62區-地下街",
     "desc": "",
     "layers": {
@@ -87055,6 +87061,9 @@ const BATTLE_MAPS = [
   },
   {
     "id": "map_mvxz356e",
+    "seekBaseChance": 20,
+    "raidEvery": 10,
+    "raidSize": 4,
     "name": "R89區-紅線捷運站",
     "desc": "",
     "layers": {
@@ -87388,144 +87397,6 @@ const BATTLE_MAPS = [
           ],
           [
             9,
-            6
-          ],
-          [
-            10,
-            6
-          ]
-        ]
-      },
-      {
-        "id": "tile_field_base",
-        "c": 37,
-        "r": 105,
-        "layer": "object",
-        "baseHp": 2000,
-        "baseDepth": 2,
-        "baseSolid": [
-          [
-            1,
-            4
-          ],
-          [
-            1,
-            3
-          ],
-          [
-            1,
-            1
-          ],
-          [
-            2,
-            1
-          ],
-          [
-            1,
-            2
-          ],
-          [
-            3,
-            1
-          ],
-          [
-            3,
-            2
-          ],
-          [
-            2,
-            2
-          ],
-          [
-            2,
-            3
-          ],
-          [
-            3,
-            3
-          ],
-          [
-            4,
-            1
-          ],
-          [
-            4,
-            2
-          ],
-          [
-            5,
-            1
-          ],
-          [
-            6,
-            1
-          ],
-          [
-            6,
-            2
-          ],
-          [
-            5,
-            2
-          ],
-          [
-            7,
-            1
-          ],
-          [
-            7,
-            2
-          ],
-          [
-            8,
-            1
-          ],
-          [
-            8,
-            2
-          ],
-          [
-            9,
-            1
-          ],
-          [
-            9,
-            2
-          ],
-          [
-            9,
-            3
-          ],
-          [
-            9,
-            4
-          ],
-          [
-            9,
-            5
-          ],
-          [
-            1,
-            5
-          ],
-          [
-            1,
-            6
-          ],
-          [
-            9,
-            6
-          ],
-          [
-            10,
-            1
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
             6
           ],
           [
@@ -107662,6 +107533,9 @@ const BATTLE_MAPS = [
   },
   {
     "id": "map_mw2dn6re",
+    "seekBaseChance": 20,
+    "raidEvery": 10,
+    "raidSize": 4,
     "name": "F307區",
     "desc": "",
     "layers": {
@@ -137791,6 +137665,9 @@ const BATTLE_MAPS = [
   },
   {
     "id": "map_mwizzi7s",
+    "seekBaseChance": 20,
+    "raidEvery": 10,
+    "raidSize": 4,
     "name": "B56區-藍線捷運站",
     "desc": "",
     "underMap": {
@@ -154534,6 +154411,9 @@ const BATTLE_MAPS = [
   },
   {
     "id": "map_mwm655e8",
+    "seekBaseChance": 20,
+    "raidEvery": 10,
+    "raidSize": 4,
     "name": "G11區-綠線捷運站",
     "desc": "",
     "layers": {
@@ -171179,6 +171059,9 @@ const BATTLE_MAPS = [
   },
   {
     "id": "map_691cf40a-884b-423d-b1df-beef88b16f00",
+    "seekBaseChance": 20,
+    "raidEvery": 10,
+    "raidSize": 4,
     "name": "O666區-橘線捷運站",
     "desc": "",
     "layers": {
@@ -213875,7 +213758,7 @@ const BATTLE_MAPS = [
       "35,14",
       "36,14"
     ],
-    "seekBase": true,
+    "seekBaseChance": 100,
     "tileBoxes": {
       "tile_poolcore_pillar": [
         [
@@ -248389,7 +248272,7 @@ const BATTLE_MAPS = [
       "35,14",
       "36,14"
     ],
-    "seekBase": true,
+    "seekBaseChance": 100,
     "tileBoxes": {
       "tile_poolcore_pillar": [
         [

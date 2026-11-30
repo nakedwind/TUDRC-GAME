@@ -496,7 +496,27 @@ function enemyNavigate(e, goalC, goalR, moveDt, routeKey, canBreakBuildings) {
   moveEnemyToward(e, { x: tx, y: ty }, moveDt);
   return {};
 }
-// ---- 往基地走（地圖設定 MAP.seekBase）----
+// ---- 這張地圖有幾成怪物會「沒目標時去打基地」（地圖編輯器「👾 去打基地的怪物比例」，存在 MAP.seekBaseChance）----
+// 0＝都不會（照原本在暗處遊蕩）、100＝全部都會。舊的地圖資料只有打勾 seekBase:true，當成 100。
+function mapSeekBaseChance() {
+  if (typeof MAP === 'undefined' || !MAP) return 0;
+  const p = Number(MAP.seekBaseChance);
+  if (Number.isFinite(p)) return Math.max(0, Math.min(100, p));
+  return MAP.seekBase ? 100 : 0;
+}
+// 這張地圖會不會有怪物去打基地（有比例、或開了定時突襲）：算路線時關著的手動門要當成走得過去（js/pathfinding.js）
+function mapSeekBaseOn() { return mapSeekBaseChance() > 0 || (typeof campRaidEvery === 'function' && campRaidEvery() > 0); }
+// 這隻怪物沒目標時會不會去打基地：被定時突襲派去的一定會；其他的每隻第一次問時照比例抽一次，抽到就一直是
+function enemyWantsBase(e) {
+  if (!e) return false;
+  if (e.raider) return true;   // 定時突襲（js/camp-raid.js）
+  const p = mapSeekBaseChance();
+  if (p >= 100) return true;
+  if (p <= 0) return false;
+  if (e.seekBaseRoll === undefined) e.seekBaseRoll = Math.random() * 100 < p;
+  return e.seekBaseRoll;
+}
+// ---- 往基地走（地圖設定 MAP.seekBaseChance、定時突襲）----
 // 流場（js/pathfinding.js 的 computeFlow）告訴怪物「每一格離基地幾步」，但它只看格子正中間能不能站；
 // 怪物身體有寬度，被微調過的牆擠窄的地方，正中間站不下、往旁邊挪一點才過得去，有的地方大隻的根本過不去。
 // 所以：在附近（最多 SEEK_LOOK 格）找「身體站得下」的格子，挑離基地最近的那格，走它的第一步；到了新的格子再重算。
@@ -893,8 +913,8 @@ function stepEnemy(e, dt) {
     return;
   }
 
-  // 地圖勾了「怪物沒目標時去打基地」（池核）：沿著流場往基地走，路上關著的手動門推開、擋路的建築打掉
-  if (typeof MAP !== 'undefined' && MAP && MAP.seekBase && enemySeekBase(e, moveDt, dt)) return;
+  // 這隻怪物會去打基地（地圖設的比例抽中了、或被定時突襲派去）：沿著流場往基地走，路上關著的手動門推開、擋路的建築打掉
+  if (enemyWantsBase(e) && enemySeekBase(e, moveDt, dt)) return;
   // 沒有感知到目標時不再直衝營地，而是在附近黑暗處走走停停。
   e.wanderWait = Math.max(0, (e.wanderWait || 0) - dt);
   if (!e.wanderCell && e.wanderWait <= 0) e.wanderCell = chooseDarkWanderCell(e);
