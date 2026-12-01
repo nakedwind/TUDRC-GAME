@@ -2141,6 +2141,101 @@ const BOSS_SETTINGS_DEFAULT = {
         6
       ],
       "side": 6
+    },
+    "phantom": {
+      "first": 12,
+      "every": [
+        16,
+        24
+      ],
+      "lowAt": 0.5,
+      "few": [
+        1,
+        2
+      ],
+      "many": [
+        2,
+        4
+      ],
+      "alpha": 0.62,
+      "fade": 0.6
+    },
+    "pBird": {
+      "aim": 1.3,
+      "speed": 520,
+      "dist": 6,
+      "lane": 46,
+      "damage": 20
+    },
+    "pPearl": {
+      "time": 3.5,
+      "every": 0.3,
+      "bigEvery": 1.4,
+      "warn": 1,
+      "r": 26,
+      "bigR": 40,
+      "damage": 10,
+      "bigDamage": 18,
+      "spread": 110
+    },
+    "pLoofah": {
+      "stomp": 0.8,
+      "warn": 0.9,
+      "r": 34,
+      "damage": 10,
+      "stay": 2.5
+    },
+    "pCap": {
+      "count": 3,
+      "spread": 0.38,
+      "range": 6,
+      "speed": 300,
+      "r": 30,
+      "damage": 14,
+      "size": 1.8
+    },
+    "pBanana": {
+      "warn": 1.4,
+      "r": 60,
+      "damage": 14,
+      "peels": 6
+    },
+    "pGourd": {
+      "rise": 0.5,
+      "follow": 1.4,
+      "lock": 0.5,
+      "fall": 0.35,
+      "chase": 150,
+      "radius": 80,
+      "damage": 24
+    },
+    "pMoth": {
+      "warn": 1,
+      "speed": 360,
+      "len": 12,
+      "every": 0.12,
+      "r": 34,
+      "stay": 4,
+      "dps": 8
+    },
+    "pRat": {
+      "warn": 0.9,
+      "stay": 0.7,
+      "r": 36,
+      "damage": 16,
+      "each": 2,
+      "gap": 0.35
+    },
+    "rewind": {
+      "first": 30,
+      "every": [
+        40,
+        55
+      ],
+      "record": 10,
+      "warn": 2.2,
+      "play": 1.6,
+      "minLoss": 0.03
     }
   },
   "WATER_MONSTERS": {
