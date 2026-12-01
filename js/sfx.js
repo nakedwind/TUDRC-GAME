@@ -679,6 +679,6 @@ function sfxAt(name, x, y, baseGain = 0.4, sourceId = '', boss = false) {   // b
 function bossSfxAt(name, x, y, baseGain = 0.4, sourceId = '') { sfxAt(name, x, y, baseGain, sourceId, true); }
 // 這隻怪物是不是 BOSS（各 BOSS 檔案給怪物加的記號；老鼠王抓人的手不算）：被打、死掉的通用音效照這個決定要不要用 BOSS 的嗓音（js/game.js）
 const isBossVoice = e => !!e && !e.ratKingHand && !!(e.elite || e.capKing || e.pearlBoss || e.mothBoss || e.loofahQueen
-  || e.bananaEmperor || e.gourdKing || e.ratKing || e.poolBoss || e.fishKing || e.behavior === 'milkfishKing');
+  || e.bananaEmperor || e.gourdKing || e.ratKing || e.poolBoss || e.fishKing || e.finalBoss || e.behavior === 'milkfishKing');   // finalBoss：最終 BOSS
 
 // 靜音：在設定裡的「🔇 靜音」勾選（M 鍵改成打開 T-Pad 地圖，見 js/tpad-map.js）

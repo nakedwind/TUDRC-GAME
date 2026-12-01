@@ -8,15 +8,15 @@
        · 倒數減少 breakCut 秒（積極出去拆核心，可以早點打到 BOSS）
        · 過 regrow 秒（最短～最長）被雙蛇「倒帶」長回來：原地一個時鐘倒轉，核心再出現；每長回來一次血量乘 regrowHp
        · 全部核心同時都是破的 → 最終 BOSS 立刻提早甦醒
-   - 倒數到 0（或全破提早）→ 最終 BOSS 甦醒。BOSS 戰（階段 B）還沒做：現在甦醒後核心不再長回來，
-     把剩下的核心打破就照一般地圖結算。
+   - 倒數到 0（或全破提早）→ 最終 BOSS 甦醒：登場表演、BOSS 戰、地板裂開都在 js/final-fight.js。
+     打倒 BOSS 才結算（剩下的核心在登場表演時會碎掉）。
    - 失敗照原本的規則：溫特陣亡、營地被打爆。
 */
 // 數字以 data/monsters.js 的 BOSS_SETTINGS_DEFAULT 為準（怪物編輯器「👑 BOSS 數值」）；這裡的數字只在那邊沒有這一格時才用。
 // 新增或刪掉數字欄位、改了註解之後，要跑一次 tools/build-boss-fields.py（編輯器的欄位和說明才會跟著更新）
 const FINAL_STAGE = applyBossSettings('FINAL_STAGE', {
   thumb: 'images/background/Anomalous-Core.png',   // 怪物編輯器列表用的小圖
-  maps: { map_mr4mbd88: true },   // 哪張地圖是最終關卡
+  maps: { 'map_f839e4e7-8234-4eed-9e74-8816d546689c': true },   // 哪張地圖是最終關卡（「03. 台北車站大廳（裂開2）」）
   prepTime: 18,      // 一開場的準備時間（秒）：這段時間核心不冒怪，可以先擺建築
   duration: 900,     // 塔防波次總長（秒）：900＝15 分鐘，倒數到 0 最終 BOSS 甦醒
   breakCut: 30,      // 每打破一顆核心，倒數減少幾秒
@@ -96,12 +96,13 @@ function fsRegrowCore(core) {
 function fsWake(early) {
   const S = G.finalStage; S.woke = true; S.left = 0;
   for (const c of G.cores) { c.fsRegrowAt = null; c.fsClock = 0; }   // 不再長回來
-  coreBannerSafe(early ? '核心全數破碎——時間被逼快轉！' : '時間到了', '雙蛇甦醒……（BOSS 戰還在製作中：打破剩下的核心就能過關）', '#c78bff');
+  if (typeof finalFightWake === 'function' && finalFightWake(early)) return;   // 登場表演、BOSS 戰（js/final-fight.js）
+  coreBannerSafe(early ? '核心全數破碎——時間被逼快轉！' : '時間到了', '雙蛇甦醒……', '#c78bff');
   if (typeof systemNotice === 'function') systemNotice('最終 BOSS 甦醒了！', true);
 }
 
 // 擋住提早結算：波次還沒結束前，核心全破也不算過關（js/core-clear.js 呼叫）
-function finalStageHoldsClear() { return !!(G.finalStage && !G.finalStage.woke); }
+function finalStageHoldsClear() { return !!(G.finalStage && !G.finalStage.woke) || (typeof finalFightHoldsClear === 'function' && finalFightHoldsClear()); }   // BOSS 打倒前也不算（js/final-fight.js）
 // 準備時間內核心不冒怪（js/anomalous-core.js 呼叫）
 function finalStageHoldsSpawns() { return !!(G.finalStage && !G.finalStage.started); }
 
@@ -170,6 +171,7 @@ function drawFinalStageClocks(ctx) {
 // 畫面上方：倒數和核心狀態（螢幕座標；js/render.js 在基地血條後面呼叫）
 function drawFinalStageHud(ctx, cv) {
   const S = G && G.finalStage; if (!S) return;
+  if (S.woke && G.finalFight && G.finalFight.phase !== 'wait') return;   // BOSS 戰開始：改顯示 BOSS 血條（js/final-fight.js）
   const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const broken = G.cores.filter(c => c.dead).length;
   const text = S.woke ? '⚠ 最終 BOSS 甦醒'

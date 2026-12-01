@@ -39,7 +39,8 @@ const POOL_TIDE = {
 // pumped＝抽水機打開過；deep＝深水區現在的水位（1＝深水、0＝淺水）；shallow＝淺水區的水（1＝有水、0＝乾了）
 function poolTide() {
   if (typeof G === 'undefined' || !G) return null;
-  if (!G.poolTide || G.poolTide.map !== MAP) G.poolTide = { map: MAP, t: 0, pumped: false, deep: 1, shallow: 1, phase: 'full', riseAt: Infinity, winterUntil: 0, warn: false };
+  if (!G.poolTide || G.poolTide.map !== MAP) G.poolTide = Object.assign({ map: MAP, t: 0, pumped: false, deep: 1, shallow: 1, phase: 'full', riseAt: Infinity, winterUntil: 0, warn: false },
+    typeof finalTideInit === 'function' ? finalTideInit() : null);   // 最終關卡：一開始是乾的，由蛇王決定什麼時候淹水（js/final-fight.js）
   return G.poolTide;
 }
 const poolTideActive = () => typeof MAP !== 'undefined' && MAP && Array.isArray(MAP.deepWater) && MAP.deepWater.length > 0;
@@ -63,6 +64,7 @@ function poolLayerMark(lid) {
 }
 // 這個圖層現在多不透明（0～1）；沒有標記的圖層＝1（js/maploader.js 畫地圖時問）
 function poolLayerAlpha(lid) {
+  if (typeof finalLayerAlpha === 'function') { const fa = finalLayerAlpha(lid || 'top'); if (fa !== null) return fa; }   // 最終關卡：「原本地板」「裂開後地板」兩層照地板裂開了沒顯示（js/final-fight.js）
   const mark = poolLayerMark(lid || 'top'); if (!mark) return 1;
   const s = poolTideActive() ? poolTide() : null;
   const deep = s ? s.deep : 1, shallow = s ? s.shallow : 1;

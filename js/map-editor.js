@@ -772,7 +772,7 @@ window.addEventListener('keydown', e => {
   if (!inField && brush.mode === 'solidnudge' && (solidNudgeCells.size || solidNudgeEdges.size || solidNudgeDeep.size)) {
     const m = curMap();
     for (const k of [...solidNudgeDeep]) if (![...(m.deepWater || []), ...(m.deepWaterKeep || [])].includes(k)) solidNudgeDeep.delete(k);   // 已經不是深水區的不算
-    for (const k of [...solidNudgeCells]) if (m.solid.indexOf(k) < 0) solidNudgeCells.delete(k);   // 回復（Ctrl+Z）後已經不是紅格的不算
+    for (const k of [...solidNudgeCells]) if (!nudgeCellOk(m, k)) solidNudgeCells.delete(k);   // 回復（Ctrl+Z）後已經不是紅格的不算
     for (const k of [...solidNudgeEdges]) if (!(m.edges || []).includes(k)) solidNudgeEdges.delete(k);   // 邊緣碰撞線也一樣
     const n = solidNudgeCells.size + solidNudgeEdges.size + solidNudgeDeep.size;
     if (n && e.key === 'Escape') { e.preventDefault(); solidNudgeCells.clear(); solidNudgeEdges.clear(); solidNudgeDeep.clear(); draw(); setStatus('已取消選取', '#9aa4b2'); return; }
@@ -1283,6 +1283,8 @@ function drawPortalNudge(m) {
   }
 }
 const solidNudgeCells = new Set();   // 目前用「碰撞微調」選中的紅格（'c,r'，可以多選）
+// 可以用碰撞微調的格子：紅格，或「🪨 裂開後擋路」的格子（微調存在同一個 solidOffsets；遊戲裡那格真的變成牆時才照微調後的位置擋）
+const nudgeCellOk = (m, k) => m.solid.indexOf(k) >= 0 || (m.crackSolid || []).includes(k);
 let solidNudgeAdd = true;            // 這次拖曳是「加選」還是「減選」（按下的那格決定）
 // ---- 📏 邊緣碰撞：畫在格線上的薄牆（m.edges = ['c,r,R'＝那格的右邊, 'c,r,B'＝那格的下邊]；遊戲裡 js/pathfinding.js 判斷）----
 const edgePaint = { axis: null, add: true };   // 這次拖曳畫的是直線（R）還是橫線（B）、是畫還是擦（按下時決定）
@@ -1348,7 +1350,8 @@ function deepHitAtPx(m, x, y) {
 function solidNudgeStatus(m) {
   const offs = [...[...solidNudgeCells].map(k => m.solidOffsets[k] || [0, 0]), ...[...solidNudgeEdges].map(k => edgeOffsetOf(m, k)), ...[...solidNudgeDeep].map(k => deepOffsetOf(m, k))].map(o => o.join(', '));
   const same = offs.every(o => o === offs[0]), nc = solidNudgeCells.size, ne = solidNudgeEdges.size, nd = solidNudgeDeep.size;
-  const what = [nc ? nc + ' 格紅格' : '', ne ? ne + ' 條邊緣碰撞' : '', nd ? nd + ' 格深水區' : ''].filter(Boolean).join('＋');
+  const ncr = [...solidNudgeCells].filter(k => m.solid.indexOf(k) < 0).length;   // 只是裂開後擋路（不是紅格）的格子
+  const what = [nc - ncr ? (nc - ncr) + ' 格紅格' : '', ncr ? ncr + ' 格裂開後擋路' : '', ne ? ne + ' 條邊緣碰撞' : '', nd ? nd + ' 格深水區' : ''].filter(Boolean).join('＋');
   return '已選 ' + what + (same ? '（目前偏移 ' + offs[0] + '）' : '（各自偏移不同，會一起移動）') +
     '：按住選中的拖曳、或用方向鍵移動（Shift 移多一點）、Delete 歸零；Shift＋點／拖曳＝加選或減選，Esc 取消選取' + (ne ? '（邊緣碰撞最多移將近一格）' : '');
 }
@@ -1370,7 +1373,7 @@ function nudgeHitSelected(m) {
 }
 function beginNudgeDrag() {
   const m = curMap();
-  for (const k of [...solidNudgeCells]) if (m.solid.indexOf(k) < 0) solidNudgeCells.delete(k);   // 已經不是紅格的不算
+  for (const k of [...solidNudgeCells]) if (!nudgeCellOk(m, k)) solidNudgeCells.delete(k);   // 已經不是紅格的不算
   for (const k of [...solidNudgeEdges]) if (!(m.edges || []).includes(k)) solidNudgeEdges.delete(k);
   for (const k of [...solidNudgeDeep]) if (![...(m.deepWater || []), ...(m.deepWaterKeep || [])].includes(k)) solidNudgeDeep.delete(k);
   if (!nudgeHitSelected(m)) return false;
@@ -1553,7 +1556,7 @@ function draw() {
   const coreSpots = new Set(m.coreSpots), spawnZone = new Set(m.spawnZone || []);
   const deckSet = new Set(m.deck || []), rampSet = new Set(m.ramps || []), solid2Set = new Set(m.solid2 || []);   // 陸橋：2樓地面、樓層出入口
   const deepSet = new Set([...(m.deepWater || []), ...(m.deepWaterKeep || [])]), keepSet = new Set(m.deepWaterKeep || []);
-  const trackSet = new Set(m.track || []);   // 🛤️ 軌道（js/mrt-track.js）   // 🛟 深水區、🔒 永遠深水（js/swim-ring.js）
+  const trackSet = new Set(m.track || []), crackSet = new Set(m.crackSolid || []);   // 🛤️ 軌道（js/mrt-track.js）；🪨 裂開後擋路（最終 BOSS 戰地板裂開後才變成牆，js/final-fight.js）   // 🛟 深水區、🔒 永遠深水（js/swim-ring.js）
 
   const baseOk = editorBaseReuse && editorBaseCv && editorBaseFor === curId && editorBaseCv.width === cv.width && editorBaseCv.height === cv.height;
   if (baseOk) {   // 懸停：貼上次存的底圖就好
@@ -1627,6 +1630,14 @@ function draw() {
       ctx.fillStyle = 'rgba(230,150,40,.26)'; ctx.fillRect(x, y, CELL, CELL);
       ctx.strokeStyle = '#ffb84d'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
       ctx.strokeRect(x + 3, y + 3, CELL - 6, CELL - 6); ctx.setLineDash([]);
+    }
+    if ((showSolid || brush.mode === 'crack') && crackSet.has(key)) {   // 🪨 裂開後擋路（橘紅色虛線框＋叉叉）：地板裂開前照常能走，裂開後變成牆；有用 🎯 碰撞微調的話畫在微調後的位置
+      const off = m.solidOffsets[key] || [0, 0], cx2 = x + off[0], cy2 = y + off[1];
+      ctx.fillStyle = 'rgba(230,90,40,.22)'; ctx.fillRect(cx2, cy2, CELL, CELL);
+      ctx.strokeStyle = 'rgba(255,140,80,.9)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.strokeRect(cx2 + 2.5, cy2 + 2.5, CELL - 5, CELL - 5); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(cx2 + 8, cy2 + 8); ctx.lineTo(cx2 + CELL - 8, cy2 + CELL - 8); ctx.moveTo(cx2 + CELL - 8, cy2 + 8); ctx.lineTo(cx2 + 8, cy2 + CELL - 8); ctx.stroke();
+      if ((off[0] || off[1]) && !solid.has(key)) { ctx.strokeStyle = 'rgba(255,170,120,.45)'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]); ctx.strokeRect(x + .5, y + .5, CELL - 1, CELL - 1); ctx.setLineDash([]); }   // 原本的格子位置
+      if (solidNudgeCells.has(key) && !solid.has(key)) { ctx.strokeStyle = '#ffe14d'; ctx.lineWidth = 2; ctx.setLineDash([6, 3]); ctx.strokeRect(cx2 + 1, cy2 + 1, CELL - 2, CELL - 2); ctx.setLineDash([]); }   // 目前選中的格子
     }
     if ((showSolid || brush.mode === 'track') && trackSet.has(key)) {   // 🛤️ 軌道（咖啡色斜線框）：月台邊按空白鍵跳下去、靠近月台邊跳上來；列車經過會撞人
       ctx.fillStyle = 'rgba(160,100,40,.28)'; ctx.fillRect(x, y, CELL, CELL);
@@ -1704,6 +1715,10 @@ function draw() {
   if (showSolid && (brush.mode === 'spawn' || (m.spawnZone || []).length)) {
     ctx.fillStyle = '#8cf5b0';
     ctx.fillText('👾 怪物出生區 ' + (m.spawnZone || []).length + ' 格' + ((m.spawnZone || []).length ? '' : '（沒畫＝黑暗處都可能生怪）'), OX + 6, OY + 34);
+  }
+  if (brush.mode === 'crack' || (showSolid && (m.crackSolid || []).length)) {
+    ctx.fillStyle = '#ff9a6a'; ctx.textAlign = 'left';
+    ctx.fillText('🪨 裂開後擋路 ' + (m.crackSolid || []).length + ' 格（最終 BOSS 戰地板裂開後才變成牆：畫在裂縫懸崖那一排，讓上面的高台用走的上不去）', OX + 6, OY + 106);
   }
   if (brush.mode === 'track' || (showSolid && (m.track || []).length)) {
     ctx.fillStyle = '#e6aa5a'; ctx.textAlign = 'left';
@@ -2014,7 +2029,7 @@ function paintCell(c, r, isDown, additiveSelect = false) {
   } else if (brush.mode === 'solid') {
     if (m.coreSpots.includes(key)) { setStatus('核心候選點不能設不可穿透，請先取消候選點', '#ff8f8f'); return; }
     removeFrom(m.breakable, key); toggle(m.solid, key);
-    if (m.solid.indexOf(key) < 0) { delete m.solidOffsets[key]; solidNudgeCells.delete(key); }   // 取消紅格時一併清掉微調
+    if (m.solid.indexOf(key) < 0 && !(m.crackSolid || []).includes(key)) { delete m.solidOffsets[key]; solidNudgeCells.delete(key); }   // 取消紅格時一併清掉微調（那格也是裂開後擋路的話留著）
   } else if (brush.mode === 'solidnudge') {
     // 點一下＝只選這格；Shift＋點＝加選／減選；按著拖曳＝把經過的紅格一起選進來（Shift 拖曳從已選的格子開始＝減選）
     // 點在紅色的邊緣碰撞細線上：選的是那條線（拖曳＝把經過的線一起選進來）；按下時點到什麼，這次拖曳就選什麼
@@ -2028,8 +2043,8 @@ function paintCell(c, r, isDown, additiveSelect = false) {
     }
     if (nudgeDragKind === 'edge') { if (lineKey) { if (solidNudgeAdd) solidNudgeEdges.add(lineKey); else solidNudgeEdges.delete(lineKey); } }
     else if (nudgeDragKind === 'deep') { if (deepKey) { if (solidNudgeAdd) solidNudgeDeep.add(deepKey); else solidNudgeDeep.delete(deepKey); } }
-    else if (m.solid.indexOf(key) >= 0) { if (solidNudgeAdd) solidNudgeCells.add(key); else solidNudgeCells.delete(key); }
-    else if (isDown && !additiveSelect) { draw(); setStatus('這格不是「不可穿透」，先用 🧱 畫上紅格（或 📏 畫邊緣碰撞、🛟 畫深水區）再微調', '#ffd24a'); return; }
+    else if (nudgeCellOk(m, key)) { if (solidNudgeAdd) solidNudgeCells.add(key); else solidNudgeCells.delete(key); }   // 紅格、裂開後擋路的格子
+    else if (isDown && !additiveSelect) { draw(); setStatus('這格不是「不可穿透」，先用 🧱 畫上紅格（或 🪨 裂開後擋路、📏 畫邊緣碰撞、🛟 畫深水區）再微調', '#ffd24a'); return; }
     draw();
     if (solidNudgeCells.size || solidNudgeEdges.size || solidNudgeDeep.size) setStatus(solidNudgeStatus(m), '#ffd479');
     else if (isDown) setStatus('沒有選中的紅格、邊緣碰撞或深水區', '#9aa4b2');
@@ -2061,6 +2076,12 @@ function paintCell(c, r, isDown, additiveSelect = false) {
     if (isDown) deckPaintAdd = !list.includes(key);
     if (deckPaintAdd) { if (!list.includes(key)) list.push(key); } else { removeFrom(list, key); if (!(m.deepWater || []).includes(key)) { setDeepOffset(m, key, [0, 0]); solidNudgeDeep.delete(key); } }
     if (!list.length) delete m.deepWaterKeep;
+  } else if (brush.mode === 'crack') {   // 🪨 裂開後擋路：拖曳畫一片、再畫一次＝擦掉（js/final-fight.js：最終 BOSS 戰地板裂開後才變成牆）
+    const list = m.crackSolid || (m.crackSolid = []);
+    if (isDown) deckPaintAdd = !list.includes(key);
+    if (deckPaintAdd) { if (!list.includes(key)) list.push(key); }
+    else { removeFrom(list, key); if (m.solid.indexOf(key) < 0) { delete m.solidOffsets[key]; solidNudgeCells.delete(key); } }   // 擦掉時微調一起清（那格也是紅格就留著）
+    if (!list.length) delete m.crackSolid;
   } else if (brush.mode === 'track') {   // 🛤️ 軌道：拖曳畫一片、再畫一次＝擦掉（js/mrt-track.js）
     const list = m.track || (m.track = []);
     if (isDown) deckPaintAdd = !list.includes(key);
@@ -3295,7 +3316,7 @@ document.querySelectorAll('#mapbar .tool-more').forEach(more => {
 document.querySelectorAll('.tool').forEach(btn => {
   btn.addEventListener('click', () => { pickedBrushPending = false; portalLinkFrom = null; ferryFrom = null; fkLeapFrom = null; brush = { mode: btn.dataset.mode, tile: brush.tile }; if (brush.mode !== 'select') clearSelection(); updateToolUI(); renderPalette(); if (btn.dataset.mode === 'solid') openSolidSizeMenu(btn);
     // 選了要畫紅格、綠格、邊緣碰撞的筆刷，但「紅綠格」顯示關著：自動打開（不然畫上去看不到，像是畫不了）
-    if (['solid', 'solidnudge', 'edge', 'spawn'].includes(btn.dataset.mode) && !showSolid) document.getElementById('solidToggle')?.click();
+    if (['solid', 'solidnudge', 'edge', 'spawn', 'crack'].includes(btn.dataset.mode) && !showSolid) document.getElementById('solidToggle')?.click();
   });
 });
 // ---- 「⋯ 更多」裡的子選單（🌲 森林機關 ＞ 這種，HTML 寫成 .tool-sub）----
@@ -4403,6 +4424,7 @@ function shiftMapContent(m, dc, dr) {
   });
   (m.stamps || []).forEach(s => { s.c += dc; s.r += dr; });
   ['solid', 'breakable', 'camp', 'coreSpots', 'spawnZone'].forEach(key => { m[key] = (m[key] || []).map(shiftKey); });
+  if (m.crackSolid) m.crackSolid = m.crackSolid.map(shiftKey);   // 🪨 裂開後擋路
   if (m.fogTrees) m.fogTrees = m.fogTrees.map(shiftKey);
   if (m.vines) m.vines = m.vines.map(shiftKey);
   if (m.vinesHang) m.vinesHang = m.vinesHang.map(shiftKey);

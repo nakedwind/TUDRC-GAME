@@ -60,6 +60,7 @@ const REWARDS_DATA = {
   "entryFunds": {
     "y1": 5000,
     "map_mr4mbd88": 5000,
+    "map_f839e4e7-8234-4eed-9e74-8816d546689c": 5000,
     "map_mv1bzur4": 5000,
     "map_a46c5e1a-9802-4db5-a3b9-486b4649c206": 4000,
     "map_mvtnqrs7": 4000,

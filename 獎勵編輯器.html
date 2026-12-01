@@ -55,11 +55,11 @@
     <small class="note">出完任務（打贏一次任務地圖，重打也算）後辦的第一場慶功宴才有；沒出任務再辦就沒有，出好幾次任務也只發一次。結算時看全場平均滿意程度，由上往下找第一個「門檻以上」的那一段發經費、存進錢包，艾德林說那一段的台詞（<code>{money}</code>＝金額）。</small>
     <table><thead><tr><th>段落</th><th>平均滿意 % 以上</th><th>經費 $</th><th>艾德林的台詞</th></tr></thead><tbody id="partyRows"></tbody></table>
   </section>
-  <script src="data/missions.js?v=rewards-20261126"></script>   <!-- 作戰桌上的區域（區域控制獎勵每區一列） -->
-  <script src="data/maps.js?v=r89base-20261130"></script>   <!-- 戰鬥地圖（第一次進入的經費每張一列） -->
-  <script src="data/rewards.js?v=20261129party"></script>    <!-- 目前存在檔案裡的獎勵 -->
+  <script src="data/missions.js?v=fight-20261201"></script>   <!-- 作戰桌上的區域（區域控制獎勵每區一列） -->
+  <script src="data/maps.js?v=fight-20261201"></script>   <!-- 戰鬥地圖（第一次進入的經費每張一列） -->
+  <script src="data/rewards.js?v=fight-20261201"></script>    <!-- 目前存在檔案裡的獎勵 -->
   <script src="js/draft-sync.js?v=orderfix-20261111"></script>   <!-- 編輯器暫存和專案檔自動合併（多人協作不掉資料） -->
-  <script src="js/sfx.js?v=missingsfx2-20261127"></script><script src="js/ui-feedback.js"></script>
+  <script src="js/sfx.js?v=fight-20261201"></script><script src="js/ui-feedback.js"></script>
   <script src="js/reward-editor.js?v=20261129party"></script>
   <script src="js/project-save.js?v=saveguard-20261130"></script>   <!-- 一鍵存到專案 -->
   <script>ProjectSave.attach({ after: ['download'], files: [{ path: 'data/rewards.js', label: '獎勵', text: () => exportSource() }], status: (m, e) => setStatus(m, e) });</script>

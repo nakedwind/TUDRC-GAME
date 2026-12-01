@@ -7788,5 +7788,41 @@ const SHARED_TILES = [
     "w": 5,
     "h": 7,
     "flat": true
+  },
+  {
+    "id": "tile_mx4373k4",
+    "name": "BG01",
+    "role": "floor",
+    "file": "images/01-station-hall/BG01.png",
+    "w": 43,
+    "h": 24,
+    "flat": true
+  },
+  {
+    "id": "tile_mx437aes",
+    "name": "BG01-crack01",
+    "role": "floor",
+    "file": "images/01-station-hall/BG01-crack01.png",
+    "w": 43,
+    "h": 24,
+    "flat": true
+  },
+  {
+    "id": "tile_mx439ehw",
+    "name": "BG01-crack02",
+    "role": "floor",
+    "file": "images/01-station-hall/BG01-crack02.png",
+    "w": 43,
+    "h": 24,
+    "flat": true
+  },
+  {
+    "id": "tile_mx43a6hp",
+    "name": "Poolcore-stair_middle - gary",
+    "role": "floor",
+    "file": "images/Poolcore/Poolcore-stair_middle - gary.png",
+    "w": 2,
+    "h": 1,
+    "flat": true
   }
 ];

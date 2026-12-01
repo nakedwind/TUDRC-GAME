@@ -14,7 +14,7 @@ const FINAL_BOSS = applyBossSettings('FINAL_BOSS', {
   dir: 'images/monster/finalboss/',
   thumb: 'images/monster/finalboss/BOSS.png',   // 怪物編輯器列表用的小圖
   // 出現在哪張地圖的哪一格（格子座標，可以有 .5＝兩格中間）
-  maps: { map_mr4mbd88: { c: 29.5, r: 28 } },   // 上方黑白格子地板區（18～42 欄、15～36 列）的中間；影子在 28 列，本體飄起來剛好在格子區正中央
+  maps: { 'map_f839e4e7-8234-4eed-9e74-8816d546689c': { c: 29.5, r: 28 } },   // 「03. 台北車站大廳（裂開2）」上方黑白格子地板區（18～42 欄、15～36 列）的中間；影子在 28 列。地板裂開後改到 FINAL_FIGHT.platform（js/final-fight.js）
   scale: 1,          // 大小（放大倍數；1＝原圖 311×342 像素，大約 8 格寬）
   hover: 56,         // 離地多高（像素）：影子在地上，本體飄在上面
   bob: 6,            // 整隻上下飄的幅度（像素）
@@ -92,14 +92,16 @@ function drawFinalBossGlowAt(ctx, x, groundY, t) {
 }
 
 // 本體：六張圖照順序疊上去，每組各自飄
-function drawFinalBossArt(ctx, x, groundY, t) {
+function drawFinalBossArt(ctx, x, groundY, t, hit = 0) {   // hit：被打中時閃白（0～1）
   const s = FINAL_BOSS.scale, body = finalBossBodyPos(x, groundY, t), w = 311 * s, h = 342 * s;
   ctx.save();
   ctx.imageSmoothingEnabled = false;   // 像素圖不要糊掉
   FINAL_BOSS.layers.forEach((l, i) => {
     const im = finalBossImgs[i]; if (!fbReady(im)) return;
     const off = fbGroupOffset(l.group, t);
-    ctx.drawImage(im, Math.round(body.x - w / 2 + off.x), Math.round(body.y - h / 2 + off.y), w, h);
+    const dx = Math.round(body.x - w / 2 + off.x), dy = Math.round(body.y - h / 2 + off.y);
+    ctx.drawImage(im, dx, dy, w, h);
+    if (hit > 0 && typeof flashSprite === 'function') { const f = flashSprite(im, '#ffffff'); if (f) { ctx.save(); ctx.globalAlpha *= hit * .7; ctx.drawImage(f, dx, dy, w, h); ctx.restore(); } }
   });
   ctx.restore();
 }
@@ -113,22 +115,34 @@ function drawFinalBossFull(ctx, x, groundY, t) {
 
 // ---- 遊戲裡 ----
 // 這張地圖有沒有最終 BOSS；有的話回傳影子中心的世界座標
-function finalBossSpot() {
+function finalBossSpotRaw() {
   if (typeof MAP === 'undefined' || !MAP || typeof center !== 'function') return null;
   const s = FINAL_BOSS.maps[MAP.id]; if (!s) return null;
   const [x, y] = center(s.c, s.r);
   return { x, y };
+}
+// 現在畫在哪：開打後由 js/final-fight.js 決定（地板裂開會飄到高台；打倒後消失）
+function finalBossSpot() {
+  const p = typeof finalFightPos === 'function' ? finalFightPos() : undefined;
+  if (p === null) return null;
+  return p || finalBossSpotRaw();
 }
 
 // js/render.js：跟人物、物件一起排前後（用影子的位置排；飄在上面，所以站在牠後面的人會被蓋住）
 function finalBossSortables(list) {
   const p = finalBossSpot(); if (!p) return;
   const t = performance.now() / 1000;
-  list.push({ y: p.y, draw: () => { drawFinalBossShadow(ctx, p.x, p.y, t); drawFinalBossArt(ctx, p.x, p.y, t); } });
+  const F = G && G.finalFight, e = F && F.boss, hit = e && e.hitT > 0 ? Math.min(1, e.hitT / .14) : 0;
+  const fade = F && F.phase === 'dying' && typeof FINAL_FIGHT !== 'undefined' ? Math.max(0, 1 - F.deathT / FINAL_FIGHT.death) : 1;   // 打倒：慢慢消失
+  list.push({ y: p.y, draw: () => { ctx.save(); ctx.globalAlpha *= fade; drawFinalBossShadow(ctx, p.x, p.y, t); drawFinalBossArt(ctx, p.x, p.y, t, hit); ctx.restore(); } });
 }
 
 // js/render.js：黑幕上面再畫核心的光，暗處也看得到牠
 function drawFinalBossGlow(ctx) {
   const p = finalBossSpot(); if (!p) return;
+  const F = G && G.finalFight, dark = F ? Math.max(F.dark || 0, F.phase === 'dying' ? Math.min(1, F.deathT / 1.5) : 0) : 0;   // 登場熄燈、打倒時：紫光跟著暗掉
+  if (dark >= .98) return;
+  ctx.save(); ctx.globalAlpha *= 1 - dark;
   drawFinalBossGlowAt(ctx, p.x, p.y, performance.now() / 1000);
+  ctx.restore();
 }

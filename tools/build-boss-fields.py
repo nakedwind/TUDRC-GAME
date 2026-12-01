@@ -29,6 +29,7 @@ BOSSES = [
     ('FISH_KING', 'js/fish-king.js', '魚頭王', 'fish_head'),
     ('FINAL_BOSS', 'js/final-boss.js', '最終BOSS（雙蛇核心）', ''),   # 台北車站大廳中心；列表的圖用設定裡的 thumb
     ('FINAL_STAGE', 'js/final-stage.js', '🏁 最終關卡（塔防波次）', ''),   # 台北車站大廳：準備時間、倒數、核心倒帶長回來、怪物加強
+    ('FINAL_FIGHT', 'js/final-fight.js', '🐍 最終BOSS戰（招式、登場、地板裂開）', ''),   # 蛇王的血量、招式、登場表演和地板裂開的秒數
     ('WATER_MONSTERS', 'js/water-monsters.js', '🐟 水中怪物（共用）', 'fish_head'),   # 不是一隻 BOSS：生在深水裡的魚頭君、虱目魚小子、小虱目魚小子、小丑魚
     ('WATER_COMBAT', 'js/water-monsters.js', '🛟 泳圈上戰鬥（共用）', 'fish_head'),   # 不是一隻 BOSS：坐泳圈攻擊的攻速、命中率、後座力
     ('BOSS_CINEMA', 'js/boss-cinema.js', '🎬 BOSS 出場演出（共用）', 'milkfish_king'),   # 不是一隻 BOSS：出場時停住時間、移鏡頭的共用數字

@@ -123,7 +123,7 @@ const BOSS_DAMAGE_PATHS = {
 };
 // 哪些怪物算 BOSS（跟 js/sfx.js 的 isBossVoice 同一份名單；抓人的老鼠手不算）
 const isDifficultyBoss = e => !!e && !e.ratKingHand && !!(e.elite || e.capKing || e.pearlBoss || e.mothBoss || e.loofahQueen
-  || e.bananaEmperor || e.gourdKing || e.ratKing || e.poolBoss || e.fishKing || e.behavior === 'milkfishKing');
+  || e.bananaEmperor || e.gourdKing || e.ratKing || e.poolBoss || e.fishKing || e.finalBoss || e.behavior === 'milkfishKing');   // finalBoss：最終 BOSS（js/final-fight.js）
 // 怪物出生時（createMonster）血量、攻擊力乘的是「怪物」倍率；BOSS 出場後第一次經過這裡，換成「BOSS」倍率（js/game.js 每一幀呼叫）
 function applyEnemyDifficulty(e) {
   if (!e || e.difficultyDone) return;

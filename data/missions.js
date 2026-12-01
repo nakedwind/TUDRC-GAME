@@ -93,7 +93,7 @@ const MISSIONS = [
   },
   {
     // Y 區最深處＝台北車站大廳（O666 控制了就開放；O666 的紅色列車也是開到這裡）
-    id: 'deep', map: 'map_mr4mbd88', name: '台北車站大廳', x: 89, y: 12, after: ['o666'], boss: true,
+    id: 'deep', map: 'map_f839e4e7-8234-4eed-9e74-8816d546689c', name: '台北車站大廳', x: 89, y: 12, after: ['o666'], boss: true,
     desc: 'Y 區最深處的大廳，應變中心預測會出現 BOSS 級異質體。空間開闊，異質體容易從各個方向包夾。',
   },
 ].filter(m => !m.off);   // off: true 的區域先藏起來，遊戲和編輯器都看不到

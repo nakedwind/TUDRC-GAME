@@ -2053,6 +2053,96 @@ const BOSS_SETTINGS_DEFAULT = {
       3
     ]
   },
+  "FINAL_FIGHT": {
+    "hp": 6000,
+    "crystals": 60,
+    "crackAt": 0.8,
+    "platform": [
+      30,
+      21
+    ],
+    "hitBox": {
+      "w": 190,
+      "h": 250,
+      "up": 40
+    },
+    "attackEvery": [
+      2.4,
+      4
+    ],
+    "volley": {
+      "warn": 0.9,
+      "count": 7,
+      "spread": 0.9,
+      "speed": 240,
+      "damage": 12,
+      "r": 12,
+      "life": 3.5
+    },
+    "slam": {
+      "warn": 1.3,
+      "radius": 72,
+      "damage": 22,
+      "chance": 0.45
+    },
+    "intro": {
+      "dark": 2.4,
+      "eyes": 1.6,
+      "back": 1.4,
+      "gather": 3,
+      "roar": 1.4
+    },
+    "eyeDark": [
+      182,
+      81
+    ],
+    "eyeLight": [
+      203,
+      271
+    ],
+    "crack": {
+      "build": 2.6,
+      "sink": 1.4,
+      "rise": 1.8,
+      "settle": 0.9,
+      "sinkPx": 16,
+      "line": 0.56
+    },
+    "quake": {
+      "shake": 9,
+      "rocks": 22,
+      "bigRocks": 0.25,
+      "dust": 10
+    },
+    "death": 3,
+    "ascent": {
+      "first": 5,
+      "every": [
+        22,
+        30
+      ]
+    },
+    "flood": {
+      "hold": 16
+    },
+    "water": {
+      "alpha": 0.5,
+      "ripple": 0.25
+    },
+    "ferry": {
+      "count": 3,
+      "stay": 18,
+      "below": [
+        2,
+        8
+      ],
+      "land": [
+        3,
+        6
+      ],
+      "side": 6
+    }
+  },
   "WATER_MONSTERS": {
     "spawnChance": 0.4,
     "spawnMin": 5,
