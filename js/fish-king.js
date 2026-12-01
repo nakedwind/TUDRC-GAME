@@ -824,7 +824,7 @@ function fkHurt(a, dmg, why) {
   const d = Math.max(1, Math.round(dmg * (1 - (typeof sentryDefense === 'function' ? sentryDefense(a) : 0))));
   a.hp = Math.max(0, a.hp - d); a.hitT = Math.max(a.hitT || 0, .25);
   flashDmg('-' + d, a.x, a.y - 40, '#ff6b6b');
-  if (a.hp <= 0) { a.target = null; if (typeof sentryStatus === 'function') sentryStatus(a, '失去戰鬥能力', '#ff5b6e', true); }
+  if (a.hp <= 0) { a.target = null; if (typeof sentryStatus === 'function') sentryStatus(a, '失去戰鬥能力', '#ff5b6e', true, why); }
 }
 
 // ---- 水柱衝天 ----

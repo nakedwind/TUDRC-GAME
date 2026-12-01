@@ -353,7 +353,7 @@ function gourdHitSentry(e, t) {
   t.navPath = null; t.navGoal = null;
   flash('-' + Math.round(dmg), t.x, t.y - 30, '#ff8f8f');
   if (typeof mateHurtSay === 'function') mateHurtSay(t, 'slammed');   // 對話編輯器「被葫蘆猴壓到」
-  if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+  if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '被' + monsterNameOf(e) + '壓扁'); }
 }
 // 壓頂打到其他怪物：落點圈裡的扣血（打隊友傷害 × monsterDamageMul），震波範圍內的往外震飛（推不動的不飛）
 function gourdHitMonsters(e, x, y, R, C) {

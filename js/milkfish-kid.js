@@ -356,7 +356,7 @@ function updateMilkfish(dt) {
       t.hp = Math.max(0, t.hp - dmg); t.hitT = .35;
       flash('-' + dmg, e.x, e.y - (e.drawHeight || 120) - 14, '#ff8f8f');
       if (t.hp <= 0) {
-        if (typeof sentryStatus === 'function') sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true);
+        if (typeof sentryStatus === 'function') sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '被' + monsterNameOf(e) + '吞下肚');
         mfRelease(t, false);
       }
     }

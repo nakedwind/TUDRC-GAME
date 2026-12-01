@@ -25,9 +25,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>台北地下災害應變中心 — 塔防原型</title>
 <script src="js/tab-key.js?v=tab-20261022"></script>   <!-- Tab 鍵只用來開關 T-Pad：最先載入，擋掉瀏覽器的「Tab 切換焦點」 -->
-<script src="js/new-game.js?v=backupidb-20261130"></script>
+<script src="js/new-game.js?v=blog-20261201"></script>
 <!-- 樣式（畫面外觀）放在獨立檔案 -->
-<link rel="stylesheet" href="css/style.css?v=difficulty-20261127">
+<link rel="stylesheet" href="css/style.css?v=blog-20261201">
 <link rel="stylesheet" href="css/tpad-map.css?v=tpadfoe2-20261130">   <!-- T-Pad「地圖」App（js/tpad-map.js） -->
 <link rel="stylesheet" href="css/ui-feedback.css">
 <link rel="stylesheet" href="css/level-up-fx.css?v=lvfx2-20261102">   <!-- 升級特效（js/level-up-fx.js） -->
@@ -301,8 +301,8 @@
   <script src="data/npc-locations.js?v=floornames-20261021"></script> <!-- 2a. 基地裡每個人平時在哪張地圖、哪一區（依章節） -->
   <script src="js/dialogue-data.js?v=winterlines-20261127"></script>
   <script src="js/mate-hurt-talk.js?v=vinetalk-20261105"></script>   <!-- 隊友被怪物攻擊時頭上冒泡泡（台詞在 data/dialogues.js） -->
-  <script src="data/monsters.js?v=flood6-20261201"></script>  <!-- 2b. 怪物種類與數值 -->
-  <script src="js/monster-data.js?v=fight-20261201"></script>
+  <script src="data/monsters.js?v=elite-20261201"></script>  <!-- 2b. 怪物種類與數值 -->
+  <script src="js/monster-data.js?v=elite-20261201"></script>
   <!-- 3. 物件編輯器會直接改寫的資料（障礙物、裝飾、異質礦、置物箱）：每次都重新讀，編輯器存檔後重新整理遊戲就看得到，不會讀到瀏覽器記住的舊檔 -->
   <script>(() => { const v = Date.now(); for (const f of ['storage-boxes', 'ores', 'objects', 'decorations']) document.write('<script src="data/' + f + '.js?v=' + v + '"><\/script>'); })();</script>
   <script>document.write('<script src="data/tiles.js?t=' + Date.now() + '"><\/script>');</script>      <!-- 4. 素材庫（兩個編輯器共用；編輯器存的資料，每次都讀最新的，新加的素材才不會被瀏覽器舊檔擋住） -->
@@ -331,7 +331,7 @@
   <script src="js/swim-ring.js?v=swimcross2-20261127"></script>
   <script src="data/pool-caustics.js?v=init-20261125"></script>   <!-- 水底光紋的數值（🌊 水波紋編輯器存的） -->
   <script src="js/pool-caustics.js?v=tuning-20261125"></script>   <!-- 6b2. 深水區水底的網狀光紋（像游泳池底，慢慢流動） -->   <!-- 6b. 深水區＋救生圈：坐救生圈才能下深水、划水聲 -->
-  <script src="js/pool-tide.js?v=flood1-20261201"></script>   <!-- 6c. 池核的抽水機、漲潮、抽水閥、溺水 -->
+  <script src="js/pool-tide.js?v=blog-20261201"></script>   <!-- 6c. 池核的抽水機、漲潮、抽水閥、溺水 -->
   <script src="js/pool-fall.js?v=push05-20261128"></script>   <!-- 6c2. 不小心掉進深水：搖晃、落水水花、溺水掙扎（>< 表情） -->
   <script src="js/pool-monster-fall.js?v=fishking-20261125"></script>   <!-- 6c3. 地面怪物被推下深水：掉進水裡掙扎、扣血、爬回岸上 -->
   <script src="js/pool-platform.js?v=reach05-20261127"></script>   <!-- 深水裡的抽水機平台：坐救生圈「上岸」 -->
@@ -353,38 +353,39 @@
   <script>document.write('<script src="data/squad-skills.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 技能樹內容（Y102隊員裝備／技能編輯器匯出）；每次都讀最新的 -->
   <script src="data/guide-skills.js?v=range5-20261122"></script>   <!-- 嚮導技能樹：技能內容與數值（必須在 js/skills.js 之前） -->
   <script src="js/skills.js?v=say-20261106"></script>   <!-- 技能樹：12 格、花碎片學技能 -->
-  <script src="js/anomalous-core.js?v=finalstage2-20261130"></script> <!-- 異質核心：沉睡／甦醒／兩階段召喚／碎裂 -->
+  <script src="js/anomalous-core.js?v=elite-20261201"></script> <!-- 異質核心：沉睡／甦醒／兩階段召喚／碎裂 -->
   <script src="js/core-frenzy.js?v=fishking-20261125"></script>   <!-- 核心甦醒：異質體狂暴化、燈光變紅、BOSS 血條 -->
-  <script src="js/combat-feel.js?v=monstercfg-20261127"></script> <!-- 9b. 戰鬥表演：史萊姆變體、受擊回饋、死亡表演 -->
+  <script src="js/combat-feel.js?v=blog-20261201"></script> <!-- 9b. 戰鬥表演：史萊姆變體、受擊回饋、死亡表演 -->
   <script src="data/achievements.js?v=firstaid-area-20261129"></script>   <!-- 9d. 成就的內容（分類、名稱、條件、文字；用「🏆 成就編輯器」編輯） -->
   <script src="js/achievement-config.js?v=firstaid-area-20261129"></script>   <!-- 成就的設定（跟成就編輯器共用） -->
   <script src="js/achievements.js?v=firstaid-area-20261129"></script> <!-- 9d. 成就系統：累計戰績、右下角彈出通知 -->
   <script src="js/berserk-fx.js?v=merge4-20261115"></script> <!-- 9c. 暴走表演：瀕臨暴走黑霧、暴走瞬間、疏導吹散 -->
   <script src="js/burrowing-mouse.js?v=bosslag-20261125"></script> <!-- 花蓮版權老鼠：出土與地底手 -->
-  <script src="js/enemy-ai.js?v=fight-20261201"></script> <!-- 9f. 怪物 AI：尋路、感知、攻擊、史萊姆跳躍 -->
-  <script src="js/camp-raid.js?v=camprisk-20261130"></script> <!-- 9f2. 定時突襲營地：每隔幾分鐘派幾隻怪物衝營地（每張地圖在地圖編輯器設） -->
+  <script src="js/enemy-ai.js?v=blog-20261201"></script> <!-- 9f. 怪物 AI：尋路、感知、攻擊、史萊姆跳躍 -->
+  <script src="js/elite-mob.js?v=elite-20261201"></script> <!-- 9f1. 菁英體：一般怪物的加強版（更大、更慢、更痛、更耐打）；營地突襲的隊長 -->
+  <script src="js/camp-raid.js?v=elite-20261201"></script> <!-- 9f2. 定時突襲營地：每隔幾分鐘派幾隻怪物衝營地（每張地圖在地圖編輯器設） -->
   <script src="js/bird-head.js?v=fishking-20261125"></script> <!-- 9f2. 鳥頭人：發呆、散步、衝撞、倒下 -->
-  <script src="js/elite-bird-head.js?v=bossvoice-20261126"></script> <!-- 9f2b. 菁英鳥頭人「鳥頭大隊長」：守核心、大叫、穿透衝撞、3 隻手下 -->
+  <script src="js/elite-bird-head.js?v=blog-20261201"></script> <!-- 9f2b. 菁英鳥頭人「鳥頭大隊長」：守核心、大叫、穿透衝撞、3 隻手下 -->
   <script src="js/pearl-kid.js?v=placefloor-20261115"></script> <!-- 9f3. 珍珠小童：飄浮、噴珍珠、生氣狀態 -->
-  <script src="js/pearl-elder.js?v=bossvoice-20261126"></script> <!-- 9f3b. 菁英珍珠小童「珍珠大童」：抱著核心閒晃、閉殼降珍珠、大珍珠掩體可推動撞擊 -->
+  <script src="js/pearl-elder.js?v=blog-20261201"></script> <!-- 9f3b. 菁英珍珠小童「珍珠大童」：抱著核心閒晃、閉殼降珍珠、大珍珠掩體可推動撞擊 -->
   <script src="js/hangi-bao.js?v=monstercfg-20261127"></script> <!-- 9f4. 順順宮帽＆夯吉寶：黑暗中的帽子、迴力鏢帽子 -->
   <script src="js/elite-cap-king.js?v=difficulty-20261127"></script> <!-- 9f4a. 菁英 BOSS「順順宮主」：核心躲在大宮帽裡、大夯吉寶、蓋杯子洗牌 -->
-  <script src="js/street-vehicles.js?v=merge-20261115c"></script> <!-- 9f4b. K56 路邊會暴衝的機車、腳踏車：敵我都撞飛 -->
+  <script src="js/street-vehicles.js?v=blog-20261201"></script> <!-- 9f4b. K56 路邊會暴衝的機車、腳踏車：敵我都撞飛 -->
   <script src="js/fish-head.js?v=camprisk-20261130"></script> <!-- 9f5. 魚頭君：噴水擊退、去滅火、水漬和積水 -->
   <script src="js/loofah-lady.js?v=monstercfg-20261127"></script> <!-- 9f6. 絲瓜小姐：重踏、藤蔓鑽地纏人、左鍵幫隊友掙脫 -->
-  <script src="js/clownfish.js?v=camprisk-20261130"></script> <!-- 9f7. 比基尼小丑魚：彈跳移動、每跳有機會生 0～3 顆魚卵（怪物版地雷）、一半會孵化 -->
+  <script src="js/clownfish.js?v=blog-20261201"></script> <!-- 9f7. 比基尼小丑魚：彈跳移動、每跳有機會生 0～3 顆魚卵（怪物版地雷）、一半會孵化 -->
   <script src="js/pool-boss.js?v=eggtimer1-20261127"></script> <!-- 9f7b. 池核 BOSS：巨大比基尼小丑魚（守核心、深水區游泳潛水、抽水時擱淺） -->
-  <script src="js/fish-king.js?v=hopsurge1-20261127"></script> <!-- 9f7c. W118 魚頭王：深水裡潛水、高壓水砲、水柱衝天、被推上岸擱淺、導電、叫小弟 -->
+  <script src="js/fish-king.js?v=blog-20261201"></script> <!-- 9f7c. W118 魚頭王：深水裡潛水、高壓水砲、水柱衝天、被推上岸擱淺、導電、叫小弟 -->
   <script src="js/water-monsters.js?v=aquafast2-20261127"></script> <!-- 9f7d. 水中怪物（生在深水裡游泳、攻擊）＋泳圈上戰鬥（攻速、命中率、後座力） -->
   <script src="js/pool-surge.js?v=surgeperf4-20261127"></script>   <!-- 9f7c. 大型怪物落水：水滿溢出來、把岸上的人和東西推開 -->
   <script src="js/golden-banana-king.js?v=monstercfg-20261127"></script> <!-- 9f8. 金蕉王：每 10 秒幫附近怪物補血、看到人就逃、打死掉香蕉 -->
-  <script src="js/gourd-monkey.js?v=area-20261129"></script> <!-- 9f9. 葫蘆猴：慢慢拖行、升空泰山壓頂、不硬直不擊退、一格窄道過不去 -->
+  <script src="js/gourd-monkey.js?v=blog-20261201"></script> <!-- 9f9. 葫蘆猴：慢慢拖行、升空泰山壓頂、不硬直不擊退、一格窄道過不去 -->
   <script src="js/boss-cinema.js?v=debrisfix-20261123"></script> <!-- 9f9a. BOSS 出場演出：時間停住、鏡頭移到出場的地方、上下黑邊（虱目魚王、葫蘆猴王、花蓮老鼠王共用） -->
-  <script src="js/gourd-king.js?v=area-20261129"></script> <!-- 9f9b. 菁英葫蘆猴「葫蘆猴王」：R89 BOSS 牆後面，核心醒了撞牆出來、巨型壓頂、天花板落石、暴怒連跳 -->
+  <script src="js/gourd-king.js?v=blog-20261201"></script> <!-- 9f9b. 菁英葫蘆猴「葫蘆猴王」：R89 BOSS 牆後面，核心醒了撞牆出來、巨型壓頂、天花板落石、暴怒連跳 -->
   <script src="js/rat-king.js?v=difficulty-20261127"></script> <!-- 9f9c. 菁英花蓮版權老鼠「花蓮老鼠王」：O666 上方月台的 BOSS，從鐵軌冒出、手抓人搬核心、核心是護甲、列車撞飛 -->
-  <script src="js/human-face-butterfly.js?v=mothwall3-20261130"></script> <!-- 9f10. 人面蝶：在空中慢慢飛、撒三色鱗粉（毒／混亂／睡眠）、粉塵爆炸、趨光 -->
+  <script src="js/human-face-butterfly.js?v=blog-20261201"></script> <!-- 9f10. 人面蝶：在空中慢慢飛、撒三色鱗粉（毒／混亂／睡眠）、粉塵爆炸、趨光 -->
   <script src="js/moth-boss.js?v=difficulty2-20261127"></script> <!-- 9f10b. 菁英人面蝶「人面蝶后」：抱著核心在 B56 四個區域之間飛、築巢、大面積撒粉 -->
-  <script src="js/milkfish-kid.js?v=camprisk-20261130"></script> <!-- 9f7. 虱目魚小子：吃隊友（卡在魚嘴）、吃一格的物品 -->
+  <script src="js/milkfish-kid.js?v=blog-20261201"></script> <!-- 9f7. 虱目魚小子：吃隊友（卡在魚嘴）、吃一格的物品 -->
   <script src="js/render.js?v=fight-20261201"></script> <!-- 9g. 繪圖：各種角色物件的畫法與每幀繪製 -->
   <script src="js/crisp-scale.js?v=crisp-20261026"></script> <!-- 9g2. 平滑放大：先整數倍放大再平滑縮回，減少 1.5 倍的鋸齒（F9 切換） -->
   <script src="js/attack-fx.js?v=levels3-20261115"></script> <!-- 9e. 攻擊特效：打擊感、火焰／雷電／揮砍／腐蝕／槍擊 -->
@@ -400,22 +401,22 @@
   <script src="js/fog-fx-v2.js?v=leaflayer-20261106"></script> <!-- 9e11. 起霧 V2：貼地薄霧帶、螢火蟲、落葉（FOG_FX_VERSION 切換 1／2） -->
   <script src="js/loot-fx-v2.js?v=noglint-20261105"></script> <!-- 9e12. 挖礦／撿東西／核心碎掉 V2：水晶碎片、碎片閃光、撿起光點、光柱（LOOT_FX_VERSION 切換 1／2） -->
   <script src="js/misc-fx-v2.js?v=v2-20261105"></script> <!-- 9e13. 其他特效 V2：吐酸、怪物撞擊落地、槍口火光子彈、柯林連刺、大招集氣（MISC_FX_VERSION 切換 1／2） -->
-  <script src="js/oil-barrels.js?v=grass-20261122"></script> <!-- 9h. 油桶／油箱：爆炸、漏油、燃燒 -->
+  <script src="js/oil-barrels.js?v=blog-20261201"></script> <!-- 9h. 油桶／油箱：爆炸、漏油、燃燒 -->
   <script src="js/flicker-light.js?v=ledflicker-20261113"></script> <!-- 9n. 不穩定的日光燈：閃爍、跳電、嗡嗡聲、火花 -->
   <script src="js/fog.js?v=fogglow-20261126"></script> <!-- 9n2. 起霧：遠處白茫茫、飄動的霧團（地圖編輯器設定） -->
   <script src="js/final-boss.js?v=fight2-20261201"></script> <!-- 9n3. 最終 BOSS：台北車站大廳中心飄著的雙蛇核心（目前只有外觀） -->
   <script src="js/final-stage.js?v=fight-20261201"></script> <!-- 9n4. 最終關卡：台北車站大廳的塔防波次（準備時間、倒數、核心倒帶長回來） -->
-  <script src="js/final-fight.js?v=flood6-20261201"></script> <!-- 9n5. 最終 BOSS 戰：登場表演、招式、地板裂開、打倒 -->
+  <script src="js/final-fight.js?v=blog-20261201"></script> <!-- 9n5. 最終 BOSS 戰：登場表演、招式、地板裂開、打倒 -->
   <script src="js/vines.js?v=ferryred-20261126"></script> <!-- 9n3. 森林的垂吊藤蔓：碰到被拉上去、再丟回地面（地圖編輯器擺放） -->
-  <script src="js/loofah-queen.js?v=lqwrap14-20261130"></script> <!-- 9n4. 菁英絲瓜小姐「絲瓜女王」：踏地垂下藤蔓、核心吊在頭上、農田長藤蔓 -->
-  <script src="js/milkfish-king.js?v=difficulty2-20261127"></script> <!-- 9n5. 菁英 BOSS「虱目魚王」：吞核心保護、吃建築和隊友再吐出來砸人（G11區） -->
+  <script src="js/loofah-queen.js?v=blog-20261201"></script> <!-- 9n4. 菁英絲瓜小姐「絲瓜女王」：踏地垂下藤蔓、核心吊在頭上、農田長藤蔓 -->
+  <script src="js/milkfish-king.js?v=blog-20261201"></script> <!-- 9n5. 菁英 BOSS「虱目魚王」：吞核心保護、吃建築和隊友再吐出來砸人（G11區） -->
   <script src="js/banana-emperor.js?v=difficulty2-20261127"></script> <!-- 9n5. 菁英金蕉王「金蕉大王」：守核心、舉杖敲地施法（補血／加攻／加防／加速／香蕉皮雨）、大隻隊員 -->
   <script src="js/leaf-piles.js?v=firstaid-area-20261129"></script> <!-- 9n4. 森林的樹葉堆：燒掉露出道具或小史萊姆（地圖編輯器擺放） -->
   <script src="js/lifeform.js?v=monstercfg-20261127"></script> <!-- 9o. 生命體：碎掉、復活、被火燒死 -->
-  <script src="js/smiler.js?v=monstercfg-20261127"></script> <!-- 9o2. Smiler：黑暗中注視玩家、咬傷待在暗處的人 -->
+  <script src="js/smiler.js?v=blog-20261201"></script> <!-- 9o2. Smiler：黑暗中注視玩家、咬傷待在暗處的人 -->
   <script src="js/ore.js?v=offaudit2-20261122"></script> <!-- 9m. 異質碎片礦物：逐顆拾取 -->
   <script src="js/rocks.js?v=shotlit-20261129"></script> <!-- 9m2. 地圖上擺的石頭：溫特開槍打得破（碎掉動畫借 js/milkfish-king.js 的 mkShatter） -->
-  <script src="js/landmine.js?v=surgebuild-20261126"></script> <!-- 9i. 地雷：怪物踩到爆炸 -->
+  <script src="js/landmine.js?v=blog-20261201"></script> <!-- 9i. 地雷：怪物踩到爆炸 -->
   <script src="js/shop.js?v=firstaid-area-20261129"></script> <!-- 9i2. 商店、飲料店、販賣機：商品與購物車 -->
   <script src="js/backpack.js?v=firstaid-area-20261129"></script> <!-- 9j. 背包：物品格與說明 -->
   <script src="js/storage-cabinet.js?v=firsthint-20261115"></script> <!-- 置物櫃：指定的櫃子打開放東西（借用物資箱視窗） -->
@@ -457,7 +458,7 @@
   <script src="js/flare.js?v=ringkick-20261130"></script> <!-- 溫特的武器切換（滾輪／1、2）、照明彈槍、彈藥箱 -->
   <script src="js/equipment.js?v=toolboxbase2-20261130"></script> <!-- 部隊長裝備：背包裝備欄、諾亞的開發工坊、頭燈、探測器 -->
   <script src="js/gear-v2.js?v=wstut-20261126"></script>   <!-- 新版裝備（data/equipment.js 的 GEAR_SYSTEM＝2）：溫特和隊員共用、研發等級＋製作；舊版時什麼都不做（必須在 equipment、squad-gear、backpack、save 之後） -->
-  <script src="js/special-guns.js?v=flashally-20261201"></script> <!-- 後室撿到的槍：燃燒彈槍、麻醉槍 -->
+  <script src="js/special-guns.js?v=blog-20261201"></script> <!-- 後室撿到的槍：燃燒彈槍、麻醉槍 -->
   <script src="js/magazine.js?v=maghud-20261127"></script> <!-- 彈匣：出勤前選這次帶哪幾種特殊子彈 -->
   <script src="js/combat-progress.js?v=hospteam-20261123"></script>
   <script src="js/camp-interactions.js?v=perf1-20261119"></script>
@@ -471,7 +472,7 @@
   <script src="js/mrt-locks.js?v=winterlines-20261127"></script>   <!-- 捷運閘門（好遊卡）、封鎖的入口（異質鑰匙） -->
   <script src="data/mrt-train.js?v=fight-20261201"></script>   <!-- 捷運列車的設定（物件編輯器匯出） -->
   <script src="js/mrt-train.js?v=staticsort-20261125"></script>   <!-- 捷運列車：到站開門、關門離站 -->
-  <script src="js/mrt-track.js?v=pathfail1-20261127"></script>   <!-- 捷運軌道：跳下、跳上、隊友和怪物跟著跳、列車撞人（地圖編輯器 🛤️ 軌道 筆刷） -->
+  <script src="js/mrt-track.js?v=blog-20261201"></script>   <!-- 捷運軌道：跳下、跳上、隊友和怪物跟著跳、列車撞人（地圖編輯器 🛤️ 軌道 筆刷） -->
   <script src="js/mrt-time-board.js?v=misc-20261125"></script>   <!-- 捷運時間牌：指示看板顯示下一班幾秒到、開往哪站 -->
   <script src="js/under-map.js?v=bosslag-20261125"></script>   <!-- 地圖底下透出另一張地圖：壓暗、模糊後畫在黑色的地方 -->
   <script>document.write('<script src="data/ui-layout.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 遊戲畫面 UI 的位置、大小（UI編輯器匯出）；每次都讀最新的，存完不用清快取 -->
@@ -479,7 +480,7 @@
   <script src="js/ui-layout.js?v=fundcard2-20261115"></script>   <!-- 套用上面的 UI 版面 -->
   <script src="js/save-restore.js?v=restore2-20261114"></script>   <!-- 設定→存檔：匯出／匯入存檔、找回進度 -->
   <script src="js/boss-core-link.js?v=corelink4-20261129"></script>   <!-- BOSS 守護的核心：BOSS 活著打不破、核心護盾、核心血越低 BOSS 越脆（在各 BOSS 之後、game.js 之前） -->
-  <script src="js/game.js?v=fight-20261201"></script>         <!-- 10. 遊戲主邏輯（啟動遊戲，必須最後） -->
+  <script src="js/game.js?v=blog-20261201"></script>         <!-- 10. 遊戲主邏輯（啟動遊戲，必須最後） -->
   <script src="js/leader-skills.js?v=firstaid-area-20261129"></script>   <!-- 艾德林帶隊：範圍補血疏導、隊長的補給（兵分兩路） -->
   <script src="js/dialogue-click.js?v=dlgclick-20261028"></script>   <!-- 對話框：點畫面任何地方都能換下一句 -->
   <script src="js/core-clear.js?v=finalstage-20261130"></script>   <!-- 核心全破：異質鑰匙、結算、留下來清場、徹底控制 -->
@@ -519,7 +520,8 @@
   <script src="data/map-marks.js?v=mapmarks-20261130"></script>   <!-- 自己做的地圖標記有哪幾種（必須在 js/tpad-map.js 之前） -->
   <script src="js/tpad-map.js?v=tpadfoe-20261130"></script>   <!-- T-Pad 的「地圖」App：基地樓層示意圖、出入口、NPC 位置 -->
   <script src="js/tpad-memories.js?v=tana1-20261117"></script>   <!-- T-Pad 的「回憶」App：還沒解鎖的回憶、重看解鎖過的回憶 -->
-  <script src="js/tpad.js?v=squad-v2-20261027"></script>   <!-- 📱 T-Pad：隊員、任務、成就、怪物圖鑑…（按 Tab）；出勤配置請到作戰桌 -->
+  <script src="js/tpad-battle-log.js?v=blog-20261201"></script>   <!-- T-Pad 的「作戰紀錄」App：溫特和隊友倒下的紀錄（必須在 tpad-missions.js 之後、tpad.js 之前） -->
+  <script src="js/tpad.js?v=blog-20261201"></script>   <!-- 📱 T-Pad：隊員、任務、成就、怪物圖鑑…（按 Tab）；出勤配置請到作戰桌 -->
   <script src="js/base-minimap.js?v=mmdrag-20261109"></script>   <!-- 基地右下角小地圖：目前樓層＋溫特位置；按鈕打開 T-Pad 地圖、收起（必須在 tpad-map.js、tpad.js 之後） -->
   <script>document.write('<script src="data/squad-layout.js?t=' + Date.now() + '"><\/script>');</script>   <!-- Y102隊員頁的版面（Y102隊員裝備／技能編輯器匯出） -->
   <script src="js/squad-page.js?v=gearinst-20261112"></script>   <!-- T-Pad「Y102隊員」頁：技能樹頁、裝備頁（必須在 tpad.js 之後） -->

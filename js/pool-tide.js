@@ -115,7 +115,7 @@ function updatePoolTide(dt) {
   } else if (s.phase === 'low' && s.t >= s.riseAt) {
     s.phase = 'rising';
     const mates = poolMatesInDeep();
-    if (!mates.length) { s.winterText = typeof playerLine === 'function' ? playerLine('tideSwitch') : null; s.winterUntil = performance.now() + POOL_TIDE.winterSecs * 1000; }   // 深水區沒有隊友：溫特自言自語（沒填就不說）
+    if (!mates.length && !s.ffTide) { s.winterText = typeof playerLine === 'function' ? playerLine('tideSwitch') : null; s.winterUntil = performance.now() + POOL_TIDE.winterSecs * 1000; }   // 深水區沒有隊友：溫特自言自語（沒填就不說）；最終關卡的水抽不掉，不說
   } else if (s.phase === 'rising') {
     s.deep = Math.min(1, s.deep + dt / poolTideSecs(s, 'riseSecs'));
     if (s.deep >= 1) s.phase = 'high';
@@ -146,7 +146,7 @@ function updatePoolTide(dt) {
       const line = typeof pickDialogueLine === 'function' ? pickDialogueLine(t.type, 'drown') : null;
       if (line && !t.berserk) t.say = { text: line, life: 2.6 };
     }
-    if (t.hp <= 0) { t.target = null; if (typeof sentryStatus === 'function') sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+    if (t.hp <= 0) { t.target = null; if (typeof sentryStatus === 'function') sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '溺水'); }
   }
   updateWinterDrown(dt, deepNow && s.drained);
   poolWarnShow(poolWarnWanted(s) && G.running && !G.over);

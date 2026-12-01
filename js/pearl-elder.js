@@ -571,7 +571,7 @@ function pearlFallHitSentry(t, dmg) {
   t.hp = Math.max(0, t.hp - d);
   t.hitT = Math.max(t.hitT || 0, .2);
   flash('-' + Math.round(d), t.x, t.y - 30, '#ff8f8f');
-  if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+  if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '被' + PEARL_ELDER.name + '的珍珠砸中'); }
 }
 
 // ---- 大珍珠 ----

@@ -10,12 +10,14 @@ function status(text, error = false) {
 let slimeCfg = slimeSettings(true);
 let bossCfg = bossSettings(true);   // BOSS 數值（data/monsters.js 的 BOSS_SETTINGS_DEFAULT）
 let difficultyCfg = difficultySettings(true);   // 三段難度（data/monsters.js 的 DIFFICULTY_SETTINGS_DEFAULT）
+let eliteCfg = eliteSettings(true);   // 菁英體（data/monsters.js 的 ELITE_SETTINGS_DEFAULT）
 function saveMonsters() {
   try {
     localStorage.setItem(MONSTER_STORAGE_KEY, JSON.stringify(monsters));
     localStorage.setItem(SLIME_SETTINGS_STORAGE_KEY, JSON.stringify(slimeCfg));
     localStorage.setItem(BOSS_SETTINGS_STORAGE_KEY, JSON.stringify(bossCfg));
     localStorage.setItem(DIFFICULTY_STORAGE_KEY, JSON.stringify(difficultyCfg));
+    localStorage.setItem(ELITE_STORAGE_KEY, JSON.stringify(eliteCfg));
     status('已自動儲存到這台瀏覽器。');
   } catch (_) { status('儲存失敗：瀏覽器暫存空間不足。', true); }
 }
@@ -164,7 +166,11 @@ function exportText() {
     + '\n/* BOSS 數值（由怪物編輯器匯出）：每隻 BOSS 程式檔裡設定的數字，遊戲開場時用這裡的蓋過去（js/monster-data.js 的 applyBossSettings）。 */\n'
     + 'const BOSS_SETTINGS_DEFAULT = ' + JSON.stringify(validBossSettings(bossCfg), null, 2) + ';\n'
     + '\n/* 三段難度（由怪物編輯器「🎚️ 難度」匯出）：每一段難度的倍率，1＝原本的數字。開新遊戲時選哪一段，存在玩家的存檔裡（js/monster-data.js 的 difficultyValue）。 */\n'
-    + 'const DIFFICULTY_SETTINGS_DEFAULT = ' + JSON.stringify(validDifficultySettings(difficultyCfg), null, 2) + ';\n';
+    + 'const DIFFICULTY_SETTINGS_DEFAULT = ' + JSON.stringify(validDifficultySettings(difficultyCfg), null, 2) + ';\n'
+    + '\n/* 菁英體（由怪物編輯器「⭐ 菁英體」匯出）：一般怪物的加強版（不是 BOSS），體型更大、更慢、更痛、更耐打。\n'
+    + '   all＝所有怪物共用的倍率；each＝個別怪物要改的（只寫要改的那幾項，沒寫的照 all）。\n'
+    + '   chance＝核心召喚的一般怪物直接變菁英體的機率（0～1）；營地被定時突襲時，小隊裡一定有一隻菁英體當隊長（js/elite-mob.js）。 */\n'
+    + 'const ELITE_SETTINGS_DEFAULT = ' + JSON.stringify(validEliteSettings(eliteCfg), null, 2) + ';\n';
 }
 
 // ================= 史萊姆種類 =================
@@ -251,8 +257,8 @@ document.getElementById('previewGame').addEventListener('click', () => {
 });
 document.getElementById('resetMonsters').addEventListener('click', () => {
   if (!confirm('丟棄這台瀏覽器裡尚未匯出的怪物設定，重新載入 data/monsters.js？')) return;
-  localStorage.removeItem(MONSTER_STORAGE_KEY); localStorage.removeItem(SLIME_SETTINGS_STORAGE_KEY); localStorage.removeItem(BOSS_SETTINGS_STORAGE_KEY); localStorage.removeItem(DIFFICULTY_STORAGE_KEY);
-  monsters = monsterCatalog(false); selectedId = monsters[0].id; slimeCfg = slimeSettings(false); bossCfg = bossSettings(false); difficultyCfg = difficultySettings(false);
+  localStorage.removeItem(MONSTER_STORAGE_KEY); localStorage.removeItem(SLIME_SETTINGS_STORAGE_KEY); localStorage.removeItem(BOSS_SETTINGS_STORAGE_KEY); localStorage.removeItem(DIFFICULTY_STORAGE_KEY); localStorage.removeItem(ELITE_STORAGE_KEY);
+  monsters = monsterCatalog(false); selectedId = monsters[0].id; slimeCfg = slimeSettings(false); bossCfg = bossSettings(false); difficultyCfg = difficultySettings(false); eliteCfg = eliteSettings(false);
   render(); renderSlimeTable(); renderBossPanel(); renderDifficultyTable(); status('已從檔案重新載入。');
 });
 // 與遊戲共用素材、出土選圖、手部前搖；只繪圖，不寫入遊戲存檔。
@@ -529,8 +535,90 @@ document.getElementById('difficultyReset').addEventListener('click', () => {
 });
 renderDifficultyTable();
 
+// ================= ⭐ 菁英體 =================
+// 第一列＝共用倍率；下面一種怪物一列（空白＝照共用）。欄位清單在 js/monster-data.js 的 ELITE_FIELDS（遊戲也讀同一份）
+const eliteFile = () => validEliteSettings(null);   // 檔案裡的數字（黃框比對用）
+const eliteShow = (f, v) => v == null ? '' : f.pct ? String(Math.round(v * 1000) / 10) : String(v);   // 機率用百分比顯示
+const eliteRead = (f, text) => text === '' ? null : f.pct ? Number(text) / 100 : Number(text);
+// 做一個數字格子（百分比欄位的上下限、每次加減也換成百分比）
+function eliteInput(f, label) {
+  const input = document.createElement('input');
+  input.type = 'number'; input.step = f.pct ? f.step * 100 : f.step; input.min = f.pct ? 0 : (f.min || 0);
+  if (f.max != null) input.max = f.pct ? f.max * 100 : f.max;
+  input.setAttribute('aria-label', label);
+  return input;
+}
+function renderEliteTable() {
+  const headRow = document.querySelector('#eliteTable thead tr');
+  headRow.replaceChildren(Object.assign(document.createElement('th'), { textContent: '怪物' }));
+  for (const f of ELITE_FIELDS) {
+    const th = document.createElement('th');
+    th.append(f.name + (f.pct ? '（%）' : '（倍）'), Object.assign(document.createElement('small'), { textContent: f.desc }));
+    headRow.append(th);
+  }
+  headRow.append(document.createElement('th'));
+  const body = document.querySelector('#eliteTable tbody');
+  body.replaceChildren();
+  const file = eliteFile();
+  // 共用那一列
+  const allRow = document.createElement('tr'); allRow.className = 'all';
+  const allWho = document.createElement('td'); allWho.className = 'who';
+  allWho.append(Object.assign(document.createElement('strong'), { textContent: '⭐ 全部怪物（共用）' }));
+  allRow.append(allWho);
+  for (const f of ELITE_FIELDS) {
+    const td = document.createElement('td'), input = eliteInput(f, '共用 ' + f.name);
+    input.value = eliteShow(f, eliteCfg.all[f.key]);
+    input.classList.toggle('changed', eliteCfg.all[f.key] !== file.all[f.key]);
+    input.addEventListener('change', () => {
+      const v = eliteRead(f, input.value);
+      eliteCfg.all[f.key] = v == null || !Number.isFinite(v) ? file.all[f.key] : v;
+      eliteCfg = validEliteSettings(eliteCfg); saveMonsters(); renderEliteTable();
+    });
+    td.append(input); allRow.append(td);
+  }
+  allRow.append(document.createElement('td'));
+  body.append(allRow);
+  // 每種怪物一列（虱目魚王是 BOSS，不會變菁英，不列出來）
+  for (const m of monsters) {
+    if (m.behavior === 'milkfishKing') continue;
+    const tr = document.createElement('tr'), who = document.createElement('td');
+    who.className = 'who';
+    who.append(Object.assign(document.createElement('img'), { src: m.sprite, alt: '' }), Object.assign(document.createElement('span'), { textContent: m.name }));
+    tr.append(who);
+    const own = eliteCfg.each[m.id] || {}, fileOwn = file.each[m.id] || {};
+    for (const f of ELITE_FIELDS) {
+      const td = document.createElement('td'), input = eliteInput(f, m.name + ' ' + f.name);
+      input.value = eliteShow(f, own[f.key]);
+      input.placeholder = eliteShow(f, eliteCfg.all[f.key]);   // 空白時淡淡顯示共用的數字
+      input.classList.toggle('changed', own[f.key] !== fileOwn[f.key]);
+      input.addEventListener('change', () => {
+        const v = eliteRead(f, input.value), row = { ...(eliteCfg.each[m.id] || {}) };
+        if (v == null || !Number.isFinite(v)) delete row[f.key]; else row[f.key] = v;
+        eliteCfg.each[m.id] = row;
+        eliteCfg = validEliteSettings(eliteCfg); saveMonsters(); renderEliteTable();
+      });
+      td.append(input); tr.append(td);
+    }
+    const tdBtn = document.createElement('td'), btn = document.createElement('button');
+    btn.type = 'button'; btn.textContent = '▶ 測試';
+    btn.addEventListener('click', () => {
+      saveMonsters();
+      const query = new URLSearchParams({ previewMonsters: '1', monsterPreview: '1', monsterId: m.id, elite: '1', difficulty: difficultyPreviewId() });
+      window.open('塔防原型.html?' + query, 'single_monster_preview');
+      status('已開啟「' + m.name + '」菁英體測試場：左邊一般、右邊菁英。');
+    });
+    tdBtn.append(btn); tr.append(tdBtn);
+    body.append(tr);
+  }
+}
+document.getElementById('eliteReset').addEventListener('click', () => {
+  if (!confirm('菁英體表格恢復成 data/monsters.js 檔案裡的數字？')) return;
+  eliteCfg = validEliteSettings(null); saveMonsters(); renderEliteTable(); status('菁英體已恢復檔案的數字。');
+});
+renderEliteTable();
+
 // ================= 分頁 =================
-// 🐾 怪物／🟢 史萊姆種類／👑 BOSS／🧩 特殊數值／🎚️ 難度；記住上次看哪一頁（只記在這台瀏覽器）
+// 🐾 怪物／🟢 史萊姆種類／👑 BOSS／🧩 特殊數值／🎚️ 難度／⭐ 菁英體；記住上次看哪一頁（只記在這台瀏覽器）
 const EDITOR_TAB_KEY = 'tudrc_monster_editor_tab_v1';
 function showEditorTab(tab) {
   if (!document.querySelector('.tabs [data-tab="' + tab + '"]')) tab = 'monsters';

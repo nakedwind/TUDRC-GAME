@@ -34,7 +34,7 @@ function enemyAttackObstacle(e, o, dt) {
   const ox = OX + (o.c + (o.w || 1) / 2) * CELL + obstacleOff(o)[0], oy = OY + (o.r + (o.h || 1) / 2) * CELL + obstacleOff(o)[1];   // 微調過位置的地圖物件：打在圖上
   monsterSwingCue(e, e.atkCd, ox, oy);
   if (e.atkCd > 0) return;
-  e.atkCd = BARRIER.breakInterval;
+  e.atkCd = BARRIER.breakInterval * (e.eliteSlow || 1);   // 菁英體攻擊比較慢（js/elite-mob.js）
   monsterSwingHit(e, ox, oy);
   o.lastHitBy = 'monster';   // 油桶被怪物打壞只會漏油、不會爆炸
   o.hp -= e.buildingDamage ?? BARRIER.breakDmg;
@@ -90,7 +90,7 @@ function sweepAttack(e, target, dt) {
     if (t.hp <= 0 || !inArc(t) || (t !== target && !enemyNoticesSentry(e, t))) continue;   // 沒惹牠的阿瓦倫不會被順便打到
     e.atkCd = 0; enemyAttackSentry(e, t, 0);
   }
-  e.atkCd = 1; e.playerTouchCd = 1;   // 一般攻擊的冷卻也重設，不會同一下打兩次
+  e.atkCd = e.playerTouchCd = e.eliteSlow || 1;   // 一般攻擊的冷卻也重設（菁英體比較久，js/elite-mob.js），不會同一下打兩次
 }
 // 柯林的被動「劍舞架勢」（data/characters.js 的 combat.parry）：怪物打柯林有 self 的機率打空；
 // 溫特在他 guardRange 格內時，怪物打溫特有 guard 的機率打空（柯林暴走時不保護溫特）
@@ -107,7 +107,7 @@ function enemyAttackSentry(e, target, dt) {
   e.atkCd = (e.atkCd || 0) - dt;
   if (target) monsterSwingCue(e, e.atkCd, target.x, target.y);
   if (e.atkCd > 0 || !target || target.hp <= 0) return;
-  e.atkCd = 1;
+  e.atkCd = e.eliteSlow || 1;   // 1 秒打一下；菁英體比較慢（js/elite-mob.js）
   monsterSwingHit(e, target.x, target.y);
   if (parryMiss(target, false)) return;   // 柯林的劍舞架勢：打空
   if (typeof hurtGraceBlocked === 'function' && hurtGraceBlocked(target)) return;   // 剛被打過：短暫無敵（js/combat-feel.js）
@@ -121,7 +121,7 @@ function enemyAttackSentry(e, target, dt) {
   const [cc, cr] = cellAt(nx, ny);
   if (typeof sentryCellWalkable === 'function' && sentryCellWalkable(cc, cr)) { target.x = nx; target.y = ny; target.navPath = null; target.navGoal = null; }
   flash('-' + Math.round(damage), target.x, target.y - 30, '#ff8f8f');
-  if (target.hp <= 0) { target.target = null; sentryStatus(target, '失去戰鬥能力', '#ff5b6e', true); }
+  if (target.hp <= 0) { target.target = null; sentryStatus(target, '失去戰鬥能力', '#ff5b6e', true, '被' + monsterNameOf(e) + '攻擊'); }
 }
 function enemyAttackPlayer(e, dt) {
   const p = G.player;
@@ -130,7 +130,7 @@ function enemyAttackPlayer(e, dt) {
   if (!sameFloor(e, p)) return;   // 保險：不管哪一種攻擊，不同樓層（陸橋上／下）的都打不到溫特
   monsterSwingCue(e, e.playerTouchCd || 0, p.x, p.y);
   if ((e.playerTouchCd || 0) > 0) return;
-  e.playerTouchCd = 1;
+  e.playerTouchCd = e.eliteSlow || 1;   // 1 秒打一下；菁英體比較慢（js/elite-mob.js）
   monsterSwingHit(e, p.x, p.y);
   if (parryMiss(p, true)) return;   // 溫特在柯林身邊：有機會打空
   if (typeof hurtGraceBlocked === 'function' && hurtGraceBlocked(p)) return;   // 剛被打過：短暫無敵（js/combat-feel.js）

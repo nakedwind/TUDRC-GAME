@@ -322,7 +322,7 @@ function blowFishEgg(egg) {
       a.hp = Math.max(0, a.hp - hurt); a.hitT = Math.max(a.hitT || 0, .2);
       if (typeof blastPush === 'function') blastPush(a, x, y, hurt, 26);
       else flashDmg('-' + Math.round(hurt), a.x, a.y - 26, '#ff9a3c');
-      if (a.hp <= 0) { a.target = null; sentryStatus(a, '失去戰鬥能力', '#ff5b6e', true); }
+      if (a.hp <= 0) { a.target = null; sentryStatus(a, '失去戰鬥能力', '#ff5b6e', true, '被魚卵炸到'); }
     } else {   // 怪物也會被自家的卵炸到：溫特可以開槍引爆當陷阱
       const hurt = C.eggEnemy * dmg * k;
       a.hp -= hurt; a.hitT = .2; a.hitColor = '#ff9a3c';

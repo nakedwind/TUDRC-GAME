@@ -3328,6 +3328,13 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 .ma-face { position: relative; flex: none; width: 34px; height: 34px; overflow: hidden; border-radius: 50%; background: #2c3138; }
 .ma-face img { position: absolute; left: 50%; top: -12%; width: 160%; transform: translateX(-50%); image-rendering: pixelated; }
 .ma-face.big { width: 52px; height: 52px; }
+/* ===== T-Pad「作戰紀錄」App（js/tpad-battle-log.js）：沿用 .aa／.ma 版面，換成暗紅色 ===== */
+.ma.bl .bl-now { background: linear-gradient(160deg, rgba(184,66,79,.32), rgba(184,66,79,.08)); border-color: rgba(230,110,124,.4); }
+.ma.bl .bl-now small { color: #ffb3bb; }
+.ma.bl .bl-now b { font-size: 22px; }
+.ma.bl .bl-now span { display: block; margin-top: 2px; color: #b9a3a6; font-size: 11px; }
+.bl-row { cursor: default; }
+.bl-cause { margin-left: 8px; font-style: normal; font-weight: 400; color: #ff9da6; }
 .ma-pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font: 700 11px/1.4 "Microsoft JhengHei", sans-serif; font-style: normal; vertical-align: 2px; }
 .ma-pill.green { background: rgba(52,168,83,.2); color: #7fdc9a; } .ma-pill.orange { background: rgba(217,137,59,.22); color: #ffbf80; }
 .ma-pill.blue { background: rgba(63,127,216,.24); color: #9cc4ff; } .ma-pill.red { background: rgba(217,72,59,.24); color: #ff9d92; }

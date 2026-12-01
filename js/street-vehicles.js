@@ -148,7 +148,7 @@ function vehicleHitMate(v, t) {
   flash('-' + Math.round(dmg), t.x, t.y - 30, '#ff8f8f');
   if (!(t.rootT > 0)) { knockActor(t, dir.x, dir.y, C.knock, C.knockTime); vehicleToss(v, t, dir); }
   t.navPath = null; t.navGoal = null;
-  if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+  if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, v.kind === 'bike' ? '被腳踏車撞倒' : '被機車撞倒'); }
   else if (typeof mateHurtSay === 'function') mateHurtSay(t, 'hurt');
 }
 function vehicleHitEnemy(v, e) {

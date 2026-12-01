@@ -2912,3 +2912,22 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "reviveHp": 0.5
   }
 };
+
+/* 菁英體（由怪物編輯器「⭐ 菁英體」匯出）：一般怪物的加強版（不是 BOSS），體型更大、更慢、更痛、更耐打。
+   all＝所有怪物共用的倍率；each＝個別怪物要改的（只寫要改的那幾項，沒寫的照 all）。
+   chance＝核心召喚的一般怪物直接變菁英體的機率（0～1）；營地被定時突襲時，小隊裡一定有一隻菁英體當隊長（js/elite-mob.js）。 */
+const ELITE_SETTINGS_DEFAULT = {
+  "all": {
+    "chance": 0.03,
+    "scale": 1.5,
+    "slow": 1.3,
+    "atk": 1.5,
+    "hp": 2.5,
+    "reward": 2
+  },
+  "each": {
+    "lifeform": {
+      "scale": 1.2
+    }
+  }
+};

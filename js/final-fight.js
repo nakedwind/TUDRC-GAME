@@ -17,7 +17,7 @@
 // 新增或刪掉數字欄位、改了註解之後，要跑一次 tools/build-boss-fields.py（編輯器的欄位和說明才會跟著更新）
 const FINAL_FIGHT = applyBossSettings('FINAL_FIGHT', {
   thumb: 'images/monster/finalboss/BOSS.png',   // 怪物編輯器列表用的小圖
-  name: '輪迴雙蛇',   // 暫定名字（登場橫幅、血條）
+  name: 'SS級未知異質體',   // 血條、提示訊息用的名字：玩家第一次在這裡遇到牠，還不知道是什麼（之後劇情查明原因後正式命名為「迴圈雙蛇」）
   hp: 6000,          // 血量（再乘難度的 BOSS 血量倍率）
   crystals: 60,      // 打倒掉幾顆異質碎片
   crackAt: 0.8,      // 血量剩幾成時地板裂開（0.8＝打掉 1/5）
@@ -265,7 +265,7 @@ function ffHitSentry(t, dmg) {
   const d = dmg * (1 - (typeof sentryDefense === 'function' ? sentryDefense(t) : 0));
   t.hp = Math.max(0, t.hp - d); t.hitT = Math.max(t.hitT || 0, .2);
   if (typeof flash === 'function') flash('-' + Math.round(d), t.x, t.y - 30, '#ff8f8f');
-  if (t.hp <= 0) { t.target = null; if (typeof sentryStatus === 'function') sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+  if (t.hp <= 0) { t.target = null; if (typeof sentryStatus === 'function') sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '被' + FINAL_FIGHT.name + '打中'); }
 }
 
 // ---- 地板裂開 ----
@@ -565,7 +565,6 @@ function ffStartFlood() {
   if (s.phase !== 'low') return false;
   s.riseAt = s.t + POOL_TIDE.notice.secs;   // 先跳「水位即將上升……」，時間到池核那套照常漲水
   F.floodPlanned = true; F.floodHoldT = FINAL_FIGHT.flood.hold;
-  if (typeof coreBanner === 'function') coreBanner(FINAL_FIGHT.name + ' 召來了大水', '坐泳圈划到懸崖邊就能上高台！', '#7cc8ff');
   return true;
 }
 // 懸崖：淹成深水時，「🪨 裂開後擋路」那排不再是牆（水漲到跟高台一樣高，划得過去）；退水時恢復，站在上面的人推到旁邊

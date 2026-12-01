@@ -575,7 +575,7 @@ function gkRockLand(k, R) {
       const dmg = R.sentryDamage * (1 - sentryDefense(t));
       t.hp = Math.max(0, t.hp - dmg); t.hitT = Math.max(t.hitT || 0, .25);
       flash('-' + Math.round(dmg), t.x, t.y - 30, '#ff8f8f');
-      if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+      if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '被落石砸中'); }
     }
     // 不分敵我：怪物也會被砸到（倒下的結算在 game.js 統一處理）
     for (const m of G.enemies || []) {

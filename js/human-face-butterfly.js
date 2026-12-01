@@ -409,7 +409,7 @@ function mothBlastNow(c) {
     const hurt = B.sentry * dk * (1 - .4 * d / R) * (1 - sentryDefense(t));
     t.hp = Math.max(0, t.hp - hurt);
     if (typeof blastPush === 'function') blastPush(t, x, y, hurt, 30);
-    if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+    if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '被人面蝶的粉塵爆炸波及'); }
   }
   const p = G.player;
   if (p && p.hp > 0 && blastHits(p) && Math.hypot(p.x - x, p.y - y) <= R) {
@@ -523,7 +523,7 @@ function mothStatuses(dt) {
         flashDmg('-' + dmg, a.x + 12, a.y - 40, MOTH_COLORS.poison.glow, { small: true });
         if (a.hp <= 0) {
           if (isPlayer && !G.over) { flash('部隊長失去戰鬥能力', a.x, a.y - 58, '#ff5b6e'); lose('player', '中了人面蝶的毒'); }
-          else if (!isPlayer) { a.target = null; sentryStatus(a, '失去戰鬥能力', '#ff5b6e', true); }
+          else if (!isPlayer) { a.target = null; sentryStatus(a, '失去戰鬥能力', '#ff5b6e', true, '中了人面蝶的毒'); }
         }
       }
     }

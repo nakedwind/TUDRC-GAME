@@ -144,7 +144,7 @@ function oilExplode(x, y, it) {
     const hurt = B.sentry * (1 - .4 * d / R) * (1 - def);
     t.hp = Math.max(0, t.hp - hurt);
     blastPush(t, x, y, hurt, 30);
-    if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+    if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '被爆炸波及'); }
   }
   const p = G.player;
   if (p && p.hp > 0 && blastHits(p)) {
@@ -327,7 +327,7 @@ function updateOil(dt) {
     const def = Math.max(0, Math.min(.75, TYPES[t.type]?.defense || 0)), hurt = d * (1 - def);
     t.hp = Math.max(0, t.hp - hurt); t.hitT = Math.max(t.hitT || 0, .2); t.hitColor = '#ff8a3a';
     flashDmg('-' + Math.round(hurt), t.x, t.y - 30, '#ff9a3c');
-    if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+    if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '被火燒傷'); }
   }
   const p = G.player;
   if (p && p.hp > 0) {

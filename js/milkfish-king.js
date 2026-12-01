@@ -596,7 +596,7 @@ function mkChargeHits(e, ch) {
     flashDmg('-' + Math.round(hurt), t.x, t.y - 30, '#ff8f8f');
     if (typeof knockActor === 'function') knockActor(t, ch.dir.x, ch.dir.y, C.chargeKnock * CELL * .8, .36);
     t.navPath = null; t.navGoal = null;
-    if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+    if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '被' + e.eliteName + '撞飛'); }
     mkChargeHitFx(e, t);
   }
 }
@@ -914,7 +914,7 @@ function mkSplash(e, x, y, dmg, except) {
     const hurt = dmg * (1 - (typeof sentryDefense === 'function' ? sentryDefense(t) : 0));
     t.hp = Math.max(0, t.hp - hurt);
     if (typeof blastPush === 'function') blastPush(t, x, y, hurt, 30);
-    if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+    if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '被' + e.eliteName + '吐出來的東西砸中'); }
   }
 }
 
@@ -1539,7 +1539,7 @@ function mkJumpLand(e) {
     t.hp = Math.max(0, t.hp - h); t.hitT = Math.max(t.hitT || 0, .3);
     flashDmg('-' + Math.round(h), t.x, t.y - 30, '#ff8f8f');
     t.navPath = null; t.navGoal = null;
-    if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+    if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '被' + e.eliteName + '砸中'); }
     hurt(t);
   }
   mkRumble(Math.max(C.stepShake * 1.6, 8), .5);

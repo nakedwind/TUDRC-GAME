@@ -137,13 +137,14 @@ function spawnCoreGroup(core) {
     let spec = chooseMonster(MAP, typeof finalStageCatalog === 'function' ? finalStageCatalog(ACTIVE_MONSTERS) : ACTIVE_MONSTERS);   // 最終關卡的塔防波次：不出 BOSS、不出水中怪物（js/final-stage.js）
     if (typeof poolBossSpawnSpec === 'function') spec = poolBossSpawnSpec(spec, x, y);   // 池核 BOSS 開戰後：牠附近 8 成生小丑魚幼體（js/pool-boss.js）
     const wet = typeof aquaSpawnSpot === 'function' ? aquaSpawnSpot(spec) : null;   // 魚頭君、虱目魚小子、小虱目魚小子、比基尼小丑魚：有機會改生在深水裡、在水裡游（js/water-monsters.js）
-    if (wet) { const m = createMonster(spec, wet.x, wet.y); aquaSpawned(m); G.enemies.push(m); continue; }
+    if (wet) { const m = createMonster(spec, wet.x, wet.y); aquaSpawned(m); if (typeof rollEliteMob === 'function') rollEliteMob(m); G.enemies.push(m); continue; }   // rollEliteMob：有機率是菁英體（js/elite-mob.js）
     const spot = spec.behavior === 'burrow' ? burrowMouseSpawnPosition(x, y) : { x, y };
     if (!spot) continue;
     const m = createMonster(spec, spot.x, spot.y);
     if (hasFloors) m.floor = spawnFloorAt(c, r);   // 從出生區生的：照那一格的樓層（不看旁邊的人）
     m.speed *= rule.speed;   // 第二階段：召喚出的異質體跑得更快
     if (typeof finalStageBuff === 'function') finalStageBuff(m);   // 最終關卡：體型、攻擊力加強（js/final-stage.js）
+    if (typeof rollEliteMob === 'function') rollEliteMob(m);   // 有機率是菁英體：更大、更慢、更痛、更耐打（js/elite-mob.js）
     G.enemies.push(m);
     G.recentMonsterSpawns = G.recentMonsterSpawns || [];
     G.recentMonsterSpawns.push(c + ',' + r);

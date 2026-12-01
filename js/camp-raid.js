@@ -6,6 +6,7 @@
      路上碰到人照樣先打人。
    - 突襲前 RAID_WARN_BEFORE 秒先跳一次提醒，突襲開始時畫面中間跳大橫幅、響營地警報。
    - BOSS、守核心的菁英、在水裡游的、有自己特別行動方式的怪物（鳥頭人、珍珠小童、夯吉寶、絲瓜小姐、地鼠、葫蘆猴、金蕉王、人面蝶）不會被派去。
+   - 每次突襲，小隊裡有一隻菁英體當隊長（e.raidLeader）：已經有菁英體就用牠，沒有就把離營地最近的那隻變成菁英體（js/elite-mob.js）。
    - 基地（安全區域）、劇情地圖、訓練室不會突襲。 */
 const RAID_DEFAULT_SIZE = 4;     // 地圖沒填「一次幾隻」時用這個
 const RAID_WARN_BEFORE = 30;     // 突襲前幾秒先提醒
@@ -51,13 +52,18 @@ function launchCampRaid() {
     .filter(x => Number.isFinite(x.d))
     .sort((a, b) => a.d - b.d)
     .slice(0, campRaidSize());
+  // 隊長：小隊裡已經是菁英體的那隻；沒有的話，挑第一隻（離營地最近）變成菁英體（js/elite-mob.js）
+  let leader = picks.find(x => x.e.eliteMob);
+  if (!leader && typeof makeEliteMob === 'function') leader = picks.find(x => makeEliteMob(x.e));
   for (const { e } of picks) {
     e.raider = true;
     e.wanderCell = null; e.aiPath = null; e.seekRestUntil = 0;   // 不再閒晃，馬上出發
-    if (typeof flash === 'function') flash('突襲！', e.x, e.y - 26, '#ff9a3c', 1.2);
+    if (leader && e === leader.e) e.raidLeader = true;
+    if (typeof flash === 'function') flash(e.raidLeader ? '菁英隊長！' : '突襲！', e.x, e.y - (e.drawHeight || 52) / 2, e.raidLeader ? '#ff5b4a' : '#ff9a3c', e.raidLeader ? 1.6 : 1.2);
   }
   if (!picks.length) return 0;
-  if (typeof coreBanner === 'function') coreBanner('異質體突襲營地', '有 ' + picks.length + ' 隻正往營地衝過去——回防或派隊員守住！', '#ff9a3c');
+  const leadName = leader && typeof monsterNameOf === 'function' ? '菁英' + monsterNameOf(leader.e) + '帶頭，' : '';
+  if (typeof coreBanner === 'function') coreBanner('異質體突襲營地', leadName + '有 ' + picks.length + ' 隻正往營地衝過去——回防或派隊員守住！', '#ff9a3c');
   if (typeof systemNotice === 'function') systemNotice('⚠ ' + picks.length + ' 隻異質體正朝營地突襲！', true);
   if (typeof sfx === 'function') sfx('campWarning');
   return picks.length;

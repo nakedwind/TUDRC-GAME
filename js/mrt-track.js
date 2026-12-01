@@ -416,7 +416,7 @@ function trackTrainHits(tr) {
     if (t.hp <= 0 || t.mrtRide || t.trackJump || !onTrack(t) || !sameF(t) || !inBody(t)) continue;
     t.hp = 0; t.target = null; t.meleeSwing = null; t.gunSwing = null;   // 倒下的隊員照樣會被 updateSentry 帶著飛（js/game.js）
     trainImpactFx(t, tr, '被列車撞到了！', true);
-    trainFling(t, tr, a => { if (typeof sentryStatus === 'function') sentryStatus(a, '失去戰鬥能力', '#ff5b6e', true); });
+    trainFling(t, tr, a => { if (typeof sentryStatus === 'function') sentryStatus(a, '失去戰鬥能力', '#ff5b6e', true, '被捷運列車撞到'); });
   }
   for (const e of G.enemies || []) {
     if (e.dead || e.hp <= 0 || e.mrtRide || e.trackJump || trackIsBoss(e) || flyingNow(e) || !onTrack(e) || !sameF(e) || !inBody(e)) continue;

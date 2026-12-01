@@ -255,7 +255,7 @@ function bulletHurtTower(t, dmg, col) {
   const def = Math.max(0, Math.min(.75, TYPES[t.type]?.defense || 0)), hurt = dmg * (1 - def);
   t.hp = Math.max(0, t.hp - hurt); t.hitT = Math.max(t.hitT || 0, .2); t.hitColor = col;
   flashDmg('-' + Math.round(hurt), t.x, t.y - 30, col);
-  if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+  if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '被雷電彈波及'); }
 }
 
 // ---- 分裂彈：扇形噴出好幾顆小子彈 ----

@@ -1229,7 +1229,7 @@ function applyChaosDamage(t, best, spec) {
     const def = sentryDefense(o);
     o.hp = Math.max(0, o.hp - dmg * (1 - def));
     friendlyHitReact(o, t.x, t.y, dmg * (1 - def), heavy, t);   // 閃紅、震退、被打斷一下、喊話、傷害數字
-    if (o.hp <= 0) { o.target = null; o.meleeSwing = null; sentryStatus(o, '失去戰鬥能力', '#ff5b6e', true); }
+    if (o.hp <= 0) { o.target = null; o.meleeSwing = null; sentryStatus(o, '失去戰鬥能力', '#ff5b6e', true, '被暴走的' + (TYPES[t.type]?.name || '隊員') + '攻擊'); }
   }
 }
 function openCampMenu(base, clientX, clientY) {
@@ -2708,7 +2708,7 @@ function update(dt) {
       t.hp = Math.max(0, t.hp - hurt);
       t.hitT = Math.max(t.hitT || 0, .2); t.hitColor = '#b060ff';
       flashDmg('-' + Math.round(hurt), t.x, t.y - 30, '#c58aff');
-      if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+      if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '被阿瓦倫的腐蝕波及'); }
     }
     // 玩家（溫特）
     const p = G.player;
@@ -2828,7 +2828,8 @@ const FLASH_LIFE = 1.5;   // 提示字停留時間（秒）；想更久／更短
 const FLASH_MUL = 2;      // 提示字停留時間再乘上幾倍（隊員狀態 sentryStatus 不乘，固定 3 秒）
 function flash(text, x, y, color, life = FLASH_LIFE, exact = false) { if (!exact) life *= FLASH_MUL;   // exact：照給的秒數，不乘 FLASH_MUL
   G.effects.push({ text, x, y, life, life0: life, color, vy: -22 }); }
-function sentryStatus(t, text, color = '#8fd3ff', warning = false) {
+function sentryStatus(t, text, color = '#8fd3ff', warning = false, cause = '') {   // cause：隊友倒下的原因，記進 T-Pad 作戰紀錄
+  if (text === '失去戰鬥能力' && typeof battleLogAdd === 'function') battleLogAdd(t.type, cause);   // js/tpad-battle-log.js
   flash(text, t.x, t.y - 30, color, 3, true);   // 隊員狀態：固定 3 秒
   systemNotice((TYPES[t.type]?.name || '哨兵') + '：' + text, warning);
 }
@@ -2932,6 +2933,11 @@ function prepareMonsterPreview() {
   G.milkfishTestDone = true; G.loofahTestDone = true; G.fishTestDone = true; G.clownfishTestDone = true; G.bananaKingTestDone = true; G.gourdTestDone = true; G.mothTestDone = true;
   G.player.x = CELL * 10; G.player.y = CELL * 7; G.player.hp = PLAYER.hp; G.guide = G.guideMax;
   if (spec) G.enemies.push(createMonster(spec, CELL * 14, CELL * 7));
+  // 怪物編輯器「⭐ 菁英體」的測試：網址帶 elite=1 時，旁邊再放一隻菁英體比大小（js/elite-mob.js）
+  if (spec && /[?&]elite=1(&|$)/.test(location.search) && typeof makeEliteMob === 'function') {
+    const big = createMonster(spec, CELL * 17, CELL * 7, spec.id === 'slime' ? 'normal' : undefined);
+    if (makeEliteMob(big)) G.enemies.push(big);
+  }
   const note = document.querySelector('.header-note');
   if (note) note.textContent = '🔍 ' + (spec?.name || '怪物') + '測試場 · WASD 移動，滑鼠射擊；不會寫入正式存檔';
   updateCamera(); updateHUD();
@@ -2945,6 +2951,7 @@ function baseLost() { if (!G.over && !(G.baseLostT > 0)) { G.baseLostT = BASE_LO
 const PLAYER_DEATH = { stagger: .3, fall: .25, dark: .4, total: 2.4 };
 function lose(reason, cause) {
   if ((typeof practiceOn === 'function' && practiceOn())) return;
+  if (reason === 'player' && G.player && !G.over && typeof battleLogAdd === 'function') battleLogAdd(PLAYER_CHARACTER, cause);   // T-Pad 作戰紀錄（js/tpad-battle-log.js）
   if (reason === 'player' && G.player && !G.over) {
     G.over = true; G.running = false; G.phase = 'lost'; setPaused(false);
     const run = G, death = G.playerDeath = { at: performance.now() };
