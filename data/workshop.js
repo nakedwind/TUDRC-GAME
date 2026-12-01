@@ -682,7 +682,8 @@ const WORKSHOP_CONFIG = {
     },
     "bld:irongate": {
       "about": "左邊和右邊的可以開門，關上門安心感滿滿。",
-      "aboutOwned": "左邊和右邊的可以開門，關上門安心感滿滿。"
+      "aboutOwned": "左邊和右邊的可以開門，關上門安心感滿滿。",
+      "iconScale": 130
     },
     "bld:landmine": {
       "about": "異質體踩到就會爆炸。",
@@ -690,15 +691,20 @@ const WORKSHOP_CONFIG = {
     },
     "bld:searchlight": {
       "about": "照亮大面積的區域的燈。",
-      "aboutOwned": "照亮大面積的區域的燈。"
+      "aboutOwned": "照亮大面積的區域的燈。",
+      "iconScale": 120,
+      "iconY": -10
     },
     "bld:camping_lights": {
       "about": "可以小範圍照明的燈，放置在地上不會擋路。",
-      "aboutOwned": "可以小範圍照明的燈，放置在地上不會擋路。"
+      "aboutOwned": "可以小範圍照明的燈，放置在地上不會擋路。",
+      "iconScale": 120
     },
     "bld:roadblocks": {
       "about": "可以阻擋道路的障礙物。",
-      "aboutOwned": "可以阻擋道路的障礙物。"
+      "aboutOwned": "可以阻擋道路的障礙物。",
+      "iconScale": 110,
+      "iconY": -5
     },
     "bld:wirecloth": {
       "about": "讓大家走的更慢更小心。",
@@ -706,7 +712,9 @@ const WORKSHOP_CONFIG = {
     },
     "bld:deco_oil_drum": {
       "about": "打破以後會流出大量汽油，小心火燭！",
-      "aboutOwned": "打破以後會流出大量汽油，小心火燭！"
+      "aboutOwned": "打破以後會流出大量汽油，小心火燭！",
+      "iconScale": 150,
+      "iconY": -20
     },
     "sg:sg-vest": {
       "aboutTail": "在 T-Pad「Y102隊員」→ 裝備頁給隊員穿。（目前有 {n} 件）"

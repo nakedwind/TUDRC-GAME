@@ -304,13 +304,13 @@ function flashBangLand(s) {
   for (const e of liveEnemies()) {
     if (!onFloor(s.floor, e) || Math.hypot(e.x - x, (e.y - y) / .8) > R) continue;   // 不同樓層閃不到
     if (sleepFlashProof(e)) { flash('沒有效果', e.x, e.y - 40, '#9aa4b2'); continue; }   // 生命體（葫蘆猴例外，見 sleepFlashProof）
-    const dur = foeMul(stun) * ((e.maxhp || 0) >= SPECIAL_GUN.tranq.bigHp ? .5 : 1);   // 隊員被閃到的秒數在下面，照原本
+    const dur = foeMul(stun) * ((e.maxhp || 0) >= SPECIAL_GUN.tranq.bigHp ? .5 : 1);   // 隊員被閃到的秒數另外設（allyStun），在下面
     e.stunT = Math.max(e.stunT || 0, dur); e.dazeT = Math.max(e.dazeT || 0, dur);
     e.hitT = Math.max(e.hitT || 0, .2); e.hitColor = '#ffffff';
   }
   for (const t of G.towers) {   // 隊員也被閃到
     if (t.hp <= 0 || !onFloor(s.floor, t) || Math.hypot(t.x - x, (t.y - y) / .8) > R) continue;
-    t.dazeT = Math.max(t.dazeT || 0, stun); t.target = null; t.moving = false;
+    t.dazeT = Math.max(t.dazeT || 0, Number.isFinite(s.lv.allyStun) ? s.lv.allyStun : stun); t.target = null; t.moving = false;   // 隊員暈的秒數另外設（allyStun，🔫 彈藥編輯器）
     sentryStatus(t, '被閃到了！', '#fff6a8');
   }
   G.effects.push({ ring: true, x, y, r: 10, r2: R, life: .35, life0: .35, color: '#fffbe0' });

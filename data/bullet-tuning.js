@@ -15,7 +15,7 @@ const BULLET_TUNING = {
     "tranq": { "gap": 0.35, "range": 12, "sleep": 40, "mist": 0.5 },
     "paint": { "gap": 0.3 },
     "split": { "gap": 0.5, "pellets": 8, "spread": 0.7, "dmg": 15, "range": 6, "near": 1, "farMul": 0.4 },
-    "flash": { "gap": 0.7, "r": 5, "stun": 10, "range": 12 },
+    "flash": { "gap": 0.7, "r": 5, "stun": 10, "range": 12, "allyStun": 3 },
     "shock": { "gap": 0.5, "dmg": 30, "chain": 4, "chainR": 3, "stun": 5 },
     "heal": { "gap": 0.8, "heal": 40 },
     "sticky": { "gap": 0.6, "r": 2, "stick": 30, "slow": 0.2, "range": 10, "speed": 700 },

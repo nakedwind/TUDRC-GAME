@@ -216,6 +216,12 @@ const BACKPACK_LAYOUT = {
       "y": -15,
       "w": 69,
       "font": 13
+    },
+    "item:little-noodles": {
+      "y": -3
+    },
+    "item:corn-snack": {
+      "y": 3
     }
   },
   "texts": {
