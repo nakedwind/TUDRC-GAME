@@ -95,6 +95,8 @@ const poolValveShowsOn = () => { const s = poolTideActive() ? poolTide() : null;
 
 // ---- 每一幀（js/game.js 的 update 呼叫）----
 let poolDeepWas = true;
+// 漲水／退水要幾秒：最終關卡（台北車站大廳淹水）用自己的（js/final-fight.js 的 FINAL_FIGHT.water），其他照 POOL_TIDE
+const poolTideSecs = (s, key) => (s && s.ffTide && typeof FINAL_FIGHT !== 'undefined' && FINAL_FIGHT.water && FINAL_FIGHT.water[key] > 0) ? FINAL_FIGHT.water[key] : POOL_TIDE[key];
 function updatePoolTide(dt) {
   if (!poolTideActive()) { poolWarnShow(false); if (G && G.player) G.player.drowning = false; if (poolFlowOn) { poolFlowOn = false; SFX.fadeOut('poolWaterFlow', POOL_TIDE.flowSoundFade); } return; }   // 離開池核：流水聲也淡掉
   if (typeof updatePoolBoss === 'function') updatePoolBoss(dt);   // 池核 BOSS：游泳、潛水、擱淺（js/pool-boss.js）
@@ -104,10 +106,10 @@ function updatePoolTide(dt) {
   if (typeof poolSurgeTick === 'function') poolSurgeTick(dt);   // 大型怪物落水、水溢上岸把人推開（js/pool-surge.js）
   const s = poolTide(); s.t += dt;
   if (s.phase === 'drainSoon') {
-    if (s.drainFromRise) s.deep = Math.min(1, s.deep + dt / POOL_TIDE.riseSecs);
+    if (s.drainFromRise) s.deep = Math.min(1, s.deep + dt / poolTideSecs(s, 'riseSecs'));
     if (s.t >= s.drainAt) s.phase = 'draining';
   } else if (s.phase === 'draining') {
-    const k = dt / POOL_TIDE.drainSecs;
+    const k = dt / poolTideSecs(s, 'drainSecs');
     s.deep = Math.max(0, s.deep - k); s.shallow = Math.max(0, s.shallow - k);
     if (s.deep <= 0 && s.shallow <= 0) { s.drained = true; s.phase = 'low'; s.riseAt = s.t + (s.firstDrain ? POOL_TIDE.firstHoldSecs : POOL_TIDE.holdSecs); }
   } else if (s.phase === 'low' && s.t >= s.riseAt) {
@@ -115,7 +117,7 @@ function updatePoolTide(dt) {
     const mates = poolMatesInDeep();
     if (!mates.length) { s.winterText = typeof playerLine === 'function' ? playerLine('tideSwitch') : null; s.winterUntil = performance.now() + POOL_TIDE.winterSecs * 1000; }   // 深水區沒有隊友：溫特自言自語（沒填就不說）
   } else if (s.phase === 'rising') {
-    s.deep = Math.min(1, s.deep + dt / POOL_TIDE.riseSecs);
+    s.deep = Math.min(1, s.deep + dt / poolTideSecs(s, 'riseSecs'));
     if (s.deep >= 1) s.phase = 'high';
   }
   updatePoolTideNotice(s, dt);

@@ -705,13 +705,17 @@ function drawMapStampImg(ctx, s, glowPass = false) {
     * (typeof mrtGateAlpha === 'function' ? mrtGateAlpha(s) : 1)   // 月台閘門：捷運開門時變淡（js/mrt-train.js）
     * (typeof poolLayerAlpha === 'function' ? poolLayerAlpha(s.layer) : 1);   // 池核的水位圖層（js/pool-tide.js）
   if (alpha <= 0) return;
+  if (!glowPass && typeof finalStampDraw === 'function' && finalStampDraw(ctx, s)) return;   // 最終關卡的「淹水區」：水從裂縫漫過來、往上抬（js/final-fight.js）
   const blend = mapStampBlend(s);
-  if (!blend && alpha === 1) { drawMapStampRaw(ctx, s); return; }
-  ctx.save();
-  if (blend) ctx.globalCompositeOperation = blend;
-  ctx.globalAlpha *= alpha;
-  drawMapStampRaw(ctx, s);
-  ctx.restore();
+  if (!blend && alpha === 1) drawMapStampRaw(ctx, s);
+  else {
+    ctx.save();
+    if (blend) ctx.globalCompositeOperation = blend;
+    ctx.globalAlpha *= alpha;
+    drawMapStampRaw(ctx, s);
+    ctx.restore();
+  }
+  if (!glowPass && typeof finalStampWaterline === 'function') finalStampWaterline(ctx, s);   // 最終關卡淹水：水裡的牆、柱子下方染藍（js/final-fight.js）
 }
 // 會發光的物件：render.js 在蓋上黑幕之後呼叫，所以在黑暗裡也亮著（畫在角色上面）
 function drawMapGlow(ctx) {

@@ -35,7 +35,7 @@ const FINAL_FIGHT = applyBossSettings('FINAL_FIGHT', {
   // 裂開後上高台的兩個方法（輪流出現）：大廳下方淹水 → 坐泳圈划到懸崖邊上岸；傳送藤蔓垂下來 → 抓到人丟上高台
   ascent: { first: 5, every: [22, 30] },   // 裂開後幾秒第一次、之後每隔幾秒（最短～最長）換下一個
   flood: { hold: 16 },   // 淹水後維持幾秒才退（漲水、退水的秒數和提示照池核的 POOL_TIDE）
-  water: { alpha: .5, ripple: .25, cover: .5 },   // 淹水的畫面：程式畫的水的濃度（0～1；地圖有「淹水區」圖層時不畫，改用那張圖）、波光亮度、「淹水區」圖一格裡有幾成有顏色才算那格會淹水（0～1）
+  water: { alpha: .5, ripple: .25, cover: .5, riseSecs: 6, drainSecs: 4.5, drop: 27, line: 40, lineAlpha: .7, shine: .6 },   // 淹水的畫面：程式畫的水的濃度（0～1；地圖有「淹水區」圖層時不畫，改用那張圖）、波光亮度、「淹水區」圖一格裡有幾成有顏色才算那格會淹水（0～1）、漲水要幾秒、退水要幾秒、水位最低時比地圖編輯器擺的位置低幾像素（地圖上擺的位置＝最滿；漲水從低處一邊淡入一邊往上升，退水一邊往下降一邊淡出）、水滿時牆和柱子下方染藍幾像素、染藍的濃度（1＝最藍，.7＝減弱三成）、水線上那條淡藍色反光線的濃度（0＝不畫）
   ferry: { count: 3, stay: 18, below: [2, 8], land: [3, 6], side: 6 },
   phantom: { first: 12, every: [16, 24], lowAt: .5, few: [1, 2], many: [2, 4], alpha: .62, fade: .6 },   // 幻影 BOSS：開打後幾秒第一次、之後每隔幾秒（最短～最長）、血量剩幾成以下算「血少」、血多時一次幾隻（最少～最多）、血少時一次幾隻、幻影的不透明度、出現和消失各幾秒
   pBird: { aim: 1.3, speed: 520, dist: 6, lane: 46, damage: 20 },   // 幻影鳥頭大隊長：衝撞前預告幾秒、衝撞速度（像素／秒）、從目標幾格外衝過來、衝撞路線寬（像素）、傷害（再乘難度）
@@ -496,7 +496,7 @@ function finalLayerAlpha(lid) {
   const L = ffCrackLayers(); if (!L.before) return null;
   if (L.before.has(lid)) return F.cracked ? 0 : 1;   // 表演中原本地板還在底下（下半塊往下掉時，最下面空出來的那條由它補）；上面由 ffDrawCrackAnim 蓋上裂開後的圖
   if (L.after.has(lid)) return F.cracked ? 1 : 0;
-  if (L.waterIds && L.waterIds.has(lid)) return ffTideOn() ? poolTide().deep : 0;   // 淹水區：平常看不到，淹水時跟著水位浮現、退水時淡掉
+  if (L.waterIds && L.waterIds.has(lid)) return ffTideOn() && poolTide().deep > 0 ? 1 : 0;   // 淹水區：平常看不到；有水時整張不透明，漫過來／抬高的形狀由 finalStampDraw 畫
   return null;
 }
 // 裂開表演中的地板（跟地板一起畫，在人物下面）
@@ -651,6 +651,7 @@ function ffDrawWater(ctx) {
   ctx.save();
   if (W) {
     if (!W.fromLayer) { ctx.globalAlpha = FINAL_FIGHT.water.alpha * k; ctx.drawImage(W.mask, W.x, W.y); }   // 有淹水區圖層：水由圖層畫，這裡只加波光
+    const st = ffFloodStage(k);
     // 波光：先畫在暫存畫布上，再用水的形狀裁掉外面
     const t = W.tmp || (W.tmp = document.createElement('canvas'));
     if (t.width !== W.mask.width || t.height !== W.mask.height) { t.width = W.mask.width; t.height = W.mask.height; }
@@ -660,7 +661,7 @@ function ffDrawWater(ctx) {
       if (w > .55) { g.globalAlpha = (w - .55) / .45; g.fillRect(OX + c * CELL - W.x + 8 + (c * 7 % 14), OY + r * CELL - W.y + 12 + (r * 5 % 12), 12, 2); }
     }
     g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(W.mask, 0, 0);
-    ctx.globalAlpha = FINAL_FIGHT.water.ripple * k; ctx.drawImage(t, W.x, W.y);
+    ctx.globalAlpha = FINAL_FIGHT.water.ripple * k; ctx.drawImage(t, W.x, W.y + (W.fromLayer ? st.off : 0));
   } else {
     for (const key of list) {
       const [c, r] = key.split(',').map(Number), x = OX + c * CELL, y = OY + r * CELL;
@@ -668,6 +669,83 @@ function ffDrawWater(ctx) {
       const w = Math.sin(now * 1.6 + c * .7 + r * 1.3);
       if (w > .55) { ctx.globalAlpha = FINAL_FIGHT.water.ripple * k * (w - .55) / .45; ctx.fillStyle = '#bfe6ff'; ctx.fillRect(x + 8 + (c * 7 % 14), y + 12 + (r * 5 % 12), 12, 2); }
     }
+  }
+  ctx.restore();
+}
+
+// ---- 淹水的動畫：地圖編輯器擺「淹水區」圖的位置＝水最滿；水位越低圖越往下（最多 drop 像素）、越淡 ----
+// 水位 deep（0～1）→ 往下偏幾像素、多不透明
+function ffFloodStage(k) {
+  const q = Math.max(0, Math.min(1, k)), e = q * q * (3 - 2 * q);
+  return { off: (FINAL_FIGHT.water.drop || 0) * (1 - e), alpha: q };
+}
+// 畫「淹水區」那張圖（js/maploader.js 的 drawMapStampImg 先問這裡）：回傳 true＝已經畫好了
+function finalStampDraw(ctx, s) {
+  const F = G && G.finalFight; if (!F || !F.cracked) return false;
+  const L = ffCrackLayers(); if (!L.water || L.water.s !== s) return false;
+  if (!ffTideOn()) return true;
+  const k = poolTide().deep; if (!(k > 0)) return true;
+  const W = L.water, im = ffImg(W.t); if (!im || !im.complete || !im.naturalWidth) return true;
+  const st = ffFloodStage(k);
+  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha *= st.alpha;
+  ctx.drawImage(im, W.x, W.y + st.off, W.w, W.h);
+  ctx.restore(); return true;
+}
+// 淹水時，水裡的牆和柱子：下方 line 像素染上水的藍色（色彩增值），跟著水位長高（js/maploader.js 的 drawMapStampImg 畫完每張圖後呼叫）
+const FF_WATERLINE = { color: '#4f8fd6', shineColor: '#c4ecff', shinePx: 2 };   // 染的顏色；水線反光線的顏色、粗細（像素）
+let ffWaterlineCache = { map: null, n: -1, set: null };
+const ffWaterlineArt = new Map();   // 每張圖染好藍色的剪影
+function ffWaterlineStamps() {
+  const n = (MAP.stamps || []).length;
+  if (ffWaterlineCache.map === MAP && ffWaterlineCache.n === n && ffWaterlineCache.deepN === (MAP.deepWater || []).length) return ffWaterlineCache.set;
+  const L = ffCrackLayers(), deep = new Set(MAP.deepWater || []), set = new Map();
+  const skip = new Set(['floor', ...(L.before || []), ...(L.after || []), ...(L.waterIds || [])]);
+  for (const s of MAP.stamps || []) {
+    const lid = s.layer || 'top', t = mapTileById(s.id); if (!t || skip.has(lid)) continue;
+    const name = String(t.name || '') + ' ' + String(t.file || '');
+    const wallish = /柱|牆|wall|pillar/i.test(name);
+    if (!wallish && (!/^(object|overlay|top)/.test(lid) || t.flat)) continue;   // 牆、柱子，或站在地上的物件
+    if (/electric-light|控制燈|吊燈|壁燈|燈泡/i.test(name)) continue;   // 掛在牆上、柱子上的燈不染（站在地上的燈箱照樣染）
+    const x = OX + s.c * CELL + (s.ox || 0), y = OY + s.r * CELL + (s.oy || 0), w = mapStampW(s, t) * CELL, h = mapStampH(s, t) * CELL;
+    const [c, r] = cellAt(x + w / 2, y + h - 4);
+    let near = false;
+    for (let dc = -1; dc <= 1 && !near; dc++) for (let dr = -1; dr <= 1; dr++) if (deep.has((c + dc) + ',' + (r + dr))) { near = true; break; }
+    if (near) set.set(s, { x, y, w, h });
+  }
+  ffWaterlineCache = { map: MAP, n, deepN: (MAP.deepWater || []).length, set };
+  return set;
+}
+function ffWaterlineSilhouette(s, R) {
+  const old = ffWaterlineArt.get(s); if (old) return old;
+  const t = stampShownTile(s), im = t && ffImg(t);
+  if (!im || !im.complete || !im.naturalWidth) return null;   // 圖還沒載好：下次再做
+  const w = Math.ceil(R.w), h = Math.ceil(R.h), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.translate(-R.x, -R.y); drawMapStampRaw(g, s); g.setTransform(1, 0, 0, 1, 0, 0);
+  // 找圖最下面有顏色的那一列（圖下方常有透明的空白）
+  const d = g.getImageData(0, 0, w, h).data; let bottom = 0;
+  for (let y = h - 1; y >= 0 && !bottom; y--) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { bottom = y + 1; break; }
+  // 反光線用的淡藍色剪影（深色的物件染藍看不太出來，靠這條線看出水淹到哪）
+  const sh = document.createElement('canvas'); sh.width = w; sh.height = h;
+  const sg = sh.getContext('2d'); sg.drawImage(cv, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = FF_WATERLINE.shineColor; sg.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = FF_WATERLINE.color; g.fillRect(0, 0, w, h);
+  const v = { cv, shine: sh, bottom: bottom || h };
+  ffWaterlineArt.set(s, v);
+  return v;
+}
+function finalStampWaterline(ctx, s) {
+  const F = G && G.finalFight; if (!F || !F.cracked || !ffTideOn()) return;
+  const k = poolTide().deep; if (!(k > 0)) return;
+  const R = ffWaterlineStamps().get(s); if (!R) return;
+  const art = ffWaterlineSilhouette(s, R); if (!art) return;
+  const hpx = Math.min(art.bottom, (FINAL_FIGHT.water.line || 0) * k);   // 跟著水位長高、退水時變矮
+  if (hpx <= 0) return;
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha *= Math.max(0, Math.min(1, FINAL_FIGHT.water.lineAlpha ?? 1));
+  ctx.drawImage(art.cv, 0, art.bottom - hpx, art.cv.width, hpx, R.x, R.y + art.bottom - hpx, art.cv.width, hpx);
+  const sa = FINAL_FIGHT.water.shine ?? 0, lw = Math.min(FF_WATERLINE.shinePx, hpx);
+  if (sa > 0 && lw > 0) {   // 水線：在染藍那段的最上緣畫一條淡藍色的線
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, sa) * Math.min(1, k * 1.5);
+    ctx.drawImage(art.shine, 0, art.bottom - hpx, art.cv.width, lw, R.x, R.y + art.bottom - hpx, art.cv.width, lw);
   }
   ctx.restore();
 }

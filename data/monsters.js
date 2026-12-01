@@ -2130,7 +2130,13 @@ const BOSS_SETTINGS_DEFAULT = {
     "water": {
       "alpha": 0.5,
       "ripple": 0.25,
-      "cover": 0.5
+      "cover": 0.5,
+      "riseSecs": 6,
+      "drainSecs": 4.5,
+      "drop": 27,
+      "line": 40,
+      "lineAlpha": 0.7,
+      "shine": 0.6
     },
     "ferry": {
       "count": 3,

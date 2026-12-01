@@ -780,7 +780,7 @@ const BOSS_FIELD_ROWS = {"ELITE_BIRD":[{"d":0,"t":"以原型鳥頭人（data/mon
 {"d":0,"t":"打倒後碎裂表演幾秒","k":[["death","death"]]},
 {"d":0,"t":"裂開後幾秒第一次、之後每隔幾秒（最短～最長）換下一個","k":[["ascent.first","ascent．first"],["ascent.every","ascent．every"]]},
 {"d":0,"t":"淹水後維持幾秒才退（漲水、退水的秒數和提示照池核的 POOL_TIDE）","k":[["flood.hold","flood．hold"]]},
-{"d":0,"t":"淹水的畫面：程式畫的水的濃度（0～1；地圖有「淹水區」圖層時不畫，改用那張圖）、波光亮度、「淹水區」圖一格裡有幾成有顏色才算那格會淹水（0～1）","k":[["water.alpha","water．alpha"],["water.ripple","water．ripple"],["water.cover","water．cover"]]},
+{"d":0,"t":"淹水的畫面：程式畫的水的濃度（0～1；地圖有「淹水區」圖層時不畫，改用那張圖）、波光亮度、「淹水區」圖一格裡有幾成有顏色才算那格會淹水（0～1）、漲水要幾秒、退水要幾秒、水位最低時比地圖編輯器擺的位置低幾像素（地圖上擺的位置＝最滿；漲水從低處一邊淡入一邊往上升，退水一邊往下降一邊淡出）、水滿時牆和柱子下方染藍幾像素、染藍的濃度（1＝最藍，.7＝減弱三成）、水線上那條淡藍色反光線的濃度（0＝不畫）","k":[["water.alpha","water．alpha"],["water.ripple","water．ripple"],["water.cover","water．cover"],["water.riseSecs","water．riseSecs"],["water.drainSecs","water．drainSecs"],["water.drop","water．drop"],["water.line","water．line"],["water.lineAlpha","water．lineAlpha"],["water.shine","water．shine"]]},
 {"d":0,"t":"","k":[["ferry.count","ferry．count"],["ferry.stay","ferry．stay"],["ferry.below","ferry．below"],["ferry.land","ferry．land"],["ferry.side","ferry．side"]]},
 {"d":0,"t":"幻影 BOSS：開打後幾秒第一次、之後每隔幾秒（最短～最長）、血量剩幾成以下算「血少」、血多時一次幾隻（最少～最多）、血少時一次幾隻、幻影的不透明度、出現和消失各幾秒","k":[["phantom.first","phantom．first"],["phantom.every","phantom．every"],["phantom.lowAt","phantom．lowAt"],["phantom.few","phantom．few"],["phantom.many","phantom．many"],["phantom.alpha","phantom．alpha"],["phantom.fade","phantom．fade"]]},
 {"d":0,"t":"幻影鳥頭大隊長：衝撞前預告幾秒、衝撞速度（像素／秒）、從目標幾格外衝過來、衝撞路線寬（像素）、傷害（再乘難度）","k":[["pBird.aim","pBird．aim"],["pBird.speed","pBird．speed"],["pBird.dist","pBird．dist"],["pBird.lane","pBird．lane"],["pBird.damage","pBird．damage"]]},
