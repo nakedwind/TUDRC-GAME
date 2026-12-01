@@ -303,10 +303,10 @@ function gkShake(x, y, amt) {
   const p = G.player, d = p ? Math.hypot(p.x - x, p.y - y) / CELL : 0;
   addShake(amt * Math.max(.35, 1 - d / GOURD_KING.knock.shakeRange));
 }
-function gkSound(name, x, y, gain, boss = false) {   // boss：用 BOSS 的嗓音播（低沉、大聲、有回音，js/sfx.js 的 BOSS_VOICE）
+function gkSound(name, x, y, gain, boss = false) {   // boss：用 BOSS 的嗓音播（低沉、大聲、有回音；照音效編輯器「👑 BOSS 嗓音」裡葫蘆猴王那組，沒設定就用共用的）
   if (typeof SFX === 'undefined' || !G.player) return;
   const d = Math.hypot(x - G.player.x, y - G.player.y) / CELL;
-  SFX.play(name, gain * (d <= 4 ? 1 : Math.max(.3, 1 - (d - 4) / 30)), name + ':gourd-king', boss);
+  SFX.play(name, gain * (d <= 4 ? 1 : Math.max(.3, 1 - (d - 4) / 30)), name + ':gourd-king', boss && 'GOURD_KING');
 }
 // 牆抖動（js/maploader.js 畫圖章時呼叫）：回傳 [dx, dy] 或 null
 function gourdKingWallJitter(s) {

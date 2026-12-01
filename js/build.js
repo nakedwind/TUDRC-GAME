@@ -2,7 +2,7 @@
    建築的放置判定（只看擋路格）、建築選單、放置動畫與塵埃。
    建築種類與數值在 data/objects.js（用「物件編輯器.html」調整）。
 */
-window.addEventListener('keydown', e => { if (!e.repeat && e.key.toLowerCase() === 'r') rotateBuild(); });   // R＝建築轉向
+// 建築不能轉向了：一律用正面（物件編輯器的「橫版」圖）。以前按 R 可以切成直版，已拿掉
 
 // ---- 佈署物件查詢 ----
 const buildAt = (c, r) => G.grid[c + ',' + r];
@@ -170,7 +170,7 @@ const buildBar = document.getElementById('buildbar');
 const buildToggle = document.getElementById('buildToggle');
 const buildQuickSlots = document.getElementById('buildQuickSlots');
 const demolishToggle = document.getElementById('demolishToggle');
-let buildOrient = 'h';         // 目前方向：h 橫版 / v 直版（按 R 切換）
+const buildOrient = 'h';       // 建築方向固定用正面（h＝橫版）；其他程式也讀這個名字，所以留著
 let buildCat = 'obstacle';     // 全部可建造物件統一歸為障礙物
 let buildTargetCell = null;    // 從地面情境選單指定的建築格
 const BUILD_CATS = [['obstacle', '🧱 障礙物']];
@@ -471,13 +471,7 @@ function renderBuildBar() {
       (newbie && buildUnlocked(o.id) ? '新手區不能蓋' : '找諾亞的開發工坊開發') + '</span></span>';
     buildBar.appendChild(b);
   });
-  const rot = document.createElement('button');
-  rot.className = 'tbtn rotate';
-  rot.innerHTML = '↻ 轉向 (R)<small>目前：' + (buildOrient === 'h' ? '橫版' : '直版') + '</small>';
-  rot.addEventListener('click', rotateBuild);
-  buildBar.appendChild(rot);
 }
-function rotateBuild() { buildOrient = buildOrient === 'h' ? 'v' : 'h'; sfx('switch'); renderBuildBar(); renderBuildQuickSlots(); updateBuildToggle(); }
 // 「🧱 建築」按鈕高亮＝選單開著或已選好建築
 function updateBuildToggle() {
   const placing = !!(G && G.selType && (G.selType.startsWith('build:') || G.selType === 'demolish'));

@@ -309,11 +309,11 @@ const SQUAD_SKILLS = {
             "mul": 1.08
           }
         ],
-        "note": "出手更快更狠，攻擊速度和攻擊力都提升。"
+        "note": "攻擊速度和攻擊力都提升。"
       },
       "aux-1": {
-        "name": "安心的距離",
-        "desc": "知道艾德林在附近，心就穩下來。",
+        "name": "熟練的出手",
+        "desc": "累積了足夠的戰鬥經驗",
         "effect": "每次攻擊增加的精神負荷 −30%",
         "icon": "images/ui/skills/avaren/reassuring-distance.png",
         "mods": [
@@ -322,7 +322,7 @@ const SQUAD_SKILLS = {
             "mul": 0.7
           }
         ],
-        "note": "待在讓自己安心的距離作戰，每次攻擊累積的負荷大幅減少。"
+        "note": "每次攻擊累積的負荷大幅減少。"
       },
       "aux-2": {
         "name": "伸長的毒手",
@@ -335,7 +335,7 @@ const SQUAD_SKILLS = {
             "add": 0.5
           }
         ],
-        "note": "腐蝕能伸得更遠，射程增加。"
+        "note": "腐蝕能擴散得更遠，範圍增加。"
       }
     },
     "theonie": {
@@ -679,7 +679,7 @@ const SQUAD_SKILLS = {
             "mul": 0.75
           }
         ],
-        "note": "相信隊友，不再什麼都一個人扛，每次攻擊累積的負荷變少。"
+        "note": "每次攻擊累積的負荷變少。"
       }
     },
     "amber": {

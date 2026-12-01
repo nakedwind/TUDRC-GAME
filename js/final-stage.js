@@ -28,6 +28,7 @@ const FINAL_STAGE = applyBossSettings('FINAL_STAGE', {
   spawnStart: 1,     // 剛開始的冒怪速度倍率（1＝核心原本的速度）
   spawnEnd: 2,       // 倒數快結束時的冒怪速度倍率（中間慢慢變快）
   maxEnemies: 70,    // 場上怪物上限（再乘難度的出現量）
+  eliteChance: .1,   // 冒出來的怪物有幾成是菁英體（js/elite-mob.js；0.1＝大約每 10 隻 1 隻；平常地圖照怪物編輯器「⭐ 菁英體」的機率）
   spawnRadius: [1, 3],   // 怪物冒在核心旁邊幾格內（最近～最遠）
 });
 const FS_NO_EARLY = ['milkfish_king'];   // 塔防波次不出的 BOSS
@@ -129,13 +130,14 @@ function finalStageCatalog(catalog) {
   return list.length ? list : catalog;
 }
 // 冒出來的怪物加強：體型、攻擊力
-function finalStageBuff(m) {
+function finalStageBuff(m, noElite) {   // noElite：蛇王叫出來的菁英體自己會變菁英，這裡不用再抽
   if (!G.finalStage || !m) return;
   const k = FINAL_STAGE.sizeMul;
   m.drawWidth = Math.round((m.drawWidth || 42) * k); m.drawHeight = Math.round((m.drawHeight || 33) * k);
   if (m.sizeMul) m.sizeMul *= k;   // 史萊姆：影子跟著變大
   for (const key of ['playerDamage', 'sentryDamage', 'buildingDamage']) if (typeof m[key] === 'number') m[key] = Math.round(m[key] * FINAL_STAGE.atkMul);
   m.fsBuffed = true;
+  if (!noElite && typeof makeEliteMob === 'function' && Math.random() < FINAL_STAGE.eliteChance) makeEliteMob(m);   // 最終關卡：菁英體比較多
 }
 // 冒怪速度：越後面越快（回傳間隔要乘的數字，越小越快）
 function finalStageSpawnScale() {

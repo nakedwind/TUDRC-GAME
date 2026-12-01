@@ -154,7 +154,9 @@ function rkRandomHole(K, avoid = [], minCells = 0) {
   if (!list.length) list = free;
   return list.length ? list[Math.floor(Math.random() * list.length)] : null;
 }
-const rkSound = (name, x, y, gain = .9) => { if (typeof sfxAt === 'function') sfxAt(name, x, y, gain, 'rat-king-' + name); };
+// 老鼠王的叫聲（被打、死掉）用 BOSS 嗓音播：照音效編輯器「👑 BOSS 嗓音」裡花蓮老鼠王那組，沒設定就用共用的；鑽土、撞擊這些不算嗓音
+const RK_VOICE = new Set(['mouseHurt', 'mouseDeath']);
+const rkSound = (name, x, y, gain = .9) => { if (typeof sfxAt === 'function') sfxAt(name, x, y, gain, 'rat-king-' + name, RK_VOICE.has(name) && 'RAT_KING'); };
 
 // ---- 開場（game.js 在 newGame 裡呼叫）----
 // G.ratKing：{ phase: 'sleep'｜'rumble'｜'rise'｜'fight'｜'finale'｜'ram'｜'dead', t, e, hands, under, digs, waveT, coreT, miceT, grabCd }

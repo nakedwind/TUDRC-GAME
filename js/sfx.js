@@ -238,6 +238,13 @@ const SFX = (() => {
     milkfishHurt: '怪物/虱目魚小子/虱目魚小子被打.mp3',
     milkfishDeath: '怪物/虱目魚小子/虱目魚小子死掉.mp3',
     // 虱目魚王（js/milkfish-king.js）：先借用現有音檔，之後在音效編輯器換成專屬的
+    // 最終 BOSS（迴圈雙蛇；js/final-fight.js）
+    snakeEntrance: '怪物/迴圈雙蛇/蛇出場.mp3',   // 登場：黑暗中亮起蛇眼
+    snakeRoar: '怪物/迴圈雙蛇/蛇大叫.mp3',       // 登場最後的大吼、地板裂開那一刻
+    snakeHiss: '怪物/迴圈雙蛇/蛇偶爾叫.mp3',     // 打蛇王時偶爾叫一聲
+    floorQuake: '怪物/迴圈雙蛇/地震.mp3',        // 地板裂開表演一開始的轟隆搖晃
+    floorCrack: '怪物/迴圈雙蛇/地板裂開.mp3',     // 地板裂痕瞬間出現
+    floorDrop: '怪物/迴圈雙蛇/地板掉下來.mp3',   // 下半塊地板突然掉下去
     milkfishKingStep: '戰鬥/heavy-walking-footsteps.mp3',   // 沉重的腳步
     milkfishKingRoar: '怪物/虱目魚小子/虱目魚小子被打.mp3',   // 甦醒吼叫：被打的聲音壓低、加回音（SOUND_PITCH、SOUND_ECHO）
     milkfishKingSpit: '怪物/史萊姆/slime-land.mp3',          // 吐東西、吐隊友、吐核心：壓低一點
@@ -311,11 +318,18 @@ const SFX = (() => {
   //   檔案裡沒有 bossVoice 時才用 BOSS_VOICE_FALLBACK
   const BOSS_VOICE_KEY = 'tudrc_sound_bossvoice_v1';
   const BOSS_VOICE_FALLBACK = { pitch: .78, gain: 1.6, delay: .22, feedback: .5, wet: .65 };
-  let BOSS_VOICE;
+  // 每隻 BOSS 可以有自己的一組（bossVoice.each.鳥頭大隊長的代號…）：有寫的那隻照自己的，沒寫的照上面共用那組。
+  // 某隻 BOSS 有自己的設定時，連「那個音效本身寫死的低沉、回音」（SOUND_PITCH、SOUND_ECHO）也照這隻的設定。
+  let BOSS_VOICE, BOSS_VOICE_EACH = {};
+  const voiceOf = c => ({ pitch: c.pitch, gain: c.gain, echo: c.wet > 0 ? { delay: c.delay, feedback: c.feedback, wet: c.wet } : null });
   const setBossVoice = v => {
     const c = { ...BOSS_VOICE_FALLBACK, ...(v || {}) };
-    BOSS_VOICE = { pitch: c.pitch, gain: c.gain, echo: c.wet > 0 ? { delay: c.delay, feedback: c.feedback, wet: c.wet } : null };
+    BOSS_VOICE = voiceOf(c);
+    BOSS_VOICE_EACH = {};
+    for (const [k, e] of Object.entries((v && v.each) || {})) if (e && typeof e === 'object') BOSS_VOICE_EACH[k] = { ...voiceOf({ ...c, ...e }), own: true };
   };
+  // boss：true＝共用那組；字串＝哪一隻 BOSS（js/sfx.js 最下面的 BOSS_VOICE_NAMES）
+  const bossVoiceFor = boss => (typeof boss === 'string' && BOSS_VOICE_EACH[boss]) || BOSS_VOICE;
   setBossVoice(typeof SOUND_SETTINGS !== 'undefined' ? SOUND_SETTINGS.bossVoice : null);
   if (/[?&]previewSounds=1(&|$)/.test(location.search)) {   // 音效編輯器「用暫存設定預覽遊戲」
     try { const draft = JSON.parse(localStorage.getItem(BOSS_VOICE_KEY) || 'null'); if (draft && typeof draft === 'object') setBossVoice(draft); } catch (_) {}
@@ -343,7 +357,8 @@ const SFX = (() => {
     const now = performance.now();
     if (now - (lastPlayed.get(sourceKey) || -Infinity) < 70) return;
     lastPlayed.set(sourceKey, now);
-    const vary = VARIED.has(name), rate = (vary ? jitter(VARY.pitch) : 1) * (SOUND_PITCH[name] || (boss ? BOSS_VOICE.pitch : 1));
+    const V = boss ? bossVoiceFor(boss) : null;   // 這隻 BOSS 的嗓音（自己的或共用的）
+    const vary = VARIED.has(name), rate = (vary ? jitter(VARY.pitch) : 1) * (V && V.own ? V.pitch : (SOUND_PITCH[name] || (V ? V.pitch : 1)));
     if (vary) gain *= jitter(VARY.gain);
     const base = gain, clip = clipOf(name);
     playbackLayers(files[name]).forEach(({ file, index }) => {
@@ -353,7 +368,7 @@ const SFX = (() => {
         const src = ctx.createBufferSource(); src.buffer = buffers[key]; src.playbackRate.value = rate;
         const g = ctx.createGain(); g.gain.value = gain;
         src.connect(g); g.connect(master); activeSources.add(src);
-        const echo = SOUND_ECHO[name] || (boss ? BOSS_VOICE.echo : null);
+        const echo = V && V.own ? V.echo : (SOUND_ECHO[name] || (V ? V.echo : null));
         if (echo) {   // 回音：延遲線接回自己，逐次變小；播完再等回音收尾才拆掉
           const d = ctx.createDelay(1), fb = ctx.createGain(), wet = ctx.createGain();
           d.delayTime.value = echo.delay; fb.gain.value = echo.feedback; wet.gain.value = echo.wet;
@@ -595,7 +610,7 @@ const SFX = (() => {
   }
   function play(name, gain = 1, sourceKey = name, boss = false) {   // boss：用 BOSS 的嗓音播（低沉、大聲、有回音，BOSS_VOICE）
     if (!enabled) return;
-    gain *= (SOUND_GAIN[name] ?? 1) * (boss ? BOSS_VOICE.gain : 1);
+    gain *= (SOUND_GAIN[name] ?? 1) * (boss ? bossVoiceFor(boss).gain : 1);
     if (gain <= 0) return;
     if (files[name]) { playFile(name, gain, sourceKey, boss); return; }
     const f = sounds[name];
@@ -677,6 +692,37 @@ function sfxAt(name, x, y, baseGain = 0.4, sourceId = '', boss = false) {   // b
 // BOSS 的嗓音：BOSS 借用一般怪物的配音（被打、死掉、吼叫…）時用這個播，會變得低沉、大聲、有回音（js/sfx.js 的 BOSS_VOICE）。
 // 腳步、水花、撞擊這類不是嗓子發出的聲音照舊用 sfxAt
 function bossSfxAt(name, x, y, baseGain = 0.4, sourceId = '') { sfxAt(name, x, y, baseGain, sourceId, true); }
+// 指定是哪一隻 BOSS 的嗓音（音效編輯器「👑 BOSS 嗓音」可以每隻分開調）：key＝BOSS_VOICE_NAMES 的代號
+function bossSfxAtK(key, name, x, y, baseGain = 0.4, sourceId = '') { sfxAt(name, x, y, baseGain, sourceId, key || true); }
+// 每隻 BOSS 的嗓音代號和名字（音效編輯器的下拉選單讀這份）
+const BOSS_VOICE_NAMES = {
+  ELITE_BIRD: '鳥頭大隊長', CAP_KING: '順順宮主／大夯吉寶', BANANA_EMPEROR: '金蕉大王', LOOFAH_QUEEN: '絲瓜女王',
+  PEARL_ELDER: '珍珠大童', GOURD_KING: '葫蘆猴王', MOTH_BOSS: '人面蝶后', RAT_KING: '花蓮老鼠王',
+  POOL_BOSS: '巨大比基尼小丑魚', FISH_KING: '魚頭王', MILKFISH_KING: '虱目魚王', FINAL_BOSS: '迴圈雙蛇（最終 BOSS）',
+};
+// 每隻 BOSS 在遊戲裡會用「BOSS 嗓音」播的音效（音效編輯器「👑 BOSS 嗓音」的試聽清單照這個列）。
+// 新增 BOSS、或 BOSS 多了一個用 bossSfxAtK 播的聲音時，這裡也要加，不然編輯器聽不到。
+const BOSS_VOICE_SAMPLES = {
+  ELITE_BIRD: [['birdHurt', '被打'], ['eliteScream', '甦醒尖叫、死掉']],
+  CAP_KING: [['hangiHurt', '被打'], ['capKingDeath', '死掉']],
+  BANANA_EMPEROR: [['bananaHurt', '被打'], ['bananaDeath', '死掉']],
+  LOOFAH_QUEEN: [['loofahHurt', '被打'], ['loofahDeath', '死掉']],
+  PEARL_ELDER: [['pearlHurt', '被打、甦醒、衝撞'], ['pearlElderDeath', '死掉']],
+  GOURD_KING: [['gourdLandCry', '衝出來吼、壓頂落地叫'], ['gourdDeath', '死掉']],
+  MOTH_BOSS: [['mothHurt', '被打、尖叫、俯衝'], ['mothDeath', '死掉']],
+  RAT_KING: [['mouseHurt', '被打、暈倒、手被打、卡在鐵軌'], ['mouseDeath', '死掉']],
+  POOL_BOSS: [['clownfishHurt', '被打'], ['clownfishDeath', '死掉']],
+  FISH_KING: [['fishHurt', '被打、暴怒、擱淺、麻痺'], ['fishDeath', '死掉']],
+  MILKFISH_KING: [['milkfishKingRoar', '甦醒吼叫、衝撞、跳躍'], ['milkfishHurt', '被打'], ['milkfishDeath', '死掉']],
+  FINAL_BOSS: [['snakeEntrance', '登場（亮起蛇眼）'], ['snakeRoar', '大叫（登場、地板裂開）'], ['snakeHiss', '偶爾叫'], ['corrosionImpact', '大吼的衝擊、倒帶警告'], ['bigBoom', '裂地、死掉的轟隆']],
+};
+// 這隻怪物是哪一隻 BOSS（嗓音代號）；不是 BOSS＝false
+function bossVoiceKey(e) {
+  if (!e || e.ratKingHand) return false;
+  return e.finalBoss ? 'FINAL_BOSS' : e.elite ? 'ELITE_BIRD' : e.capKing ? 'CAP_KING' : e.bananaEmperor ? 'BANANA_EMPEROR' : e.loofahQueen ? 'LOOFAH_QUEEN'
+    : e.pearlBoss ? 'PEARL_ELDER' : e.gourdKing ? 'GOURD_KING' : e.mothBoss ? 'MOTH_BOSS' : e.ratKing ? 'RAT_KING' : e.poolBoss ? 'POOL_BOSS'
+    : e.fishKing ? 'FISH_KING' : e.behavior === 'milkfishKing' ? 'MILKFISH_KING' : false;
+}
 // 這隻怪物是不是 BOSS（各 BOSS 檔案給怪物加的記號；老鼠王抓人的手不算）：被打、死掉的通用音效照這個決定要不要用 BOSS 的嗓音（js/game.js）
 const isBossVoice = e => !!e && !e.ratKingHand && !!(e.elite || e.capKing || e.pearlBoss || e.mothBoss || e.loofahQueen
   || e.bananaEmperor || e.gourdKing || e.ratKing || e.poolBoss || e.fishKing || e.finalBoss || e.behavior === 'milkfishKing');   // finalBoss：最終 BOSS

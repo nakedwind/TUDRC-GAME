@@ -2048,6 +2048,7 @@ const BOSS_SETTINGS_DEFAULT = {
     "spawnStart": 1,
     "spawnEnd": 2,
     "maxEnemies": 70,
+    "eliteChance": 0.1,
     "spawnRadius": [
       1,
       3
@@ -2059,7 +2060,7 @@ const BOSS_SETTINGS_DEFAULT = {
     "crackAt": 0.8,
     "platform": [
       30,
-      21
+      23
     ],
     "hitBox": {
       "w": 190,
@@ -2067,8 +2068,8 @@ const BOSS_SETTINGS_DEFAULT = {
       "up": 40
     },
     "attackEvery": [
-      2.4,
-      4
+      7,
+      11
     ],
     "volley": {
       "warn": 0.9,
@@ -2146,16 +2147,16 @@ const BOSS_SETTINGS_DEFAULT = {
         8
       ],
       "land": [
-        3,
-        6
+        1,
+        4
       ],
       "side": 6
     },
     "phantom": {
-      "first": 12,
+      "first": 8,
       "every": [
-        16,
-        24
+        9,
+        14
       ],
       "lowAt": 0.5,
       "few": [
@@ -2174,25 +2175,23 @@ const BOSS_SETTINGS_DEFAULT = {
       "speed": 520,
       "dist": 6,
       "lane": 46,
-      "damage": 20
+      "damage": 20,
+      "knock": 2.5
     },
     "pPearl": {
       "time": 3.5,
       "every": 0.3,
       "bigEvery": 1.4,
-      "warn": 1,
-      "r": 26,
-      "bigR": 40,
-      "damage": 10,
-      "bigDamage": 18,
-      "spread": 110
+      "spread": 2.5
     },
     "pLoofah": {
       "stomp": 0.8,
-      "warn": 0.9,
-      "r": 34,
-      "damage": 10,
-      "stay": 2.5
+      "count": 4,
+      "aimed": 2,
+      "hangChance": 0.35,
+      "near": 3,
+      "stay": 2.5,
+      "vineLife": 8
     },
     "pCap": {
       "count": 3,
@@ -2205,8 +2204,6 @@ const BOSS_SETTINGS_DEFAULT = {
     },
     "pBanana": {
       "warn": 1.4,
-      "r": 60,
-      "damage": 14,
       "peels": 6
     },
     "pGourd": {
@@ -2222,10 +2219,7 @@ const BOSS_SETTINGS_DEFAULT = {
       "warn": 1,
       "speed": 360,
       "len": 12,
-      "every": 0.12,
-      "r": 34,
-      "stay": 4,
-      "dps": 8
+      "every": 0.35
     },
     "pRat": {
       "warn": 0.9,
@@ -2233,7 +2227,13 @@ const BOSS_SETTINGS_DEFAULT = {
       "r": 36,
       "damage": 16,
       "each": 2,
-      "gap": 0.35
+      "gap": 0.35,
+      "fly": [
+        2,
+        3.5
+      ],
+      "up": 260,
+      "wallDamage": 6
     },
     "waterChance": 0.6,
     "pMilk": {
@@ -2251,13 +2251,39 @@ const BOSS_SETTINGS_DEFAULT = {
     },
     "pFishK": {
       "aim": 1,
-      "beam": 0.4,
+      "beam": 0.8,
+      "sweep": 0.9,
       "width": 40,
       "len": 12,
-      "damage": 18
+      "damage": 18,
+      "knock": 3
     },
     "floodMobs": {
       "count": 4
+    },
+    "hissEvery": [
+      8,
+      15
+    ],
+    "elites": {
+      "first": 15,
+      "every": [
+        18,
+        26
+      ],
+      "few": [
+        1,
+        2
+      ],
+      "many": [
+        2,
+        3
+      ],
+      "max": 4,
+      "near": [
+        4,
+        8
+      ]
     },
     "rewind": {
       "first": 30,
