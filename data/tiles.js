@@ -7824,5 +7824,13 @@ const SHARED_TILES = [
     "w": 2,
     "h": 1,
     "flat": true
+  },
+  {
+    "id": "tile_mx49ksir",
+    "name": "BG01-water",
+    "role": "floor",
+    "file": "images/01-station-hall/BG01-water.png",
+    "w": 43,
+    "h": 21
   }
 ];

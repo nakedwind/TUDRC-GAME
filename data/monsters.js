@@ -2102,11 +2102,13 @@ const BOSS_SETTINGS_DEFAULT = {
     ],
     "crack": {
       "build": 2.6,
-      "sink": 1.4,
+      "sink": 2.3,
       "rise": 1.8,
       "settle": 0.9,
-      "sinkPx": 16,
-      "line": 0.56
+      "sinkPx": 40,
+      "line": 0.56,
+      "jitter": 3,
+      "lag": 0.15
     },
     "quake": {
       "shake": 9,
@@ -2127,7 +2129,8 @@ const BOSS_SETTINGS_DEFAULT = {
     },
     "water": {
       "alpha": 0.5,
-      "ripple": 0.25
+      "ripple": 0.25,
+      "cover": 0.5
     },
     "ferry": {
       "count": 3,
@@ -2225,6 +2228,30 @@ const BOSS_SETTINGS_DEFAULT = {
       "damage": 16,
       "each": 2,
       "gap": 0.35
+    },
+    "waterChance": 0.6,
+    "pMilk": {
+      "warn": 1.2,
+      "count": 3,
+      "r": 40,
+      "damage": 16
+    },
+    "pClown": {
+      "dive": 0.6,
+      "warn": 1.2,
+      "fly": 0.55,
+      "radius": 85,
+      "damage": 22
+    },
+    "pFishK": {
+      "aim": 1,
+      "beam": 0.4,
+      "width": 40,
+      "len": 12,
+      "damage": 18
+    },
+    "floodMobs": {
+      "count": 4
     },
     "rewind": {
       "first": 30,

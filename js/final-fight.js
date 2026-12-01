@@ -6,7 +6,9 @@
    ② 開打：蛇王變成打得到的目標（在怪物清單裡，畫面還是 js/final-boss.js 畫的那隻飄在空中的雙蛇）
       招式：紫晶彈幕（扇形射出紫水晶）、蛇尾砸地（地上紅圈預告後砸下來）
    ③ 血量剩 crackAt 以下：地板裂開表演（戰場停住）——震動越來越大、天花板落石、灰塵，
-      裂縫從中間往兩邊長出來，下半塊地板往下沉，蛇王飄到裂縫上方的高台。
+      先小搖晃一陣子 → 裂痕「瞬間」出現（劇烈晃一下、沿著裂縫噴塵煙和碎石；這時下半塊 crack02 往上推一格，蓋住懸崖、只看到一條細縫）
+      → 下半塊小震一陣子 → 突然整塊往下掉一格 → 落地劇烈晃一下、揚起塵煙；站在下半塊上的人晚一點點才跟著掉、落地摔倒，
+      蛇王飄到裂縫上方的高台。
       之後地圖換成「裂開後地板」那層，地圖編輯器「🪨 裂開後擋路」畫的格子變成牆（高台用走的上不去）。
    ④ 打倒：碎裂表演 → 照一般地圖結算（核心在登場時已經全部碎掉）
    地圖要有兩個圖層（地圖編輯器的圖層名稱）：「原本地板」＝裂開前、「裂開後地板」＝裂開後（兩張圖：上半塊高台 crack01、下半塊 crack02）。
@@ -27,13 +29,13 @@ const FINAL_FIGHT = applyBossSettings('FINAL_FIGHT', {
   intro: { dark: 2.4, eyes: 1.6, back: 1.4, gather: 3, roar: 1.4 },   // 登場表演各段秒數：熄燈、蛇眼、燈亮回來、碎片倒飛聚合、大吼
   eyeDark: [182, 81],   // 深色蛇的眼睛在原圖上的位置（像素，311×342 的圖）
   eyeLight: [203, 271],   // 淺色蛇的眼睛在原圖上的位置
-  crack: { build: 2.6, sink: 1.4, rise: 1.8, settle: .9, sinkPx: 16, line: .56 },   // 地板裂開各段秒數：裂縫長出來、下半塊下沉、蛇王飄上高台、收尾；下沉幾像素；裂縫在圖片高度的幾成
+  crack: { build: 2.6, sink: 2.3, rise: 1.8, settle: .9, sinkPx: 40, line: .56, jitter: 3, lag: .15 },   // 地板裂開各段秒數：裂開前小搖晃、裂開後地板小震＋突然掉下去（掉下去固定 0.3 秒，其他都是小震）、蛇王飄上高台、收尾；下沉幾像素（40＝一格）；裂縫在圖片高度的幾成；下沉時地板抖幾像素；站在下半塊的人比地板晚幾秒才往下掉
   quake: { shake: 9, rocks: 22, bigRocks: .25, dust: 10 },   // 裂開時：最大震動、每秒掉幾顆天花板落石、大石頭的比例（0～1）、沿著裂縫每秒冒幾團灰塵
   death: 3,          // 打倒後碎裂表演幾秒
   // 裂開後上高台的兩個方法（輪流出現）：大廳下方淹水 → 坐泳圈划到懸崖邊上岸；傳送藤蔓垂下來 → 抓到人丟上高台
   ascent: { first: 5, every: [22, 30] },   // 裂開後幾秒第一次、之後每隔幾秒（最短～最長）換下一個
   flood: { hold: 16 },   // 淹水後維持幾秒才退（漲水、退水的秒數和提示照池核的 POOL_TIDE）
-  water: { alpha: .5, ripple: .25 },   // 淹水的畫面：水的濃度（0～1；地圖上有畫「深水時顯現」圖層的話可以設 0）、波紋亮度
+  water: { alpha: .5, ripple: .25, cover: .5 },   // 淹水的畫面：程式畫的水的濃度（0～1；地圖有「淹水區」圖層時不畫，改用那張圖）、波光亮度、「淹水區」圖一格裡有幾成有顏色才算那格會淹水（0～1）
   ferry: { count: 3, stay: 18, below: [2, 8], land: [3, 6], side: 6 },
   phantom: { first: 12, every: [16, 24], lowAt: .5, few: [1, 2], many: [2, 4], alpha: .62, fade: .6 },   // 幻影 BOSS：開打後幾秒第一次、之後每隔幾秒（最短～最長）、血量剩幾成以下算「血少」、血多時一次幾隻（最少～最多）、血少時一次幾隻、幻影的不透明度、出現和消失各幾秒
   pBird: { aim: 1.3, speed: 520, dist: 6, lane: 46, damage: 20 },   // 幻影鳥頭大隊長：衝撞前預告幾秒、衝撞速度（像素／秒）、從目標幾格外衝過來、衝撞路線寬（像素）、傷害（再乘難度）
@@ -43,10 +45,15 @@ const FINAL_FIGHT = applyBossSettings('FINAL_FIGHT', {
   pBanana: { warn: 1.4, r: 60, damage: 14, peels: 6 },   // 幻影金蕉大王：魔法陣幾秒後爆開、魔法陣半徑（像素）、傷害（再乘難度）、灑幾片香蕉皮
   pGourd: { rise: .5, follow: 1.4, lock: .5, fall: .35, chase: 150, radius: 80, damage: 24 },   // 幻影葫蘆猴王：跳上天幾秒、影子跟著目標跑幾秒、鎖定後停幾秒、砸下來幾秒、影子追人的速度、壓到的範圍（像素）、傷害（再乘難度）
   pMoth: { warn: 1, speed: 360, len: 12, every: .12, r: 34, stay: 4, dps: 8 },   // 幻影人面蝶后：飛行路線預告幾秒、飛行速度、飛多長（格）、每隔幾秒灑一團鱗粉、鱗粉範圍（像素）、鱗粉留幾秒、站在裡面每秒扣多少（再乘難度）
-  pRat: { warn: .9, stay: .7, r: 36, damage: 16, each: 2, gap: .35 },   // 幻影花蓮老鼠王：地面隆起幾秒後拳頭衝出來、拳頭停幾秒、範圍（像素）、傷害（再乘難度）、每個目標幾拳、一拳接一拳間隔幾秒   // 幻影絲瓜女王：出現後幾秒踏地、藤蔓預告幾秒、藤蔓範圍（像素）、傷害（再乘難度）、留幾秒才消失（地板裂開後改成垂下傳送藤蔓）
+  pRat: { warn: .9, stay: .7, r: 36, damage: 16, each: 2, gap: .35 },
+  waterChance: .6,   // 大廳淹水時，召喚的幻影有幾成機會是水中幻影（虱目魚王、巨大比基尼小丑魚、魚頭王；只在淹水時出現）
+  pMilk: { warn: 1.2, count: 3, r: 40, damage: 16 },   // 幻影虱目魚王：吐的東西落點紅圈幾秒後砸下來、一次吐幾個、範圍（像素）、傷害（再乘難度）
+  pClown: { dive: .6, warn: 1.2, fly: .55, radius: 85, damage: 22 },   // 幻影巨大比基尼小丑魚：潛下去幾秒、落點影子預告幾秒、飛撲幾秒、砸到的範圍（像素）、傷害（再乘難度）
+  pFishK: { aim: 1, beam: .4, width: 40, len: 12, damage: 18 },   // 幻影魚頭王：瞄準幾秒、水砲噴幾秒、水砲寬（像素）、最遠幾格、傷害（再乘難度）
+  floodMobs: { count: 4 },   // 淹水時從水裡生出幾隻水中怪物（魚頭君、虱目魚小子、比基尼小丑魚…；退水時沒打完的消失）   // 幻影花蓮老鼠王：地面隆起幾秒後拳頭衝出來、拳頭停幾秒、範圍（像素）、傷害（再乘難度）、每個目標幾拳、一拳接一拳間隔幾秒   // 幻影絲瓜女王：出現後幾秒踏地、藤蔓預告幾秒、藤蔓範圍（像素）、傷害（再乘難度）、留幾秒才消失（地板裂開後改成垂下傳送藤蔓）
   rewind: { first: 30, every: [40, 55], record: 10, warn: 2.2, play: 1.6, minLoss: .03 },   // 時間倒帶：開打後幾秒才可能第一次、之後每隔幾秒（最短～最長）、記住並退回幾秒前、預告幾秒、倒著播幾秒、最近這段要被打掉幾成血才發動（.03＝3%）   // 傳送藤蔓：一次幾條、留幾秒、垂在裂縫下方第幾～幾列、丟到蛇王下方第幾～幾列、左右幾格內
 });
-const FF_LAYER = { before: '原本地板', after: '裂開後地板' };   // 地圖編輯器的圖層名稱有這幾個字就是那一層
+const FF_LAYER = { before: '原本地板', after: '裂開後地板', water: '淹水' };   // 地圖編輯器的圖層名稱有這幾個字就是那一層（淹水＝「淹水區」：淹水時才顯示，也決定哪些格子會淹水）
 const ffOn = () => typeof FINAL_STAGE !== 'undefined' && typeof fsOn === 'function' && fsOn();
 const ffEase = k => k * k * (3 - 2 * k);
 let ffAddedWalls = new Set();   // 裂開後加上去的牆（重新開始時要拿掉）
@@ -59,8 +66,8 @@ function seedFinalFight() {
   G.finalFight = null;
   if (!ffOn()) return;
   const p = finalBossSpotRaw();
-  G.finalFight = { phase: 'wait', t: 0, pos: p ? { ...p } : null, cracked: false, crackK: 0, sinkK: 0, boss: null, atkT: 2,
-    shots: [], warns: [], slams: [], falls: [], rubble: [], dust: [], ascentT: 0, ascentNext: 'flood', floodHoldT: 0, cliffOpen: false, rwHist: [], rwT: 0, rw: null, phantoms: [], pearls: [], roots: [], hats: [], circles: [], dustz: [], fists: [], phT: 0, gather: [], gray: 0, dark: 0, eyes: 0, clock: 0, deathT: 0 };
+  G.finalFight = { floodCellsDone: false, phase: 'wait', t: 0, pos: p ? { ...p } : null, cracked: false, crackK: 0, sinkK: 0, boss: null, atkT: 2,
+    shots: [], warns: [], slams: [], falls: [], rubble: [], dust: [], ascentT: 0, ascentNext: 'flood', floodHoldT: 0, cliffOpen: false, rwHist: [], rwT: 0, rw: null, phantoms: [], pearls: [], roots: [], hats: [], circles: [], dustz: [], fists: [], lobs: [], floodMobsDone: false, phT: 0, gather: [], gray: 0, dark: 0, eyes: 0, clock: 0, deathT: 0 };
 }
 
 // ---- 甦醒（js/final-stage.js 的 fsWake 呼叫）----
@@ -69,7 +76,7 @@ function finalFightWake() {
   F.phase = 'intro'; F.t = 0;
   G.coreBanner = null;   // 塔防波次留下來的橫幅先收掉
   const focus = ffBodyCenter();
-  const ok = typeof startBossCinema === 'function' && startBossCinema({ focus, tick: ffIntroTick, done: () => F.phase !== 'intro', holdAfter: .5, maxTime: 16, bars: .1, zoom: 1 });
+  const ok = typeof startBossCinema === 'function' && startBossCinema({ focus, tick: ffIntroTick, done: () => F.phase !== 'intro', holdAfter: .5, maxTime: 16, bars: 0, zoom: 1 });
   if (!ok) { ffShatterCores(true); ffStartFight(); }   // 演出被關掉（自動測試）：直接開打
   return true;
 }
@@ -144,7 +151,6 @@ function ffRoar() {
     G.effects.push({ ring: true, x: e.x, y: e.y, r: 4, r2: 30, life: .35, life0: .35, color: '#b56bff' });
   }
   G.enemies = (G.enemies || []).filter(e => !e.dead);
-  if (typeof coreBanner === 'function') coreBanner(FINAL_FIGHT.name, '輪迴的盡頭——', '#d69bff');
   if (typeof systemNotice === 'function') systemNotice(FINAL_FIGHT.name + ' 現身了！', true);
 }
 
@@ -162,6 +168,7 @@ function ffStartFight() {
 // ---- 每幀（js/game.js 在 updateFinalStage 之後呼叫）----
 function updateFinalFight(dt) {
   const F = G.finalFight; if (!F || G.over) return;
+  ffEnsureFloodCells();   // 從「淹水區」圖算出會淹水的格子（圖載入好之前每幀試一次）
   const e = F.boss;
   // 保險：演出被提早收掉（例如超過最長秒數）時，不要卡在一半
   if (F.phase === 'intro' && !(typeof bossCinemaActive === 'function' && bossCinemaActive())) { F.dark = 0; F.eyes = 0; F.gray = 0; F.clock = 0; F.gather = []; ffShatterCores(true); if (!F.roared) ffRoar(); ffStartFight(); }
@@ -263,12 +270,11 @@ function ffHitSentry(t, dmg) {
 
 // ---- 地板裂開 ----
 function ffStartCrack() {
-  const F = G.finalFight; F.phase = 'crack'; F.t = 0; F.warns = []; F.slams = []; F.shots = []; F.rw = null; F.gray = 0; F.clock = 0; F.rwHist = []; F.rwTime = 0; F.phantoms = []; F.pearls = []; F.roots = []; F.hats = []; F.circles = []; F.dustz = []; F.fists = [];
+  const F = G.finalFight; F.phase = 'crack'; F.t = 0; F.warns = []; F.slams = []; F.shots = []; F.rw = null; F.gray = 0; F.clock = 0; F.rwHist = []; F.rwTime = 0; F.phantoms = []; F.pearls = []; F.roots = []; F.hats = []; F.circles = []; F.dustz = []; F.fists = []; F.lobs = [];
   F.from = { ...F.pos }; const [c, r] = FINAL_FIGHT.platform; const [x, y] = center(c, r); F.to = { x, y };
   const L = ffCrackLayers();
   const focus = L.upper ? { x: L.upper.x + L.upper.w / 2, y: L.upper.y + L.upper.h * FINAL_FIGHT.crack.line - 60 } : ffBodyCenter();
-  if (typeof coreBanner === 'function') coreBanner('地面崩裂了！', '', '#ff7a5a');
-  const ok = typeof startBossCinema === 'function' && startBossCinema({ focus, tick: ffCrackTick, done: () => F.phase !== 'crack', holdAfter: .4, maxTime: 14, zoom: .8, bars: .1 });
+  const ok = typeof startBossCinema === 'function' && startBossCinema({ focus, tick: ffCrackTick, done: () => F.phase !== 'crack', holdAfter: .4, maxTime: 14, zoom: .8, bars: 0 });
   if (!ok) { F.crackK = 1; F.sinkK = 1; ffFinishCrack(); }
 }
 const ffCrackLen = () => { const C = FINAL_FIGHT.crack; return C.build + C.sink + C.rise + C.settle; };
@@ -277,18 +283,32 @@ function ffCrackTick(dt) {
   F.t += dt;
   const C = FINAL_FIGHT.crack, Q = FINAL_FIGHT.quake, t = F.t, b1 = C.build, b2 = b1 + C.sink, b3 = b2 + C.rise, b4 = b3 + C.settle;
   const L = ffCrackLayers();
-  // 震動：裂縫長出來時越來越大，下沉那一下最大，之後慢慢變小
-  const shake = t < b1 ? Q.shake * (.3 + .7 * t / b1) : t < b2 ? Q.shake * 1.25 : Q.shake * Math.max(.15, 1 - (t - b2) / (b4 - b2));
+  const tDrop = b1 + C.sink * ffSinkMain();   // 地板突然往下掉的那一刻
+  // 平常的震動：裂開前小搖晃 → 裂開後地板小震 → 掉下去時大一點 → 落地後慢慢停
+  const shake = t < b1 ? Q.shake * (.2 + .15 * t / b1) : t < tDrop ? Q.shake * .45 : t < b2 ? Q.shake * .7 : Q.shake * Math.max(.1, .5 * (1 - (t - b2) / (b4 - b2)));
   if (typeof addShake === 'function') addShake(shake);
-  if (t < b1) F.crackK = ffEase(Math.min(1, t / b1));
-  else { F.crackK = 1; F.sinkK = ffEase(Math.min(1, (t - b1) / C.sink)); }
-  if (t >= b1 && !F.sinkBoom) { F.sinkBoom = true; if (typeof sfxAt === 'function' && F.pos) { sfxAt('bigBoom', F.pos.x, F.pos.y, 1, 'ff-sink', true); } ffCrackDustWall(L, 2); if (typeof addLightFlash === 'function' && F.pos) addLightFlash('core', F.pos.x, F.pos.y, 1.5); }
+  if (t < b1) F.crackK = 0;   // 還沒裂：只有搖晃
+  else { F.crackK = 1; F.sinkK = ffSinkDrop(Math.min(1, (t - b1) / C.sink)); }
+  // 裂痕瞬間出現：劇烈晃一下、沿著裂縫噴塵煙和碎石、天花板掉一陣石頭
+  if (t >= b1 && !F.sinkStart) {
+    F.sinkStart = true; ffSinkGrab(L);
+    if (typeof addShake === 'function') addShake(FF_BIG_SHAKE);
+    if (typeof sfxAt === 'function' && F.pos) sfxAt('bigBoom', F.pos.x, F.pos.y, 1, 'ff-crack', true);
+    ffCrackDustWall(L, 2); ffCrackDustWall(L, 2);
+    for (let i = 0; i < 6; i++) ffDropRock(Math.random() < .5);
+  }
+  // 下沉中地板抖動（掉到底就停）
+  const sinking = t >= b1 && F.sinkK < 1, J = (C.jitter || 0) * (sinking ? 1 : 0);
+  F.jx = (Math.random() * 2 - 1) * J; F.jy = (Math.random() * 2 - 1) * J * .6;
+  if (t >= b1) ffSinkActorsStep(dt, t - b1);
+  // 掉到底：劇烈晃一下、整片揚起塵煙
+  if (t >= b1 && F.sinkK >= 1 && !F.sinkBoom) { F.sinkBoom = true; if (typeof sfxAt === 'function' && F.pos) { sfxAt('bigBoom', F.pos.x, F.pos.y, 1, 'ff-sink', true); } ffCrackDustWall(L, 2); ffLandDust(L); if (typeof addShake === 'function') addShake(FF_BIG_SHAKE); if (typeof addLightFlash === 'function' && F.pos) addLightFlash('core', F.pos.x, F.pos.y, 1.5); }
   if (!F.rumble && typeof sfxAt === 'function' && F.pos) { F.rumble = true; sfxAt('bigBoom', F.pos.x, F.pos.y, .5, 'ff-rumble'); }
-  // 天花板落石、沿著裂縫冒灰塵（越後面越少）
-  const rate = t < b2 ? 1 : Math.max(0, 1 - (t - b2) / (b4 - b2));
+  // 天花板落石、沿著裂縫冒灰塵（裂開前只有零星落石、還沒有裂縫灰塵；落地後越來越少）
+  const rate = t < b1 ? .25 : t < b2 ? 1 : Math.max(0, 1 - (t - b2) / (b4 - b2));
   F.rockAcc = (F.rockAcc || 0) + Q.rocks * rate * dt;
   for (; F.rockAcc >= 1; F.rockAcc--) ffDropRock(Math.random() < Q.bigRocks);
-  F.dustAcc = (F.dustAcc || 0) + Q.dust * (t < b2 ? 1 : rate * .5) * dt;
+  F.dustAcc = (F.dustAcc || 0) + Q.dust * (t < b1 ? 0 : t < b2 ? 1 : rate * .5) * dt;
   for (; F.dustAcc >= 1; F.dustAcc--) ffCrackDustWall(L, 0);
   // 蛇王飄上高台
   if (t >= b2 && F.from && F.to) {
@@ -299,8 +319,80 @@ function ffCrackTick(dt) {
   ffFallsStep(dt);
   if (t >= b4) ffFinishCrack();
 }
+// 下半塊往下掉的進度（u＝下沉這段的 0～1 → 掉了幾成）：前面只在原地小震、完全不往下，之後突然整塊越掉越快掉到底
+const FF_DROP_TIME = .3;   // 突然掉下去那一下要幾秒（crack.sink 扣掉這段，前面都是原地小震）
+const ffSinkMain = () => Math.max(0, 1 - FF_DROP_TIME / Math.max(FF_DROP_TIME, FINAL_FIGHT.crack.sink));   // 下沉這段的前幾成是「原地小震」
+const FF_BIG_SHAKE = 16;   // 裂痕出現、地板落地那一下的劇烈搖晃（16＝畫面震動的上限）
+function ffSinkDrop(u) {
+  const m = ffSinkMain();
+  if (u < m) return 0;
+  const q = (u - m) / Math.max(1e-6, 1 - m);
+  return q * q;
+}
+// 這個位置是不是站在下半塊上（看 crack02 往上推一格時，這一點有沒有畫到）
+let ffLowerAlpha = null;
+function ffOnLower(L, x, y) {
+  const D = L.lower, im = D && ffImg(D.t);
+  if (!im || !im.complete || !im.naturalWidth) return false;
+  const top = D.y - FINAL_FIGHT.crack.sinkPx;
+  if (x < D.x || x >= D.x + D.w || y < top || y >= top + D.h) return false;
+  try {
+    if (!ffLowerAlpha || ffLowerAlpha.im !== im) {
+      const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+      const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
+      ffLowerAlpha = { im, g, w: cv.width, h: cv.height };
+    }
+    const ix = Math.floor((x - D.x) / D.w * ffLowerAlpha.w), iy = Math.floor((y - top) / D.h * ffLowerAlpha.h);
+    return ffLowerAlpha.g.getImageData(ix, iy, 1, 1).data[3] > 128;
+  } catch (e) { return y > top + D.h * .6; }   // 讀不到圖（本機直接開檔案）：用高度粗估
+}
+// 下沉開始時：找出站在下半塊上的人（溫特、隊員）和怪物，記下要往下掉多少（掉到的地方被擋住就少掉一點）
+function ffSinkGrab(L) {
+  const F = G.finalFight; F.sinkActors = [];
+  if (!L || !L.lower) return;
+  const P = FINAL_FIGHT.crack.sinkPx, solid = new Set((MAP && MAP.crackSolid) || []);
+  const free = (a, y) => { const [c, r] = cellAt(a.x, y); return inGrid(c, r) && !isWall(c, r) && !solid.has(c + ',' + r); };
+  const add = (a, person) => {
+    if (!a || a.hp <= 0 || a.finalBoss || a.flying || a.airborne || !ffOnLower(L, a.x, a.y)) return;
+    let d = P; while (d > 0 && !free(a, a.y + d)) d -= 4;
+    F.sinkActors.push({ a, person, y0: a.y, max: Math.max(0, d), drop: 0, v: 0, landed: false });
+  };
+  if (G.player && !G.playerDeath) add(G.player, true);
+  for (const t of G.towers || []) add(t, true);
+  for (const e of G.enemies || []) add(e, false);
+}
+// 每幀：人跟著地板往下（地板開始整塊掉之後，人晚 lag 秒才掉，掉的時候比地板快、追上就踩在地板上）；地板落地時人摔倒
+// el＝下沉開始後幾秒；finish＝表演結束，直接放到最後的位置
+function ffSinkActorsStep(dt, el, finish) {
+  const F = G.finalFight, list = F.sinkActors; if (!list) return;
+  const C = FINAL_FIGHT.crack, P = C.sinkPx, tMain = C.sink * ffSinkMain(), floor = P * F.sinkK;
+  for (const s of list) {
+    const a = s.a;
+    if (finish) { if (!s.landed) a.y = s.y0 + s.max; s.landed = true; continue; }
+    if (s.landed) { if (s.person && a.vineDazeT > 0) a.vineDazeT = Math.max(0, a.vineDazeT - dt); continue; }   // 演出中戰場停住：倒在地上的時間這裡自己算
+    const ground = Math.min(s.max, floor);
+    if (el < tMain) s.drop = ground;   // 原地小震：還沒往下
+    else if (el >= tMain + (C.lag || 0)) { s.v += 1800 * dt; s.drop = Math.min(ground, s.drop + s.v * dt); }   // 地板先掉，人晚一點點才掉
+    a.y = s.y0 + s.drop;
+    if (F.sinkK >= 1 && s.drop >= s.max - .5) {   // 落地：摔倒
+      s.landed = true; a.y = s.y0 + s.max;
+      if (typeof nearbyImpact === 'function') nearbyImpact(a.x, a.y, 3, 0);
+      G.effects.push({ ring: true, x: a.x, y: a.y + 14, r: 4, r2: 26, life: .3, life0: .3, color: '#d9d2c0' });   // 揚起一圈灰塵
+      if (!s.person) continue;
+      a.vineDazeT = typeof VINES !== 'undefined' ? VINES.dazeTime : 2;   // 借用藤蔓摔下來的躺地暈眩（js/vines.js 的 drawVineLying）：倒下 → 星星 → 爬起來
+      a.vineLieSide = Math.random() < .5 ? -1 : 1; a.vineLieInstant = false; a.vineBounced = false;
+      a.moving = false; a.navPath = null; a.navGoal = null;
+      if (typeof flash === 'function') flash('摔倒！', a.x, a.y - 50, '#ffe36e');
+      if (typeof sfxAt === 'function') sfxAt('knock2', a.x, a.y, .6, 'ff-fall');
+      if (a === G.player && typeof playPlayerHit === 'function') playPlayerHit();
+    }
+  }
+}
 function ffFinishCrack() {
-  const F = G.finalFight; F.cracked = true; F.crackK = 1; F.sinkK = 1; F.phase = 'fight'; F.atkT = 2;
+  const F = G.finalFight;
+  if (!F.sinkActors) ffSinkGrab(ffCrackLayers());   // 沒演出（或被提早收掉）：下半塊上的人也要往下挪一格
+  ffSinkActorsStep(0, 1e9, true);
+  F.cracked = true; F.crackK = 1; F.sinkK = 1; F.phase = 'fight'; F.atkT = 2; F.jx = 0; F.jy = 0;
   if (F.to) { F.pos = { ...F.to }; if (F.boss) { F.boss.x = F.pos.x; F.boss.y = F.pos.y; } }
   // 地圖編輯器「🪨 裂開後擋路」畫的格子變成牆
   if (typeof mapWalls !== 'undefined') {
@@ -312,16 +404,27 @@ function ffFinishCrack() {
   if (typeof systemNotice === 'function') systemNotice(FINAL_FIGHT.name + ' 退到裂縫上方的高台了！', true);
   F.ascentT = FINAL_FIGHT.ascent.first;
 }
+// 天花板落石的圖：images/item-obstacle/ 的 rock 系列（大顆用 big／medium、小顆用 medium／small）
+const FF_ROCK_ART = {
+  big: ['rock-big-01', 'rock-big-02', 'rock-medium-01', 'rock-medium-02'].map(n => 'images/item-obstacle/' + n + '.png'),
+  small: ['rock-medium-01', 'rock-small-01', 'rock-small-02', 'rock-small-03'].map(n => 'images/item-obstacle/' + n + '.png'),
+};
+// 畫一顆落石／地上的碎石（x, y＝石頭底部中央）
+function ffDrawRock(ctx, r, x, y, sc, alpha = 1) {
+  if (typeof drawRockArt !== 'function') return;
+  if (!r.flip) { drawRockArt(ctx, r.file, x, y, sc, r.rot, alpha); return; }
+  ctx.save(); ctx.translate(x, 0); ctx.scale(-1, 1); drawRockArt(ctx, r.file, 0, y, sc, -r.rot, alpha); ctx.restore();   // 左右翻轉，看起來比較多種
+}
 // 天花板落石：從上面掉到地上某一點（大廳裡、鏡頭附近），落地碎開、噴石礫灰塵，留一塊碎石在地上
 function ffDropRock(big) {
   const F = G.finalFight, c = (typeof cam !== 'undefined' && typeof viewW === 'function') ? { x: cam.x + viewW() / 2, y: cam.y + viewH() / 2 } : ffBodyCenter();
   const vw = typeof viewW === 'function' ? viewW() : 800, vh = typeof viewH === 'function' ? viewH() : 600;
   const x = c.x + (Math.random() - .5) * vw * 1.1, y = c.y + (Math.random() - .5) * vh * 1.1;
   const [cc, rr] = cellAt(x, y); if (!inGrid(cc, rr) || isWall(cc, rr)) return;
-  const s = big ? 14 + Math.random() * 12 : 6 + Math.random() * 5, n = 5 + Math.floor(Math.random() * 3), pts = [];
-  for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2; pts.push([Math.cos(a) * s * (.7 + Math.random() * .4), Math.sin(a) * s * (.6 + Math.random() * .4)]); }
-  const shade = 70 + Math.floor(Math.random() * 60);
-  F.falls.push({ x, y, z: 380 + Math.random() * 260, vz: 0, s, pts, shade, rot: Math.random() * 6, spin: (Math.random() * 2 - 1) * 5, big });
+  const list = big ? FF_ROCK_ART.big : FF_ROCK_ART.small, file = list[Math.floor(Math.random() * list.length)];
+  const sc = big ? .45 + Math.random() * .3 : .7 + Math.random() * .4;   // 圖放大倍率（大顆 80×80、小顆 40×40 的圖）
+  const s = (big ? 30 : 12) * sc / (big ? .6 : .85);   // 影子大小（像素）
+  F.falls.push({ x, y, z: 380 + Math.random() * 260, vz: 0, s, file, sc, flip: Math.random() < .5, rot: (Math.random() * 2 - 1) * .3, spin: (Math.random() * 2 - 1) * 1.5, big });
   if (Math.random() < .5) ffDust(x + (Math.random() - .5) * 60, y - 300 - Math.random() * 120, 30 + Math.random() * 30, (Math.random() - .5) * 20, 30 + Math.random() * 30, .35, 2.2);   // 跟著落石從天花板飄下來的粉塵
 }
 function ffFallsStep(dt) {
@@ -329,13 +432,13 @@ function ffFallsStep(dt) {
   for (const d of F.dust) { d.t += dt; d.x += d.vx * dt; d.y += d.vy * dt; d.r += d.grow * dt; d.vx *= 1 - dt * .6; d.vy *= 1 - dt * .4; }
   F.dust = F.dust.filter(d => d.t < d.life);
   for (const r of F.falls) {
-    r.vz += 1100 * dt; r.z -= r.vz * dt; r.rot += r.spin * dt;
+    r.vz += 1100 * dt; r.z -= r.vz * dt; r.rot = Math.max(-.5, Math.min(.5, r.rot + r.spin * dt));
     if (r.z <= 0 && !r.landed) {
       r.landed = true;
       if (typeof rockBurstFx === 'function') rockBurstFx(r.x, r.y, { rocks: r.big ? 10 : 4, speed: [40, 130], up: [90, 200], dust: r.big ? 6 : 2, dustRise: r.big ? 2 : 0, size: r.big ? 1.1 : .6 });
       if (r.big && typeof nearbyImpact === 'function') nearbyImpact(r.x, r.y, 4, 0);
       ffDust(r.x, r.y - 6, r.big ? 38 : 20, 0, -12, r.big ? .55 : .35, r.big ? 1.6 : 1);   // 落地揚起的灰
-      F.rubble.push({ x: r.x, y: r.y, pts: r.pts.map(([a, b]) => [a * .8, b * .5]), shade: r.shade - 15, life: 40, life0: 40 });
+      F.rubble.push({ x: r.x, y: r.y, file: r.file, sc: r.sc * .85, flip: r.flip, rot: r.rot, life: 40, life0: 40 });   // 落地後留在地上（小一點）
       if (F.rubble.length > 160) F.rubble.shift();
     }
   }
@@ -358,6 +461,15 @@ function ffCrackDustWall(L, n) {
     ffDust(x, y - 10, n ? 80 + Math.random() * 40 : 50 + Math.random() * 25, (Math.random() - .5) * 30, -(25 + Math.random() * 30), n ? .7 : .5, n ? 3 : 2.4);   // 沿著裂縫往上冒的大團灰塵
   }
 }
+// 地板掉到底：下半塊靠裂縫那一帶整片揚起塵煙
+function ffLandDust(L) {
+  if (!L.upper) return;
+  const y = L.upper.y + L.upper.h * FINAL_FIGHT.crack.line, w = L.upper.w, x0 = L.upper.x;
+  for (let i = 0; i < 26; i++) {
+    const x = x0 + w * (i + Math.random()) / 26, yy = y + 10 + Math.random() * 140;
+    ffDust(x, yy, 60 + Math.random() * 50, (Math.random() - .5) * 60, -(10 + Math.random() * 25), .6, 2.6 + Math.random());
+  }
+}
 const FINAL_FIGHT_CRACK_SPREAD = () => Math.max(.1, G.finalFight ? G.finalFight.crackK : 1);   // 裂縫長到哪，灰塵就冒到哪
 
 // 「裂開後地板」那層的兩張圖：上半塊（高台＋裂縫）、下半塊；「原本地板」那層的圖（世界座標）
@@ -373,7 +485,8 @@ function ffCrackLayers() {
   const isLower = r => /crack02|下半|lower/i.test(String(r.t.file || '') + ' ' + String(r.t.name || ''));
   const lower = afterList.find(isLower) || afterList[1] || null, upper = afterList.find(r => r !== lower) || null;
   const orig = (MAP.stamps || []).filter(s => before.has(s.layer)).map(rect).filter(Boolean)[0] || null;
-  const v = { before, after, upper, lower, orig };
+  const waterIds = ids(FF_LAYER.water), water = (MAP.stamps || []).filter(s => waterIds.has(s.layer)).map(rect).filter(Boolean)[0] || null;
+  const v = { before, after, upper, lower, orig, waterIds, water };
   ffLayerCache = { map: MAP, n, v };
   return v;
 }
@@ -381,43 +494,49 @@ function ffCrackLayers() {
 function finalLayerAlpha(lid) {
   const F = G && G.finalFight; if (!F) return null;
   const L = ffCrackLayers(); if (!L.before) return null;
-  if (L.before.has(lid)) return F.cracked || F.sinkK > 0 ? 0 : 1;   // 下沉開始後：由下面的 ffDrawCrackAnim 自己畫
+  if (L.before.has(lid)) return F.cracked ? 0 : 1;   // 表演中原本地板還在底下（下半塊往下掉時，最下面空出來的那條由它補）；上面由 ffDrawCrackAnim 蓋上裂開後的圖
   if (L.after.has(lid)) return F.cracked ? 1 : 0;
+  if (L.waterIds && L.waterIds.has(lid)) return ffTideOn() ? poolTide().deep : 0;   // 淹水區：平常看不到，淹水時跟著水位浮現、退水時淡掉
   return null;
 }
 // 裂開表演中的地板（跟地板一起畫，在人物下面）
 const ffImg = t => typeof tileImage === 'function' ? tileImage(t) : null;
-let ffMaskCache = null;   // 原本地板只留下半塊那一塊（下沉時一起往下沉、慢慢淡掉）
-function ffLowerOrigMask(L) {
-  if (ffMaskCache && ffMaskCache.key === L) return ffMaskCache.cv;
-  const a = ffImg(L.lower.t), b = L.orig && ffImg(L.orig.t);
-  if (!a || !a.complete || !a.naturalWidth || !b || !b.complete || !b.naturalWidth) return null;
-  const cv = document.createElement('canvas'); cv.width = a.naturalWidth; cv.height = a.naturalHeight;
-  const g = cv.getContext('2d'); g.drawImage(a, 0, 0); g.globalCompositeOperation = 'source-in'; g.drawImage(b, 0, 0, cv.width, cv.height);
-  ffMaskCache = { key: L, cv };
-  return cv;
-}
 function ffDrawCrackAnim(ctx) {
   const F = G.finalFight; if (!F || F.cracked || !(F.crackK > 0)) return;
   const L = ffCrackLayers(); if (!L.upper || !L.lower) return;
   ctx.save(); ctx.imageSmoothingEnabled = false;
-  const up = ffImg(L.upper.t), lo = ffImg(L.lower.t);
-  if (F.sinkK <= 0) {   // 裂縫從中間往兩邊長出來：上半塊（有裂縫的那張）只畫中間那一段
-    const U = L.upper, half = U.w / 2 * F.crackK, cx = U.x + U.w / 2;
-    ctx.beginPath(); ctx.rect(cx - half, U.y, half * 2, U.h); ctx.clip();
-    if (up && up.complete) ctx.drawImage(up, U.x, U.y, U.w, U.h);
-  } else {   // 下半塊往下沉：先畫下半塊（一開始往上偏、跟上面一樣高），原本的地板蓋在上面慢慢淡掉，最後蓋上高台那張
-    const D = L.lower, off = -FINAL_FIGHT.crack.sinkPx * (1 - F.sinkK);
-    if (lo && lo.complete) ctx.drawImage(lo, D.x, D.y + off, D.w, D.h);
-    const m = ffLowerOrigMask(L);
-    if (m) { ctx.globalAlpha = 1 - F.sinkK; ctx.drawImage(m, D.x, D.y + off, D.w, D.h); ctx.globalAlpha = 1; }
-    if (up && up.complete) ctx.drawImage(up, L.upper.x, L.upper.y, L.upper.w, L.upper.h);
-  }
+  const up = ffImg(L.upper.t), lo = ffImg(L.lower.t), U = L.upper, D = L.lower, P = FINAL_FIGHT.crack.sinkPx;
+  // 先畫上半塊（高台＋懸崖），再畫下半塊蓋在上面（跟地圖上的圖層順序一樣）：
+  // 下半塊一開始往上推一格，剛好蓋住懸崖、只剩一條細縫；往下掉的時候懸崖慢慢露出來
+  if (up && up.complete) ctx.drawImage(up, U.x, U.y, U.w, U.h);
+  const off = -P * (1 - F.sinkK);
+  if (lo && lo.complete) ctx.drawImage(lo, D.x + (F.jx || 0), D.y + off + (F.jy || 0), D.w, D.h);
   ctx.restore();
 }
 
 // ---- 上高台：淹水、傳送藤蔓（裂開後輪流出現）----
 const ffTideOn = () => typeof poolTideActive === 'function' && poolTideActive() && typeof poolTide === 'function';
+// 「淹水區」圖層 → 會淹水的格子：一格裡有 cover 成以上有顏色就算（牆不算）。
+// 遊戲裡直接換掉這張地圖的深水區（MAP.deepWater，只在記憶體裡，不會存回地圖檔），
+// 所以擋路、要坐泳圈、溺水、水中怪物、水中幻影都照這張圖；沒有這個圖層就照地圖編輯器畫的「🛟 深水區」
+function ffEnsureFloodCells() {
+  const F = G.finalFight; if (!F || F.floodCellsDone) return;
+  const L = ffCrackLayers(); if (!L.water) { F.floodCellsDone = true; return; }
+  const W = L.water, im = ffImg(W.t); if (!im || !im.complete || !im.naturalWidth) return;
+  const cols = Math.round(W.w / CELL), rows = Math.round(W.h / CELL), N = 8;   // 每格縮成 8×8 個點來算
+  const cv = document.createElement('canvas'); cv.width = cols * N; cv.height = rows * N;
+  const g = cv.getContext('2d'); g.drawImage(im, 0, 0, cv.width, cv.height);
+  const d = g.getImageData(0, 0, cv.width, cv.height).data, out = [];
+  const c0 = Math.round((W.x - OX) / CELL), r0 = Math.round((W.y - OY) / CELL);
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    let n = 0;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (d[((r * N + y) * cv.width + c * N + x) * 4 + 3] > 16) n++;
+    const cc = c0 + c, rr = r0 + r;
+    if (n / (N * N) >= FINAL_FIGHT.water.cover && inGrid(cc, rr) && !isWall(cc, rr)) out.push(cc + ',' + rr);
+  }
+  MAP.deepWater = out; F.floodCellsDone = true;
+  if (typeof computeFlow === 'function') computeFlow();
+}
 // 最終關卡的水位一開始是乾的（js/pool-tide.js 的 poolTide 建立時問這裡）；地圖要用「🛟 深水區」筆刷畫出會淹水的範圍
 function finalTideInit() {
   if (!ffOn()) return null;
@@ -506,6 +625,14 @@ function ffVinesStep(dt) {
 let ffWaterCache = null;   // { key, x, y, mask }：mask＝水的形狀（已經塗好水的顏色）
 function ffWaterMask() {
   const L = ffCrackLayers(), list = MAP.deepWater || [];
+  if (L.water) {   // 地圖有「淹水區」圖層：水的樣子由那張圖負責（圖層本身跟著水位顯示），這裡只用它的形狀裁波光
+    const im = ffImg(L.water.t); if (!im || !im.complete || !im.naturalWidth) return null;
+    if (ffWaterCache && ffWaterCache.D === L.water) return ffWaterCache;
+    const cv = document.createElement('canvas'); cv.width = Math.round(L.water.w); cv.height = Math.round(L.water.h);
+    cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+    ffWaterCache = { list, D: L.water, x: L.water.x, y: L.water.y, mask: cv, tmp: null, fromLayer: true };
+    return ffWaterCache;
+  }
   const D = L.lower, img = D && ffImg(D.t);
   if (!D || !img || !img.complete || !img.naturalWidth) return null;
   if (ffWaterCache && ffWaterCache.list === list && ffWaterCache.D === D) return ffWaterCache;
@@ -518,12 +645,12 @@ function ffWaterMask() {
   return ffWaterCache;
 }
 function ffDrawWater(ctx) {
-  if (!ffTideOn() || !(FINAL_FIGHT.water.alpha > 0)) return;
+  if (!ffTideOn() || !(FINAL_FIGHT.water.alpha > 0 || ffCrackLayers().water)) return;
   const k = poolTide().deep; if (!(k > .01)) return;
   const list = MAP.deepWater || [], now = performance.now() / 1000, W = ffWaterMask();
   ctx.save();
   if (W) {
-    ctx.globalAlpha = FINAL_FIGHT.water.alpha * k; ctx.drawImage(W.mask, W.x, W.y);
+    if (!W.fromLayer) { ctx.globalAlpha = FINAL_FIGHT.water.alpha * k; ctx.drawImage(W.mask, W.x, W.y); }   // 有淹水區圖層：水由圖層畫，這裡只加波光
     // 波光：先畫在暫存畫布上，再用水的形狀裁掉外面
     const t = W.tmp || (W.tmp = document.createElement('canvas'));
     if (t.width !== W.mask.width || t.height !== W.mask.height) { t.width = W.mask.width; t.height = W.mask.height; }
@@ -580,7 +707,6 @@ function ffRwStep(dt) {
   const lost = old ? (old.boss - F.boss.hp) / F.boss.maxhp : 0;
   if (!full || lost < R.minLoss) { F.rwT = 3; return; }   // 還不夠：過幾秒再看一次
   F.rw = { phase: 'warn', t: 0 };
-  if (typeof coreBanner === 'function') coreBanner('時間開始倒流……', '', '#c8b8ff');
   if (typeof sfxAt === 'function' && F.pos) sfxAt('corrosionImpact', F.pos.x, F.pos.y, .7, 'ff-rw-warn', true);
 }
 // ① 預告：慢慢變灰、時鐘出現
@@ -594,7 +720,7 @@ function ffRwWarnStep(dt) {
   W.phase = 'play'; W.t = 0;
   W.snaps = F.rwHist.slice();   // 從新到舊倒著播
   const p = G.player;
-  const ok = typeof startBossCinema === 'function' && startBossCinema({ focus: p ? { x: p.x, y: p.y } : ffBodyCenter(), tick: ffRwPlayTick, done: () => !F.rw || F.rw.phase !== 'play', holdAfter: .2, maxTime: R.play + 3, zoom: 1, bars: .1 });
+  const ok = typeof startBossCinema === 'function' && startBossCinema({ focus: p ? { x: p.x, y: p.y } : ffBodyCenter(), tick: ffRwPlayTick, bars: 0, done: () => !F.rw || F.rw.phase !== 'play', holdAfter: .2, maxTime: R.play + 3, zoom: 1, bars: 0 });
   if (!ok) ffRwApply(W.snaps[0]);
 }
 // ② 倒著快轉：照紀錄把每個人放回那一刻的位置
@@ -633,7 +759,7 @@ function ffRwApply(s) {
   if (removed.length && typeof computeFlow === 'function') computeFlow();
   // 這段時間才倒下的屍體拿掉（怪物已經活回來了）
   if (G.fxCorpses) G.fxCorpses = G.fxCorpses.filter(c => s.corpses.has(c));
-  F.shots = []; F.warns = []; F.slams = []; F.phantoms = []; F.pearls = []; F.roots = []; F.hats = []; F.circles = []; F.dustz = []; F.fists = [];   // 倒帶：幻影和還沒砸下來的東西都消失
+  F.shots = []; F.warns = []; F.slams = []; F.phantoms = []; F.pearls = []; F.roots = []; F.hats = []; F.circles = []; F.dustz = []; F.fists = []; F.lobs = [];   // 倒帶：幻影和還沒砸下來的東西都消失
   F.rwHist = []; F.rwTime = 0; F.rwClock = 0;
   const [lo, hi] = FINAL_FIGHT.rewind.every; F.rwT = lo + Math.random() * Math.max(0, hi - lo);
   F.rw = { phase: 'out', t: 0 };
@@ -692,7 +818,11 @@ function ffPhantomStep(dt) {
       const many = F.boss.hp / F.boss.maxhp < P.lowAt, [a, b] = many ? P.many : P.few;
       const n = Math.round(a + Math.random() * Math.max(0, b - a));
       const kinds = ['bird', 'pearl', 'loofah', 'cap', 'banana', 'gourd', 'moth', 'rat'];
-      for (let i = 0; i < n; i++) ffSummon(kinds[Math.floor(Math.random() * kinds.length)]);
+      const land = () => kinds[Math.floor(Math.random() * kinds.length)];
+      for (let i = 0; i < n; i++) {
+        const k = ffFlooded() && Math.random() < FINAL_FIGHT.waterChance ? FF_WATER_KINDS[Math.floor(Math.random() * FF_WATER_KINDS.length)] : land();   // 淹水時：有機會叫水中幻影
+        if (!ffSummon(k) && FF_WATER_KINDS.includes(k)) ffSummon(land());   // 附近沒有深水：改叫陸地的
+      }
     }
   }
   for (const ph of F.phantoms) ffPhantomTick(ph, dt);
@@ -700,13 +830,16 @@ function ffPhantomStep(dt) {
   ffPearlsStep(dt);
   ffRootsStep(dt);
   ffPhantomFx2Step(dt);   // 第二批的宮帽、魔法陣、鱗粉、拳頭
+  ffLobsStep(dt);         // 虱目魚王吐的東西
+  ffFloodMobsStep();      // 淹水時的水中怪物
 }
 // 召喚一隻：kind＝bird／pearl／loofah；opt.ferry＝絲瓜女王一定放傳送藤蔓（上高台用）
 function ffSummon(kind, opt = {}) {
   const F = G.finalFight, tg = ffTargets(); if (!tg.length) return null;
   const who = tg[Math.floor(Math.random() * tg.length)];
   const ph = { kind, t: 0, state: 'in', x: who.x, y: who.y, who, flip: false, ferry: !!opt.ferry, seed: Math.random() * 10 };
-  if (['cap', 'banana', 'gourd', 'moth', 'rat'].includes(kind)) { if (!ffSummonPlace2(ph, who)) return null; }   // 第二批：各自的出現位置
+  if (FF_WATER_KINDS.includes(kind)) { if (!ffSummonPlace3(ph, who)) return null; }   // 水中幻影：從目標附近的深水冒出來
+  else if (['cap', 'banana', 'gourd', 'moth', 'rat'].includes(kind)) { if (!ffSummonPlace2(ph, who)) return null; }   // 第二批：各自的出現位置
   else if (kind === 'bird') {   // 從目標旁邊 dist 格外面衝過來：找一個中間沒有牆的方向
     const B = FINAL_FIGHT.pBird; let best = null;
     for (let k = 0; k < 16; k++) {
@@ -741,6 +874,7 @@ function ffPhantomTick(ph, dt) {
   if (ph.kind === 'bird') ffBirdTick(ph, dt);
   else if (ph.kind === 'pearl') ffPearlTick(ph, dt);
   else if (ph.kind === 'loofah') ffLoofahTick(ph, dt);
+  else if (FF_WATER_KINDS.includes(ph.kind)) ffPhantomTick3(ph, dt);   // 水中幻影
   else ffPhantomTick2(ph, dt);   // 第二批
 }
 const ffPhOut = ph => { ph.state = 'out'; ph.t = 0; };
@@ -751,6 +885,7 @@ function ffPhantomStart(ph) {
     while (len < B.dist * CELL * 2 && ffLineClear(ph.x, ph.y, ph.x + Math.cos(a) * (len + CELL / 2), ph.y + Math.sin(a) * (len + CELL / 2))) len += CELL / 2;
     ph.a = a; ph.len = len; ph.x0 = ph.x; ph.y0 = ph.y; ph.hit = new Set(); ph.flip = Math.cos(a) > 0;
   } else if (ph.kind === 'pearl') { ph.dropT = 0; ph.bigT = .6; }
+  else if (FF_WATER_KINDS.includes(ph.kind)) ffPhantomStart3(ph);   // 水中幻影
   else if (ph.kind !== 'loofah') ffPhantomStart2(ph);   // 第二批
 }
 function ffBirdTick(ph, dt) {
@@ -1031,7 +1166,7 @@ function ffDrawPhantoms2(ctx) {
   // 宮帽
   for (const h of F.hats) { const im = ffGhost(FF_CAP_IMG); if (!im) continue; const s = FINAL_FIGHT.pCap.size; ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(Math.sin(h.spin) * .25); ctx.globalAlpha = FINAL_FIGHT.phantom.alpha; ctx.imageSmoothingEnabled = false; ctx.drawImage(im, -69 * s / 2, -59 * s / 2, 69 * s, 59 * s); ctx.restore(); }
   for (const ph of F.phantoms) {
-    const art = FF_PHANTOM_ART[ph.kind]; if (!art || art.noBody || ['bird', 'pearl', 'loofah'].includes(ph.kind)) continue;
+    const art = FF_PHANTOM_ART[ph.kind]; if (!art || art.noBody || art.water || ['bird', 'pearl', 'loofah'].includes(ph.kind)) continue;
     const P = FINAL_FIGHT.phantom, a = ph.state === 'in' ? ph.t / P.fade : ph.state === 'out' ? 1 - ph.t / P.fade : 1, flick = .85 + .15 * Math.sin(now * 13 + ph.seed);
     if (ph.kind === 'gourd' && ph.state === 'act') {   // 影子（鎖定後變紅）＋從天上掉下來的身體
       const K = FINAL_FIGHT.pGourd, locked = ph.t >= K.rise + K.follow, R = K.radius;
@@ -1050,11 +1185,178 @@ function ffDrawPhantoms2(ctx) {
   ctx.globalAlpha = 1;
 }
 
+// ---- 水中幻影（階段 E）：大廳淹水時才會出現，從水裡冒出來 ----
+//   虱目魚王：從水裡探出身體，朝目標吐東西（拋物線），落點先出現紅圈
+//   巨大比基尼小丑魚：潛下去，從水裡躍出撲向目標，落點先出現藍色影子，砸下來濺起大水花
+//   魚頭王：瞄準目標（地上一條藍色水柱路線），噴出水砲，路線上的人都會被打到
+// 淹水時另外從水裡生出水中怪物（魚頭君、虱目魚小子、比基尼小丑魚…），退水時沒打完的會消失
+Object.assign(FF_PHANTOM_ART, {
+  mk: { img: 'images/monster/milkfish-king/milkfish-kid-front.png', attack: 'images/monster/milkfish-king/milkfish-kid-attack.png', w: 200, h: 240, name: '虱目魚王', water: true },
+  pb: { img: 'images/monster/clownfish/clownfish-front.png', air: 'images/monster/clownfish/clownfish-hop-air.png', w: 198, h: 242, name: '巨大比基尼小丑魚', water: true },
+  fk: { img: 'images/monster/fish-king/fish-head-front.png', w: 232, h: 232, name: '魚頭王', water: true },
+});
+Object.values(FF_PHANTOM_ART).forEach(a => { ffPhImg(a.img); if (a.attack) ffPhImg(a.attack); if (a.air) ffPhImg(a.air); });
+const FF_WATER_KINDS = ['mk', 'pb', 'fk'];
+const FF_FLOOD_MOBS = ['fish_head', 'milkfish_kid', 'milkfish_kid_small', 'clownfish'];
+const ffFlooded = () => ffTideOn() && poolTide().deep >= .5;
+// 目標附近的深水格（水中幻影從這裡冒出來）
+function ffWaterSpotNear(x, y, minD, maxD) {
+  const list = (MAP && MAP.deepWater) || [], out = [];
+  for (const k of list) {
+    const [c, r] = k.split(',').map(Number), [cx, cy] = center(c, r), d = Math.hypot(cx - x, cy - y) / CELL;
+    if (d < minD || d > maxD || isWall(c, r)) continue;
+    if (typeof deepWaterAtPoint === 'function' && !deepWaterAtPoint(cx, cy)) continue;
+    out.push({ x: cx, y: cy });
+  }
+  return out.length ? out[Math.floor(Math.random() * out.length)] : null;
+}
+function ffSummonPlace3(ph, who) {
+  // 先看原本挑到的目標，附近沒水就換一個附近有水的目標（溫特優先）
+  const list = [who, G.player, ...(G.towers || [])].filter(a => a && a.hp > 0);
+  for (const w of list) {
+    const spot = ffWaterSpotNear(w.x, w.y, ph.kind === 'pb' ? 3 : 2.5, ph.kind === 'fk' ? 8 : 6) || ffWaterSpotNear(w.x, w.y, 2, 12);   // 太近太遠都沒有：放寬到 12 格內
+    if (spot) { ph.x = spot.x; ph.y = spot.y; ph.who = w; return true; }
+  }
+  return false;
+}
+function ffPhantomStart3(ph) {
+  const F = G.finalFight;
+  if (ph.kind === 'mk') {   // 吐東西：每個目標身邊一個落點（紅圈）
+    const M = FINAL_FIGHT.pMilk, tg = ffTargets(); let i = 0;
+    for (let n = 0; n < M.count; n++) { const w = tg.length ? tg[n % tg.length] : ph, a = Math.random() * Math.PI * 2, d = n < tg.length ? 0 : CELL * (.5 + Math.random()); F.lobs.push({ x0: ph.x, y0: ph.y - 140, x: w.x + Math.cos(a) * d, y: w.y + Math.sin(a) * d * .6, t: -(i++) * .25, warn: M.warn }); }
+    if (typeof sfxAt === 'function') sfxAt('pop', ph.x, ph.y, .6, 'ff-mk');
+  } else if (ph.kind === 'pb') { ph.tx = ph.who.x; ph.ty = ph.who.y; ph.x0 = ph.x; ph.y0 = ph.y; }
+  else if (ph.kind === 'fk') { ph.a = Math.atan2(ph.who.y - ph.y, ph.who.x - ph.x); ph.len = Math.min(FINAL_FIGHT.pFishK.len * CELL, Math.hypot(ph.who.x - ph.x, ph.who.y - ph.y) + 3 * CELL); ph.hit = new Set(); }
+}
+function ffPhantomTick3(ph, dt) {
+  const F = G.finalFight, p = G.player;
+  const dmgOf = base => typeof difficultyDamage === 'function' ? difficultyDamage(base, true) : base;
+  if (!ffFlooded() && ph.state === 'act') { ffPhOut(ph); return; }   // 水退了：跟著沉下去
+  if (ph.kind === 'mk') { if (ph.t > FINAL_FIGHT.pMilk.warn + FINAL_FIGHT.pMilk.count * .25 + .8) ffPhOut(ph); return; }
+  if (ph.kind === 'pb') {
+    const C = FINAL_FIGHT.pClown;
+    if (ph.t < C.dive) { ph.sink = ph.t / C.dive; return; }   // 先潛下去
+    if (ph.t < C.dive + C.warn) { ph.sink = 1; return; }      // 落點的影子越來越大
+    if (!ph.landed) {
+      const k = Math.min(1, (ph.t - C.dive - C.warn) / C.fly); ph.sink = 0;
+      ph.x = ph.x0 + (ph.tx - ph.x0) * k; ph.y = ph.y0 + (ph.ty - ph.y0) * k; ph.z = Math.sin(k * Math.PI) * 220;
+      if (k >= 1) {
+        ph.landed = true; ph.landT = ph.t; ph.z = 0;
+        const dmg = dmgOf(C.damage);
+        if (p && p.hp > 0 && Math.hypot(p.x - ph.x, p.y - ph.y) <= C.radius) ffHitPlayer(p, dmg, '幻影巨大比基尼小丑魚的飛撲');
+        for (const t of G.towers || []) if (t.hp > 0 && Math.hypot(t.x - ph.x, t.y - ph.y) <= C.radius) ffHitSentry(t, dmg);
+        ffSplash(ph.x, ph.y, 1.6);
+        if (typeof nearbyImpact === 'function') nearbyImpact(ph.x, ph.y, 10, .06);
+      }
+    } else if (ph.t - ph.landT > .6) ffPhOut(ph);
+    return;
+  }
+  if (ph.kind === 'fk') {
+    const K = FINAL_FIGHT.pFishK;
+    if (ph.t < K.aim) return;
+    if (ph.t < K.aim + K.beam) {
+      const ex = ph.x + Math.cos(ph.a) * ph.len, ey = ph.y + Math.sin(ph.a) * ph.len, R = K.width / 2;
+      const near = a => { const t = Math.max(0, Math.min(1, ((a.x - ph.x) * (ex - ph.x) + (a.y - ph.y) * (ey - ph.y)) / (ph.len * ph.len))); return Math.hypot(a.x - (ph.x + (ex - ph.x) * t), a.y - (ph.y + (ey - ph.y) * t)) <= R; };
+      const dmg = dmgOf(K.damage);
+      if (p && p.hp > 0 && !ph.hit.has(p) && near(p)) { ph.hit.add(p); ffHitPlayer(p, dmg, '幻影魚頭王的水砲'); }
+      for (const t of G.towers || []) if (t.hp > 0 && !ph.hit.has(t) && near(t)) { ph.hit.add(t); ffHitSentry(t, dmg); }
+      if (!ph.boomed) { ph.boomed = true; if (typeof addShake === 'function') addShake(5); if (typeof sfxAt === 'function') sfxAt('bigBoom', ph.x, ph.y, .45, 'ff-fk'); ffSplash(ex, ey, 1); }
+      return;
+    }
+    ffPhOut(ph);
+  }
+}
+// 水花（共用池核的皇冠水花就用它，沒有的話用光圈）
+function ffSplash(x, y, big) {
+  if (typeof poolCrownSplash === 'function') { try { poolCrownSplash(G.poolSplash || (G.poolSplash = []), x, y, 1.2 * big); return; } catch (_) {} }   // 池核那套皇冠水花（魚頭王也用這個）
+  G.effects.push({ ring: true, x, y, r: 6, r2: 60 * big, life: .45, life0: .45, color: '#bfe6ff' });
+  G.effects.push({ ring: true, x, y, r: 4, r2: 36 * big, life: .3, life0: .3, color: '#ffffff' });
+}
+function ffLobsStep(dt) {
+  const F = G.finalFight, M = FINAL_FIGHT.pMilk, p = G.player;
+  for (const l of F.lobs) {
+    l.t += dt;
+    if (l.t >= l.warn && !l.done) {
+      l.done = true;
+      const dmg = typeof difficultyDamage === 'function' ? difficultyDamage(M.damage, true) : M.damage;
+      if (p && p.hp > 0 && Math.hypot(p.x - l.x, p.y - l.y) <= M.r) ffHitPlayer(p, dmg, '幻影虱目魚王吐的東西');
+      for (const t of G.towers || []) if (t.hp > 0 && Math.hypot(t.x - l.x, t.y - l.y) <= M.r) ffHitSentry(t, dmg);
+      ffSplash(l.x, l.y, .8);
+    }
+  }
+  F.lobs = F.lobs.filter(l => !l.done);
+}
+// 淹水時從水裡生出水中怪物；水退時沒打完的消失
+function ffFloodMobsStep() {
+  const F = G.finalFight, flooded = ffFlooded();
+  if (flooded && !F.floodMobsDone) {
+    F.floodMobsDone = true;
+    const n = Math.max(0, Math.round(FINAL_FIGHT.floodMobs.count)), list = (typeof ACTIVE_MONSTERS !== 'undefined' ? ACTIVE_MONSTERS : []).filter(m => FF_FLOOD_MOBS.includes(m.id));
+    for (let i = 0; i < n && list.length; i++) {
+      const spec = list[Math.floor(Math.random() * list.length)], p = G.player || ffBodyCenter();
+      const spot = ffWaterSpotNear(p.x, p.y, 3, 12) || ffWaterSpotNear(p.x, p.y, 3, 999); if (!spot) break;   // 溫特附近沒有水：整片水裡隨便挑
+      const m = createMonster(spec, spot.x, spot.y);
+      if (typeof aquaSpawned === 'function') aquaSpawned(m);
+      if (typeof finalStageBuff === 'function') finalStageBuff(m);
+      m.ffFlood = true; G.enemies.push(m);
+      ffSplash(spot.x, spot.y, .7);
+    }
+  }
+  if (!flooded && F.floodMobsDone) {
+    F.floodMobsDone = false;
+    for (const e of G.enemies) if (e.ffFlood && !e.dead) { e.dead = true; e.hp = 0; ffSplash(e.x, e.y, .6); }
+    G.enemies = G.enemies.filter(e => !e.dead || e.finalBoss);
+  }
+}
+function ffDrawPhantoms3(ctx) {
+  const F = G.finalFight, now = performance.now() / 1000, P = FINAL_FIGHT.phantom;
+  // 虱目魚王吐的東西：紅圈＋拋物線飛過去
+  for (const l of F.lobs) {
+    if (l.t < 0) continue;
+    const M = FINAL_FIGHT.pMilk, k = Math.min(1, l.t / l.warn);
+    ctx.globalAlpha = .2 + .3 * k; ctx.fillStyle = '#ff3a5a'; ctx.beginPath(); ctx.ellipse(l.x, l.y, M.r * k, M.r * .5 * k, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = .7; ctx.strokeStyle = '#ff8aa0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(l.x, l.y, M.r, M.r * .5, 0, 0, Math.PI * 2); ctx.stroke();
+    const x = l.x0 + (l.x - l.x0) * k, y = l.y0 + (l.y - l.y0) * k - Math.sin(k * Math.PI) * 160;
+    ctx.globalAlpha = .9; ctx.fillStyle = '#a86bff'; ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#efdcff'; ctx.beginPath(); ctx.arc(x - 3, y - 3, 3, 0, Math.PI * 2); ctx.fill();
+  }
+  for (const ph of F.phantoms) {
+    const art = FF_PHANTOM_ART[ph.kind]; if (!art || !art.water) continue;
+    const a = ph.state === 'in' ? ph.t / P.fade : ph.state === 'out' ? 1 - ph.t / P.fade : 1, flick = .85 + .15 * Math.sin(now * 13 + ph.seed);
+    // 魚頭王的水砲路線、水砲
+    if (ph.kind === 'fk' && ph.state === 'act' && ph.len) {
+      const K = FINAL_FIGHT.pFishK, aimK = Math.min(1, ph.t / K.aim), firing = ph.t >= K.aim && ph.t < K.aim + K.beam;
+      ctx.save(); ctx.translate(ph.x, ph.y); ctx.rotate(ph.a);
+      if (!firing) { ctx.globalAlpha = .15 + .3 * aimK; ctx.fillStyle = '#3aa8ff'; ctx.fillRect(0, -K.width / 2, ph.len, K.width); ctx.globalAlpha = .7; ctx.fillStyle = '#bfe6ff'; ctx.fillRect(0, -1, ph.len * aimK, 2); }
+      else { ctx.globalAlpha = .8; const g = ctx.createLinearGradient(0, -K.width / 2, 0, K.width / 2); g.addColorStop(0, 'rgba(120,200,255,0)'); g.addColorStop(.5, 'rgba(230,248,255,.95)'); g.addColorStop(1, 'rgba(120,200,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, -K.width / 2, ph.len, K.width); }
+      ctx.restore();
+    }
+    // 小丑魚飛撲的落點影子
+    if (ph.kind === 'pb' && ph.state === 'act' && !ph.landed) {
+      const C = FINAL_FIGHT.pClown, k = Math.min(1, Math.max(0, (ph.t - C.dive) / C.warn));
+      ctx.globalAlpha = .2 + .3 * k; ctx.fillStyle = '#1f6ab0'; ctx.beginPath(); ctx.ellipse(ph.tx, ph.ty, C.radius * k, C.radius * .5 * k, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = .7; ctx.strokeStyle = '#9fd8ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(ph.tx, ph.ty, C.radius, C.radius * .5, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    const sink = ph.kind === 'pb' ? (ph.sink || 0) : 0;
+    if (sink >= .98) continue;
+    const src = ph.kind === 'mk' && ph.state === 'act' && ph.t < .6 ? art.attack : ph.kind === 'pb' && ph.z > 0 ? art.air : art.img;
+    const im = ffGhost(src); if (!im) continue;
+    // 身體泡在水裡：水面（ph.y）以下不畫，只露出上面 show 那一段；飛在空中時整隻畫
+    const z = ph.z || 0, inAir = z > 0, show = inAir ? 1 : (1 - sink) * .62, bob = inAir ? 0 : Math.sin(now * 2 + ph.seed) * 3;
+    ctx.save(); ctx.translate(ph.x, ph.y - z + bob);
+    if (!inAir) { ctx.beginPath(); ctx.rect(-art.w, -art.h * 2, art.w * 2, art.h * 2); ctx.clip(); }   // 水面以下裁掉
+    if (ph.flip) ctx.scale(-1, 1);
+    const top = -art.h * show;   // 圖的上緣：露出 show 那麼多
+    ctx.globalAlpha = P.alpha * a * flick; ctx.imageSmoothingEnabled = false; ctx.drawImage(im, -art.w / 2, inAir ? -art.h : top, art.w, art.h);
+    ctx.restore();
+    if (z <= 0) { ctx.globalAlpha = .5 * a; ctx.strokeStyle = '#d6f0ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(ph.x, ph.y + bob, art.w * .32 + Math.sin(now * 3) * 3, art.w * .08, 0, 0, Math.PI * 2); ctx.stroke(); }   // 水面的漣漪
+  }
+  ctx.globalAlpha = 1;
+}
+
 // ---- 打倒 ----
 function ffStartDeath() {
   const F = G.finalFight; if (F.phase === 'dying' || F.phase === 'dead') return;
-  F.phase = 'dying'; F.deathT = 0; F.warns = []; F.slams = []; F.shots = []; F.rw = null; F.gray = 0; F.clock = 0; F.phantoms = []; F.pearls = []; F.roots = []; F.hats = []; F.circles = []; F.dustz = []; F.fists = [];
-  if (typeof coreBanner === 'function') coreBanner(FINAL_FIGHT.name + ' 崩解了', '輪迴，結束了。', '#ffe08a');
+  F.phase = 'dying'; F.deathT = 0; F.warns = []; F.slams = []; F.shots = []; F.rw = null; F.gray = 0; F.clock = 0; F.phantoms = []; F.pearls = []; F.roots = []; F.hats = []; F.circles = []; F.dustz = []; F.fists = []; F.lobs = [];
 }
 function ffDeathBurst() {
   const c = ffBodyCenter();
@@ -1100,9 +1402,7 @@ function finalFightSortables(list) {
   if (F.cracked && ffTideOn()) list.push({ y: -1e9 + 2, draw: () => ffDrawWater(ctx) });   // 淹水
   if (F.rubble.length) list.push({ y: -1e9 + 1, draw: () => {
     for (const r of F.rubble) {
-      ctx.save(); ctx.globalAlpha = Math.min(1, r.life / 3); ctx.translate(r.x, r.y);
-      ctx.fillStyle = `rgb(${r.shade},${r.shade - 6},${r.shade - 16})`; ctx.strokeStyle = 'rgba(20,16,12,.6)'; ctx.lineWidth = 1;
-      ctx.beginPath(); r.pts.forEach(([a, b], i) => ctx[i ? 'lineTo' : 'moveTo'](a, b)); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+      if (r.file) ffDrawRock(ctx, r, r.x, r.y + 4, r.sc, Math.min(1, r.life / 3));
     }
   } });
 }
@@ -1111,7 +1411,7 @@ function drawFinalFightFx(ctx) {
   const F = G && G.finalFight; if (!F) return;
   const now = performance.now() / 1000;
   ctx.save();
-  ffDrawPhantoms(ctx); ffDrawPhantoms2(ctx);   // 幻影 BOSS 和它們的招式
+  ffDrawPhantoms(ctx); ffDrawPhantoms2(ctx); ffDrawPhantoms3(ctx);   // 幻影 BOSS 和它們的招式（第三組＝水中幻影）
   // 蛇尾砸地的紅圈
   for (const s of F.slams) {
     const k = Math.min(1, s.t / s.warn), R = FINAL_FIGHT.slam.radius;
@@ -1146,9 +1446,7 @@ function drawFinalFightFx(ctx) {
   for (const r of F.falls) {
     const near = Math.max(0, 1 - r.z / 600);
     ctx.globalAlpha = .15 + near * .4; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(r.x, r.y, r.s * (.5 + near), r.s * (.2 + near * .4), 0, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 1; ctx.save(); ctx.translate(r.x, r.y - r.z); ctx.rotate(r.rot);
-    ctx.fillStyle = `rgb(${r.shade},${r.shade - 6},${r.shade - 16})`; ctx.strokeStyle = 'rgba(20,16,12,.7)'; ctx.lineWidth = 1;
-    ctx.beginPath(); r.pts.forEach(([a, b], i) => ctx[i ? 'lineTo' : 'moveTo'](a, b)); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    ctx.globalAlpha = 1; ffDrawRock(ctx, r, r.x, r.y + 4 - r.z, r.sc);
   }
   // 登場：熄燈（整個畫面蓋黑）＋黑暗中的蛇眼
   if (F.dark > 0 || F.eyes > 0) {
@@ -1216,3 +1514,5 @@ function ffDrawBigClock(ctx, x, y, R, a, now) {
   ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(h2 - Math.PI / 2) * R * .45, y + Math.sin(h2 - Math.PI / 2) * R * .45); ctx.stroke();
   ctx.restore();
 }
+
+window.addEventListener('load', () => { if (typeof monsterImage === 'function') FF_ROCK_ART.big.concat(FF_ROCK_ART.small).forEach(f => monsterImage(f)); });   // 先載好落石圖
