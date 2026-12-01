@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>查看編輯器｜Y102 應變中心</title>
+  <link rel="stylesheet" href="css/ui-feedback.css">
+  <style>
+    :root { color-scheme:dark; font-family:system-ui,"Microsoft JhengHei",sans-serif; color:#e8f1fa; background:#0d131b }
+    * { box-sizing:border-box }
+    body { margin:0; padding:24px; max-width:1500px; margin-inline:auto; background:radial-gradient(circle at 85% 0%,#14303a 0,transparent 37%) }
+    h1,h2,p { margin-top:0 } h1 { font-size:27px; margin-bottom:5px }
+    p,small { color:#9eb0c0; line-height:1.5 }
+    button,input,textarea { font:inherit }
+    button { cursor:pointer; color:#eaf5ff; background:#263d50; border:1px solid #52718a; border-radius:9px; padding:8px 12px }
+    button:disabled { opacity:.5; cursor:default }
+    button.primary { background:#2b6581; border-color:#6abce3; font-weight:700 } button.danger { color:#ffd0c9; border-color:#925d5b; background:#4b3035 }
+    button.small { padding:4px 10px; font-size:12px; border-radius:7px }
+    code { color:#b6ddf5; background:#0e1b29; border-radius:4px; padding:1px 4px; font-size:12px }
+    .notice { border:1px solid #2a5a6b; border-left:4px solid #5ac8f0; border-radius:10px; background:#0f1d24; padding:12px 15px; margin-bottom:18px; font-size:13px; line-height:1.7 }
+    .notice strong { color:#a6e6ff }
+    .layout { display:grid; grid-template-columns:minmax(220px,270px) minmax(0,1fr); gap:18px; align-items:start }
+    .layout > * { min-width:0 }
+    .panel { background:#18232e; border:1px solid #344d61; border-radius:15px; box-shadow:0 12px 38px #0005 }
+    .sidebar { padding:14px; position:sticky; top:14px; display:flex; flex-direction:column; gap:8px; max-height:calc(100vh - 28px) }
+    .sidebar h2 { font-size:15px; margin:0 }
+    #list { overflow:auto; display:flex; flex-direction:column; gap:4px; min-height:0 }
+    .item { display:flex; align-items:center; gap:9px; width:100%; text-align:left; padding:6px 8px; border-radius:9px; background:transparent; border:1px solid transparent; color:#cfe3f3 }
+    .item:hover { background:#22384a } .item.sel { background:#24485e; border-color:#6abce3; color:#fff }
+    .item .thumb { width:40px; height:40px; flex:none; display:flex; align-items:center; justify-content:center; background:#0c151e; border-radius:6px; overflow:hidden }
+    .item .thumb img { max-width:100%; max-height:100%; image-rendering:pixelated }
+    .item .t { display:flex; flex-direction:column; min-width:0; font-size:14px; line-height:1.3 }
+    .item .t small { font-size:11px; color:#7f97aa; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+    .item.changed .t b::after { content:' ●'; color:#f0a05a }
+    .item .art-tag { font-size:10px; color:#ffd7a6; border:1px solid #6b4a2a; border-radius:20px; padding:0 5px; margin-left:4px; font-weight:400 }
+    .content { padding:18px 20px }
+    .ed-head { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px }
+    .ed-head .big-thumb { width:72px; height:72px; display:flex; align-items:center; justify-content:center; background:#0c151e; border-radius:8px; overflow:hidden }
+    .ed-head .big-thumb img { max-width:100%; max-height:100%; image-rendering:pixelated }
+    .ed-head h2 { font-size:18px; margin:0 0 3px; color:#a6e6ff }
+    .ed-head .meta { font-size:12px; color:#8ea6b8; line-height:1.6 }
+    .ed-head .del { margin-left:auto }
+    .fields { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; max-width:900px }
+    .field { display:flex; flex-direction:column; gap:5px; font-size:13px; color:#cfe0ec }
+    .f-label { font-weight:600 } .f-label em { font-style:normal; color:#7f97aa; font-weight:400; font-size:12px; margin-left:6px }
+    .field input, .field textarea { width:100%; color:#edf7ff; background:#0e1822; border:1px solid #3d596e; border-radius:8px; padding:8px 10px; outline:none; font-size:15px }
+    .field textarea { min-height:130px; resize:vertical; line-height:1.7 }
+    .field input:focus, .field textarea:focus { border-color:#5ac8f0; box-shadow:0 0 0 2px #5ac8f033 }
+    .field.changed input, .field.changed textarea { border-color:#f0a05a; background:#231a10 }
+    .was { color:#f0a05a; font-size:12px; white-space:pre-wrap }
+    .art-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap } .art-row input { flex:1; min-width:220px }
+    .art-thumb { max-height:110px; max-width:180px; border-radius:6px; border:1px solid #344d61; display:block; margin-top:4px }
+    .pv { margin-top:18px; border-top:1px solid #344e62; padding-top:14px }
+    .pv-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px }
+    .pv-bar h2 { font-size:15px; margin:0 } .pv-bar small { font-size:12px }
+    .stage-wrap { position:relative; overflow:hidden; border:1px solid #42586e; border-radius:10px; background:#05090d }
+    .stage-wrap iframe { position:absolute; left:0; top:0; border:0; transform-origin:0 0 }
+    #pvLoading { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#8ea6b8; font-size:14px; pointer-events:none }
+    .empty { color:#8ea6b8; padding:30px 0; text-align:center }
+    .foot { border-top:1px solid #344e62; padding-top:16px; margin-top:18px }
+    .actions { display:flex; gap:9px; flex-wrap:wrap; margin-bottom:9px }
+    #dirty { font-size:13px; color:#8ce0be; margin-bottom:8px } #dirty.warn { color:#f0a05a }
+    #status { min-height:22px; color:#8ce0be; font-size:13px; margin-top:8px }
+    #exportOut { width:100%; min-height:160px; margin-top:12px; background:#0b151f; color:#a9cbdb; border:1px solid #345065; border-radius:8px; padding:10px; font:11px/1.45 Consolas,monospace }
+    /* 新增：挑物件圖的視窗 */
+    #pickDlg { width:min(920px,94vw); max-height:86vh; padding:0; color:#e8f1fa; background:#16212c; border:1px solid #4f6f88; border-radius:14px }
+    #pickDlg::backdrop { background:#000a }
+    .pk-head { display:flex; gap:10px; align-items:center; padding:14px 16px; border-bottom:1px solid #344d61; flex-wrap:wrap }
+    .pk-head h2 { font-size:16px; margin:0 } .pk-head input { flex:1; min-width:200px; color:#edf7ff; background:#0e1822; border:1px solid #3d596e; border-radius:8px; padding:7px 10px }
+    .pk-head label { font-size:13px; color:#cfe0ec; display:flex; gap:4px; align-items:center }
+    #pickGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:8px; padding:14px 16px; overflow:auto; max-height:calc(86vh - 70px) }
+    .pk { display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 6px; border-radius:9px; background:#0f1a24; border:1px solid #2b4559; font-size:12px; color:#cfe3f3; text-align:center }
+    .pk:hover { border-color:#6abce3; background:#1b3242 }
+    .pk .thumb { width:96px; height:72px; display:flex; align-items:center; justify-content:center } .pk .thumb img { max-width:100%; max-height:100%; image-rendering:pixelated }
+    .pk small { font-size:10.5px; color:#7f97aa; word-break:break-all } .pk .placed { color:#8ce0be }
+    @media(max-width:760px) { body { padding:14px } .layout { grid-template-columns:minmax(0,1fr) } .sidebar { position:static; max-height:none } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🔍 查看編輯器</h1>
+    <p>寫遊戲裡「查看」物件時跳出來的文案（海報、告示、公告欄…）。走到物件前面按空白鍵就會看到。</p>
+  </header>
+  <div class="notice"><strong>怎麼用：</strong>左邊選一個物件，改「標題」「內文」「大圖」。<b>內文每一行＝遊戲裡按一下才出現的下一句</b>（空白行會被略過）。下面的預覽就是遊戲本身的畫面，邊打字邊更新。<br>
+    <strong>讓別的物件也能查看：</strong>按左上「＋ 新增可查看的物件」挑一個物件圖。地圖上所有擺這個物件圖的地方都會變成可以查看（一種物件圖一份文案）。<br>
+    <strong>存檔：</strong>修改會先自動保存在這台瀏覽器。按「💾 存到專案」（或下載 <code>posters.js</code> 取代 <code>data/posters.js</code>）後，遊戲按 Ctrl+F5 重新整理就會套用。橘色框＝跟專案檔不一樣。<br>
+    有填「大圖」的物件會算進隱藏成就「部隊長的用心我看得見」（每一張有大圖的都要看過才會解鎖）。</div>
+  <main class="layout">
+    <aside class="panel sidebar">
+      <button id="addBtn" class="primary" type="button">＋ 新增可查看的物件</button>
+      <h2>可以查看的物件</h2>
+      <nav id="list" aria-label="可以查看的物件"></nav>
+    </aside>
+    <section class="panel content">
+      <div id="editor"></div>
+      <div class="pv">
+        <div class="pv-bar"><h2>遊戲畫面預覽</h2><button id="pvReplay" class="small" type="button">▶ 從第一句重新播</button><button id="pvClose" class="small" type="button">收起來</button>
+          <small>在預覽裡點對話框或「▶」可以看下一句；游標停在內文第幾行，預覽就跳到第幾句。</small></div>
+        <div class="stage-wrap" id="stageWrap"><iframe id="game" src="塔防原型.html?inspectedit=1" title="遊戲畫面預覽"></iframe><div id="pvLoading">遊戲畫面載入中…</div></div>
+      </div>
+      <div class="foot">
+        <div id="dirty"></div>
+        <div class="actions"><button id="download" class="primary" type="button">⬇ 下載 posters.js</button><button id="showExport" type="button">查看匯出內容</button><button id="reset" class="danger" type="button">丟掉修改、改回專案檔</button></div>
+        <div id="status" role="status" aria-live="polite"></div>
+        <textarea id="exportOut" readonly hidden aria-label="查看文案匯出內容"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="pickDlg" aria-label="挑一個物件圖">
+    <div class="pk-head"><h2>挑一個物件圖</h2><input type="search" id="pickSearch" placeholder="搜尋名稱、id、檔名（例如 poster）"><label><input type="checkbox" id="pickPlaced" checked>只列地圖上有擺的</label><button id="pickCancel" class="small" type="button">取消</button></div>
+    <div id="pickGrid"></div>
+  </dialog>
+
+  <script src="data/asset-moves.js?v=init-20261106"></script><script src="js/asset-moves.js?v=init-20261106"></script>   <!-- 素材搬家：瀏覽器暫存裡的舊路徑換成新路徑（必須最先載入） -->
+  <script>document.write('<script src="data/posters.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 目前存在檔案裡的查看文案；每次都讀最新的 -->
+  <script src="data/tiles.js?v=fight-20261201"></script>       <!-- 素材庫：物件圖的名字和圖檔 -->
+  <script src="js/draft-sync.js?v=orderfix-20261111"></script>   <!-- 編輯器暫存和專案檔自動合併（多人協作不掉資料） -->
+  <script src="js/ui-feedback.js"></script>
+  <script src="js/project-save.js?v=saveguard-20261130"></script>   <!-- 一鍵存到專案 -->
+  <script src="js/inspect-editor.js?v=inspect-20261201"></script>
+  <script src="js/editor-nav.js?v=inspect-20261201"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
+</body>
+</html>

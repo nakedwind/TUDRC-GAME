@@ -47,7 +47,8 @@ function bossSettings(useBrowserDraft = false) {
   return validBossSettings(null);
 }
 // ---- 菁英體（怪物編輯器「⭐ 菁英體」；數值在 data/monsters.js 的 ELITE_SETTINGS_DEFAULT；遊戲裡怎麼用見 js/elite-mob.js）----
-// all＝共用倍率，each[怪物id]＝那種怪物自己要改的項目（沒寫的照共用）
+// all＝共用倍率，each[怪物id]＝那種怪物自己要改的項目（沒寫的照共用）；each[id].off＝true＝這種怪物不做菁英體
+// 史萊姆的菁英體＝巨型史萊姆（js/elite-mob.js），倍率欄位不用，只看 chance、off
 const ELITE_STORAGE_KEY = 'tudrc_elite_settings_v1';   // 編輯器的暫存（預覽遊戲也讀這份）
 // 有哪些倍率（編輯器表格照這個順序排；step 是按上下鍵一次加減多少；pct＝編輯器用百分比顯示）
 const ELITE_FIELDS = [
@@ -76,6 +77,7 @@ function validEliteSettings(raw) {
     if (!own || typeof own !== 'object') continue;
     const row = {};
     for (const f of ELITE_FIELDS) { const v = validEliteField(f, own[f.key]); if (v != null) row[f.key] = v; }
+    if (own.off === true) row.off = true;   // 這種怪物不做菁英體
     if (Object.keys(row).length) each[id] = row;
   }
   return { all, each };

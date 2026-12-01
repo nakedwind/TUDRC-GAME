@@ -551,6 +551,9 @@ function eliteInput(f, label) {
 function renderEliteTable() {
   const headRow = document.querySelector('#eliteTable thead tr');
   headRow.replaceChildren(Object.assign(document.createElement('th'), { textContent: '怪物' }));
+  const offTh = document.createElement('th');   // 勾掉＝這種怪物不做菁英體（隨機出現、突襲隊長都不會）
+  offTh.append('可以當菁英', Object.assign(document.createElement('small'), { textContent: '勾掉＝這種怪物不會變成菁英體' }));
+  headRow.append(offTh);
   for (const f of ELITE_FIELDS) {
     const th = document.createElement('th');
     th.append(f.name + (f.pct ? '（%）' : '（倍）'), Object.assign(document.createElement('small'), { textContent: f.desc }));
@@ -564,7 +567,7 @@ function renderEliteTable() {
   const allRow = document.createElement('tr'); allRow.className = 'all';
   const allWho = document.createElement('td'); allWho.className = 'who';
   allWho.append(Object.assign(document.createElement('strong'), { textContent: '⭐ 全部怪物（共用）' }));
-  allRow.append(allWho);
+  allRow.append(allWho, document.createElement('td'));
   for (const f of ELITE_FIELDS) {
     const td = document.createElement('td'), input = eliteInput(f, '共用 ' + f.name);
     input.value = eliteShow(f, eliteCfg.all[f.key]);
@@ -586,8 +589,21 @@ function renderEliteTable() {
     who.append(Object.assign(document.createElement('img'), { src: m.sprite, alt: '' }), Object.assign(document.createElement('span'), { textContent: m.name }));
     tr.append(who);
     const own = eliteCfg.each[m.id] || {}, fileOwn = file.each[m.id] || {};
+    const offTd = document.createElement('td'), offBox = document.createElement('input');
+    offBox.type = 'checkbox'; offBox.checked = !own.off; offBox.setAttribute('aria-label', m.name + ' 可以當菁英');
+    if (!!own.off !== !!fileOwn.off) offTd.style.background = '#2a2414';   // 跟檔案不一樣：底色變黃
+    offBox.addEventListener('change', () => {
+      const row = { ...(eliteCfg.each[m.id] || {}) };
+      if (offBox.checked) delete row.off; else row.off = true;
+      eliteCfg.each[m.id] = row;
+      eliteCfg = validEliteSettings(eliteCfg); saveMonsters(); renderEliteTable();
+    });
+    offTd.append(offBox); tr.append(offTd);
+    if (own.off) tr.style.opacity = '.45';   // 不做菁英的那一列變淡
+    const slime = m.id === 'slime';   // 史萊姆的菁英體＝巨型史萊姆：倍率格子不用（數值在「🟢 史萊姆種類」）
     for (const f of ELITE_FIELDS) {
       const td = document.createElement('td'), input = eliteInput(f, m.name + ' ' + f.name);
+      if (slime && f.key !== 'chance') { td.append(Object.assign(document.createElement('small'), { textContent: f.key === 'scale' ? '用巨型史萊姆' : '—', title: '史萊姆的菁英體＝巨型史萊姆，數值在「🟢 史萊姆種類」分頁' })); tr.append(td); continue; }
       input.value = eliteShow(f, own[f.key]);
       input.placeholder = eliteShow(f, eliteCfg.all[f.key]);   // 空白時淡淡顯示共用的數字
       input.classList.toggle('changed', own[f.key] !== fileOwn[f.key]);
@@ -605,7 +621,7 @@ function renderEliteTable() {
       saveMonsters();
       const query = new URLSearchParams({ previewMonsters: '1', monsterPreview: '1', monsterId: m.id, elite: '1', difficulty: difficultyPreviewId() });
       window.open('塔防原型.html?' + query, 'single_monster_preview');
-      status('已開啟「' + m.name + '」菁英體測試場：左邊一般、右邊菁英。');
+      status('已開啟「' + m.name + '」菁英體測試場：左邊一般、右邊菁英' + (own.off ? '（這種已勾掉「可以當菁英」，右邊不會出現）' : '') + '。');
     });
     tdBtn.append(btn); tr.append(tdBtn);
     body.append(tr);

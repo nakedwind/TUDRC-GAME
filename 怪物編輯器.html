@@ -214,7 +214,7 @@
     <h2>⭐ 菁英體</h2>
     <p class="intro">菁英體是一般怪物的加強版（不是 BOSS）：體型更大、動作更慢、攻擊更痛、血更多、掉更多碎片。
       核心召喚的怪物有「隨機出現機率」直接變菁英；營地被定時突襲時，小隊裡一定有一隻菁英當隊長。
-      第一列是所有怪物共用的倍率；下面每種怪物的格子空白＝照共用，填了數字＝這種怪物自己用的。黃框＝跟檔案裡的數字不一樣。
+      第一列是所有怪物共用的倍率；下面每種怪物的格子空白＝照共用，填了數字＝這種怪物自己用的。勾掉「可以當菁英」的種類不會變成菁英體。史萊姆的菁英體＝巨型史萊姆（數值在「🟢 史萊姆種類」）。黃框＝跟檔案裡的數字不一樣。
       按「▶ 測試」會開單隻測試場，左邊一般、右邊菁英，可以直接比大小、試手感。</p>
     <div class="difficulty-wrap"><table id="eliteTable">
       <thead><tr><th>怪物</th></tr></thead>
@@ -223,17 +223,17 @@
   </section>
   </div>
   <script src="data/asset-moves.js?v=init-20261106"></script><script src="js/asset-moves.js?v=init-20261106"></script>   <!-- 素材搬家：瀏覽器暫存裡的舊路徑換成新路徑（必須最先載入） -->
-  <script src="data/monsters.js?v=elite-20261201"></script>
+  <script src="data/monsters.js?v=elite2-20261201"></script>
   <script src="js/draft-sync.js?v=orderfix-20261111"></script>   <!-- 編輯器暫存和專案檔自動合併（多人協作不掉資料） -->
-  <script src="js/monster-data.js?v=elite-20261201"></script>
+  <script src="js/monster-data.js?v=elite2-20261201"></script>
   <script src="js/boss-fields.js?v=flood6-20261201"></script>   <!-- 👑 BOSS 數值的欄位說明（tools/build-boss-fields.py 產生） -->
   <script src="js/final-boss.js?v=fight2-20261201"></script>   <!-- 最終BOSS的畫法：👑 BOSS 分頁的即時預覽（跟遊戲同一支） -->
   <script src="js/sfx.js?v=fight-20261201"></script>
   <script src="js/burrowing-mouse.js?v=bosslag-20261125"></script>
   <script src="js/ui-feedback.js"></script>
-  <script src="js/monster-editor.js?v=elite-20261201"></script>
+  <script src="js/monster-editor.js?v=elite2-20261201"></script>
   <script src="js/project-save.js?v=saveguard-20261130"></script>   <!-- 一鍵存到專案 -->
   <script>ProjectSave.attach({ after: ['exportMonsters'], files: [{ path: 'data/monsters.js', label: '怪物', text: () => exportText() }], status: (m, e) => status(m, e) });</script>
-  <script src="js/editor-nav.js?v=rewards-20261126"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
+  <script src="js/editor-nav.js?v=inspect-20261201"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
 </body>
 </html>

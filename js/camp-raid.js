@@ -53,7 +53,7 @@ function launchCampRaid() {
     .sort((a, b) => a.d - b.d)
     .slice(0, campRaidSize());
   // 隊長：小隊裡已經是菁英體的那隻；沒有的話，挑第一隻（離營地最近）變成菁英體（js/elite-mob.js）
-  let leader = picks.find(x => x.e.eliteMob);
+  let leader = picks.find(x => x.e.eliteMob || (x.e.type === 'slime' && x.e.variant === 'giant'));   // 巨型史萊姆＝史萊姆的菁英體
   if (!leader && typeof makeEliteMob === 'function') leader = picks.find(x => makeEliteMob(x.e));
   for (const { e } of picks) {
     e.raider = true;
@@ -62,8 +62,7 @@ function launchCampRaid() {
     if (typeof flash === 'function') flash(e.raidLeader ? '菁英隊長！' : '突襲！', e.x, e.y - (e.drawHeight || 52) / 2, e.raidLeader ? '#ff5b4a' : '#ff9a3c', e.raidLeader ? 1.6 : 1.2);
   }
   if (!picks.length) return 0;
-  const leadName = leader && typeof monsterNameOf === 'function' ? '菁英' + monsterNameOf(leader.e) + '帶頭，' : '';
-  if (typeof coreBanner === 'function') coreBanner('異質體突襲營地', leadName + '有 ' + picks.length + ' 隻正往營地衝過去——回防或派隊員守住！', '#ff9a3c');
+  if (typeof coreBanner === 'function') coreBanner('異質體突襲營地', '回防或派隊員守住！', '#ff9a3c');
   if (typeof systemNotice === 'function') systemNotice('⚠ ' + picks.length + ' 隻異質體正朝營地突襲！', true);
   if (typeof sfx === 'function') sfx('campWarning');
   return picks.length;

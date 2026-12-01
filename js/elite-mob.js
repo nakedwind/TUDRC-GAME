@@ -1,5 +1,6 @@
 /* ===== 菁英體：一般怪物的加強版（不是 BOSS）=====
    - 外觀：跟金蕉大王帶的大隻隊員一樣，整隻放大（沒有 BOSS 血條、不放 BOSS 音樂、不算 BOSS 難度倍率）。
+   - 史萊姆的菁英體＝巨型史萊姆（makeEliteSlime）；編輯器勾掉「可以當菁英」的種類（off）不會變。
    - 比一般的：體型大 scale 倍、走路慢 slow 倍、攻擊間隔長 slow 倍、攻擊力 atk 倍、血量 hp 倍、掉的結晶碎片 reward 倍。
    - 數字都在 data/monsters.js 的 ELITE_SETTINGS_DEFAULT（怪物編輯器「⭐ 菁英體」改；共用一組，每種怪物可以個別覆寫），
      讀法在 js/monster-data.js 的 eliteFor。
@@ -14,12 +15,14 @@ function canBeEliteMob(e) {
   if (!e || e.eliteMob || e.hp <= 0 || e.dummy || e.practice || e.ratKingHand || e.beBig || e.beOwner || e.bkSquad) return false;
   if (typeof isDifficultyBoss === 'function' && isDifficultyBoss(e)) return false;
   if (e.type === 'slime' && (e.variant === 'giant' || e.variant === 'mini')) return false;
+  if (typeof eliteFor === 'function' && eliteFor(e.type).off) return false;   // 編輯器勾掉的（例如小虱目魚小子、小丑魚幼體）
   return true;
 }
 
 // 把一隻怪物變成菁英體；回傳有沒有變成
 function makeEliteMob(e) {
   if (!canBeEliteMob(e)) return false;
+  if (e.type === 'slime') return makeEliteSlime(e);   // 史萊姆的菁英體＝巨型史萊姆
   const g = eliteFor(e.type);
   // 放大（史萊姆的影子跟著 sizeMul 變大）
   e.drawWidth = Math.round((e.drawWidth || 42) * g.scale); e.drawHeight = Math.round((e.drawHeight || 33) * g.scale);
@@ -37,6 +40,17 @@ function makeEliteMob(e) {
   if (typeof e.reward === 'number') e.reward = Math.round(e.reward * g.reward);
   // 很重：比較不會被打退（跟金蕉大王的大隻隊員一樣）
   e.knockMul = (e.knockMul ?? 1) * .3;
+  e.eliteMob = true;
+  return true;
+}
+
+// 史萊姆的菁英體：直接變成巨型史萊姆（數值照「🟢 史萊姆種類」的巨型史萊姆，js/combat-feel.js 的 SLIME_VARIANTS.giant）
+function makeEliteSlime(e) {
+  const spec = ACTIVE_MONSTERS.find(m => m.id === 'slime'); if (!spec) return false;
+  const g = createMonster(spec, e.x, e.y, 'giant');   // 照巨型史萊姆生一隻，再把數值搬到原本這隻身上（位置、狀態不變）
+  const ratio = e.maxhp > 0 ? e.hp / e.maxhp : 1;
+  for (const k of ['variant', 'tint', 'sizeMul', 'wide', 'maxhp', 'speed', 'playerDamage', 'sentryDamage', 'buildingDamage', 'reward', 'crystals', 'drawWidth', 'drawHeight']) e[k] = g[k];
+  e.hp = Math.max(1, Math.round(e.maxhp * ratio));
   e.eliteMob = true;
   return true;
 }
