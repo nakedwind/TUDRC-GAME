@@ -974,10 +974,12 @@ function mrtTrainSound(tr, key) {
 
 // ---- 載怪物的列車（地圖編輯器勾「會載怪物」的車廂）----
 // 每班要開進站時抽一次：monsterChance 的機率載 monsterMin～monsterMax 隻；門開好時怪物出現在車門口、自己走下車
-// 載著溫特進站的那班不載（不然溫特一下車就被包圍）；安全區不載
+// 載著溫特進站的那班不載（不然溫特一下車就被包圍）；安全區不載；這張地圖的異質核心都被打破了也不載
+// 這張地圖的異質核心是不是都打破了（沒有核心的地圖不算）
+const mrtCoresCleared = () => !!(typeof G !== 'undefined' && G && G.cores && G.cores.length && G.cores.every(c => c.dead));
 function mrtRollMonsters(tr) {
   const T = MRT_TRAIN;
-  if (!tr.monsterCar || MAP_SAFE || mrtPlayerAboard(tr) || Math.random() >= (T.monsterChance ?? .3)) return 0;
+  if (!tr.monsterCar || MAP_SAFE || mrtCoresCleared() || mrtPlayerAboard(tr) || Math.random() >= (T.monsterChance ?? .3)) return 0;
   const lo = Math.max(0, Math.round(T.monsterMin ?? 2)), hi = Math.max(lo, Math.round(T.monsterMax ?? 4));
   return lo + Math.floor(Math.random() * (hi - lo + 1));
 }
@@ -1005,7 +1007,7 @@ function mrtCreateSmallMonster(x, y) {
   return spec.id === 'slime' ? createMonster(spec, x, y, 'normal') : null;
 }
 function mrtSpawnMonsters(tr, n) {
-  if (!n || typeof createMonster !== 'function' || typeof chooseMonster !== 'function' || typeof ACTIVE_MONSTERS === 'undefined') return;
+  if (!n || mrtCoresCleared() || typeof createMonster !== 'function' || typeof chooseMonster !== 'function' || typeof ACTIVE_MONSTERS === 'undefined') return;
   // 出生點：每一扇車門的正中間，怪物才不會卡在門框上。
   //   下方車門＝最下面一排連在一起的門口格 D（往下走出去）；兩側都開的班次再加上方車門＝最上面一排的對面通道格 F（往上走出去）
   //   只挑門外是月台的門（門外是牆、地圖邊緣的不挑）：例如 B56 下面那班車貼著地圖下緣，怪物只會從上方車門出來
