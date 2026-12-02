@@ -1114,7 +1114,7 @@ function draw() {
     : typeof escalatorRiderKey === 'function' ? escalatorRiderKey(a, y) : { floor: visualFloor(a), band: DRAW_BAND.obj, y };
   for (const t of G.towers) sortables.push({ who: t, ...actorDrawKey(t, t.y + 17, t.sitting ? seatDrawY(t.sitting) : null), draw: () => wadeDraw(t, 'char', () => drawTower(t)) });
   for (const npc of G.npcs) { const bedY = npc.id === 'ball' && typeof ballSortY === 'function' ? ballSortY(npc) : null; sortables.push({ who: npc, ...actorDrawKey(npc, npc.y + 17, npc.sitting ? seatDrawY(npc.sitting) : bedY), draw: () => wadeDraw(npc, 'char', () => { drawWanderer(npc); if (npc.carryItem && typeof drawDogCarry === 'function') drawDogCarry(ctx, npc); }) }); }   // carryItem：球球嘴裡叼著、要送去給溫特或嚮導的東西（js/ground-items.js、js/rescue-dog.js）   // 球球睡在床上：用床底排（js/ball-poses.js）
-  for (const e of G.enemies) if ((enemyVisible(e) || e.ratKing) && e.behavior !== 'moth' && !e.finalBoss) sortables.push({ who: e, ...actorDrawKey(e, e.y + 13, null), draw: () => wadeDraw(e, 'enemy', () => { if (e.dummy && typeof drawSandbag === 'function') { drawSandbag(ctx, e); return; } if (e.frenzy && typeof drawFrenzyAura === 'function') drawFrenzyAura(ctx, e); drawEnemy(e); }) });   // 狂暴的異質體腳下冒紅光
+  for (const e of G.enemies) if ((enemyVisible(e) || e.ratKing) && e.behavior !== 'moth' && !e.finalBoss && !e.finalPillar) sortables.push({ who: e, ...actorDrawKey(e, e.y + 13, null), draw: () => wadeDraw(e, 'enemy', () => { if (e.dummy && typeof drawSandbag === 'function') { drawSandbag(ctx, e); return; } if (e.frenzy && typeof drawFrenzyAura === 'function') drawFrenzyAura(ctx, e); drawEnemy(e); }) });   // 狂暴的異質體腳下冒紅光
   if (typeof hangiCapSortables === 'function') hangiCapSortables(sortables);   // 順順宮帽：跟角色一起排前後（js/hangi-bao.js）
   if (typeof burrowingMouseSortables === 'function') burrowingMouseSortables(sortables);
   if (typeof ratKingSortables === 'function') ratKingSortables(sortables);   // 花蓮老鼠王的手、被撞飛的本體（js/rat-king.js）   // 獨立手洞依落點排序，不跟著本體漂移
@@ -1323,7 +1323,8 @@ function draw() {
   if (typeof redrawOverUnderMap === 'function') redrawOverUnderMap(ctx, sortables.concat(mothItems));   // 站在亮處、身體伸進空格的怪物、人、建築：在空格那一塊再畫一次，底圖才會在它們下面；飛在空中的（人面蝶、人面蝶后含手上的核心和抓著的人）不管亮暗都不會被底圖蓋住（js/under-map.js）
   // 人面蝶后體型大、飛得高，身體常常一半在亮處一半在暗處：看牠正下方的影子亮不亮，亮就整隻畫在黑幕上面，暗就整隻留在黑幕裡（js/moth-boss.js）
   for (const it of mothItems) if (it.who.mothBoss && (isVisible(it.who.x, it.who.y) || (it.who.mb && it.who.mb.intro))) it.draw();   // 出場演出中（mb.intro）：不管亮暗都整隻畫在黑幕上面
-  if (typeof drawFinalFightFx === 'function') drawFinalFightFx(ctx);   // 最終 BOSS 戰：招式預告、紫晶、落石、熄燈、蛇眼（js/final-fight.js）
+  if (typeof drawFinalFightFx === 'function') drawFinalFightFx(ctx);
+  if (typeof drawFinalPillarFx === 'function') drawFinalPillarFx(ctx);   // 核心柱的防護罩（js/final-pillar.js）   // 最終 BOSS 戰：招式預告、紫晶、落石、熄燈、蛇眼（js/final-fight.js）
   if (typeof drawFinalStageClocks === 'function') drawFinalStageClocks(ctx);   // 最終關卡：打破的核心倒帶長回來前的時鐘（js/final-stage.js）
   if (typeof drawFinalBossGlow === 'function') drawFinalBossGlow(ctx);   // 最終 BOSS 核心的紫光：畫在黑幕上面，暗處也看得到（js/final-boss.js）
   if (typeof drawMapGlow === 'function') drawMapGlow(ctx);   // 設成「發光」的地圖物件：畫在黑幕上面，暗處也亮（js/maploader.js）

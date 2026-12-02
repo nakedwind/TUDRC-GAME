@@ -2016,7 +2016,7 @@ function playerShotCheck(p, e, aim, angDiff) {
   if (isCore && typeof poolCoreSubmerged === 'function' && poolCoreSubmerged(e)) return null;   // 泡在深水裡的核心（深水區還沒抽乾）：打不到（js/pool-tide.js）
   if (!isCore && !sameFloor(p, e)) return null;   // 不同樓層的怪物打不到（js/pathfinding.js）   // carried：抱在珍珠大童身上的核心打不到（js/pearl-elder.js）
   const box = targetBodyBox(e);
-  const lit = e.finalBoss || bodyShotLit(box, e.x, e.y);   // 最終 BOSS 身上會發光，暗處也打得到   // 稍微暗一點也打得到（門檻在 data/balance.js 的 LIGHT.shotSeeMin、shotDarkCells；js/lighting.js）
+  const lit = e.finalBoss || e.finalPillar || bodyShotLit(box, e.x, e.y);   // 最終 BOSS 身上會發光，暗處也打得到   // 稍微暗一點也打得到（門檻在 data/balance.js 的 LIGHT.shotSeeMin、shotDarkCells；js/lighting.js）
   if (!lit) return null;
   const d = Math.hypot(e.x - p.x, e.y - p.y);
   if (d > playerGun().range * CELL) return null;
@@ -2291,6 +2291,7 @@ function playerShootCore(p, core, shotDmg, critMul, color = '#d69bff') {
   if (critMul) flashCrit('-' + shotDmg, core.x, core.y - 60, true); else flashDmg('-' + shotDmg, core.x, core.y - 56, color);
 }
 function targetBodyBox(t) {
+  if (t && t.finalPillar && typeof finalPillarBox === 'function') return finalPillarBox(t);   // 大廳的核心柱（js/final-pillar.js）
   if (t && t.finalBoss && typeof finalBossBox === 'function') return finalBossBox(t);   // 最終 BOSS：飄在空中的身體（js/final-fight.js）
   if (G.cores && G.cores.includes(t)) {
     const lift = typeof coreLift === 'function' ? coreLift(t) : 0;
@@ -2747,7 +2748,7 @@ function update(dt) {
   }
   if (typeof bossCoreDefense === 'function') bossCoreDefense();   // 核心血越多，守它的 BOSS 受到的傷害越少（js/boss-core-link.js）
   if (typeof applyEnemyDifficulty === 'function') for (const e of G.enemies) if (!e.difficultyDone) applyEnemyDifficulty(e);   // BOSS 出場：血量、攻擊力換成難度的 BOSS 倍率（js/monster-data.js）
-  for (const e of G.enemies) { if (e.hp <= 0 && !e.dead) { if ((e.ratKing || e.ratKingHand) && typeof ratKingHoldDeath === 'function' && ratKingHoldDeath(e)) continue;   /* 花蓮老鼠王：先照核心護甲算、沒血了等列車撞飛；抓人的手被打掉只放人（js/rat-king.js） */ if (e.undying && typeof lifeformCollapse === 'function' && lifeformCollapse(e)) continue;   /* 生命體：沒被火燒就只是碎掉（js/lifeform.js） */ e.dead = true; if ((typeof practiceOn === 'function' && practiceOn())) {} else if (typeof dropShard === 'function') dropShard(e.x, e.y, e.crystals ?? 3, actorFloor(e)); else earnCrystals(e.crystals ?? 3);   /* 打怪不加錢；掉一顆碎片要走過去撿（js/ore.js） */ if (G.battle) { const nm = monsterNameOf(e); G.battle.kills[nm] = (G.battle.kills[nm] || 0) + 1; } onEnemyDeath(e); if (typeof questEvent === 'function') questEvent('kill', { monster: e.type }); if (e.deathSound && typeof sfxAt === 'function') sfxAt(e.deathSound, e.x, e.y, 0.8, 'monster-death', typeof isBossVoice === 'function' && isBossVoice(e) && (typeof bossVoiceKey === 'function' && bossVoiceKey(e) || true));   /* BOSS 死掉：低沉、大聲、有回音（js/sfx.js 的 BOSS_VOICE） */ else if (e.type === 'slime' && typeof sfxAt === 'function') sfxAt('monsterDown', e.x, e.y, 0.58, 'slime-death'); else sfx('kill'); } }
+  for (const e of G.enemies) { if (e.hp <= 0 && !e.dead) { if (e.finalPillar) continue;   /* 核心柱：打破由 js/final-pillar.js 處理 */ if ((e.ratKing || e.ratKingHand) && typeof ratKingHoldDeath === 'function' && ratKingHoldDeath(e)) continue;   /* 花蓮老鼠王：先照核心護甲算、沒血了等列車撞飛；抓人的手被打掉只放人（js/rat-king.js） */ if (e.undying && typeof lifeformCollapse === 'function' && lifeformCollapse(e)) continue;   /* 生命體：沒被火燒就只是碎掉（js/lifeform.js） */ e.dead = true; if ((typeof practiceOn === 'function' && practiceOn())) {} else if (typeof dropShard === 'function') dropShard(e.x, e.y, e.crystals ?? 3, actorFloor(e)); else earnCrystals(e.crystals ?? 3);   /* 打怪不加錢；掉一顆碎片要走過去撿（js/ore.js） */ if (G.battle) { const nm = monsterNameOf(e); G.battle.kills[nm] = (G.battle.kills[nm] || 0) + 1; } onEnemyDeath(e); if (typeof questEvent === 'function') questEvent('kill', { monster: e.type }); if (e.deathSound && typeof sfxAt === 'function') sfxAt(e.deathSound, e.x, e.y, 0.8, 'monster-death', typeof isBossVoice === 'function' && isBossVoice(e) && (typeof bossVoiceKey === 'function' && bossVoiceKey(e) || true));   /* BOSS 死掉：低沉、大聲、有回音（js/sfx.js 的 BOSS_VOICE） */ else if (e.type === 'slime' && typeof sfxAt === 'function') sfxAt('monsterDown', e.x, e.y, 0.58, 'slime-death'); else sfx('kill'); } }
   if (typeof eliteShieldCores === 'function') eliteShieldCores();   // 這一幀打在核心上的傷害先套護盾，再判定破掉（js/elite-bird-head.js）
   if (typeof capKingShieldCore === 'function') capKingShieldCore();   // 大夯吉寶活著：核心少受傷（js/elite-cap-king.js）
   if (typeof mothBossShieldCore === 'function') mothBossShieldCore();   // 人面蝶后活著：牠的核心少受傷（js/moth-boss.js）

@@ -1996,7 +1996,7 @@ const BOSS_SETTINGS_DEFAULT = {
     }
   },
   "FINAL_BOSS": {
-    "scale": 1,
+    "scale": 1.2,
     "hover": 28,
     "bob": 6,
     "bobSpeed": 0.3,
@@ -2117,7 +2117,9 @@ const BOSS_SETTINGS_DEFAULT = {
       "fast": 0.4,
       "fastScale": 1.6,
       "mobs": 1,
-      "trail": 0.12
+      "trail": 0.12,
+      "tickSlowRate": 0.55,
+      "tickFade": 0.25
     },
     "intro": {
       "dark": 2.4,
@@ -2125,6 +2127,31 @@ const BOSS_SETTINGS_DEFAULT = {
       "back": 1.4,
       "gather": 3,
       "roar": 1.4
+    },
+    "pillar": {
+      "hp": 2500,
+      "crackAt": [
+        0.8,
+        0.55,
+        0.3
+      ],
+      "grayLv": [
+        0.2,
+        0.32,
+        0.45
+      ],
+      "purpleLv": [
+        0.08,
+        0.13,
+        0.18
+      ],
+      "crackShake": 18,
+      "crackFlash": 0.12,
+      "hitGlitch": 0.12,
+      "glitch": 1,
+      "shatter": 1.6,
+      "blinks": 3,
+      "blinkTime": 1.3
     },
     "eyeDark": [
       182,
@@ -2208,7 +2235,11 @@ const BOSS_SETTINGS_DEFAULT = {
         1.2,
         2.2
       ],
-      "max": 3
+      "max": 2,
+      "byBoss": [
+        2.5,
+        4
+      ]
     },
     "pBird": {
       "aim": 1.3,
@@ -2240,7 +2271,7 @@ const BOSS_SETTINGS_DEFAULT = {
       "speed": 300,
       "r": 30,
       "damage": 14,
-      "size": 1.8
+      "size": 1
     },
     "pBanana": {
       "warn": 1.4,

@@ -330,7 +330,7 @@ function shotLit(x, y) {
 function bodyShotLit(box, x, y) {
   return bodyVisible(box, x, y, LIGHT.shotSeeMin ?? SEE_MIN) || shotLit(x, y) || shotLit(box.cx, box.cy);
 }
-const enemyVisible = e => !!(e && e.finalBoss) || !(typeof inHiddenArea === 'function' && inHiddenArea(e.x, e.y)) && bodyVisible(targetBodyBox(e), e.x, e.y);
+const enemyVisible = e => !!(e && (e.finalBoss || e.finalPillar)) || !(typeof inHiddenArea === 'function' && inHiddenArea(e.x, e.y)) && bodyVisible(targetBodyBox(e), e.x, e.y);
 const BASE_ART_LAMPS = [
   { file: /Poolcore_field-base\.png$/i, lamps: [[.094, .2], [.904, .2], [.094, .767], [.904, .767]] },   // 池核基地：四角的燈頭
 ];

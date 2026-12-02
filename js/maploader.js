@@ -748,6 +748,7 @@ function stampShownTile(s) {
   t = destroyedBaseDisplayTile(s, t);
   if (typeof breakableWallDisplayTile === 'function') t = breakableWallDisplayTile(s, t);   // 可炸開的牆：裂痕／破洞（js/breakable-walls.js）
   if (typeof mrtDisplayTile === 'function') t = mrtDisplayTile(s, t);   // 解封的捷運入口換圖（js/mrt-locks.js）
+  if (typeof finalPillarDisplayTile === 'function') { t = finalPillarDisplayTile(s, t); if (!t) return null; }   // 最終關卡的核心柱：血少換圖、打破就不畫（js/final-pillar.js）
   if (typeof fogTreeDisplayTile === 'function') t = fogTreeDisplayTile(s, t);   // 霧樹的水晶打破了：換成沒有水晶的樹（js/fog.js）
   if (typeof nestDisplayTile === 'function') t = nestDisplayTile(s, t);   // 鳥巢：有蛋／空巢換圖（js/chickens.js）
   const display = typeof storagePropDisplayTile === 'function' ? storagePropDisplayTile(s.id, s.c, s.r, s.layer || 'top', s) : null;
@@ -1314,6 +1315,7 @@ function occluderStateSigNow(x) {
     + (destroyedBaseDisplayTile(s, mapTileById(s.id) || {}).id || '')
     + (typeof breakableWallStage === 'function' && breakableWallStage(s) ? 'w' + breakableWallStage(s) : '')
     + (typeof ballBedHidden === 'function' && ballBedHidden(s) ? 'b' : '')
+    + (typeof finalPillarStampSig === 'function' ? finalPillarStampSig(s) : '')   // 核心柱換圖、打破（js/final-pillar.js）
     + (typeof fogTreeStampBroken === 'function' && fogTreeStampBroken(s) ? 'f' : '')   // 霧樹水晶破了：換圖（js/fog.js）
     + (typeof nestStampSig === 'function' ? nestStampSig(s) : '')   // 鳥巢有蛋／空巢：換圖（js/chickens.js）
     + (typeof secretAlpha === 'function' ? 'v' + Math.round(secretAlpha(s) * 10) : '')   // 隱藏區圖層淡入中：補畫也要跟著重做

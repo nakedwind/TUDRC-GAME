@@ -28,8 +28,9 @@ const FINAL_FIGHT = applyBossSettings('FINAL_FIGHT', {
   volley: { warn: .9, count: 7, spread: .9, speed: 240, damage: 12, r: 12, life: 3.5 },   // 紫晶彈幕：預告秒數、幾顆、扇形張開多寬（弧度）、飛行速度、傷害（再乘難度）、碰撞半徑、飛幾秒消失
   slam: { warn: 1.3, radius: 72, damage: 22, chance: .45 },   // 蛇尾砸地：紅圈預告秒數、範圍半徑（像素）、傷害（再乘難度）、出這招的機率（其他時候出紫晶彈幕）
   venom: { chance: .3, roar: 1.2, count: 3, r: 100, spread: 5, grow: .8, life: 9, tick: .5, damage: 6, mobDamage: 10 },   // 毒液池：蛇王自己出招時選這招的機率（0～1，其他時候出蛇尾砸地或紫晶彈幕）、大叫幾秒後毒液才冒出來、一次幾灘（第一灘在目標腳下，其他散在附近）、每灘多大（橫向半徑像素，上下是一半多）、散在目標幾格內、冒出來要幾秒（這段只是預告不扣血）、毒液留幾秒、站在裡面每隔幾秒扣一次血、每次扣溫特和隊員多少（再乘難度）、每次扣怪物多少（怪物自己人也會被毒到，蛇王本人不會）
-  slow: { chance: .25, roar: 1, count: 2, r: 260, spread: 4, grow: 1, life: 10, scale: .4, fast: .4, fastScale: 1.6, mobs: 1, trail: .12 },   // 時間泥沼（藍色＝變慢、紫色＝變快）：蛇王自己出招時選這招的機率（0～1，先抽這招、沒抽到才抽毒液池和其他招）、叫完幾秒後泥沼才出現、一次幾圈（第一圈在目標腳下，其他散在附近）、每圈多大（橫向半徑像素，上下是一半多）、散在目標幾格內、浮現要幾秒（這段只是預告還不會變慢）、留幾秒、藍色泥沼裡時間變成幾倍速（.4＝剩四成速度：走路、攻擊、特效、子彈、落石都變慢）、每次出招是紫色快速泥沼的機率（0～1）、紫色泥沼裡時間變成幾倍速（1.6＝快六成：大家都變快，落石也掉得更快）、怪物也會變慢嗎（1＝會、0＝只有溫特和隊員變慢）、溫特在裡面每隔幾秒留一個殘影
-  intro: { dark: 2.4, eyes: 1.6, back: 1.4, gather: 3, roar: 1.4 },   // 登場表演各段秒數：熄燈、蛇眼、燈亮回來、碎片倒飛聚合、大吼
+  slow: { chance: .25, roar: 1, count: 2, r: 260, spread: 4, grow: 1, life: 10, scale: .4, fast: .4, fastScale: 1.6, mobs: 1, trail: .12, tickSlowRate: .55, tickFade: .25 },   // 時間泥沼（藍色＝變慢、紫色＝變快）：蛇王自己出招時選這招的機率（0～1，先抽這招、沒抽到才抽毒液池和其他招）、叫完幾秒後泥沼才出現、一次幾圈（第一圈在目標腳下，其他散在附近）、每圈多大（橫向半徑像素，上下是一半多）、散在目標幾格內、浮現要幾秒（這段只是預告還不會變慢）、留幾秒、藍色泥沼裡時間變成幾倍速（.4＝剩四成速度：走路、攻擊、特效、子彈、落石都變慢）、每次出招是紫色快速泥沼的機率（0～1）、紫色泥沼裡時間變成幾倍速（1.6＝快六成：大家都變快，落石也掉得更快）、怪物也會變慢嗎（1＝會、0＝只有溫特和隊員變慢）、溫特在裡面每隔幾秒留一個殘影、溫特站在藍色泥沼裡的滴答聲放慢成幾倍速（.55＝拉慢、聲音也低一點；紫色泥沼照原速播）、走進走出時滴答聲淡入淡出幾秒（音檔、音量在音效編輯器的 timeTickSlow／timeTickFast）
+  intro: { dark: 2.4, eyes: 1.6, back: 1.4, gather: 3, roar: 1.4 },
+  pillar: { hp: 2500, crackAt: [.8, .55, .3], grayLv: [.2, .32, .45], purpleLv: [.08, .13, .18], crackShake: 18, crackFlash: .12, hitGlitch: .12, glitch: 1, shatter: 1.6, blinks: 3, blinkTime: 1.3 },   // 大廳的核心柱（js/final-pillar.js；地圖上擺了 pillar_core01 才有）：血量（再乘難度的 BOSS 血量倍率）、血剩幾成時畫面裂開第 1／2／3 階段（一到就瞬間出現裂痕 Crack01～03＋震動，核心柱也同時換圖：第 1 階段 pillar_core02、第 2 階段起 pillar_core03）、每一階段畫面變灰多少（0～1）、每一階段變紫多少（0～1）、裂開那一下畫面震多大、裂開那一下白閃幾秒、被打到時閃一下錯位的機率（再乘打掉幾成）、打破時畫面錯位幾秒、畫面碎成玻璃飛走幾秒、閃黑幾次、閃黑總共幾秒（之後蛇王出現大吼，秒數照 intro 的 roar）   // 登場表演各段秒數：熄燈、蛇眼、燈亮回來、碎片倒飛聚合、大吼
   eyeDark: [182, 81],   // 深色蛇的眼睛在原圖上的位置（像素，311×342 的圖）
   eyeLight: [203, 271],   // 淺色蛇的眼睛在原圖上的位置
   crack: { build: 2.6, sink: 2.3, rise: 1.8, settle: .9, sinkPx: 40, line: .56, jitter: 3, lag: .15 },   // 地板裂開各段秒數：裂開前小搖晃、裂開後地板小震＋突然掉下去（掉下去固定 0.3 秒，其他都是小震）、蛇王飄上高台、收尾；下沉幾像素（40＝一格）；裂縫在圖片高度的幾成；下沉時地板抖幾像素；站在下半塊的人比地板晚幾秒才往下掉
@@ -40,11 +41,11 @@ const FINAL_FIGHT = applyBossSettings('FINAL_FIGHT', {
   flood: { hold: 16 },   // 淹水後維持幾秒才退（漲水、退水的秒數和提示照池核的 POOL_TIDE）
   water: { alpha: .5, ripple: .25, cover: .5, riseSecs: 6, drainSecs: 4.5, drop: 27, line: 40, lineAlpha: .7, shine: .6 },   // 淹水的畫面：程式畫的水的濃度（0～1；地圖有「淹水區」圖層時不畫，改用那張圖）、波光亮度、「淹水區」圖一格裡有幾成有顏色才算那格會淹水（0～1）、漲水要幾秒、退水要幾秒、水位最低時比地圖編輯器擺的位置低幾像素（地圖上擺的位置＝最滿；漲水從低處一邊淡入一邊往上升，退水一邊往下降一邊淡出）、水滿時牆和柱子下方染藍幾像素、染藍的濃度（1＝最藍，.7＝減弱三成）、水線上那條淡藍色反光線的濃度（0＝不畫）
   ferry: { count: 3, stay: 18, below: [2, 8], land: [1, 4], side: 6 },
-  phantom: { first: 8, every: [9, 14], lowAt: .5, few: [1, 2], many: [2, 4], alpha: .62, fade: .6, near: 10, stay: 15, rest: [1.2, 2.2], max: 3 },   // 幻影 BOSS：開打後幾秒第一次、之後每隔幾秒（最短～最長）、血量剩幾成以下算「血少」、血多時一次幾隻（最少～最多）、血少時一次幾隻、幻影的不透明度、出現和消失各幾秒、幻影只會出現在蛇王幾格內（目標比較遠時，出現在範圍內最靠近目標的地方）、每隻幻影復活幾秒（這段時間一直輪流出招，時間快到時會閃爍，到了就碎掉消失）、放完一招後隔幾秒（最短～最長）移動到新位置再出下一招、場上最多同時幾隻幻影
+  phantom: { first: 8, every: [9, 14], lowAt: .5, few: [1, 2], many: [2, 4], alpha: .62, fade: .6, near: 10, stay: 15, rest: [1.2, 2.2], max: 2, byBoss: [2.5, 4] },   // 幻影 BOSS：開打後幾秒第一次、之後每隔幾秒（最短～最長）、血量剩幾成以下算「血少」、血多時一次幾隻（最少～最多）、血少時一次幾隻、幻影的不透明度、出現和消失各幾秒、幻影只會出現在蛇王幾格內（目標比較遠時，出現在範圍內最靠近目標的地方）、每隻幻影復活幾秒（這段時間一直輪流出招，時間快到時會閃爍，到了就碎掉消失）、放完一招後至少隔幾秒（最短～最長；走路的時間也算在內）再出下一招、場上最多同時幾隻幻影、金蕉大王和絲瓜女王站在蛇王左右幾格的地方（最近～最遠；牠們的招範圍很大，不用走到目標旁邊）。幻影的大小、走路速度、走路圖、腳步聲和震動都照原本那隻 BOSS
   pBird: { aim: 1.3, speed: 520, dist: 6, lane: 46, damage: 20, knock: 2.5 },   // 幻影鳥頭大隊長：衝撞前預告幾秒、衝撞速度（像素／秒）、從目標幾格外衝過來、衝撞路線寬（像素）、傷害（再乘難度）、撞飛幾格
   pPearl: { time: 3.5, every: .35, bigEvery: 1.4, spread: 2.5 },   // 幻影珍珠大童（用珍珠大童原本的降珍珠：傷害、範圍、大珍珠留多久照「珍珠大童」那頁）：砸幾秒、每隔幾秒一顆小的、每隔幾秒一顆大的、落在目標幾格內
   pLoofah: { stomp: .8, count: 4, aimed: 2, hangChance: .35, near: 3, stay: 2.5, vineLife: 8 },   // 幻影絲瓜女王（用絲瓜女王原本的垂吊藤蔓）：出現後幾秒踏地、一次垂幾條、其中幾條瞄準我方、每條是倒吊藤蔓的機率（0～1）、其他落在她幾格內、幻影留幾秒才消失、藤蔓留幾秒才縮回去（地板裂開後輪到上高台時改放傳送藤蔓）
-  pCap: { count: 3, spread: .38, range: 6, speed: 300, r: 30, damage: 14, size: 1.8 },   // 幻影順順宮主：一次丟幾頂宮帽、張開多寬（弧度）、飛出去幾格再回來、飛行速度、打中範圍（像素）、傷害（再乘難度）、帽子放大幾倍
+  pCap: { count: 3, spread: .38, range: 6, speed: 300, r: 30, damage: 14, size: 1 },   // 幻影順順宮主：一次丟幾頂宮帽、張開多寬（弧度）、飛出去幾格再回來、飛行速度、打中範圍（像素）、傷害（再乘難度）、帽子大小（1＝跟順順宮主丟的帽子一樣大：小宮帽 × 順順宮主的 capSpread.scale）
   pBanana: { warn: 1.4, peels: 6 },   // 幻影金蕉大王（用金蕉大王原本的法術，效果照「金蕉大王」那頁；魔法陣大小也照那頁）：舉杖後幾秒敲下去生效、香蕉皮雨灑幾片
   pGourd: { rise: .5, follow: 1.4, lock: .5, fall: .35, chase: 150, radius: 80, damage: 24 },   // 幻影葫蘆猴王：跳上天幾秒、影子跟著目標跑幾秒、鎖定後停幾秒、砸下來幾秒、影子追人的速度、壓到的範圍（像素）、傷害（再乘難度）
   pMoth: { warn: 1, speed: 360, len: 12, every: .35 },   // 幻影人面蝶后（用人面蝶后原本的鱗粉霧：吸滿會中毒、混亂、睡著）：飛行路線預告幾秒、飛行速度、飛多長（格）、每隔幾秒灑一團鱗粉
@@ -71,16 +72,18 @@ function seedFinalFight() {
   // 上一場加上去的牆拿掉（重新部署不會重新讀地圖）
   if (ffAddedWalls.size && typeof mapWalls !== 'undefined') { const drawn = new Set((MAP && MAP.solid) || []); for (const k of ffAddedWalls) if (!drawn.has(k)) mapWalls.delete(k); if (typeof computeFlow === 'function') computeFlow(); }
   ffAddedWalls = new Set();
-  G.finalFight = null;
+  G.finalFight = null; G.finalPillar = null;
   if (!ffOn()) return;
   const p = finalBossSpotRaw();
   G.finalFight = { floodCellsDone: false, phase: 'wait', t: 0, pos: p ? { ...p } : null, cracked: false, crackK: 0, sinkK: 0, boss: null, atkT: 2,
     shots: [], warns: [], slams: [], falls: [], rubble: [], dust: [], ascentT: 0, ascentNext: 'flood', floodHoldT: 0, cliffOpen: false, rwHist: [], rwT: 0, rw: null, phantoms: [], pearls: [], roots: [], hats: [], circles: [], dustz: [], fists: [], lobs: [], floodMobsDone: false, phT: 0, elT: 0, gather: [], gray: 0, dark: 0, eyes: 0, clock: 0, deathT: 0 };
+  if (typeof seedFinalPillar === 'function') seedFinalPillar();   // 大廳的核心柱（js/final-pillar.js）
 }
 
 // ---- 甦醒（js/final-stage.js 的 fsWake 呼叫）----
 function finalFightWake() {
   const F = G.finalFight; if (!F || F.phase !== 'wait') return false;
+  if (typeof finalPillarWake === 'function' && finalPillarWake()) return true;   // 地圖上有核心柱：先打核心柱，打破才出現蛇王（js/final-pillar.js）
   F.phase = 'intro'; F.t = 0;
   G.coreBanner = null;   // 塔防波次留下來的橫幅先收掉
   const focus = ffBodyCenter();
@@ -179,6 +182,8 @@ function ffStartFight() {
 function updateFinalFight(dt) {
   const F = G.finalFight; if (!F || G.over) return;
   ffEnsureFloodCells();   // 從「淹水區」圖算出會淹水的格子（圖載入好之前每幀試一次）
+  if (F.phase === 'pillar') { if (typeof finalPillarStep === 'function') finalPillarStep(dt); return; }   // 打核心柱（js/final-pillar.js）
+  if (F.phase === 'shatter' && !(typeof bossCinemaActive === 'function' && bossCinemaActive())) { if (typeof fpStartFight === 'function') fpStartFight(); }   // 保險：碎掉的表演被提早收掉
   const e = F.boss;
   // 保險：演出被提早收掉（例如超過最長秒數）時，不要卡在一半
   if (F.phase === 'intro' && !(typeof bossCinemaActive === 'function' && bossCinemaActive())) { F.dark = 0; F.eyes = 0; F.gray = 0; F.clock = 0; F.gather = []; ffShatterCores(true); if (!F.roared) ffRoar(); ffStartFight(); }
@@ -491,9 +496,9 @@ function ffSlowSpawn(x0, y0, fast) {
       }
       if (!ok) continue;
     } else if (!ffVenomSpotOk(x, y)) continue;
+    if (!placed.length && typeof sfxAt === 'function') sfxAt('timeSwamp', x, y, 1, 'ff-swamp', 'FINAL_BOSS');   // 泥沼出現的聲音（一次出好幾圈也只播一聲）
     placed.push({ x, y });
     list.push({ x, y, r: R, t: 0, grow: S.grow, life: S.life, seed: Math.random() * 10, rot: Math.random() * Math.PI * 2, moteT: 0, fast: !!fast });
-    if (typeof sfxAt === 'function') sfxAt('timeSlow', x, y, .8, 'ff-slow' + i);
   }
 }
 function ffSlowStep(dt) {
@@ -511,11 +516,10 @@ function ffSlowStep(dt) {
     }
   }
   F.slows = list.filter(v => v.t < v.grow + v.life);
-  // 誰走進泥沼：播一聲「時間變慢」；溫特在裡面時身後留殘影（借用衝刺的殘影）
+  // 誰站在泥沼裡；溫特在裡面時身後留殘影（借用衝刺的殘影）；滴答聲在下面「時間泥沼的滴答聲」那段
   const now = performance.now() / 1000;
   const enter = (o, mob) => {
     const inside = Math.abs(timeScaleAt(o.x, o.y, mob) - 1) > .01;   // 在藍色或紫色泥沼裡
-    if (inside && !o.ffSlowIn && typeof sfxAt === 'function' && (o === G.player)) sfxAt('timeSlow', o.x, o.y, .6, 'ff-slow-in');
     o.ffSlowIn = inside; return inside;
   };
   const p = G.player;
@@ -566,6 +570,56 @@ function ffDrawSlows(ctx) {
   }
   ctx.restore();
 }
+// ---- 時間泥沼的滴答聲：溫特站在泥沼裡時一直循環（藍色＝慢滴答、紫色＝快滴答），走出來就淡掉 ----
+// 慢的預設跟快的用同一個音檔（快速滴答），播放速度放慢成 tickSlowRate 倍；音效編輯器可以把 timeTickSlow 換成別的音檔
+(() => {
+  if (typeof document === 'undefined') return;
+  let unlocked = false, audio = null, audioKey = '';
+  ['pointerdown', 'keydown'].forEach(n => window.addEventListener(n, () => { unlocked = true; }, true));
+  const fileOf = name => { const it = typeof SFX !== 'undefined' && SFX.list().find(x => x.name === name); return it && typeof it.file === 'string' ? it.file : null; };
+  setInterval(() => {
+    if (!unlocked || typeof SFX === 'undefined') return;
+    const p = typeof G !== 'undefined' && G && G.player, S = FINAL_FIGHT.slow;
+    const live = !!(p && G.running && !G.over && p.hp > 0 && G.finalFight && G.finalFight.slows && G.finalFight.slows.length);
+    const k = live ? timeScaleAt(p.x, p.y) : 1;
+    const kind = k < .99 ? 'timeTickSlow' : k > 1.01 ? 'timeTickFast' : '';   // 站在哪一種泥沼裡（都沒有＝不播）
+    const name = kind || (audioKey ? audioKey.split('|')[0] : ''), file = name && fileOf(name);
+    const want = kind && file && SFX.enabled ? Math.min(1, SFX.volume * (SFX.gainOf(kind) ?? 1)) : 0;
+    const key = name + '|' + file;
+    if (kind && file && (!audio || audioKey !== key)) {   // 換了一種泥沼：換音檔／速度
+      if (audio) audio.pause();
+      audio = new Audio('Sound effects/' + file); audio.loop = true; audio.volume = 0; audioKey = key;
+      audio.preservesPitch = false;   // 放慢時聲音也跟著變低，像時間被拉長
+      audio.playbackRate = kind === 'timeTickSlow' ? S.tickSlowRate : 1;
+    }
+    if (!audio) return;
+    const step = .1 / Math.max(.05, S.tickFade);
+    audio.volume = Math.max(0, Math.min(1, audio.volume + Math.max(-step, Math.min(step, want - audio.volume))));
+    if (want > 0 && audio.paused) audio.play().catch(() => {});
+    else if (want <= 0 && audio.volume <= 0 && !audio.paused) { audio.pause(); audio.currentTime = 0; }
+  }, 100);
+})();
+// ---- 時間倒帶倒著播的那 1～2 秒：循環播慢滴答（timeRewindTick），播完就淡掉 ----
+(() => {
+  if (typeof document === 'undefined') return;
+  let unlocked = false, audio = null, audioFile = '';
+  ['pointerdown', 'keydown'].forEach(n => window.addEventListener(n, () => { unlocked = true; }, true));
+  setInterval(() => {
+    if (!unlocked || typeof SFX === 'undefined') return;
+    const F = typeof G !== 'undefined' && G && G.finalFight;
+    const it = SFX.list().find(x => x.name === 'timeRewindTick'), file = it && typeof it.file === 'string' ? it.file : '';
+    const on = !!(F && F.rw && F.rw.phase === 'play' && file && SFX.enabled);
+    const want = on ? Math.min(1, SFX.volume * (SFX.gainOf('timeRewindTick') ?? 1)) : 0;
+    if (on && (!audio || audioFile !== file)) {
+      if (audio) audio.pause();
+      audio = new Audio('Sound effects/' + file); audio.loop = true; audio.volume = 0; audioFile = file;
+    }
+    if (!audio) return;
+    audio.volume = Math.max(0, Math.min(1, audio.volume + Math.max(-.5, Math.min(.5, want - audio.volume))));   // 0.2 秒內淡入淡出
+    if (want > 0 && audio.paused) audio.play().catch(() => {});
+    else if (want <= 0 && audio.volume <= 0 && !audio.paused) { audio.pause(); audio.currentTime = 0; }
+  }, 100);
+})();
 function ffHitPlayer(p, dmg, how, soft) {
   if (typeof hurtGraceBlocked === 'function' && hurtGraceBlocked(p)) return;
   const d = Math.round(typeof equipPlayerDamage === 'function' ? equipPlayerDamage(dmg) : dmg);
@@ -1106,7 +1160,7 @@ function ffRwStep(dt) {
   if (!full || lost < R.minLoss) { F.rwT = 3; return; }   // 還不夠：過幾秒再看一次
   F.rw = { phase: 'warn', t: 0 };
   if (typeof finalBossThreat === 'function') finalBossThreat('both', R.warn);   // 時間倒帶的預告：兩條蛇一起張嘴
-  if (typeof sfxAt === 'function' && F.pos) sfxAt('corrosionImpact', F.pos.x, F.pos.y, .7, 'ff-rw-warn', 'FINAL_BOSS');
+  if (typeof sfxAt === 'function' && F.pos) sfxAt('timeRewind', F.pos.x, F.pos.y, 1, 'ff-rw-warn', 'FINAL_BOSS');   // 時間倒帶發招的聲音
 }
 // ① 預告：慢慢變灰、時鐘出現
 function ffRwWarnStep(dt) {
@@ -1252,7 +1306,8 @@ function ffSummon(kind, opt = {}) {
 // 幻影要站在哪裡（照種類）：算好放進 ph.x、ph.y；找不到地方回傳 false
 function ffPhantomPlace(ph, who) {
   const kind = ph.kind;
-  if (FF_WATER_KINDS.includes(kind)) { if (!ffSummonPlace3(ph, who)) return false; }   // 水中幻影：從目標附近的深水冒出來
+  if (FF_BY_BOSS.includes(kind)) { if (!ffPlaceByBoss(ph)) return false; }   // 金蕉大王、絲瓜女王：站在蛇王旁邊放大範圍的招
+  else if (FF_WATER_KINDS.includes(kind)) { if (!ffSummonPlace3(ph, who)) return false; }   // 水中幻影：從目標附近的深水冒出來
   else if (['cap', 'banana', 'gourd', 'moth', 'rat'].includes(kind)) { if (!ffSummonPlace2(ph, who)) return false; }   // 第二批：各自的出現位置
   else if (kind === 'bird') {   // 從目標旁邊 dist 格外面衝過來：找一個中間沒有牆的方向
     const B = FINAL_FIGHT.pBird; let best = null;
@@ -1272,6 +1327,45 @@ function ffPhantomPlace(ph, who) {
   if (kind !== 'pearl' && kind !== 'moth' && (!inGrid(c, r) || isWall(c, r))) { const q = ffNearestFree(ph.x, ph.y); if (!q) return false; ph.x = q.x; ph.y = q.y; }
   if (kind !== 'moth') ph.flip = who.x > ph.x;
   return true;
+}
+// ---- 金蕉大王、絲瓜女王：站在蛇王旁邊放招 ----
+// 金蕉大王的魔法陣（半徑 BANANA_EMPEROR.circle 格）、絲瓜女王的藤蔓本來就是大範圍的招，不用走到目標旁邊，跟在蛇王左右就好
+const FF_BY_BOSS = ['banana', 'loofah'];
+function ffPlaceByBoss(ph) {
+  const F = G.finalFight, c = F && F.pos; if (!c) return false;
+  const [d0, d1] = FINAL_FIGHT.phantom.byBoss || [2.5, 4];
+  const now = Math.hypot(ph.x - c.x, ph.y - c.y);
+  if (ph.stayPut && now >= d0 * CELL * .8 && now <= d1 * CELL * 1.2) return true;   // 已經站在蛇王旁邊：原地不動
+  for (let k = 0; k < 24; k++) {
+    const side = Math.random() < .5 ? -1 : 1, d = (d0 + Math.random() * (d1 - d0)) * CELL, a = (Math.random() * 2 - 1) * .8;   // 蛇王的左邊或右邊（不擋在蛇王正前方）
+    const x = c.x + side * Math.cos(a) * d, y = c.y + Math.sin(a) * d * .6, [cc, rr] = cellAt(x, y);
+    if (!inGrid(cc, rr) || isWall(cc, rr) || (typeof spawnInDeepWater === 'function' && spawnInDeepWater(cc, rr))) continue;
+    ph.x = x; ph.y = y; return true;
+  }
+  return false;
+}
+// ---- 幻影走路的腳步聲、震動、揚灰：直接用原本那隻 BOSS 的腳步程式 ----
+// 牠們不是假的影子，是從過去被拉過來的 BOSS，所以腳步是真的（音檔、音量、震動大小都在原本那隻 BOSS 的設定改）
+//   鳥頭大隊長：沉重腳步＋震動＋揚灰（js/elite-bird-head.js）；順順宮主：大夯吉寶的腳步（js/elite-cap-king.js）；金蕉大王：沉重腳步（js/banana-emperor.js）
+//   葫蘆猴王：拖行聲＋地上刮痕（js/gourd-monkey.js）；絲瓜女王：絲瓜女王的腳步聲（js/loofah-queen.js）；人面蝶后：拍翅膀聲；珍珠大童用飄的，沒有腳步
+function ffPhFootstep(ph, moved, dt) {
+  const f = ph.stepper || (ph.stepper = { x: ph.x, y: ph.y, ch: {}, be: {}, gm: {}, ckX: ph.x, ckY: ph.y, ckStep: 0 });   // 借原本腳步程式用的替身：只用到位置和計步
+  f.x = ph.x; f.y = ph.y;
+  try {
+    if (ph.kind === 'bird' && typeof eliteBirdFootsteps === 'function') eliteBirdFootsteps(f, moved, false);
+    else if (ph.kind === 'cap' && typeof capKingBigSteps === 'function') capKingBigSteps(f);
+    else if (ph.kind === 'banana' && typeof beFootsteps === 'function') beFootsteps(f, moved);
+    else if (ph.kind === 'gourd' && typeof gourdDragTrail === 'function') gourdDragTrail(f, moved);
+    else if (ph.kind === 'loofah' && typeof LOOFAH !== 'undefined' && typeof LOOFAH_QUEEN !== 'undefined') {   // 跟 stepLoofahQueen 一樣：體型大，步子跨得遠
+      f.ls = (f.ls || 0) + moved;
+      if (f.ls >= LOOFAH.stepEvery * LOOFAH_QUEEN.scale * .6) { f.ls = 0; if (typeof sfxAt === 'function') sfxAt('loofahStep', ph.x, ph.y, .8, 'loofah-queen-step'); }
+    } else if (ph.kind === 'moth' && typeof MOTH_BOSS !== 'undefined') {   // 跟人面蝶后一樣：一頓一頓地拍翅膀
+      if ((f.flapT = (f.flapT || 0) - dt) <= 0) {
+        const E = MOTH_BOSS.flight.flapEvery; f.flapT = E[0] + Math.random() * (E[1] - E[0]);
+        if (typeof sfxAt === 'function') sfxAt('mothFlap', ph.x, ph.y, MOTH_BOSS.sound.flap, 'moth-boss-flap');
+      }
+    }
+  } catch (err) { console.warn('幻影腳步失敗', ph.kind, err); }
 }
 // 幻影出現的位置離蛇王超過 phantom.near 格：沿著「蛇王 → 那個位置」的線拉回到 near 格的地方
 function ffPullNearBoss(ph, who) {
@@ -1312,7 +1406,7 @@ function ffPhVanish(ph) {
   ph.state = 'out'; ph.t = 0;
   if (ph.ferry) return;
   // 復活的時間用完：像時間碎掉一樣，光圈往外散開、冒出紫色碎霧
-  const y = ph.y - (FF_PHANTOM_ART[ph.kind]?.h || 120) * .45;
+  const y = ph.y - (ffPhArt(ph.kind)?.h || 120) * .45;
   G.effects.push({ ring: true, x: ph.x, y, r: 8, r2: 110, life: .55, life0: .55, color: '#c9a2ff' });
   G.effects.push({ ring: true, x: ph.x, y, r: 4, r2: 60, life: .35, life0: .35, color: '#ffffff' });
   if (typeof pushCorrosionMist === 'function') for (let i = 0; i < 6; i++) pushCorrosionMist(ph.x + (Math.random() * 2 - 1) * 30, y + (Math.random() * 2 - 1) * 40, (Math.random() * 2 - 1) * 30, -15 - Math.random() * 20);
@@ -1327,6 +1421,7 @@ function ffPhPlanNext(ph) {
   const tg = ffTargets(); if (!tg.length) return;
   const who = tg[Math.floor(Math.random() * tg.length)];
   const nx = { kind: ph.kind, t: 0, age: ph.age, state: 'act', x: who.x, y: who.y, who, flip: ph.flip, ferry: false, seed: ph.seed };
+  if (FF_BY_BOSS.includes(ph.kind)) { nx.x = ph.x; nx.y = ph.y; nx.stayPut = true; }   // 金蕉大王、絲瓜女王：已經站在蛇王旁邊就原地再放一招
   if (ffPhantomPlace(nx, who)) { ph.next = nx; ph.from = { x: ph.x, y: ph.y }; ph.t = 0; }
 }
 function ffPhRestTick(ph, dt) {
@@ -1337,10 +1432,23 @@ function ffPhRestTick(ph, dt) {
     if ((ph.retry -= dt) <= 0) { ph.retry = .5; ffPhPlanNext(ph); }
     return;
   }
-  const k = Math.min(1, ph.t / ph.restT), e = ffEase(k), n = ph.next;
-  ph.x = ph.from.x + (n.x - ph.from.x) * e; ph.y = ph.from.y + (n.y - ph.from.y) * e;   // 慢慢飄過去
-  if (Math.abs(n.x - ph.from.x) > 4 && ph.kind !== 'moth') ph.flip = n.x > ph.from.x;
-  if (k < 1) return;
+  const n = ph.next, S = ffPhSpec(ph.kind);
+  if (S) {   // 有原本那隻 BOSS 的資料：用一樣的走路速度走過去（走路圖在畫的時候照走過的距離換）
+    const dx = n.x - ph.x, dy = n.y - ph.y, d = Math.hypot(dx, dy), step = S.speed * dt;
+    if (d > step) {   // 一步一步走過去（走多久都照原本的速度，不會閃現）
+      ph.x += dx / d * step; ph.y += dy / d * step; ph.walkDist = (ph.walkDist || 0) + step; ph.walking = true;
+      if (Math.abs(dx) > 1 && ph.kind !== 'moth') ph.flip = dx > 0;
+      ffPhFootstep(ph, step, dt);   // 原本那隻 BOSS 的腳步聲、震動、揚灰
+      return;
+    }
+    ph.x = n.x; ph.y = n.y; ph.walking = false;
+    if (ph.t < ph.restT) return;   // 很近的話：站一下，湊滿 rest 秒再出招
+  } else {   // 沒有原本的走路資料（老鼠王的拳頭、水中幻影）：照舊慢慢飄過去
+    const k = Math.min(1, ph.t / ph.restT), e = ffEase(k);
+    ph.x = ph.from.x + (n.x - ph.from.x) * e; ph.y = ph.from.y + (n.y - ph.from.y) * e;
+    if (Math.abs(n.x - ph.from.x) > 4 && ph.kind !== 'moth') ph.flip = n.x > ph.from.x;
+    if (k < 1) return;
+  }
   // 到了：換成新的一招（招式用到的計時、狀態都重新開始）
   n.age = ph.age; n.t = 0; n.state = 'act';
   if (ph.kind !== 'moth' && n.who) n.flip = n.who.x > n.x;
@@ -1448,7 +1556,7 @@ function ffDrawPhantoms(ctx) {
   }
   for (const ph of F.phantoms) {
     if (!['bird', 'pearl', 'loofah'].includes(ph.kind)) continue;   // 第二批由 ffDrawPhantoms2 畫
-    const art = FF_PHANTOM_ART[ph.kind], a = ffPhFade(ph);
+    const art = ffPhArt(ph.kind), a = ffPhFade(ph);   // 大小＝原本那隻 BOSS 的大小
     // 鳥頭大隊長的衝撞路線
     if (ph.kind === 'bird' && ph.state === 'act' && ph.t < FINAL_FIGHT.pBird.aim && ph.len) {
       const k = ph.t / FINAL_FIGHT.pBird.aim, W = FINAL_FIGHT.pBird.lane;
@@ -1457,13 +1565,15 @@ function ffDrawPhantoms(ctx) {
       ctx.globalAlpha = .7; ctx.fillStyle = '#ff8aa0'; ctx.fillRect(0, -W / 2, ph.len * k, 2); ctx.fillRect(0, W / 2 - 2, ph.len * k, 2);
       ctx.restore();
     }
-    const src = ph.kind === 'loofah' && ph.state === 'act' && ph.t > FINAL_FIGHT.pLoofah.stomp * .6 && ph.t < FINAL_FIGHT.pLoofah.stomp + .4 ? art.stomp : art.img;
+    let src = ph.kind === 'loofah' && ph.state === 'act' && ph.t > FINAL_FIGHT.pLoofah.stomp * .6 && ph.t < FINAL_FIGHT.pLoofah.stomp + .4 ? art.stomp : art.img;
+    let flip = ph.flip;
+    const wf = ffPhWalkFrame(ph); if (wf) { src = wf.src; flip = wf.flip; }   // 走路中：換原本那隻 BOSS 的走路圖
     const im = ffGhost(src); if (!im) continue;
     const shake = ph.kind === 'bird' && ph.state === 'act' && ph.t < FINAL_FIGHT.pBird.aim ? (Math.random() * 2 - 1) * 2.5 : 0;
     const lift = art.hover ? art.hover + Math.sin(now * 2 + ph.seed) * 6 : 0;
     const flick = .85 + .15 * Math.sin(now * 13 + ph.seed);   // 幻影一閃一閃
     ctx.globalAlpha = .25 * a; ctx.fillStyle = '#1a0828'; ctx.beginPath(); ctx.ellipse(ph.x, ph.y + 4, art.w * .3, art.w * .08, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.save(); ctx.translate(ph.x + shake, ph.y - lift); if (ph.flip) ctx.scale(-1, 1);
+    ctx.save(); ctx.translate(ph.x + shake, ph.y - lift); if (flip) ctx.scale(-1, 1);
     ctx.globalAlpha = P.alpha * a * flick; ctx.imageSmoothingEnabled = false; ctx.drawImage(im, -art.w / 2, -art.h, art.w, art.h);
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .18 * a * flick; ctx.drawImage(im, -art.w / 2, -art.h, art.w, art.h);
     ctx.restore();
@@ -1484,7 +1594,47 @@ Object.assign(FF_PHANTOM_ART, {
   moth:   { img: 'images/monster/moth-queen/怪物 人面蝶01.png', flap: ['images/monster/moth-queen/怪物 人面蝶01.png', 'images/monster/moth-queen/怪物 人面蝶02.png'], w: 352, h: 270, name: '人面蝶后', hover: 70 },   // flap：翅膀兩張圖輪流換（蝶后的圖）
   rat:    { img: 'images/monster/rat-king/left-fist.png', w: 165, h: 135, name: '花蓮老鼠王', noBody: true },
 });
-const FF_CAP_IMG = 'images/monster/Hangi-Bao/shunshun-cap.png';
+const FF_CAP_IMG = 'images/monster/Hangi-Bao/shunshun-cap-small.png';   // 跟順順宮主丟的帽子同一張（小宮帽，再放大 capSpread.scale 倍）
+// 幻影宮帽放大幾倍＝順順宮主丟帽子的放大倍率（js/elite-cap-king.js 的 CAP_KING.big.capSpread.scale）× pCap.size
+function ffCapScale() {
+  const sp = typeof CAP_KING !== 'undefined' && CAP_KING.big && CAP_KING.big.capSpread;
+  return (sp ? sp.scale : 1.8) * (FINAL_FIGHT.pCap.size || 1);
+}
+// ---- 幻影的大小、走路速度、走路圖：直接照原本那隻 BOSS（改原本 BOSS 的設定，幻影也跟著變）----
+//   大小＝原型怪物的寬高 × BOSS 的放大倍率；速度＝原型怪物的速度 × BOSS 的速度倍率；走路圖＝原型怪物的走路圖換到 BOSS 的圖資料夾
+//   id：原型怪物（data/monsters.js）；boss：BOSS 的設定；speed：速度倍率怎麼算（跟那隻 BOSS 的程式一樣）；stride：走幾像素換一張走路圖
+//   noWalk：沒有走路圖（珍珠大童用飄的、人面蝶后照舊拍翅膀）
+const FF_PH_ORIGIN = {
+  bird:   { id: 'bird_head',            boss: () => typeof ELITE_BIRD !== 'undefined' && ELITE_BIRD,         speed: B => B.speedMul },
+  cap:    { id: 'hangi_bao',            boss: () => typeof CAP_KING !== 'undefined' && CAP_KING.big,         speed: B => B.speedMul, stride: B => B.walkStride },
+  loofah: { id: 'loofah_lady',          boss: () => typeof LOOFAH_QUEEN !== 'undefined' && LOOFAH_QUEEN,     speed: B => 1 / (B.slow || 1) },
+  banana: { id: 'golden_banana_king',   boss: () => typeof BANANA_EMPEROR !== 'undefined' && BANANA_EMPEROR, speed: B => B.wander.speed, stride: B => B.step.every / 2 },
+  gourd:  { id: 'gourd_monkey',         boss: () => typeof GOURD_KING !== 'undefined' && GOURD_KING,         speed: B => B.speedMul },
+  pearl:  { id: 'pearl_kid',            boss: () => typeof PEARL_ELDER !== 'undefined' && PEARL_ELDER,       speed: B => B.speedMul, noWalk: true },
+  moth:   { id: 'human_face_butterfly', boss: () => typeof MOTH_BOSS !== 'undefined' && MOTH_BOSS,           speed: B => B.speedMul, noWalk: true },
+};
+function ffPhSpec(kind) {
+  const O = FF_PH_ORIGIN[kind]; if (!O) return null;
+  const m = typeof ACTIVE_MONSTERS !== 'undefined' && ACTIVE_MONSTERS.find(x => x.id === O.id), B = O.boss();
+  if (!m || !B) return null;
+  const swap = f => B.artDir && typeof f === 'string' ? B.artDir + f.split('/').pop() : f;
+  const walk = O.noWalk ? null : ((m.frames && m.frames.walkFront) || []).map(swap);
+  if (walk) walk.forEach(ffPhImg);   // 先載好
+  return { w: Math.round(m.width * B.scale), h: Math.round(m.height * B.scale), speed: m.speed * O.speed(B), stride: (O.stride && O.stride(B)) || 10, walk, walkFacing: (m.frames && m.frames.walkFacing) || m.walkFacing };
+}
+// 畫幻影用的圖片資料：大小換成原本那隻 BOSS 的大小（沒有原本資料的照 FF_PHANTOM_ART）
+function ffPhArt(kind) {
+  const art = FF_PHANTOM_ART[kind], S = art && ffPhSpec(kind);
+  return S ? Object.assign({}, art, { w: S.w, h: S.h }) : art;
+}
+// 走路中要畫哪一張走路圖：照走過的距離換（跟原本那隻 BOSS 一樣）；圖還沒載好、不是走路中就回傳 null
+function ffPhWalkFrame(ph) {
+  if (ph.state !== 'rest' || !ph.walking) return null;
+  const S = ffPhSpec(ph.kind); if (!S || !S.walk || !S.walk.length) return null;
+  const src = S.walk[Math.floor((ph.walkDist || 0) / S.stride) % S.walk.length];
+  if (!ffGhost(src)) return null;
+  return { src, flip: S.walkFacing ? ph.flip === (S.walkFacing === 'left') : false };   // 走路圖朝左的（金蕉大王）往右走才翻；正面走路圖不翻
+}
 Object.values(FF_PHANTOM_ART).forEach(a => { ffPhImg(a.img); if (a.cast) ffPhImg(a.cast); if (a.squash) ffPhImg(a.squash); (a.flap || []).forEach(ffPhImg); }); ffPhImg(FF_CAP_IMG);
 const FF_RAT_ART = { crack: 'images/monster/burrowing-mouse/hole-appear.png', hole: 'images/monster/burrowing-mouse/hole.png' };   // 老鼠王的土堆裂開、地洞（跟花蓮老鼠一樣的圖）
 Object.values(FF_RAT_ART).forEach(ffPhImg);
@@ -1685,9 +1835,9 @@ function ffDrawPhantoms2(ctx) {
     else { const u = Math.min(1, (f.t - R.warn) / .12), s = 1 - Math.max(0, (f.t - R.warn - R.stay + .3) / .3), art = FF_PHANTOM_ART.rat; ghost(art.img, f.x, f.y + (1 - u * s) * art.h * .6, art.w, art.h * u * s || 1, 1); }
   }
   // 宮帽
-  for (const h of F.hats) { const im = ffGhost(FF_CAP_IMG); if (!im) continue; const s = FINAL_FIGHT.pCap.size; ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(Math.sin(h.spin) * .25); ctx.globalAlpha = FINAL_FIGHT.phantom.alpha; ctx.imageSmoothingEnabled = false; ctx.drawImage(im, -69 * s / 2, -59 * s / 2, 69 * s, 59 * s); ctx.restore(); }
+  for (const h of F.hats) { const im = ffGhost(FF_CAP_IMG); if (!im) continue; const s = ffCapScale(), w = im.width * s, hh = im.height * s; ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(Math.sin(h.spin) * .25); ctx.globalAlpha = FINAL_FIGHT.phantom.alpha; ctx.imageSmoothingEnabled = false; ctx.drawImage(im, -w / 2, -hh / 2, w, hh); ctx.restore(); }
   for (const ph of F.phantoms) {
-    const art = FF_PHANTOM_ART[ph.kind]; if (!art || art.noBody || art.water || ['bird', 'pearl', 'loofah'].includes(ph.kind)) continue;
+    const art = ffPhArt(ph.kind); if (!art || art.noBody || art.water || ['bird', 'pearl', 'loofah'].includes(ph.kind)) continue;   // 大小＝原本那隻 BOSS 的大小
     const P = FINAL_FIGHT.phantom, a = ffPhFade(ph), flick = .85 + .15 * Math.sin(now * 13 + ph.seed);
     if (ph.kind === 'gourd' && ph.state === 'act') {   // 影子（鎖定後變紅）＋從天上掉下來的身體
       const K = FINAL_FIGHT.pGourd, locked = ph.t >= K.rise + K.follow, R = K.radius;
@@ -1700,8 +1850,10 @@ function ffDrawPhantoms2(ctx) {
     }
     const lift = art.hover ? art.hover + Math.sin(now * 3 + ph.seed) * 8 : 0;
     ctx.globalAlpha = .25 * a; ctx.fillStyle = '#1a0828'; ctx.beginPath(); ctx.ellipse(ph.x, ph.y + 4, art.w * .25, art.w * .07, 0, 0, Math.PI * 2); ctx.fill();
-    const src = ph.kind === 'banana' && ph.state === 'act' && ph.t < FINAL_FIGHT.pBanana.warn ? art.cast : art.flap ? art.flap[Math.floor(now * 7 + ph.seed) % art.flap.length] : art.img;   // 人面蝶后：翅膀一拍一拍
-    ghost(src, ph.x, ph.y - lift, art.w, art.h, a * flick, ph.flip);
+    let src = ph.kind === 'banana' && ph.state === 'act' && ph.t < FINAL_FIGHT.pBanana.warn ? art.cast : art.flap ? art.flap[Math.floor(now * 7 + ph.seed) % art.flap.length] : art.img;   // 人面蝶后：翅膀一拍一拍
+    let flip = ph.flip;
+    const wf = ffPhWalkFrame(ph); if (wf) { src = wf.src; flip = wf.flip; }   // 走路中：換原本那隻 BOSS 的走路圖
+    ghost(src, ph.x, ph.y - lift, art.w, art.h, a * flick, flip);
   }
   ctx.globalAlpha = 1;
 }
@@ -1997,7 +2149,8 @@ function ffDeathBurst() {
 // 擋住結算：BOSS 還沒打倒前，核心全破也不算過關（js/final-stage.js 的 finalStageHoldsClear 一起看）
 function finalFightHoldsClear() { const F = G && G.finalFight; return !!F && F.phase !== 'dead'; }
 // 本體畫在哪（影子的位置）；打倒後消失
-function finalFightPos() { const F = G && G.finalFight; if (!F) return undefined; if (F.phase === 'dead') return null; return F.pos || undefined; }
+function finalFightPos() { const F = G && G.finalFight; if (!F) return undefined; if (F.phase === 'dead') return null; if (typeof finalPillarHidesBoss === 'function' && finalPillarHidesBoss()) return null;   // 還沒出現（js/final-pillar.js）
+  return F.pos || undefined; }
 // 身體中心（世界座標）
 function ffBodyCenter() {
   const F = G && G.finalFight, p = (F && F.pos) || finalBossSpotRaw() || { x: 0, y: 0 };
@@ -2011,7 +2164,7 @@ function finalBossBox(e) {
 }
 // 蛇王身上的紫光（js/lighting.js 的 visualLights）：大廳很暗，讓玩家看得到牠
 function finalFightLights() {
-  const F = G && G.finalFight; if (!F || !F.pos || F.phase === 'dead' || F.phase === 'wait') return [];
+  const F = G && G.finalFight; if (!F || !F.pos || F.phase === 'dead' || F.phase === 'wait' || (typeof finalPillarHidesBoss === 'function' && finalPillarHidesBoss())) return [];
   const c = ffBodyCenter();
   const out = [{ x: c.x, y: c.y, r: 260, life: 1, life0: 1, power: .55, color: [190, 120, 255] }];
   const S = FINAL_FIGHT.sigil;   // 召喚魔法陣也會照亮附近（大廳很暗）
@@ -2110,10 +2263,12 @@ function drawFinalFightScreen(ctx, cv) {
   const F = G && G.finalFight; if (!F) return;
   if (F.gray > .005) {   // 變灰（跟 SP 低的變灰同一種做法，js/sanity.js）
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalCompositeOperation = 'saturation'; ctx.globalAlpha = F.gray; ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, cv.width, cv.height);
-    ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = 1; const v = Math.round(255 * (1 - F.gray * .25)); ctx.fillStyle = `rgb(${v},${v},${v})`; ctx.fillRect(0, 0, cv.width, cv.height);
+    const gw = ctx.canvas.width, gh = ctx.canvas.height;   // 照實際畫布的像素（遊戲先畫在比較大的畫布上），才會蓋滿整個畫面
+    ctx.globalCompositeOperation = 'saturation'; ctx.globalAlpha = F.gray; ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, gw, gh);
+    ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = 1; const v = Math.round(255 * (1 - F.gray * .25)); ctx.fillStyle = `rgb(${v},${v},${v})`; ctx.fillRect(0, 0, gw, gh);
     ctx.restore();
   }
+  if (typeof drawFinalPillarScreen === 'function') drawFinalPillarScreen(ctx, cv);   // 核心柱：變紫、裂痕、錯位、碎掉、閃黑、血條（js/final-pillar.js）
   if (F.clock > .01) ffDrawBigClock(ctx, cv.width / 2, cv.height * .42, Math.min(cv.width, cv.height) * .16, F.clock, performance.now() / 1000);
 
   const e = F.boss;

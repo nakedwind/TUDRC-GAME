@@ -7832,5 +7832,29 @@ const SHARED_TILES = [
     "file": "images/01-station-hall/BG01-water.png",
     "w": 43,
     "h": 21
+  },
+  {
+    "id": "tile_mx5vbbzy",
+    "name": "pillar_core01",
+    "role": "floor",
+    "file": "images/01-station-hall/pillar_core01.png",
+    "w": 4,
+    "h": 11
+  },
+  {
+    "id": "tile_pillar_core02",
+    "name": "pillar_core02",
+    "role": "floor",
+    "file": "images/01-station-hall/pillar_core02.png",
+    "w": 4,
+    "h": 11
+  },
+  {
+    "id": "tile_pillar_core03",
+    "name": "pillar_core03",
+    "role": "floor",
+    "file": "images/01-station-hall/pillar_core03.png",
+    "w": 4,
+    "h": 11
   }
 ];

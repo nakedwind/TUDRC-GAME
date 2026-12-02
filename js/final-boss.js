@@ -15,7 +15,7 @@ const FINAL_BOSS = applyBossSettings('FINAL_BOSS', {
   thumb: 'images/monster/finalboss/BOSS.png',   // 怪物編輯器列表用的小圖
   // 出現在哪張地圖的哪一格（格子座標，可以有 .5＝兩格中間）
   maps: { 'map_f839e4e7-8234-4eed-9e74-8816d546689c': { c: 29.5, r: 29 } },   // 「03. 台北車站大廳（裂開2）」上方黑白格子地板區（18～42 欄、15～36 列）的中間偏下；影子在 29 列。地板裂開後改到 FINAL_FIGHT.platform（js/final-fight.js）
-  scale: 1,          // 大小（放大倍數；1＝原圖 311×342 像素，大約 8 格寬）
+  scale: 1.2,        // 大小（放大倍數；1＝原圖 311×342 像素，大約 8 格寬）
   hover: 28,         // 離地多高（像素）：影子在地上，本體飄在上面
   bob: 6,            // 整隻上下飄的幅度（像素）
   bobSpeed: 0.3,     // 整隻上下飄的速度（每秒幾趟；0.3＝大約 3 秒飄一趟）

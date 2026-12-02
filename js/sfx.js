@@ -119,6 +119,7 @@ const SFX = (() => {
     heartbeat: '玩家/心跳.mp3',
     achievement: '獎勵/升級.mp3',
     coin: '獎勵/經費入帳.wav',   // 戰鬥地圖一開始跳出經費卡（js/fund-card.js）：硬幣「叮叮」（tools/make_missing_sfx.py 合成）
+    glassBreak: '環境/破壞/玻璃破掉.mp3',   // 最終關卡的核心柱打破（跟玻璃破掉 3、4 一起播；js/final-pillar.js）
     glassBreak3: '環境/破壞/玻璃破掉3.mp3',
     glassBreak4: '環境/破壞/玻璃破掉4.mp3',
     oreMine: '環境/破壞/挖礦.mp3',   // 異質礦被破壞時（跟玻璃破掉一起播；js/ore.js）
@@ -243,7 +244,12 @@ const SFX = (() => {
     snakeRoar: '怪物/迴圈雙蛇/蛇大叫.mp3',       // 登場最後的大吼、地板裂開那一刻
     snakeHiss: '怪物/迴圈雙蛇/蛇偶爾叫.mp3',     // 打蛇王時偶爾叫一聲
     floorQuake: '怪物/迴圈雙蛇/地震.mp3',        // 地板裂開表演一開始的轟隆搖晃
-    timeSlow: '環境/起風.mp3',                 // 時間泥沼出現、溫特走進泥沼（暫用起風聲壓低＋回音，像時間被拉長）
+    timeTickSlow: '怪物/迴圈雙蛇/快速滴答.mp3',   // 溫特站在藍色（變慢）時間泥沼裡循環播放：跟快的同一個音檔、放慢播（倍速在怪物編輯器的時間泥沼 tickSlowRate，js/final-fight.js 的「時間泥沼的滴答聲」）
+    pillarNoise: '怪物/迴圈雙蛇/雜音.mp3',     // 最終關卡的核心柱打破後：畫面錯位、碎掉時的雜音（js/final-pillar.js）
+    timeSwamp: '怪物/迴圈雙蛇/時間之沼.mp3',     // 時間泥沼出現
+    timeRewind: '怪物/迴圈雙蛇/時間倒轉.mp3',    // 時間倒帶發招（開始變灰、時鐘出現）
+    timeRewindTick: '怪物/迴圈雙蛇/慢滴答.mp3',   // 時間倒帶倒著播的時候循環播放
+    timeTickFast: '怪物/迴圈雙蛇/快速滴答.mp3',   // 溫特站在紫色（變快）時間泥沼裡循環播放
     floorCrack: '怪物/迴圈雙蛇/地板裂開.mp3',     // 地板裂痕瞬間出現
     floorDrop: '怪物/迴圈雙蛇/地板掉下來.mp3',   // 下半塊地板突然掉下去
     milkfishKingStep: '戰鬥/heavy-walking-footsteps.mp3',   // 沉重的腳步
@@ -309,9 +315,9 @@ const SFX = (() => {
     'shotPistol', 'hitPistol', 'hitFlare', 'hitIncendiary', 'shotTranq', 'hitTranq', 'shotConfuse', 'hitConfuse', 'shotPaint', 'hitPaint', 'shotSplit', 'hitSplit', 'shotShock', 'hitShock', 'shotHeal', 'shotSticky', 'hitSticky', 'shotKnock', 'hitKnock', 'knockWall', 'storyPunch', 'storyPartyPopper', 'storyPartyHorn']);
   const jitter = amount => 1 + (Math.random() * 2 - 1) * amount;
   // 固定把某些音效播快／播慢（1.4＝音調高、比較短；0.8＝低沉）：同一個音檔做出不同的聲音
-  const SOUND_PITCH = { timeSlow: .5, clownfishSmallDeath: 1.6, mouseDeath: .72, milkfishKingRoar: .62, milkfishKingSpit: .7 };
+  const SOUND_PITCH = { clownfishSmallDeath: 1.6, mouseDeath: .72, milkfishKingRoar: .62, milkfishKingSpit: .7 };
   // 回音（老鼠死掉：被打的聲音壓低、加回音；放大用音效編輯器的音量倍率）：delay＝每次回音間隔（秒）、feedback＝每次剩幾成、wet＝回音音量
-  const SOUND_ECHO = { timeSlow: { delay: .25, feedback: .5, wet: .6 }, mouseDeath: { delay: .17, feedback: .45, wet: .55 }, eliteScream: { delay: .22, feedback: .5, wet: .65 }, capKingDeath: { delay: .22, feedback: .5, wet: .65 }, pearlElderDeath: { delay: .22, feedback: .5, wet: .65 }, milkfishKingRoar: { delay: .22, feedback: .5, wet: .65 } };   // eliteScream：鳥頭大隊長的尖叫，回音拉長一點，像在空曠的地下街迴盪
+  const SOUND_ECHO = { mouseDeath: { delay: .17, feedback: .45, wet: .55 }, eliteScream: { delay: .22, feedback: .5, wet: .65 }, capKingDeath: { delay: .22, feedback: .5, wet: .65 }, pearlElderDeath: { delay: .22, feedback: .5, wet: .65 }, milkfishKingRoar: { delay: .22, feedback: .5, wet: .65 } };   // eliteScream：鳥頭大隊長的尖叫，回音拉長一點，像在空曠的地下街迴盪
   // BOSS 的嗓音（被打、死掉、吼叫、尖叫…；BOSS 借用一般怪物的配音時用 bossSfxAt 播）：比一般怪物低沉、大聲、有回音
   //   數值在「音效編輯器」的「👑 BOSS 嗓音」調，存在 data/sound-settings.js 的 bossVoice：
   //   pitch＝播放速度（越小越低沉；那個音效自己在 SOUND_PITCH 有設的話照它自己的）、gain＝音量倍率、
@@ -715,7 +721,7 @@ const BOSS_VOICE_SAMPLES = {
   POOL_BOSS: [['clownfishHurt', '被打'], ['clownfishDeath', '死掉']],
   FISH_KING: [['fishHurt', '被打、暴怒、擱淺、麻痺'], ['fishDeath', '死掉']],
   MILKFISH_KING: [['milkfishKingRoar', '甦醒吼叫、衝撞、跳躍'], ['milkfishHurt', '被打'], ['milkfishDeath', '死掉']],
-  FINAL_BOSS: [['snakeEntrance', '登場（亮起蛇眼）'], ['snakeRoar', '大叫（登場、地板裂開）'], ['snakeHiss', '偶爾叫'], ['corrosionImpact', '大吼的衝擊、倒帶警告'], ['bigBoom', '裂地、死掉的轟隆'], ['timeSlow', '時間泥沼']],
+  FINAL_BOSS: [['snakeEntrance', '登場（亮起蛇眼）'], ['snakeRoar', '大叫（登場、地板裂開）'], ['snakeHiss', '偶爾叫'], ['corrosionImpact', '大吼的衝擊'], ['bigBoom', '裂地、死掉的轟隆'], ['timeTickSlow', '時間泥沼（慢）滴答'], ['timeTickFast', '時間泥沼（快）滴答'], ['pillarNoise', '核心柱打破後的雜音'], ['timeSwamp', '時間泥沼出現'], ['timeRewind', '時間倒帶發招'], ['timeRewindTick', '時間倒帶倒著播（慢滴答）']],
 };
 // 這隻怪物是哪一隻 BOSS（嗓音代號）；不是 BOSS＝false
 function bossVoiceKey(e) {

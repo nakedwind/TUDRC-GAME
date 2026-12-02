@@ -256471,6 +256471,12 @@ const BATTLE_MAPS = [
         "r": 27,
         "layer": "ground6",
         "oy": -8.666667
+      },
+      {
+        "id": "tile_mx5vbbzy",
+        "c": 28,
+        "r": 22,
+        "layer": "object3"
       }
     ],
     "solid": [
