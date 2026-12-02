@@ -47,7 +47,13 @@ function hangiCapSpot(minFromPlayer) {
         if (!inGrid(c + dc, r + dr) || wallAt(spawnFloorAt(c, r), c + dc, r + dr) || G.grid[(c + dc) + ',' + (r + dr)]) { nearWall = true; break; }
     if (nearWall) continue;
     const [x, y] = center(c, r);
-    if (onFloorDo(spawnFloorAt(c, r), () => enemyBlocked(x, y))) continue;
+    const floor = spawnFloorAt(c, r);
+    if (onFloorDo(floor, () => enemyBlocked(x, y))) continue;
+    // 溫特整個身體站得下的地方才放：紅格／橘框的像素微調、薄牆、側面手扶梯的外殼、深水……身體範圍內都不能碰到（js/game.js 的 playerBlocked）
+    if (typeof playerBlocked === 'function' && playerBlocked(x, y, { x, y, floor })) continue;
+    // 不放在樓梯、手扶梯上（會把上下樓的路堵死）
+    if (typeof rampCells !== 'undefined' && rampCells.has(c + ',' + r)) continue;
+    if (typeof escalatorSideBody === 'function' && escalatorSideBody(x, y)) continue;
     if (p && Math.hypot(p.x - x, p.y - y) < minFromPlayer * CELL) continue;
     if (G.hangiCaps.some(cap => Math.hypot(cap.x - x, cap.y - y) < 4 * CELL)) continue;   // 帽子之間不要擠在一起
     if ([...G.enemies, ...G.towers].some(o => Math.hypot(o.x - x, o.y - y) < CELL * 1.2)) continue;   // 不要壓在怪物、隊員身上
@@ -64,6 +70,13 @@ function placeHangiCap(minFromPlayer) {
 }
 // 這一格是不是關著的順順宮帽（怪物移動、找路用；js/enemy-ai.js）
 function hangiCapAt(c, r) { const o = G.grid && G.grid[c + ',' + r]; return !!(o && o.kind === 'hangiCap'); }
+// 還沒打開的順順宮帽算幾隻異質體：帽子裡藏著夯吉寶，所以跟怪物一樣要算進去
+// （徹底控制、勝利條件、結算畫面「還剩幾隻」、小地圖的異質體數量都用這個，js/core-clear.js 的 hiddenEnemiesLeft）
+// 一頂帽子算 1 隻；順順宮主的大宮帽不算（那邊有自己的核心和大夯吉寶，js/elite-cap-king.js）
+function hangiCapLurkerCount() {
+  const caps = typeof G !== 'undefined' && G && liveHangiCaps();
+  return caps ? caps.filter(cap => !cap.boss && cap.state === 'closed').length : 0;
+}
 
 // ---- 每幀更新（game.js 的 update 呼叫）----
 // 帽子跟夯吉寶綁在一起：這張地圖真的會生成夯吉寶（地圖編輯器「這張地圖的異質體」有勾、怪物資料裡也有）才有帽子。
@@ -99,7 +112,9 @@ function updateHangi(dt) {
   }
   G.hangiCaps = G.hangiCaps.filter(cap => cap.boss || cap.state === 'closed' || cap.t < HANGI_CAP.openStay);
   G.hangiRespawnT -= dt;
-  if (G.hangiRespawnT <= 0) {
+  // 異質核心全部打破之後就不再冒新帽子（帽子算怪物，一直冒出來就永遠清不完、沒辦法徹底控制）
+  const coresCleared = G.cores && G.cores.length && G.cores.every(c => c.dead);
+  if (G.hangiRespawnT <= 0 && !coresCleared) {
     G.hangiRespawnT = hbRand(HANGI_CAP.respawnEvery);
     if (G.hangiCaps.filter(cap => !cap.boss && cap.state === 'closed').length < HANGI_CAP.max) placeHangiCap(HANGI_CAP.minDistFromPlayer);
   }

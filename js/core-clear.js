@@ -125,12 +125,12 @@ function checkCoreClear(dt = 0) {
     if (G.coreClearWait < CORE_CLEAR.resultDelay) return;
     G.coreClearShown = true;
     if (G.battle) G.battle.coreClearTime = G.battle.time;   // 記下核心全破時用了多久（結算畫面顯示）
-    if (G.enemies.length === 0 && !(typeof burrowLurkerCount === 'function' ? burrowLurkerCount() : 0)) markFullControl(true);
+    if (G.enemies.length === 0 && !hiddenEnemiesLeft()) markFullControl(true);
     win();                            // 記勝利、任務完成、結算畫面（js/game.js、js/missions.js）
     addCoreClearChoices();
     return;
   }
-  if (!G.fullControl && !G.over && G.enemies.length === 0 && !(typeof burrowLurkerCount === 'function' ? burrowLurkerCount() : 0)) markFullControl(false);   // 留下來把異質體清光了
+  if (!G.fullControl && !G.over && G.enemies.length === 0 && !hiddenEnemiesLeft()) markFullControl(false);   // 留下來把異質體清光了
   if (G.fullControl && !G.fullControlShown && !G.over) {   // 留下來清光了：等一下（先看橫幅）再跳徹底控制的結算畫面
     G.fullControlWait = (G.fullControlWait || 0) + dt;
     if (G.fullControlWait >= CORE_CLEAR.resultDelay) showFullControlResult();
@@ -159,9 +159,14 @@ function markFullControl(quiet) {
   systemNotice('✓ ' + coreClearMapName() + ' 已徹底控制');
   if (typeof sfx === 'function') sfx('win');
 }
-// 這張地圖還剩幾隻異質體（活著的怪物＋躲在地底的老鼠）：結算畫面、右下角小地圖（帶異質探測器時，js/tpad-map.js）共用這一個算法
+// 躲起來、還沒現身的異質體：地底的老鼠（js/burrowing-mouse.js）＋還沒打開的順順宮帽（裡面藏著夯吉寶，js/hangi-bao.js）
+// 勝利條件（js/game.js）、徹底控制、還剩幾隻都要算進去
+function hiddenEnemiesLeft() {
+  return (typeof burrowLurkerCount === 'function' ? burrowLurkerCount() : 0) + (typeof hangiCapLurkerCount === 'function' ? hangiCapLurkerCount() : 0);
+}
+// 這張地圖還剩幾隻異質體（活著的怪物＋躲起來的）：結算畫面、右下角小地圖（帶異質探測器時，js/tpad-map.js）共用這一個算法
 function fieldEnemiesLeft() {
-  return G.enemies.filter(e => !e.dead && e.hp > 0).length + (typeof burrowLurkerCount === 'function' ? burrowLurkerCount() : 0);
+  return G.enemies.filter(e => !e.dead && e.hp > 0).length + hiddenEnemiesLeft();
 }
 // 結算畫面：統計最上面寫剩幾隻異質體；「返回應變中心」旁邊多一個「留下來繼續探索」
 function addCoreClearChoices() {

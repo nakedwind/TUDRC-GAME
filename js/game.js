@@ -1101,6 +1101,7 @@ function acidHazardAt(t, x, y, pad = 0) {
   if (!t || t.berserk) return false;
   if (t.type !== 'avaren') for (const pool of G.acidPools || []) if (pool.t > 0 && fieldHits(pool.floor, t) && acidPoolDist(pool, x, y) < pool.r + pad) return true;
   for (const pool of G.spitPools || []) if (pool.t > 0 && fieldHits(pool.floor, t) && acidPoolDist(pool, x, y) < pool.r + pad) return true;
+  if (typeof ffVenomAt === 'function' && ffVenomAt(x, y, pad)) return true;   // 最終 BOSS 的毒液池（js/final-fight.js）
   return false;
 }
 // 隊友避開酸液：站在裡面／貼邊時，照 sentryFireExit 找最近走得出去的格子走出去（跟火海一樣；暴走中不避）
@@ -2820,7 +2821,7 @@ function update(dt) {
   if (G.baseLostT > 0 && !G.over) { G.baseLostT -= dt; if (G.baseLostT <= 0) lose('base'); }   // 基地被打壞：等一下才跳失敗
   if (typeof updateCoreKeyDrops === 'function') updateCoreKeyDrops(dt);   // 核心掉出的異質鑰匙：落地、幾秒後自動收進背包（js/core-clear.js）
   if (typeof checkCoreClear === 'function') checkCoreClear(dt);
-  else if (!MAP_SAFE && G.cores.length && G.cores.every(c=>c.dead) && G.enemies.length===0 && !(typeof burrowLurkerCount === 'function' ? burrowLurkerCount() : 0)) win();   // 地底的老鼠也要清掉
+  else if (!MAP_SAFE && G.cores.length && G.cores.every(c=>c.dead) && G.enemies.length===0 && !(typeof hiddenEnemiesLeft === 'function' ? hiddenEnemiesLeft() : 0)) win();   // 地底的老鼠、還沒打開的順順宮帽也要清掉（js/core-clear.js）
   if (typeof updateVines === 'function') updateVines(dt);   // 垂吊藤蔓：抓人、拉上去、丟回地面（js/vines.js；放最後，被吊著時扣的血補回來）
   updateHUD();
 }

@@ -302,7 +302,7 @@
   <script src="data/npc-locations.js?v=floornames-20261021"></script> <!-- 2a. 基地裡每個人平時在哪張地圖、哪一區（依章節） -->
   <script src="js/dialogue-data.js?v=winterlines-20261127"></script>
   <script src="js/mate-hurt-talk.js?v=vinetalk-20261105"></script>   <!-- 隊友被怪物攻擊時頭上冒泡泡（台詞在 data/dialogues.js） -->
-  <script src="data/monsters.js?v=face1-20261202"></script>  <!-- 2b. 怪物種類與數值 -->
+  <script src="data/monsters.js?v=sigil4-20261202"></script>  <!-- 2b. 怪物種類與數值 -->
   <script src="js/monster-data.js?v=elite2-20261201"></script>
   <!-- 3. 物件編輯器會直接改寫的資料（障礙物、裝飾、異質礦、置物箱）：每次都重新讀，編輯器存檔後重新整理遊戲就看得到，不會讀到瀏覽器記住的舊檔 -->
   <script>(() => { const v = Date.now(); for (const f of ['storage-boxes', 'ores', 'objects', 'decorations']) document.write('<script src="data/' + f + '.js?v=' + v + '"><\/script>'); })();</script>
@@ -369,7 +369,7 @@
   <script src="js/elite-bird-head.js?v=voice-20261201"></script> <!-- 9f2b. 菁英鳥頭人「鳥頭大隊長」：守核心、大叫、穿透衝撞、3 隻手下 -->
   <script src="js/pearl-kid.js?v=placefloor-20261115"></script> <!-- 9f3. 珍珠小童：飄浮、噴珍珠、生氣狀態 -->
   <script src="js/pearl-elder.js?v=voice-20261201"></script> <!-- 9f3b. 菁英珍珠小童「珍珠大童」：抱著核心閒晃、閉殼降珍珠、大珍珠掩體可推動撞擊 -->
-  <script src="js/hangi-bao.js?v=monstercfg-20261127"></script> <!-- 9f4. 順順宮帽＆夯吉寶：黑暗中的帽子、迴力鏢帽子 -->
+  <script src="js/hangi-bao.js?v=capspot-20261202"></script> <!-- 9f4. 順順宮帽＆夯吉寶：黑暗中的帽子、迴力鏢帽子 -->
   <script src="js/elite-cap-king.js?v=voice-20261201"></script> <!-- 9f4a. 菁英 BOSS「順順宮主」：核心躲在大宮帽裡、大夯吉寶、蓋杯子洗牌 -->
   <script src="js/street-vehicles.js?v=floor-20261202"></script> <!-- 9f4b. K56 路邊會暴衝的機車、腳踏車：敵我都撞飛 -->
   <script src="js/fish-head.js?v=camprisk-20261130"></script> <!-- 9f5. 魚頭君：噴水擊退、去滅火、水漬和積水 -->
@@ -405,9 +405,9 @@
   <script src="js/oil-barrels.js?v=blog-20261201"></script> <!-- 9h. 油桶／油箱：爆炸、漏油、燃燒 -->
   <script src="js/flicker-light.js?v=ledflicker-20261113"></script> <!-- 9n. 不穩定的日光燈：閃爍、跳電、嗡嗡聲、火花 -->
   <script src="js/fog.js?v=fogglow-20261126"></script> <!-- 9n2. 起霧：遠處白茫茫、飄動的霧團（地圖編輯器設定） -->
-  <script src="js/final-boss.js?v=face2-20261202"></script> <!-- 9n3. 最終 BOSS：台北車站大廳中心飄著的雙蛇核心（目前只有外觀） -->
+  <script src="js/final-boss.js?v=hover1-20261202"></script> <!-- 9n3. 最終 BOSS：台北車站大廳中心飄著的雙蛇核心（目前只有外觀） -->
   <script src="js/final-stage.js?v=ffelite-20261201"></script> <!-- 9n4. 最終關卡：台北車站大廳的塔防波次（準備時間、倒數、核心倒帶長回來） -->
-  <script src="js/final-fight.js?v=face1-20261202"></script> <!-- 9n5. 最終 BOSS 戰：登場表演、招式、地板裂開、打倒 -->
+  <script src="js/final-fight.js?v=sigil4-20261202"></script> <!-- 9n5. 最終 BOSS 戰：登場表演、招式、地板裂開、打倒 -->
   <script src="js/vines.js?v=ferryred-20261126"></script> <!-- 9n3. 森林的垂吊藤蔓：碰到被拉上去、再丟回地面（地圖編輯器擺放） -->
   <script src="js/loofah-queen.js?v=voice-20261201"></script> <!-- 9n4. 菁英絲瓜小姐「絲瓜女王」：踏地垂下藤蔓、核心吊在頭上、農田長藤蔓 -->
   <script src="js/milkfish-king.js?v=voice-20261201"></script> <!-- 9n5. 菁英 BOSS「虱目魚王」：吞核心保護、吃建築和隊友再吐出來砸人（G11區） -->
@@ -481,10 +481,10 @@
   <script src="js/ui-layout.js?v=fundcard2-20261115"></script>   <!-- 套用上面的 UI 版面 -->
   <script src="js/save-restore.js?v=restore2-20261114"></script>   <!-- 設定→存檔：匯出／匯入存檔、找回進度 -->
   <script src="js/boss-core-link.js?v=corelink4-20261129"></script>   <!-- BOSS 守護的核心：BOSS 活著打不破、核心護盾、核心血越低 BOSS 越脆（在各 BOSS 之後、game.js 之前） -->
-  <script src="js/game.js?v=escsolid-20261202"></script>         <!-- 10. 遊戲主邏輯（啟動遊戲，必須最後） -->
+  <script src="js/game.js?v=venom1-20261202"></script>         <!-- 10. 遊戲主邏輯（啟動遊戲，必須最後） -->
   <script src="js/leader-skills.js?v=firstaid-area-20261129"></script>   <!-- 艾德林帶隊：範圍補血疏導、隊長的補給（兵分兩路） -->
   <script src="js/dialogue-click.js?v=dlgclick-20261028"></script>   <!-- 對話框：點畫面任何地方都能換下一句 -->
-  <script src="js/core-clear.js?v=finalstage-20261130"></script>   <!-- 核心全破：異質鑰匙、結算、留下來清場、徹底控制 -->
+  <script src="js/core-clear.js?v=capcount-20261202"></script>   <!-- 核心全破：異質鑰匙、結算、留下來清場、徹底控制 -->
   <script src="js/graffiti.js?v=oneloot-20261119"></script>   <!-- 塗鴉筆：在牆上、地板、物品上畫記號 -->
   <script src="js/quick-slots.js?v=firstaid-area-20261129"></script>   <!-- 下方快捷欄 1～0：把背包的道具拖進去（必須在 shop、backpack、equipment、graffiti 之後） -->
   <script src="js/hover-tip.js?v=hovertip-20261023"></script>   <!-- 懸停提示：快捷欄、建造欄的小道具，游標停 0.2 秒出現（上方框＝效果、下方＝名稱） -->

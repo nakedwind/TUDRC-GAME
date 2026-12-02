@@ -1997,7 +1997,7 @@ const BOSS_SETTINGS_DEFAULT = {
   },
   "FINAL_BOSS": {
     "scale": 1,
-    "hover": 56,
+    "hover": 28,
     "bob": 6,
     "bobSpeed": 0.3,
     "groups": {
@@ -2066,13 +2066,14 @@ const BOSS_SETTINGS_DEFAULT = {
     "crackAt": 0.8,
     "platform": [
       30,
-      23
+      25
     ],
     "hitBox": {
       "w": 190,
       "h": 250,
       "up": 40
     },
+    "range": 20,
     "attackEvery": [
       7,
       11
@@ -2091,6 +2092,18 @@ const BOSS_SETTINGS_DEFAULT = {
       "radius": 72,
       "damage": 22,
       "chance": 0.45
+    },
+    "venom": {
+      "chance": 0.3,
+      "roar": 1.2,
+      "count": 3,
+      "r": 100,
+      "spread": 5,
+      "grow": 0.8,
+      "life": 9,
+      "tick": 0.5,
+      "damage": 6,
+      "mobDamage": 10
     },
     "intro": {
       "dark": 2.4,
@@ -2174,7 +2187,14 @@ const BOSS_SETTINGS_DEFAULT = {
         4
       ],
       "alpha": 0.62,
-      "fade": 0.6
+      "fade": 0.6,
+      "near": 10,
+      "stay": 15,
+      "rest": [
+        1.2,
+        2.2
+      ],
+      "max": 3
     },
     "pBird": {
       "aim": 1.3,
@@ -2240,6 +2260,14 @@ const BOSS_SETTINGS_DEFAULT = {
       ],
       "up": 260,
       "wallDamage": 6
+    },
+    "sigil": {
+      "size": 360,
+      "time": 2,
+      "spin": 0,
+      "flat": 0.5,
+      "alpha": 0.9,
+      "glow": 1
     },
     "waterChance": 0.6,
     "pMilk": {
