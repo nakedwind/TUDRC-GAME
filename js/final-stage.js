@@ -51,7 +51,7 @@ function updateFinalStage(dt) {
   if (!S.started) {
     if (S.t < FINAL_STAGE.prepTime) return;
     S.started = true;
-    coreBannerSafe('異質體開始進攻', '核心就是出怪口：打破可以暫時擋住，但會被倒帶長回來', '#ff5a6e');
+    coreBannerSafe('異質體開始進攻', '', '#ff5a6e');   // 只顯示大標，不要小標
     if (typeof systemNotice === 'function') systemNotice('異質體開始從核心湧出，守住營地！', true);
   }
   if (!S.woke) {

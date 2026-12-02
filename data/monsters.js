@@ -2371,9 +2371,11 @@ const BOSS_SETTINGS_DEFAULT = {
         55
       ],
       "record": 10,
-      "warn": 2.2,
-      "play": 1.6,
-      "minLoss": 0.03
+      "warn": 3,
+      "play": 5.5,
+      "minLoss": 0.03,
+      "slowTo": 0.12,
+      "hold": 0.7
     }
   },
   "WATER_MONSTERS": {

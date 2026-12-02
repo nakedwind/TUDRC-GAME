@@ -209,9 +209,15 @@ function updatePoolTideNotice(s, dt) {
 // 畫面中上方的提醒（js/render.js 在異質核心的大橫幅之後呼叫）：照 js/core-frenzy.js 的甦醒大橫幅，小一號、顏色淡一些
 function drawPoolTideNotice(ctx, cv) {
   const n = typeof G !== 'undefined' && G && !G.over && G.poolTide && G.poolTide.map === MAP ? G.poolTide.notice : null; if (!n) return;
+  drawSmallBanner(ctx, cv, POOL_TIDE.notice[n.kind], n.t, n.out, POOL_TIDE.notice.y);
+}
+// 小橫幅（畫面中上方一條左右淡出的深藍帶子＋一行字）：水位提醒、最終 BOSS 的「時間被倒回了…」共用
+//   t＝出現了幾秒（滑進來、字一明一暗用）、out＝開始消失了幾秒（沒有＝還沒要消失）、y＝在畫面高度的哪裡（.2＝從上面算 20%）
+function drawSmallBanner(ctx, cv, text, t, out, y) {
+  const n = { t, out };
   const inT = .35, outT = .35;
   const k = n.out ? Math.max(0, 1 - n.out / outT) : Math.min(1, n.t / inT);
-  const ease = 1 - (1 - k) * (1 - k), cy = cv.height * POOL_TIDE.notice.y, bh = 52 * ease;
+  const ease = 1 - (1 - k) * (1 - k), cy = cv.height * (y ?? .2), bh = 52 * ease;
   ctx.save();
   const band = ctx.createLinearGradient(0, 0, cv.width, 0);   // 左右淡出的深藍底
   band.addColorStop(0, 'rgba(6,18,30,0)'); band.addColorStop(.3, 'rgba(6,18,30,.55)'); band.addColorStop(.7, 'rgba(6,18,30,.55)'); band.addColorStop(1, 'rgba(6,18,30,0)');
@@ -222,7 +228,7 @@ function drawPoolTideNotice(ctx, cv) {
   ctx.fillRect(cv.width * .25, cy - bh / 2, cv.width * .5, 1); ctx.fillRect(cv.width * .25, cy + bh / 2 - 1, cv.width * .5, 1);
   ctx.globalAlpha = ease * (.78 + .22 * Math.sin(n.t * 6));   // 字輕輕一明一暗
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 26px "Microsoft JhengHei", sans-serif';
-  ctx.fillStyle = '#d4ecff'; ctx.fillText(POOL_TIDE.notice[n.kind], cv.width / 2 + (1 - ease) * 40, cy + 1);
+  ctx.fillStyle = '#d4ecff'; ctx.fillText(text, cv.width / 2 + (1 - ease) * 40, cy + 1);
   ctx.restore();
 }
 // 在深水區裡、沒坐救生圈、還站得起來的隊友

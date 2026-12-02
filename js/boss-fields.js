@@ -805,7 +805,7 @@ const BOSS_FIELD_ROWS = {"ELITE_BIRD":[{"d":0,"t":"以原型鳥頭人（data/mon
 {"d":0,"t":"淹水時從水裡生出幾隻水中怪物（魚頭君、虱目魚小子、比基尼小丑魚…；退水時沒打完的消失）   // 幻影花蓮老鼠王：地面隆起幾秒後拳頭衝出來、拳頭停幾秒、範圍（像素）、傷害（再乘難度）、每個目標幾拳、一拳接一拳間隔幾秒   // 幻影絲瓜女王：出現後幾秒踏地、藤蔓預告幾秒、藤蔓範圍（像素）、傷害（再乘難度）、留幾秒才消失（地板裂開後改成垂下傳送藤蔓）","k":[["floodMobs.count","floodMobs．count"]]},
 {"d":0,"t":"打蛇王時每隔幾秒叫一聲（最短～最長；音檔在音效編輯器的「打蛇王時偶爾叫」）","k":[["hissEvery","hissEvery"]]},
 {"d":0,"t":"打蛇王時從時間裂縫叫菁英體：開打後幾秒第一次、之後每隔幾秒、蛇王血多時一次幾隻、血少時一次幾隻、場上最多幾隻菁英、出現在目標幾格外（最近～最遠）","k":[["elites.first","elites．first"],["elites.every","elites．every"],["elites.few","elites．few"],["elites.many","elites．many"],["elites.max","elites．max"],["elites.near","elites．near"]]},
-{"d":0,"t":"時間倒帶：開打後幾秒才可能第一次、之後每隔幾秒（最短～最長）、記住並退回幾秒前、預告幾秒、倒著播幾秒、最近這段要被打掉幾成血才發動（.03＝3%）   // 傳送藤蔓：一次幾條、留幾秒、垂在裂縫下方第幾～幾列、丟到蛇王下方第幾～幾列、左右幾格內","k":[["rewind.first","rewind．first"],["rewind.every","rewind．every"],["rewind.record","rewind．record"],["rewind.warn","rewind．warn"],["rewind.play","rewind．play"],["rewind.minLoss","rewind．minLoss"]]}],
+{"d":0,"t":"時間倒帶：開打後幾秒才可能第一次、之後每隔幾秒（最短～最長）、記住並退回幾秒前、預告幾秒（這段時間全場慢慢變慢）、倒著播幾秒（一開始慢慢倒、中間快、最後慢下來，看得清楚）、最近這段要被打掉幾成血才發動（.03＝3%）、預告結束時全場剩幾倍速（.12＝快停住了）、變慢之後停住幾秒才開始倒帶   // 傳送藤蔓：一次幾條、留幾秒、垂在裂縫下方第幾～幾列、丟到蛇王下方第幾～幾列、左右幾格內","k":[["rewind.first","rewind．first"],["rewind.every","rewind．every"],["rewind.record","rewind．record"],["rewind.warn","rewind．warn"],["rewind.play","rewind．play"],["rewind.minLoss","rewind．minLoss"],["rewind.slowTo","rewind．slowTo"],["rewind.hold","rewind．hold"]]}],
 "WATER_MONSTERS":[{"d":0,"t":"這四種怪物生出來時，有幾成改生在深水裡（0＝都不生在水裡）","k":[["spawnChance","spawnChance"]]},
 {"d":0,"t":"生在水裡的地方離溫特至少幾格","k":[["spawnMin","spawnMin"]]},
 {"d":0,"t":"離溫特最多幾格（太遠的水池不生）","k":[["spawnMax","spawnMax"]]},

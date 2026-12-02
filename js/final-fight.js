@@ -58,7 +58,7 @@ const FINAL_FIGHT = applyBossSettings('FINAL_FIGHT', {
   floodMobs: { count: 4 },   // 淹水時從水裡生出幾隻水中怪物（魚頭君、虱目魚小子、比基尼小丑魚…；退水時沒打完的消失）   // 幻影花蓮老鼠王：地面隆起幾秒後拳頭衝出來、拳頭停幾秒、範圍（像素）、傷害（再乘難度）、每個目標幾拳、一拳接一拳間隔幾秒   // 幻影絲瓜女王：出現後幾秒踏地、藤蔓預告幾秒、藤蔓範圍（像素）、傷害（再乘難度）、留幾秒才消失（地板裂開後改成垂下傳送藤蔓）
   hissEvery: [8, 15],   // 打蛇王時每隔幾秒叫一聲（最短～最長；音檔在音效編輯器的「打蛇王時偶爾叫」）
   elites: { first: 15, every: [18, 26], few: [1, 2], many: [2, 3], max: 4, near: [4, 8] },   // 打蛇王時從時間裂縫叫菁英體：開打後幾秒第一次、之後每隔幾秒、蛇王血多時一次幾隻、血少時一次幾隻、場上最多幾隻菁英、出現在目標幾格外（最近～最遠）
-  rewind: { first: 30, every: [40, 55], record: 10, warn: 2.2, play: 1.6, minLoss: .03 },   // 時間倒帶：開打後幾秒才可能第一次、之後每隔幾秒（最短～最長）、記住並退回幾秒前、預告幾秒、倒著播幾秒、最近這段要被打掉幾成血才發動（.03＝3%）   // 傳送藤蔓：一次幾條、留幾秒、垂在裂縫下方第幾～幾列、丟到蛇王下方第幾～幾列、左右幾格內
+  rewind: { first: 30, every: [40, 55], record: 10, warn: 3, play: 5.5, minLoss: .03, slowTo: .12, hold: .7 },   // 時間倒帶：開打後幾秒才可能第一次、之後每隔幾秒（最短～最長）、記住並退回幾秒前、預告幾秒（這段時間全場慢慢變慢）、倒著播幾秒（一開始慢慢倒、中間快、最後慢下來，看得清楚）、最近這段要被打掉幾成血才發動（.03＝3%）、預告結束時全場剩幾倍速（.12＝快停住了）、變慢之後停住幾秒才開始倒帶   // 傳送藤蔓：一次幾條、留幾秒、垂在裂縫下方第幾～幾列、丟到蛇王下方第幾～幾列、左右幾格內
 });
 const FF_LAYER = { before: '原本地板', after: '裂開後地板', water: '淹水' };   // 地圖編輯器的圖層名稱有這幾個字就是那一層（淹水＝「淹水區」：淹水時才顯示，也決定哪些格子會淹水）
 const ffOn = () => typeof FINAL_STAGE !== 'undefined' && typeof fsOn === 'function' && fsOn();
@@ -439,9 +439,10 @@ function ffDrawVenoms(ctx) {
 // 一般特效和子彈（火花、碎屑、灰塵……飛進泥沼就慢下來）、蛇王的落石、幻影的落石和珍珠、毒液池
 // 別的程式要問「這一點的時間是幾倍速」就呼叫 timeScaleAt(x, y, mob)：沒有泥沼＝1
 function timeScaleAt(x, y, mob) {
-  const F = G && G.finalFight, list = F && F.slows; if (!list || !list.length) return 1;
-  const S = FINAL_FIGHT.slow; if (mob && !S.mobs) return 1;
-  let k = 1;
+  const F = G && G.finalFight, rw = F && F.rw && F.rw.slowK != null ? F.rw.slowK : 1;   // 時間倒帶發動前：全場（溫特、隊員、怪物、特效）慢慢變慢
+  const list = F && F.slows; if (!list || !list.length) return rw;
+  const S = FINAL_FIGHT.slow; if (mob && !S.mobs) return rw;
+  let k = rw;
   for (const v of list) {
     if (v.t < v.grow) continue;   // 還在浮現：還沒開始變慢／變快
     if (ffVenomDist(v, x, y) > v.r) continue;
@@ -1126,8 +1127,8 @@ function finalStampWaterline(ctx, s) {
 
 // ---- 時間倒帶（階段 C）----
 // 蛇王一直記住最近 record 秒的狀態（每 0.1 秒記一筆）。最近這段時間被打掉夠多血（minLoss）就發動：
-//   ① 預告 warn 秒：畫面慢慢變灰、中間時鐘倒轉（遊戲照常進行）
-//   ② 戰場停住，這段時間倒著快轉 play 秒給玩家看（人、怪、蛇王的血條都倒著跑）
+//   ① 預告 warn 秒：畫面慢慢變灰、中間的時鐘浮現，全場的人和怪越走越慢（剩 slowTo 倍速）、時鐘的指針也越轉越慢
+//   ② 戰場停住 hold 秒（指針停下來），然後這段時間倒著播 play 秒給玩家看（人、怪、蛇王的血條都倒著跑；慢慢開始、中間快、最後慢下來）
 //   ③ 全部退回 record 秒前：
 //      會退回＝蛇王的血、怪物（死掉的會回來、這段時間才出生的消失）、溫特和隊員的位置和血、泳圈
 //      不會退回＝營地的血、被打壞的建築、彈藥、補給品、錢；這段時間蓋的建築會消失（錢不還）
@@ -1168,25 +1169,31 @@ function ffRwWarnStep(dt) {
   W.t += dt;
   const k = Math.min(1, W.t / R.warn);
   F.gray = Math.max(F.gray, .75 * k); F.clock = Math.max(F.clock, Math.min(1, k * 2));
+  W.slowK = 1 - (1 - R.slowTo) * ffEase(k);   // 全場越來越慢（timeScaleAt 會乘上這個）
+  F.clockAng = (F.clockAng || 0) + dt * 2.5 * W.slowK;   // 時鐘指針往前走，跟著越走越慢
   ffRwRecord(dt);   // 預告的這段也記（退回的是「現在」往前算 record 秒）
   if (W.t < R.warn || W.phase !== 'warn') return;
   W.phase = 'play'; W.t = 0;
   W.snaps = F.rwHist.slice();   // 從新到舊倒著播
   const p = G.player;
-  const ok = typeof startBossCinema === 'function' && startBossCinema({ focus: p ? { x: p.x, y: p.y } : ffBodyCenter(), tick: ffRwPlayTick, bars: 0, done: () => !F.rw || F.rw.phase !== 'play', holdAfter: .2, maxTime: R.play + 3, zoom: 1, bars: 0 });
+  const ok = typeof startBossCinema === 'function' && startBossCinema({ focus: p ? { x: p.x, y: p.y } : ffBodyCenter(), tick: ffRwPlayTick, bars: 0, done: () => !F.rw || F.rw.phase !== 'play', holdAfter: .2, maxTime: R.play + (R.hold || 0) + 3, zoom: 1, bars: 0 });
   if (!ok) ffRwApply(W.snaps[0]);
 }
 // ② 倒著快轉：照紀錄把每個人放回那一刻的位置
 function ffRwPlayTick(dt) {
   const F = G.finalFight, W = F && F.rw; if (!W || W.phase !== 'play') return;
   const R = FINAL_FIGHT.rewind;
-  W.t += dt;
-  const k = Math.min(1, W.t / R.play), n = W.snaps.length;
+  W.t += dt; W.slowK = R.slowTo;
+  const hold = R.hold || 0, n = W.snaps.length;
+  F.gray = .75; F.clock = 1;
+  if (W.t < hold) { ffRwShow(W.snaps[n - 1]); return; }   // 先停住一下：指針停下來
+  if (!W.noise) { W.noise = true; if (typeof sfx === 'function') sfx('pillarNoise'); }   // 開始倒帶的那一刻：播跟核心柱破掉一樣的雜音（音效編輯器的 pillarNoise）
+  const u = Math.min(1, (W.t - hold) / R.play), k = ffEase(u);   // 慢慢開始倒、中間快、最後慢下來
   const snap = W.snaps[Math.max(0, Math.round((n - 1) * (1 - k)))];
   ffRwShow(snap);
-  F.gray = .75; F.clock = 1;
-  if (typeof addShake === 'function') addShake(1.5);
-  if (k >= 1) ffRwApply(W.snaps[0]);
+  F.clockAng = (F.clockAng || 0) - dt * (2 + 16 * Math.sin(u * Math.PI));   // 指針倒轉，中間轉最快
+  if (typeof addShake === 'function') addShake(.6 + 1.2 * Math.sin(u * Math.PI));
+  if (u >= 1) ffRwApply(W.snaps[0]);
 }
 // 把畫面上的人、怪放到某一筆紀錄的樣子（倒帶表演用，也用在最後退回）
 function ffRwShow(s) {
@@ -1215,12 +1222,13 @@ function ffRwApply(s) {
   F.shots = []; F.warns = []; F.slams = []; F.phantoms = []; F.pearls = []; F.roots = []; F.hats = []; F.circles = []; F.dustz = []; F.fists = []; F.lobs = []; F.venoms = []; F.venomRoar = null; F.slows = []; F.slowRoar = null;   // 倒帶：幻影和還沒砸下來的東西都消失
   F.rwHist = []; F.rwTime = 0; F.rwClock = 0;
   const [lo, hi] = FINAL_FIGHT.rewind.every; F.rwT = lo + Math.random() * Math.max(0, hi - lo);
-  F.rw = { phase: 'out', t: 0 };
+  F.rw = { phase: 'out', t: 0, slowK: FINAL_FIGHT.rewind.slowTo };   // 退回之後時間慢慢恢復正常
   if (typeof addShake === 'function') addShake(8);
   if (typeof sfxAt === 'function' && F.pos) sfxAt('bigBoom', F.pos.x, F.pos.y, .6, 'ff-rw-done');
-  if (typeof systemNotice === 'function') systemNotice('時間被倒回 ' + FINAL_FIGHT.rewind.record + ' 秒前了！（用掉的彈藥和補給品不會回來）', true);
+  F.rwNotice = { at: performance.now() };   // 畫面中上方的小橫幅「時間被倒回了10秒前」（跟水位即將上升同一種，drawFinalFightScreen 畫）
   if (typeof updateHUD === 'function') updateHUD();
 }
+const FF_RW_NOTICE = { stay: 2.5, y: .2 };   // 「時間被倒回了10秒前」小橫幅：顯示幾秒、在畫面高度的哪裡（.2＝從上面算 20%）
 // 退回之後站在牆裡（例如懸崖已經變回牆）：推到旁邊站得住的地方
 function ffRwUnstick(a) {
   if (!a) return;
@@ -1232,7 +1240,8 @@ function ffRwOutStep(dt) {
   const F = G.finalFight, W = F && F.rw; if (!W || W.phase !== 'out') return;
   W.t += dt;
   F.gray = Math.max(0, .75 * (1 - W.t / .8)); F.clock = Math.max(0, 1 - W.t / .5);
-  if (W.t >= .8) { F.rw = null; F.gray = 0; F.clock = 0; }
+  W.slowK = FINAL_FIGHT.rewind.slowTo + (1 - FINAL_FIGHT.rewind.slowTo) * Math.min(1, W.t / .8);
+  if (W.t >= .8) { F.rw = null; F.gray = 0; F.clock = 0; F.clockAng = 0; }
 }
 
 // ---- 幻影 BOSS（階段 D）----
@@ -2269,6 +2278,11 @@ function drawFinalFightScreen(ctx, cv) {
     ctx.restore();
   }
   if (typeof drawFinalPillarScreen === 'function') drawFinalPillarScreen(ctx, cv);   // 核心柱：變紫、裂痕、錯位、碎掉、閃黑、血條（js/final-pillar.js）
+  if (F.rwNotice) {   // 時間倒帶完：小橫幅（js/pool-tide.js 的 drawSmallBanner），顯示 FF_RW_NOTICE.stay 秒後淡出
+    const t = (performance.now() - F.rwNotice.at) / 1000, out = t > FF_RW_NOTICE.stay ? t - FF_RW_NOTICE.stay : 0;
+    if (out > .35) F.rwNotice = null;
+    else if (typeof drawSmallBanner === 'function') drawSmallBanner(ctx, cv, '時間被倒回了' + FINAL_FIGHT.rewind.record + '秒前', t, out, FF_RW_NOTICE.y);
+  }
   if (F.clock > .01) ffDrawBigClock(ctx, cv.width / 2, cv.height * .42, Math.min(cv.width, cv.height) * .16, F.clock, performance.now() / 1000);
 
   const e = F.boss;
@@ -2286,7 +2300,24 @@ function drawFinalFightScreen(ctx, cv) {
   }
 }
 // 畫面中間的大時鐘：指針倒著轉
+// 畫面中間的大時鐘：用時間泥沼那張羅馬數字時鐘（FF_TIME_ART，染成淡紫色）；圖還沒載好就先用程式畫的
+//   指針角度：時間倒帶時照 F.clockAng（變慢時越走越慢、倒帶時倒轉）；開場表演沒有 F.clockAng 就一直倒著轉
+const FF_BIG_CLOCK_COLOR = [232, 210, 255];
 function ffDrawBigClock(ctx, x, y, R, a, now) {
+  const F = G.finalFight, face = ffTimeTint(FF_TIME_ART.face, FF_BIG_CLOCK_COLOR);
+  if (face) {
+    const ang = F && F.rw && F.clockAng != null ? F.clockAng : -now * 1.2;
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(20,8,36,.6)'; ctx.beginPath(); ctx.arc(0, 0, R * .97, 0, Math.PI * 2); ctx.fill();   // 錶面底下墊深紫色
+    ctx.shadowColor = '#c9a2ff'; ctx.shadowBlur = 16;
+    ctx.drawImage(face, -R, -R, R * 2, R * 2);
+    for (const [f, an] of [[FF_TIME_ART.hour, ang / 12], [FF_TIME_ART.minute, ang], [FF_TIME_ART.hub, 0]]) {   // 分針轉一圈、時針走一格
+      const img = ffTimeTint(f, FF_BIG_CLOCK_COLOR); if (!img) continue;
+      ctx.save(); ctx.rotate(an); ctx.drawImage(img, -R, -R, R * 2, R * 2); ctx.restore();
+    }
+    ctx.restore();
+    return;
+  }
   ctx.save(); ctx.globalAlpha = a;   // 跟其他畫面介面一樣照目前的縮放畫（不要重設座標，高解析度螢幕會畫歪）
   ctx.fillStyle = 'rgba(20,8,36,.55)'; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#e3c8ff'; ctx.lineWidth = 3; ctx.stroke();
