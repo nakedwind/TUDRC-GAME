@@ -325,6 +325,14 @@ function escalatorSideAt(x, y) {
   }
   return null;
 }
+// 腳踩在側面手扶梯走道上的人：身體方框碰到手扶梯「整張圖範圍內」的紅格（地圖畫的實心格，用來擋子彈、讓怪物繞路）不算撞牆。
+// 斜坡底下那一階一階的紅格是一格一格畫的，斜坡中段常常有一格的角伸進走道下半部，人走到那裡就卡住
+// （G11：隊員走到一半停住）。走道能不能走交給上面的 escalatorSideBlocks（照像素擋扶手、外殼）。
+// x、y＝角色位置（不是腳），px、py＝要檢查的那個點；回傳 true＝這個點的紅格不用管
+function escalatorSideSolidIgnored(x, y, px, py) {
+  const L = escalatorSideAt(x, y + ESCALATOR.footDy);
+  return !!L && px >= L.x && px < L.x + L.w && py >= L.y && py < L.y + L.h;
+}
 // 這個點（腳）是不是踩進側面手扶梯不能走的地方：後面的扶手以下、整張圖的底部以上，扣掉中間那條走道
 function escalatorSideBlocks(x, y) {
   for (const L of escalatorSideLanes()) {
@@ -398,7 +406,7 @@ function rideSideEscalator(a, footDy, dt, blocked) {
 // 乘客要畫在哪（js/render.js）：回傳 { floor, band, y }（js/pathfinding.js 的 drawOrder）
 function escalatorRiderKey(a, y) {
   const L = a && a.escSide;
-  if (!L || L.map !== MAP) return { floor: visualFloor(a), band: DRAW_BAND.obj, y };
+  if (!L || L.map !== MAP) return { floor: visualFloor(a), band: DRAW_BAND.obj, y: escalatorBesideSortY(a, y) };
   // 快到 2 樓：畫在 2 樓地板之上，跟 2 樓的牆、人一樣照腳底 Y 排前後。
   // （以前一律排在 2 樓的牆底下：手扶梯頂端貼著 2 樓的牆時，頭超過牆底那條線就會被牆切掉）
   // noEdgeClip：畫 2 樓時會把「平台邊緣牆的下半段」挖掉不讓東西畫上去（js/render.js、js/maploader.js 的 clipOutEdgeWallFaces），
@@ -411,6 +419,22 @@ function escalatorRiderKey(a, y) {
 // 只看腳的位置的話，站在走道後半段的人會被當成「在牆後面」，整個人被牆蓋掉
 function escalatorRiderSortY(a, L, y) {
   return Math.max(y, escalatorSideTopY(L, a.x) + L.spec.band[1] * L.k);
+}
+// 站在側面手扶梯「旁邊」（左右兩頭外面，不是在手扶梯上）的人排前後用的 Y。
+// 整張手扶梯（和前面的外殼）是照圖的最下緣排的，旁邊的人腳比那條線高，就會被整片外殼、出口的柱子蓋住
+// （G11：怪物站在手扶梯頂端出口旁邊，身體一半被手扶梯蓋掉）。
+// 腳在那一頭平台的前緣（前面扶手那條線）以下、圖的最下緣以上：算站在手扶梯旁邊，排在整座手扶梯之後（畫在前面）。
+// 接到 2 樓的手扶梯不改（那種頂端貼著 2 樓平台的牆，旁邊的規則交給樓層去排）
+const ESC_BESIDE_GAP = 30;   // 腳離手扶梯左右兩邊多遠以內算「旁邊」（像素）
+function escalatorBesideSortY(a, y) {
+  if (!a || (typeof visualFloor === 'function' && visualFloor(a) === 2)) return y;
+  for (const L of escalatorSideLanes()) {
+    const left = a.x < L.x && a.x > L.x - ESC_BESIDE_GAP, right = a.x >= L.x + L.w && a.x < L.x + L.w + ESC_BESIDE_GAP;
+    if (!left && !right || escalatorSideTo2F(L)) continue;
+    const front = escalatorSideTopY(L, left ? L.x : L.x + L.w - .01) + L.spec.band[1] * L.k;   // 那一頭平台的前緣
+    if (y > front && y < L.y + L.h) return L.sortY + 1.5 + y * 1e-4;   // 外殼排在 sortY + 1，這裡再晚一點（好幾個人站旁邊時照原本的前後）
+  }
+  return y;
 }
 // ---- 接到 2 樓的側面手扶梯：人走到上半段（靠 2 樓那頭）時，畫面上改排在 2 樓地板的圖之上 ----
 // 不然還沒踩到 2 樓出入口的格子前，人都算一樓、會被 2 樓地板的圖蓋住。

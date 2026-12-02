@@ -371,7 +371,7 @@ function sentryBlocked(x, y) {
     const px = x + sx, py = y + sy;
     const [c, rr] = cellAt(px, py);
     if (!inGrid(c, rr) || gridAtPointForWalker(px, py)) return true;   // 建築只擋同一層的人；微調過位置的照微調後的範圍（js/build.js）
-    if (solidBlocksPoint(px, py)) return true;      // 不可穿透（含像素微調）
+    if (solidBlocksPoint(px, py) && !(typeof escalatorSideSolidIgnored === 'function' && escalatorSideSolidIgnored(x, y, px, py))) return true;      // 不可穿透（含像素微調）；踩在側面手扶梯走道上時，手扶梯底下的紅格不擋（js/escalators.js）
     if (typeof poolPlatformBlocksPoint === 'function' && poolPlatformBlocksPoint(px, py)) return true;   // 抽水機平台：隊員上不去（js/pool-platform.js）
     if (typeof deepWaterBlocksAlly === 'function' && deepWaterBlocksAlly(px, py)) return true;   // 深水區：沒坐救生圈的隊員不會下水，在岸邊等（js/swim-ring.js）
     if (edgeWallBlocksPoint(px, py) || edgeWallBlocksPoint(x + sx, y) || edgeWallBlocksPoint(x, y + sy)) return true;   // 邊緣碰撞（薄牆，js/pathfinding.js）：角和四邊中點
@@ -541,10 +541,12 @@ function sentryPathFailMark(t, key, now) {
   m.set(key, now + SENTRY_PATH_FAIL_WAIT);
 }
 function buildSentryPath(t, targetX, targetY, allowDark = !!(t.summonDark || t.followDark), goalFloor = null) {   // allowDark：找一條可以穿過黑暗的路（召喚時、跟著溫特走時、去撿地上的東西時）
-  if (hasFloors) {
+  // 沒有 2 樓、但有側面手扶梯的地圖（例如 G11：手扶梯接到月台中間那塊高台）也要用這一套：
+  // 下面那套「一格一格往外找」接不起斜坡上的格子，隊員永遠找不到走手扶梯上去的路
+  if (hasFloors || sentryHasSideEscalators()) {
     // 走不到的地方：同一個起點、同一個目的地 2 秒內不再重找（兩層一起找路走不到時會搜到上限 6000 格，一次要好幾百毫秒，
     // 隊員每隔一下就重找一次，遊戲會一頓一頓的）
-    const gf = goalFloor || placeFloorAt(targetX, targetY, t), now = sentryNavClock();
+    const gf = goalFloor || placeFloorAt(targetX, targetY, t) || 1, now = sentryNavClock();
     const failKey = cellAt(t.x, t.y).join(',') + ',' + actorFloor(t) + '>' + cellAt(targetX, targetY).join(',') + ',' + gf + (allowDark ? 'd' : '') + (t.swimRing ? 's' : '');   // s：坐救生圈（或打算游過去）找的路，跟用走的分開記
     if (sentryPathFailed(t, failKey, now)) return null;
     const path = buildSentryPathFloors(t, targetX, targetY, allowDark, gf);
@@ -591,6 +593,8 @@ const SENTRY_PATH_MAX = 6000;   // 一次找路最多搜幾格（兩層加起來
 // 所以每座當成一條「低的那頭 ↔ 高的那頭」的通道：走的時候只管左右走，高度由手扶梯自己跟著斜坡調（js/escalators.js 的 rideSideEscalator）。
 // 回傳 [{ a: [欄, 列], b: [欄, 列], cells: 斜坡長幾格, flowAB: 1＝從 a 走到 b 是順向、-1＝逆向、0＝停住不動的 }]
 let sentryLinkCache = null;   // 半秒內重複用（找路很常呼叫，每次重算太慢）
+// 這張地圖有沒有能走的側面手扶梯
+const sentryHasSideEscalators = () => typeof escalatorSideLanes === 'function' && escalatorSideLanes().length > 0;
 function sentryEscalatorLinks(allowDark) {
   if (typeof escalatorSideLanes !== 'function') return [];
   const now = performance.now();
@@ -660,7 +664,7 @@ function buildSentryPathFloors(t, targetX, targetY, allowDark, goalFloor) {
   while (heap.length) {
     const [, c, r, f] = pop(), key = c + ',' + r + ',' + f, d = dist.get(key);
     if (closed.has(key)) continue; closed.add(key);   // 同一格同一層只展開一次
-    if (++pops > SENTRY_PATH_MAX) break;   // 搜太多格還沒找到：當成走不到（不然走不到的地方會把整張地圖搜完）
+    if (++pops > (hasFloors ? SENTRY_PATH_MAX : COLS * ROWS)) break;   // 只有一層的地圖（只是有手扶梯）最多就整張地圖一遍，跟原本一格一格找一樣遠的路也找得到；搜太多格還沒找到：當成走不到（不然走不到的地方會把整張地圖搜完）
     if (key === goalKey) { found = true; break; }
     const kc = c + ',' + r, onRamp = rampCells.has(kc), onDeck = deckCells.has(kc) && !onRamp;
     const slopeStart = key === startKey && onSlope;   // 起點在手扶梯斜坡上：只能沿著手扶梯走到上下其中一頭（被扶手夾著，不能橫著走出去）

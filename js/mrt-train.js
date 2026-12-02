@@ -1016,7 +1016,9 @@ function mrtSpawnMonsters(tr, n) {
     else if (x.t === 'F' && tr.bothDoors && x.r === tr.topRow) doorCells[-1].push([x.c, x.r]);
     else inside.push([x.c, x.r]);
   }
-  const outsideFree = (c, rr) => inGrid(c, rr) && !floorSet.has(c + ',' + rr) && !onFloorDo(f, () => isWall(c, rr));   // 車外這格是不是月台（照列車那一層的牆）
+  // 車外這格是不是月台（照列車那一層的牆）；門跟車外中間畫了「📏 邊緣碰撞」（例如 G11 車門正對著高台的牆）也不算，怪物才不會從走不出去的門下車
+  const outsideFree = (c, rr) => inGrid(c, rr) && !floorSet.has(c + ',' + rr) && !onFloorDo(f, () => isWall(c, rr))
+    && !(typeof edgeBetween === 'function' && onFloorDo(f, () => edgeBetween(c, rr - Math.sign(rr - (tr.topRow + tr.bottomRow) / 2), c, rr)));
   const doors = [];
   for (const dir of [1, -1]) {
     const has = new Set(doorCells[dir].map(d => d.join(',')));
