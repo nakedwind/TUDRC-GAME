@@ -18,13 +18,20 @@
   <label><input type="checkbox" id="dark"> 加黑幕（像遊戲裡暗的地方）</label>
   <label><input type="checkbox" id="ref"> 旁邊放原本的組合圖對照</label>
 </div>
+<div style="margin:6px 0">
+  張嘴威嚇（出招時的表情）：
+  <button onclick="finalBossThreat('dark', 1.5)">深色蛇</button>
+  <button onclick="finalBossThreat('light', 1.5)">淺色蛇</button>
+  <button onclick="finalBossThreat('both', 1.5)">兩條一起</button>
+  <span style="font-size:12px;color:#999">（眨眼、眼睛看不同方向會自己發生）</span>
+</div>
 <canvas id="cv" width="760" height="520"></canvas>
 <!-- 數字讀 data/monsters.js（怪物編輯器「👑 BOSS」→ 最終BOSS 改的那份） -->
 <script src="data/asset-moves.js?v=init-20261106"></script><script src="js/asset-moves.js?v=init-20261106"></script>
-<script src="data/monsters.js?v=likeorig-20261201"></script>
+<script src="data/monsters.js?v=face1-20261202"></script>
 <script src="js/draft-sync.js?v=orderfix-20261111"></script>
 <script src="js/monster-data.js?v=elite2-20261201"></script>
-<script src="js/final-boss.js?v=bosspos-20261201"></script>
+<script src="js/final-boss.js?v=face2-20261202"></script>
 <script>
   const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
   const refImg = new Image(); refImg.src = FINAL_BOSS.dir + 'BOSS.png';

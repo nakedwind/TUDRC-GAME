@@ -751,7 +751,7 @@ const BOSS_FIELD_ROWS = {"ELITE_BIRD":[{"d":0,"t":"以原型鳥頭人（data/mon
 {"d":0,"t":"地上的影子：寬、高（像素，會再乘大小）、深淺（0～1）","k":[["shadow.w","shadow．w"],["shadow.h","shadow．h"],["shadow.alpha","shadow．alpha"]]},
 {"d":0,"t":"核心的紫光：半徑（像素）、亮度（0～1）、一閃一閃的速度（每秒幾次）","k":[["glow.r","glow．r"],["glow.alpha","glow．alpha"],["glow.pulse","glow．pulse"]]},
 {"d":0,"t":"身邊往上飄的紫色光點數量","k":[["motes","motes"]]},
-{"d":0,"t":"光點往上飄的速度（1＝原本的速度，越大越快）","k":[["moteSpeed","moteSpeed"]]}],
+{"d":0,"t":"光點往上飄的速度（1＝原本的速度，越大越快）","k":[["moteSpeed","moteSpeed"]]},{"d":0,"t":"眼睛大約每幾秒換看的方向、大約每幾秒眨一次眼、閉眼幾秒、張嘴威嚇預設幾秒（出招時會照招式的預告時間）","k":[["eyes.lookEvery","eyes．lookEvery"],["eyes.blinkEvery","eyes．blinkEvery"],["eyes.blinkTime","eyes．blinkTime"],["eyes.threat","eyes．threat"]]}],
 "FINAL_STAGE":[{"d":0,"t":"一開場的準備時間（秒）：這段時間核心不冒怪，可以先擺建築","k":[["prepTime","prepTime"]]},
 {"d":0,"t":"塔防波次總長（秒）：900＝15 分鐘，倒數到 0 最終 BOSS 甦醒","k":[["duration","duration"]]},
 {"d":0,"t":"每打破一顆核心，倒數減少幾秒","k":[["breakCut","breakCut"]]},

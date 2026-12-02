@@ -302,7 +302,7 @@
   <script src="data/npc-locations.js?v=floornames-20261021"></script> <!-- 2a. 基地裡每個人平時在哪張地圖、哪一區（依章節） -->
   <script src="js/dialogue-data.js?v=winterlines-20261127"></script>
   <script src="js/mate-hurt-talk.js?v=vinetalk-20261105"></script>   <!-- 隊友被怪物攻擊時頭上冒泡泡（台詞在 data/dialogues.js） -->
-  <script src="data/monsters.js?v=likeorig-20261201"></script>  <!-- 2b. 怪物種類與數值 -->
+  <script src="data/monsters.js?v=face1-20261202"></script>  <!-- 2b. 怪物種類與數值 -->
   <script src="js/monster-data.js?v=elite2-20261201"></script>
   <!-- 3. 物件編輯器會直接改寫的資料（障礙物、裝飾、異質礦、置物箱）：每次都重新讀，編輯器存檔後重新整理遊戲就看得到，不會讀到瀏覽器記住的舊檔 -->
   <script>(() => { const v = Date.now(); for (const f of ['storage-boxes', 'ores', 'objects', 'decorations']) document.write('<script src="data/' + f + '.js?v=' + v + '"><\/script>'); })();</script>
@@ -317,7 +317,7 @@
   <script src="js/chair-data.js?v=mrtseat-20261115"></script>
   <script src="data/elevators.js?v=passage-20261002"></script> <!-- 電梯開關門的擋路格與遮擋深度 -->
   <script src="js/elevator-data.js?v=sync-20261021"></script>
-  <script src="js/pathfinding.js?v=camprisk-20261130"></script>  <!-- 5. 固定牆與怪物尋路 -->
+  <script src="js/pathfinding.js?v=mothdeck-20261202"></script>  <!-- 5. 固定牆與怪物尋路 -->
   <script src="js/stamp-transform.js?v=merge4-20261115"></script>   <!-- 物件的大小、角度（跟遊戲共用同一套算法） -->
   <script src="data/tile-collisions.js?v=screendoor-20261125"></script>   <!-- 素材碰撞方框（物件編輯器「🧱 素材碰撞」匯出） -->
   <script src="js/tile-collisions.js?v=perf2-20261127"></script>   <!-- 素材碰撞方框：擋路、自動人物遮擋線 -->
@@ -371,7 +371,7 @@
   <script src="js/pearl-elder.js?v=voice-20261201"></script> <!-- 9f3b. 菁英珍珠小童「珍珠大童」：抱著核心閒晃、閉殼降珍珠、大珍珠掩體可推動撞擊 -->
   <script src="js/hangi-bao.js?v=monstercfg-20261127"></script> <!-- 9f4. 順順宮帽＆夯吉寶：黑暗中的帽子、迴力鏢帽子 -->
   <script src="js/elite-cap-king.js?v=voice-20261201"></script> <!-- 9f4a. 菁英 BOSS「順順宮主」：核心躲在大宮帽裡、大夯吉寶、蓋杯子洗牌 -->
-  <script src="js/street-vehicles.js?v=blog-20261201"></script> <!-- 9f4b. K56 路邊會暴衝的機車、腳踏車：敵我都撞飛 -->
+  <script src="js/street-vehicles.js?v=floor-20261202"></script> <!-- 9f4b. K56 路邊會暴衝的機車、腳踏車：敵我都撞飛 -->
   <script src="js/fish-head.js?v=camprisk-20261130"></script> <!-- 9f5. 魚頭君：噴水擊退、去滅火、水漬和積水 -->
   <script src="js/loofah-lady.js?v=monstercfg-20261127"></script> <!-- 9f6. 絲瓜小姐：重踏、藤蔓鑽地纏人、左鍵幫隊友掙脫 -->
   <script src="js/clownfish.js?v=blog-20261201"></script> <!-- 9f7. 比基尼小丑魚：彈跳移動、每跳有機會生 0～3 顆魚卵（怪物版地雷）、一半會孵化 -->
@@ -405,9 +405,9 @@
   <script src="js/oil-barrels.js?v=blog-20261201"></script> <!-- 9h. 油桶／油箱：爆炸、漏油、燃燒 -->
   <script src="js/flicker-light.js?v=ledflicker-20261113"></script> <!-- 9n. 不穩定的日光燈：閃爍、跳電、嗡嗡聲、火花 -->
   <script src="js/fog.js?v=fogglow-20261126"></script> <!-- 9n2. 起霧：遠處白茫茫、飄動的霧團（地圖編輯器設定） -->
-  <script src="js/final-boss.js?v=bosspos-20261201"></script> <!-- 9n3. 最終 BOSS：台北車站大廳中心飄著的雙蛇核心（目前只有外觀） -->
+  <script src="js/final-boss.js?v=face2-20261202"></script> <!-- 9n3. 最終 BOSS：台北車站大廳中心飄著的雙蛇核心（目前只有外觀） -->
   <script src="js/final-stage.js?v=ffelite-20261201"></script> <!-- 9n4. 最終關卡：台北車站大廳的塔防波次（準備時間、倒數、核心倒帶長回來） -->
-  <script src="js/final-fight.js?v=phfx4-20261201"></script> <!-- 9n5. 最終 BOSS 戰：登場表演、招式、地板裂開、打倒 -->
+  <script src="js/final-fight.js?v=face1-20261202"></script> <!-- 9n5. 最終 BOSS 戰：登場表演、招式、地板裂開、打倒 -->
   <script src="js/vines.js?v=ferryred-20261126"></script> <!-- 9n3. 森林的垂吊藤蔓：碰到被拉上去、再丟回地面（地圖編輯器擺放） -->
   <script src="js/loofah-queen.js?v=voice-20261201"></script> <!-- 9n4. 菁英絲瓜小姐「絲瓜女王」：踏地垂下藤蔓、核心吊在頭上、農田長藤蔓 -->
   <script src="js/milkfish-king.js?v=voice-20261201"></script> <!-- 9n5. 菁英 BOSS「虱目魚王」：吞核心保護、吃建築和隊友再吐出來砸人（G11區） -->

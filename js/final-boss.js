@@ -30,10 +30,16 @@ const FINAL_BOSS = applyBossSettings('FINAL_BOSS', {
     { file: 'BOSS_0003_A-Snake-02.png',   group: 'dark' },    // 深色蛇繞到核心後面的那一段
     { file: 'BOSS_0004_B-Snake-02.png',   group: 'light' },   // 淺色蛇繞到後面的那一段
     { file: 'BOSS_0005_B-Snake-03.png',   group: 'light' },   // 淺色蛇的尾巴
-    { file: 'BOSS_0002_B-A-Snake-01.png', group: 'light' },   // 淺色蛇的頭和身體
+    { file: 'BOSS_0002_B-A-Snake-01.png', group: 'light', face: 'light' },   // 淺色蛇的頭和身體（會換表情，見下面 faces）
     { file: 'BOSS_0001_Core.png',         group: 'core' },    // 異質核心
-    { file: 'BOSS_0000_A-Snake-01.png',   group: 'dark' },    // 深色蛇的頭和身體（最前面）
+    { file: 'BOSS_0000_A-Snake-01.png',   group: 'dark', face: 'dark' },    // 深色蛇的頭和身體（最前面；會換表情）
   ],
+  // 兩條蛇的表情：look＝眼睛看不同方向（隨機換）、blink＝閉眼（偶爾眨一下）、attack＝張嘴威嚇（出招、召喚、大吼時）
+  faces: {
+    dark:  { look: ['BOSS_0000_A-Snake-01.png', 'BOSS_0000_A-Snake-02.png'], blink: 'BOSS_0000_A-Snake-closeeyes.png', attack: 'BOSS_0000_A-Snake-01-attack.png' },
+    light: { look: ['BOSS_0002_B-A-Snake-01.png', 'BOSS_0002_B-A-Snake-02.png', 'BOSS_0002_B-A-Snake-03.png'], blink: 'BOSS_0002_B-A-Snake-01closeeyes.png', attack: 'BOSS_0002_B-A-Snake-01-attack.png' },
+  },
+  eyes: { lookEvery: 2.6, blinkEvery: 4, blinkTime: 0.16, threat: 1 },   // 眼睛大約每幾秒換看的方向、大約每幾秒眨一次眼、閉眼幾秒、張嘴威嚇預設幾秒（出招時會照招式的預告時間）
   shadow: { w: 88, h: 22, alpha: .34 },   // 地上的影子：寬、高（像素，會再乘大小）、深淺（0～1）
   glow: { r: 120, alpha: .32, pulse: 0.5 },   // 核心的紫光：半徑（像素）、亮度（0～1）、一閃一閃的速度（每秒幾次）
   motes: 14,         // 身邊往上飄的紫色光點數量
@@ -43,6 +49,34 @@ const FINAL_BOSS = applyBossSettings('FINAL_BOSS', {
 // ---- 圖片 ----
 const finalBossImgs = FINAL_BOSS.layers.map(l => { const im = new Image(); im.src = FINAL_BOSS.dir + l.file; return im; });
 const fbReady = im => im && im.complete && im.naturalWidth > 0;
+const fbFaceImgs = {};   // 表情圖：檔名 → 圖
+for (const f of Object.values(FINAL_BOSS.faces || {})) for (const file of [...(f.look || []), f.blink, f.attack]) if (file && !fbFaceImgs[file]) { const im = new Image(); im.src = FINAL_BOSS.dir + file; fbFaceImgs[file] = im; }
+
+// ---- 表情：張嘴威嚇／閉眼／眼睛看不同方向 ----
+const fbThreatUntil = { dark: 0, light: 0 };   // 張嘴到什麼時候（秒，performance.now）
+// 出招時叫這個（js/final-fight.js）：which＝'dark'（深色蛇）、'light'（淺色蛇）、'both'、'random'；secs＝張嘴幾秒
+function finalBossThreat(which = 'both', secs) {
+  const now = performance.now() / 1000, t = secs > 0 ? secs : FINAL_BOSS.eyes.threat;
+  const list = which === 'both' ? ['dark', 'light'] : which === 'random' ? [Math.random() < .5 ? 'dark' : 'light'] : [which];
+  for (const k of list) fbThreatUntil[k] = Math.max(fbThreatUntil[k], now + t);
+}
+// 0～1 的固定亂數：同一個時段每次算都一樣（不用記狀態，預覽頁和遊戲都能直接用時間算）
+const fbHash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+// 這條蛇現在要畫哪張圖
+function fbFaceFile(face, t) {
+  const F = FINAL_BOSS.faces[face]; if (!F) return null;
+  const E = FINAL_BOSS.eyes, seed = face === 'dark' ? 0 : 50;
+  if (performance.now() / 1000 < fbThreatUntil[face]) return F.attack;
+  // 眨眼：每 blinkEvery 秒一段，段裡隨機挑一個時間閉眼 blinkTime 秒（兩條蛇錯開）
+  const bl = Math.max(.5, E.blinkEvery), bs = Math.floor((t + seed * .37) / bl), bo = (t + seed * .37) - bs * bl;
+  const at = fbHash(bs + seed) * Math.max(0, bl - E.blinkTime - .1);
+  if (bo >= at && bo < at + E.blinkTime) return F.blink;
+  // 看的方向：大約每 lookEvery 秒換一次（時間軸稍微扭一下，每段長短不一），每次都換到跟上一段不一樣的方向
+  const look = F.look || [], n = look.length; if (n < 2) return look[0];
+  const lk = Math.max(.3, E.lookEvery), tt = t + seed * .71 + Math.sin(t * .37 + seed) * lk * .35, ls = Math.floor(tt / lk);
+  const i = n === 2 ? ls % 2 : (ls + Math.floor(ls / n)) % n;   // 這樣排，相鄰兩段一定不一樣
+  return look[(i + n) % n];
+}
 
 // 某一組現在的偏移（像素）
 function fbGroupOffset(name, t) {
@@ -97,7 +131,9 @@ function drawFinalBossArt(ctx, x, groundY, t, hit = 0) {   // hit：被打中時
   ctx.save();
   ctx.imageSmoothingEnabled = false;   // 像素圖不要糊掉
   FINAL_BOSS.layers.forEach((l, i) => {
-    const im = finalBossImgs[i]; if (!fbReady(im)) return;
+    let im = finalBossImgs[i];
+    if (l.face) { const f = fbFaceFile(l.face, t), alt = f && fbFaceImgs[f]; if (fbReady(alt)) im = alt; }   // 換表情（圖還沒載好就先用原本的）
+    if (!fbReady(im)) return;
     const off = fbGroupOffset(l.group, t);
     const dx = Math.round(body.x - w / 2 + off.x), dy = Math.round(body.y - h / 2 + off.y);
     ctx.drawImage(im, dx, dy, w, h);

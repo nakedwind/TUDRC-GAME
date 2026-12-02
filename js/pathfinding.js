@@ -270,7 +270,13 @@ const drawOrder = (a, b) => ((a.floor || 1) - (b.floor || 1)) || ((a.band ?? DRA
 const visualFloor = a => hasFloors && a && (a.floor === 2 || rampUpperCells.has(cellAt(a.x, a.y).join(',')) || (typeof inStairUpper === 'function' && inStairUpper(a.x, a.y))) ? 2 : 1;
 // 地上的東西（掉落物、屍體、核心、帽子…）畫在幾樓：產生時記下的 floor
 const looseFloor = o => hasFloors && o && o.floor === 2 ? 2 : 1;
-const sameFloor = (a, b) => actorFloor(a) === actorFloor(b);
+// 人面蝶飛在「只有 2 樓、底下是實心」的平台上空（例如 B56 月台那排白色平台）：1 樓和 2 樓都算同一層，兩邊都打得到牠。
+// 牠飛在空中，畫面上身體還在 1 樓空地上方，腳底卻已經算進平台裡；以前這時會被當成 2 樓的怪，1 樓的人看得到卻打不到。
+// 平台底下沒有空間，不會有人「躲在牠正下方」，所以不用分樓層。陸橋（底下可以走）上空照舊分 1、2 樓。
+// 1 樓的人隔著平台打不到更裡面的人面蝶：視線（hasLineOfSight）照樣被平台擋住。
+const mothOverSolidDeck = a => !!(hasFloors && a && a.behavior === 'moth' && typeof floor2OnlyCells === 'function' && MAP
+  && floor2OnlyCells().has(cellAt(a.x, a.y).join(',')));
+const sameFloor = (a, b) => actorFloor(a) === actorFloor(b) || mothOverSolidDeck(a) || mothOverSolidDeck(b);
 
 // ---- 邊緣碰撞（地圖編輯器「📏 邊緣碰撞」畫的薄牆）----
 // 只擋「跨過格線」，兩邊的格子都照常可以走（例如高台邊緣、階梯兩側）。

@@ -2031,7 +2031,13 @@ const BOSS_SETTINGS_DEFAULT = {
       "pulse": 0.5
     },
     "motes": 14,
-    "moteSpeed": 1
+    "moteSpeed": 1,
+    "eyes": {
+      "lookEvery": 2.6,
+      "blinkEvery": 4,
+      "blinkTime": 0.16,
+      "threat": 1
+    }
   },
   "FINAL_STAGE": {
     "prepTime": 18,

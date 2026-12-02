@@ -148,6 +148,7 @@ function ffRoar() {
   if (typeof addShake === 'function') addShake(14);
   if (typeof sfxAt === 'function') { sfxAt('corrosionImpact', c.x, c.y, 1, 'ff-roar', 'FINAL_BOSS'); sfxAt('bigBoom', c.x, c.y, .7, 'ff-roar2'); }
   ffSfx('snakeRoar', 1, '', 'FINAL_BOSS');   // 迴圈雙蛇大叫（有回音）
+  if (typeof finalBossThreat === 'function') finalBossThreat('both', FINAL_FIGHT.intro.roar);   // 兩條蛇一起張嘴大吼
   // 場上的小怪全部震散（不掉東西）；菁英體留下來
   for (const e of G.enemies || []) {
     if (e.dead || e.finalBoss || e.eliteMob) continue;   // 菁英體不會被震散
@@ -213,9 +214,11 @@ function ffAttack() {
   const who = tg[Math.floor(Math.random() * tg.length)], F = G.finalFight;
   if (Math.random() < FINAL_FIGHT.slam.chance) {
     F.slams.push({ x: who.x, y: who.y, t: 0, warn: FINAL_FIGHT.slam.warn });
+    if (typeof finalBossThreat === 'function') finalBossThreat('light', FINAL_FIGHT.slam.warn + .2);   // 蛇尾砸地：淺色蛇張嘴
   } else {
     const c = ffCorePoint(), ang = Math.atan2(who.y - c.y, who.x - c.x);
     F.warns.push({ ang, t: 0, warn: FINAL_FIGHT.volley.warn });
+    if (typeof finalBossThreat === 'function') finalBossThreat('dark', FINAL_FIGHT.volley.warn + .2);   // 紫晶彈幕：深色蛇張嘴
   }
 }
 function ffCorePoint() { const b = ffBodyCenter(); return { x: b.x, y: b.y + 20 }; }
@@ -577,6 +580,7 @@ function ffStartFlood() {
   if (s.phase !== 'low') return false;
   s.riseAt = s.t + POOL_TIDE.notice.secs;   // 先跳「水位即將上升……」，時間到池核那套照常漲水
   F.floodPlanned = true; F.floodHoldT = FINAL_FIGHT.flood.hold;
+  if (typeof finalBossThreat === 'function') finalBossThreat('both', 1.4);   // 召來大水：兩條蛇一起張嘴
   return true;
 }
 // 懸崖：淹成深水時，「🪨 裂開後擋路」那排不再是牆（水漲到跟高台一樣高，划得過去）；退水時恢復，站在上面的人推到旁邊
@@ -796,6 +800,7 @@ function ffRwStep(dt) {
   const lost = old ? (old.boss - F.boss.hp) / F.boss.maxhp : 0;
   if (!full || lost < R.minLoss) { F.rwT = 3; return; }   // 還不夠：過幾秒再看一次
   F.rw = { phase: 'warn', t: 0 };
+  if (typeof finalBossThreat === 'function') finalBossThreat('both', R.warn);   // 時間倒帶的預告：兩條蛇一起張嘴
   if (typeof sfxAt === 'function' && F.pos) sfxAt('corrosionImpact', F.pos.x, F.pos.y, .7, 'ff-rw-warn', 'FINAL_BOSS');
 }
 // ① 預告：慢慢變灰、時鐘出現
@@ -951,6 +956,7 @@ function ffSummon(kind, opt = {}) {
   G.effects.push({ ring: true, x: ph.x, y: ph.y, r: 60, r2: 6, life: .45, life0: .45, color: '#b98bff' });   // 往內縮的光圈：從時間的縫隙裡被拉出來
   if (typeof sfxAt === 'function') sfxAt('corrosionImpact', ph.x, ph.y, .5, 'ff-ph-' + kind);
   if (typeof systemNotice === 'function') systemNotice(FINAL_FIGHT.name + ' 召喚了幻影' + FF_PHANTOM_ART[kind].name + '！', true);
+  if (typeof finalBossThreat === 'function') finalBossThreat('random');   // 召喚幻影：其中一條蛇張嘴
   return ph;
 }
 function ffLineClear(x0, y0, x1, y1) {
@@ -1571,6 +1577,7 @@ function ffSummonElite() {
   if (typeof pushCorrosionMist === 'function') for (let i = 0; i < 4; i++) pushCorrosionMist(spot[0] + (Math.random() - .5) * 30, spot[1] + (Math.random() - .5) * 16, (Math.random() - .5) * 20, -15);
   if (typeof sfxAt === 'function') sfxAt('corrosionImpact', spot[0], spot[1], .55, 'ff-elite');
   if (typeof systemNotice === 'function') systemNotice(FINAL_FIGHT.name + ' 從時間的裂縫叫出了菁英' + (spec.name || '異質體') + '！', true);
+  if (typeof finalBossThreat === 'function') finalBossThreat('random');   // 叫出菁英：其中一條蛇張嘴
   return m;
 }
 
