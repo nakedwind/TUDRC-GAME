@@ -28,6 +28,7 @@ const FINAL_FIGHT = applyBossSettings('FINAL_FIGHT', {
   volley: { warn: .9, count: 7, spread: .9, speed: 240, damage: 12, r: 12, life: 3.5 },   // 紫晶彈幕：預告秒數、幾顆、扇形張開多寬（弧度）、飛行速度、傷害（再乘難度）、碰撞半徑、飛幾秒消失
   slam: { warn: 1.3, radius: 72, damage: 22, chance: .45 },   // 蛇尾砸地：紅圈預告秒數、範圍半徑（像素）、傷害（再乘難度）、出這招的機率（其他時候出紫晶彈幕）
   venom: { chance: .3, roar: 1.2, count: 3, r: 100, spread: 5, grow: .8, life: 9, tick: .5, damage: 6, mobDamage: 10 },   // 毒液池：蛇王自己出招時選這招的機率（0～1，其他時候出蛇尾砸地或紫晶彈幕）、大叫幾秒後毒液才冒出來、一次幾灘（第一灘在目標腳下，其他散在附近）、每灘多大（橫向半徑像素，上下是一半多）、散在目標幾格內、冒出來要幾秒（這段只是預告不扣血）、毒液留幾秒、站在裡面每隔幾秒扣一次血、每次扣溫特和隊員多少（再乘難度）、每次扣怪物多少（怪物自己人也會被毒到，蛇王本人不會）
+  slow: { chance: .25, roar: 1, count: 2, r: 260, spread: 4, grow: 1, life: 10, scale: .4, fast: .4, fastScale: 1.6, mobs: 1, trail: .12 },   // 時間泥沼（藍色＝變慢、紫色＝變快）：蛇王自己出招時選這招的機率（0～1，先抽這招、沒抽到才抽毒液池和其他招）、叫完幾秒後泥沼才出現、一次幾圈（第一圈在目標腳下，其他散在附近）、每圈多大（橫向半徑像素，上下是一半多）、散在目標幾格內、浮現要幾秒（這段只是預告還不會變慢）、留幾秒、藍色泥沼裡時間變成幾倍速（.4＝剩四成速度：走路、攻擊、特效、子彈、落石都變慢）、每次出招是紫色快速泥沼的機率（0～1）、紫色泥沼裡時間變成幾倍速（1.6＝快六成：大家都變快，落石也掉得更快）、怪物也會變慢嗎（1＝會、0＝只有溫特和隊員變慢）、溫特在裡面每隔幾秒留一個殘影
   intro: { dark: 2.4, eyes: 1.6, back: 1.4, gather: 3, roar: 1.4 },   // 登場表演各段秒數：熄燈、蛇眼、燈亮回來、碎片倒飛聚合、大吼
   eyeDark: [182, 81],   // 深色蛇的眼睛在原圖上的位置（像素，311×342 的圖）
   eyeLight: [203, 271],   // 淺色蛇的眼睛在原圖上的位置
@@ -199,7 +200,7 @@ function updateFinalFight(dt) {
   }
   ffVinesStep(dt); ffRwOutStep(dt);
   if (!G.ratKing && typeof updateRkThrows === 'function') { updateRkThrows(dt); if (typeof rkMuteHitFx === 'function') rkMuteHitFx(); }   // 被幻影老鼠王揍飛的人（js/rat-king.js）
-  ffShotsStep(dt); ffSlamsStep(dt); ffFallsStep(dt); ffVenomStep(dt);
+  ffShotsStep(dt); ffSlamsStep(dt); ffFallsStep(dt); ffVenomStep(dt); ffSlowStep(dt);
   if (F.sigils) { for (const s of F.sigils) s.t += dt; F.sigils = F.sigils.filter(s => s.t < s.life); }   // 召喚魔法陣
   if (F.cracked && F.phase === 'fight') ffAscentStep(dt);
   ffCliffStep();
@@ -221,6 +222,7 @@ function ffTargets() {
 function ffAttack() {
   const tg = ffTargets(); if (!tg.length) return;
   const who = tg[Math.floor(Math.random() * tg.length)], F = G.finalFight;
+  if (Math.random() < FINAL_FIGHT.slow.chance) { ffSlowRoar(who); return; }   // 時間泥沼：地上浮現時鐘魔法陣，站在裡面時間變慢
   if (Math.random() < FINAL_FIGHT.venom.chance) { ffVenomRoar(who); return; }   // 大叫後地上冒出毒液池
   if (Math.random() < FINAL_FIGHT.slam.chance) {
     F.slams.push({ x: who.x, y: who.y, t: 0, warn: FINAL_FIGHT.slam.warn });
@@ -357,8 +359,9 @@ function ffVenomStep(dt) {
   if (F.venomRoar) { F.venomRoar.t += dt; if (F.venomRoar.t >= V.roar) { const r = F.venomRoar; F.venomRoar = null; ffVenomSpawn(r.x, r.y); } }
   const list = F.venoms; if (!list || !list.length) return;
   for (const v of list) {
-    v.t += dt;
-    v.bubT -= dt;   // 冒泡泡
+    const vdt = dt * timeScaleAt(v.x, v.y);   // 在時間泥沼裡：毒液冒出來、留著的時間也變慢
+    v.t += vdt;
+    v.bubT -= vdt;   // 冒泡泡
     if (v.bubT <= 0 && v.t < v.grow + v.life - .5) { v.bubT = .08 + Math.random() * .12; const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * v.r * .8; v.bub.push({ x: v.x + Math.cos(a) * d, y: v.y + Math.sin(a) * d * FF_VENOM_SQUASH, t: 0, life: .5 + Math.random() * .5, s: 2 + Math.random() * 3 }); }
     for (const b of v.bub) b.t += dt;
     v.bub = v.bub.filter(b => b.t < b.life);
@@ -426,6 +429,143 @@ function ffDrawVenoms(ctx) {
   }
   ctx.restore();
 }
+// ---- 時間泥沼：蛇王叫一聲 → 目標腳下和附近浮現時鐘魔法陣，站在裡面的人時間變慢 ----
+// 變慢的範圍：溫特（走路、衝刺、開槍）、隊員（走路、攻擊）、怪物（走路、攻擊；設定 mobs）、
+// 一般特效和子彈（火花、碎屑、灰塵……飛進泥沼就慢下來）、蛇王的落石、幻影的落石和珍珠、毒液池
+// 別的程式要問「這一點的時間是幾倍速」就呼叫 timeScaleAt(x, y, mob)：沒有泥沼＝1
+function timeScaleAt(x, y, mob) {
+  const F = G && G.finalFight, list = F && F.slows; if (!list || !list.length) return 1;
+  const S = FINAL_FIGHT.slow; if (mob && !S.mobs) return 1;
+  let k = 1;
+  for (const v of list) {
+    if (v.t < v.grow) continue;   // 還在浮現：還沒開始變慢／變快
+    if (ffVenomDist(v, x, y) > v.r) continue;
+    const fade = Math.min(1, (v.t - v.grow) / .3, (v.grow + v.life - v.t) / .5);   // 剛出現、快消失時慢慢過渡，不會突然一頓
+    k *= 1 + ((v.fast ? S.fastScale : S.scale) - 1) * Math.max(0, fade);   // 藍色＝變慢、紫色＝變快；同時踩到好幾圈就相乘
+  }
+  return k;
+}
+// 時間泥沼的圖：中間一個羅馬數字時鐘（向量圖，原檔在 素材/向量圖/齒輪/，遊戲用的複製在 images/Attack effects/time-gears/）
+// 素材是黑色的，地板很暗看不到，所以畫之前先上色：慢速泥沼是藍色、快速泥沼是紫色（FF_TIME_PAL）
+const FF_TIME_DIR = 'images/Attack effects/time-gears/';
+const FF_TIME_ART = {
+  face: 'clock05_拆件1_錶面.svg', hour: 'clock05_拆件2_時針.svg', minute: 'clock05_拆件3_分針.svg', hub: 'clock05_拆件4_中心軸.svg',
+};
+// 兩種泥沼的顏色：line＝時鐘的線、gear＝齒輪（RGB）、glow＝發光、ring＝外圈和漣漪、base＝地上的光（中間→外圈）、under＝錶面底下墊的顏色、motes＝往上飄的碎片、roar＝蛇王叫時縮進去的光圈
+const FF_TIME_PAL = {
+  slow: { line: [205, 245, 255], gear: [120, 205, 245], glow: '#7fe0ff', ring: '#bff4ff', base: ['rgba(40,90,140,.25)', 'rgba(70,170,230,.35)', 'rgba(170,240,255,.6)'], under: 'rgba(12,30,52,.85)', motes: ['#bff4ff', '#7fd6ff'], roar: '#9fe8ff' },
+  fast: { line: [242, 226, 255], gear: [186, 140, 255], glow: '#c27bff', ring: '#e8cdff', base: ['rgba(80,30,130,.25)', 'rgba(150,70,230,.35)', 'rgba(228,186,255,.6)'], under: 'rgba(34,12,58,.85)', motes: ['#ecd4ff', '#b98bff'], roar: '#d6a8ff' },
+};
+const ffTimeImgs = {}, ffTimeTinted = {};
+function ffTimeImg(f) { if (!ffTimeImgs[f]) { const im = new Image(); im.src = FF_TIME_DIR + f; ffTimeImgs[f] = im; } return ffTimeImgs[f]; }
+[FF_TIME_ART.face, FF_TIME_ART.hour, FF_TIME_ART.minute, FF_TIME_ART.hub].forEach(ffTimeImg);   // 先載好
+// 上好色的圖（第一次要用時才做，做好就存起來）；col＝黑色部分要變的顏色
+function ffTimeTint(f, col) {
+  const key = f + col.join(',');
+  if (ffTimeTinted[key]) return ffTimeTinted[key];
+  const im = ffTimeImg(f); if (!im.complete || !im.naturalWidth) return null;
+  const n = 256, c = document.createElement('canvas'); c.width = c.height = n;
+  const x = c.getContext('2d'); x.drawImage(im, 0, 0, n, n);
+  x.globalCompositeOperation = 'source-in'; x.fillStyle = `rgb(${col.join(',')})`; x.fillRect(0, 0, n, n);   // 有畫到的地方整片換成這個顏色
+  return (ffTimeTinted[key] = c);
+}
+const FF_SLOW_CLOCK = .82;   // 時鐘半徑（泥沼半徑的幾成；大一點才看得清楚）
+function ffSlowRoar(who) {
+  const F = G.finalFight, S = FINAL_FIGHT.slow, c = ffBodyCenter();
+  F.slowRoar = { t: 0, x: who.x, y: who.y, fast: Math.random() < S.fast };   // 記住叫的當下目標站在哪；fast＝這次是紫色快速泥沼
+  if (typeof finalBossThreat === 'function') finalBossThreat('dark', S.roar + .2);   // 深色蛇張嘴
+  ffSfx('snakeHiss', .9, 'ff-slow-roar', 'FINAL_BOSS');
+  G.effects.push({ ring: true, x: c.x, y: c.y, r: 360, r2: 20, life: .8, life0: .8, color: FF_TIME_PAL[F.slowRoar.fast ? 'fast' : 'slow'].roar });   // 往內縮的光圈（藍＝變慢、紫＝變快）
+}
+function ffSlowSpawn(x0, y0, fast) {
+  const F = G.finalFight, S = FINAL_FIGHT.slow, n = Math.max(1, Math.round(S.count)), list = F.slows || (F.slows = []);
+  const R = S.r, placed = [];
+  for (let i = 0; i < n; i++) {
+    let x = x0, y = y0;
+    if (i > 0) {   // 其他幾圈：散在附近，盡量不要跟前面的疊太多
+      let ok = false;
+      for (let k = 0; k < 24 && !ok; k++) {
+        const a = Math.random() * Math.PI * 2, d = (.9 + Math.random() * .8) * R + Math.random() * Math.max(0, S.spread * CELL - R);
+        x = x0 + Math.cos(a) * d; y = y0 + Math.sin(a) * d * .7;
+        ok = ffVenomSpotOk(x, y) && placed.every(p => Math.hypot(p.x - x, (p.y - y) / FF_VENOM_SQUASH) > R * 1.2);
+      }
+      if (!ok) continue;
+    } else if (!ffVenomSpotOk(x, y)) continue;
+    placed.push({ x, y });
+    list.push({ x, y, r: R, t: 0, grow: S.grow, life: S.life, seed: Math.random() * 10, rot: Math.random() * Math.PI * 2, moteT: 0, fast: !!fast });
+    if (typeof sfxAt === 'function') sfxAt('timeSlow', x, y, .8, 'ff-slow' + i);
+  }
+}
+function ffSlowStep(dt) {
+  const F = G.finalFight, S = FINAL_FIGHT.slow;
+  if (F.slowRoar) { F.slowRoar.t += dt; if (F.slowRoar.t >= S.roar) { const r = F.slowRoar; F.slowRoar = null; ffSlowSpawn(r.x, r.y, r.fast); } }
+  const list = F.slows; if (!list || !list.length) return;
+  for (const v of list) {
+    v.t += dt;
+    // 泥沼裡慢慢往上飄的時鐘碎片（一般特效：飄在泥沼裡本身就會被放慢）
+    v.moteT -= dt;
+    if (v.moteT <= 0 && v.t < v.grow + v.life - .5) {
+      v.moteT = .07 + Math.random() * .08;
+      const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * v.r * .9;
+      G.effects.push({ particle: true, x: v.x + Math.cos(a) * d, y: v.y + Math.sin(a) * d * FF_VENOM_SQUASH, vx: (Math.random() * 2 - 1) * 10, vy: -(25 + Math.random() * 35), r: 1.2 + Math.random() * 1.8, life: 1.2, life0: 1.2, color: FF_TIME_PAL[v.fast ? 'fast' : 'slow'].motes[Math.random() < .5 ? 0 : 1] });
+    }
+  }
+  F.slows = list.filter(v => v.t < v.grow + v.life);
+  // 誰走進泥沼：播一聲「時間變慢」；溫特在裡面時身後留殘影（借用衝刺的殘影）
+  const now = performance.now() / 1000;
+  const enter = (o, mob) => {
+    const inside = Math.abs(timeScaleAt(o.x, o.y, mob) - 1) > .01;   // 在藍色或紫色泥沼裡
+    if (inside && !o.ffSlowIn && typeof sfxAt === 'function' && (o === G.player)) sfxAt('timeSlow', o.x, o.y, .6, 'ff-slow-in');
+    o.ffSlowIn = inside; return inside;
+  };
+  const p = G.player;
+  if (p && p.hp > 0 && enter(p, false)) {
+    const tr = p.dashTrail || (p.dashTrail = []);
+    if (!tr.length || now - tr[tr.length - 1].t >= S.trail) tr.push({ x: p.x, y: p.y, t: now });
+  }
+  for (const t of G.towers || []) if (t.hp > 0) enter(t, false);
+}
+// 時間泥沼的畫面：地上一圈藍白色的時鐘魔法陣（外圈刻度、羅馬數字般的短線、兩根指針慢慢轉、中間淡淡的漣漪）
+function ffDrawSlows(ctx) {
+  const F = G.finalFight, now = performance.now() / 1000, sq = FF_VENOM_SQUASH;
+  ctx.save();
+  for (const v of F.slows) {
+    const grow = Math.min(1, v.t / v.grow), left = v.grow + v.life - v.t;
+    const a = Math.min(1, left / .6), k = .3 + .7 * ffEase(grow), R = v.r * k, Pl = FF_TIME_PAL[v.fast ? 'fast' : 'slow'];
+    ctx.save(); ctx.translate(v.x, v.y); ctx.scale(1, sq);   // 壓扁成貼在地上的橢圓
+    // 底：淡藍色的光（越往外越亮）
+    ctx.globalAlpha = a * (.25 + .35 * grow);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
+    g.addColorStop(0, Pl.base[0]); g.addColorStop(.75, Pl.base[1]); g.addColorStop(1, Pl.base[2]);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+    // 中間往外擴散的慢速漣漪
+    ctx.strokeStyle = Pl.ring; ctx.lineWidth = 2;
+    for (let i = 0; i < 3; i++) { const q = ((now * .25 + i / 3 + v.seed) % 1); ctx.globalAlpha = a * grow * (1 - q) * .45; ctx.beginPath(); ctx.arc(0, 0, R * q, 0, Math.PI * 2); ctx.stroke(); }
+    // 外圈：雙線＋發光
+    ctx.globalAlpha = a * (.5 + .4 * grow); ctx.shadowColor = Pl.glow; ctx.shadowBlur = 12;
+    ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, R * .86, 0, Math.PI * 2); ctx.stroke();
+    // 時鐘（素材圖；還沒載好就先不畫）。慢速：指針剛浮現時轉很快，慢慢降到慢速＝時間被拉慢；快速：越轉越快
+    const C = Pl, rush = v.fast ? 2 + 3 * grow : 1 + 4 * (1 - grow), cr = R * FF_SLOW_CLOCK, dirH = v.fast ? 1 : -1;   // dirH：指針往前轉（快）或倒轉（慢）
+    ctx.shadowColor = Pl.glow; ctx.shadowBlur = 10;
+    const face = ffTimeTint(FF_TIME_ART.face, C.line);
+    if (face) {
+      ctx.globalAlpha = a * grow * .75; ctx.shadowBlur = 0; ctx.fillStyle = Pl.under;   // 錶面底下墊深色，數字才看得清楚
+      ctx.beginPath(); ctx.arc(0, 0, cr * .97, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 12; ctx.globalAlpha = a * grow; ctx.drawImage(face, -cr, -cr, cr * 2, cr * 2);
+      // 指針：素材圖的中心＝錶面中心，轉的時候繞中心轉；分針一直慢慢倒轉、時針更慢
+      const hm = v.rot + dirH * (now - v.seed) * .5 * rush, hh = v.rot * .3 + dirH * (now - v.seed) * .06 * rush;
+      for (const [f, an] of [[FF_TIME_ART.hour, hh], [FF_TIME_ART.minute, hm], [FF_TIME_ART.hub, 0]]) {
+        const img = ffTimeTint(f, C.line); if (!img) continue;
+        ctx.save(); ctx.rotate(an); ctx.drawImage(img, -cr, -cr, cr * 2, cr * 2); ctx.restore();
+      }
+    }
+    // 浮現中：外面先畫一圈閃爍的虛線，提醒快離開
+    if (grow < 1) { ctx.shadowBlur = 0; ctx.globalAlpha = .5 + .4 * Math.sin(now * 14); ctx.setLineDash([10, 7]); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, v.r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.restore();
+  }
+  ctx.restore();
+}
 function ffHitPlayer(p, dmg, how, soft) {
   if (typeof hurtGraceBlocked === 'function' && hurtGraceBlocked(p)) return;
   const d = Math.round(typeof equipPlayerDamage === 'function' ? equipPlayerDamage(dmg) : dmg);
@@ -446,7 +586,7 @@ function ffHitSentry(t, dmg, soft) {
 
 // ---- 地板裂開 ----
 function ffStartCrack() {
-  const F = G.finalFight; F.phase = 'crack'; F.t = 0; F.warns = []; F.slams = []; F.shots = []; F.rw = null; F.gray = 0; F.clock = 0; F.rwHist = []; F.rwTime = 0; F.phantoms = []; F.pearls = []; F.roots = []; F.hats = []; F.circles = []; F.dustz = []; F.fists = []; F.lobs = []; F.venoms = []; F.venomRoar = null;
+  const F = G.finalFight; F.phase = 'crack'; F.t = 0; F.warns = []; F.slams = []; F.shots = []; F.rw = null; F.gray = 0; F.clock = 0; F.rwHist = []; F.rwTime = 0; F.phantoms = []; F.pearls = []; F.roots = []; F.hats = []; F.circles = []; F.dustz = []; F.fists = []; F.lobs = []; F.venoms = []; F.venomRoar = null; F.slows = []; F.slowRoar = null;
   F.from = { ...F.pos }; const [c, r] = FINAL_FIGHT.platform; const [x, y] = center(c, r); F.to = { x, y };
   const L = ffCrackLayers();
   const focus = L.upper ? { x: L.upper.x + L.upper.w / 2, y: L.upper.y + L.upper.h * FINAL_FIGHT.crack.line - 60 } : ffBodyCenter();
@@ -611,7 +751,8 @@ function ffFallsStep(dt) {
   for (const d of F.dust) { d.t += dt; d.x += d.vx * dt; d.y += d.vy * dt; d.r += d.grow * dt; d.vx *= 1 - dt * .6; d.vy *= 1 - dt * .4; }
   F.dust = F.dust.filter(d => d.t < d.life);
   for (const r of F.falls) {
-    r.vz += 1100 * dt; r.z -= r.vz * dt; r.rot = Math.max(-.5, Math.min(.5, r.rot + r.spin * dt));
+    const rdt = dt * timeScaleAt(r.x, r.y);   // 掉進時間泥沼的落石：慢慢掉
+    r.vz += 1100 * rdt; r.z -= r.vz * rdt; r.rot = Math.max(-.5, Math.min(.5, r.rot + r.spin * rdt));
     if (r.z <= 0 && !r.landed) {
       r.landed = true;
       if (typeof rockBurstFx === 'function') rockBurstFx(r.x, r.y, { rocks: r.big ? 10 : 4, speed: [40, 130], up: [90, 200], dust: r.big ? 6 : 2, dustRise: r.big ? 2 : 0, size: r.big ? 1.1 : .6 });
@@ -1017,7 +1158,7 @@ function ffRwApply(s) {
   if (removed.length && typeof computeFlow === 'function') computeFlow();
   // 這段時間才倒下的屍體拿掉（怪物已經活回來了）
   if (G.fxCorpses) G.fxCorpses = G.fxCorpses.filter(c => s.corpses.has(c));
-  F.shots = []; F.warns = []; F.slams = []; F.phantoms = []; F.pearls = []; F.roots = []; F.hats = []; F.circles = []; F.dustz = []; F.fists = []; F.lobs = []; F.venoms = []; F.venomRoar = null;   // 倒帶：幻影和還沒砸下來的東西都消失
+  F.shots = []; F.warns = []; F.slams = []; F.phantoms = []; F.pearls = []; F.roots = []; F.hats = []; F.circles = []; F.dustz = []; F.fists = []; F.lobs = []; F.venoms = []; F.venomRoar = null; F.slows = []; F.slowRoar = null;   // 倒帶：幻影和還沒砸下來的東西都消失
   F.rwHist = []; F.rwTime = 0; F.rwClock = 0;
   const [lo, hi] = FINAL_FIGHT.rewind.every; F.rwT = lo + Math.random() * Math.max(0, hi - lo);
   F.rw = { phase: 'out', t: 0 };
@@ -1837,7 +1978,7 @@ function ffSummonElite() {
 // ---- 打倒 ----
 function ffStartDeath() {
   const F = G.finalFight; if (F.phase === 'dying' || F.phase === 'dead') return;
-  F.phase = 'dying'; F.deathT = 0; F.warns = []; F.slams = []; F.shots = []; F.rw = null; F.gray = 0; F.clock = 0; F.phantoms = []; F.pearls = []; F.roots = []; F.hats = []; F.circles = []; F.dustz = []; F.fists = []; F.lobs = []; F.venoms = []; F.venomRoar = null;
+  F.phase = 'dying'; F.deathT = 0; F.warns = []; F.slams = []; F.shots = []; F.rw = null; F.gray = 0; F.clock = 0; F.phantoms = []; F.pearls = []; F.roots = []; F.hats = []; F.circles = []; F.dustz = []; F.fists = []; F.lobs = []; F.venoms = []; F.venomRoar = null; F.slows = []; F.slowRoar = null;
 }
 function ffDeathBurst() {
   const c = ffBodyCenter();
@@ -1885,6 +2026,7 @@ function finalFightSortables(list) {
   if (F.crackK > 0 && !F.cracked) list.push({ y: -1e9, draw: () => ffDrawCrackAnim(ctx) });
   if (F.cracked && ffTideOn()) list.push({ y: -1e9 + 2, draw: () => ffDrawWater(ctx) });   // 淹水
   if (F.venoms && F.venoms.length) list.push({ y: -1e9 + 3, draw: () => ffDrawVenoms(ctx) });
+  if (F.slows && F.slows.length) list.push({ y: -1e9 + 3.5, draw: () => ffDrawSlows(ctx) });   // 時間泥沼（貼在地板上）
   if (F.sigils && F.sigils.length) list.push({ y: -1e9 + 4, draw: () => ffDrawSigils(ctx) });   // 召喚魔法陣（貼在地板上）   // 毒液池（貼在地板上，人物踩在上面）
   if (F.rubble.length) list.push({ y: -1e9 + 1, draw: () => {
     for (const r of F.rubble) {

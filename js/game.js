@@ -2361,7 +2361,7 @@ function frame(ts) {
   // 之後一直找不到路回 2 樓，每次找路都把整張地圖搜一遍，遊戲就會一頓一頓的（B56 出過）
   if (hasFloors) for (const a of [G.player, ...(G.towers || []), ...(G.npcs || [])]) if (a && a.floor == null) updateActorFloor(a);
   const cinema = typeof bossCinemaActive === 'function' && bossCinemaActive();   // BOSS 出場演出中：時間停住、溫特不能動（js/boss-cinema.js）
-  if (!menuOpen && !frozen && !cinema) { setFloorCtx(G.player); updatePlayer(sdt); updateActorFloor(G.player); clearFloorCtx(); autoStairTravel(); holdPickupTick(dt); }   // 對話、商店或轉場時暫停玩家與戰場；走到樓梯盡頭自動上下樓；按住空白鍵連續拾取
+  if (!menuOpen && !frozen && !cinema) { setFloorCtx(G.player); updatePlayer(sdt * (typeof timeScaleAt === 'function' ? timeScaleAt(G.player.x, G.player.y) : 1)); updateActorFloor(G.player); clearFloorCtx(); autoStairTravel(); holdPickupTick(dt); }   // 對話、商店或轉場時暫停玩家與戰場；走到樓梯盡頭自動上下樓；按住空白鍵連續拾取
   updateFootsteps(!!menuOpen && !mapTransitioning);   // 走路腳步聲：打開選單時停掉（命中頓格很短，不停）；走樓梯、進門換地圖的過場中照樣響，跟樓梯音效一起聽起來才像在走樓梯
   updateCamera();
   if (typeof tutorialFrame === 'function') tutorialFrame(dt);   // 新手教學的動畫提示：畫面變暗、目標發光（暫停中也要跟著畫，js/tutorial.js）
@@ -2406,13 +2406,13 @@ function update(dt) {
   if (G.player) {
     G.player.hitT = Math.max(0, (G.player.hitT || 0) - dt);
     G.player.underAttackT = Math.max(0, (G.player.underAttackT || 0) - dt);
-    setFloorCtx(G.player); updatePlayerAttack(dt); clearFloorCtx();   // 玩家自動開槍射擊附近可見的怪物（低傷害、吸引仇恨）；照明彈、特殊彈照溫特在幾樓判斷牆（js/pathfinding.js）
+    setFloorCtx(G.player); updatePlayerAttack(dt * (typeof timeScaleAt === 'function' ? timeScaleAt(G.player.x, G.player.y) : 1)); clearFloorCtx();   // 玩家自動開槍射擊附近可見的怪物（低傷害、吸引仇恨）；照明彈、特殊彈照溫特在幾樓判斷牆（js/pathfinding.js）
   }
   G.damageVignetteT = Math.max(0, (G.damageVignetteT || 0) - dt);
   G.cameraShakeT = Math.max(0, (G.cameraShakeT || 0) - dt);
   if (typeof SANITY === 'undefined' || SANITY.autoRegen) G.guide = Math.min(G.guideMax, G.guide + G.guideRegen * dt);   // SP 不會自己恢復，要喝杏仁水（js/sanity.js）
   // 怪物移動
-  for (const e of G.enemies) { setFloorCtx(e); stepEnemy(e, dt); updateActorFloor(e); } clearFloorCtx();   // 每隻怪物照自己在幾樓的規則走（js/pathfinding.js）
+  for (const e of G.enemies) { setFloorCtx(e); stepEnemy(e, dt * (typeof timeScaleAt === 'function' ? timeScaleAt(e.x, e.y, true) : 1)); updateActorFloor(e); } clearFloorCtx();   // 每隻怪物照自己在幾樓的規則走（js/pathfinding.js）
   if (typeof mateHurtTick === 'function') mateHurtTick(dt);   // 隊友被打、快沒血、倒下時頭上冒泡泡（js/mate-hurt-talk.js）
   // 雷德：偵測最近怪物，3 格內進入「舉盾衝撞」模式（供移動衝刺、撞擊、繪製共用）
   for (const t of G.towers) {
@@ -2439,10 +2439,10 @@ function update(dt) {
     else if (t.slipDizzyT > 0 && t.hp > 0) { t.moving = false; t.navPath = null; }   // 踩香蕉皮滑去撞到東西：頭暈（js/golden-banana-king.js 倒數）
     else if (t.soothingT > 0 && t.hp > 0 && !t.berserk) t.dir = 'front';   // 疏導中：站定、面向鏡頭（原本的指令保留，施法完繼續）
     else if (!MAP_SAFE && typeof campBedStep === 'function' && campBedStep(t, dt)) {}   // 殘血：走回營地、躺行軍床休息（js/camp-beds.js）
-    else if ((!t.meleeSwing && !t.gunSwing) || t.hp <= 0 || t.berserk) { sentryFireWalker = t; updateSentry(t, dt); sentryFireWalker = null; }
+    else if ((!t.meleeSwing && !t.gunSwing) || t.hp <= 0 || t.berserk) { sentryFireWalker = t; updateSentry(t, dt * (typeof timeScaleAt === 'function' ? timeScaleAt(t.x, t.y) : 1)); sentryFireWalker = null; }   // 時間泥沼：走路變慢
     avoidAcidPools(t, dt);   // 走出腐蝕池、酸液（阿瓦倫只躲酸液，自己的腐蝕免疫）
     avoidOilFires(t, dt, Math.hypot(t.x - ox, t.y - oy) > .3);    // 被火海推開（js/oil-barrels.js 的火）；這幀有沒有在走
-    animateSentry(t, t.x - ox, t.y - oy, dt);
+    animateSentry(t, t.x - ox, t.y - oy, dt * (typeof timeScaleAt === 'function' ? timeScaleAt(t.x, t.y) : 1));
   }
   clearFloorCtx();
   // 雷德衝撞：舉盾模式下撞到怪物 → 擊退＋少量傷害（有冷卻，避免連續觸發）
@@ -2474,37 +2474,38 @@ function update(dt) {
   if (hasFloors) { for (const t of G.towers) updateActorFloor(t); for (const n of G.npcs) updateActorFloor(n); }   // 走出樓層出入口就換樓層（js/pathfinding.js）
   // 哨兵攻擊
   for (const t of G.towers) {
+    const tdt = dt * (typeof timeScaleAt === 'function' ? timeScaleAt(t.x, t.y) : 1);   // 時間泥沼（js/final-fight.js）：站在裡面的隊員攻擊變慢
     const spec = TYPES[t.type];
-    if (typeof tickSkillBuffs === 'function') tickSkillBuffs(t, dt);   // 嚮導技能給的增益倒數（js/guide-skills.js）
+    if (typeof tickSkillBuffs === 'function') tickSkillBuffs(t, tdt);   // 嚮導技能給的增益倒數（js/guide-skills.js）
     if (t.gsCast && (t.hp <= 0 || t.grabbed || t.grabFall || t.vineCap || t.vineDazeT > 0 || t.eatenBy || t.sleepT > 0 || t.dazeT > 0 || t.frozenT > 0)) cancelGuideCast(t);   // 嚮導詠唱中被打斷：技能取消
     if (t.hp <= 0 || t.grabbed || t.grabFall || t.vineCap || t.vineDazeT > 0) { t.meleeSwing = null; t.gunSwing = null; continue; }   // 坐泳圈也能攻擊（攻速、命中率變差，js/water-monsters.js）   // 倒下、被抓著（js/grab.js）、被藤蔓吊走（js/vines.js）：不攻擊
-    if (t.gunT > 0) t.gunT -= dt;   // 持槍攻擊圖計時
+    if (t.gunT > 0) t.gunT -= tdt;   // 持槍攻擊圖計時
     if (GUIDE_GUN_TYPES.has(t.type) && t.gunReloadT > 0) {
-      t.gunReloadT = Math.max(0, t.gunReloadT - dt);
+      t.gunReloadT = Math.max(0, t.gunReloadT - tdt);
       if (t.gunReloadT === 0) t.gunAmmo = GUIDE_GUN.mag;
     }
-    if (t.hitT > 0) t.hitT -= dt;   // 受擊閃紅計時
+    if (t.hitT > 0) t.hitT -= tdt;   // 受擊閃紅計時
     if (t.eatenBy || t.rkHeld) { t.meleeSwing = null; t.gunSwing = null; continue; }   // rkHeld：被老鼠王的手抓住（js/rat-king.js）   // 被虱目魚小子吃掉：不攻擊（js/milkfish-kid.js）
     if (t.sleepT > 0 || t.mothWakeT > 0 || t.dazeT > 0 || t.slipDizzyT > 0) { t.meleeSwing = null; t.gunSwing = null; continue; }   // 睡著、剛醒爬起來、暈眩：不攻擊
     if (t.frozenT > 0) { t.meleeSwing = null; t.gunSwing = null; continue; }   // 正在被疏導／急救：不攻擊（暴走中也一樣）
     if (typeof campBedResting === 'function' && campBedResting(t)) { t.meleeSwing = null; t.gunSwing = null; continue; }   // 躺在行軍床上休息：不攻擊、不疏導（js/camp-beds.js）
-    if (spec.guide) updateGuideSP(t, dt);
-    if (spec.guide && typeof updateGuideSkills === 'function') updateGuideSkills(t, dt);   // 嚮導技能樹學會的技能：自動發動（js/guide-skills.js）
+    if (spec.guide) updateGuideSP(t, tdt);
+    if (spec.guide && typeof updateGuideSkills === 'function') updateGuideSkills(t, tdt);   // 嚮導技能樹學會的技能：自動發動（js/guide-skills.js）
     if (t.soothingT > 0) {   // 疏導施法計時；期間嚮導和被疏導的隊員身邊飄出嚮導顏色的小光點（js/attack-fx.js）
-      t.soothingT = Math.max(0, t.soothingT - dt);
-      if (typeof spawnSootheMotes === 'function' && SOOTHE_MOTE_COLORS[t.type]) spawnSootheMotes([t, ...(t.sootheTargets || []).filter(o => o.hp > 0)], SOOTHE_MOTE_COLORS[t.type], dt, t);
+      t.soothingT = Math.max(0, t.soothingT - tdt);
+      if (typeof spawnSootheMotes === 'function' && SOOTHE_MOTE_COLORS[t.type]) spawnSootheMotes([t, ...(t.sootheTargets || []).filter(o => o.hp > 0)], SOOTHE_MOTE_COLORS[t.type], tdt, t);
     }
-    if (t.ultCd > 0) t.ultCd -= dt;   // 大招冷卻
+    if (t.ultCd > 0) t.ultCd -= tdt;   // 大招冷卻
     const inHospital = typeof hospitalResting === 'function' && hospitalResting(t);   // 住院中：HP 只照 js/vitals.js 的住院速度回，不能自己補血、也不幫別人治療
-    if (spec.hpRegen && !inHospital) t.hp = Math.min(t.maxhp, t.hp + spec.hpRegen * dt);
-    if (!inHospital && sentryAtBase(t)) t.hp = Math.min(t.maxhp, t.hp + (10 / 60) * dt);   // 在營地緩慢回 HP（1分鐘+10），污染不恢復
-    if (spec.taintRegen && !t.berserk) t.taint = Math.max(0, t.taint - spec.taintRegen * dt);
+    if (spec.hpRegen && !inHospital) t.hp = Math.min(t.maxhp, t.hp + spec.hpRegen * tdt);
+    if (!inHospital && sentryAtBase(t)) t.hp = Math.min(t.maxhp, t.hp + (10 / 60) * tdt);   // 在營地緩慢回 HP（1分鐘+10），污染不恢復
+    if (spec.taintRegen && !t.berserk) t.taint = Math.max(0, t.taint - spec.taintRegen * tdt);
     if (!t.berserk && !TYPES[t.type].guide && !spec.noRetreat && t.taint > 85) {   // 瀕臨暴走：自動退守營地（觸發一次）；noRetreat 的角色（路德）會留在前線
       if (!t.resting) { t.resting = true; sendSentryRest(t); }
     } else if (t.taint <= 80) t.resting = false;
     // 應變中心（安全區）裡嚮導不幫人補血、疏導：負荷高的哨兵要叫去 2F疏導室，由溫特（C）或亞許疏導（js/vitals.js）；受傷的去醫院休養
     if (spec.aura && !t.berserk && !t.gsCast && !inHospital && !MAP_SAFE && !(typeof mrtSeparated === 'function' && mrtSeparated(t))) {   // 坐在溫特沒坐的捷運上被載走：不疏導。嚮導隨身疏導（嚮導技能詠唱中不做）：改成「冷卻一到就一次清一批」，不再每幀連續疏導
-      t.auraCd = Math.max(0, (t.auraCd || 0) - dt);
+      t.auraCd = Math.max(0, (t.auraCd || 0) - tdt);
       if (t.auraCd <= 0) {
         const AURA_CD = SOOTHE_AURA_CD, sc = SOOTHE_COLORS[t.type] || SOOTHE_COLORS.eldrin;
         const soothed = [];
@@ -2540,13 +2541,13 @@ function update(dt) {
     }
     if (t.soothingT > 0) continue;   // 疏導中專心施法，不開槍
     if (spec.noAttack) { t.meleeSwing = null; t.gunSwing = null; continue; }   // 不攻擊的嚮導（塔納）：只疏導
-    t.cd -= dt;
+    t.cd -= tdt;
     let swingTarget = null;
-    if (t.berserk) { t.meleeSwing = null; t.gunSwing = null; updateChaosSentry(t, spec, dt); continue; }   // 暴走：無差別攻擊
-    if (t.mothConfuseT > 0 && typeof mothConfusedSentry === 'function') { t.meleeSwing = null; t.gunSwing = null; mothConfusedSentry(t, spec, dt); continue; }   // 人面蝶的混亂鱗粉：改打隊友和溫特（js/human-face-butterfly.js）
+    if (t.berserk) { t.meleeSwing = null; t.gunSwing = null; updateChaosSentry(t, spec, tdt); continue; }   // 暴走：無差別攻擊
+    if (t.mothConfuseT > 0 && typeof mothConfusedSentry === 'function') { t.meleeSwing = null; t.gunSwing = null; mothConfusedSentry(t, spec, tdt); continue; }   // 人面蝶的混亂鱗粉：改打隊友和溫特（js/human-face-butterfly.js）
     if (t.meleeSwing) {
       const swing = t.meleeSwing;
-      swing.age += dt;
+      swing.age += tdt;
       if (swing.ult && swing.stabs) {   // 柯林的突擊連刺：照時間一刺一刺打（不走下面一般攻擊的流程）
         colynStabStep(t, spec, swing);
         if (swing.age >= swing.duration) t.meleeSwing = null;
@@ -2567,7 +2568,7 @@ function update(dt) {
       if (!swingTarget) continue;
     } else if (t.gunSwing) {   // 開槍：瞄準(前搖) → 開火(命中) → 收招
       const sw = t.gunSwing;
-      sw.age += dt;
+      sw.age += tdt;
       t.gunT = Math.max(t.gunT || 0, .08);   // 整段都舉槍
       if (!sw.fired && sw.age >= sw.impact) {
         sw.fired = true;
@@ -3017,43 +3018,44 @@ function updateWorldEffects(dt) {
   if (typeof updateMiscV2 === 'function') updateMiscV2(dt);   // 槍、連刺、集氣等其他 V2（js/misc-fx-v2.js）
   if (typeof updateCorrosionV2 === 'function' && typeof CORROSION_FX_VERSION !== 'undefined' && CORROSION_FX_VERSION === 2) updateCorrosionV2(dt);   // 腐蝕特效 V2（js/corrosion-fx-v2.js）
   for (const f of G.effects) {
-    f.life -= dt;
-    if (f.coreMote) updateCoreMote(f, dt);   // 異質核心的黑紫粒子
+    const fdt = dt * (typeof timeScaleAt === 'function' ? timeScaleAt(f.x, f.y) : 1);   // 時間泥沼（js/final-fight.js）：飛進泥沼的特效、子彈變慢
+    f.life -= fdt;
+    if (f.coreMote) updateCoreMote(f, fdt);   // 異質核心的黑紫粒子
     else if (f.shell) {   // 彈殼：拋出、受重力落地彈一下，之後躺在地上淡出
-      f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.spin * dt;
-      f.vz -= 420 * dt; f.z += f.vz * dt;
+      f.x += f.vx * fdt; f.y += f.vy * fdt; f.rot += f.spin * fdt;
+      f.vz -= 420 * fdt; f.z += f.vz * fdt;
       if (f.z <= 0) {
         f.z = 0;
         if (f.vz < -40) { f.vz *= -.35; f.vx *= .5; f.vy *= .5; f.spin *= .5; }
-        else { f.vz = 0; f.vx *= (1 - 8 * dt); f.vy *= (1 - 8 * dt); f.spin *= (1 - 8 * dt); }
+        else { f.vz = 0; f.vx *= (1 - 8 * fdt); f.vy *= (1 - 8 * fdt); f.spin *= (1 - 8 * fdt); }
       }
     } else if (f.dust) {   // 塵埃：往外飄、逐漸減速
-      f.x += f.vx * dt; f.y += f.vy * dt;
-      f.vx *= (1 - 2.5 * dt); f.vy *= (1 - 2.5 * dt);
+      f.x += f.vx * fdt; f.y += f.vy * fdt;
+      f.vx *= (1 - 2.5 * fdt); f.vy *= (1 - 2.5 * fdt);
     } else if (f.particle) {
-      f.x += f.vx * dt; f.y += f.vy * dt;
-      f.vx *= (1 - 3.4 * dt); f.vy *= (1 - 3.4 * dt);
-      if (f.kind === 'flame') f.vy -= 18 * dt;
+      f.x += f.vx * fdt; f.y += f.vy * fdt;
+      f.vx *= (1 - 3.4 * fdt); f.vy *= (1 - 3.4 * fdt);
+      if (f.kind === 'flame') f.vy -= 18 * fdt;
     } else if (f.ember) {   // 火焰粒子：往上竄、浮力持續、水平減速
-      f.x += f.vx * dt; f.y += f.vy * dt;
-      f.vy -= (f.spark ? 8 : 26) * dt;
-      f.vx *= (1 - 1.6 * dt);
+      f.x += f.vx * fdt; f.y += f.vy * fdt;
+      f.vy -= (f.spark ? 8 : 26) * fdt;
+      f.vx *= (1 - 1.6 * fdt);
     } else if (f.cdrop) {   // 腐蝕液滴：噴出後受重力灑落
-      f.x += f.vx * dt; f.y += f.vy * dt;
-      f.vy += 190 * dt;
-      f.vx *= (1 - 1.2 * dt);
+      f.x += f.vx * fdt; f.y += f.vy * fdt;
+      f.vy += 190 * fdt;
+      f.vx *= (1 - 1.2 * fdt);
     } else if (f.cmist) {   // 腐蝕紫黑霧：黏稠——移動極慢、強阻力很快就停住
-      f.x += f.vx * dt; f.y += f.vy * dt;
-      f.vy -= 2.5 * dt;
-      f.vx *= (1 - 4.2 * dt); f.vy *= (1 - 3.8 * dt);
+      f.x += f.vx * fdt; f.y += f.vy * fdt;
+      f.vy -= 2.5 * fdt;
+      f.vx *= (1 - 4.2 * fdt); f.vy *= (1 - 3.8 * fdt);
     } else if (f.smoke) {   // 黑霧：往上飄、左右搖擺、上升逐漸變慢，微微被風吹向一側
       const age = f.life0 - f.life;
-      f.x += (f.vx + Math.sin(age * 2.2 + f.ph) * 10) * dt; f.y += f.vy * dt;
-      f.vy *= (1 - .3 * dt); f.vx += 4 * dt;
+      f.x += (f.vx + Math.sin(age * 2.2 + f.ph) * 10) * fdt; f.y += f.vy * fdt;
+      f.vy *= (1 - .3 * fdt); f.vx += 4 * fdt;
     } else if (f.mote) {    // 疏導光點：緩緩上飄、減速
-      f.x += f.vx * dt; f.y += f.vy * dt;
-      f.vy -= 8 * dt;
-      f.vx *= (1 - 1.5 * dt); f.vy *= (1 - 1.2 * dt);
+      f.x += f.vx * fdt; f.y += f.vy * fdt;
+      f.vy -= 8 * fdt;
+      f.vx *= (1 - 1.5 * fdt); f.vy *= (1 - 1.2 * fdt);
     } else if (f.sootheGlow && f.follow) {   // 疏導光環：跟著被疏導的哨兵移動
       f.x = f.follow.x; f.y = f.follow.y + (f.foy || -8);
     }

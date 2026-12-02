@@ -375,7 +375,7 @@ function lqUpdateRocks(dt) {
   const list = G.lqRocks, S = LOOFAH_QUEEN.stomp;
   if (!list || !list.length) return;
   for (const k of list) {
-    k.t += dt;
+    k.t += dt * (typeof timeScaleAt === 'function' ? timeScaleAt(k.x, k.y) : 1);   // 時間泥沼（js/final-fight.js）裡的碎石慢慢掉
     if (k.landed) { k.rest -= dt; continue; }
     if (k.t < S.rockFall) continue;
     k.landed = true;

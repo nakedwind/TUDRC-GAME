@@ -771,7 +771,7 @@ function bigPearlCatch(pl) {
 function updatePearlElder(dt) {
   if (!G.pearlFalls) G.pearlFalls = [];
   if (!G.bigPearls) G.bigPearls = [];
-  for (const f of G.pearlFalls) { f.t -= dt; f.spin += dt * 6; if (f.t <= 0) pearlFallImpact(f); }
+  for (const f of G.pearlFalls) { const k = (typeof timeScaleAt === 'function' ? timeScaleAt(f.x, f.y) : 1); f.t -= dt * k; f.spin += dt * 6 * k; if (f.t <= 0) pearlFallImpact(f); }   // 時間泥沼（js/final-fight.js）裡的珍珠慢慢掉
   G.pearlFalls = G.pearlFalls.filter(f => f.t > 0);
   for (const bp of [...G.bigPearls]) { stepBigPearl(bp, dt); if (!bp.gone) bigPearlSeparate(bp); }
   updatePearlBeads(dt);

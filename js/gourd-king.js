@@ -493,7 +493,7 @@ function updateGkRocks(dt) {
   if (!G.gkRocks || !G.gkRocks.length) return;
   const R = GOURD_KING.rocks;
   for (const k of G.gkRocks) {
-    k.t += dt;
+    k.t += dt * (typeof timeScaleAt === 'function' ? timeScaleAt(k.x, k.y) : 1);   // 時間泥沼（js/final-fight.js）裡的落石慢慢掉
     if (k.hit || k.t < R.fall) continue;
     k.hit = true;   // 砸下來了
     withBlastFloor(k.floor, () => gkRockLand(k, R));   // 只砸到落點那一層（js/pathfinding.js）

@@ -2020,6 +2020,12 @@ const BOSS_SETTINGS_DEFAULT = {
         "sway": 2
       }
     },
+    "eyes": {
+      "lookEvery": 2.6,
+      "blinkEvery": 4,
+      "blinkTime": 0.16,
+      "threat": 1
+    },
     "shadow": {
       "w": 88,
       "h": 22,
@@ -2031,13 +2037,7 @@ const BOSS_SETTINGS_DEFAULT = {
       "pulse": 0.5
     },
     "motes": 14,
-    "moteSpeed": 1,
-    "eyes": {
-      "lookEvery": 2.6,
-      "blinkEvery": 4,
-      "blinkTime": 0.16,
-      "threat": 1
-    }
+    "moteSpeed": 1
   },
   "FINAL_STAGE": {
     "prepTime": 18,
@@ -2104,6 +2104,20 @@ const BOSS_SETTINGS_DEFAULT = {
       "tick": 0.5,
       "damage": 6,
       "mobDamage": 10
+    },
+    "slow": {
+      "chance": 0.25,
+      "roar": 1,
+      "count": 2,
+      "r": 260,
+      "spread": 4,
+      "grow": 1,
+      "life": 10,
+      "scale": 0.4,
+      "fast": 0.4,
+      "fastScale": 1.6,
+      "mobs": 1,
+      "trail": 0.12
     },
     "intro": {
       "dark": 2.4,
