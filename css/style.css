@@ -2309,6 +2309,10 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 /* 後室商店：購買／賣出分頁，賣出按鈕綠色 */
 #supplyShop.backroom .supply-shop-tabs:not(.backroom-tabs) { display: none; }
 #supplyShop .shop-item.sell .sell-btn { border-color: #6fcf97; background: linear-gradient(180deg, #a8efc4, #5fbf86); color: #0f3a22; }
+/* 特殊子彈的賣出：「賣出（一發）」和「賣 20 發」上下兩顆（js/shop.js 的 renderSellList） */
+#supplyShop .shop-item.sell .sell-btns { display:flex; flex-direction:column; gap:5px; width:100%; }
+#supplyShop .shop-item.sell .sell-btns .sell-btn { width:100%; }
+#supplyShop .shop-item.sell .sell-btn.sell-pack { border-color:#e2b65a; background:linear-gradient(180deg,#f6dc9a,#d9a64a); color:#3a2a0f; }
 
 /* ===== 技能樹（js/skills.js）===== */
 #skillTreePanel { position: absolute; inset: 10px; z-index: 32; display: grid; place-items: center; padding: 14px; border-radius: 12px; background: rgba(4,7,11,.55); backdrop-filter: blur(6px); font-family: "Microsoft JhengHei", sans-serif; }
