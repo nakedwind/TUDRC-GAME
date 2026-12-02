@@ -1193,7 +1193,7 @@ function buildLayerOverdraw(items) {
   const higher = (a, x) => a.li > x.li || (a.li === x.li && sub(a) > sub(x));
   const groupLayers = mapGroupLayerBoxes();
   for (const x of items) {
-    x.overdraw = [];
+    x.overdraw = []; x.cuts = []; x.cutPatch = null;
     for (const a of [...items, ...flats]) {
       if (a === x || !higher(a, x)) continue;                  // 只管比它上層（或同層排在它前面）的圖
       if (itemOn2F(a) !== itemOn2F(x)) continue;               // 1 樓的圖和 2 樓的圖前後由樓層決定，不互相補畫
@@ -1201,6 +1201,9 @@ function buildLayerOverdraw(items) {
       const ab = a.vis || a, xb = x.vis || x;
       const cx0 = Math.max(ab.x0, xb.x0), cy0 = Math.max(ab.y0, xb.y0), cx1 = Math.min(ab.x1, xb.x1), cy1 = Math.min(ab.y1, xb.y1);
       if (cx1 <= cx0 || cy1 <= cy0) continue;
+      // 正面的手扶梯壓在牆上（O666 的陷阱手扶梯底下就壓著牆）：不把手扶梯補畫到牆身上，改成牆被手扶梯蓋住的地方直接挖掉不畫。
+      // 補畫會跟著牆排前後，站在手扶梯中段的人腳比牆底高，就被補畫的那塊階梯蓋住；挖掉牆的話，人還是照手扶梯（地面）畫在上面
+      if (a.flat && a.kind === 'stamp' && typeof escalatorSpec === 'function' && escalatorSpec(a.stamp.id)) { x.cuts.push(a); continue; }
       x.overdraw.push({ a, clip: [cx0, cy0, cx1 - cx0, cy1 - cy0] });
     }
     // 整層混合的圖層（例如池核深水區用「色彩增值」疊上去的水）：地面那一輪就整層畫掉了，
@@ -1281,7 +1284,7 @@ function collectMapOccluders(ctx, out) {
       // 漂在水池上的小鴨、游泳圈：大型怪物落水的水浪經過時跟著晃（js/pool-surge.js 的 poolSurgeBobFor）
       const bob = typeof poolSurgeBobFor === 'function' ? poolSurgeBobFor(it) : null;
       if (bob) { ctx.save(); ctx.translate(bob.px + bob.dx, bob.py + bob.dy); ctx.rotate(bob.rot); ctx.translate(-bob.px, -bob.py); }
-      drawOccluderItem(ctx, it);
+      if (it.cuts && it.cuts.length) drawOccluderItemCut(ctx, it); else drawOccluderItem(ctx, it);   // 被手扶梯壓住的牆：挖掉手扶梯那塊再畫
       for (const od of it.overdraw || []) drawOverdrawPatch(ctx, it, od);   // 上層圖在重疊處補畫回來
       if (bob) ctx.restore();
     }) });
@@ -1361,6 +1364,29 @@ function drawGroupOverPatch(ctx, it, od) {
   }
   ctx.save(); ctx.globalCompositeOperation = mapLayerBlend(lid) || 'source-over'; ctx.globalAlpha *= alpha;   // 跟地面那一輪整層畫的時候一樣
   ctx.drawImage(od.patch, OX + cx, OY + cy); ctx.restore();
+}
+// 被正面手扶梯壓住的牆、柱子：在小畫布上先畫這張圖，再把手扶梯的形狀挖掉（destination-out），存起來重複用
+function drawOccluderItemCut(ctx, it) {
+  const b = it.vis || it, bx = Math.floor(b.x0), by = Math.floor(b.y0);
+  const sig = occluderStateSig(it) + '|' + it.cuts.map(a => (G.mapDestroyed && G.mapDestroyed.has(a.stamp) ? 'x' : '') + a.stamp.id).join(',');
+  if (!it.cutPatch || !it.cutReady || it.cutSig !== sig) {
+    const c = it.cutPatch || (it.cutPatch = document.createElement('canvas'));
+    c.width = Math.max(1, Math.ceil(b.x1) - bx); c.height = Math.max(1, Math.ceil(b.y1) - by);
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    g.save(); g.translate(-(OX + bx), -(OY + by));
+    mapBlendSuspend = true;
+    try {
+      drawOccluderItem(g, it);
+      g.globalCompositeOperation = 'destination-out';
+      for (const a of it.cuts) if (!(G.mapDestroyed && G.mapDestroyed.has(a.stamp))) drawMapStampImg(g, a.stamp);   // 手扶梯不透明的地方＝牆挖掉的地方
+    } finally { mapBlendSuspend = false; }
+    g.restore();
+    it.cutReady = occluderImageReady(it) && it.cuts.every(a => occluderImageReady(a));   // 圖還沒載完：下一幀再做一次
+    it.cutSig = sig;
+  }
+  const blend = mapItemBlend(it);
+  if (blend) { ctx.save(); ctx.globalCompositeOperation = blend; ctx.drawImage(it.cutPatch, OX + bx, OY + by); ctx.restore(); }
+  else ctx.drawImage(it.cutPatch, OX + bx, OY + by);
 }
 function drawOverdrawPatch(ctx, it, od) {
   if (od.a.group) { drawGroupOverPatch(ctx, it, od); return; }

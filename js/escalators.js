@@ -18,7 +18,7 @@
    ・底下實心的格子（擋子彈、怪物繞路用）：物件編輯器（data/prop-collisions.js 的「手扶梯（側面）」）
    ・上下翻轉、旋轉、調過大小角度的側面手扶梯：只是一張圖（不動、不擋、不帶人）
    ===== 陷阱手扶梯（正面的，地圖編輯器選手扶梯後勾「陷阱手扶梯」＝stamp.escTrap）=====
-   ・溫特或隊員搭往上的那條，快到頂（離頂端 trap.near 格內）時：手扶梯先卡住、抖一下（trap.warn 秒），
+   ・溫特或隊員搭往上的那條，快到頂（離頂端 trap.near 格內）時：手扶梯先卡住、整個畫面震動（trap.warn 秒；手扶梯的圖本身不抖），
      接著兩條階梯一起高速往下捲（trap.speed），站在上面的人全部被送到最下面，再往外甩出 trap.push 像素、暈一下（trap.daze 秒）。
    ・往下衝的時候溫特不能自己走（game.js 看 a.escRush）。人都下來之後手扶梯恢復正常，可以再被騙一次。
    ・數值在下面 ESCALATOR.trap */
@@ -32,8 +32,8 @@ const ESCALATOR = {
   riderTall: 72, // 乘客從腳往上大約多高（像素）：身體碰到手扶梯上半段就改畫在 2 樓地板之上（escalatorRiderHigh）
   enemyFootDy: 10,
   // 陷阱手扶梯（stamp.escTrap）：near＝離頂端幾格觸發、warn＝卡住抖動幾秒、speed＝往下衝的速度（像素／秒，比溫特走路 230 快）、
-  // push＝衝到底後再往外甩幾像素、daze＝落地暈幾秒、shake＝畫面搖晃、cooldown＝恢復後幾秒內不會再觸發；音效是音效編輯器裡的名稱
-  trap: { near: 1.6, warn: .45, speed: 520, push: 60, daze: .8, shake: 6, cooldown: 1.5, warnSound: 'knock2', rushSound: 'gourdDrag' },
+  // push＝衝到底後再往外甩幾像素、daze＝落地暈幾秒、shake＝畫面搖晃（卡住的那段時間一直搖 shake×warnShake，往下衝的瞬間再搖一下 shake）、cooldown＝恢復後幾秒內不會再觸發；音效是音效編輯器裡的名稱
+  trap: { near: 1.6, warn: .45, speed: 520, push: 60, daze: .8, shake: 6, warnShake: .6, cooldown: 1.5, warnSound: 'knock2', rushSound: 'gourdDrag' },
   tiles: {
     tile_mrt_escalator_front: { y: 27, h: 100, lanes: [{ x: 39, w: 43, dir: 1 }, { x: 118, w: 43, dir: -1 }] },
     tile_mrt_escalator_front_high: { y: 26, h: 270, lanes: [{ x: 39, w: 43, dir: 1 }, { x: 118, w: 43, dir: -1 }] },
@@ -79,8 +79,7 @@ function drawEscalatorAnimation(ctx, s, img, x, y, w, h) {
   if (escalatorSideSpec(s.id)) return drawSideEscalator(ctx, s, img, x, y, w, h);
   const spec = escalatorSpec(s.id);
   if (!spec || s.still || !img.naturalWidth) return false;   // still：地圖編輯器關掉的手扶梯，當一般圖片畫
-  const trap = escTrapActive(s) ? escTrapState(s) : null;   // 陷阱手扶梯觸發中：卡住抖動、或兩條一起往下捲
-  if (trap && trap.phase === 'warn') { x += (Math.random() * 2 - 1) * 2.5; y += (Math.random() * 2 - 1) * 1.5; }
+  const trap = escTrapActive(s) ? escTrapState(s) : null;   // 陷阱手扶梯觸發中：卡住（畫面震動，圖不動）、或兩條一起往下捲
   ctx.drawImage(img, x, y, w, h);
   const kx = w / img.naturalWidth, ky = h / img.naturalHeight, P = ESCALATOR.period;
   const p = Math.floor((trap ? trap.roll : escalatorPhase) / ky) % P;   // 捲了幾個原始像素（取整數，像素圖才不會糊）
@@ -102,7 +101,7 @@ function drawEscalatorAnimation(ctx, s, img, x, y, w, h) {
 // 階梯每動 1 像素這個值就變，補畫才會跟著重做；不會動的、不是手扶梯的回傳空字串
 function escalatorAnimSig(s) {
   if (s.still || !(escalatorSpec(s.id) || escalatorSideUsable(s))) return '';
-  if (escTrapActive(s)) { const st = escTrapState(s); return 't' + Math.floor(st.roll) + (st.phase === 'warn' ? Math.random() : ''); }   // 陷阱觸發中：自己捲；抖動時每幀重畫
+  if (escTrapActive(s)) return 't' + Math.floor(escTrapState(s).roll);   // 陷阱觸發中：自己捲
   return 'e' + Math.floor(escalatorPhase);
 }
 
@@ -232,9 +231,10 @@ function updateEscalatorTraps(dt) {
       if (!near) continue;
       st.phase = 'warn'; st.t = T.warn; st.roll = escalatorPhase;
       if (typeof sfxAt === 'function') sfxAt(T.warnSound, cx, cy, 1, 'esc-trap-warn');
-      if (typeof addShake === 'function') addShake(T.shake * .6);
+      if (typeof addShake === 'function') addShake(T.shake * T.warnShake);
     } else if (st.phase === 'warn') {
       st.t -= dt;
+      if (typeof addShake === 'function') addShake(T.shake * T.warnShake);   // 卡住的時候整個畫面一直震（不是手扶梯的圖在抖）
       if (st.t <= 0) {
         st.phase = 'rush'; st.t = 0;
         if (typeof sfxAt === 'function') sfxAt(T.rushSound, cx, cy, 1, 'esc-trap-rush');
