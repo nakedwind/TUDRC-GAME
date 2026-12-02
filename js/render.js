@@ -58,7 +58,9 @@ function drawObstacle(o) {
   if (o.rockFlashT > 0 && typeof drawRockFlash === 'function') drawRockFlash(ctx, o);   // 地圖上的石頭被打中：閃白（js/rocks.js）
   if (o.ore && typeof drawOreGlow === 'function') inStamp((gx, gy, gw, gh) => drawOreGlow(ctx, o, gx, gy, gw, gh));   // 被照亮時結晶發出紫光（js/ore.js）
   // 手槍打中異質礦：礦石的形狀閃一下白（ORE_GUN_FLASH 毫秒內淡掉）
-  const gunFlash = o.ore && o.gunFlashAt ? 1 - (performance.now() - o.gunFlashAt) / ORE_GUN_FLASH.ms : 0;
+  // 記下的閃白時間比「現在」還晚＝這是接續作戰前存下來的舊時間（重新載入後計時從 0 重算），直接當作已經閃完，不然礦石會一直白
+  if (o.gunFlashAt && performance.now() < o.gunFlashAt) delete o.gunFlashAt;
+  const gunFlash = o.ore && o.gunFlashAt ? Math.min(1, 1 - (performance.now() - o.gunFlashAt) / ORE_GUN_FLASH.ms) : 0;
   if (gunFlash > 0 && typeof flashSprite === 'function') {
     const im = t ? tileImage(t) : img;
     const sil = im && im.complete !== false && (im.naturalWidth || im.width) ? flashSprite(im, '#ffffff') : null;
