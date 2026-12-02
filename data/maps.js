@@ -9405,7 +9405,7 @@ const BATTLE_MAPS = [
         "41,33": "tile_mu563g4x"
       },
       "object": {
-        "22,66": "tile_dmg_debris_dust"
+        "28,68": "tile_dmg_debris_dust"
       },
       "overlay": {},
       "top": {},
@@ -12232,16 +12232,14 @@ const BATTLE_MAPS = [
       {
         "id": "tile_station_hall_lightbox",
         "c": 13,
-        "r": 24,
-        "layer": "overlay",
-        "oy": -33.333333
+        "r": 21,
+        "layer": "overlay"
       },
       {
         "id": "tile_station_hall_lightbox",
         "c": 45,
-        "r": 24,
-        "layer": "overlay",
-        "oy": -33.333333
+        "r": 22,
+        "layer": "overlay"
       },
       {
         "id": "tile_station_hall_lightbox",
@@ -12253,16 +12251,14 @@ const BATTLE_MAPS = [
       {
         "id": "tile_station_hall_lightbox",
         "c": 13,
-        "r": 34,
-        "layer": "overlay",
-        "oy": -33.333333
+        "r": 38,
+        "layer": "overlay"
       },
       {
         "id": "tile_station_hall_lightbox",
         "c": 45,
-        "r": 34,
-        "layer": "overlay",
-        "oy": -33.333333
+        "r": 38,
+        "layer": "overlay"
       },
       {
         "id": "tile_dmg_crack05",
@@ -12327,7 +12323,7 @@ const BATTLE_MAPS = [
       {
         "id": "tile_field_base",
         "c": 25,
-        "r": 61,
+        "r": 58,
         "layer": "object",
         "baseHp": 2000,
         "baseDepth": 2,
@@ -12460,7 +12456,8 @@ const BATTLE_MAPS = [
             10,
             6
           ]
-        ]
+        ],
+        "oy": -13.333333
       },
       {
         "id": "tile_station_hall_floor02",
@@ -14277,13 +14274,13 @@ const BATTLE_MAPS = [
       {
         "id": "tile_mrt_pillar_a",
         "c": 18,
-        "r": 77,
+        "r": 78,
         "layer": "object"
       },
       {
         "id": "tile_mrt_pillar_a",
         "c": 41,
-        "r": 77,
+        "r": 78,
         "layer": "object"
       },
       {
@@ -14348,26 +14345,26 @@ const BATTLE_MAPS = [
       },
       {
         "id": "tile_dmg_broken_wall_breach",
-        "c": 34,
-        "r": 44,
+        "c": 36,
+        "r": 53,
         "layer": "object"
       },
       {
         "id": "tile_dmg_broken_pillar_rebar",
-        "c": 20,
-        "r": 37,
+        "c": 21,
+        "r": 38,
         "layer": "object"
       },
       {
         "id": "tile_dmg_broken_wall_left",
-        "c": 26,
-        "r": 57,
+        "c": 28,
+        "r": 52,
         "layer": "object"
       },
       {
         "id": "tile_dmg_broken_wall_right",
         "c": 12,
-        "r": 38,
+        "r": 53,
         "layer": "object"
       },
       {
@@ -14378,8 +14375,8 @@ const BATTLE_MAPS = [
       },
       {
         "id": "tile_dmg_rubble_pile_large",
-        "c": 47,
-        "r": 40,
+        "c": 46,
+        "r": 51,
         "layer": "ground2"
       },
       {
@@ -14390,20 +14387,23 @@ const BATTLE_MAPS = [
       },
       {
         "id": "tile_dmg_rubble_scatter",
-        "c": 35,
-        "r": 62,
-        "layer": "ground2"
+        "c": 31,
+        "r": 67,
+        "layer": "ground2",
+        "oy": 26.66666699999996,
+        "ox": 30
       },
       {
         "id": "tile_mwbro91n",
         "c": 20,
-        "r": 73,
-        "layer": "object"
+        "r": 70,
+        "layer": "object2",
+        "ox": 6.666666999999961
       },
       {
         "id": "tile_mwbro91n",
         "c": 39,
-        "r": 73,
+        "r": 71,
         "layer": "object"
       },
       {
@@ -14752,7 +14752,7 @@ const BATTLE_MAPS = [
       {
         "id": "tile_mr4cyq54",
         "c": 11,
-        "r": 38,
+        "r": 53,
         "layer": "object"
       },
       {
@@ -14838,13 +14838,13 @@ const BATTLE_MAPS = [
       {
         "id": "tile_mrt_pillar_a",
         "c": 13,
-        "r": 29,
+        "r": 34,
         "layer": "ground3"
       },
       {
         "id": "tile_mrt_pillar_a",
         "c": 13,
-        "r": 19,
+        "r": 17,
         "layer": "ground3"
       },
       {
@@ -14862,91 +14862,85 @@ const BATTLE_MAPS = [
       {
         "id": "tile_mrt_pillar_a",
         "c": 45,
-        "r": 19,
+        "r": 17,
         "layer": "ground3"
       },
       {
         "id": "tile_mrt_pillar_a",
         "c": 45,
-        "r": 29,
+        "r": 34,
         "layer": "ground3"
       },
       {
         "id": "tile_mr4cyq54",
-        "c": 29,
-        "r": 57,
+        "c": 31,
+        "r": 52,
         "layer": "object"
       },
       {
         "id": "tile_mr4cyq54",
-        "c": 33,
-        "r": 44,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mr4cyq54",
-        "c": 38,
-        "r": 44,
-        "layer": "object"
-      },
-      {
-        "id": "tile_bg_backroom_wall02_hole2",
-        "c": 41,
-        "r": 39,
+        "c": 35,
+        "r": 53,
         "layer": "object"
       },
       {
         "id": "tile_mr4cyq54",
         "c": 40,
-        "r": 38,
+        "r": 53,
+        "layer": "object"
+      },
+      {
+        "id": "tile_bg_backroom_wall02_hole2",
+        "c": 42,
+        "r": 45,
         "layer": "object"
       },
       {
         "id": "tile_mr4cyq54",
-        "c": 44,
-        "r": 38,
+        "c": 41,
+        "r": 44,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mr4cyq54",
+        "c": 45,
+        "r": 44,
         "layer": "object"
       },
       {
         "id": "tile_bg_backroom_wall02_breakable",
+        "c": 28,
+        "r": 44,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mr4cyq54",
         "c": 27,
-        "r": 39,
+        "r": 43,
         "layer": "object"
       },
       {
         "id": "tile_mr4cyq54",
-        "c": 26,
-        "r": 38,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mr4cyq54",
-        "c": 30,
-        "r": 38,
+        "c": 31,
+        "r": 43,
         "layer": "object"
       },
       {
         "id": "tile_bg_backroom_pillar3",
-        "c": 16,
-        "r": 38,
+        "c": 19,
+        "r": 43,
         "layer": "object"
       },
       {
         "id": "tile_bg_backroom_pillar3",
         "c": 46,
-        "r": 44,
-        "layer": "object"
-      },
-      {
-        "id": "tile_bg_backroom_pillar3",
-        "c": 49,
-        "r": 28,
+        "r": 54,
         "layer": "object"
       },
       {
         "id": "tile_bg_backroom_pillar3",
         "c": 15,
-        "r": 44,
+        "r": 47,
         "layer": "object"
       },
       {
@@ -14957,81 +14951,84 @@ const BATTLE_MAPS = [
       },
       {
         "id": "tile_mr4cyq54",
-        "c": 19,
-        "r": 42,
+        "c": 18,
+        "r": 51,
         "layer": "object"
       },
       {
         "id": "tile_mr4cyq54",
-        "c": 25,
-        "r": 42,
+        "c": 24,
+        "r": 51,
         "layer": "object"
       },
       {
         "id": "tile_mr4cyy36",
-        "c": 20,
-        "r": 43,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mr4cyy36",
-        "c": 22,
-        "r": 43,
+        "c": 19,
+        "r": 52,
         "layer": "object"
       },
       {
         "id": "tile_mr4cyy36",
         "c": 21,
-        "r": 43,
+        "r": 52,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mr4cyy36",
+        "c": 20,
+        "r": 52,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mr4cyy36",
+        "c": 22,
+        "r": 52,
+        "layer": "object"
+      },
+      {
+        "id": "tile_bg_backroom_door_wood",
+        "c": 21,
+        "r": 53,
         "layer": "object"
       },
       {
         "id": "tile_mr4cyy36",
         "c": 23,
-        "r": 43,
-        "layer": "object"
-      },
-      {
-        "id": "tile_bg_backroom_door_wood",
-        "c": 22,
-        "r": 44,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mr4cyy36",
-        "c": 24,
-        "r": 43,
+        "r": 52,
         "layer": "object"
       },
       {
         "id": "tile_mvcsj5eh",
-        "c": 40,
-        "r": 40,
+        "c": 41,
+        "r": 46,
         "layer": "object2"
       },
       {
         "id": "tile_mvcsj5eh",
-        "c": 30,
-        "r": 40,
+        "c": 31,
+        "r": 45,
         "layer": "object2"
       },
       {
         "id": "tile_mvmo77lx",
-        "c": 37,
+        "c": 36,
         "r": 60,
+        "layer": "ground2",
+        "ox": 20,
+        "oy": 20
+      },
+      {
+        "id": "tile_mvmo77lx",
+        "c": 16,
+        "r": 44,
         "layer": "ground2"
       },
       {
         "id": "tile_mvmo77lx",
-        "c": 14,
-        "r": 43,
-        "layer": "ground2"
-      },
-      {
-        "id": "tile_mvmo77lx",
-        "c": 34,
-        "r": 36,
-        "layer": "ground2"
+        "c": 40,
+        "r": 38,
+        "layer": "ground2",
+        "ox": 20
       },
       {
         "id": "tile_mvmo77lx",
@@ -15041,14 +15038,15 @@ const BATTLE_MAPS = [
       },
       {
         "id": "tile_mvmo6xof",
-        "c": 24,
-        "r": 57,
-        "layer": "ground2"
+        "c": 25,
+        "r": 55,
+        "layer": "ground2",
+        "oy": 6.666666999999961
       },
       {
         "id": "tile_mvmo6xof",
-        "c": 18,
-        "r": 29,
+        "c": 16,
+        "r": 34,
         "layer": "ground2"
       },
       {
@@ -15066,26 +15064,27 @@ const BATTLE_MAPS = [
       {
         "id": "tile_dmg_broken_wall_breach",
         "c": 11,
-        "r": 44,
+        "r": 47,
         "layer": "ground2"
       },
       {
         "id": "tile_dmg_rubble_rocks",
         "c": 21,
-        "r": 69,
+        "r": 62,
         "layer": "ground"
       },
       {
         "id": "tile_dmg_rubble_chips_02",
         "c": 33,
-        "r": 59,
+        "r": 56,
         "layer": "ground"
       },
       {
         "id": "tile_dmg_rubble_chips_02",
-        "c": 34,
-        "r": 41,
-        "layer": "ground"
+        "c": 33,
+        "r": 45,
+        "layer": "ground",
+        "ox": 30
       },
       {
         "id": "tile_dmg_floor_crater",
@@ -15108,46 +15107,53 @@ const BATTLE_MAPS = [
       {
         "id": "tile_muftd54p",
         "c": 25,
-        "r": 61,
-        "layer": "ground3"
+        "r": 58,
+        "layer": "ground3",
+        "oy": -13.333333
       },
       {
         "id": "tile_field_camp_bed",
         "c": 30,
-        "r": 65,
+        "r": 62,
         "layer": "ground3",
-        "oy": 10
+        "oy": -13.333333
       },
       {
         "id": "tile_field_camp_bed",
         "c": 32,
-        "r": 65,
+        "r": 62,
         "layer": "ground3",
-        "oy": 10
+        "oy": -13.333333
       },
       {
         "id": "tile_field_ammo_crate_open",
         "c": 31,
-        "r": 63,
-        "layer": "object2"
+        "r": 60,
+        "layer": "object2",
+        "oy": -13.333333
       },
       {
         "id": "tile_field_supply_box",
-        "c": 30,
-        "r": 63,
-        "layer": "object2"
+        "c": 29,
+        "r": 60,
+        "layer": "object2",
+        "ox": 30,
+        "oy": -13.333333
       },
       {
         "id": "tile_mvma4ws7",
         "c": 32,
-        "r": 63,
-        "layer": "object2"
+        "r": 60,
+        "layer": "object2",
+        "ox": 10,
+        "oy": -13.333333
       },
       {
         "id": "tile_bg_electric_light",
         "c": 21,
         "r": 77,
-        "layer": "object3"
+        "layer": "object3",
+        "oy": -20
       },
       {
         "id": "tile_bg_electric_light",
@@ -15182,39 +15188,35 @@ const BATTLE_MAPS = [
       },
       {
         "id": "tile_interactive_electric_light_02",
-        "c": 27,
-        "r": 39,
-        "layer": "object3",
-        "ox": 20,
-        "oy": 10
+        "c": 29,
+        "r": 44,
+        "layer": "object3"
       },
       {
         "id": "tile_interactive_electric_light_02",
-        "c": 19,
-        "r": 43,
+        "c": 18,
+        "r": 52,
         "layer": "object3",
         "oy": 10
       },
       {
         "id": "tile_interactive_electric_light_02",
-        "c": 24,
-        "r": 43,
+        "c": 23,
+        "r": 52,
         "layer": "object3",
         "oy": 10
       },
       {
         "id": "tile_interactive_electric_light_02",
         "c": 13,
-        "r": 33,
-        "layer": "object3",
-        "oy": 20
+        "r": 39,
+        "layer": "object3"
       },
       {
         "id": "tile_interactive_electric_light_02",
         "c": 45,
-        "r": 33,
-        "layer": "object3",
-        "oy": 20
+        "r": 39,
+        "layer": "object3"
       },
       {
         "id": "tile_interactive_electric_light_02",
@@ -15569,228 +15571,283 @@ const BATTLE_MAPS = [
         "layer": "floor"
       },
       {
-        "id": "tile_mu563g4x",
-        "c": 20,
-        "r": 65,
-        "layer": "ground",
-        "rot": 1
-      },
-      {
-        "id": "tile_mu563g4x",
+        "id": "tile_bg_road_signs",
         "c": 21,
-        "r": 65,
-        "layer": "ground",
-        "rot": 1
+        "r": 78,
+        "layer": "top",
+        "oy": 9.333333
       },
       {
-        "id": "tile_mu563g4x",
+        "id": "tile_mrt_room_wall",
+        "c": 20,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 21,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
         "c": 22,
-        "r": 65,
-        "layer": "ground",
-        "rot": 1
+        "r": 83,
+        "layer": "object"
       },
       {
-        "id": "tile_mu563g4x",
+        "id": "tile_mrt_room_wall",
         "c": 23,
-        "r": 65,
-        "layer": "ground",
-        "rot": 1
+        "r": 83,
+        "layer": "object"
       },
       {
-        "id": "tile_mu563g4x",
+        "id": "tile_mrt_room_wall",
         "c": 24,
-        "r": 65,
-        "layer": "ground",
-        "rot": 1
+        "r": 83,
+        "layer": "object"
       },
       {
-        "id": "tile_mu563g4x",
+        "id": "tile_mrt_room_wall",
         "c": 25,
-        "r": 65,
-        "layer": "ground",
-        "rot": 1
+        "r": 83,
+        "layer": "object"
       },
       {
-        "id": "tile_mu563g4x",
+        "id": "tile_mrt_room_wall",
         "c": 26,
-        "r": 65,
-        "layer": "ground",
-        "rot": 1
+        "r": 83,
+        "layer": "object"
       },
       {
-        "id": "tile_mu563g4x",
+        "id": "tile_mrt_room_wall",
         "c": 27,
-        "r": 65,
-        "layer": "ground",
-        "rot": 1
+        "r": 83,
+        "layer": "object"
       },
       {
-        "id": "tile_mu563g4x",
+        "id": "tile_mrt_room_wall",
         "c": 28,
-        "r": 65,
-        "layer": "ground",
-        "rot": 1
+        "r": 83,
+        "layer": "object"
       },
       {
-        "id": "tile_mu563g4x",
+        "id": "tile_mrt_room_wall",
         "c": 29,
-        "r": 65,
-        "layer": "ground",
-        "rot": 1
+        "r": 83,
+        "layer": "object"
       },
       {
-        "id": "tile_mu563g4x",
+        "id": "tile_mrt_room_wall",
         "c": 30,
-        "r": 65,
-        "layer": "ground",
-        "rot": 1
+        "r": 83,
+        "layer": "object"
       },
       {
-        "id": "tile_mu563g4x",
+        "id": "tile_mrt_room_wall",
         "c": 31,
-        "r": 65,
-        "layer": "ground",
-        "rot": 1
+        "r": 83,
+        "layer": "object"
       },
       {
-        "id": "tile_mu563g4x",
+        "id": "tile_mrt_room_wall",
         "c": 32,
-        "r": 65,
-        "layer": "ground",
-        "rot": 1
+        "r": 83,
+        "layer": "object"
       },
       {
-        "id": "tile_mu563g4x",
+        "id": "tile_mrt_room_wall",
         "c": 33,
-        "r": 65,
-        "layer": "ground",
-        "rot": 1
+        "r": 83,
+        "layer": "object"
       },
       {
-        "id": "tile_mu563g4x",
+        "id": "tile_mrt_room_wall",
         "c": 34,
-        "r": 65,
-        "layer": "ground",
-        "rot": 1
+        "r": 83,
+        "layer": "object"
       },
       {
-        "id": "tile_mu563g4x",
+        "id": "tile_mrt_room_wall",
         "c": 35,
-        "r": 65,
-        "layer": "ground",
-        "rot": 1
+        "r": 83,
+        "layer": "object"
       },
       {
-        "id": "tile_mu563g4x",
+        "id": "tile_mrt_room_wall",
         "c": 36,
-        "r": 65,
-        "layer": "ground",
-        "rot": 1
+        "r": 83,
+        "layer": "object"
       },
       {
-        "id": "tile_mu563g4x",
+        "id": "tile_mrt_room_wall",
         "c": 37,
-        "r": 65,
-        "layer": "ground",
-        "rot": 1
+        "r": 83,
+        "layer": "object"
       },
       {
-        "id": "tile_mu563g4x",
+        "id": "tile_mrt_room_wall",
         "c": 38,
-        "r": 65,
-        "layer": "ground",
-        "rot": 1
+        "r": 83,
+        "layer": "object"
       },
       {
-        "id": "tile_mu563g4x",
+        "id": "tile_mrt_room_wall",
         "c": 39,
-        "r": 65,
-        "layer": "ground",
-        "rot": 1
+        "r": 83,
+        "layer": "object"
       },
       {
-        "id": "tile_mu563g4x",
+        "id": "tile_mrt_room_wall",
         "c": 40,
-        "r": 65,
-        "layer": "ground",
-        "rot": 1
+        "r": 83,
+        "layer": "object"
       },
       {
-        "id": "tile_station_hall_floor",
+        "id": "tile_mvyw7lrk",
+        "c": 18,
+        "r": 76,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 41,
+        "r": 76,
+        "layer": "top"
+      },
+      {
+        "id": "tile_bg_road_signs",
+        "c": 20,
+        "r": 68,
+        "layer": "top",
+        "oy": 13.333333000000039
+      },
+      {
+        "id": "tile_mrt_room_wallx3",
+        "c": 20,
+        "r": 67,
+        "layer": "object",
+        "oy": 20
+      },
+      {
+        "id": "tile_mrt_room_wallx3",
+        "c": 23,
+        "r": 67,
+        "layer": "object",
+        "oy": 20
+      },
+      {
+        "id": "tile_mrt_room_pillar",
+        "c": 25,
+        "r": 67,
+        "layer": "top",
+        "oy": 20
+      },
+      {
+        "id": "tile_mx3lykf6",
         "c": 20,
         "r": 66,
-        "layer": "ground",
-        "rot": 1
+        "layer": "ground"
       },
       {
-        "id": "tile_station_hall_floor",
+        "id": "tile_mx3lykf6",
         "c": 22,
         "r": 66,
-        "layer": "ground",
-        "rot": 1
+        "layer": "ground"
       },
       {
-        "id": "tile_station_hall_floor",
+        "id": "tile_mx3lykf6",
         "c": 24,
         "r": 66,
-        "layer": "ground",
-        "rot": 1
+        "layer": "ground"
       },
       {
-        "id": "tile_station_hall_floor",
+        "id": "tile_mx3lykf6",
         "c": 26,
         "r": 66,
-        "layer": "ground",
-        "rot": 1
+        "layer": "ground"
       },
       {
-        "id": "tile_station_hall_floor",
+        "id": "tile_mx3lykf6",
         "c": 28,
         "r": 66,
-        "layer": "ground",
-        "rot": 1
+        "layer": "ground"
       },
       {
-        "id": "tile_station_hall_floor",
+        "id": "tile_mx3lykf6",
         "c": 30,
         "r": 66,
-        "layer": "ground",
-        "rot": 1
+        "layer": "ground"
       },
       {
-        "id": "tile_station_hall_floor",
+        "id": "tile_mx3lykf6",
         "c": 32,
         "r": 66,
-        "layer": "ground",
-        "rot": 1
+        "layer": "ground"
       },
       {
-        "id": "tile_station_hall_floor",
+        "id": "tile_mx3lykf6",
         "c": 34,
         "r": 66,
-        "layer": "ground",
-        "rot": 1
+        "layer": "ground"
       },
       {
-        "id": "tile_station_hall_floor",
+        "id": "tile_mx3lykf6",
         "c": 36,
         "r": 66,
-        "layer": "ground",
-        "rot": 1
+        "layer": "ground"
       },
       {
-        "id": "tile_station_hall_floor",
+        "id": "tile_mx3lykf6",
         "c": 38,
         "r": 66,
-        "layer": "ground",
-        "rot": 1
+        "layer": "ground"
       },
       {
-        "id": "tile_station_hall_floor",
+        "id": "tile_mx3lykf6",
         "c": 40,
         "r": 66,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mr4cyq54",
+        "c": 37,
+        "r": 37,
+        "layer": "object",
+        "ox": 10,
+        "oy": 20
+      },
+      {
+        "id": "tile_bg_backroom_wall02_breakable",
+        "c": 34,
+        "r": 38,
         "layer": "ground",
-        "rot": 1
+        "ox": 10,
+        "oy": 10
+      },
+      {
+        "id": "tile_mr4cyq54",
+        "c": 33,
+        "r": 37,
+        "layer": "ground",
+        "ox": 10,
+        "oy": 20
+      },
+      {
+        "id": "tile_mvmo77lx",
+        "c": 27,
+        "r": 40,
+        "layer": "ground2",
+        "ox": 10,
+        "oy": 10
+      },
+      {
+        "id": "tile_mvmo77lx",
+        "c": 35,
+        "r": 48,
+        "layer": "ground2",
+        "ox": 20,
+        "oy": 30
       }
     ],
     "solid": [
@@ -16292,71 +16349,8 @@ const BATTLE_MAPS = [
       "18,73",
       "19,72",
       "19,73",
-      "20,72",
-      "20,73",
-      "21,72",
-      "21,73",
-      "22,72",
-      "22,73",
       "19,71",
-      "20,71",
-      "21,71",
-      "22,71",
-      "23,71",
-      "23,72",
-      "23,73",
-      "24,72",
-      "24,73",
-      "25,72",
-      "25,73",
-      "26,72",
-      "26,73",
-      "27,72",
-      "27,73",
-      "28,72",
-      "28,73",
-      "29,72",
-      "29,73",
-      "30,72",
-      "30,73",
-      "31,72",
-      "31,73",
-      "32,72",
-      "32,73",
-      "33,72",
-      "33,73",
-      "34,72",
-      "34,73",
-      "35,72",
-      "35,73",
-      "36,72",
-      "36,73",
-      "27,71",
-      "28,71",
-      "29,71",
-      "26,71",
-      "25,71",
-      "24,71",
       "18,71",
-      "30,71",
-      "31,71",
-      "32,71",
-      "33,71",
-      "34,71",
-      "35,71",
-      "36,71",
-      "37,71",
-      "37,72",
-      "37,73",
-      "38,71",
-      "38,72",
-      "38,73",
-      "39,71",
-      "39,72",
-      "39,73",
-      "40,71",
-      "40,72",
-      "40,73",
       "41,71",
       "41,72",
       "41,73",
@@ -18843,96 +18837,11 @@ const BATTLE_MAPS = [
       "14,15",
       "14,14",
       "13,14",
-      "13,26",
-      "14,25",
-      "14,26",
       "45,14",
       "46,14",
       "46,15",
       "48,16",
-      "49,31",
-      "45,36",
-      "45,35",
-      "46,35",
-      "46,36",
-      "13,35",
-      "13,36",
-      "14,36",
-      "14,35",
-      "11,41",
-      "12,41",
-      "11,40",
-      "12,40",
-      "19,45",
-      "20,45",
-      "21,45",
-      "23,45",
-      "24,45",
-      "25,45",
-      "25,44",
-      "24,44",
-      "23,44",
-      "19,44",
-      "20,44",
-      "21,44",
-      "22,44",
-      "22,45",
-      "26,41",
-      "27,41",
-      "28,41",
-      "29,41",
-      "26,40",
-      "27,40",
-      "28,40",
-      "12,47",
-      "13,47",
-      "14,47",
-      "15,47",
-      "14,46",
-      "15,46",
-      "11,46",
-      "11,47",
-      "30,44",
-      "30,43",
-      "30,42",
-      "30,41",
-      "30,40",
-      "29,40",
-      "33,47",
-      "34,47",
-      "34,46",
-      "33,46",
-      "35,47",
-      "36,47",
-      "37,46",
-      "38,47",
-      "38,46",
-      "37,47",
-      "40,44",
-      "40,43",
-      "40,42",
-      "40,41",
-      "44,41",
-      "46,47",
-      "47,47",
-      "48,47",
-      "49,47",
-      "49,46",
-      "48,46",
-      "47,46",
-      "46,46",
-      "40,40",
-      "40,39",
-      "44,40",
-      "44,39",
-      "16,41",
-      "20,39",
-      "45,26",
-      "46,26",
-      "46,25",
-      "45,25",
       "45,15",
-      "13,25",
       "42,63",
       "43,63",
       "44,63",
@@ -18941,18 +18850,412 @@ const BATTLE_MAPS = [
       "47,63",
       "48,63",
       "49,63",
-      "47,57",
       "48,57",
       "49,57",
       "49,56",
       "48,56",
+      "21,83",
+      "22,83",
+      "21,84",
+      "22,84",
+      "23,83",
+      "23,84",
+      "24,83",
+      "24,84",
+      "25,84",
+      "24,85",
+      "25,85",
+      "26,84",
+      "26,85",
+      "27,84",
+      "27,85",
+      "28,84",
+      "29,84",
+      "28,85",
+      "29,85",
+      "30,84",
+      "30,85",
+      "31,84",
+      "32,84",
+      "31,85",
+      "32,85",
+      "33,84",
+      "33,85",
+      "34,84",
+      "34,85",
+      "35,84",
+      "35,85",
+      "35,83",
+      "36,83",
+      "36,84",
+      "37,83",
+      "37,84",
+      "38,83",
+      "38,84",
+      "39,83",
+      "39,84",
+      "40,83",
+      "40,84",
+      "41,83",
+      "41,84",
+      "34,83",
+      "33,83",
+      "31,83",
+      "32,83",
+      "29,83",
+      "30,83",
+      "28,83",
+      "27,83",
+      "26,83",
+      "23,85",
+      "22,85",
+      "21,85",
+      "20,84",
+      "20,85",
+      "19,84",
+      "19,85",
+      "19,83",
+      "20,83",
+      "25,83",
+      "19,86",
+      "20,86",
+      "18,85",
+      "18,86",
+      "18,84",
+      "17,84",
+      "17,85",
+      "17,83",
+      "18,83",
+      "17,82",
+      "18,82",
+      "17,81",
+      "18,81",
+      "17,80",
+      "18,80",
+      "17,79",
+      "18,79",
+      "17,78",
+      "18,78",
+      "17,77",
+      "18,77",
+      "17,76",
+      "18,76",
+      "16,76",
+      "16,77",
+      "15,76",
+      "15,77",
+      "14,76",
+      "14,77",
+      "14,78",
+      "15,78",
+      "14,79",
+      "15,79",
+      "14,80",
+      "15,80",
+      "14,81",
+      "15,81",
+      "16,80",
+      "16,81",
+      "15,82",
+      "16,82",
+      "15,83",
+      "16,83",
+      "15,84",
+      "16,84",
+      "16,79",
+      "16,78",
+      "15,75",
+      "16,75",
+      "17,75",
+      "18,75",
+      "17,74",
+      "18,74",
+      "19,74",
+      "19,75",
+      "19,76",
+      "19,77",
+      "19,78",
+      "19,79",
+      "19,80",
+      "19,81",
+      "19,82",
+      "17,86",
+      "16,85",
+      "16,86",
+      "15,85",
+      "15,86",
+      "14,85",
+      "14,86",
+      "14,84",
+      "14,83",
+      "13,83",
+      "13,84",
+      "13,82",
+      "14,82",
+      "16,74",
+      "15,74",
+      "14,74",
+      "14,75",
+      "13,74",
+      "13,75",
+      "13,76",
+      "13,77",
+      "13,78",
+      "13,79",
+      "13,80",
+      "13,81",
+      "13,85",
+      "13,86",
+      "13,87",
+      "14,87",
+      "15,87",
+      "16,87",
+      "17,87",
+      "18,87",
+      "19,87",
+      "20,87",
+      "21,86",
+      "21,87",
+      "22,86",
+      "22,87",
+      "23,86",
+      "23,87",
+      "24,86",
+      "24,87",
+      "25,86",
+      "25,87",
+      "26,86",
+      "26,87",
+      "27,86",
+      "27,87",
+      "28,86",
+      "28,87",
+      "29,86",
+      "29,87",
+      "30,86",
+      "31,86",
+      "32,86",
+      "33,86",
+      "34,86",
+      "35,86",
+      "36,85",
+      "36,86",
+      "37,85",
+      "37,86",
+      "38,85",
+      "38,86",
+      "39,85",
+      "39,86",
+      "40,85",
+      "40,86",
+      "41,85",
+      "41,86",
+      "42,85",
+      "42,86",
+      "43,85",
+      "43,86",
+      "42,84",
+      "43,84",
+      "42,83",
+      "43,83",
+      "42,82",
+      "43,82",
+      "42,81",
+      "43,81",
+      "41,81",
+      "41,82",
+      "41,80",
+      "42,80",
+      "41,79",
+      "42,79",
+      "41,78",
+      "42,78",
+      "41,77",
+      "42,77",
+      "41,76",
+      "42,76",
+      "41,75",
+      "42,75",
+      "41,74",
+      "42,74",
+      "43,74",
+      "43,75",
+      "44,74",
+      "44,75",
+      "43,76",
+      "44,76",
+      "45,75",
+      "45,76",
+      "44,77",
+      "45,77",
+      "44,78",
+      "45,78",
+      "44,79",
+      "45,79",
+      "44,80",
+      "45,80",
+      "44,81",
+      "45,81",
+      "44,82",
+      "45,82",
+      "44,83",
+      "44,84",
+      "44,85",
+      "44,86",
+      "45,85",
+      "45,86",
+      "45,84",
+      "45,83",
+      "46,83",
+      "46,84",
+      "46,82",
+      "46,81",
+      "46,78",
+      "46,79",
+      "46,77",
+      "46,76",
+      "46,75",
+      "45,74",
+      "46,74",
+      "43,77",
+      "43,78",
+      "43,79",
+      "43,80",
+      "47,83",
+      "47,84",
+      "46,85",
+      "47,85",
+      "46,86",
+      "47,86",
+      "47,82",
+      "47,81",
+      "48,81",
+      "48,82",
+      "47,80",
+      "48,80",
+      "47,79",
+      "48,79",
+      "47,78",
+      "48,78",
+      "47,77",
+      "47,76",
+      "47,75",
+      "48,75",
+      "48,76",
+      "47,74",
+      "48,74",
+      "49,75",
+      "49,76",
+      "48,77",
+      "49,77",
+      "46,80",
+      "48,83",
+      "48,84",
+      "49,83",
+      "49,84",
+      "48,85",
+      "49,85",
+      "48,86",
+      "49,86",
+      "45,40",
+      "46,41",
+      "45,41",
+      "46,40",
+      "13,40",
+      "14,40",
+      "14,41",
+      "13,41",
+      "21,40",
+      "19,46",
+      "18,54",
+      "19,54",
+      "20,54",
+      "22,54",
+      "23,54",
+      "24,54",
+      "18,53",
+      "19,53",
+      "20,53",
+      "22,53",
+      "23,53",
+      "24,53",
+      "12,56",
+      "11,56",
+      "11,55",
+      "12,55",
+      "11,50",
+      "11,49",
+      "12,50",
+      "13,50",
+      "14,50",
+      "15,50",
+      "15,49",
+      "14,49",
+      "27,46",
+      "28,46",
+      "29,46",
+      "30,46",
+      "30,45",
+      "29,45",
+      "28,45",
+      "27,45",
+      "31,45",
+      "31,46",
+      "31,47",
+      "31,48",
+      "31,49",
+      "35,55",
+      "35,56",
+      "36,56",
+      "36,55",
+      "37,56",
+      "38,56",
+      "39,56",
+      "39,55",
+      "40,55",
+      "40,56",
+      "41,50",
+      "41,49",
+      "41,48",
+      "41,47",
+      "42,47",
+      "41,46",
+      "42,46",
+      "44,46",
+      "45,46",
+      "45,47",
+      "44,47",
+      "46,57",
+      "46,56",
       "47,56",
-      "29,60",
-      "28,60",
-      "27,60",
-      "27,59",
-      "28,59",
-      "29,59"
+      "47,57",
+      "13,24",
+      "14,24",
+      "14,23",
+      "13,23",
+      "45,24",
+      "45,23",
+      "46,23",
+      "46,24",
+      "29,55",
+      "30,55",
+      "31,55",
+      "31,54",
+      "30,54",
+      "29,54",
+      "25,71",
+      "25,70",
+      "24,70",
+      "23,70",
+      "22,70",
+      "21,70",
+      "20,70",
+      "20,69",
+      "21,69",
+      "22,69",
+      "23,69",
+      "24,69",
+      "25,69"
     ],
     "breakable": [],
     "camp": [
@@ -18987,16 +19290,15 @@ const BATTLE_MAPS = [
     "portals": [],
     "solidOffsets": {},
     "coreSpots": [
-      "21,47",
-      "28,43",
-      "36,44",
-      "43,43",
       "12,43",
-      "48,34",
-      "24,36"
+      "21,50",
+      "14,58",
+      "38,52",
+      "48,59",
+      "48,45",
+      "24,39"
     ],
     "coreCount": 7,
-    "seekBaseChance": 100,
     "spawnZone": [],
     "hiddenPickups": [],
     "monsterMix": [
@@ -19068,7 +19370,52 @@ const BATTLE_MAPS = [
     "underMap": {
       "map": "map_mvtnqrs7",
       "dark": 80
-    }
+    },
+    "track": [
+      "40,81",
+      "39,81",
+      "39,82",
+      "38,82",
+      "37,82",
+      "36,82",
+      "35,82",
+      "34,82",
+      "33,82",
+      "32,82",
+      "31,82",
+      "30,82",
+      "29,82",
+      "28,82",
+      "27,82",
+      "26,82",
+      "25,82",
+      "24,82",
+      "23,82",
+      "22,82",
+      "21,82",
+      "20,82",
+      "20,81",
+      "21,81",
+      "22,81",
+      "23,81",
+      "24,81",
+      "25,81",
+      "26,81",
+      "27,81",
+      "28,81",
+      "29,81",
+      "30,81",
+      "31,81",
+      "32,81",
+      "33,81",
+      "34,81",
+      "35,81",
+      "36,81",
+      "40,82",
+      "38,81",
+      "37,81"
+    ],
+    "seekBaseChance": 100
   },
   {
     "id": "map_mv1bzur4",
@@ -106097,6 +106444,7 @@ const BATTLE_MAPS = [
       "10,59",
       "11,59",
       "12,59",
+      "14,59",
       "6,60",
       "7,60",
       "8,60",
@@ -106455,6 +106803,9 @@ const BATTLE_MAPS = [
       "15,79",
       "16,79",
       "17,79",
+      "62,79",
+      "63,79",
+      "64,79",
       "66,79",
       "67,79",
       "68,79",
@@ -106468,6 +106819,17 @@ const BATTLE_MAPS = [
       "76,79",
       "77,79",
       "78,79",
+      "6,80",
+      "7,80",
+      "8,80",
+      "9,80",
+      "10,80",
+      "11,80",
+      "12,80",
+      "13,80",
+      "14,80",
+      "15,80",
+      "16,80",
       "66,80",
       "67,80",
       "68,80",
@@ -106657,7 +107019,24 @@ const BATTLE_MAPS = [
       "75,92",
       "76,92",
       "77,92",
-      "78,92"
+      "78,92",
+      "62,93",
+      "63,93",
+      "64,93",
+      "65,93",
+      "66,93",
+      "67,93",
+      "68,93",
+      "69,93",
+      "70,93",
+      "71,93",
+      "72,93",
+      "73,93",
+      "74,93",
+      "75,93",
+      "76,93",
+      "77,93",
+      "78,93"
     ],
     "ramps": [
       "41,52",
@@ -107501,9 +107880,6 @@ const BATTLE_MAPS = [
   },
   {
     "id": "map_mw2dn6re",
-    "seekBaseChance": 20,
-    "raidEvery": 10,
-    "raidSize": 4,
     "name": "F307區",
     "desc": "",
     "layers": {
@@ -122830,6 +123206,14 @@ const BATTLE_MAPS = [
       },
       {
         "id": "tile_obstacle_ore_small",
+        "c": 88,
+        "r": 82,
+        "layer": "object11",
+        "ox": 30,
+        "oy": 30
+      },
+      {
+        "id": "tile_obstacle_ore_small",
         "c": 107,
         "r": 68,
         "layer": "object11",
@@ -137629,7 +138013,10 @@ const BATTLE_MAPS = [
       "125,101",
       "128,95",
       "107,77"
-    ]
+    ],
+    "seekBaseChance": 20,
+    "raidEvery": 10,
+    "raidSize": 4
   },
   {
     "id": "map_mwizzi7s",
@@ -151528,6 +151915,54 @@ const BATTLE_MAPS = [
       "32,4",
       "33,4",
       "34,4",
+      "37,4",
+      "38,4",
+      "39,4",
+      "40,4",
+      "41,4",
+      "42,4",
+      "43,4",
+      "44,4",
+      "45,4",
+      "46,4",
+      "47,4",
+      "48,4",
+      "49,4",
+      "50,4",
+      "51,4",
+      "54,4",
+      "55,4",
+      "56,4",
+      "57,4",
+      "58,4",
+      "59,4",
+      "29,7",
+      "30,7",
+      "31,7",
+      "32,7",
+      "33,7",
+      "34,7",
+      "37,7",
+      "38,7",
+      "39,7",
+      "40,7",
+      "41,7",
+      "42,7",
+      "43,7",
+      "44,7",
+      "45,7",
+      "46,7",
+      "47,7",
+      "48,7",
+      "49,7",
+      "50,7",
+      "51,7",
+      "54,7",
+      "55,7",
+      "56,7",
+      "57,7",
+      "58,7",
+      "59,7",
       "29,8",
       "30,8",
       "31,8",
@@ -151714,6 +152149,9 @@ const BATTLE_MAPS = [
       "49,17",
       "50,17",
       "51,17",
+      "72,17",
+      "76,17",
+      "77,17",
       "37,18",
       "38,18",
       "39,18",
@@ -152382,12 +152820,27 @@ const BATTLE_MAPS = [
       "76,32",
       "77,32",
       "78,32",
+      "10,33",
+      "11,33",
+      "12,33",
+      "13,33",
+      "14,33",
+      "15,33",
+      "16,33",
+      "17,33",
       "19,33",
       "20,33",
       "21,33",
       "22,33",
       "23,33",
       "24,33",
+      "26,33",
+      "27,33",
+      "28,33",
+      "29,33",
+      "30,33",
+      "31,33",
+      "32,33",
       "33,33",
       "34,33",
       "35,33",
@@ -152424,6 +152877,14 @@ const BATTLE_MAPS = [
       "67,33",
       "68,33",
       "69,33",
+      "71,33",
+      "72,33",
+      "73,33",
+      "74,33",
+      "75,33",
+      "76,33",
+      "77,33",
+      "78,33",
       "19,34",
       "20,34",
       "21,34",
@@ -152449,6 +152910,15 @@ const BATTLE_MAPS = [
       "51,34",
       "52,34",
       "53,34",
+      "54,34",
+      "55,34",
+      "56,34",
+      "57,34",
+      "58,34",
+      "59,34",
+      "60,34",
+      "61,34",
+      "62,34",
       "64,34",
       "65,34",
       "66,34",
@@ -153037,6 +153507,16 @@ const BATTLE_MAPS = [
       "22,61",
       "23,61",
       "24,61",
+      "25,61",
+      "26,61",
+      "27,61",
+      "28,61",
+      "29,61",
+      "30,61",
+      "31,61",
+      "32,61",
+      "33,61",
+      "34,61",
       "35,61",
       "36,61",
       "37,61",
@@ -153055,6 +153535,16 @@ const BATTLE_MAPS = [
       "50,61",
       "51,61",
       "52,61",
+      "53,61",
+      "54,61",
+      "55,61",
+      "56,61",
+      "57,61",
+      "58,61",
+      "59,61",
+      "60,61",
+      "61,61",
+      "62,61",
       "64,61",
       "65,61",
       "66,61",
@@ -154307,14 +154797,10 @@ const BATTLE_MAPS = [
         "26,7": "tile_containment_wall_top_straight",
         "26,6": "tile_containment_wall_top_straight",
         "26,5": "tile_containment_wall_top_straight",
-        "62,40": "tile_containment_wall_top_straight",
-        "62,39": "tile_containment_wall_top_straight",
-        "62,38": "tile_containment_wall_top_straight",
-        "62,37": "tile_containment_wall_top_straight",
-        "46,40": "tile_containment_wall_top_straight",
-        "46,39": "tile_containment_wall_top_straight",
         "46,38": "tile_containment_wall_top_straight",
-        "46,37": "tile_containment_wall_top_straight"
+        "46,37": "tile_containment_wall_top_straight",
+        "62,38": "tile_containment_wall_top_straight",
+        "62,37": "tile_containment_wall_top_straight"
       },
       "object6": {},
       "object5": {
@@ -154363,7 +154849,8 @@ const BATTLE_MAPS = [
         "80,16": "tile_mv1cfh6l"
       },
       "object9": {},
-      "ground4": {}
+      "ground4": {},
+      "object10": {}
     },
     "stamps": [
       {
@@ -155562,31 +156049,31 @@ const BATTLE_MAPS = [
       {
         "id": "tile_mrt_floor_tile_1f",
         "c": 33,
-        "r": 39,
+        "r": 40,
         "layer": "floor"
       },
       {
         "id": "tile_mrt_floor_tile_1f",
         "c": 36,
-        "r": 39,
+        "r": 40,
         "layer": "floor"
       },
       {
         "id": "tile_mrt_floor_tile_1f",
         "c": 39,
-        "r": 39,
+        "r": 40,
         "layer": "floor"
       },
       {
         "id": "tile_mrt_floor_tile_1f",
         "c": 42,
-        "r": 39,
+        "r": 40,
         "layer": "floor"
       },
       {
         "id": "tile_mrt_floor_tile_1f",
         "c": 44,
-        "r": 39,
+        "r": 40,
         "layer": "floor"
       },
       {
@@ -157257,48 +157744,6 @@ const BATTLE_MAPS = [
       },
       {
         "id": "tile_mrt_floor_tile_1f",
-        "c": 33,
-        "r": 42,
-        "layer": "floor"
-      },
-      {
-        "id": "tile_mrt_floor_tile_1f",
-        "c": 36,
-        "r": 42,
-        "layer": "floor"
-      },
-      {
-        "id": "tile_mrt_floor_tile_1f",
-        "c": 39,
-        "r": 42,
-        "layer": "floor"
-      },
-      {
-        "id": "tile_mrt_floor_tile_1f",
-        "c": 42,
-        "r": 42,
-        "layer": "floor"
-      },
-      {
-        "id": "tile_mrt_floor_tile_1f",
-        "c": 44,
-        "r": 42,
-        "layer": "floor"
-      },
-      {
-        "id": "tile_mrt_floor_tile_1f",
-        "c": 48,
-        "r": 42,
-        "layer": "floor"
-      },
-      {
-        "id": "tile_mrt_floor_tile_1f",
-        "c": 51,
-        "r": 42,
-        "layer": "floor"
-      },
-      {
-        "id": "tile_mrt_floor_tile_1f",
         "c": 63,
         "r": 45,
         "layer": "floor"
@@ -157372,37 +157817,19 @@ const BATTLE_MAPS = [
       {
         "id": "tile_mrt_floor_tile_1f",
         "c": 63,
-        "r": 42,
-        "layer": "floor"
-      },
-      {
-        "id": "tile_mrt_floor_tile_1f",
-        "c": 63,
-        "r": 39,
+        "r": 40,
         "layer": "floor"
       },
       {
         "id": "tile_mrt_floor_tile_1f",
         "c": 66,
-        "r": 39,
-        "layer": "floor"
-      },
-      {
-        "id": "tile_mrt_floor_tile_1f",
-        "c": 66,
-        "r": 42,
+        "r": 40,
         "layer": "floor"
       },
       {
         "id": "tile_mrt_floor_tile_1f",
         "c": 69,
-        "r": 39,
-        "layer": "floor"
-      },
-      {
-        "id": "tile_mrt_floor_tile_1f",
-        "c": 69,
-        "r": 42,
+        "r": 40,
         "layer": "floor"
       },
       {
@@ -160552,14 +160979,15 @@ const BATTLE_MAPS = [
       {
         "id": "tile_dmg_crack05",
         "c": 37,
-        "r": 42,
+        "r": 33,
         "layer": "ground"
       },
       {
         "id": "tile_mrt_recycling_bins",
         "c": 35,
         "r": 47,
-        "layer": "object3"
+        "layer": "object3",
+        "oy": 3.333333
       },
       {
         "id": "tile_obstacle_ore_manganese",
@@ -160570,18 +160998,10 @@ const BATTLE_MAPS = [
         "oy": 10
       },
       {
-        "id": "tile_obstacle_ore_coal",
-        "c": 67,
-        "r": 40,
-        "layer": "object"
-      },
-      {
         "id": "tile_obstacle_ore_large",
-        "c": 42,
-        "r": 39,
-        "layer": "object7",
-        "ox": 30,
-        "oy": 30
+        "c": 43,
+        "r": 40,
+        "layer": "object7"
       },
       {
         "id": "tile_obstacle_ore_large",
@@ -161117,13 +161537,6 @@ const BATTLE_MAPS = [
       {
         "id": "tile_mrt_platform_edge_line",
         "c": 33,
-        "r": 44,
-        "layer": "ground",
-        "fx": true
-      },
-      {
-        "id": "tile_mrt_platform_edge_line",
-        "c": 33,
         "r": 53,
         "layer": "ground",
         "fx": true
@@ -161138,13 +161551,6 @@ const BATTLE_MAPS = [
       {
         "id": "tile_mrt_platform_edge_line",
         "c": 36,
-        "r": 44,
-        "layer": "ground",
-        "fx": true
-      },
-      {
-        "id": "tile_mrt_platform_edge_line",
-        "c": 36,
         "r": 53,
         "layer": "ground",
         "fx": true
@@ -161153,13 +161559,6 @@ const BATTLE_MAPS = [
         "id": "tile_mrt_platform_edge_line",
         "c": 39,
         "r": 39,
-        "layer": "ground",
-        "fx": true
-      },
-      {
-        "id": "tile_mrt_platform_edge_line",
-        "c": 39,
-        "r": 44,
         "layer": "ground",
         "fx": true
       },
@@ -161174,13 +161573,6 @@ const BATTLE_MAPS = [
         "id": "tile_mrt_platform_edge_line",
         "c": 42,
         "r": 39,
-        "layer": "ground",
-        "fx": true
-      },
-      {
-        "id": "tile_mrt_platform_edge_line",
-        "c": 42,
-        "r": 44,
         "layer": "ground",
         "fx": true
       },
@@ -161201,13 +161593,6 @@ const BATTLE_MAPS = [
       {
         "id": "tile_mrt_platform_edge_line",
         "c": 45,
-        "r": 44,
-        "layer": "ground",
-        "fx": true
-      },
-      {
-        "id": "tile_mrt_platform_edge_line",
-        "c": 45,
         "r": 53,
         "layer": "ground",
         "fx": true
@@ -161215,28 +161600,7 @@ const BATTLE_MAPS = [
       {
         "id": "tile_mrt_platform_edge_line",
         "c": 48,
-        "r": 44,
-        "layer": "ground",
-        "fx": true
-      },
-      {
-        "id": "tile_mrt_platform_edge_line",
-        "c": 48,
         "r": 53,
-        "layer": "ground",
-        "fx": true
-      },
-      {
-        "id": "tile_mrt_platform_edge_line",
-        "c": 51,
-        "r": 39,
-        "layer": "ground",
-        "fx": true
-      },
-      {
-        "id": "tile_mrt_platform_edge_line",
-        "c": 51,
-        "r": 44,
         "layer": "ground",
         "fx": true
       },
@@ -161278,13 +161642,6 @@ const BATTLE_MAPS = [
       {
         "id": "tile_mrt_platform_edge_line",
         "c": 63,
-        "r": 44,
-        "layer": "ground",
-        "fx": true
-      },
-      {
-        "id": "tile_mrt_platform_edge_line",
-        "c": 63,
         "r": 53,
         "layer": "ground",
         "fx": true
@@ -161299,13 +161656,6 @@ const BATTLE_MAPS = [
       {
         "id": "tile_mrt_platform_edge_line",
         "c": 66,
-        "r": 44,
-        "layer": "ground",
-        "fx": true
-      },
-      {
-        "id": "tile_mrt_platform_edge_line",
-        "c": 66,
         "r": 53,
         "layer": "ground",
         "fx": true
@@ -161314,13 +161664,6 @@ const BATTLE_MAPS = [
         "id": "tile_mrt_platform_edge_line",
         "c": 69,
         "r": 39,
-        "layer": "ground",
-        "fx": true
-      },
-      {
-        "id": "tile_mrt_platform_edge_line",
-        "c": 69,
-        "r": 44,
         "layer": "ground",
         "fx": true
       },
@@ -161401,206 +161744,8 @@ const BATTLE_MAPS = [
         "layer": "ground2"
       },
       {
-        "id": "tile_mrt_room_wall",
-        "c": 55,
-        "r": 42,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mrt_room_wall",
-        "c": 56,
-        "r": 42,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mrt_room_wall",
-        "c": 57,
-        "r": 42,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mrt_room_wall",
-        "c": 58,
-        "r": 42,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mrt_room_wall",
-        "c": 59,
-        "r": 42,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mrt_room_wall",
-        "c": 60,
-        "r": 42,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mrt_room_wall",
-        "c": 61,
-        "r": 42,
-        "layer": "object"
-      },
-      {
         "id": "tile_mrt_room_pillar",
         "c": 46,
-        "r": 41,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mrt_room_pillar",
-        "c": 62,
-        "r": 41,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mrt_room_pillar",
-        "c": 46,
-        "r": 36,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mrt_room_pillar",
-        "c": 62,
-        "r": 36,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mwayj4gp",
-        "c": 55,
-        "r": 36,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mwayj4gp",
-        "c": 56,
-        "r": 36,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mwayj4gp",
-        "c": 57,
-        "r": 36,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mwayj4gp",
-        "c": 58,
-        "r": 36,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mwayj4gp",
-        "c": 59,
-        "r": 36,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mwayj4gp",
-        "c": 60,
-        "r": 36,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mwayj4gp",
-        "c": 61,
-        "r": 36,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mwayj4gp",
-        "c": 54,
-        "r": 36,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mwayj4gp",
-        "c": 53,
-        "r": 36,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mwayj4gp",
-        "c": 52,
-        "r": 36,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mwayj4gp",
-        "c": 51,
-        "r": 36,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mwayj4gp",
-        "c": 49,
-        "r": 36,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mwayj4gp",
-        "c": 50,
-        "r": 36,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mrt_room_wall",
-        "c": 54,
-        "r": 42,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mrt_room_wall",
-        "c": 52,
-        "r": 42,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mrt_room_wall",
-        "c": 50,
-        "r": 42,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mrt_room_wall",
-        "c": 49,
-        "r": 42,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mrt_room_wall",
-        "c": 51,
-        "r": 42,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mrt_room_wall",
-        "c": 53,
-        "r": 42,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mrt_room_wall",
-        "c": 47,
-        "r": 42,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mrt_room_wall",
-        "c": 48,
-        "r": 42,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mwayj4gp",
-        "c": 48,
-        "r": 36,
-        "layer": "object"
-      },
-      {
-        "id": "tile_mwayj4gp",
-        "c": 47,
         "r": 36,
         "layer": "object"
       },
@@ -163664,34 +163809,6 @@ const BATTLE_MAPS = [
       },
       {
         "id": "tile_mrt_wall_green_band",
-        "c": 47,
-        "r": 42,
-        "layer": "object",
-        "oy": 20
-      },
-      {
-        "id": "tile_mrt_wall_green_band",
-        "c": 51,
-        "r": 42,
-        "layer": "object",
-        "oy": 20
-      },
-      {
-        "id": "tile_mrt_wall_green_band",
-        "c": 55,
-        "r": 42,
-        "layer": "object",
-        "oy": 20
-      },
-      {
-        "id": "tile_mrt_wall_green_band",
-        "c": 58,
-        "r": 42,
-        "layer": "object",
-        "oy": 20
-      },
-      {
-        "id": "tile_mrt_wall_green_band",
         "c": 42,
         "r": 24,
         "layer": "ground",
@@ -163717,34 +163834,6 @@ const BATTLE_MAPS = [
         "r": 24,
         "layer": "ground",
         "oy": 17.333333
-      },
-      {
-        "id": "tile_mrt_wall_green_band",
-        "c": 47,
-        "r": 36,
-        "layer": "object",
-        "oy": 28
-      },
-      {
-        "id": "tile_mrt_wall_green_band",
-        "c": 51,
-        "r": 36,
-        "layer": "object",
-        "oy": 28
-      },
-      {
-        "id": "tile_mrt_wall_green_band",
-        "c": 55,
-        "r": 36,
-        "layer": "object",
-        "oy": 28
-      },
-      {
-        "id": "tile_mrt_wall_green_band",
-        "c": 58,
-        "r": 36,
-        "layer": "object",
-        "oy": 28
       },
       {
         "id": "tile_mrt_room_wall",
@@ -163918,10 +164007,19 @@ const BATTLE_MAPS = [
       },
       {
         "id": "tile_bg_road_signs",
-        "c": 47,
-        "r": 36,
+        "c": 46,
+        "r": 40,
         "layer": "top",
-        "oy": 30
+        "ox": 34.666667,
+        "oy": 20
+      },
+      {
+        "id": "tile_bg_road_signs",
+        "c": 52,
+        "r": 24,
+        "layer": "top",
+        "ox": 6.666667,
+        "oy": 17.333333
       },
       {
         "id": "tile_bg_road_signs",
@@ -164293,6 +164391,376 @@ const BATTLE_MAPS = [
         "c": 18,
         "r": 37,
         "layer": "floor"
+      },
+      {
+        "id": "tile_mwawwm0n",
+        "c": 33,
+        "r": 43,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mwawwm0n",
+        "c": 36,
+        "r": 43,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mwawwm0n",
+        "c": 39,
+        "r": 43,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mwawwm0n",
+        "c": 42,
+        "r": 43,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mwawwm0n",
+        "c": 45,
+        "r": 43,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mwawwm0n",
+        "c": 48,
+        "r": 43,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mwawwm0n",
+        "c": 51,
+        "r": 43,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mwawwm0n",
+        "c": 54,
+        "r": 43,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mwawwm0n",
+        "c": 57,
+        "r": 43,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mwawwm0n",
+        "c": 60,
+        "r": 43,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mwawwm0n",
+        "c": 63,
+        "r": 43,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mwawwm0n",
+        "c": 66,
+        "r": 43,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mwawwm0n",
+        "c": 69,
+        "r": 43,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_room_pillar",
+        "c": 46,
+        "r": 39,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_pillar",
+        "c": 62,
+        "r": 36,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_pillar",
+        "c": 62,
+        "r": 39,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 47,
+        "r": 40,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 48,
+        "r": 40,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 49,
+        "r": 40,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 50,
+        "r": 40,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 51,
+        "r": 40,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 52,
+        "r": 40,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 54,
+        "r": 40,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 56,
+        "r": 40,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 58,
+        "r": 40,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 59,
+        "r": 40,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 60,
+        "r": 40,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 61,
+        "r": 40,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 57,
+        "r": 40,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 53,
+        "r": 40,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 55,
+        "r": 40,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 47,
+        "r": 36,
+        "layer": "object",
+        "oy": 13.333333
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 49,
+        "r": 36,
+        "layer": "object",
+        "oy": 13.333333
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 48,
+        "r": 36,
+        "layer": "object",
+        "oy": 13.333333
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 51,
+        "r": 36,
+        "layer": "object",
+        "oy": 13.333333
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 50,
+        "r": 36,
+        "layer": "object",
+        "oy": 13.333333
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 53,
+        "r": 36,
+        "layer": "object",
+        "oy": 13.333333
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 54,
+        "r": 36,
+        "layer": "object",
+        "oy": 13.333333
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 52,
+        "r": 36,
+        "layer": "object",
+        "oy": 13.333333
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 56,
+        "r": 36,
+        "layer": "object",
+        "oy": 13.333333
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 55,
+        "r": 36,
+        "layer": "object",
+        "oy": 13.333333
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 57,
+        "r": 36,
+        "layer": "object",
+        "oy": 13.333333
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 58,
+        "r": 36,
+        "layer": "object",
+        "oy": 13.333333
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 59,
+        "r": 36,
+        "layer": "object",
+        "oy": 13.333333
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 60,
+        "r": 36,
+        "layer": "object",
+        "oy": 13.333333
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 61,
+        "r": 36,
+        "layer": "object",
+        "oy": 13.333333
+      },
+      {
+        "id": "tile_mrt_wall_green_band",
+        "c": 47,
+        "r": 40,
+        "layer": "object2",
+        "oy": 28
+      },
+      {
+        "id": "tile_mrt_wall_green_band",
+        "c": 51,
+        "r": 40,
+        "layer": "object2",
+        "oy": 28
+      },
+      {
+        "id": "tile_mrt_wall_green_band",
+        "c": 55,
+        "r": 40,
+        "layer": "object2",
+        "oy": 28
+      },
+      {
+        "id": "tile_mrt_wall_green_band",
+        "c": 58,
+        "r": 40,
+        "layer": "object2",
+        "oy": 28
+      },
+      {
+        "id": "tile_mrt_platform_edge_line",
+        "c": 63,
+        "r": 42,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mrt_platform_edge_line",
+        "c": 66,
+        "r": 42,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mrt_platform_edge_line",
+        "c": 69,
+        "r": 42,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mrt_platform_edge_line",
+        "c": 43,
+        "r": 42,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mrt_platform_edge_line",
+        "c": 40,
+        "r": 42,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mrt_platform_edge_line",
+        "c": 37,
+        "r": 42,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mrt_platform_edge_line",
+        "c": 34,
+        "r": 42,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mrt_train_car_head",
+        "c": 45,
+        "r": 41,
+        "layer": "object10",
+        "fx": false,
+        "cars": 2,
+        "bothDoors": true
       }
     ],
     "solid": [
@@ -168138,12 +168606,6 @@ const BATTLE_MAPS = [
       "79,44",
       "77,44",
       "76,44",
-      "46,43",
-      "47,43",
-      "46,44",
-      "47,44",
-      "48,43",
-      "48,44",
       "47,42",
       "48,42",
       "47,41",
@@ -168156,34 +168618,6 @@ const BATTLE_MAPS = [
       "46,40",
       "46,41",
       "46,42",
-      "49,43",
-      "49,44",
-      "50,43",
-      "50,44",
-      "51,43",
-      "51,44",
-      "52,43",
-      "53,43",
-      "52,44",
-      "53,44",
-      "54,43",
-      "54,44",
-      "55,43",
-      "55,44",
-      "56,43",
-      "56,44",
-      "57,43",
-      "57,44",
-      "58,43",
-      "58,44",
-      "59,43",
-      "59,44",
-      "60,43",
-      "60,44",
-      "61,43",
-      "61,44",
-      "62,43",
-      "62,44",
       "61,42",
       "62,42",
       "61,41",
@@ -170205,6 +170639,10 @@ const BATTLE_MAPS = [
         "name": "🪑 物件 3"
       },
       {
+        "id": "object10",
+        "name": "車3"
+      },
+      {
         "id": "object9",
         "name": "車2"
       },
@@ -170917,7 +171355,81 @@ const BATTLE_MAPS = [
       "47,6",
       "47,7",
       "48,7",
-      "49,7"
+      "49,7",
+      "71,43",
+      "71,44",
+      "70,44",
+      "69,44",
+      "68,44",
+      "67,44",
+      "66,44",
+      "65,44",
+      "64,44",
+      "63,44",
+      "62,44",
+      "61,44",
+      "60,44",
+      "59,44",
+      "58,44",
+      "57,44",
+      "56,44",
+      "55,44",
+      "54,44",
+      "53,44",
+      "52,44",
+      "51,44",
+      "50,44",
+      "49,44",
+      "48,44",
+      "47,44",
+      "46,44",
+      "45,44",
+      "44,44",
+      "43,44",
+      "42,44",
+      "41,44",
+      "40,44",
+      "40,43",
+      "39,43",
+      "38,43",
+      "37,43",
+      "36,43",
+      "35,43",
+      "35,44",
+      "36,44",
+      "38,44",
+      "39,44",
+      "41,43",
+      "37,44",
+      "42,43",
+      "43,43",
+      "44,43",
+      "45,43",
+      "46,43",
+      "47,43",
+      "48,43",
+      "49,43",
+      "50,43",
+      "51,43",
+      "52,43",
+      "53,43",
+      "54,43",
+      "55,43",
+      "56,43",
+      "57,43",
+      "58,43",
+      "59,43",
+      "60,43",
+      "61,43",
+      "62,43",
+      "63,43",
+      "64,43",
+      "65,43",
+      "66,43",
+      "67,43",
+      "68,43",
+      "69,43",
+      "70,43"
     ],
     "edges": [
       "26,64,B",
@@ -260427,6 +260939,10100 @@ const BATTLE_MAPS = [
       {
         "id": "top",
         "name": "☁️ 上層"
+      }
+    ]
+  },
+  {
+    "id": "map_0de3ea19-d433-46e1-a33f-1660d34da1de",
+    "name": "03. 台北車站大廳（裂開）",
+    "desc": "",
+    "layers": {
+      "floor": {
+        "16,4": "tile_station_hall_color_brown",
+        "17,4": "tile_station_hall_color_brown",
+        "16,5": "tile_station_hall_color_brown",
+        "17,5": "tile_station_hall_color_brown",
+        "43,4": "tile_station_hall_color_brown",
+        "42,4": "tile_station_hall_color_brown",
+        "42,5": "tile_station_hall_color_brown",
+        "43,5": "tile_station_hall_color_brown",
+        "16,6": "tile_station_hall_color_brown",
+        "17,6": "tile_station_hall_color_brown",
+        "42,6": "tile_station_hall_color_brown",
+        "43,6": "tile_station_hall_color_brown",
+        "34,7": "tile_station_hall_color_brown",
+        "37,7": "tile_station_hall_color_brown",
+        "36,7": "tile_station_hall_color_brown",
+        "35,7": "tile_station_hall_color_brown",
+        "32,7": "tile_station_hall_color_brown",
+        "30,7": "tile_station_hall_color_brown",
+        "29,7": "tile_station_hall_color_brown",
+        "27,7": "tile_station_hall_color_brown",
+        "26,7": "tile_station_hall_color_brown",
+        "25,7": "tile_station_hall_color_brown",
+        "24,7": "tile_station_hall_color_brown",
+        "23,7": "tile_station_hall_color_brown",
+        "22,7": "tile_station_hall_color_brown",
+        "21,7": "tile_station_hall_color_brown",
+        "20,7": "tile_station_hall_color_brown",
+        "19,7": "tile_station_hall_color_brown",
+        "18,7": "tile_station_hall_color_brown",
+        "17,7": "tile_station_hall_color_brown",
+        "16,7": "tile_station_hall_color_brown",
+        "28,7": "tile_station_hall_color_brown",
+        "31,7": "tile_station_hall_color_brown",
+        "33,7": "tile_station_hall_color_brown",
+        "38,7": "tile_station_hall_color_brown",
+        "39,7": "tile_station_hall_color_brown",
+        "40,7": "tile_station_hall_color_brown",
+        "41,7": "tile_station_hall_color_brown",
+        "42,7": "tile_station_hall_color_brown",
+        "43,7": "tile_station_hall_color_brown"
+      },
+      "ground": {},
+      "object": {
+        "28,68": "tile_dmg_debris_dust"
+      },
+      "overlay": {},
+      "top": {},
+      "ground2": {
+        "23,39": "tile_dmg_debris_dust"
+      },
+      "ground3": {
+        "18,7": "tile_station_hall_color_brown",
+        "19,7": "tile_station_hall_color_brown",
+        "19,6": "tile_station_hall_color_brown",
+        "19,5": "tile_station_hall_color_brown",
+        "18,5": "tile_station_hall_color_brown",
+        "18,6": "tile_station_hall_color_brown",
+        "19,4": "tile_station_hall_color_brown",
+        "18,4": "tile_station_hall_color_brown",
+        "20,4": "tile_station_hall_color_brown",
+        "21,4": "tile_station_hall_color_brown",
+        "22,4": "tile_station_hall_color_brown",
+        "23,4": "tile_station_hall_color_brown",
+        "24,4": "tile_station_hall_color_brown",
+        "25,4": "tile_station_hall_color_brown",
+        "26,4": "tile_station_hall_color_brown",
+        "27,4": "tile_station_hall_color_brown",
+        "28,4": "tile_station_hall_color_brown",
+        "29,4": "tile_station_hall_color_brown",
+        "30,4": "tile_station_hall_color_brown",
+        "31,4": "tile_station_hall_color_brown",
+        "32,4": "tile_station_hall_color_brown",
+        "33,4": "tile_station_hall_color_brown",
+        "34,4": "tile_station_hall_color_brown",
+        "35,4": "tile_station_hall_color_brown",
+        "36,4": "tile_station_hall_color_brown",
+        "37,4": "tile_station_hall_color_brown",
+        "38,4": "tile_station_hall_color_brown",
+        "39,4": "tile_station_hall_color_brown",
+        "40,4": "tile_station_hall_color_brown",
+        "41,4": "tile_station_hall_color_brown",
+        "41,5": "tile_station_hall_color_brown",
+        "41,6": "tile_station_hall_color_brown",
+        "41,7": "tile_station_hall_color_brown",
+        "40,7": "tile_station_hall_color_brown",
+        "39,6": "tile_station_hall_color_brown",
+        "40,6": "tile_station_hall_color_brown",
+        "40,5": "tile_station_hall_color_brown",
+        "39,5": "tile_station_hall_color_brown",
+        "38,5": "tile_station_hall_color_brown",
+        "37,5": "tile_station_hall_color_brown",
+        "36,5": "tile_station_hall_color_brown",
+        "35,5": "tile_station_hall_color_brown",
+        "34,5": "tile_station_hall_color_brown",
+        "33,5": "tile_station_hall_color_brown",
+        "32,5": "tile_station_hall_color_brown",
+        "31,5": "tile_station_hall_color_brown",
+        "30,5": "tile_station_hall_color_brown",
+        "29,5": "tile_station_hall_color_brown",
+        "28,5": "tile_station_hall_color_brown",
+        "27,5": "tile_station_hall_color_brown",
+        "26,5": "tile_station_hall_color_brown",
+        "25,5": "tile_station_hall_color_brown",
+        "24,5": "tile_station_hall_color_brown",
+        "23,5": "tile_station_hall_color_brown",
+        "22,5": "tile_station_hall_color_brown",
+        "22,6": "tile_station_hall_color_brown",
+        "21,6": "tile_station_hall_color_brown",
+        "20,6": "tile_station_hall_color_brown",
+        "20,7": "tile_station_hall_color_brown",
+        "21,7": "tile_station_hall_color_brown",
+        "22,7": "tile_station_hall_color_brown",
+        "23,7": "tile_station_hall_color_brown",
+        "24,7": "tile_station_hall_color_brown",
+        "25,7": "tile_station_hall_color_brown",
+        "26,7": "tile_station_hall_color_brown",
+        "27,7": "tile_station_hall_color_brown",
+        "28,7": "tile_station_hall_color_brown",
+        "29,7": "tile_station_hall_color_brown",
+        "30,7": "tile_station_hall_color_brown",
+        "32,7": "tile_station_hall_color_brown",
+        "33,7": "tile_station_hall_color_brown",
+        "34,7": "tile_station_hall_color_brown",
+        "35,7": "tile_station_hall_color_brown",
+        "36,7": "tile_station_hall_color_brown",
+        "37,7": "tile_station_hall_color_brown",
+        "38,7": "tile_station_hall_color_brown",
+        "39,7": "tile_station_hall_color_brown",
+        "38,6": "tile_station_hall_color_brown",
+        "37,6": "tile_station_hall_color_brown",
+        "36,6": "tile_station_hall_color_brown",
+        "35,6": "tile_station_hall_color_brown",
+        "34,6": "tile_station_hall_color_brown",
+        "33,6": "tile_station_hall_color_brown",
+        "32,6": "tile_station_hall_color_brown",
+        "31,6": "tile_station_hall_color_brown",
+        "30,6": "tile_station_hall_color_brown",
+        "29,6": "tile_station_hall_color_brown",
+        "28,6": "tile_station_hall_color_brown",
+        "27,6": "tile_station_hall_color_brown",
+        "26,6": "tile_station_hall_color_brown",
+        "25,6": "tile_station_hall_color_brown",
+        "24,6": "tile_station_hall_color_brown",
+        "23,6": "tile_station_hall_color_brown",
+        "31,7": "tile_station_hall_color_brown",
+        "21,5": "tile_station_hall_color_brown",
+        "20,5": "tile_station_hall_color_brown"
+      },
+      "object2": {},
+      "object3": {
+        "49,56": "tile_interactive_power_switch_on"
+      },
+      "object4": {},
+      "ground4": {},
+      "ground5": {},
+      "object5": {
+        "24,25": "tile_obstacle_rock_medium_02"
+      }
+    },
+    "stamps": [
+      {
+        "id": "tile_station_hall_floor",
+        "c": 19,
+        "r": 16,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 21,
+        "r": 16,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 23,
+        "r": 16,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 19,
+        "r": 18,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 21,
+        "r": 18,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 23,
+        "r": 18,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 25,
+        "r": 16,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 27,
+        "r": 16,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 27,
+        "r": 18,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 25,
+        "r": 18,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 29,
+        "r": 16,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 29,
+        "r": 18,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 31,
+        "r": 18,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 8,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 8,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 8,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 10,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 10,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 12,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 14,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 16,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 18,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 20,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 22,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 24,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 26,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 28,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 12,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 14,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 16,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 18,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 20,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 22,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 24,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 26,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 28,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 10,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 12,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 14,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 16,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 18,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 20,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 22,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 24,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 26,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 28,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 40,
+        "r": 8,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 8,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 8,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 8,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 40,
+        "r": 10,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 10,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 10,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 10,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 12,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 12,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 12,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 14,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 14,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 14,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 16,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 16,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 16,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 18,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 18,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 18,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 20,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 20,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 20,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 22,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 22,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 22,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 24,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 24,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 24,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 26,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 26,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 26,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 28,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 28,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 28,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 30,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 30,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 30,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 32,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 32,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 32,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 34,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 34,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 34,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 36,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 36,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 36,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 31,
+        "r": 16,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 33,
+        "r": 16,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 33,
+        "r": 18,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 35,
+        "r": 16,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 35,
+        "r": 18,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 19,
+        "r": 20,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 21,
+        "r": 20,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 23,
+        "r": 20,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 25,
+        "r": 20,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 27,
+        "r": 20,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 29,
+        "r": 20,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 31,
+        "r": 20,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 33,
+        "r": 20,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 35,
+        "r": 20,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 37,
+        "r": 16,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 37,
+        "r": 18,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 39,
+        "r": 16,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 39,
+        "r": 18,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 39,
+        "r": 20,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 37,
+        "r": 20,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 19,
+        "r": 22,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 21,
+        "r": 22,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 23,
+        "r": 22,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 25,
+        "r": 22,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 27,
+        "r": 22,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 29,
+        "r": 22,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 31,
+        "r": 22,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 33,
+        "r": 22,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 35,
+        "r": 22,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 37,
+        "r": 22,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 39,
+        "r": 22,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 19,
+        "r": 24,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 21,
+        "r": 24,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 19,
+        "r": 26,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 21,
+        "r": 26,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 23,
+        "r": 24,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 23,
+        "r": 26,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 25,
+        "r": 24,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 27,
+        "r": 24,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 25,
+        "r": 26,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 27,
+        "r": 26,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 29,
+        "r": 24,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 29,
+        "r": 26,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 31,
+        "r": 24,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 31,
+        "r": 26,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 33,
+        "r": 24,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 33,
+        "r": 26,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 35,
+        "r": 24,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 35,
+        "r": 26,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 37,
+        "r": 24,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 39,
+        "r": 24,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 39,
+        "r": 26,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 37,
+        "r": 26,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 19,
+        "r": 28,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 21,
+        "r": 28,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 23,
+        "r": 28,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 25,
+        "r": 28,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 27,
+        "r": 28,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 29,
+        "r": 28,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 31,
+        "r": 28,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 33,
+        "r": 28,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 35,
+        "r": 28,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 37,
+        "r": 28,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 39,
+        "r": 28,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 39,
+        "r": 30,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 19,
+        "r": 30,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 21,
+        "r": 30,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 23,
+        "r": 30,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 25,
+        "r": 30,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 27,
+        "r": 30,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 29,
+        "r": 30,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 31,
+        "r": 30,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 33,
+        "r": 30,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 35,
+        "r": 30,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 37,
+        "r": 30,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 8,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 18,
+        "r": 8,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 18,
+        "r": 10,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 10,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 12,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 18,
+        "r": 12,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 20,
+        "r": 8,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 22,
+        "r": 8,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 24,
+        "r": 8,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 26,
+        "r": 8,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 28,
+        "r": 8,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 30,
+        "r": 8,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 32,
+        "r": 8,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 34,
+        "r": 8,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 36,
+        "r": 8,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 38,
+        "r": 8,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 38,
+        "r": 10,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 36,
+        "r": 10,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 34,
+        "r": 10,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 32,
+        "r": 10,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 30,
+        "r": 10,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 28,
+        "r": 10,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 26,
+        "r": 10,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 24,
+        "r": 10,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 22,
+        "r": 10,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 20,
+        "r": 10,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 20,
+        "r": 12,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 16,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 18,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 20,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 22,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 24,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 26,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 28,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 30,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 30,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 30,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 30,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 38,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 38,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 36,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 38,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 36,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 38,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 36,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 38,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 36,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 36,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 38,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 38,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 32,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 32,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 32,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 32,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 34,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 34,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 34,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 34,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 16,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 18,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 20,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 22,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 24,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 26,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 28,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 30,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 32,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 34,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 38,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 18,
+        "r": 38,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 18,
+        "r": 36,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 18,
+        "r": 34,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 20,
+        "r": 38,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 20,
+        "r": 36,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 20,
+        "r": 34,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 22,
+        "r": 38,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 24,
+        "r": 38,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 26,
+        "r": 38,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 28,
+        "r": 38,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 34,
+        "r": 38,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 36,
+        "r": 38,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 38,
+        "r": 38,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 40,
+        "r": 38,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 40,
+        "r": 36,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 38,
+        "r": 36,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 36,
+        "r": 36,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 34,
+        "r": 36,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 32,
+        "r": 36,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 30,
+        "r": 36,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 30,
+        "r": 38,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 32,
+        "r": 38,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 28,
+        "r": 36,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 22,
+        "r": 36,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 24,
+        "r": 36,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 26,
+        "r": 36,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 22,
+        "r": 34,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 24,
+        "r": 34,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 26,
+        "r": 34,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 28,
+        "r": 34,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 30,
+        "r": 34,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 32,
+        "r": 34,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 34,
+        "r": 34,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 36,
+        "r": 34,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 38,
+        "r": 34,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 40,
+        "r": 34,
+        "layer": "floor",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 18,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 19,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 20,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 21,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 22,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 23,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 24,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 25,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 26,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 30,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 28,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 27,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 29,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 31,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 33,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 38,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 32,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 35,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 36,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 37,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 34,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 39,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 40,
+        "r": 7,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_base",
+        "c": 41,
+        "r": 7,
+        "layer": "overlay"
+      },
+      {
+        "id": "tile_new_decor_station_timetable_board",
+        "c": 27,
+        "r": 7,
+        "layer": "overlay"
+      },
+      {
+        "id": "tile_station_hall_counter",
+        "c": 18,
+        "r": 10,
+        "layer": "overlay"
+      },
+      {
+        "id": "tile_station_hall_counter",
+        "c": 20,
+        "r": 10,
+        "layer": "overlay"
+      },
+      {
+        "id": "tile_station_hall_counter",
+        "c": 22,
+        "r": 10,
+        "layer": "overlay"
+      },
+      {
+        "id": "tile_station_hall_counter",
+        "c": 24,
+        "r": 10,
+        "layer": "overlay"
+      },
+      {
+        "id": "tile_station_hall_counter",
+        "c": 26,
+        "r": 10,
+        "layer": "overlay"
+      },
+      {
+        "id": "tile_station_hall_counter",
+        "c": 28,
+        "r": 10,
+        "layer": "overlay"
+      },
+      {
+        "id": "tile_station_hall_counter",
+        "c": 30,
+        "r": 10,
+        "layer": "overlay"
+      },
+      {
+        "id": "tile_station_hall_counter",
+        "c": 32,
+        "r": 10,
+        "layer": "overlay"
+      },
+      {
+        "id": "tile_station_hall_counter",
+        "c": 34,
+        "r": 10,
+        "layer": "overlay"
+      },
+      {
+        "id": "tile_station_hall_counter",
+        "c": 36,
+        "r": 10,
+        "layer": "overlay"
+      },
+      {
+        "id": "tile_station_hall_counter",
+        "c": 38,
+        "r": 10,
+        "layer": "overlay"
+      },
+      {
+        "id": "tile_station_hall_counter",
+        "c": 40,
+        "r": 10,
+        "layer": "overlay"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 14,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 18,
+        "r": 14,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 20,
+        "r": 14,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 22,
+        "r": 14,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 22,
+        "r": 12,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 24,
+        "r": 12,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 26,
+        "r": 12,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 28,
+        "r": 12,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 30,
+        "r": 12,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 34,
+        "r": 12,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 32,
+        "r": 12,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 36,
+        "r": 12,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 38,
+        "r": 12,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 40,
+        "r": 12,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 14,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 12,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 40,
+        "r": 14,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 8,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 10,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 24,
+        "r": 14,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 26,
+        "r": 14,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 28,
+        "r": 14,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 30,
+        "r": 14,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 32,
+        "r": 14,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 34,
+        "r": 14,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 36,
+        "r": 14,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 19,
+        "r": 32,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 21,
+        "r": 32,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 23,
+        "r": 32,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 25,
+        "r": 32,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 27,
+        "r": 32,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 29,
+        "r": 32,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 31,
+        "r": 32,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 33,
+        "r": 32,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 35,
+        "r": 32,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 37,
+        "r": 32,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 39,
+        "r": 32,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 38,
+        "r": 14,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_red_line02",
+        "c": 20,
+        "r": 13,
+        "layer": "object"
+      },
+      {
+        "id": "tile_station_hall_red_line02",
+        "c": 22,
+        "r": 13,
+        "layer": "object"
+      },
+      {
+        "id": "tile_station_hall_red_line02",
+        "c": 24,
+        "r": 13,
+        "layer": "object"
+      },
+      {
+        "id": "tile_station_hall_red_line02",
+        "c": 26,
+        "r": 13,
+        "layer": "object"
+      },
+      {
+        "id": "tile_station_hall_red_line02",
+        "c": 28,
+        "r": 13,
+        "layer": "object"
+      },
+      {
+        "id": "tile_station_hall_red_line02",
+        "c": 30,
+        "r": 13,
+        "layer": "object"
+      },
+      {
+        "id": "tile_station_hall_red_line02",
+        "c": 32,
+        "r": 13,
+        "layer": "object"
+      },
+      {
+        "id": "tile_station_hall_red_line02",
+        "c": 34,
+        "r": 13,
+        "layer": "object"
+      },
+      {
+        "id": "tile_station_hall_red_line02",
+        "c": 36,
+        "r": 13,
+        "layer": "object"
+      },
+      {
+        "id": "tile_station_hall_red_line02",
+        "c": 38,
+        "r": 13,
+        "layer": "object"
+      },
+      {
+        "id": "tile_station_hall_red_line02",
+        "c": 40,
+        "r": 13,
+        "layer": "object"
+      },
+      {
+        "id": "tile_station_hall_red_line01",
+        "c": 42,
+        "r": 13,
+        "layer": "object",
+        "fx": true
+      },
+      {
+        "id": "tile_station_hall_red_line01",
+        "c": 17,
+        "r": 13,
+        "layer": "object"
+      },
+      {
+        "id": "tile_station_hall_red_line02",
+        "c": 18,
+        "r": 13,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_crack02",
+        "c": 40,
+        "r": 16,
+        "layer": "overlay"
+      },
+      {
+        "id": "tile_new_decor_crack02",
+        "c": 20,
+        "r": 17,
+        "layer": "overlay",
+        "fx": true
+      },
+      {
+        "id": "tile_new_decor_crack02",
+        "c": 15,
+        "r": 21,
+        "layer": "overlay",
+        "fx": true,
+        "fy": true
+      },
+      {
+        "id": "tile_new_decor_crack02",
+        "c": 16,
+        "r": 16,
+        "layer": "overlay",
+        "fx": true,
+        "fy": true,
+        "ox": 30,
+        "oy": 10
+      },
+      {
+        "id": "tile_new_decor_crack02",
+        "c": 40,
+        "r": 24,
+        "layer": "overlay",
+        "fy": true
+      },
+      {
+        "id": "tile_new_decor_crack02",
+        "c": 33,
+        "r": 20,
+        "layer": "overlay",
+        "fy": true
+      },
+      {
+        "id": "tile_new_decor_rock01",
+        "c": 44,
+        "r": 12,
+        "layer": "overlay",
+        "fx": true
+      },
+      {
+        "id": "tile_new_decor_rock03",
+        "c": 11,
+        "r": 14,
+        "layer": "overlay"
+      },
+      {
+        "id": "tile_new_decor_rock02",
+        "c": 14,
+        "r": 13,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_rock02",
+        "c": 45,
+        "r": 13,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_rock02",
+        "c": 42,
+        "r": 22,
+        "layer": "object"
+      },
+      {
+        "id": "tile_new_decor_rock02",
+        "c": 19,
+        "r": 16,
+        "layer": "object"
+      },
+      {
+        "id": "tile_station_hall_lightbox",
+        "c": 13,
+        "r": 13,
+        "layer": "overlay",
+        "oy": -33.333333
+      },
+      {
+        "id": "tile_station_hall_lightbox",
+        "c": 13,
+        "r": 21,
+        "layer": "overlay",
+        "oy": 20
+      },
+      {
+        "id": "tile_station_hall_lightbox",
+        "c": 45,
+        "r": 21,
+        "layer": "overlay",
+        "oy": 20
+      },
+      {
+        "id": "tile_station_hall_lightbox",
+        "c": 45,
+        "r": 13,
+        "layer": "overlay",
+        "oy": -33.333333
+      },
+      {
+        "id": "tile_station_hall_lightbox",
+        "c": 13,
+        "r": 38,
+        "layer": "overlay",
+        "oy": 10
+      },
+      {
+        "id": "tile_station_hall_lightbox",
+        "c": 45,
+        "r": 38,
+        "layer": "overlay",
+        "oy": 10
+      },
+      {
+        "id": "tile_dmg_crack05",
+        "c": 28,
+        "r": 34,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_dmg_crack05",
+        "c": 20,
+        "r": 29,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_dmg_crack05",
+        "c": 32,
+        "r": 34,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_dmg_crack05",
+        "c": 39,
+        "r": 29,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_dmg_crack05",
+        "c": 42,
+        "r": 32,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_dmg_floor_crater",
+        "c": 44,
+        "r": 31,
+        "layer": "ground2"
+      },
+      {
+        "id": "tile_dmg_floor_crater",
+        "c": 19,
+        "r": 34,
+        "layer": "ground2"
+      },
+      {
+        "id": "tile_dmg_rubble_scatter",
+        "c": 37,
+        "r": 37,
+        "layer": "ground2"
+      },
+      {
+        "id": "tile_dmg_rubble_pile_large",
+        "c": 22,
+        "r": 16,
+        "layer": "ground2"
+      },
+      {
+        "id": "tile_dmg_rubble_pile_large",
+        "c": 44,
+        "r": 20,
+        "layer": "ground2"
+      },
+      {
+        "id": "tile_field_base",
+        "c": 25,
+        "r": 58,
+        "layer": "object",
+        "baseHp": 2000,
+        "baseDepth": 2,
+        "baseSolid": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            7,
+            1
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            9,
+            1
+          ],
+          [
+            10,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            7,
+            2
+          ],
+          [
+            8,
+            2
+          ],
+          [
+            9,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            9,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            9,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            9,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            9,
+            6
+          ],
+          [
+            10,
+            6
+          ]
+        ],
+        "oy": -13.333333
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 40,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 40,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 40,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 40,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 18,
+        "r": 40,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 20,
+        "r": 40,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 22,
+        "r": 40,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 24,
+        "r": 40,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 26,
+        "r": 40,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 28,
+        "r": 40,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 30,
+        "r": 40,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 32,
+        "r": 40,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 40,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 40,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 40,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 40,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 40,
+        "r": 40,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 38,
+        "r": 40,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 36,
+        "r": 40,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 34,
+        "r": 40,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 42,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 42,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 42,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 42,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 18,
+        "r": 42,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 20,
+        "r": 42,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 22,
+        "r": 42,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 24,
+        "r": 42,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 26,
+        "r": 42,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 28,
+        "r": 42,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 30,
+        "r": 42,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 32,
+        "r": 42,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 34,
+        "r": 42,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 36,
+        "r": 42,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 38,
+        "r": 42,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 40,
+        "r": 42,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 42,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 42,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 42,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 42,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 44,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 44,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 44,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 44,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 18,
+        "r": 44,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 20,
+        "r": 44,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 22,
+        "r": 44,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 44,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 44,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 44,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 44,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 40,
+        "r": 44,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 38,
+        "r": 44,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 36,
+        "r": 44,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 34,
+        "r": 44,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 32,
+        "r": 44,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 30,
+        "r": 44,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 28,
+        "r": 44,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 24,
+        "r": 44,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 26,
+        "r": 44,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 6,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 6,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 6,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 6,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 6,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 6,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 46,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 46,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 46,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 46,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 18,
+        "r": 46,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 20,
+        "r": 46,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 22,
+        "r": 46,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 24,
+        "r": 46,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 26,
+        "r": 46,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 28,
+        "r": 46,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 30,
+        "r": 46,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 32,
+        "r": 46,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 34,
+        "r": 46,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 46,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 46,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 46,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 46,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 40,
+        "r": 46,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 38,
+        "r": 46,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 36,
+        "r": 46,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 48,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 48,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 48,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 48,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 18,
+        "r": 48,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 20,
+        "r": 48,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 22,
+        "r": 48,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 24,
+        "r": 48,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 26,
+        "r": 48,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 28,
+        "r": 48,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 30,
+        "r": 48,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 48,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 48,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 48,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 48,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 40,
+        "r": 48,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 38,
+        "r": 48,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 36,
+        "r": 48,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 34,
+        "r": 48,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 32,
+        "r": 48,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 50,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 50,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 50,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 50,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 18,
+        "r": 50,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 20,
+        "r": 50,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 50,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 50,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 50,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 50,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 40,
+        "r": 50,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 38,
+        "r": 50,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 36,
+        "r": 50,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 34,
+        "r": 50,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 22,
+        "r": 50,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 24,
+        "r": 50,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 32,
+        "r": 50,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 30,
+        "r": 50,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 26,
+        "r": 50,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 28,
+        "r": 50,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 52,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 52,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 52,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 52,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 40,
+        "r": 52,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 38,
+        "r": 52,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 38,
+        "r": 56,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 56,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 36,
+        "r": 52,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 36,
+        "r": 56,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 56,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 34,
+        "r": 52,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 34,
+        "r": 56,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 56,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 32,
+        "r": 52,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 32,
+        "r": 56,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 56,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 30,
+        "r": 52,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 30,
+        "r": 56,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 40,
+        "r": 56,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 28,
+        "r": 52,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 28,
+        "r": 56,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 26,
+        "r": 52,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 26,
+        "r": 56,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 24,
+        "r": 52,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 24,
+        "r": 56,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 22,
+        "r": 52,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 22,
+        "r": 56,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 20,
+        "r": 52,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 20,
+        "r": 56,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 18,
+        "r": 52,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 18,
+        "r": 56,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 52,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 56,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 52,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 56,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 52,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 56,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 52,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 56,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 54,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 58,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 36,
+        "r": 60,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 10,
+        "r": 60,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 54,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 58,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 38,
+        "r": 60,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 12,
+        "r": 60,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 54,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 58,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 40,
+        "r": 60,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 14,
+        "r": 60,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 54,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 58,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 60,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 16,
+        "r": 60,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 18,
+        "r": 54,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 18,
+        "r": 58,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 60,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 18,
+        "r": 60,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 20,
+        "r": 54,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 20,
+        "r": 58,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 60,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 20,
+        "r": 60,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 22,
+        "r": 54,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 22,
+        "r": 58,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 60,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 22,
+        "r": 60,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 24,
+        "r": 54,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 24,
+        "r": 58,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 50,
+        "r": 60,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 24,
+        "r": 60,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 26,
+        "r": 54,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 26,
+        "r": 58,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 26,
+        "r": 60,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 28,
+        "r": 54,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 28,
+        "r": 58,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 28,
+        "r": 60,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 30,
+        "r": 54,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 30,
+        "r": 58,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 30,
+        "r": 60,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 40,
+        "r": 58,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 32,
+        "r": 54,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 32,
+        "r": 58,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 32,
+        "r": 60,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 58,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 34,
+        "r": 54,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 34,
+        "r": 58,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 34,
+        "r": 60,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 58,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 36,
+        "r": 54,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 36,
+        "r": 58,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 58,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 38,
+        "r": 54,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 38,
+        "r": 58,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 58,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 40,
+        "r": 54,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 42,
+        "r": 54,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 44,
+        "r": 54,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 46,
+        "r": 54,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 54,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 23,
+        "r": 66,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 26,
+        "r": 66,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 29,
+        "r": 66,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 32,
+        "r": 66,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 35,
+        "r": 66,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 23,
+        "r": 69,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 26,
+        "r": 69,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 29,
+        "r": 69,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 32,
+        "r": 69,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 35,
+        "r": 69,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_pillar_a",
+        "c": 9,
+        "r": 58,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_pillar_a",
+        "c": 50,
+        "r": 58,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wallx3",
+        "c": 11,
+        "r": 62,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wallx3",
+        "c": 13,
+        "r": 62,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wallx3",
+        "c": 16,
+        "r": 62,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wallx3",
+        "c": 47,
+        "r": 62,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wallx3",
+        "c": 44,
+        "r": 62,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wallx3",
+        "c": 41,
+        "r": 62,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 38,
+        "r": 66,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 38,
+        "r": 69,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 20,
+        "r": 66,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 20,
+        "r": 69,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 20,
+        "r": 72,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 23,
+        "r": 72,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 26,
+        "r": 72,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 29,
+        "r": 72,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 32,
+        "r": 72,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 35,
+        "r": 72,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 38,
+        "r": 72,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 20,
+        "r": 75,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 23,
+        "r": 75,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 26,
+        "r": 75,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 29,
+        "r": 75,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 32,
+        "r": 75,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 35,
+        "r": 75,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 38,
+        "r": 75,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_pillar_a",
+        "c": 18,
+        "r": 58,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_pillar_a",
+        "c": 41,
+        "r": 58,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_pillar_a",
+        "c": 18,
+        "r": 73,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_pillar_a",
+        "c": 41,
+        "r": 73,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mwawwm0n",
+        "c": 20,
+        "r": 81,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mwawwm0n",
+        "c": 23,
+        "r": 81,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mwawwm0n",
+        "c": 26,
+        "r": 81,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mwawwm0n",
+        "c": 29,
+        "r": 81,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mwawwm0n",
+        "c": 32,
+        "r": 81,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mwawwm0n",
+        "c": 35,
+        "r": 81,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mwawwm0n",
+        "c": 38,
+        "r": 81,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 20,
+        "r": 75,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 21,
+        "r": 75,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 22,
+        "r": 75,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 23,
+        "r": 75,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 24,
+        "r": 75,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 26,
+        "r": 75,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 25,
+        "r": 75,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 27,
+        "r": 75,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 28,
+        "r": 75,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 30,
+        "r": 75,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 31,
+        "r": 75,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 29,
+        "r": 75,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 32,
+        "r": 75,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 33,
+        "r": 75,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 35,
+        "r": 75,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 36,
+        "r": 75,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 37,
+        "r": 75,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 38,
+        "r": 75,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 40,
+        "r": 75,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 34,
+        "r": 75,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 39,
+        "r": 75,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 20,
+        "r": 78,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 23,
+        "r": 78,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 26,
+        "r": 78,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 29,
+        "r": 78,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 32,
+        "r": 78,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 35,
+        "r": 78,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 38,
+        "r": 78,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_pillar_a",
+        "c": 18,
+        "r": 78,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_pillar_a",
+        "c": 41,
+        "r": 78,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_wall_sign_platform_orange",
+        "c": 20,
+        "r": 76,
+        "layer": "object2"
+      },
+      {
+        "id": "tile_mrt_wall_orange_band",
+        "c": 24,
+        "r": 76,
+        "layer": "object2"
+      },
+      {
+        "id": "tile_mrt_wall_orange_band",
+        "c": 28,
+        "r": 76,
+        "layer": "object2"
+      },
+      {
+        "id": "tile_mrt_wall_orange_band",
+        "c": 32,
+        "r": 76,
+        "layer": "object2"
+      },
+      {
+        "id": "tile_mrt_wall_orange_band",
+        "c": 36,
+        "r": 76,
+        "layer": "object2"
+      },
+      {
+        "id": "tile_mrt_wall_orange_band",
+        "c": 37,
+        "r": 76,
+        "layer": "object2"
+      },
+      {
+        "id": "tile_mrt_pillar_a",
+        "c": 42,
+        "r": 2,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_pillar_a",
+        "c": 42,
+        "r": 5,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_pillar_a",
+        "c": 16,
+        "r": 2,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_pillar_a",
+        "c": 16,
+        "r": 5,
+        "layer": "object"
+      },
+      {
+        "id": "tile_dmg_broken_wall_breach",
+        "c": 36,
+        "r": 53,
+        "layer": "object"
+      },
+      {
+        "id": "tile_dmg_broken_pillar_rebar",
+        "c": 21,
+        "r": 38,
+        "layer": "object"
+      },
+      {
+        "id": "tile_dmg_broken_wall_left",
+        "c": 28,
+        "r": 52,
+        "layer": "object"
+      },
+      {
+        "id": "tile_dmg_broken_wall_right",
+        "c": 12,
+        "r": 53,
+        "layer": "object"
+      },
+      {
+        "id": "tile_dmg_rubble_pile_medium",
+        "c": 21,
+        "r": 55,
+        "layer": "ground2"
+      },
+      {
+        "id": "tile_dmg_rubble_pile_large",
+        "c": 46,
+        "r": 51,
+        "layer": "ground2"
+      },
+      {
+        "id": "tile_dmg_rubble_strip",
+        "c": 13,
+        "r": 59,
+        "layer": "ground2"
+      },
+      {
+        "id": "tile_dmg_rubble_scatter",
+        "c": 31,
+        "r": 67,
+        "layer": "ground2",
+        "oy": 26.66666699999996,
+        "ox": 30
+      },
+      {
+        "id": "tile_mwbro91n",
+        "c": 20,
+        "r": 70,
+        "layer": "object2",
+        "ox": 6.666666999999961
+      },
+      {
+        "id": "tile_mrt_train_car_head_red",
+        "c": 13,
+        "r": 79,
+        "layer": "ground3",
+        "bothDoors": true
+      },
+      {
+        "id": "tile_mrt_train_car_head_red",
+        "c": 13,
+        "r": 79,
+        "layer": "ground3"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 18,
+        "r": 75,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 41,
+        "r": 75,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 41,
+        "r": 71,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 41,
+        "r": 69,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 41,
+        "r": 67,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 41,
+        "r": 65,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 41,
+        "r": 63,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 18,
+        "r": 71,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 18,
+        "r": 69,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 18,
+        "r": 67,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 18,
+        "r": 65,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 18,
+        "r": 63,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 56,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 44,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 42,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 40,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 38,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 36,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 34,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 32,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 30,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 28,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 26,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 24,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 22,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 20,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 18,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 16,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 14,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 12,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 10,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 8,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mrt_pillar_a",
+        "c": 50,
+        "r": 4,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_pillar_a",
+        "c": 9,
+        "r": 4,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 6,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 56,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 44,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 42,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 40,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 38,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 36,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 34,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 32,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 30,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 28,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 26,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 24,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 22,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 20,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 18,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 16,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 14,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 12,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 10,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 8,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mr4cyq54",
+        "c": 11,
+        "r": 53,
+        "layer": "object"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 39,
+        "r": 34,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 37,
+        "r": 34,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 35,
+        "r": 34,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 33,
+        "r": 34,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 31,
+        "r": 34,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 29,
+        "r": 34,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 27,
+        "r": 34,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 25,
+        "r": 34,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 19,
+        "r": 34,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 21,
+        "r": 34,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor",
+        "c": 23,
+        "r": 34,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_mrt_pillar_a",
+        "c": 13,
+        "r": 34,
+        "layer": "ground3"
+      },
+      {
+        "id": "tile_mrt_pillar_a",
+        "c": 13,
+        "r": 17,
+        "layer": "ground3"
+      },
+      {
+        "id": "tile_mrt_pillar_a",
+        "c": 13,
+        "r": 8,
+        "layer": "object2"
+      },
+      {
+        "id": "tile_mrt_pillar_a",
+        "c": 45,
+        "r": 8,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_pillar_a",
+        "c": 45,
+        "r": 17,
+        "layer": "ground3"
+      },
+      {
+        "id": "tile_mrt_pillar_a",
+        "c": 45,
+        "r": 34,
+        "layer": "ground3"
+      },
+      {
+        "id": "tile_mr4cyq54",
+        "c": 31,
+        "r": 52,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mr4cyq54",
+        "c": 35,
+        "r": 53,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mr4cyq54",
+        "c": 40,
+        "r": 53,
+        "layer": "object"
+      },
+      {
+        "id": "tile_bg_backroom_wall02_hole2",
+        "c": 42,
+        "r": 45,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mr4cyq54",
+        "c": 41,
+        "r": 44,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mr4cyq54",
+        "c": 45,
+        "r": 44,
+        "layer": "object"
+      },
+      {
+        "id": "tile_bg_backroom_wall02_breakable",
+        "c": 28,
+        "r": 44,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mr4cyq54",
+        "c": 27,
+        "r": 43,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mr4cyq54",
+        "c": 31,
+        "r": 43,
+        "layer": "object"
+      },
+      {
+        "id": "tile_bg_backroom_pillar3",
+        "c": 19,
+        "r": 43,
+        "layer": "object"
+      },
+      {
+        "id": "tile_bg_backroom_pillar3",
+        "c": 46,
+        "r": 54,
+        "layer": "object"
+      },
+      {
+        "id": "tile_bg_backroom_pillar3",
+        "c": 15,
+        "r": 47,
+        "layer": "object"
+      },
+      {
+        "id": "tile_bg_backroom_pillar3",
+        "c": 48,
+        "r": 13,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mr4cyq54",
+        "c": 18,
+        "r": 51,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mr4cyq54",
+        "c": 24,
+        "r": 51,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mr4cyy36",
+        "c": 19,
+        "r": 52,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mr4cyy36",
+        "c": 21,
+        "r": 52,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mr4cyy36",
+        "c": 20,
+        "r": 52,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mr4cyy36",
+        "c": 22,
+        "r": 52,
+        "layer": "object"
+      },
+      {
+        "id": "tile_bg_backroom_door_wood",
+        "c": 21,
+        "r": 53,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mr4cyy36",
+        "c": 23,
+        "r": 52,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mvcsj5eh",
+        "c": 41,
+        "r": 46,
+        "layer": "object2"
+      },
+      {
+        "id": "tile_mvcsj5eh",
+        "c": 31,
+        "r": 45,
+        "layer": "object2"
+      },
+      {
+        "id": "tile_mvmo77lx",
+        "c": 36,
+        "r": 60,
+        "layer": "ground2",
+        "ox": 20,
+        "oy": 20
+      },
+      {
+        "id": "tile_mvmo77lx",
+        "c": 16,
+        "r": 44,
+        "layer": "ground2"
+      },
+      {
+        "id": "tile_mvmo77lx",
+        "c": 40,
+        "r": 38,
+        "layer": "ground2",
+        "ox": 20
+      },
+      {
+        "id": "tile_mvmo77lx",
+        "c": 41,
+        "r": 19,
+        "layer": "ground2"
+      },
+      {
+        "id": "tile_mvmo6xof",
+        "c": 25,
+        "r": 55,
+        "layer": "ground2",
+        "oy": 6.666666999999961
+      },
+      {
+        "id": "tile_mvmo6xof",
+        "c": 16,
+        "r": 34,
+        "layer": "ground2"
+      },
+      {
+        "id": "tile_mvmo6xof",
+        "c": 19,
+        "r": 20,
+        "layer": "ground2"
+      },
+      {
+        "id": "tile_mvmo6xof",
+        "c": 48,
+        "r": 18,
+        "layer": "ground2"
+      },
+      {
+        "id": "tile_dmg_broken_wall_breach",
+        "c": 11,
+        "r": 47,
+        "layer": "ground2"
+      },
+      {
+        "id": "tile_dmg_rubble_rocks",
+        "c": 21,
+        "r": 62,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_dmg_rubble_chips_02",
+        "c": 33,
+        "r": 56,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_dmg_rubble_chips_02",
+        "c": 33,
+        "r": 45,
+        "layer": "ground",
+        "ox": 30
+      },
+      {
+        "id": "tile_dmg_floor_crater",
+        "c": 19,
+        "r": 21,
+        "layer": "ground",
+        "ox": 30,
+        "oy": 30
+      },
+      {
+        "id": "tile_dmg_floor_crater",
+        "c": 31,
+        "r": 16,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_dmg_floor_crater",
+        "c": 38,
+        "r": 70,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_muftd54p",
+        "c": 25,
+        "r": 58,
+        "layer": "ground3",
+        "oy": -13.333333
+      },
+      {
+        "id": "tile_field_camp_bed",
+        "c": 30,
+        "r": 62,
+        "layer": "ground3",
+        "oy": -13.333333
+      },
+      {
+        "id": "tile_field_camp_bed",
+        "c": 32,
+        "r": 62,
+        "layer": "ground3",
+        "oy": -13.333333
+      },
+      {
+        "id": "tile_field_ammo_crate_open",
+        "c": 31,
+        "r": 60,
+        "layer": "object2",
+        "oy": -13.333333
+      },
+      {
+        "id": "tile_field_supply_box",
+        "c": 29,
+        "r": 60,
+        "layer": "object2",
+        "ox": 30,
+        "oy": -13.333333
+      },
+      {
+        "id": "tile_mvma4ws7",
+        "c": 32,
+        "r": 60,
+        "layer": "object2",
+        "ox": 10,
+        "oy": -13.333333
+      },
+      {
+        "id": "tile_bg_electric_light",
+        "c": 21,
+        "r": 77,
+        "layer": "object3",
+        "oy": -20
+      },
+      {
+        "id": "tile_bg_electric_light",
+        "c": 25,
+        "r": 77,
+        "layer": "object3"
+      },
+      {
+        "id": "tile_bg_electric_light",
+        "c": 29,
+        "r": 77,
+        "layer": "object3"
+      },
+      {
+        "id": "tile_bg_electric_light",
+        "c": 33,
+        "r": 77,
+        "layer": "object3"
+      },
+      {
+        "id": "tile_bg_electric_light",
+        "c": 38,
+        "r": 77,
+        "layer": "object3"
+      },
+      {
+        "id": "tile_interactive_electric_light_02",
+        "c": 47,
+        "r": 55,
+        "layer": "object3",
+        "oy": 10
+      },
+      {
+        "id": "tile_interactive_electric_light_02",
+        "c": 29,
+        "r": 44,
+        "layer": "object3"
+      },
+      {
+        "id": "tile_interactive_electric_light_02",
+        "c": 18,
+        "r": 52,
+        "layer": "object3",
+        "oy": 10
+      },
+      {
+        "id": "tile_interactive_electric_light_02",
+        "c": 23,
+        "r": 52,
+        "layer": "object3",
+        "oy": 10
+      },
+      {
+        "id": "tile_interactive_electric_light_02",
+        "c": 13,
+        "r": 39,
+        "layer": "object3"
+      },
+      {
+        "id": "tile_interactive_electric_light_02",
+        "c": 45,
+        "r": 39,
+        "layer": "object3"
+      },
+      {
+        "id": "tile_interactive_electric_light_02",
+        "c": 13,
+        "r": 23,
+        "layer": "object3",
+        "oy": 20
+      },
+      {
+        "id": "tile_interactive_electric_light_02",
+        "c": 45,
+        "r": 23,
+        "layer": "object3",
+        "oy": 20
+      },
+      {
+        "id": "tile_interactive_electric_light_02",
+        "c": 45,
+        "r": 12,
+        "layer": "object3",
+        "oy": 20
+      },
+      {
+        "id": "tile_interactive_electric_light_02",
+        "c": 13,
+        "r": 12,
+        "layer": "object3",
+        "oy": 20
+      },
+      {
+        "id": "tile_bg_electric_light",
+        "c": 20,
+        "r": 8,
+        "layer": "object3",
+        "ox": 20,
+        "oy": 30
+      },
+      {
+        "id": "tile_bg_electric_light",
+        "c": 28,
+        "r": 8,
+        "layer": "object3",
+        "ox": 20,
+        "oy": 30
+      },
+      {
+        "id": "tile_bg_electric_light",
+        "c": 36,
+        "r": 8,
+        "layer": "object3",
+        "ox": 30,
+        "oy": 30
+      },
+      {
+        "id": "tile_mrt_room_highwallx6",
+        "c": 44,
+        "r": 4,
+        "layer": "ground3"
+      },
+      {
+        "id": "tile_mrt_room_highwallx6",
+        "c": 11,
+        "r": 4,
+        "layer": "ground3"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 6,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mrt_room_highwallx6",
+        "c": 18,
+        "r": 3,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mrt_room_highwallx6",
+        "c": 24,
+        "r": 3,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mrt_room_highwallx6",
+        "c": 30,
+        "r": 3,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mrt_room_highwallx6",
+        "c": 36,
+        "r": 3,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mr4cyy36",
+        "c": 47,
+        "r": 55,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mr4cyy36",
+        "c": 48,
+        "r": 55,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mr4cyy36",
+        "c": 49,
+        "r": 55,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 46,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 48,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 50,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 52,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 50,
+        "r": 54,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 46,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 48,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 50,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 52,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 9,
+        "r": 54,
+        "layer": "top"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 11,
+        "r": 62,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 41,
+        "r": 58,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 41,
+        "r": 60,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 41,
+        "r": 62,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 43,
+        "r": 62,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 45,
+        "r": 62,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 47,
+        "r": 62,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 48,
+        "r": 62,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 20,
+        "r": 62,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 20,
+        "r": 64,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 22,
+        "r": 62,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 22,
+        "r": 64,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 24,
+        "r": 62,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 24,
+        "r": 64,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 26,
+        "r": 62,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 26,
+        "r": 64,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 28,
+        "r": 62,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 28,
+        "r": 64,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 30,
+        "r": 62,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 30,
+        "r": 64,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 32,
+        "r": 62,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 32,
+        "r": 64,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 34,
+        "r": 62,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 34,
+        "r": 64,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 36,
+        "r": 62,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 36,
+        "r": 64,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 38,
+        "r": 62,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 38,
+        "r": 64,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 40,
+        "r": 62,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_station_hall_floor02",
+        "c": 40,
+        "r": 64,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_bg_road_signs",
+        "c": 21,
+        "r": 78,
+        "layer": "top",
+        "oy": 9.333333
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 20,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 21,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 22,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 23,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 24,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 25,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 26,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 27,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 28,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 29,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 30,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 31,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 32,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 33,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 34,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 35,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 36,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 37,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 38,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 39,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wall",
+        "c": 40,
+        "r": 83,
+        "layer": "object"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 18,
+        "r": 76,
+        "layer": "top"
+      },
+      {
+        "id": "tile_mvyw7lrk",
+        "c": 41,
+        "r": 76,
+        "layer": "top"
+      },
+      {
+        "id": "tile_bg_road_signs",
+        "c": 20,
+        "r": 68,
+        "layer": "top",
+        "oy": 13.333333000000039
+      },
+      {
+        "id": "tile_mrt_room_wallx3",
+        "c": 20,
+        "r": 67,
+        "layer": "object",
+        "oy": 20
+      },
+      {
+        "id": "tile_mrt_room_wallx3",
+        "c": 23,
+        "r": 67,
+        "layer": "object",
+        "oy": 20
+      },
+      {
+        "id": "tile_mrt_room_pillar",
+        "c": 25,
+        "r": 67,
+        "layer": "top",
+        "oy": 20
+      },
+      {
+        "id": "tile_mx3lykf6",
+        "c": 20,
+        "r": 66,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mx3lykf6",
+        "c": 22,
+        "r": 66,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mx3lykf6",
+        "c": 24,
+        "r": 66,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mx3lykf6",
+        "c": 26,
+        "r": 66,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mx3lykf6",
+        "c": 28,
+        "r": 66,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mx3lykf6",
+        "c": 30,
+        "r": 66,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mx3lykf6",
+        "c": 32,
+        "r": 66,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mx3lykf6",
+        "c": 34,
+        "r": 66,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mx3lykf6",
+        "c": 36,
+        "r": 66,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mx3lykf6",
+        "c": 38,
+        "r": 66,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mx3lykf6",
+        "c": 40,
+        "r": 66,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mr4cyq54",
+        "c": 37,
+        "r": 38,
+        "layer": "object"
+      },
+      {
+        "id": "tile_bg_backroom_wall02_breakable",
+        "c": 34,
+        "r": 39,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mr4cyq54",
+        "c": 33,
+        "r": 38,
+        "layer": "ground"
+      },
+      {
+        "id": "tile_mvmo77lx",
+        "c": 27,
+        "r": 40,
+        "layer": "ground2",
+        "ox": 10,
+        "oy": 10
+      },
+      {
+        "id": "tile_mvmo77lx",
+        "c": 35,
+        "r": 48,
+        "layer": "ground2",
+        "ox": 20,
+        "oy": 30
+      },
+      {
+        "id": "tile_mx3m4h65",
+        "c": 9,
+        "r": 14,
+        "layer": "ground4"
+      },
+      {
+        "id": "tile_mx3m4owi",
+        "c": 9,
+        "r": 14,
+        "layer": "ground5"
+      },
+      {
+        "id": "tile_mx3m4um7",
+        "c": 9,
+        "r": 14,
+        "layer": "ground5"
+      },
+      {
+        "id": "tile_obstacle_rock_medium_01",
+        "c": 28,
+        "r": 26,
+        "layer": "object5",
+        "oy": 20,
+        "ox": 30
+      },
+      {
+        "id": "tile_obstacle_rock_medium_01",
+        "c": 15,
+        "r": 26,
+        "layer": "object5",
+        "ox": 10
+      },
+      {
+        "id": "tile_obstacle_rock_medium_01",
+        "c": 20,
+        "r": 25,
+        "layer": "object5"
+      },
+      {
+        "id": "tile_obstacle_rock_big_01",
+        "c": 12,
+        "r": 26,
+        "layer": "object5",
+        "ox": 10,
+        "oy": 30
+      },
+      {
+        "id": "tile_obstacle_rock_big_01",
+        "c": 24,
+        "r": 23,
+        "layer": "object5",
+        "ox": 20,
+        "oy": 10
+      },
+      {
+        "id": "tile_obstacle_rock_big_01",
+        "c": 34,
+        "r": 24,
+        "layer": "object5",
+        "ox": 20
+      },
+      {
+        "id": "tile_obstacle_rock_big_01",
+        "c": 21,
+        "r": 24,
+        "layer": "object5",
+        "ox": 10
+      },
+      {
+        "id": "tile_obstacle_rock_big_01",
+        "c": 13,
+        "r": 25,
+        "layer": "object5",
+        "ox": 30
+      },
+      {
+        "id": "tile_obstacle_rock_big_01",
+        "c": 40,
+        "r": 26,
+        "layer": "object5",
+        "ox": 10,
+        "oy": 10
+      },
+      {
+        "id": "tile_obstacle_rock_medium_01",
+        "c": 26,
+        "r": 24,
+        "layer": "object5",
+        "ox": 5.333333000000039,
+        "oy": 36.66666699999996
+      },
+      {
+        "id": "tile_obstacle_rock_medium_01",
+        "c": 27,
+        "r": 24,
+        "layer": "object5",
+        "ox": 35.33333300000004,
+        "oy": 36.66666699999996,
+        "fx": true
+      },
+      {
+        "id": "tile_obstacle_rock_medium_02",
+        "c": 36,
+        "r": 24,
+        "layer": "object5",
+        "ox": 30,
+        "oy": 30
+      },
+      {
+        "id": "tile_obstacle_rock_medium_02",
+        "c": 42,
+        "r": 25,
+        "layer": "object5",
+        "oy": 10
+      }
+    ],
+    "solid": [
+      "16,4",
+      "16,5",
+      "16,6",
+      "16,7",
+      "16,8",
+      "16,9",
+      "16,10",
+      "16,11",
+      "17,12",
+      "18,12",
+      "19,12",
+      "20,12",
+      "21,12",
+      "16,12",
+      "22,12",
+      "23,12",
+      "24,12",
+      "25,12",
+      "26,12",
+      "27,12",
+      "28,12",
+      "29,12",
+      "30,12",
+      "31,12",
+      "32,12",
+      "33,12",
+      "34,12",
+      "35,12",
+      "36,12",
+      "37,12",
+      "38,12",
+      "39,12",
+      "40,12",
+      "41,12",
+      "42,12",
+      "43,11",
+      "43,10",
+      "43,9",
+      "43,8",
+      "43,7",
+      "43,6",
+      "43,5",
+      "43,4",
+      "43,12",
+      "17,14",
+      "18,14",
+      "19,14",
+      "20,14",
+      "21,14",
+      "22,14",
+      "23,14",
+      "24,14",
+      "25,14",
+      "26,14",
+      "27,14",
+      "28,14",
+      "29,14",
+      "30,14",
+      "31,14",
+      "32,14",
+      "33,14",
+      "34,14",
+      "35,14",
+      "36,14",
+      "37,14",
+      "38,14",
+      "39,14",
+      "40,14",
+      "41,14",
+      "42,14",
+      "8,14",
+      "9,14",
+      "10,14",
+      "8,15",
+      "9,15",
+      "10,15",
+      "8,16",
+      "9,16",
+      "10,16",
+      "8,17",
+      "9,17",
+      "10,17",
+      "8,18",
+      "9,18",
+      "10,18",
+      "8,19",
+      "9,19",
+      "10,19",
+      "8,20",
+      "9,20",
+      "10,20",
+      "7,19",
+      "7,20",
+      "7,21",
+      "7,22",
+      "7,23",
+      "7,24",
+      "7,25",
+      "8,21",
+      "9,21",
+      "10,21",
+      "8,22",
+      "9,22",
+      "10,22",
+      "8,23",
+      "9,23",
+      "10,23",
+      "8,24",
+      "9,24",
+      "10,24",
+      "8,25",
+      "9,25",
+      "10,25",
+      "8,26",
+      "9,26",
+      "10,26",
+      "8,27",
+      "9,27",
+      "10,27",
+      "7,26",
+      "7,27",
+      "7,28",
+      "8,28",
+      "9,28",
+      "7,29",
+      "8,29",
+      "9,29",
+      "7,30",
+      "8,30",
+      "9,30",
+      "10,28",
+      "10,29",
+      "10,30",
+      "8,31",
+      "9,31",
+      "10,31",
+      "8,32",
+      "9,32",
+      "10,32",
+      "8,33",
+      "9,33",
+      "10,33",
+      "8,34",
+      "9,34",
+      "10,34",
+      "8,35",
+      "9,35",
+      "10,35",
+      "8,36",
+      "9,36",
+      "10,36",
+      "8,37",
+      "9,37",
+      "10,37",
+      "8,38",
+      "9,38",
+      "10,38",
+      "8,39",
+      "9,39",
+      "10,39",
+      "8,40",
+      "9,40",
+      "10,40",
+      "8,41",
+      "9,41",
+      "10,41",
+      "8,42",
+      "9,42",
+      "10,42",
+      "8,43",
+      "9,43",
+      "10,43",
+      "8,44",
+      "9,44",
+      "10,44",
+      "8,45",
+      "9,45",
+      "10,45",
+      "8,46",
+      "9,46",
+      "10,46",
+      "8,47",
+      "9,47",
+      "10,47",
+      "8,48",
+      "9,48",
+      "10,48",
+      "8,49",
+      "9,49",
+      "10,49",
+      "8,50",
+      "9,50",
+      "10,50",
+      "8,51",
+      "9,51",
+      "10,51",
+      "7,49",
+      "7,50",
+      "7,51",
+      "6,48",
+      "7,48",
+      "6,49",
+      "6,50",
+      "6,47",
+      "7,47",
+      "5,47",
+      "5,48",
+      "5,49",
+      "5,46",
+      "6,46",
+      "7,46",
+      "5,45",
+      "6,45",
+      "7,45",
+      "5,44",
+      "6,44",
+      "7,44",
+      "5,43",
+      "6,43",
+      "7,43",
+      "5,42",
+      "6,42",
+      "7,42",
+      "5,41",
+      "6,41",
+      "7,41",
+      "5,40",
+      "6,40",
+      "7,40",
+      "5,39",
+      "6,39",
+      "7,39",
+      "5,38",
+      "6,38",
+      "7,38",
+      "5,37",
+      "6,37",
+      "7,37",
+      "5,36",
+      "6,36",
+      "7,36",
+      "6,35",
+      "7,35",
+      "6,34",
+      "7,34",
+      "6,33",
+      "7,33",
+      "6,32",
+      "7,32",
+      "6,31",
+      "7,31",
+      "6,30",
+      "6,29",
+      "6,28",
+      "6,27",
+      "6,26",
+      "8,52",
+      "9,52",
+      "10,52",
+      "8,53",
+      "9,53",
+      "10,53",
+      "8,54",
+      "9,54",
+      "10,54",
+      "8,55",
+      "9,55",
+      "10,55",
+      "8,56",
+      "9,56",
+      "10,56",
+      "16,63",
+      "17,63",
+      "18,63",
+      "16,64",
+      "17,64",
+      "18,64",
+      "16,65",
+      "17,65",
+      "18,65",
+      "16,66",
+      "17,66",
+      "18,66",
+      "19,64",
+      "19,65",
+      "19,66",
+      "19,63",
+      "10,57",
+      "10,58",
+      "9,57",
+      "9,58",
+      "9,59",
+      "10,59",
+      "9,60",
+      "10,60",
+      "8,58",
+      "8,59",
+      "8,60",
+      "8,61",
+      "9,61",
+      "10,61",
+      "8,62",
+      "9,62",
+      "10,62",
+      "9,63",
+      "10,63",
+      "11,63",
+      "12,63",
+      "10,64",
+      "11,64",
+      "12,64",
+      "13,63",
+      "13,64",
+      "14,63",
+      "14,64",
+      "12,65",
+      "13,65",
+      "14,65",
+      "15,63",
+      "15,64",
+      "15,65",
+      "8,57",
+      "7,57",
+      "7,58",
+      "7,59",
+      "7,56",
+      "7,55",
+      "7,54",
+      "7,53",
+      "6,53",
+      "6,54",
+      "6,55",
+      "6,52",
+      "7,52",
+      "6,51",
+      "5,50",
+      "5,51",
+      "5,52",
+      "4,51",
+      "4,52",
+      "4,53",
+      "5,53",
+      "4,54",
+      "5,54",
+      "4,55",
+      "5,55",
+      "4,56",
+      "5,56",
+      "6,56",
+      "4,57",
+      "5,57",
+      "6,57",
+      "4,58",
+      "5,58",
+      "6,58",
+      "4,59",
+      "5,59",
+      "6,59",
+      "4,60",
+      "5,60",
+      "6,60",
+      "4,61",
+      "5,61",
+      "6,61",
+      "4,62",
+      "5,62",
+      "6,62",
+      "4,63",
+      "5,63",
+      "6,63",
+      "7,61",
+      "7,62",
+      "7,63",
+      "5,64",
+      "6,64",
+      "7,64",
+      "5,65",
+      "6,65",
+      "7,65",
+      "5,66",
+      "6,66",
+      "7,66",
+      "8,64",
+      "8,65",
+      "8,66",
+      "6,67",
+      "7,67",
+      "8,67",
+      "9,65",
+      "9,66",
+      "9,67",
+      "10,65",
+      "10,66",
+      "10,67",
+      "11,65",
+      "11,66",
+      "11,67",
+      "12,66",
+      "12,67",
+      "13,66",
+      "13,67",
+      "11,68",
+      "12,68",
+      "13,68",
+      "14,66",
+      "14,67",
+      "14,68",
+      "15,66",
+      "15,67",
+      "15,68",
+      "16,67",
+      "16,68",
+      "17,67",
+      "17,68",
+      "8,63",
+      "7,60",
+      "9,64",
+      "7,69",
+      "8,69",
+      "9,69",
+      "7,70",
+      "8,70",
+      "9,70",
+      "7,71",
+      "8,71",
+      "9,71",
+      "10,69",
+      "10,70",
+      "10,71",
+      "11,69",
+      "11,70",
+      "11,71",
+      "9,68",
+      "10,68",
+      "8,68",
+      "7,68",
+      "6,68",
+      "6,69",
+      "6,70",
+      "5,68",
+      "5,69",
+      "5,70",
+      "4,68",
+      "4,69",
+      "4,70",
+      "4,71",
+      "5,71",
+      "6,71",
+      "4,72",
+      "5,72",
+      "6,72",
+      "4,73",
+      "5,73",
+      "6,73",
+      "7,72",
+      "7,73",
+      "8,72",
+      "8,73",
+      "9,72",
+      "9,73",
+      "10,72",
+      "10,73",
+      "11,72",
+      "11,73",
+      "12,72",
+      "12,73",
+      "13,72",
+      "13,73",
+      "14,72",
+      "14,73",
+      "15,72",
+      "15,73",
+      "16,72",
+      "16,73",
+      "15,71",
+      "16,71",
+      "17,71",
+      "17,72",
+      "17,73",
+      "15,70",
+      "16,70",
+      "17,70",
+      "15,69",
+      "16,69",
+      "17,69",
+      "14,69",
+      "14,70",
+      "14,71",
+      "13,69",
+      "13,70",
+      "13,71",
+      "12,69",
+      "12,70",
+      "12,71",
+      "18,72",
+      "18,73",
+      "19,72",
+      "19,73",
+      "19,71",
+      "18,71",
+      "41,71",
+      "41,72",
+      "41,73",
+      "42,71",
+      "42,72",
+      "42,73",
+      "43,71",
+      "43,72",
+      "43,73",
+      "44,71",
+      "44,72",
+      "44,73",
+      "45,71",
+      "45,72",
+      "45,73",
+      "42,70",
+      "43,70",
+      "44,70",
+      "42,69",
+      "43,69",
+      "42,68",
+      "43,68",
+      "41,68",
+      "41,69",
+      "41,70",
+      "41,67",
+      "42,67",
+      "43,67",
+      "41,66",
+      "42,66",
+      "43,66",
+      "41,65",
+      "42,65",
+      "43,65",
+      "41,64",
+      "42,64",
+      "43,64",
+      "41,63",
+      "44,64",
+      "47,64",
+      "48,64",
+      "49,64",
+      "50,64",
+      "51,64",
+      "49,65",
+      "50,65",
+      "51,65",
+      "49,66",
+      "50,66",
+      "51,66",
+      "52,65",
+      "52,66",
+      "51,67",
+      "52,67",
+      "53,66",
+      "53,67",
+      "51,68",
+      "52,68",
+      "53,68",
+      "51,69",
+      "52,69",
+      "47,70",
+      "48,70",
+      "49,70",
+      "46,70",
+      "45,70",
+      "46,71",
+      "47,71",
+      "44,65",
+      "45,65",
+      "45,64",
+      "46,64",
+      "46,65",
+      "47,65",
+      "47,66",
+      "48,65",
+      "48,66",
+      "50,70",
+      "51,70",
+      "49,71",
+      "50,71",
+      "51,71",
+      "48,71",
+      "48,72",
+      "49,72",
+      "50,72",
+      "48,73",
+      "49,73",
+      "50,73",
+      "47,72",
+      "47,73",
+      "46,72",
+      "46,73",
+      "18,68",
+      "18,69",
+      "18,70",
+      "18,67",
+      "19,68",
+      "19,69",
+      "19,70",
+      "1,65",
+      "2,65",
+      "3,65",
+      "1,66",
+      "2,66",
+      "3,66",
+      "1,67",
+      "2,67",
+      "3,67",
+      "4,65",
+      "4,66",
+      "4,67",
+      "5,67",
+      "19,67",
+      "45,67",
+      "46,67",
+      "47,67",
+      "45,68",
+      "46,68",
+      "47,68",
+      "45,69",
+      "46,69",
+      "47,69",
+      "44,67",
+      "44,68",
+      "44,69",
+      "44,66",
+      "45,66",
+      "46,66",
+      "48,67",
+      "48,68",
+      "48,69",
+      "49,67",
+      "49,68",
+      "49,69",
+      "50,67",
+      "50,68",
+      "50,69",
+      "50,63",
+      "51,63",
+      "50,62",
+      "50,60",
+      "50,61",
+      "51,60",
+      "51,61",
+      "51,62",
+      "52,60",
+      "52,61",
+      "52,62",
+      "53,60",
+      "53,61",
+      "53,62",
+      "54,60",
+      "54,61",
+      "54,62",
+      "52,63",
+      "53,63",
+      "54,63",
+      "55,61",
+      "55,62",
+      "55,63",
+      "56,61",
+      "56,62",
+      "56,63",
+      "57,61",
+      "57,62",
+      "57,63",
+      "58,61",
+      "58,62",
+      "58,63",
+      "59,61",
+      "59,62",
+      "59,63",
+      "60,61",
+      "60,62",
+      "60,63",
+      "61,61",
+      "61,62",
+      "61,63",
+      "62,61",
+      "62,62",
+      "62,63",
+      "63,62",
+      "63,63",
+      "61,64",
+      "62,64",
+      "63,64",
+      "64,62",
+      "64,63",
+      "64,64",
+      "65,62",
+      "65,63",
+      "65,64",
+      "66,62",
+      "66,63",
+      "66,64",
+      "64,65",
+      "65,65",
+      "66,65",
+      "67,63",
+      "67,64",
+      "67,65",
+      "68,63",
+      "68,64",
+      "68,65",
+      "69,63",
+      "69,64",
+      "69,65",
+      "67,66",
+      "68,66",
+      "69,66",
+      "68,67",
+      "69,67",
+      "69,72",
+      "69,73",
+      "68,73",
+      "67,73",
+      "66,73",
+      "65,73",
+      "64,73",
+      "63,72",
+      "64,72",
+      "65,72",
+      "63,73",
+      "62,72",
+      "62,73",
+      "61,72",
+      "61,73",
+      "60,72",
+      "60,73",
+      "59,72",
+      "59,73",
+      "58,72",
+      "58,73",
+      "57,72",
+      "57,73",
+      "56,72",
+      "56,73",
+      "55,72",
+      "55,73",
+      "54,72",
+      "54,73",
+      "52,72",
+      "53,72",
+      "52,73",
+      "53,73",
+      "51,72",
+      "51,73",
+      "52,70",
+      "52,71",
+      "53,70",
+      "53,71",
+      "53,69",
+      "54,69",
+      "54,71",
+      "55,69",
+      "55,70",
+      "55,71",
+      "56,69",
+      "57,69",
+      "56,70",
+      "57,70",
+      "56,71",
+      "57,71",
+      "56,68",
+      "57,68",
+      "58,68",
+      "58,69",
+      "58,70",
+      "59,68",
+      "59,69",
+      "59,70",
+      "60,68",
+      "61,68",
+      "60,69",
+      "61,69",
+      "60,70",
+      "61,70",
+      "62,68",
+      "62,69",
+      "62,70",
+      "63,68",
+      "63,69",
+      "63,70",
+      "64,68",
+      "64,69",
+      "64,70",
+      "65,69",
+      "65,70",
+      "63,71",
+      "64,71",
+      "65,71",
+      "66,69",
+      "66,70",
+      "66,71",
+      "67,70",
+      "67,71",
+      "66,72",
+      "67,72",
+      "68,70",
+      "68,71",
+      "68,72",
+      "69,70",
+      "69,71",
+      "65,68",
+      "66,68",
+      "67,68",
+      "67,69",
+      "66,67",
+      "67,67",
+      "68,68",
+      "68,69",
+      "69,68",
+      "69,69",
+      "62,71",
+      "60,71",
+      "61,71",
+      "59,71",
+      "58,71",
+      "55,68",
+      "54,67",
+      "55,67",
+      "56,67",
+      "54,68",
+      "54,66",
+      "53,65",
+      "54,65",
+      "52,64",
+      "53,64",
+      "54,64",
+      "55,64",
+      "56,64",
+      "55,65",
+      "56,65",
+      "57,64",
+      "57,65",
+      "55,66",
+      "56,66",
+      "57,66",
+      "58,64",
+      "59,64",
+      "58,65",
+      "59,65",
+      "58,66",
+      "59,66",
+      "60,64",
+      "60,65",
+      "61,65",
+      "60,66",
+      "61,66",
+      "62,65",
+      "63,65",
+      "62,66",
+      "63,66",
+      "61,67",
+      "62,67",
+      "63,67",
+      "64,66",
+      "64,67",
+      "65,66",
+      "65,67",
+      "66,66",
+      "59,67",
+      "60,67",
+      "57,67",
+      "58,67",
+      "50,54",
+      "50,55",
+      "50,56",
+      "51,56",
+      "50,57",
+      "51,57",
+      "50,58",
+      "51,58",
+      "52,56",
+      "52,57",
+      "52,58",
+      "50,59",
+      "51,59",
+      "52,59",
+      "53,57",
+      "53,58",
+      "53,59",
+      "54,58",
+      "54,59",
+      "55,58",
+      "55,59",
+      "55,60",
+      "54,57",
+      "55,57",
+      "53,56",
+      "54,56",
+      "55,56",
+      "52,55",
+      "53,55",
+      "54,55",
+      "52,54",
+      "53,54",
+      "54,54",
+      "52,53",
+      "53,53",
+      "54,53",
+      "51,53",
+      "51,54",
+      "51,55",
+      "51,52",
+      "52,52",
+      "53,52",
+      "50,52",
+      "50,53",
+      "50,51",
+      "51,51",
+      "52,51",
+      "50,42",
+      "51,42",
+      "52,42",
+      "50,43",
+      "51,43",
+      "52,43",
+      "50,44",
+      "51,44",
+      "52,44",
+      "50,45",
+      "51,45",
+      "52,45",
+      "50,46",
+      "51,46",
+      "52,46",
+      "50,47",
+      "51,47",
+      "52,47",
+      "50,48",
+      "51,48",
+      "52,48",
+      "50,49",
+      "51,49",
+      "52,49",
+      "50,50",
+      "51,50",
+      "52,50",
+      "53,48",
+      "53,49",
+      "53,50",
+      "54,48",
+      "54,49",
+      "54,50",
+      "55,48",
+      "55,49",
+      "55,50",
+      "53,47",
+      "54,47",
+      "55,47",
+      "54,44",
+      "55,44",
+      "56,44",
+      "54,45",
+      "55,45",
+      "56,45",
+      "54,46",
+      "55,46",
+      "56,46",
+      "54,42",
+      "55,42",
+      "56,42",
+      "54,43",
+      "55,43",
+      "56,43",
+      "54,33",
+      "55,33",
+      "56,33",
+      "54,34",
+      "55,34",
+      "56,34",
+      "54,35",
+      "55,35",
+      "56,35",
+      "54,31",
+      "55,31",
+      "56,31",
+      "54,32",
+      "55,32",
+      "56,32",
+      "53,30",
+      "54,30",
+      "55,30",
+      "53,31",
+      "53,32",
+      "52,29",
+      "53,29",
+      "54,29",
+      "52,30",
+      "52,31",
+      "51,29",
+      "51,30",
+      "51,31",
+      "50,30",
+      "50,31",
+      "50,32",
+      "51,32",
+      "52,32",
+      "50,33",
+      "51,33",
+      "52,33",
+      "50,34",
+      "51,34",
+      "52,34",
+      "50,35",
+      "51,35",
+      "52,35",
+      "50,36",
+      "51,36",
+      "52,36",
+      "53,34",
+      "53,35",
+      "53,36",
+      "54,37",
+      "55,37",
+      "56,37",
+      "54,38",
+      "55,38",
+      "56,38",
+      "54,39",
+      "55,39",
+      "56,39",
+      "53,37",
+      "53,38",
+      "53,39",
+      "52,37",
+      "52,38",
+      "52,39",
+      "54,36",
+      "51,37",
+      "51,38",
+      "51,39",
+      "50,37",
+      "50,38",
+      "50,39",
+      "50,40",
+      "51,40",
+      "52,40",
+      "50,41",
+      "51,41",
+      "52,41",
+      "53,40",
+      "53,41",
+      "53,42",
+      "53,43",
+      "53,44",
+      "53,45",
+      "53,46",
+      "57,42",
+      "57,43",
+      "57,44",
+      "55,41",
+      "56,41",
+      "57,41",
+      "57,39",
+      "55,40",
+      "56,40",
+      "57,40",
+      "57,38",
+      "57,37",
+      "55,36",
+      "56,36",
+      "57,36",
+      "57,35",
+      "57,34",
+      "57,33",
+      "57,32",
+      "53,33",
+      "54,40",
+      "54,41",
+      "56,47",
+      "56,48",
+      "56,49",
+      "56,50",
+      "54,51",
+      "55,51",
+      "56,51",
+      "54,52",
+      "55,52",
+      "56,52",
+      "55,53",
+      "56,53",
+      "55,54",
+      "56,54",
+      "55,55",
+      "56,55",
+      "57,54",
+      "57,55",
+      "56,56",
+      "57,56",
+      "56,57",
+      "57,57",
+      "56,58",
+      "57,58",
+      "53,51",
+      "57,47",
+      "57,48",
+      "57,49",
+      "57,46",
+      "57,45",
+      "58,45",
+      "58,46",
+      "58,47",
+      "59,45",
+      "59,46",
+      "59,47",
+      "58,44",
+      "59,44",
+      "60,44",
+      "60,45",
+      "60,46",
+      "58,43",
+      "59,43",
+      "60,43",
+      "59,42",
+      "60,42",
+      "61,42",
+      "61,43",
+      "61,44",
+      "59,41",
+      "60,41",
+      "61,41",
+      "59,40",
+      "60,40",
+      "61,40",
+      "59,39",
+      "60,39",
+      "61,39",
+      "58,38",
+      "59,38",
+      "60,38",
+      "58,39",
+      "58,40",
+      "58,36",
+      "59,36",
+      "60,36",
+      "58,37",
+      "59,37",
+      "60,37",
+      "58,34",
+      "59,34",
+      "60,34",
+      "58,35",
+      "59,35",
+      "60,35",
+      "57,30",
+      "58,30",
+      "59,30",
+      "57,31",
+      "58,31",
+      "59,31",
+      "58,32",
+      "59,32",
+      "57,29",
+      "58,29",
+      "59,29",
+      "57,28",
+      "58,28",
+      "59,28",
+      "57,27",
+      "58,27",
+      "59,27",
+      "56,27",
+      "56,28",
+      "56,29",
+      "56,26",
+      "57,26",
+      "58,26",
+      "55,26",
+      "55,27",
+      "55,28",
+      "54,26",
+      "54,27",
+      "54,28",
+      "53,26",
+      "53,27",
+      "53,28",
+      "52,26",
+      "52,27",
+      "52,28",
+      "51,26",
+      "51,27",
+      "51,28",
+      "50,26",
+      "50,27",
+      "50,28",
+      "50,29",
+      "58,41",
+      "58,42",
+      "61,38",
+      "61,35",
+      "61,36",
+      "61,37",
+      "58,33",
+      "59,33",
+      "60,33",
+      "56,30",
+      "55,29",
+      "45,6",
+      "46,6",
+      "47,6",
+      "45,7",
+      "46,7",
+      "47,7",
+      "45,8",
+      "46,8",
+      "47,8",
+      "45,9",
+      "46,9",
+      "47,9",
+      "44,7",
+      "44,8",
+      "44,9",
+      "44,6",
+      "48,6",
+      "48,7",
+      "48,8",
+      "49,6",
+      "49,7",
+      "49,8",
+      "50,6",
+      "50,7",
+      "50,8",
+      "48,9",
+      "49,9",
+      "50,9",
+      "51,7",
+      "51,8",
+      "51,9",
+      "52,7",
+      "52,8",
+      "52,9",
+      "53,7",
+      "53,8",
+      "53,9",
+      "51,10",
+      "52,10",
+      "53,10",
+      "51,11",
+      "52,11",
+      "53,11",
+      "51,12",
+      "52,12",
+      "53,12",
+      "50,10",
+      "50,11",
+      "50,12",
+      "50,13",
+      "51,13",
+      "52,13",
+      "50,14",
+      "51,14",
+      "52,14",
+      "50,15",
+      "51,15",
+      "52,15",
+      "50,16",
+      "51,16",
+      "52,16",
+      "53,14",
+      "53,15",
+      "53,16",
+      "51,17",
+      "52,17",
+      "53,17",
+      "51,18",
+      "52,18",
+      "53,18",
+      "50,17",
+      "50,18",
+      "50,19",
+      "51,19",
+      "52,19",
+      "50,20",
+      "51,20",
+      "52,20",
+      "50,21",
+      "51,21",
+      "52,21",
+      "50,22",
+      "51,22",
+      "52,22",
+      "50,23",
+      "51,23",
+      "52,23",
+      "53,22",
+      "53,23",
+      "51,24",
+      "52,24",
+      "53,24",
+      "51,25",
+      "52,25",
+      "53,25",
+      "50,24",
+      "50,25",
+      "54,24",
+      "54,25",
+      "55,24",
+      "55,25",
+      "56,24",
+      "56,25",
+      "54,23",
+      "55,23",
+      "56,23",
+      "54,22",
+      "55,22",
+      "56,22",
+      "54,21",
+      "55,21",
+      "56,21",
+      "54,20",
+      "55,20",
+      "56,20",
+      "54,19",
+      "55,19",
+      "56,19",
+      "54,18",
+      "55,18",
+      "56,18",
+      "53,19",
+      "53,20",
+      "54,17",
+      "55,17",
+      "54,16",
+      "55,16",
+      "54,15",
+      "55,15",
+      "54,14",
+      "55,14",
+      "53,13",
+      "54,13",
+      "55,13",
+      "54,12",
+      "55,12",
+      "54,11",
+      "55,11",
+      "54,10",
+      "55,10",
+      "56,10",
+      "56,11",
+      "56,12",
+      "54,9",
+      "55,9",
+      "56,9",
+      "54,8",
+      "55,8",
+      "56,8",
+      "54,7",
+      "55,7",
+      "56,7",
+      "54,6",
+      "55,6",
+      "56,6",
+      "57,6",
+      "57,7",
+      "57,8",
+      "55,5",
+      "56,5",
+      "57,5",
+      "55,4",
+      "56,4",
+      "57,4",
+      "54,3",
+      "55,3",
+      "56,3",
+      "54,4",
+      "54,5",
+      "53,3",
+      "53,4",
+      "53,5",
+      "52,2",
+      "53,2",
+      "54,2",
+      "52,3",
+      "52,4",
+      "51,2",
+      "51,3",
+      "51,4",
+      "51,5",
+      "52,5",
+      "50,3",
+      "50,4",
+      "50,5",
+      "49,3",
+      "49,4",
+      "49,5",
+      "51,6",
+      "52,6",
+      "53,6",
+      "47,3",
+      "48,3",
+      "47,4",
+      "48,4",
+      "47,5",
+      "48,5",
+      "46,3",
+      "46,4",
+      "46,5",
+      "45,4",
+      "45,5",
+      "44,4",
+      "44,5",
+      "42,4",
+      "42,5",
+      "42,6",
+      "42,3",
+      "43,3",
+      "44,3",
+      "41,3",
+      "41,4",
+      "41,5",
+      "40,3",
+      "40,4",
+      "40,5",
+      "39,3",
+      "39,4",
+      "39,5",
+      "39,6",
+      "40,6",
+      "41,6",
+      "38,4",
+      "38,5",
+      "38,6",
+      "37,4",
+      "37,5",
+      "37,6",
+      "35,4",
+      "36,4",
+      "35,5",
+      "36,5",
+      "35,6",
+      "36,6",
+      "34,4",
+      "34,5",
+      "34,6",
+      "33,4",
+      "33,5",
+      "33,6",
+      "32,4",
+      "32,5",
+      "32,6",
+      "31,5",
+      "31,6",
+      "31,7",
+      "32,7",
+      "33,7",
+      "30,5",
+      "30,6",
+      "30,7",
+      "29,5",
+      "29,6",
+      "29,7",
+      "28,5",
+      "28,6",
+      "28,7",
+      "27,5",
+      "27,6",
+      "27,7",
+      "26,6",
+      "26,7",
+      "26,8",
+      "27,8",
+      "28,8",
+      "25,6",
+      "25,7",
+      "25,8",
+      "24,6",
+      "24,7",
+      "24,8",
+      "23,6",
+      "23,7",
+      "23,8",
+      "22,7",
+      "22,8",
+      "22,9",
+      "23,9",
+      "24,9",
+      "21,7",
+      "21,8",
+      "21,9",
+      "21,10",
+      "22,10",
+      "23,10",
+      "20,8",
+      "20,9",
+      "20,10",
+      "19,8",
+      "19,9",
+      "19,10",
+      "18,8",
+      "18,9",
+      "18,10",
+      "17,8",
+      "17,9",
+      "17,10",
+      "17,11",
+      "18,11",
+      "19,11",
+      "20,11",
+      "21,11",
+      "22,11",
+      "23,11",
+      "24,10",
+      "24,11",
+      "25,9",
+      "25,10",
+      "25,11",
+      "26,9",
+      "26,10",
+      "26,11",
+      "27,9",
+      "27,10",
+      "27,11",
+      "28,9",
+      "28,10",
+      "28,11",
+      "29,9",
+      "29,10",
+      "29,11",
+      "30,10",
+      "30,11",
+      "31,10",
+      "31,11",
+      "32,10",
+      "32,11",
+      "33,10",
+      "33,11",
+      "34,10",
+      "34,11",
+      "35,10",
+      "35,11",
+      "36,10",
+      "36,11",
+      "37,10",
+      "37,11",
+      "38,10",
+      "38,11",
+      "36,9",
+      "37,9",
+      "38,9",
+      "39,9",
+      "39,10",
+      "39,11",
+      "40,9",
+      "40,10",
+      "40,11",
+      "41,9",
+      "41,10",
+      "41,11",
+      "42,9",
+      "42,10",
+      "42,11",
+      "41,8",
+      "42,8",
+      "41,7",
+      "42,7",
+      "40,7",
+      "40,8",
+      "39,7",
+      "39,8",
+      "38,7",
+      "38,8",
+      "37,7",
+      "37,8",
+      "36,7",
+      "36,8",
+      "35,7",
+      "35,8",
+      "34,7",
+      "34,8",
+      "33,8",
+      "33,9",
+      "34,9",
+      "35,9",
+      "32,8",
+      "32,9",
+      "31,8",
+      "31,9",
+      "30,8",
+      "30,9",
+      "29,8",
+      "29,4",
+      "30,4",
+      "31,4",
+      "27,4",
+      "28,4",
+      "26,4",
+      "26,5",
+      "25,4",
+      "25,5",
+      "24,4",
+      "24,5",
+      "23,4",
+      "23,5",
+      "22,3",
+      "23,3",
+      "24,3",
+      "22,4",
+      "22,5",
+      "21,3",
+      "21,4",
+      "21,5",
+      "20,3",
+      "20,4",
+      "20,5",
+      "19,3",
+      "19,4",
+      "19,5",
+      "18,3",
+      "18,4",
+      "18,5",
+      "17,3",
+      "17,4",
+      "17,5",
+      "17,6",
+      "18,6",
+      "19,6",
+      "17,7",
+      "18,7",
+      "15,6",
+      "15,7",
+      "15,8",
+      "15,9",
+      "14,7",
+      "14,8",
+      "14,9",
+      "13,7",
+      "13,8",
+      "13,9",
+      "12,7",
+      "12,8",
+      "12,9",
+      "11,7",
+      "11,8",
+      "11,9",
+      "10,7",
+      "10,8",
+      "10,9",
+      "9,7",
+      "9,8",
+      "9,9",
+      "8,7",
+      "8,8",
+      "8,9",
+      "8,10",
+      "9,10",
+      "10,10",
+      "7,8",
+      "7,9",
+      "7,10",
+      "7,11",
+      "8,11",
+      "9,11",
+      "7,12",
+      "8,12",
+      "9,12",
+      "10,11",
+      "10,12",
+      "8,13",
+      "9,13",
+      "10,13",
+      "7,13",
+      "7,14",
+      "7,15",
+      "6,13",
+      "6,14",
+      "6,15",
+      "6,12",
+      "5,11",
+      "6,11",
+      "5,12",
+      "5,13",
+      "5,10",
+      "6,10",
+      "5,9",
+      "6,9",
+      "5,8",
+      "6,8",
+      "5,7",
+      "6,7",
+      "7,7",
+      "6,6",
+      "7,6",
+      "8,6",
+      "6,5",
+      "7,5",
+      "8,5",
+      "9,5",
+      "9,6",
+      "7,4",
+      "8,4",
+      "9,4",
+      "10,4",
+      "10,5",
+      "10,6",
+      "11,4",
+      "11,5",
+      "11,6",
+      "12,4",
+      "12,5",
+      "12,6",
+      "13,4",
+      "13,5",
+      "13,6",
+      "14,4",
+      "14,5",
+      "14,6",
+      "15,4",
+      "15,5",
+      "20,6",
+      "21,6",
+      "22,6",
+      "28,3",
+      "29,3",
+      "30,3",
+      "31,3",
+      "32,3",
+      "33,3",
+      "34,3",
+      "35,3",
+      "36,3",
+      "37,3",
+      "38,3",
+      "45,3",
+      "50,2",
+      "48,2",
+      "49,2",
+      "47,2",
+      "45,1",
+      "46,1",
+      "47,1",
+      "45,2",
+      "46,2",
+      "44,1",
+      "44,2",
+      "43,1",
+      "43,2",
+      "42,2",
+      "40,2",
+      "41,2",
+      "39,2",
+      "37,1",
+      "38,1",
+      "39,1",
+      "37,2",
+      "38,2",
+      "36,1",
+      "36,2",
+      "34,1",
+      "35,1",
+      "34,2",
+      "35,2",
+      "32,1",
+      "33,1",
+      "32,2",
+      "33,2",
+      "31,1",
+      "31,2",
+      "30,1",
+      "30,2",
+      "28,1",
+      "29,1",
+      "28,2",
+      "29,2",
+      "26,1",
+      "27,1",
+      "26,2",
+      "27,2",
+      "26,3",
+      "27,3",
+      "25,1",
+      "25,2",
+      "25,3",
+      "23,1",
+      "24,1",
+      "23,2",
+      "24,2",
+      "22,1",
+      "22,2",
+      "21,1",
+      "21,2",
+      "20,1",
+      "20,2",
+      "19,1",
+      "19,2",
+      "18,1",
+      "18,2",
+      "17,1",
+      "17,2",
+      "16,2",
+      "16,3",
+      "15,2",
+      "15,3",
+      "14,2",
+      "14,3",
+      "13,2",
+      "13,3",
+      "12,2",
+      "12,3",
+      "11,2",
+      "11,3",
+      "10,2",
+      "10,3",
+      "9,2",
+      "9,3",
+      "8,2",
+      "8,3",
+      "7,2",
+      "7,3",
+      "6,2",
+      "6,3",
+      "6,4",
+      "5,3",
+      "5,4",
+      "5,5",
+      "4,4",
+      "4,5",
+      "4,6",
+      "5,6",
+      "4,7",
+      "4,8",
+      "4,9",
+      "4,10",
+      "4,11",
+      "4,12",
+      "4,13",
+      "4,14",
+      "5,14",
+      "4,15",
+      "5,15",
+      "4,16",
+      "5,16",
+      "6,16",
+      "4,17",
+      "5,17",
+      "6,17",
+      "4,18",
+      "5,18",
+      "6,18",
+      "4,19",
+      "5,19",
+      "6,19",
+      "4,20",
+      "5,20",
+      "6,20",
+      "4,21",
+      "5,21",
+      "6,21",
+      "4,22",
+      "5,22",
+      "6,22",
+      "4,23",
+      "5,23",
+      "6,23",
+      "4,24",
+      "5,24",
+      "6,24",
+      "4,25",
+      "5,25",
+      "6,25",
+      "4,26",
+      "5,26",
+      "4,27",
+      "5,27",
+      "4,28",
+      "5,28",
+      "4,29",
+      "5,29",
+      "4,30",
+      "5,30",
+      "7,18",
+      "7,17",
+      "7,16",
+      "9,1",
+      "10,1",
+      "11,1",
+      "12,1",
+      "11,0",
+      "12,0",
+      "13,0",
+      "13,1",
+      "14,0",
+      "14,1",
+      "18,0",
+      "19,0",
+      "20,0",
+      "21,0",
+      "22,0",
+      "23,0",
+      "24,0",
+      "25,0",
+      "26,0",
+      "27,0",
+      "28,0",
+      "29,0",
+      "30,0",
+      "31,0",
+      "32,0",
+      "40,1",
+      "41,1",
+      "42,1",
+      "48,1",
+      "49,1",
+      "50,1",
+      "44,0",
+      "45,0",
+      "46,0",
+      "43,0",
+      "42,0",
+      "41,0",
+      "40,0",
+      "38,0",
+      "39,0",
+      "37,0",
+      "16,1",
+      "15,1",
+      "15,0",
+      "16,0",
+      "17,0",
+      "33,0",
+      "34,0",
+      "35,0",
+      "36,0",
+      "47,0",
+      "48,0",
+      "49,0",
+      "50,0",
+      "51,0",
+      "51,1",
+      "52,0",
+      "52,1",
+      "53,0",
+      "53,1",
+      "54,0",
+      "54,1",
+      "55,0",
+      "55,1",
+      "55,2",
+      "56,0",
+      "56,1",
+      "56,2",
+      "57,0",
+      "57,1",
+      "57,2",
+      "58,1",
+      "58,2",
+      "57,3",
+      "58,3",
+      "59,2",
+      "59,3",
+      "58,4",
+      "59,4",
+      "58,5",
+      "59,5",
+      "58,6",
+      "59,6",
+      "58,7",
+      "58,8",
+      "57,9",
+      "58,9",
+      "57,10",
+      "58,10",
+      "57,11",
+      "57,12",
+      "56,13",
+      "57,13",
+      "56,14",
+      "57,14",
+      "56,15",
+      "56,16",
+      "56,17",
+      "53,21",
+      "57,22",
+      "57,23",
+      "57,24",
+      "57,25",
+      "58,25",
+      "59,25",
+      "59,26",
+      "58,24",
+      "59,24",
+      "58,23",
+      "59,23",
+      "60,23",
+      "60,24",
+      "60,25",
+      "58,22",
+      "59,22",
+      "60,22",
+      "58,21",
+      "59,21",
+      "60,21",
+      "58,20",
+      "59,20",
+      "60,20",
+      "58,19",
+      "59,19",
+      "60,19",
+      "58,18",
+      "59,18",
+      "60,18",
+      "58,17",
+      "59,17",
+      "60,17",
+      "58,16",
+      "59,16",
+      "60,16",
+      "58,15",
+      "59,15",
+      "60,15",
+      "58,14",
+      "59,14",
+      "60,14",
+      "58,13",
+      "59,13",
+      "60,13",
+      "59,12",
+      "60,12",
+      "61,12",
+      "61,13",
+      "61,14",
+      "59,11",
+      "60,11",
+      "61,11",
+      "59,10",
+      "60,10",
+      "61,10",
+      "59,9",
+      "60,9",
+      "61,9",
+      "60,8",
+      "61,8",
+      "62,8",
+      "62,9",
+      "62,10",
+      "60,6",
+      "61,6",
+      "62,6",
+      "60,7",
+      "61,7",
+      "62,7",
+      "60,5",
+      "61,5",
+      "62,5",
+      "60,4",
+      "61,4",
+      "62,4",
+      "60,3",
+      "61,3",
+      "62,3",
+      "60,2",
+      "61,2",
+      "62,2",
+      "59,7",
+      "59,8",
+      "58,11",
+      "58,12",
+      "57,15",
+      "57,16",
+      "57,17",
+      "57,18",
+      "57,19",
+      "57,20",
+      "57,21",
+      "3,31",
+      "4,31",
+      "5,31",
+      "3,32",
+      "4,32",
+      "5,32",
+      "3,33",
+      "4,33",
+      "5,33",
+      "2,31",
+      "2,32",
+      "2,33",
+      "1,31",
+      "1,32",
+      "1,33",
+      "2,30",
+      "3,30",
+      "3,34",
+      "4,34",
+      "5,34",
+      "3,35",
+      "4,35",
+      "5,35",
+      "3,36",
+      "4,36",
+      "3,37",
+      "4,37",
+      "3,38",
+      "4,38",
+      "3,39",
+      "4,39",
+      "2,38",
+      "2,39",
+      "2,40",
+      "3,40",
+      "4,40",
+      "1,38",
+      "1,39",
+      "1,40",
+      "1,37",
+      "2,37",
+      "1,35",
+      "2,35",
+      "1,36",
+      "2,36",
+      "1,34",
+      "2,34",
+      "2,29",
+      "3,29",
+      "2,28",
+      "3,28",
+      "2,27",
+      "3,27",
+      "2,26",
+      "3,26",
+      "2,25",
+      "3,25",
+      "1,29",
+      "1,30",
+      "0,32",
+      "0,33",
+      "0,34",
+      "0,35",
+      "0,36",
+      "0,37",
+      "1,41",
+      "2,41",
+      "3,41",
+      "1,42",
+      "2,42",
+      "3,42",
+      "1,43",
+      "2,43",
+      "3,43",
+      "1,44",
+      "2,44",
+      "3,44",
+      "1,45",
+      "2,45",
+      "3,45",
+      "1,46",
+      "2,46",
+      "3,46",
+      "4,44",
+      "4,45",
+      "4,46",
+      "2,47",
+      "3,47",
+      "4,47",
+      "2,48",
+      "3,48",
+      "4,48",
+      "2,49",
+      "3,49",
+      "4,49",
+      "2,50",
+      "3,50",
+      "4,50",
+      "2,51",
+      "3,51",
+      "2,52",
+      "3,52",
+      "2,53",
+      "3,53",
+      "4,43",
+      "4,42",
+      "4,41",
+      "0,47",
+      "1,47",
+      "0,48",
+      "1,48",
+      "0,49",
+      "1,49",
+      "0,50",
+      "1,50",
+      "0,51",
+      "1,51",
+      "0,52",
+      "1,52",
+      "1,53",
+      "1,54",
+      "2,54",
+      "3,54",
+      "1,55",
+      "2,55",
+      "3,55",
+      "0,45",
+      "0,46",
+      "0,44",
+      "0,43",
+      "0,42",
+      "0,41",
+      "0,40",
+      "0,39",
+      "0,38",
+      "1,28",
+      "1,27",
+      "1,26",
+      "1,25",
+      "1,24",
+      "2,24",
+      "3,24",
+      "1,23",
+      "2,23",
+      "3,23",
+      "1,22",
+      "2,22",
+      "3,22",
+      "1,21",
+      "2,21",
+      "3,21",
+      "0,26",
+      "0,27",
+      "0,28",
+      "0,29",
+      "0,30",
+      "0,31",
+      "0,57",
+      "1,57",
+      "2,57",
+      "0,58",
+      "1,58",
+      "2,58",
+      "0,59",
+      "1,59",
+      "2,59",
+      "0,60",
+      "1,60",
+      "2,60",
+      "3,58",
+      "3,59",
+      "3,60",
+      "3,57",
+      "2,56",
+      "3,56",
+      "1,56",
+      "0,53",
+      "0,54",
+      "0,55",
+      "0,65",
+      "0,66",
+      "0,67",
+      "0,68",
+      "1,68",
+      "2,68",
+      "0,69",
+      "1,69",
+      "2,69",
+      "3,68",
+      "3,69",
+      "1,70",
+      "2,70",
+      "3,70",
+      "2,64",
+      "3,64",
+      "4,64",
+      "2,63",
+      "3,63",
+      "2,62",
+      "3,62",
+      "2,61",
+      "3,61",
+      "1,61",
+      "1,62",
+      "0,56",
+      "0,70",
+      "0,61",
+      "0,62",
+      "0,63",
+      "1,63",
+      "0,64",
+      "1,64",
+      "2,72",
+      "3,72",
+      "2,73",
+      "3,73",
+      "2,71",
+      "3,71",
+      "1,71",
+      "1,72",
+      "1,73",
+      "0,71",
+      "0,72",
+      "0,73",
+      "63,55",
+      "64,55",
+      "65,55",
+      "63,56",
+      "64,56",
+      "65,56",
+      "63,57",
+      "64,57",
+      "65,57",
+      "62,54",
+      "63,54",
+      "64,54",
+      "62,55",
+      "62,56",
+      "62,57",
+      "60,55",
+      "61,55",
+      "60,56",
+      "61,56",
+      "60,57",
+      "61,57",
+      "59,56",
+      "59,57",
+      "59,58",
+      "60,58",
+      "61,58",
+      "58,56",
+      "58,57",
+      "58,58",
+      "57,59",
+      "58,59",
+      "59,59",
+      "56,59",
+      "56,60",
+      "57,60",
+      "58,60",
+      "59,60",
+      "60,59",
+      "60,60",
+      "61,59",
+      "62,59",
+      "61,60",
+      "62,60",
+      "63,59",
+      "64,59",
+      "63,60",
+      "64,60",
+      "63,61",
+      "64,61",
+      "65,59",
+      "66,59",
+      "65,60",
+      "66,60",
+      "65,61",
+      "66,61",
+      "67,59",
+      "68,59",
+      "67,60",
+      "68,60",
+      "67,61",
+      "68,61",
+      "69,59",
+      "69,60",
+      "69,61",
+      "68,62",
+      "69,62",
+      "67,62",
+      "64,58",
+      "65,58",
+      "66,58",
+      "63,58",
+      "62,58",
+      "61,54",
+      "61,53",
+      "62,53",
+      "63,53",
+      "60,52",
+      "61,52",
+      "62,52",
+      "60,53",
+      "60,54",
+      "59,51",
+      "60,51",
+      "61,51",
+      "59,52",
+      "59,53",
+      "58,50",
+      "59,50",
+      "60,50",
+      "58,51",
+      "58,52",
+      "58,49",
+      "59,49",
+      "57,50",
+      "57,51",
+      "58,48",
+      "57,52",
+      "57,53",
+      "58,53",
+      "58,54",
+      "58,55",
+      "59,54",
+      "59,55",
+      "67,58",
+      "66,57",
+      "67,57",
+      "66,56",
+      "67,56",
+      "66,55",
+      "67,55",
+      "65,54",
+      "66,54",
+      "67,54",
+      "65,53",
+      "66,53",
+      "67,53",
+      "64,53",
+      "61,49",
+      "62,49",
+      "63,49",
+      "61,50",
+      "62,50",
+      "63,50",
+      "62,51",
+      "63,51",
+      "61,48",
+      "62,48",
+      "63,48",
+      "60,47",
+      "61,47",
+      "62,47",
+      "60,48",
+      "60,49",
+      "61,46",
+      "59,48",
+      "63,52",
+      "64,52",
+      "68,55",
+      "68,56",
+      "68,57",
+      "69,56",
+      "69,57",
+      "68,58",
+      "69,58",
+      "68,54",
+      "69,54",
+      "69,55",
+      "68,53",
+      "69,53",
+      "67,52",
+      "68,52",
+      "69,52",
+      "67,51",
+      "68,51",
+      "69,51",
+      "67,50",
+      "68,50",
+      "69,50",
+      "66,49",
+      "67,49",
+      "68,49",
+      "66,50",
+      "66,51",
+      "66,48",
+      "67,48",
+      "68,48",
+      "66,47",
+      "67,47",
+      "68,47",
+      "66,46",
+      "67,46",
+      "68,46",
+      "66,45",
+      "67,45",
+      "68,45",
+      "65,45",
+      "65,46",
+      "65,47",
+      "65,44",
+      "66,44",
+      "67,44",
+      "65,43",
+      "66,43",
+      "67,43",
+      "65,42",
+      "66,42",
+      "67,42",
+      "64,42",
+      "64,43",
+      "64,44",
+      "63,42",
+      "63,43",
+      "63,44",
+      "62,42",
+      "62,43",
+      "62,44",
+      "61,45",
+      "62,45",
+      "63,45",
+      "62,46",
+      "64,48",
+      "64,49",
+      "64,50",
+      "65,49",
+      "65,50",
+      "64,51",
+      "65,51",
+      "65,52",
+      "66,52",
+      "65,48",
+      "64,47",
+      "64,46",
+      "64,45",
+      "63,46",
+      "63,47",
+      "64,33",
+      "65,33",
+      "66,33",
+      "64,34",
+      "65,34",
+      "66,34",
+      "64,35",
+      "65,35",
+      "66,35",
+      "63,33",
+      "63,34",
+      "63,35",
+      "62,33",
+      "62,34",
+      "62,35",
+      "62,36",
+      "63,36",
+      "64,36",
+      "62,37",
+      "63,37",
+      "64,37",
+      "62,38",
+      "63,38",
+      "64,38",
+      "62,39",
+      "63,39",
+      "64,39",
+      "62,40",
+      "63,40",
+      "64,40",
+      "62,41",
+      "63,41",
+      "64,41",
+      "69,49",
+      "69,48",
+      "69,47",
+      "69,46",
+      "69,45",
+      "68,44",
+      "69,44",
+      "68,43",
+      "69,43",
+      "68,42",
+      "69,42",
+      "68,41",
+      "69,41",
+      "68,40",
+      "69,40",
+      "67,40",
+      "67,41",
+      "67,39",
+      "68,39",
+      "69,39",
+      "67,38",
+      "68,38",
+      "69,38",
+      "67,37",
+      "68,37",
+      "69,37",
+      "67,36",
+      "68,36",
+      "69,36",
+      "67,35",
+      "68,35",
+      "69,35",
+      "67,34",
+      "68,34",
+      "69,34",
+      "67,33",
+      "68,33",
+      "66,32",
+      "67,32",
+      "68,32",
+      "66,31",
+      "67,31",
+      "68,31",
+      "66,30",
+      "67,30",
+      "68,30",
+      "66,29",
+      "67,29",
+      "68,29",
+      "65,31",
+      "65,32",
+      "65,36",
+      "66,36",
+      "65,37",
+      "66,37",
+      "65,38",
+      "66,38",
+      "65,39",
+      "66,39",
+      "65,40",
+      "66,40",
+      "65,41",
+      "66,41",
+      "61,34",
+      "61,32",
+      "62,32",
+      "63,32",
+      "61,33",
+      "60,31",
+      "61,31",
+      "62,31",
+      "60,32",
+      "60,30",
+      "61,30",
+      "62,30",
+      "60,29",
+      "61,29",
+      "60,28",
+      "61,28",
+      "60,27",
+      "61,27",
+      "60,26",
+      "61,26",
+      "61,25",
+      "61,24",
+      "62,24",
+      "62,25",
+      "62,26",
+      "61,23",
+      "62,23",
+      "63,23",
+      "63,24",
+      "63,25",
+      "64,23",
+      "64,24",
+      "64,25",
+      "65,23",
+      "65,24",
+      "65,25",
+      "63,26",
+      "64,26",
+      "65,26",
+      "66,25",
+      "66,26",
+      "64,27",
+      "65,27",
+      "66,27",
+      "64,28",
+      "65,28",
+      "66,28",
+      "64,29",
+      "65,29",
+      "64,30",
+      "65,30",
+      "64,31",
+      "64,32",
+      "63,30",
+      "63,31",
+      "62,29",
+      "63,29",
+      "62,27",
+      "63,27",
+      "62,28",
+      "63,28",
+      "67,26",
+      "67,27",
+      "67,28",
+      "68,27",
+      "68,28",
+      "69,28",
+      "69,29",
+      "69,30",
+      "69,31",
+      "69,32",
+      "69,33",
+      "64,13",
+      "65,13",
+      "66,13",
+      "64,14",
+      "65,14",
+      "66,14",
+      "64,15",
+      "65,15",
+      "66,15",
+      "63,14",
+      "63,15",
+      "63,16",
+      "64,16",
+      "65,16",
+      "62,15",
+      "62,16",
+      "62,17",
+      "63,17",
+      "64,17",
+      "61,15",
+      "61,16",
+      "61,17",
+      "61,18",
+      "62,18",
+      "63,18",
+      "61,19",
+      "62,19",
+      "61,20",
+      "62,20",
+      "61,21",
+      "62,21",
+      "61,22",
+      "62,22",
+      "63,22",
+      "64,22",
+      "65,22",
+      "66,22",
+      "66,23",
+      "66,24",
+      "64,21",
+      "65,21",
+      "66,21",
+      "67,21",
+      "67,22",
+      "67,23",
+      "65,20",
+      "66,20",
+      "67,20",
+      "67,24",
+      "67,25",
+      "68,25",
+      "68,26",
+      "69,27",
+      "69,26",
+      "68,24",
+      "69,24",
+      "69,25",
+      "68,23",
+      "69,23",
+      "68,21",
+      "69,21",
+      "68,22",
+      "69,22",
+      "68,20",
+      "69,20",
+      "68,18",
+      "69,18",
+      "68,19",
+      "69,19",
+      "68,17",
+      "69,17",
+      "68,16",
+      "69,16",
+      "68,15",
+      "69,15",
+      "68,14",
+      "69,14",
+      "68,13",
+      "69,13",
+      "68,12",
+      "69,12",
+      "68,11",
+      "69,11",
+      "68,10",
+      "69,10",
+      "67,9",
+      "68,9",
+      "69,9",
+      "67,10",
+      "67,11",
+      "67,8",
+      "68,8",
+      "69,8",
+      "67,7",
+      "68,7",
+      "69,7",
+      "66,6",
+      "67,6",
+      "68,6",
+      "66,7",
+      "66,8",
+      "65,5",
+      "66,5",
+      "67,5",
+      "65,6",
+      "65,7",
+      "64,5",
+      "64,6",
+      "64,7",
+      "63,5",
+      "63,6",
+      "63,7",
+      "63,8",
+      "64,8",
+      "63,9",
+      "62,11",
+      "62,12",
+      "62,13",
+      "62,14",
+      "63,19",
+      "63,20",
+      "63,21",
+      "64,20",
+      "64,19",
+      "64,18",
+      "65,18",
+      "65,19",
+      "65,17",
+      "66,16",
+      "66,17",
+      "66,18",
+      "64,12",
+      "65,12",
+      "66,12",
+      "64,11",
+      "65,11",
+      "66,11",
+      "64,10",
+      "65,10",
+      "66,10",
+      "64,9",
+      "65,9",
+      "66,9",
+      "65,8",
+      "67,15",
+      "67,16",
+      "67,17",
+      "67,18",
+      "66,19",
+      "67,19",
+      "67,14",
+      "67,12",
+      "67,13",
+      "63,10",
+      "63,11",
+      "63,12",
+      "63,13",
+      "64,0",
+      "65,0",
+      "66,0",
+      "64,1",
+      "65,1",
+      "66,1",
+      "64,2",
+      "65,2",
+      "66,2",
+      "63,0",
+      "63,1",
+      "63,2",
+      "63,3",
+      "64,3",
+      "65,3",
+      "63,4",
+      "64,4",
+      "65,4",
+      "66,3",
+      "66,4",
+      "68,5",
+      "69,6",
+      "69,4",
+      "69,5",
+      "69,3",
+      "68,2",
+      "69,2",
+      "68,3",
+      "68,4",
+      "68,1",
+      "69,1",
+      "68,0",
+      "69,0",
+      "67,0",
+      "67,1",
+      "67,2",
+      "62,0",
+      "62,1",
+      "59,1",
+      "60,1",
+      "61,1",
+      "58,0",
+      "59,0",
+      "60,0",
+      "61,0",
+      "67,3",
+      "67,4",
+      "8,0",
+      "9,0",
+      "10,0",
+      "8,1",
+      "6,0",
+      "7,0",
+      "6,1",
+      "7,1",
+      "5,0",
+      "5,1",
+      "5,2",
+      "4,0",
+      "4,1",
+      "4,2",
+      "3,0",
+      "3,1",
+      "3,2",
+      "2,0",
+      "2,1",
+      "2,2",
+      "1,0",
+      "1,1",
+      "1,2",
+      "0,0",
+      "0,1",
+      "0,2",
+      "0,3",
+      "1,3",
+      "2,3",
+      "0,4",
+      "1,4",
+      "2,4",
+      "0,5",
+      "1,5",
+      "2,5",
+      "0,22",
+      "0,23",
+      "0,24",
+      "0,25",
+      "1,20",
+      "2,20",
+      "3,20",
+      "2,19",
+      "3,19",
+      "2,18",
+      "3,18",
+      "2,17",
+      "3,17",
+      "2,16",
+      "3,16",
+      "2,14",
+      "3,14",
+      "2,15",
+      "3,15",
+      "2,13",
+      "3,13",
+      "3,12",
+      "3,11",
+      "3,10",
+      "3,9",
+      "4,3",
+      "3,3",
+      "3,4",
+      "3,5",
+      "3,6",
+      "3,7",
+      "2,6",
+      "2,7",
+      "2,8",
+      "3,8",
+      "2,9",
+      "2,10",
+      "2,11",
+      "1,10",
+      "1,11",
+      "1,12",
+      "2,12",
+      "1,13",
+      "1,14",
+      "1,15",
+      "1,16",
+      "0,15",
+      "0,16",
+      "0,17",
+      "1,17",
+      "0,18",
+      "1,18",
+      "0,19",
+      "1,19",
+      "0,20",
+      "0,14",
+      "0,13",
+      "0,11",
+      "0,12",
+      "1,9",
+      "1,8",
+      "1,7",
+      "1,6",
+      "0,6",
+      "0,7",
+      "0,8",
+      "0,9",
+      "0,10",
+      "0,21",
+      "13,15",
+      "14,15",
+      "14,14",
+      "13,14",
+      "45,14",
+      "46,14",
+      "46,15",
+      "48,16",
+      "45,15",
+      "42,63",
+      "43,63",
+      "44,63",
+      "45,63",
+      "46,63",
+      "47,63",
+      "48,63",
+      "49,63",
+      "48,57",
+      "49,57",
+      "49,56",
+      "48,56",
+      "21,83",
+      "22,83",
+      "21,84",
+      "22,84",
+      "23,83",
+      "23,84",
+      "24,83",
+      "24,84",
+      "25,84",
+      "24,85",
+      "25,85",
+      "26,84",
+      "26,85",
+      "27,84",
+      "27,85",
+      "28,84",
+      "29,84",
+      "28,85",
+      "29,85",
+      "30,84",
+      "30,85",
+      "31,84",
+      "32,84",
+      "31,85",
+      "32,85",
+      "33,84",
+      "33,85",
+      "34,84",
+      "34,85",
+      "35,84",
+      "35,85",
+      "35,83",
+      "36,83",
+      "36,84",
+      "37,83",
+      "37,84",
+      "38,83",
+      "38,84",
+      "39,83",
+      "39,84",
+      "40,83",
+      "40,84",
+      "41,83",
+      "41,84",
+      "34,83",
+      "33,83",
+      "31,83",
+      "32,83",
+      "29,83",
+      "30,83",
+      "28,83",
+      "27,83",
+      "26,83",
+      "23,85",
+      "22,85",
+      "21,85",
+      "20,84",
+      "20,85",
+      "19,84",
+      "19,85",
+      "19,83",
+      "20,83",
+      "25,83",
+      "19,86",
+      "20,86",
+      "18,85",
+      "18,86",
+      "18,84",
+      "17,84",
+      "17,85",
+      "17,83",
+      "18,83",
+      "17,82",
+      "18,82",
+      "17,81",
+      "18,81",
+      "17,80",
+      "18,80",
+      "17,79",
+      "18,79",
+      "17,78",
+      "18,78",
+      "17,77",
+      "18,77",
+      "17,76",
+      "18,76",
+      "16,76",
+      "16,77",
+      "15,76",
+      "15,77",
+      "14,76",
+      "14,77",
+      "14,78",
+      "15,78",
+      "14,79",
+      "15,79",
+      "14,80",
+      "15,80",
+      "14,81",
+      "15,81",
+      "16,80",
+      "16,81",
+      "15,82",
+      "16,82",
+      "15,83",
+      "16,83",
+      "15,84",
+      "16,84",
+      "16,79",
+      "16,78",
+      "15,75",
+      "16,75",
+      "17,75",
+      "18,75",
+      "17,74",
+      "18,74",
+      "19,74",
+      "19,75",
+      "19,76",
+      "19,77",
+      "19,78",
+      "19,79",
+      "19,80",
+      "19,81",
+      "19,82",
+      "17,86",
+      "16,85",
+      "16,86",
+      "15,85",
+      "15,86",
+      "14,85",
+      "14,86",
+      "14,84",
+      "14,83",
+      "13,83",
+      "13,84",
+      "13,82",
+      "14,82",
+      "16,74",
+      "15,74",
+      "14,74",
+      "14,75",
+      "13,74",
+      "13,75",
+      "13,76",
+      "13,77",
+      "13,78",
+      "13,79",
+      "13,80",
+      "13,81",
+      "13,85",
+      "13,86",
+      "13,87",
+      "14,87",
+      "15,87",
+      "16,87",
+      "17,87",
+      "18,87",
+      "19,87",
+      "20,87",
+      "21,86",
+      "21,87",
+      "22,86",
+      "22,87",
+      "23,86",
+      "23,87",
+      "24,86",
+      "24,87",
+      "25,86",
+      "25,87",
+      "26,86",
+      "26,87",
+      "27,86",
+      "27,87",
+      "28,86",
+      "28,87",
+      "29,86",
+      "29,87",
+      "30,86",
+      "31,86",
+      "32,86",
+      "33,86",
+      "34,86",
+      "35,86",
+      "36,85",
+      "36,86",
+      "37,85",
+      "37,86",
+      "38,85",
+      "38,86",
+      "39,85",
+      "39,86",
+      "40,85",
+      "40,86",
+      "41,85",
+      "41,86",
+      "42,85",
+      "42,86",
+      "43,85",
+      "43,86",
+      "42,84",
+      "43,84",
+      "42,83",
+      "43,83",
+      "42,82",
+      "43,82",
+      "42,81",
+      "43,81",
+      "41,81",
+      "41,82",
+      "41,80",
+      "42,80",
+      "41,79",
+      "42,79",
+      "41,78",
+      "42,78",
+      "41,77",
+      "42,77",
+      "41,76",
+      "42,76",
+      "41,75",
+      "42,75",
+      "41,74",
+      "42,74",
+      "43,74",
+      "43,75",
+      "44,74",
+      "44,75",
+      "43,76",
+      "44,76",
+      "45,75",
+      "45,76",
+      "44,77",
+      "45,77",
+      "44,78",
+      "45,78",
+      "44,79",
+      "45,79",
+      "44,80",
+      "45,80",
+      "44,81",
+      "45,81",
+      "44,82",
+      "45,82",
+      "44,83",
+      "44,84",
+      "44,85",
+      "44,86",
+      "45,85",
+      "45,86",
+      "45,84",
+      "45,83",
+      "46,83",
+      "46,84",
+      "46,82",
+      "46,81",
+      "46,78",
+      "46,79",
+      "46,77",
+      "46,76",
+      "46,75",
+      "45,74",
+      "46,74",
+      "43,77",
+      "43,78",
+      "43,79",
+      "43,80",
+      "47,83",
+      "47,84",
+      "46,85",
+      "47,85",
+      "46,86",
+      "47,86",
+      "47,82",
+      "47,81",
+      "48,81",
+      "48,82",
+      "47,80",
+      "48,80",
+      "47,79",
+      "48,79",
+      "47,78",
+      "48,78",
+      "47,77",
+      "47,76",
+      "47,75",
+      "48,75",
+      "48,76",
+      "47,74",
+      "48,74",
+      "49,75",
+      "49,76",
+      "48,77",
+      "49,77",
+      "46,80",
+      "48,83",
+      "48,84",
+      "49,83",
+      "49,84",
+      "48,85",
+      "49,85",
+      "48,86",
+      "49,86",
+      "45,40",
+      "46,41",
+      "45,41",
+      "46,40",
+      "13,40",
+      "14,40",
+      "14,41",
+      "13,41",
+      "21,40",
+      "19,46",
+      "18,54",
+      "19,54",
+      "20,54",
+      "22,54",
+      "23,54",
+      "24,54",
+      "18,53",
+      "19,53",
+      "20,53",
+      "22,53",
+      "23,53",
+      "24,53",
+      "12,56",
+      "11,56",
+      "11,55",
+      "12,55",
+      "11,50",
+      "11,49",
+      "12,50",
+      "13,50",
+      "14,50",
+      "15,50",
+      "15,49",
+      "14,49",
+      "27,46",
+      "28,46",
+      "29,46",
+      "30,46",
+      "30,45",
+      "29,45",
+      "28,45",
+      "27,45",
+      "31,45",
+      "31,46",
+      "31,47",
+      "31,48",
+      "31,49",
+      "35,55",
+      "35,56",
+      "36,56",
+      "36,55",
+      "37,56",
+      "38,56",
+      "39,56",
+      "39,55",
+      "40,55",
+      "40,56",
+      "41,50",
+      "41,49",
+      "41,48",
+      "41,47",
+      "42,47",
+      "41,46",
+      "42,46",
+      "44,46",
+      "45,46",
+      "45,47",
+      "44,47",
+      "46,57",
+      "46,56",
+      "47,56",
+      "47,57",
+      "13,24",
+      "14,24",
+      "14,23",
+      "13,23",
+      "45,24",
+      "45,23",
+      "46,23",
+      "46,24",
+      "29,55",
+      "30,55",
+      "31,55",
+      "31,54",
+      "30,54",
+      "29,54",
+      "25,71",
+      "25,70",
+      "24,70",
+      "23,70",
+      "22,70",
+      "21,70",
+      "20,70",
+      "20,69",
+      "21,69",
+      "22,69",
+      "23,69",
+      "24,69",
+      "25,69",
+      "37,40",
+      "36,40",
+      "35,40",
+      "34,40",
+      "33,40",
+      "37,41",
+      "36,41",
+      "35,41",
+      "34,41",
+      "33,41",
+      "40,73",
+      "39,73",
+      "38,73",
+      "37,73",
+      "36,73",
+      "37,72",
+      "11,27",
+      "12,27",
+      "13,27",
+      "14,27",
+      "15,27",
+      "16,27",
+      "17,27",
+      "18,27",
+      "19,27",
+      "20,27",
+      "21,27",
+      "22,27",
+      "23,26",
+      "24,26",
+      "25,26",
+      "26,26",
+      "27,26",
+      "28,26",
+      "29,26",
+      "30,26",
+      "31,26",
+      "32,26",
+      "33,26",
+      "34,26",
+      "35,26",
+      "36,26",
+      "37,26",
+      "38,26",
+      "39,26",
+      "40,26",
+      "41,26",
+      "42,27",
+      "43,27",
+      "44,27",
+      "45,27",
+      "46,27",
+      "47,27",
+      "48,27",
+      "49,27",
+      "22,26",
+      "19,26",
+      "17,26",
+      "13,26",
+      "20,26",
+      "21,26",
+      "18,26",
+      "25,25",
+      "29,25",
+      "30,25",
+      "31,25",
+      "32,25",
+      "33,25",
+      "34,25",
+      "35,25",
+      "37,25",
+      "42,26",
+      "43,26",
+      "44,26",
+      "45,26",
+      "46,26",
+      "41,27",
+      "40,27",
+      "39,27",
+      "23,27",
+      "24,27"
+    ],
+    "breakable": [],
+    "camp": [
+      "25,38",
+      "25,39",
+      "26,38",
+      "26,39",
+      "27,38",
+      "27,39",
+      "28,38",
+      "28,39",
+      "29,38",
+      "29,39",
+      "30,38",
+      "30,39",
+      "31,38",
+      "31,39",
+      "32,38",
+      "32,39"
+    ],
+    "rules": {
+      "money": 5000,
+      "guide": 100,
+      "guideRegen": 9,
+      "speed": 44,
+      "reward": 8
+    },
+    "cols": 70,
+    "rows": 90,
+    "safe": false,
+    "npcs": false,
+    "portals": [],
+    "solidOffsets": {
+      "39,27": [
+        0,
+        -11
+      ],
+      "46,26": [
+        0,
+        2
+      ],
+      "43,26": [
+        0,
+        10
+      ],
+      "42,26": [
+        0,
+        11
+      ],
+      "41,26": [
+        0,
+        2
+      ],
+      "37,25": [
+        0,
+        11
+      ],
+      "34,25": [
+        0,
+        7
+      ],
+      "33,25": [
+        0,
+        10
+      ],
+      "32,25": [
+        0,
+        11
+      ],
+      "31,25": [
+        0,
+        9
+      ],
+      "30,25": [
+        0,
+        10
+      ],
+      "29,25": [
+        0,
+        8
+      ],
+      "25,25": [
+        0,
+        10
+      ],
+      "17,26": [
+        0,
+        1
+      ],
+      "18,26": [
+        0,
+        7
+      ],
+      "19,26": [
+        0,
+        2
+      ],
+      "20,26": [
+        0,
+        10
+      ],
+      "21,26": [
+        0,
+        10
+      ],
+      "22,26": [
+        0,
+        2
+      ],
+      "23,27": [
+        3,
+        -15
+      ],
+      "22,27": [
+        0,
+        -8
+      ],
+      "21,27": [
+        0,
+        -2
+      ],
+      "19,27": [
+        0,
+        -13
+      ],
+      "20,27": [
+        0,
+        -3
+      ],
+      "18,27": [
+        0,
+        -2
+      ],
+      "24,27": [
+        0,
+        -21
+      ]
+    },
+    "coreSpots": [
+      "12,43",
+      "21,50",
+      "14,58",
+      "38,52",
+      "48,59",
+      "48,45",
+      "24,39"
+    ],
+    "coreCount": 1,
+    "spawnZone": [],
+    "hiddenPickups": [],
+    "monsterMix": [
+      {
+        "id": "slime",
+        "weight": 1
+      },
+      {
+        "id": "bird_head",
+        "weight": 100
+      },
+      {
+        "id": "pearl_kid",
+        "weight": 100
+      },
+      {
+        "id": "lifeform",
+        "weight": 100
+      },
+      {
+        "id": "hangi_bao",
+        "weight": 100
+      },
+      {
+        "id": "fish_head",
+        "weight": 100
+      },
+      {
+        "id": "loofah_lady",
+        "weight": 100
+      },
+      {
+        "id": "milkfish_kid",
+        "weight": 100
+      },
+      {
+        "id": "milkfish_kid_small",
+        "weight": 100
+      },
+      {
+        "id": "milkfish_king",
+        "weight": 100
+      },
+      {
+        "id": "burrowing_mouse",
+        "weight": 100
+      },
+      {
+        "id": "clownfish",
+        "weight": 100
+      },
+      {
+        "id": "clownfish_small",
+        "weight": 100
+      },
+      {
+        "id": "golden_banana_king",
+        "weight": 100
+      },
+      {
+        "id": "gourd_monkey",
+        "weight": 100
+      },
+      {
+        "id": "human_face_butterfly",
+        "weight": 100
+      }
+    ],
+    "underMap": {
+      "map": "map_mvtnqrs7",
+      "dark": 80
+    },
+    "track": [
+      "40,81",
+      "39,81",
+      "39,82",
+      "38,82",
+      "37,82",
+      "36,82",
+      "35,82",
+      "34,82",
+      "33,82",
+      "32,82",
+      "31,82",
+      "30,82",
+      "29,82",
+      "28,82",
+      "27,82",
+      "26,82",
+      "25,82",
+      "24,82",
+      "23,82",
+      "22,82",
+      "21,82",
+      "20,82",
+      "20,81",
+      "21,81",
+      "22,81",
+      "23,81",
+      "24,81",
+      "25,81",
+      "26,81",
+      "27,81",
+      "28,81",
+      "29,81",
+      "30,81",
+      "31,81",
+      "32,81",
+      "33,81",
+      "34,81",
+      "35,81",
+      "36,81",
+      "40,82",
+      "38,81",
+      "37,81"
+    ],
+    "layerOrder": [
+      {
+        "id": "floor",
+        "name": "🟫 地板"
+      },
+      {
+        "id": "ground4",
+        "name": "原本地板"
+      },
+      {
+        "id": "ground5",
+        "name": "裂開"
+      },
+      {
+        "id": "object5",
+        "name": "裂開後的石頭"
+      },
+      {
+        "id": "ground",
+        "name": "🌿 地面裝飾"
+      },
+      {
+        "id": "ground2",
+        "name": "🍂 地面裝飾 2"
+      },
+      {
+        "id": "ground3",
+        "name": "🩹 地面裝飾 3"
+      },
+      {
+        "id": "object",
+        "name": "📦 物件"
+      },
+      {
+        "id": "object2",
+        "name": "🧰 物件 2"
+      },
+      {
+        "id": "object3",
+        "name": "🪑 物件 3"
+      },
+      {
+        "id": "object4",
+        "name": "🚧 物件 4"
+      },
+      {
+        "id": "overlay",
+        "name": "🎯 物件裝飾"
+      },
+      {
+        "id": "top",
+        "name": "☁️ 上層"
+      }
+    ],
+    "vinesFerry": [
+      {
+        "at": "42,29",
+        "to": "42,24"
+      },
+      {
+        "at": "17,29",
+        "to": "17,24"
       }
     ]
   }

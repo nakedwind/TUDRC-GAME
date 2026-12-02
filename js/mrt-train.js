@@ -1197,18 +1197,21 @@ function mrtTrainSortables(list) {
 // 地圖上擺的物件（例如月台邊的閘門讀卡機、圍欄）底部剛好落在列車底邊附近時：
 // 車殼排在底邊往下 frontSortDy、車門那幾欄排在底邊往下 doorSortDy，物件夾在兩者中間就會「車門處在前面、其他地方被車殼蓋住」，看起來破圖。
 // 這種物件一律排到整個車殼前面（js/maploader.js 的 collectMapOccluders 會問這裡）。
+// 物件在物件編輯器設了「排序深度」，排序位置被往上提到車殼底邊上面，但圖的底部其實站在列車前面的月台上
+// （例如 G11 最上面那排月台柵欄門）：不處理的話整個車殼會蓋在它上面、兩張圖混在一起，所以也排到車殼前面。
+const mrtStandsBelow = (it, y, top, bottom) => y >= top && OY + it.y1 > bottom;
 function mrtMapItemSortY(it, y) {
   if (!G || !G.mrtTrains || it.part || it.floor === 2) return y;   // 2 樓的東西、上下拆開的柱子不管
   for (const tr of G.mrtTrains) {
     if (tr.state === 'away') continue;
     const lo = tr.bottom + Math.min(MRT_TRAIN.doorSortDy, MRT_TRAIN.frontSortDy), hi = tr.bottom + Math.max(MRT_TRAIN.doorSortDy, MRT_TRAIN.frontSortDy);
-    if (y < lo || y > hi) continue;
+    if (y > hi || (y < lo && !mrtStandsBelow(it, y, tr.top, tr.bottom))) continue;
     if (OX + it.x1 <= tr.clipL || OX + it.x0 >= tr.clipR || OY + it.y0 >= tr.bottom) continue;   // 不在軌道範圍、或整個在列車下面
     return hi + 0.5;
   }
   for (const st of mrtStaticTrains) {   // 只是圖片的列車也一樣（左右看整張圖的範圍）
     const lo = st.bottom + Math.min(MRT_TRAIN.doorSortDy, MRT_TRAIN.frontSortDy), hi = st.bottom + Math.max(MRT_TRAIN.doorSortDy, MRT_TRAIN.frontSortDy);
-    if (y < lo || y > hi) continue;
+    if (y > hi || (y < lo && !mrtStandsBelow(it, y, st.top, st.bottom))) continue;
     const L = Math.min(...st.cars.map(c => c.x)), R = Math.max(...st.cars.map(c => c.x + c.w));
     if (OX + it.x1 <= L || OX + it.x0 >= R || OY + it.y0 >= st.bottom) continue;
     return hi + 0.5;
