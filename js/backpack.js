@@ -276,13 +276,13 @@ function renderGearDetail(g) {
     <div class="bag-actions">${gearButtons(g)}<p class="bag-note gear-hint">升級找諾亞</p>${g.weapon || g.worn ? '' : armorScrapHTML(d.id)}</div>`;
 }
 // ---- 防具箱的「分解」：跟諾亞的開發工坊同一套規則、退回一樣多（js/gear-v2.js 的 wsScrapInfo、gearScrapNow）----
-// 穿在身上的要先卸下、每種的最後一件不能分解（說明欄寫原因）。按「分解」會跳出確認視窗，裡面寫會返還什麼，按視窗裡的「分解」才真的分解
+// 穿在身上的要先卸下（說明欄寫原因；最後一件也可以分解）。按「分解」會跳出確認視窗，裡面寫會返還什麼，按視窗裡的「分解」才真的分解
 // 確認視窗跟扭蛋機、衣櫃的分解確認用同一個樣子（css/style.css 的 .gc-confirm）
 // 只有防具視窗（防具箱）才有，一般背包沒有；溫特的防具、隊員的裝備都可以
 function armorScrapHTML(key) {
   if (!campArmorOpen || typeof gearScrapNow !== 'function' || typeof wsScrapInfo !== 'function') return '';
   const info = wsScrapInfo(key); if (!info || !info.gear) return '';
-  if (info.keep) return `<p class="bag-note scrap-hint">${info.keepWhy}</p>`;   // 為什麼不能分解（穿著、最後一件）
+  if (info.keep) return `<p class="bag-note scrap-hint">${info.keepWhy}</p>`;   // 為什麼不能分解（穿著）
   return `<div class="bag-scrap-box"><button type="button" class="bag-scrap" data-armor-scrap="${key}">分解</button></div>`;
 }
 // 確認視窗開著時按 Esc：只關確認視窗（js/game.js 的 Esc 會先問這個）

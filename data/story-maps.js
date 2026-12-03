@@ -26340,8 +26340,9 @@ const STORY_MAPS = [
       {
         "id": "tile_new_decor_oil_drum",
         "c": 65,
-        "r": 18,
-        "layer": "object2"
+        "r": 17,
+        "layer": "object2",
+        "oy": 20
       },
       {
         "id": "tile_mr4cyy36",
@@ -27261,10 +27262,11 @@ const STORY_MAPS = [
       },
       {
         "id": "tile_forest_bg_forest_light",
-        "c": 21,
+        "c": 22,
         "r": 21,
         "layer": "object2",
-        "oy": 20
+        "oy": 20,
+        "ox": 10
       },
       {
         "id": "tile_mr4cyy36",
@@ -27494,10 +27496,11 @@ const STORY_MAPS = [
       },
       {
         "id": "tile_forest_bg_forest_light",
-        "c": 37,
+        "c": 36,
         "r": 14,
         "layer": "object2",
-        "oy": 20
+        "oy": 20,
+        "ox": 20
       },
       {
         "id": "tile_forest_bg_forest_light",
@@ -32746,14 +32749,16 @@ const STORY_MAPS = [
         "r": 29,
         "layer": "object2",
         "fx": true,
-        "oy": 30
+        "oy": 30,
+        "sortDepth": 5.25
       },
       {
         "id": "tile_forestblue_layer_152",
         "c": 24,
         "r": 19,
         "layer": "object3",
-        "fx": true
+        "fx": true,
+        "sortDepth": 1.5
       },
       {
         "id": "tile_forestblue_layer_150",
@@ -32762,7 +32767,8 @@ const STORY_MAPS = [
         "layer": "overlay",
         "ox": 37.333333,
         "oy": 9.333333,
-        "fx": true
+        "fx": true,
+        "sortDepth": 5.25
       },
       {
         "id": "tile_forestblue_layer_150",
@@ -32780,7 +32786,8 @@ const STORY_MAPS = [
         "layer": "object3",
         "ox": 10,
         "oy": 20,
-        "fx": true
+        "fx": true,
+        "sortDepth": 5.75
       },
       {
         "id": "tile_forestblue_layer_149",
@@ -32789,7 +32796,8 @@ const STORY_MAPS = [
         "layer": "object3",
         "ox": 7.333333,
         "oy": 10,
-        "fx": false
+        "fx": false,
+        "sortDepth": 4.25
       },
       {
         "id": "tile_forestblue_layer_149",
@@ -32797,7 +32805,8 @@ const STORY_MAPS = [
         "r": 36,
         "layer": "object3",
         "fx": true,
-        "ox": 29.333333
+        "ox": 29.333333,
+        "sortDepth": 4.25
       },
       {
         "id": "tile_forestblue_layer_149",
@@ -32806,7 +32815,8 @@ const STORY_MAPS = [
         "layer": "object4",
         "ox": 10.666667,
         "fx": true,
-        "oy": -2
+        "oy": -2,
+        "sortDepth": 4
       },
       {
         "id": "tile_forestblue_layer_150",
@@ -32815,7 +32825,8 @@ const STORY_MAPS = [
         "layer": "ground2",
         "ox": 30,
         "oy": 10,
-        "fx": true
+        "fx": true,
+        "sortDepth": 5.25
       },
       {
         "id": "tile_forestblue_layer_150",
@@ -33085,7 +33096,8 @@ const STORY_MAPS = [
         "r": 30,
         "layer": "object5",
         "fx": true,
-        "oy": 16
+        "oy": 16,
+        "sortDepth": 5.25
       },
       {
         "id": "tile_forestblue_layer_127",
@@ -33207,7 +33219,8 @@ const STORY_MAPS = [
         "layer": "ground2",
         "oy": 30,
         "fx": true,
-        "ox": 20
+        "ox": 20,
+        "sortDepth": 5.25
       },
       {
         "id": "tile_forestblue_layer_150",
@@ -33216,7 +33229,8 @@ const STORY_MAPS = [
         "layer": "ground2",
         "fx": true,
         "scale": 115,
-        "oy": 30
+        "oy": 30,
+        "sortDepth": 5.25
       },
       {
         "id": "tile_forestblue_layer_150",
@@ -33270,7 +33284,8 @@ const STORY_MAPS = [
         "c": 17,
         "r": 8,
         "layer": "object3",
-        "oy": 20
+        "oy": 20,
+        "sortDepth": 5.25
       },
       {
         "id": "tile_forestblue_layer_149",
@@ -33279,7 +33294,8 @@ const STORY_MAPS = [
         "layer": "object3",
         "oy": 10,
         "scale": 115,
-        "ox": 30
+        "ox": 30,
+        "sortDepth": 4.25
       },
       {
         "id": "tile_forestblue_layer_149",
@@ -33418,7 +33434,8 @@ const STORY_MAPS = [
         "r": 9,
         "layer": "object3",
         "ox": 10,
-        "oy": 10
+        "oy": 10,
+        "sortDepth": 4
       },
       {
         "id": "tile_forestblue_layer_150",
@@ -33426,7 +33443,8 @@ const STORY_MAPS = [
         "r": 6,
         "layer": "object2",
         "ox": 10,
-        "oy": 30
+        "oy": 30,
+        "sortDepth": 5.25
       },
       {
         "id": "tile_forestblue_layer_160",
@@ -33458,7 +33476,8 @@ const STORY_MAPS = [
         "r": 7,
         "layer": "object3",
         "ox": 7.333333,
-        "oy": 1.333333
+        "oy": 1.333333,
+        "sortDepth": 5.25
       },
       {
         "id": "tile_forestblue_layer_160",
@@ -33467,7 +33486,8 @@ const STORY_MAPS = [
         "layer": "object2",
         "ox": 12,
         "scale": 115,
-        "oy": 33.333333
+        "oy": 33.333333,
+        "sortDepth": 8.5
       },
       {
         "id": "tile_forest_time_circle",
@@ -36000,7 +36020,19 @@ const STORY_MAPS = [
       "36,37",
       "37,37",
       "38,37",
-      "39,37"
+      "39,37",
+      "15,19",
+      "16,19",
+      "4,20",
+      "4,21",
+      "4,22",
+      "4,23",
+      "5,23",
+      "6,23",
+      "7,23",
+      "5,20",
+      "6,20",
+      "7,20"
     ],
     "breakable": [],
     "coreSpots": [],
@@ -36020,7 +36052,48 @@ const STORY_MAPS = [
       "speed": 44,
       "reward": 8
     },
-    "solidOffsets": {},
+    "solidOffsets": {
+      "5,20": [
+        0,
+        -10
+      ],
+      "6,20": [
+        0,
+        -10
+      ],
+      "7,20": [
+        0,
+        -11
+      ],
+      "4,20": [
+        12,
+        0
+      ],
+      "4,21": [
+        8,
+        0
+      ],
+      "4,22": [
+        9,
+        0
+      ],
+      "4,23": [
+        8,
+        0
+      ],
+      "5,23": [
+        0,
+        15
+      ],
+      "6,23": [
+        0,
+        14
+      ],
+      "7,23": [
+        0,
+        11
+      ]
+    },
     "safe": false,
     "npcs": false,
     "portals": [],
@@ -36125,7 +36198,7 @@ const STORY_MAPS = [
         "r": 5,
         "layer": "object",
         "ox": 30,
-        "sortDepth": 1.75,
+        "sortDepth": 2.25,
         "oy": 1.3333330000000103
       }
     ],

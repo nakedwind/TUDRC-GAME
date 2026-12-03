@@ -2054,9 +2054,8 @@ const STORY_SCENES = {
     "footsteps": true,
     "vignette": 0.6,
     "opening": { "black": 1.5, "fade": 2 },
-    "battleAudio": true,
     "next": "eldrin_memory_02",
-    "cameras": { "開場": [24.1, 23.9], "走廊": [31, 24], "左邊": [22.8, 23.8, 2], "回頭": [34.5, 24] },
+    "cameras": { "開場": [24.1, 23.9], "走廊": [29.9, 24], "左邊": [27.2, 23.9, 2], "回頭": [34.5, 24] },
     "portraits": { "艾德林": "eldrin_B", "諾亞": "noah_B", "隊長": "mob_B", "隊員": "mob_A" },
     "actors": [
       { "id": "captain", "sprite": "mob_B", "name": "隊長", "at": [21.5, 24.2], "dir": "right", "speed": 40, "flash": true },
@@ -2065,7 +2064,7 @@ const STORY_SCENES = {
       { "id": "member", "sprite": "mob_A", "name": "隊員", "at": [16.8, 25.5], "dir": "right", "speed": 40, "flash": true }
     ],
     "beats": [
-      { "speaker": "", "text": "八年前。\n後室與地下街融合後的第 3382 天。", "camera": "開場", "wait": 2.2, "auto": 3.5 },
+      { "speaker": "", "text": "八年前。\n後室與地下街融合後的第 3382 天。", "camera": "開場", "wait": 1.5, "auto": 2 },
       {
         "speaker": "隊長",
         "text": "新人，跟緊一點。\n地下街的路會變來會去，走散了就麻煩了。",
@@ -2075,11 +2074,11 @@ const STORY_SCENES = {
         "move": { "captain": [46, 24.2], "noah": [44.5, 25.4], "eldrin": [34.5, 24.6], "member": [41.3, 25.5] }
       },
       { "speaker": "艾德林", "text": "是、是的！", "wait": 0.2, "auto": 2.1 },
-      { "speaker": "諾亞", "text": "放輕鬆啦～第一次出勘查任務誰不緊張？\n手電筒抓好就行了。", "wait": 0.2, "auto": 3.4 },
-      { "speaker": "艾德林", "text": "……嗯，謝謝。", "wait": 0.2, "auto": 2 },
-      { "speaker": "不明的聲音", "text": "......林", "wait": 1, "auto": 2, "textSize": 14 },
+      { "speaker": "諾亞", "text": "放輕鬆啦～第一次出勘查任務緊張是正常的。\n手電筒抓好就行了。", "wait": 0.2, "auto": 3.4 },
+      { "speaker": "艾德林", "text": "……嗯，謝謝。", "wait": 0.2, "auto": 1.8 },
+      { "speaker": "不明的聲音", "text": "......德林", "wait": 1, "auto": 1, "textSize": 16 },
       { "speaker": "不明的聲音", "text": "……艾德林……", "wait": 2, "auto": 2.6, "face": { "eldrin": "right" } },
-      { "speaker": "艾德林", "text": "……咦？", "wait": 1.5, "auto": 2.2, "face": { "eldrin": "left" }, "emote": { "eldrin": "question" } },
+      { "speaker": "艾德林", "text": "……咦？", "wait": 1.5, "auto": 1.5, "face": { "eldrin": "left" }, "emote": { "eldrin": "question" } },
       { "speaker": "艾德林", "text": "剛剛……有人在叫我嗎？", "camera": "左邊", "wait": 3.2, "auto": 2.8, "emote": { "eldrin": "" } },
       {
         "speaker": "艾德林",
@@ -2110,11 +2109,12 @@ const STORY_SCENES = {
           "scare": ["——！？", "異、異質體……！", "剛剛叫我的……該不會就是你們吧……？"],
           "blind": ["……咦？", "明明就在旁邊……難道牠們看不見我嗎？"],
           "callAt": [36, 22],
-          "call": ["？？？：……艾德林……", "……不是怪物。", "真的有人在叫我……", "這個聲音……為什麼會覺得這麼懷念……"]
+          "call": ["不明的聲音：……艾德林……", "……不是怪物。", "真的有人在叫我……", "這個聲音……為什麼會覺得這麼懷念……"]
         }
       },
       { "speaker": "", "text": "", "wait": 0, "screen": "black", "screenFade": 2, "end": 2.6 }
-    ]
+    ],
+    "battleAudio": true
   },
   "eldrin_memory_02": {
     "map": "map_mw7lxuj5",
@@ -2133,16 +2133,8 @@ const STORY_SCENES = {
     "shimmer": [{ "at": [8.5, 41, 15, 6.5], "color": "#a8dcff", "wake": true }],
     "actors": [{ "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "at": [42.3, 56.6], "dir": "back", "speed": 38, "flash": true }],
     "beats": [
-      {
-        "speaker": "艾德林",
-        "text": "……門的另一邊，是森林？",
-        "camera": "門口",
-        "wait": 2.4,
-        "auto": 2.6,
-        "move": { "eldrin": [42.2, 53] },
-        "emote": { "eldrin": "question" }
-      },
-      { "speaker": "艾德林", "text": "地下街裡……怎麼會有這種地方……", "wait": 0.3, "auto": 2.8, "emote": { "eldrin": "" } },
+      { "speaker": "艾德林", "text": "……門的另一邊，是森林？", "camera": "門口", "wait": 2.4, "move": { "eldrin": [42.2, 53] }, "emote": { "eldrin": "question" } },
+      { "speaker": "艾德林", "text": "地下街裡……怎麼會有這種地方……", "wait": 0.3, "emote": { "eldrin": "" } },
       {
         "speaker": "",
         "text": "",
@@ -2154,12 +2146,12 @@ const STORY_SCENES = {
           "lamps": true,
           "roamAfter": 1,
           "roamers": [{ "type": "slime", "count": 3 }],
-          "scare": ["又是那種軟軟的……", "反正牠們看不見我，別碰到就好。"],
+          "scare": ["又是那種黏黏的異質體……", "不知道為什麼，很不喜歡這種異質體。"],
           "scareEmote": "",
           "spots": [
-            { "at": [16.2, 41.2], "r": 1.5, "look": [16.5, 43.5], "hold": 2.2, "lines": ["……好漂亮。", "湖裡的月亮……在發光……？", "可是天上……根本沒有月亮啊。"] },
-            { "at": [16.3, 32.8], "r": 1.2, "emote": "question", "lines": ["地上這個是……時鐘？", "指針……停住了。"] },
-            { "at": [16.5, 29.6], "r": 1.5, "lines": ["？？？：……艾德林……", "聲音……是從那間屋子傳來的。"] }
+            { "at": [16.3, 41.9], "r": 1.5, "look": [16.5, 43.5], "hold": 2.2, "lines": ["……好漂亮。", "湖裡的月亮……在發光……？", "可是這裡是地底……根本沒有月亮啊。"] },
+            { "at": [16.3, 32.8], "r": 1.2, "emote": "question", "lines": ["地上這個……像是魔法陣一樣的東西是什麼？"] },
+            { "at": [16.1, 22.3], "r": 1.5, "lines": ["不明的聲音：……艾德林……", "聲音……是從那間屋子傳來的。"] }
           ]
         }
       },
@@ -2188,8 +2180,9 @@ const STORY_SCENES = {
     "actors": [{ "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "at": [5.9, 8.8], "dir": "back", "speed": 38, "flash": true }],
     "beats": [
       { "speaker": "艾德林", "text": "……打擾了，有人在嗎？", "camera": "屋內", "wait": 2 },
-      { "speaker": "艾德林", "text": "這裡有人住過嗎？燈還亮著...而且沒什麼灰塵...。", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "這裡有人住過嗎？燈還亮著...", "wait": 0.3 },
       { "speaker": "艾德林", "text": "但是空氣感覺好奇怪.....像是凝結又靜止了一樣......。", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "一直飄散著黑色的……霧？\n有不祥的感覺...。", "wait": 0.3 },
       {
         "speaker": "",
         "text": "",
@@ -2199,11 +2192,7 @@ const STORY_SCENES = {
           "exit": [11.5, 2.5],
           "exitLabel": "上樓",
           "lamps": false,
-          "spots": [
-            { "at": [5.5, 6.8], "r": 1.3, "puff": [3.2, 7.3], "emote": "shade", "lines": ["——！？黑色的……霧？", "這間屋子……感覺好不舒服。"] },
-            { "at": [6.1, 7.6], "r": 1.2, "lines": ["這個圖案……跟外面的法陣有點像。"] },
-            { "at": [11.5, 6.5], "r": 1.5, "lines": ["？？？：……好冷……", "……在樓上。"] }
-          ]
+          "spots": [{ "at": [8.9, 3.3], "r": 1.2, "lines": ["地毯也有這個圖案……是什麼意思呢？"] }, { "at": [11.6, 4.6], "r": 1.5, "lines": ["不明的聲音：……好冷……", "……是樓上傳來的聲音。"] }]
         }
       },
       { "speaker": "", "text": "", "wait": 0, "screen": "black", "screenFade": 1.5, "end": 1.8 }
@@ -2223,7 +2212,7 @@ const STORY_SCENES = {
     "footsteps": true,
     "vignette": 0.6,
     "opening": { "black": 0.8, "fade": 1.5 },
-    "cameras": { "房間": [5.5, 5.4] },
+    "cameras": { "房間": [5.9, 3.8, 2.3] },
     "portraits": { "艾德林": "eldrin_B" },
     "miasma": { "rate": 0.35, "size": 1.6 },
     "lights": [[8.6, 4, 3.5, "#ffc77a", 0.5], [5.2, 1.8, 3, "#8fb4ff", 0.35]],
@@ -2232,41 +2221,25 @@ const STORY_SCENES = {
       { "id": "kid", "sprite": "avaren_small", "name": "？？？", "at": [2.9, 3.7], "dir": "front", "speed": 50, "miasma": true }
     ],
     "beats": [
-      {
-        "speaker": "艾德林",
-        "text": "……是你嗎？\n從剛剛就一直在叫我的……",
-        "camera": "房間",
-        "wait": 1.8,
-        "auto": 2.8,
-        "move": { "eldrin": [3.6, 5.3] },
-        "face": { "kid": "front" }
-      },
-      { "speaker": "？？？", "text": "——！", "wait": 0.3, "auto": 1.6, "hop": { "kid": true }, "emote": { "kid": "shade" } },
+      { "speaker": "艾德林", "text": "……是你嗎？\n從剛剛就一直在叫我的……", "camera": "房間", "wait": 1.8, "move": { "eldrin": [4.1, 5.3] }, "face": { "kid": "front" } },
+      { "speaker": "小孩子", "text": "——！", "wait": 0.3 },
       {
         "speaker": "",
         "text": "那孩子跑了過來，緊緊抓住艾德林的衣角。",
         "wait": 0.4,
-        "auto": 3,
-        "move": { "kid": [2.85, 5.3] },
+        "move": { "kid": [3, 5.4] },
         "emote": { "kid": "" },
-        "face": { "eldrin": "left" }
+        "face": { "eldrin": "left", "kid": "eldrin" }
       },
-      {
-        "speaker": "？？？",
-        "text": "…………",
-        "wait": 0.2,
-        "auto": 2,
-        "emote": { "kid": "tears" },
-        "tremble": { "kid": true },
-        "face": { "kid": "right" }
-      },
+      { "speaker": "小孩子", "text": "…………", "wait": 0.2, "emote": { "kid": "tears" }, "tremble": { "kid": true }, "face": { "kid": "right" } },
       { "speaker": "艾德林", "text": "你、你怎麼了？\n哪裡受傷了嗎？", "wait": 0.3, "emote": { "eldrin": "sweat" } },
-      { "speaker": "？？？", "text": "……嗚……嗚嗚……", "wait": 0.2 },
+      { "speaker": "小孩子", "text": "……嗚……嗚嗚……", "wait": 0.2 },
       { "speaker": "艾德林", "text": "……沒事了，沒事了喔。", "wait": 0.3, "emote": { "eldrin": "" } },
-      { "speaker": "艾德林", "text": "你一直一個人待在這裡嗎……？\n是以前災難的時候，跟家人走散的孩子吧。", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "你一直一個人待在這裡嗎……？\n該不會是以前災難的時候，跟家人走散的孩子吧。", "wait": 0.3 },
       { "speaker": "艾德林", "text": "別怕，我是救援隊的人。\n我是來救你的。", "wait": 0.3 },
-      { "speaker": "？？？", "text": "……嗚……", "wait": 0.2 },
+      { "speaker": "小孩子", "text": "……嗚……", "wait": 0.2 },
       { "speaker": "艾德林", "text": "我一定會把你安全的帶出去。\n所以……不要再一個人哭了，好嗎？", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "啊...不用抓這麼緊也沒關係的，我會好好保護你的......。", "wait": 0.3 },
       { "speaker": "", "text": "", "wait": 0.5, "screen": "black", "screenFade": 3, "end": 3.4 }
     ]
   }
