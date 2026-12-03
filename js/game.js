@@ -785,7 +785,8 @@ function autoStairTravel() {
 }
 // ---- 同一張地圖裡的傳送點（地圖編輯器「🚪 出入口」選「這張地圖」設的，pt.at＝送到哪一格）----
 // 不重新載入地圖：怪物、戰況都照舊，只把溫特（和跟在身邊的隊員）移到對面那扇門前
-const WARP_FOLLOW_CELLS = 4;   // 離溫特幾格內的隊員會一起被傳送過去（跟隨護衛中的隊員不管多遠都會跟）
+const WARP_FOLLOW_CELLS = 8;   // 離溫特幾格內的隊員會一起被傳送過去（跟隨護衛中的隊員不管多遠都會跟；傳送藤蔓 js/vines.js 也用這個）
+const WARP_SPOT_STEPS = 12;    // 傳送到對面後，從溫特站的格子往外最多走幾步幫隊員找空位（找不到位置的隊員會留在原地等）
 function teleportInMap(pt) {
   const p = G.player, [tc, tr] = pt.at;
   if (!inGrid(tc, tr)) { flash('傳送點的目的地不在地圖裡', p.x, p.y - 30, '#ff8f8f'); return; }
@@ -804,7 +805,7 @@ function teleportInMap(pt) {
       const [pc, pr] = cellAt(p.x, p.y), spots = [], seen = new Set([pc + ',' + pr]), queue = [[pc, pr, 0]];
       for (let head = 0; head < queue.length && spots.length < followers.length; head++) {
         const [c, r, steps] = queue[head];
-        if (steps >= 6) continue;   // 最多往外找 6 步
+        if (steps >= WARP_SPOT_STEPS) continue;   // 最多往外找 WARP_SPOT_STEPS 步
         for (const [dc, dr] of [[0, 1], [-1, 0], [1, 0], [0, -1]]) {
           const nc = c + dc, nr = r + dr, key = nc + ',' + nr;
           if (seen.has(key) || !sentryCellWalkable(nc, nr, true, true) || edgeBetween(c, r, nc, nr)) continue;
