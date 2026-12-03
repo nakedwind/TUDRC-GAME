@@ -34,11 +34,21 @@ const hbRand = ([a, b]) => a + Math.random() * (b - a);
 const hbCfg = e => e.boomerangCfg || validBoomerangCfg(null);
 
 // ---- 順順宮帽：放置 ----
+// 帽子能放的地方：有畫地板、而且從營地走得到（門不管開關都算走得過去）——跟生怪同一套判定（js/anomalous-core.js）。
+// 以前只看「不是牆」，會放到地圖外面沒畫東西的黑色空地、或封死的角落：看不到也走不過去，「異質體還剩 N 隻」卻一直算著它
+function hangiCapArea() {
+  const floor = typeof mapFloorCells === 'function' ? mapFloorCells() : null;
+  const reach = typeof spawnReachCells === 'function' ? spawnReachCells() : null;
+  const ok = (c, r) => { const k = c + ',' + r; return (!floor || floor.has(k)) && (!reach || reach.has(k)); };
+  ok.cells = reach ? [...reach].map(k => k.split(',').map(Number)).filter(([c, r]) => ok(c, r)) : null;   // 可以挑的格子（隨機抽的時候只從這裡抽）
+  return ok;
+}
 function hangiCapSpot(minFromPlayer) {
-  const p = G.player;
+  const p = G.player, okArea = hangiCapArea(), pool = okArea.cells;
   for (let tries = 0; tries < 120; tries++) {
-    const c = Math.floor(Math.random() * COLS), r = Math.floor(Math.random() * ROWS);
+    const [c, r] = pool && pool.length ? pool[Math.floor(Math.random() * pool.length)] : [Math.floor(Math.random() * COLS), Math.floor(Math.random() * ROWS)];
     if (!inGrid(c, r) || spawnWallAt(c, r) || isEntrance(c, r) || G.grid[c + ',' + r]) continue;   // spawnWallAt：照那一格的樓層（js/pathfinding.js）
+    if (!okArea(c, r)) continue;                                    // 沒畫地板、走不到的地方不放
     if (cellNearLight(c, r, CELL)) continue;                        // 要在黑暗裡（離光源至少一格）
     if (typeof mrtTrackCell === 'function' && mrtTrackCell(c, r)) continue;   // 不能在捷運軌道上、列車車廂裡（js/mrt-train.js）
     let nearWall = false;                                           // 周圍 wallGap 格內不能有牆（不要貼著牆）
@@ -97,6 +107,16 @@ function clearHangiCaps() {
 }
 function updateHangi(dt) {
   if (!hangiCapsAllowed()) { if (G.hangiCaps && G.hangiCaps.some(cap => !cap.boss)) clearHangiCaps(); updateCapShots(dt); return; }
+  // 以前（修正前）放到走不到的地方的帽子：接續保留的戰場時收掉（不然一直算在「還剩幾隻」裡，永遠沒辦法徹底控制）
+  if (G.hangiCaps && !G.hangiCapsChecked) {
+    G.hangiCapsChecked = true;
+    const okArea = hangiCapArea();
+    for (const cap of G.hangiCaps.filter(cap => !cap.boss && cap.state === 'closed' && !okArea(cap.c, cap.r))) {
+      const key = cap.c + ',' + cap.r;
+      if (G.grid[key] && G.grid[key].cap === cap) delete G.grid[key];
+      G.hangiCaps = G.hangiCaps.filter(o => o !== cap);
+    }
+  }
   if (!G.hangiSeeded) {   // 開場：等亮光算好（約半秒）再把帽子藏進黑暗（順順宮主的大宮帽可能已經先放進 G.hangiCaps）
     G.hangiSeedT = (G.hangiSeedT || 0) + dt;
     if (G.hangiSeedT < 0.5) return;
