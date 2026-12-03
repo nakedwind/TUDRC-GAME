@@ -80,5 +80,5 @@ const Ambience = (() => {
   window.addEventListener('pointerdown', unlock, true);
   window.addEventListener('keydown', unlock, true);
   setInterval(tick, 200);
-  return { get playing() { return active; }, get level() { return gain ? gain.gain.value * drift.gain.value : 0; }, get drift() { return drift ? drift.gain.value : 0; } };
+  return { unlock, get playing() { return active; }, get level() { return gain ? gain.gain.value * drift.gain.value : 0; }, get drift() { return drift ? drift.gain.value : 0; } };
 })();

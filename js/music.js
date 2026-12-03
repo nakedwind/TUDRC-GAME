@@ -78,6 +78,7 @@ const MUSIC = (() => {
 
   return {
     enabled: ENABLED,
+    unlock,   // 回憶劇情會先攔下點擊和按鍵（js/story-scene.js），由那邊替這裡喚醒
     get volume() { return volume; },
     set volume(v) { volume = Math.max(0, Math.min(1, v)); if (audio) { clearInterval(audio._fade); audio.volume = target(); } },
     refresh() { if (audio) { clearInterval(audio._fade); audio.volume = target(); } },   // 靜音切換後呼叫

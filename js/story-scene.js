@@ -1894,6 +1894,8 @@ const StoryScene = (() => {
       state.waitingForSound = false; el('storyAudioStart').hidden = true; startBgm();
     }
     if (typeof SFX !== 'undefined') SFX.unlock?.();
+    if (typeof MUSIC !== 'undefined') MUSIC.unlock?.();         // 戰鬥地圖音樂（劇情勾了 battleAudio 才會用到，js/music.js）
+    if (typeof Ambience !== 'undefined') Ambience.unlock?.();   // 環境白噪音（js/ambience.js）
     if (typeof humAudio !== 'undefined' && humAudio && humAudio.ctx.state === 'suspended') humAudio.ctx.resume();   // 日光燈嗡嗡聲（js/flicker-light.js）
     if (bgm && bgm.paused) bgm.play().catch(() => {});   // 劇情自動開始時瀏覽器還不准出聲：第一次按鍵／點擊再開始播 BGM
   };
