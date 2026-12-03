@@ -590,6 +590,8 @@ function bgmBox(s) {
     bgmTest.play().then(() => { e.target.textContent = '■ 停止'; }).catch(() => { stopTest(); status('播放失敗：找不到音樂檔 ' + s.bgm, true); });
   } }, bgmTest ? '■ 停止' : '▶ 試聽');
   return h('div', {},
+    // battleAudio：跟戰鬥地圖一樣播 battleMusic 和環境白噪音（檔案、音量在音效編輯器的 battleMusic、whiteNoise 改，跟遊戲同一份）
+    chk(s, 'battleAudio', '播戰鬥地圖的背景音樂和白噪音（檔案、音量在音效編輯器改；下面的 BGM 留空就不會疊兩首）'),
     field('BGM（音樂檔，放在 music/ 資料夾；一行一首，照順序播放，最後一首一直循環；空白＝沒有音樂）', bgmList(s, stopTest)),
     bgmChooser(s, stopTest),
     s.bgm && h('div', { class: 'row', style: 'font-size:12px' }, '音量', num(s, 'bgmVolume', { min: 0, step: .05, optional: true, placeholder: '0.5' }), h('small', { style: 'color:#8c98a6' }, '（0～1）'), test),

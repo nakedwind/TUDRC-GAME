@@ -2054,6 +2054,7 @@ const STORY_SCENES = {
     "footsteps": true,
     "vignette": 0.6,
     "opening": { "black": 1.5, "fade": 2 },
+    "battleAudio": true,
     "next": "eldrin_memory_02",
     "cameras": { "開場": [24.1, 23.9], "走廊": [31, 24], "左邊": [22.8, 23.8, 2], "回頭": [34.5, 24] },
     "portraits": { "艾德林": "eldrin_B", "諾亞": "noah_B", "隊長": "mob_B", "隊員": "mob_A" },

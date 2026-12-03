@@ -1931,5 +1931,7 @@ const StoryScene = (() => {
   }, true);
   // 劇情裡沒有玩家：要算「離聲音多遠」的地方（日光燈嗡嗡聲）改用鏡頭中心
   const listener = () => state && { x: cam.x + viewW() / 2, y: cam.y + viewH() * .42 };
-  return { BLENDS, config, previewScene, active, prepare, start, tick, draw: drawScene, leave, listener, playFromGame, ownsStamp, debug: () => state };   // debug：測試時在主控台看播放狀態
+  // battleAudio：劇情設定勾了「播戰鬥地圖的音樂和白噪音」→ js/music.js、js/ambience.js 看到這個就照戰鬥地圖那樣播（檔案、音量都是音效編輯器那一份）
+  const battleAudio = () => !!(state && state.cfg.battleAudio && window.STORY_MODE);
+  return { BLENDS, config, previewScene, active, prepare, start, tick, draw: drawScene, leave, listener, playFromGame, ownsStamp, battleAudio, debug: () => state };   // debug：測試時在主控台看播放狀態
 })();
