@@ -1419,12 +1419,15 @@ const StoryScene = (() => {
   // 哭泣（emote 'tears'）：眼睛在角色圖（64×64）上的位置——front＝面向前面的兩隻眼睛、side＝面向左／右時看得到的那隻
   //   cheek＝淚珠沿著臉頰滑多長（像素）、drop＝離開臉後往下掉多遠、speed＝每秒流幾輪
   //   r＝淚珠底部的圓半徑、tip＝尖端在圓心上面多高（原本整顆高 4.2，改成 0.8 倍＝3.36：r＋tip）
-  const TEARS = { front: [[26, 40], [37, 40]], side: [[24, 40], [39, 40]], cheek: 5, drop: 9, speed: .6, r: 1.2, tip: 2.16 };   // 位置是照小時候的阿瓦倫（avaren_small）量的
+  //   round＝掉下去之後花掉落時間的幾成變成圓形、life＝每一輪有幾成時間在流（越小兩顆之間空越多、距離越遠）
+  const TEARS = { front: [[26, 40], [37, 40]], side: [[24, 40], [39, 40]], cheek: 5, drop: 9, speed: .6, r: 1.2, tip: 2.16, round: .3, life: .88 };   // 位置是照小時候的阿瓦倫（avaren_small）量的
   // 水滴的形狀（汗滴、眼淚共用）：底部是一個圓，兩邊從圓的切點直直收到上面的尖端——底部是大半個圓，看起來圓滾滾的
   //   x＝左右位置、cy＝底部那個圓的圓心、r＝圓的半徑、tipH＝尖端在圓心上面多高（越大越細長）
   function dropPath(x, cy, r, tipH) {
-    const a = Math.acos(Math.min(.98, r / tipH));   // 切點離正上方幾度
-    ctx.beginPath(); ctx.moveTo(x, cy - tipH);
+    ctx.beginPath();
+    if (tipH <= r) { ctx.arc(x, cy, r, 0, Math.PI * 2); return; }   // 尖端縮到圓裡面了＝整顆圓形（眼淚掉下去的時候）
+    const a = Math.acos(r / tipH);   // 切點離正上方幾度
+    ctx.moveTo(x, cy - tipH);
     ctx.arc(x, cy, r, -Math.PI / 2 + a, -Math.PI / 2 - a + Math.PI * 2);
     ctx.closePath();
   }
@@ -1554,10 +1557,14 @@ const StoryScene = (() => {
       eyes.forEach(([ex, ey], i) => {
         const [x, y] = spritePoint(a, ex, ey);
         for (let k = 0; k < 2; k++) {   // 淚珠：前一段沿著臉頰慢慢滑，後一段掉下去變淡
-          const p = (t * TEARS.speed + i * .37 + k * .5) % 1, slide = Math.min(1, p / .6), fall = Math.max(0, (p - .6) / .4);
+          // 每一輪裡只有前面 life 那段在流，後面一小段空著：兩顆淚珠之間的距離會拉開一點
+          const p = ((t * TEARS.speed + i * .37 + k * .5) % 1) / TEARS.life; if (p >= 1) continue;
+          const slide = Math.min(1, p / .6), fall = Math.max(0, (p - .6) / .4);
           const yy = y + slide * TEARS.cheek + fall * fall * TEARS.drop;
           ctx.globalAlpha = base * (1 - fall);
-          dropPath(x, yy + .4, TEARS.r, TEARS.tip);   // 底部 yy+1.6 不變；高度是原本的 0.8 倍（TEARS.r、TEARS.tip）
+          // 離開臉頰往下掉時，尖端很快縮回去、變成圓圓的一顆（round＝花掉落時間的幾成變圓）
+          const tip = TEARS.tip + (TEARS.r - TEARS.tip) * Math.min(1, fall / TEARS.round);
+          dropPath(x, yy + .4, TEARS.r, tip);   // 底部 yy+1.6 不變；高度是原本的 0.8 倍（TEARS.r、TEARS.tip）
           ctx.fillStyle = '#d4f0ff'; ctx.fill(); ctx.strokeStyle = '#3a8cc4'; ctx.lineWidth = .7; ctx.stroke();
         }
       });
