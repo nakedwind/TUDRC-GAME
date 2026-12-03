@@ -531,12 +531,13 @@ function tmapFoeRange() {
   if (typeof equipLv !== 'function' || (typeof MAP_SAFE !== 'undefined' && MAP_SAFE)) return 0;
   const v = equipLv('detector'); return v && v.mapRange > 0 ? v.mapRange : 0;
 }
-// 範圍內的怪物：活著、沒躲起來；有陸橋（2 樓）的地圖只算跟溫特同一層的
+// 範圍內的怪物：活著、沒躲起來，加上還關著的順順宮帽；有陸橋（2 樓）的地圖只算跟溫特同一層的
 function tmapFoesNear() {
   const R = tmapFoeRange(); if (!R || !G || !G.player) return [];
   const p = G.player, R2 = (R * CELL) * (R * CELL), floorOf = typeof actorFloor === 'function' ? actorFloor : () => 1, pf = floorOf(p);
-  return (G.enemies || []).filter(e => !e.dead && e.hp > 0 && !e.hidden && !e.carried &&
-    (e.x - p.x) * (e.x - p.x) + (e.y - p.y) * (e.y - p.y) <= R2 && floorOf(e) === pf);
+  const near = o => (o.x - p.x) * (o.x - p.x) + (o.y - p.y) * (o.y - p.y) <= R2;
+  const caps = typeof hangiCapsClosed === 'function' ? hangiCapsClosed().filter(cap => near(cap) && (cap.floor || 1) === pf) : [];   // 還關著的順順宮帽（底下躲著夯吉寶）也畫成紅點
+  return (G.enemies || []).filter(e => !e.dead && e.hp > 0 && !e.hidden && !e.carried && near(e) && floorOf(e) === pf).concat(caps);
 }
 // 帶著異質探測器：左邊多一格「異質體 還剩 N 隻」（整張地圖、含地底的老鼠；算法跟結算畫面同一個：js/core-clear.js 的 fieldEnemiesLeft）；清光了變綠色
 // T-Pad 開著時遊戲是停住的，所以打開地圖那一刻算一次就準

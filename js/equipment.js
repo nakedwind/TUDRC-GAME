@@ -587,8 +587,11 @@ function drawRadioMarks(ctx) {
   const v = equipLv('detector'); if (!v || !v.range || MAP_SAFE || !G || !G.player) return;
   const p = G.player, R = v.range * CELL, pulse = .55 + .3 * Math.sin(performance.now() / 220);
   ctx.save();
-  for (const e of G.enemies) {
-    if (e.dead || e.hp <= 0 || enemyVisible(e) || Math.hypot(e.x - p.x, e.y - p.y) > R) continue;
+  // 黑暗中的怪物，和還關著的順順宮帽（底下躲著夯吉寶，算在「異質體還剩幾隻」裡，js/hangi-bao.js）
+  const caps = typeof hangiCapsClosed === 'function' ? hangiCapsClosed().filter(cap => !isVisible(cap.x, cap.y)) : [];
+  for (const e of [...G.enemies, ...caps]) {
+    if (!caps.includes(e) && (e.dead || e.hp <= 0 || enemyVisible(e))) continue;
+    if (Math.hypot(e.x - p.x, e.y - p.y) > R) continue;
     ctx.globalAlpha = pulse; ctx.strokeStyle = '#ff5a5a'; ctx.lineWidth = 1.5;
     const s = 11; ctx.beginPath();   // 紅色準星框
     for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { ctx.moveTo(e.x + dx * s, e.y + dy * s - dy * 5); ctx.lineTo(e.x + dx * s, e.y + dy * s); ctx.lineTo(e.x + dx * s - dx * 5, e.y + dy * s); }

@@ -83,6 +83,11 @@ function hangiCapAt(c, r) { const o = G.grid && G.grid[c + ',' + r]; return !!(o
 // 還沒打開的順順宮帽算幾隻異質體：帽子裡藏著夯吉寶，所以跟怪物一樣要算進去
 // （徹底控制、勝利條件、結算畫面「還剩幾隻」、小地圖的異質體數量都用這個，js/core-clear.js 的 hiddenEnemiesLeft）
 // 一頂帽子算 1 隻；順順宮主的大宮帽不算（那邊有自己的核心和大夯吉寶，js/elite-cap-king.js）
+// 還關著、底下躲著夯吉寶的帽子（異質探測器要標出來：戰場上的紅框 js/equipment.js、小地圖／T-Pad 地圖的紅點 js/tpad-map.js）
+function hangiCapsClosed() {
+  const caps = typeof G !== 'undefined' && G && liveHangiCaps();
+  return caps ? caps.filter(cap => !cap.boss && cap.state === 'closed') : [];
+}
 function hangiCapLurkerCount() {
   const caps = typeof G !== 'undefined' && G && liveHangiCaps();
   return caps ? caps.filter(cap => !cap.boss && cap.state === 'closed').length : 0;
