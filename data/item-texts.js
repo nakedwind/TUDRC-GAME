@@ -26,25 +26,25 @@ const ITEM_TEXTS = {
   },
   "oyster-omelet": {
     "desc": "沒有什麼蚵仔味但很好吃的阿子煎。",
-    "effect": "出勤 ❤️ 生命上限 +5%"
+    "effect": "出勤 ❤️ 生命上限 +10%"
   },
   "almond-water": {
     "desc": "喝了可以讓精神穩定下來。\n可以在後室商店購買，也有機率在戰鬥區域拾取。"
   },
   "tomato-soda": {
     "desc": "番茄口味？到底誰會喜歡喝這種東西？",
-    "effect": "出勤 ⚔️ 攻擊 +6%"
+    "effect": "出勤 ⚔️ 攻擊 +12%"
   },
   "sarsaparilla": {
     "desc": "令人懷念的老味道。",
-    "effect": "出勤 ⚡ 攻速 +4%"
+    "effect": "出勤 ⚡ 攻速 +8%"
   },
   "youyou-card": {
     "desc": "捷運用的儲值卡，裡面只剩下一點點的錢，看來只能夠刷一次。"
   },
   "kuai-kuai": {
     "desc": "大家都太迷信了，辦公室裡都是這個傢伙的臉。",
-    "effect": "出勤 🍃 負荷累積 −4%"
+    "effect": "出勤 🍃 負荷累積 −8%"
   },
   "thermos": {
     "desc": "一整杯溫熱的杏仁水，喝了可以讓精神大幅穩定下來。\n可以在後室商店購買，也有機率在戰鬥區域拾取。"
@@ -74,45 +74,45 @@ const ITEM_TEXTS = {
     "desc": "可以在後室商店購買。\n打中隊員可以幫他補血；打到怪物，也會幫怪物補血。"
   },
   "little-noodles": {
-    "effect": "出勤 ⚔️ 攻擊 +3%",
+    "effect": "出勤 ⚔️ 攻擊 +6%",
     "desc": "童年的回憶，經典不敗的美味。"
   },
   "cadina": {
-    "effect": "出勤 ⚔️ 攻擊 +4%",
+    "effect": "出勤 ⚔️ 攻擊 +8%",
     "desc": "酸酸甜甜，讓人忍不住多吃一口。"
   },
   "fish-snack": {
-    "effect": "出勤 🛡️ 防禦 +3%",
+    "effect": "出勤 🛡️ 防禦 +6%",
     "desc": "魚的味道有點重，有些人似乎滿喜歡的。"
   },
   "cream-puff": {
-    "effect": "出勤 ❤️ 生命上限 +4%",
+    "effect": "出勤 ❤️ 生命上限 +8%",
     "desc": "還是巧克力口味最好吃了。"
   },
   "spicy-snack": {
-    "effect": "出勤 ⚔️ 攻擊 +5%"
+    "effect": "出勤 ⚔️ 攻擊 +10%"
   },
   "battery": {
     "desc": "有機率在戰鬥區域拾取。"
   },
   "cola": {
-    "effect": "出勤 ⚡ 攻速 +3%"
+    "effect": "出勤 ⚡ 攻速 +6%"
   },
   "water": {
-    "effect": "出勤 🍃 負荷累積 −3%"
-  },
-  "pure-tea": {
     "effect": "出勤 🍃 負荷累積 −6%"
   },
+  "pure-tea": {
+    "effect": "出勤 🍃 負荷累積 −12%"
+  },
   "papaya-milk": {
-    "effect": "出勤 ❤️ 生命上限 +5%"
+    "effect": "出勤 ❤️ 生命上限 +10%"
   },
   "milk-tea": {
-    "effect": "出勤 ⚔️ 攻擊 +5%",
+    "effect": "出勤 ⚔️ 攻擊 +10%",
     "desc": "童年的經典味道，但是非常甜。"
   },
   "vegetable-juice": {
-    "effect": "出勤 ❤️ 生命上限 +8%",
+    "effect": "出勤 ❤️ 生命上限 +16%",
     "desc": "喜歡吃菜的人也許會喜歡吧。"
   },
   "bullet:paint": {

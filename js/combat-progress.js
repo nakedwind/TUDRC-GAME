@@ -7,6 +7,7 @@ function combatGraphEncode(value, stamps) {
     if (typeof v === 'number' && !Number.isFinite(v)) return { n: String(v) };
     if (v === null || typeof v !== 'object') return v;
     if (external.has(v)) return { s: external.get(v) };
+    if (typeof MAP !== 'undefined' && v === MAP) return { m: 1 };   // 指向「這張地圖」的（例如抽水狀態 G.poolTide.map）：只記一個記號，讀回來接回現在的地圖，不然會變成另一份複本、狀態被當成別張地圖而重設
     if (seen.has(v)) return { r: seen.get(v) };
     const i = nodes.length; seen.set(v, i); nodes.push(null);
     const type = v instanceof Set ? 'set' : v instanceof Map ? 'map' : Array.isArray(v) ? 'array' : 'object';
@@ -19,7 +20,7 @@ function combatGraphEncode(value, stamps) {
 }
 function combatGraphDecode(graph, stamps) {
   const values = graph.nodes.map(n => n.type === 'set' ? new Set() : n.type === 'map' ? new Map() : n.type === 'array' ? [] : {});
-  const decode = v => v && typeof v === 'object' ? 'r' in v ? values[v.r] : 's' in v ? stamps[v.s] : 'n' in v ? Number(v.n) : undefined : v;
+  const decode = v => v && typeof v === 'object' ? 'r' in v ? values[v.r] : 's' in v ? stamps[v.s] : 'm' in v ? MAP : 'n' in v ? Number(v.n) : undefined : v;
   graph.nodes.forEach((n, i) => {
     if (n.type === 'set') n.data.forEach(v => values[i].add(decode(v)));
     else if (n.type === 'map') n.data.forEach(([k, v]) => values[i].set(decode(k), decode(v)));
@@ -46,6 +47,7 @@ function suspendCombatProgress() {
   all[MAP.id] = { signature: combatMapSignature(), graph: combatGraphEncode({
     state, walls: mapWalls, doors: mapDoors, doorWalls: doorAddedWalls,
     offsets: mapSolidOffsets, activeSupply: sortie.active, power: [...mapPowerOn], elevator: openElevatorStamp,
+    dynamos: typeof dynamoSnapshot === 'function' ? dynamoSnapshot() : null,   // 開著的發電機（js/storage-lockers.js）
   }, MAP.stamps || []) };
   localStorage.setItem(COMBAT_PROGRESS_KEY, JSON.stringify(all));
 }
@@ -176,6 +178,7 @@ function restoreCombatProgress() {
     if (!window.TEST_MODE && typeof walletGet === 'function') { G.money = walletGet(); G.moneySettled = false; }   // 錢包才是現在的錢：離開時帶回去了，基地裡可能花掉了
     poweredMap = MAP; mapPowerOn = new Set(Array.isArray(data.power) ? data.power : data.power ? [0] : []);   // 舊存檔：true＝沒編號的電路開著
     openElevatorStamp = data.elevator || null;   // 電梯開著還是關著（擋路格已經跟著 mapWalls 一起還原）
+    if (typeof dynamoRestore === 'function') dynamoRestore(data.dynamos);   // 開過的發電機維持開著（js/storage-lockers.js）
     reclaimAddedWalls();
     if (typeof setMapObstacleFloor === 'function') for (const o of G.obstacles || []) if (o.floor == null) setMapObstacleFloor(o);   // 舊的保留進度沒記樓層：2 樓的礦物、路障補算成 2 樓（js/maploader.js）
     if (lastSafe === true) resumeSquadFromBase(data.activeSupply);
@@ -199,6 +202,7 @@ function snapshotSceneForSlot() {
   return { mapId: MAP.id, signature: combatMapSignature(), graph: combatGraphEncode({
     state, walls: mapWalls, doors: mapDoors, doorWalls: doorAddedWalls,
     offsets: mapSolidOffsets, power: [...mapPowerOn], elevator: openElevatorStamp,
+    dynamos: typeof dynamoSnapshot === 'function' ? dynamoSnapshot() : null,
   }, MAP.stamps || []) };
 }
 // 讀存檔欄位時（js/new-game.js）先把現場放這裡，等 begin 進場時由 restoreSlotScene 放回去
@@ -214,6 +218,7 @@ function restoreSlotScene() {
     G = data.state; mapWalls = data.walls; mapDoors = data.doors; doorAddedWalls = data.doorWalls; mapSolidOffsets = data.offsets;
     poweredMap = MAP; mapPowerOn = new Set(Array.isArray(data.power) ? data.power : []);
     openElevatorStamp = data.elevator || null;
+    if (typeof dynamoRestore === 'function') dynamoRestore(data.dynamos);
     sortieLastSafe = MAP_SAFE;   // 跟存檔當下一樣：在基地就是在基地、在戰場就是出勤中（補給已經吃過，不會再吃一次）
     reclaimAddedWalls();
     applyOutfits(); if (typeof syncSanitySP === 'function') syncSanitySP(); else sanitySP = G.guide; rememberGuideSP(); occCache = null; occCacheFor = null;
@@ -243,6 +248,7 @@ let pausedBattle = null;
 function pauseBattleForStory() {
   pausedBattle = { mapId: MAP.id, G, walls: mapWalls, doors: mapDoors, doorWalls: doorAddedWalls, offsets: mapSolidOffsets,
     power: new Set(mapPowerOn), elevator: openElevatorStamp,
+    dynamos: typeof dynamoSnapshot === 'function' ? dynamoSnapshot() : null,
     mrtWalls: typeof mrtAddedWalls !== 'undefined' ? mrtAddedWalls : null,
     breakCells: typeof breakableWallCells !== 'undefined' ? breakableWallCells : null,
     breakSolid: typeof breakableWallSolid !== 'undefined' ? breakableWallSolid : null,
@@ -266,6 +272,7 @@ function resumePausedBattle(toId) {
   if (b.breakCells) { breakableWallCells = b.breakCells; breakableWallSolid = b.breakSolid; }
   if (b.storageWalls) storageAddedWalls = b.storageWalls;
   poweredMap = MAP; mapPowerOn = b.power; openElevatorStamp = b.elevator;
+  if (typeof dynamoRestore === 'function') dynamoRestore(b.dynamos);
   applyOutfits(); if (typeof syncSanitySP === 'function') syncSanitySP(); else sanitySP = G.guide; rememberGuideSP(); occCache = null; occCacheFor = null;
   computeFlow(); updateCamera(); updateHUD(); updateBuildToggle();
   return true;

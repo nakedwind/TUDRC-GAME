@@ -308,6 +308,14 @@ function dynamoState(){
   }
   return dynamoOnSet;
 }
+// 暫停戰場／存檔欄位（js/combat-progress.js）：記下這張地圖開著哪幾台，接續作戰時原樣放回去（不然一進地圖又全部是關的）
+function dynamoSnapshot(){return MAP&&dynamoInteractiveMap(MAP)?[...dynamoState()]:null;}
+function dynamoRestore(list){
+  if(!Array.isArray(list)||!MAP||!dynamoInteractiveMap(MAP))return;
+  dynamoMap=MAP;
+  if(dynamoStationMap(MAP)){const s=dynamoKeep.get(MAP.id)||new Set();list.forEach(t=>s.add(t));dynamoKeep.set(MAP.id,s);dynamoOnSet=s;dynamoSaveKeep();}   // 捷運站本來就永遠開著：只補上，不關掉
+  else dynamoOnSet=new Set(list);
+}
 function dynamoForget(){dynamoMap=null;}   // 回應變中心（js/mrt-train.js 的 mrtAwayOnBegin）：捷運站的發電機不再關回去，只重新認一次現在的地圖
 const dynamoIsOn=token=>dynamoState().has(token);
 function toggleDynamo(token){const s=dynamoState();if(s.has(token))s.delete(token);else s.add(token);if(dynamoStationMap(MAP))dynamoSaveKeep();}   // 捷運站：記進存檔
