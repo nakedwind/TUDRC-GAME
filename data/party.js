@@ -9,7 +9,7 @@ const PARTY = {
   door: [23, 21],                                  // 大家從哪裡走進餐廳
   guestCount: 8,        // 幾個人會點餐（其他人找位子坐著聊天）
   mustGuests: ['red', 'chris', 'avaren', 'theonie'],   // 優先請這些人坐下點餐（他們有專屬反應）
-  timeLimit: 300,       // 一場最多幾秒，時間到就收尾
+  timeLimit: 180,       // 一場最多幾秒，時間到就收尾
   arriveGap: 1.6,       // 大家隔幾秒走進來一個
   thinkTime: [2, 7],    // 坐下後想多久才要點餐（秒）
   againThink: [1, 4],   // 吃完之後想多久才追加（秒）
