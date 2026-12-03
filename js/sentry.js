@@ -822,7 +822,10 @@ function moveSentryWithPath(t, targetX, targetY, speed, dt, goalFloor = null) {
   let moved = Math.hypot(t.x - oldX, t.y - oldY) > .001;
   // 卡在牆角（例如只有一格寬的門：兩旁的牆往下微調過，人站得偏一點就轉不了彎）：先往這一格的正中間靠，再從中間轉彎
   // （路是照格子中心找的，從格子中間一定轉得過去；不然會一直站著、頭上說「被卡住了，走不出去」）
-  if (!moved && distance > 2) {
+  // 「幾乎沒動」也算：斜著往門洞走、身體角擦到門旁的牆時，往前被擋住、橫的只挪得動一點點（每幀不到 0.01 像素），
+  // 以前算「有在動」就不靠中間，要慢慢磨好幾秒才轉得過去
+  const crawling = Math.hypot(t.x - oldX, t.y - oldY) < step * .25;
+  if ((!moved || crawling) && distance > 2) {
     const [cx, cy] = sentryCellPos(...cellAt(t.x, t.y)), ox = cx - t.x, oy = cy - t.y, od = Math.hypot(ox, oy);
     if (od > .01) {
       const k = Math.min(1, step / od), sx = t.x + ox * k, sy = t.y + oy * k;

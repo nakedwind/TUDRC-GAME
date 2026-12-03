@@ -385,12 +385,16 @@ function doorLanePoint(c, r) {
   return null;
 }
 // 門洞通道真正的正中線：門兩旁的紅格各自微調過，空隙不一定正好在門圖的正中間（池核 24,57 差 1 像素，身體寬的鳥頭人就會擦到牆過不去）
-// 在門圖正中線左右 12 像素內找「離兩邊的牆最遠」的那條線；算一次存在門上（換地圖、重開時門會重建，再重算）
+// 在門圖正中線左右 DOOR_LANE_SEARCH 像素內找「離兩邊的牆最遠」的那條線；算一次存在門上（換地圖、重開時門會重建，再重算）
+// 為什麼要找到 20 像素：後室木門的圖 2 格寬、門圖正中線剛好在兩格交界，但常常只有一格是真的門洞（另一格畫了紅格）。
+// 真正的門洞正中間離門圖正中線 20 像素；以前只找 12 像素，會選到貼著紅格的那條線（只剩 0.001 像素空隙），
+// 隊員斜著走過來稍微偏一點就擦到牆，要慢慢磨好幾秒才擠得過去，期間還會跳「去不了部隊長身邊」
+const DOOR_LANE_SEARCH = 20;
 function doorLaneX(d, mid, r0, r1) {
   if (d.laneX != null && d.laneKey === r0 + ',' + r1) return d.laneX;
   const wallAt = (x, y) => nudgedWallAt(x, y, (c, r) => mapWalls.has(c + ',' + r));
   let best = mid, bestGap = -1;
-  for (let dx = 0; dx <= 12; dx = dx > 0 ? -dx : -dx + 1) {   // 0, 1, -1, 2, -2…：一樣寬時選最靠近門圖正中線的
+  for (let dx = 0; dx <= DOOR_LANE_SEARCH; dx = dx > 0 ? -dx : -dx + 1) {   // 0, 1, -1, 2, -2…：一樣寬時選最靠近門圖正中線的
     const x = mid + dx; let gap = Infinity;
     for (let r = r0; r <= r1 && gap > bestGap; r++) for (const y of [OY + r * CELL + 4, OY + r * CELL + CELL / 2, OY + r * CELL + CELL - 4]) {
       let L = 0, R = 0;
