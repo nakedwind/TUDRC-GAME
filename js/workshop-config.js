@@ -301,6 +301,7 @@ const WORKSHOP_VALUE_INFO = {
   fire: { label: '火海燙傷減少', unit: '%', scale: 100 }, corrode: { label: '腐蝕池、酸液減傷', unit: '%', scale: 100 },
   reach: { label: '疏導、急救距離加成', unit: '%', scale: 100 }, rush: { label: '指派時隊員移動加成', unit: '%', scale: 100 },
   mark: { label: '標記黑暗中怪物的範圍', unit: '格' }, range: { label: '暗處偵測範圍（怪物、核心、礦）', unit: '格' },
+  mapRange: { label: '地圖偵測怪物的半徑（小地圖、T-Pad 地圖）', unit: '格' },
   // 新版裝備（GEAR_SYSTEM＝2）原本是隊員裝備的那幾件
   atk: { label: '攻擊力加成', unit: '%', scale: 100 }, accuracy: { label: '命中率加成', unit: '%', scale: 100 },
   atkRange: { label: '射程加成', unit: '格' }, hpRegen: { label: '每秒回復 HP', unit: '' },

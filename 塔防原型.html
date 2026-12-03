@@ -30,7 +30,7 @@
 <script src="js/new-game.js?v=blog-20261201"></script>
 <!-- 樣式（畫面外觀）放在獨立檔案 -->
 <link rel="stylesheet" href="css/style.css?v=sellpack-20261203">
-<link rel="stylesheet" href="css/tpad-map.css?v=tpadfoe2-20261130">   <!-- T-Pad「地圖」App（js/tpad-map.js） -->
+<link rel="stylesheet" href="css/tpad-map.css?v=detmap-20261204">   <!-- T-Pad「地圖」App（js/tpad-map.js） -->
 <link rel="stylesheet" href="css/ui-feedback.css">
 <link rel="stylesheet" href="css/level-up-fx.css?v=lvfx2-20261102">   <!-- 升級特效（js/level-up-fx.js） -->
 <link rel="stylesheet" href="css/party.css?v=party4-20261107">   <!-- 慶功宴的畫面 -->
@@ -290,12 +290,12 @@
   <script src="data/supplies.js?v=reinforce300-20261203"></script>   <!-- 溫特可購買、使用的個人補給 -->
   <script src="data/chickens.js?v=egg10-20261117"></script>   <!-- 森林的雞、鳥巢、雞蛋：數值設定 -->
   <script src="data/bullet-tuning.js?v=flashally-20261201"></script>   <!-- 特殊子彈的數值（🔫 彈藥編輯器；必須在 data/equipment.js 之前） -->
-  <script src="data/equipment.js?v=reinforce300-20261203"></script>   <!-- 部隊長裝備：裝備、武器升級的數值 -->
+  <script src="data/equipment.js?v=detmap-20261204"></script>   <!-- 部隊長裝備：裝備、武器升級的數值 -->
   <script>document.write('<script src="data/backpack-layout.js?t=' + Date.now() + '"><\/script><script src="data/item-texts.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 背包版面、物品文字（背包編輯器匯出）；每次都讀最新的 -->
   <script src="js/workshop-file.js?v=wstut-20261126"></script>   <!-- 開發工坊和背包的說明連通用的小工具（子彈、裝備、武器） -->
   <script src="js/backpack-layout.js?v=helmetbat-20261126"></script>   <!-- 套用上面的背包版面、物品文字（必須在 items、supplies 之後） -->
   <script>document.write('<script src="data/workshop.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 開發工坊：裝備文字、圖片與外觀（開發工坊編輯器、背包編輯器都會存）；每次都讀最新的，兩邊改的說明才會馬上連動 -->
-  <script src="js/workshop-config.js?v=wstut-20261126"></script>   <!-- 把上面的設定套用到裝備資料 -->
+  <script src="js/workshop-config.js?v=detmap-20261204"></script>   <!-- 把上面的設定套用到裝備資料 -->
   <script src="data/quests.js?v=quests-20261015"></script>   <!-- 支線任務：角色委託 -->
   <script src="data/missions.js?v=fight-20261201"></script>   <!-- 任務：Y 區區域、作戰桌位置、通訊員台詞 -->
   <script src="data/rewards.js?v=partyfull-20261204"></script>   <!-- 獎勵：BOSS 特別獎金、區域控制獎勵、全區控制獎勵（🏅 獎勵編輯器） -->
@@ -522,7 +522,7 @@
   <script src="js/grab.js?v=track-20261125"></script>   <!-- 右鍵按住抓隊友／應變中心的 NPC，拖到別處放下 -->
   <script src="js/tpad-missions.js?v=metroonly-20261122b"></script>   <!-- T-Pad 的「任務」App：主線、角色委託、回憶 -->
   <script src="data/map-marks.js?v=mapmarks-20261130"></script>   <!-- 自己做的地圖標記有哪幾種（必須在 js/tpad-map.js 之前） -->
-  <script src="js/tpad-map.js?v=tpadfoe-20261130"></script>   <!-- T-Pad 的「地圖」App：基地樓層示意圖、出入口、NPC 位置 -->
+  <script src="js/tpad-map.js?v=detmap2-20261204"></script>   <!-- T-Pad 的「地圖」App：基地樓層示意圖、出入口、NPC 位置 -->
   <script src="js/tpad-memories.js?v=tana1-20261117"></script>   <!-- T-Pad 的「回憶」App：還沒解鎖的回憶、重看解鎖過的回憶 -->
   <script src="js/tpad-battle-log.js?v=blog-20261201"></script>   <!-- T-Pad 的「作戰紀錄」App：溫特和隊友倒下的紀錄（必須在 tpad-missions.js 之後、tpad.js 之前） -->
   <script src="js/tpad.js?v=blog-20261201"></script>   <!-- 📱 T-Pad：隊員、任務、成就、怪物圖鑑…（按 Tab）；出勤配置請到作戰桌 -->

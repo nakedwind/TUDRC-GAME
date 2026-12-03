@@ -525,6 +525,19 @@ function tmapMateMark(t, mk) {
     '<text class="tm-mate-name">' + tmapEsc(name) + '</text></g>';
 }
 const TMAP_MATE_CLIP = '';   // 以前頭像裁圓形用的，現在沒有頭像了
+// 帶著異質探測器（地圖要帶慣性導航記錄器才有）：以溫特為中心、半徑幾格內的怪物會畫在右下小地圖和 T-Pad 地圖上
+// 半徑＝data/equipment.js 探測器每一級的 mapRange（開發工坊編輯器「每一級的實際數值」可以改）；基地沒有怪物、不顯示
+function tmapFoeRange() {
+  if (typeof equipLv !== 'function' || (typeof MAP_SAFE !== 'undefined' && MAP_SAFE)) return 0;
+  const v = equipLv('detector'); return v && v.mapRange > 0 ? v.mapRange : 0;
+}
+// 範圍內的怪物：活著、沒躲起來；有陸橋（2 樓）的地圖只算跟溫特同一層的
+function tmapFoesNear() {
+  const R = tmapFoeRange(); if (!R || !G || !G.player) return [];
+  const p = G.player, R2 = (R * CELL) * (R * CELL), floorOf = typeof actorFloor === 'function' ? actorFloor : () => 1, pf = floorOf(p);
+  return (G.enemies || []).filter(e => !e.dead && e.hp > 0 && !e.hidden && !e.carried &&
+    (e.x - p.x) * (e.x - p.x) + (e.y - p.y) * (e.y - p.y) <= R2 && floorOf(e) === pf);
+}
 // 帶著異質探測器：左邊多一格「異質體 還剩 N 隻」（整張地圖、含地底的老鼠；算法跟結算畫面同一個：js/core-clear.js 的 fieldEnemiesLeft）；清光了變綠色
 // T-Pad 開著時遊戲是停住的，所以打開地圖那一刻算一次就準
 function tmapFoeBox() {
@@ -563,7 +576,12 @@ function renderFieldMapApp(el) {
   if (squad) for (const t of tmapSquad()) marks.push(tmapMateMark(t, mk));   // 無線電＋導航：隊員的位置（沒走過的地方也看得到）：只寫名字
   const umarks = tmapMarks(m.id), editI = tmapMarkEdit && tmapMarkEdit.i;
   umarks.forEach((x, i) => marks.push(tmapMarkSvg(x, i, mk, i === editI)));   // 自己做的標記：畫在核心、隊員上面
-  const [pc, pr] = tmapCellOf(G.player);
+  const [pc, pr] = tmapCellOf(G.player), foeR = tmapFoeRange();
+  if (foeR) {   // 異質探測器：偵測範圍的虛線圓圈＋範圍內的怪物（紅點；沒走過的地方也看得到）
+    marks.unshift('<clipPath id="tmfFoeClip"><rect x="' + vx + '" y="' + vy + '" width="' + vw + '" height="' + vh + '"/></clipPath>' +   // 圓圈超出地圖的部分剪掉，才不會蓋到下面的圖例
+      '<circle class="tm-foe-range" clip-path="url(#tmfFoeClip)" cx="' + pc + '" cy="' + pr + '" r="' + foeR + '"/>');
+    for (const e of tmapFoesNear()) { const [c, r] = tmapCellOf(e); marks.push('<g class="tm-foe" transform="translate(' + c + ' ' + r + ') scale(' + mk + ')"><title>怪物</title><circle r=".7"/></g>'); }
+  }
   const me = '<g class="tm-me" transform="translate(' + pc + ' ' + pr + ') scale(' + mk + ')"><title>你的位置</title><circle class="tm-ping" r="1.8"/><circle r="1.05"/></g>';
   const side = '<nav class="aa-side tm-side tmf-side"><div class="tm-sec">慣性導航記錄器</div>' +
     '<div class="tmf-pct"><b>' + pct + '<small>%</small></b><span>已記錄</span></div><i class="aa-bar tmf-bar"><u style="width:' + pct + '%"></u></i>' +
@@ -575,7 +593,7 @@ function renderFieldMapApp(el) {
   const main = '<main class="tm-main"><div class="tm-head"><h2 class="aa-title">' + tmapEsc(m.name) + '</h2><p class="aa-sub">離線模式・導航記錄中</p></div>' +
     '<svg class="tm-svg" style="--u:' + u.toFixed(3) + '" viewBox="' + [vx, vy, vw, vh].join(' ') + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + tmapEsc(m.name) + ' 已探索的地圖">' +
     tmapRadarLayer(vx, vy, vw, vh, u) + '<rect class="tm-hitbox" x="' + vx + '" y="' + vy + '" width="' + vw + '" height="' + vh + '"/>' + (wall ? '<path class="tm-wall" d="' + wall + '"/>' : '') + (open ? '<path class="tm-floor" d="' + open + '"/>' : '') + (squad ? TMAP_MATE_CLIP : '') + marks.join('') + me + '</svg>' +
-    '<div class="tm-legend"><span><i class="lg-me"></i>你</span><span><i class="lg-door"></i>出入口</span><span><i class="lg-core"></i>異質核心</span>' + (squad ? '<span><i class="lg-mate"></i>隊員</span>' : '') + '<span><i class="lg-umark"></i>我的標記</span><span><i class="lg-fog"></i>還沒走過</span></div>' + tmapMarkPopup(umarks) + '</main>';
+    '<div class="tm-legend"><span><i class="lg-me"></i>你</span><span><i class="lg-door"></i>出入口</span><span><i class="lg-core"></i>異質核心</span>' + (squad ? '<span><i class="lg-mate"></i>隊員</span>' : '') + (foeR ? '<span><i class="lg-foe"></i>怪物（' + foeR + ' 格內）</span>' : '') + '<span><i class="lg-umark"></i>我的標記</span><span><i class="lg-fog"></i>還沒走過</span></div>' + tmapMarkPopup(umarks) + '</main>';
   el.innerHTML = '<div class="aa tm tmf">' + side + main + '</div>';
   tmapMarkPlacePopup(el);
   const note = el.querySelector('.tm-up-note');
@@ -790,6 +808,15 @@ function tmapMiniUpdate() {
     const [c, r] = tmapCellOf(t), x = ox + c * S, y = oy + r * S; if (x < -4 || y < -4 || x > W + 4 || y > H + 4) continue;
     ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fillStyle = t.eatenBy ? '#c77dff' : t.hp <= 0 ? '#ff5a5a' : '#ffb84a'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#16191e'; ctx.stroke();
   }
+  for (const e of tmapFoesNear()) {   // 異質探測器：範圍內的怪物（紅點）
+    const [c, r] = tmapCellOf(e); let x = ox + c * S, y = oy + r * S, a = 1, rad = 2.5;
+    if (x < 3 || y < 3 || x > W - 3 || y > H - 3) {   // 小地圖畫不下：貼在邊緣、淡一點、小一點
+      const dx = x - W / 2, dy = y - H / 2, k = Math.min((W / 2 - 3) / Math.abs(dx || 1e-6), (H / 2 - 3) / Math.abs(dy || 1e-6));
+      x = W / 2 + dx * k; y = H / 2 + dy * k; a = .55; rad = 1.8;
+    }
+    ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fillStyle = '#ff4d4d'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#16191e'; ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
   ctx.beginPath(); ctx.arc(W / 2, H / 2, 4, 0, Math.PI * 2);   // 自己
   ctx.fillStyle = '#4aa3ff'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.stroke();
 }
