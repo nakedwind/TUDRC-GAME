@@ -115,6 +115,14 @@ function keepBattleMoney() {
   if (!G || MAP_SAFE || G.moneySettled || window.TEST_MODE || typeof walletSet !== 'function') return;
   G.moneySettled = true; walletSet(Math.max(0, Math.floor(G.money || 0)));
 }
+// 溫特回到營地站好（跟剛部署時同一套出生點：有營地站營地、有燈照到的優先）。
+// 接續作戰、戰敗撤退都用這個；走出入口回來的，之後會再被放到入口旁邊（js/game.js 的 enterPortal）
+function playerBackToCamp() {
+  const p = G.player; if (!p) return;
+  const [x, y] = playerSpawnPos(), [c, r] = cellAt(x, y);
+  Object.assign(p, { x, y, moving: false, target: null, escSide: null, poolFall: null, drowning: false, trackJump: null, swimRing: false });
+  if (typeof hasFloors !== 'undefined' && hasFloors && typeof spawnFloorAt === 'function') p.floor = spawnFloorAt(c, r); else delete p.floor;   // 營地在幾樓就站幾樓
+}
 // 戰敗撤退：戰場像時間暫停一樣留著。回來時溫特站在營地；營地被打壞的話修回一半，不然一接續又馬上戰敗
 const DEFEAT_CAMP_HP = .5;
 function suspendDefeatedBattle() {
@@ -123,7 +131,7 @@ function suspendDefeatedBattle() {
     const o = seedBaseObstacle(s); if (o) o.hp = Math.ceil(o.maxhp * DEFEAT_CAMP_HP);
     G.destroyedBases.delete(s);
   }
-  const [x, y] = playerSpawnPos(); G.player.x = x; G.player.y = y; G.player.moving = false;
+  playerBackToCamp();
   try { suspendCombatProgress(); } catch (_) { systemNotice('無法儲存作戰進度，請確認儲存空間', true); }
 }
 // 走出入口離開戰鬥地圖（js/game.js 的 enterPortal）：這張地圖一樣暫停，走回來接著打
@@ -181,6 +189,7 @@ function restoreCombatProgress() {
     if (typeof dynamoRestore === 'function') dynamoRestore(data.dynamos);   // 開過的發電機維持開著（js/storage-lockers.js）
     reclaimAddedWalls();
     if (typeof setMapObstacleFloor === 'function') for (const o of G.obstacles || []) if (o.floor == null) setMapObstacleFloor(o);   // 舊的保留進度沒記樓層：2 樓的礦物、路障補算成 2 樓（js/maploader.js）
+    playerBackToCamp();   // 接續作戰一律從營地出發，不站在上次離開的地方
     if (lastSafe === true) resumeSquadFromBase(data.activeSupply);
     else if (!(typeof practiceOn === 'function' && practiceOn())) dropNonTeamTowers();   // 搭捷運、走入口過來：住院中、沒編入的人不會跟著舊戰場一起出現
     if (lastSafe === true && typeof leaderOnSpawn === 'function') { applyOutfits(); leaderOnSpawn(true); }   // 艾德林帶隊：在基地帶的補給加在玩家身上（js/leader-skills.js）
