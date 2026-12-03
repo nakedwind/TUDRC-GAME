@@ -271,6 +271,17 @@ function drawMap() {
       handle(key, st.at, 11, q => { st.at = q; });
     });
   });
+  // 湖面閃爍（shimmer）：淡藍色橢圓＝會一閃一閃的範圍；左上角拖曳整塊、右下角改大小
+  (s.shimmer || []).forEach((sh, i) => {
+    if (!Array.isArray(sh.at)) return;
+    const [x, y, w, hh] = sh.at;
+    ctx.save(); ctx.strokeStyle = sh.color || '#a8dcff'; ctx.fillStyle = 'rgba(168,220,255,.12)'; ctx.lineWidth = 2; ctx.setLineDash([7, 5]);
+    ctx.beginPath(); ctx.ellipse((x + w / 2) * C, (y + hh / 2) * C, w / 2 * C, hh / 2 * C, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+    label('✨ 閃爍' + (i + 1), (x + w / 2) * C, (y + hh / 2) * C, '#cfeaff');
+    handle('shim:' + i, [x, y], 12, q => { sh.at = [q[0], q[1], w, hh]; });
+    handle('shimsize:' + i, [x + w, y + hh], 12, q => { sh.at = [x, y, r1(Math.max(.5, q[0] - x)), r1(Math.max(.5, q[1] - y))]; });
+    for (const [px, py] of [[x, y], [x + w, y + hh]]) { ctx.fillStyle = '#cfeaff'; ctx.fillRect(px * C - 5, py * C - 5, 10, 10); }
+  });
   // 劇情自己加的燈（lights: [欄, 列, 半徑格數]）：黃色圈＝照亮的範圍
   s.lights.forEach((lt, i) => {
     const key = 'light:' + i, on = selKey() === key, x = lt[0] * C, y = lt[1] * C;
@@ -356,6 +367,21 @@ function drawMap() {
         handle('roam:' + beatSel + ':' + n + ':' + k, q, 11, v => { r[k] = v; });
       }
     });
+    (P.spots || []).forEach((sp, n) => {   // 走到就觸發：青色圈＝走進這個範圍就觸發；有鏡頭聚焦的話，虛線連到要看的地方（👁）
+      if (!Array.isArray(sp.at)) return;
+      const r = (Number(sp.r) > 0 ? Number(sp.r) : PLAY_SPOT.r) * C;
+      ctx.save(); ctx.strokeStyle = '#6fe3e3'; ctx.fillStyle = 'rgba(111,227,227,.12)'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.arc(sp.at[0] * C, sp.at[1] * C, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (Array.isArray(sp.look)) { ctx.beginPath(); ctx.moveTo(sp.at[0] * C, sp.at[1] * C); ctx.lineTo(sp.look[0] * C, sp.look[1] * C); ctx.stroke(); }
+      ctx.restore();
+      label('💬 走到就觸發' + (n + 1), sp.at[0] * C, sp.at[1] * C - 10, '#9ff0f0');
+      handle('spot:' + beatSel + ':' + n, sp.at, 11, q => { sp.at = q; });
+      if (Array.isArray(sp.look)) {
+        ctx.fillStyle = '#6fe3e3'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(sp.look[0] * C, sp.look[1] * C, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        label('👁 鏡頭看這裡（' + (n + 1) + '）', sp.look[0] * C, sp.look[1] * C - 11, '#9ff0f0');
+        handle('spotlook:' + beatSel + ':' + n, sp.look, 11, q => { sp.look = q; });
+      }
+    });
     if (P.callAt) {
       ctx.fillStyle = '#c9a7ff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(P.callAt[0] * C, P.callAt[1] * C + 9, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       label('📣 開門聽到呼喚', P.callAt[0] * C, P.callAt[1] * C + 26, '#c9a7ff');
@@ -416,10 +442,16 @@ window.addEventListener('keydown', e => { if (e.key === 'Escape' && pick) setPic
 function select(key) {
   sel = key ? { key } : null;
   const [kind, a] = (key || '').split(':');
-  if (kind === 'move' || kind === 'exit' || kind === 'place' || kind === 'via' || kind === 'fog' || kind === 'fogsize' || kind === 'playexit' || kind === 'roam') { beatSel = Number(a); showTab('beats'); }
+  if (kind === 'move' || kind === 'exit' || kind === 'place' || kind === 'via' || kind === 'fog' || kind === 'fogsize' || kind === 'playexit' || kind === 'roam' || kind === 'spot' || kind === 'spotlook') { beatSel = Number(a); showTab('beats'); if (kind.startsWith('spot')) jumpSpot = key.split(':')[2]; }
+  else if (kind === 'shim' || kind === 'shimsize') { openGroups.add('fx'); showTab('scene'); }
   else if (key) showTab('obj');
   renderPanels(); drawSoon();
+  if (jumpSpot != null) {   // 點了地圖上「走到就觸發」的圈：捲到那一個的台詞欄，框框閃一下
+    const n = jumpSpot; jumpSpot = null;
+    setTimeout(() => { const el = document.querySelector('#paneBeats [data-spot="' + n + '"]'); if (!el) return; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.animate([{ background: 'rgba(111,227,227,.35)' }, { background: 'transparent' }], { duration: 1200 }); el.querySelector('textarea')?.focus({ preventScroll: true }); }, 60);
+  }
 }
+var jumpSpot = null;   // 要捲到哪一個「走到就觸發」的表單
 
 // ---- 共用輸入元件（改了就存）----
 function txt(obj, key, opts = {}) {
@@ -482,6 +514,7 @@ function renderScenes() {
       s.darkness && h('div', { class: 'row', style: 'font-size:12px;margin:6px 0' }, '黑幕濃度', num(s, 'darkAmount', { min: 0, max: 1, step: .05, optional: true, placeholder: '1' }), h('small', { style: 'color:#8c98a6' }, '（燈照不到的地方多暗：1＝全暗，0.6＝還看得到一點）')),
       doorBox(s),
       explosionBox(s)),
+    group('fx', '✨ 湖面閃爍、黑霧', [(s.shimmer || []).length && '閃爍 ' + s.shimmer.length + ' 塊', s.miasma && '黑霧'].filter(Boolean).join('、') || '都沒有', fxBox(s)),
     group('bgm', '🎵 背景音樂', s.bgm ? (Array.isArray(s.bgm) ? s.bgm.length + ' 首' : String(s.bgm).split('/').pop()) : '沒有', bgmBox(s)),
     group('end', '結尾', s.next ? '演完接著播「' + (data[s.next]?.title || s.next) + '」' : s.autoExit ? '從遊戲播：看完直接回遊戲' : '出現結束畫面',
       // next：這段演完變黑後，直接接著播下一段（可以在別張地圖）；兩段的 BGM 一樣就不中斷
@@ -490,6 +523,22 @@ function renderScenes() {
       field('結尾標題', txt(s, 'endTitle', { optional: true, placeholder: '沒填就用標題' })),
       field('結尾說明', txt(s, 'endText', { optional: true }))),
     h('p', { class: 'note' }, '編輯會自動存在這台瀏覽器，預覽直接用。要正式套用、同步其他電腦，請按最上面的「💾 存到專案」（寫進 data/story-scenes.js）。'));
+}
+// 湖面閃爍（shimmer）、黑霧（miasma）：畫法在 js/story-fx.js（遊戲和這裡的預覽都用那一份）
+function fxBox(s) {
+  const list = s.shimmer || [], M = s.miasma;
+  return h('div', {},
+    h('b', {}, '✨ 湖面閃爍'), h('p', { class: 'note' }, '框一塊範圍（例如月湖），裡面一閃一閃冒小光點、水面反光一條條亮起，整片微微發亮（法陣這類不會跟著亮）。'),
+    ...list.map((sh, i) => h('div', { style: 'border-left:3px solid #a8dcff;padding:4px 0 4px 8px;display:grid;gap:4px;margin:4px 0' },
+      h('span', { class: 'row' }, (i + 1) + '.', h('small', {}, '欄 ' + sh.at[0] + '、列 ' + sh.at[1] + '、寬 ' + sh.at[2] + '、高 ' + sh.at[3]),
+        h('button', { type: 'button', class: 'small', onclick: () => pickBox('閃爍' + (i + 1), v => { sh.at = v; commit(); }) }, '⌖ 重框'),
+        h('button', { type: 'button', class: 'small danger', onclick: () => { list.splice(i, 1); if (!list.length) delete s.shimmer; commit(); } }, '×')),
+      h('span', { class: 'row' }, '顏色', colorPick(sh, 'color', '#a8dcff'), '多閃', num(sh, 'power', { optional: true, min: .1, step: .1, placeholder: '1' }), h('small', {}, '（1＝預設，2＝光點多一倍）')),
+      chk(sh, 'wake', '先暗暗的，等「走到就觸發」的鏡頭看到這裡才慢慢亮起來'))),
+    h('button', { type: 'button', class: 'small', onclick: () => pickBox('閃爍的範圍', v => { (s.shimmer || (s.shimmer = [])).push({ at: v, color: '#a8dcff' }); commit(); }) }, '＋ 框一塊閃爍的範圍'),
+    h('b', { style: 'display:block;margin-top:10px' }, '🌫 黑霧'), h('p', { class: 'note' }, '畫面裡走得到的地方不時冒出一團黑霧，慢慢長大、往上飄再散掉，像整間屋子被詛咒。'),
+    h('label', { class: 'row', style: 'font-size:12px' }, h('input', { type: 'checkbox', checked: !!M, onchange: e => { if (e.target.checked) s.miasma = { rate: .5, size: 2 }; else delete s.miasma; commit(); } }), '這段劇情會冒黑霧'),
+    M && h('span', { class: 'row', style: 'font-size:12px' }, '每秒冒', num(M, 'rate', { min: .05, step: .05 }), '團，一團', num(M, 'size', { min: .5, step: .1 }), '格大'));
 }
 // 自動門：door: [欄, 列]＝地圖上哪張門圖章；對話演出用「門：打開／關上」，兩片門板往左右滑開
 function doorBox(s) {
@@ -699,6 +748,7 @@ function renderObj() {
       chk(ac, 'shield', '一開始舉著盾（只有雷德有盾牌圖）'),
       chk(ac, 'flash', '一開始拿著手電筒（朝面向照出扇形光；要開「後室黑幕」才看得出來）'),
       chk(ac, 'breathing', '呼吸起伏（躺著的人）'),
+      chk(ac, 'miasma', '全身纏著黑霧（人變成暗暗的影子、黑霧繞著轉，看不清楚是誰）'),
       del('這個角色', () => s.actors.splice(i, 1)));
   } else if (kind === 'wounded') {
     const w = s.wounded[i]; if (!w) return;
@@ -809,6 +859,8 @@ const ACT_DEFAULT = { face: 'front', eyes: 'open', hide: true, show: true, trail
   monsterPose: 'smile', preyKick: true, spit: true };
 // 自由行動的四個濃霧範圍：[欄位, 名字, 往哪邊走到底會從對面出來]（播放器在 js/story-walk.js）
 const PLAY_FOGS = [['fogL', '左邊的霧', '←'], ['fogR', '右邊的霧', '→'], ['fogU', '上面的霧', '↑'], ['fogD', '下面的霧', '↓']];
+// 走到就觸發的預設（跟播放器 js/story-walk.js 的 SPOT 同一份）
+const PLAY_SPOT = typeof StoryWalk !== 'undefined' && StoryWalk.SPOT ? StoryWalk.SPOT : { r: 2, hold: 2.2 };
 const PLAY_LINES = { lock: '這扇門被鎖住了……剛剛還打得開的……', lockAgain: '……還是打不開。', loop: '……這裡，剛剛是不是走過了？' };
 // 地圖上的門（data/doors.js 的後室木門這類）：門的中心（格）
 function doorSpots(m) {
@@ -898,7 +950,27 @@ function beatBody(s, b, i) {
       const P = b.play, m = curMap();
       const box = h('div', { class: 'act', style: 'flex-direction:column;align-items:stretch;gap:5px' }, h('b', {}, '🕹 自由行動'),
         h('span', { class: 'row' }, '操控', choose(P, 'who', actorOptions()), h('small', {}, 'WASD／方向鍵走路、滑鼠控制手電筒方向；這頁不會跳對話框')),
-        h('span', { class: 'row' }, '出口', xy(P, 'exit', '第 ' + (i + 1) + ' 頁自由行動的出口（點在出口那扇門的正前方）'), h('small', {}, '走近會出現「開門」提示，按 Space 就進去、翻下一頁')));
+        h('span', { class: 'row' }, '出口', xy(P, 'exit', '第 ' + (i + 1) + ' 頁自由行動的出口（點在出口那扇門的正前方）'), h('small', {}, '走近會出現提示，按 Space 就進去、翻下一頁')),
+        h('span', { class: 'row' }, '出口提示字', txt(P, 'exitLabel', { optional: true, placeholder: '開門', style: 'width:90px' }), h('small', {}, '例如「進去」「上樓」；空白＝開門')));
+      // 走到就觸發：第一次走進範圍就自言自語；可以先讓鏡頭移過去看某個地方（看幾秒才說話，講完鏡頭回來）、或在某處冒一大團黑霧
+      const spots = P.spots || [];
+      box.append(h('b', { style: 'margin-top:6px' }, '💬 走到就觸發的台詞（地圖上的青色圈；點地圖上的圈會跳到這裡）'),
+        ...spots.map((sp, n) => h('div', { 'data-spot': n, class: 'spot-form', style: 'border-left:3px solid #6fe3e3;padding:4px 0 4px 8px;display:grid;gap:4px' },
+          h('span', { class: 'row' }, (n + 1) + '. 位置', xy(sp, 'at', '觸發' + (n + 1) + '的位置'), '範圍', num(sp, 'r', { optional: true, min: .5, step: .5, placeholder: String(PLAY_SPOT.r) }), '格',
+            h('button', { type: 'button', class: 'small danger', onclick: () => { spots.splice(n, 1); if (!spots.length) delete P.spots; commit(); } }, '×')),
+          h('span', { class: 'row' }, '👁 鏡頭先看', sp.look ? xy(sp, 'look', '觸發' + (n + 1) + '時鏡頭要看哪裡') : h('small', {}, '（不移動鏡頭）'),
+            sp.look ? h('button', { type: 'button', class: 'small', onclick: () => { delete sp.look; delete sp.hold; delete sp.zoom; commit(); } }, '不看了')
+              : h('button', { type: 'button', class: 'small', onclick: () => setPick({ label: '觸發' + (n + 1) + '：點鏡頭要看的地方（例如湖中間）', fn: q => { sp.look = q; } }) }, '＋ 點地圖')),
+          sp.look && h('span', { class: 'row' }, '看', num(sp, 'hold', { optional: true, min: 0, step: .5, placeholder: String(PLAY_SPOT.hold) }), '秒才開始說話，鏡頭縮放', num(sp, 'zoom', { optional: true, min: .5, step: .1, placeholder: '不變' })),
+          h('span', { class: 'row' }, '頭上', choose(sp, 'emote', [['', '不冒符號'], ['question', '❓ 疑惑'], ['shade', '｜｜ 陰影線'], ['sweat', '💧 慌張冒汗'], ['drop', '💧 一顆汗滴'], ['sparkle', '✨ 閃亮亮']], { optional: true }),
+            '🌫 冒黑霧', sp.puff ? xy(sp, 'puff', '觸發' + (n + 1) + '時在哪裡冒一大團黑霧') : h('small', {}, '（沒有）'),
+            sp.puff ? h('button', { type: 'button', class: 'small', onclick: () => { delete sp.puff; commit(); } }, '×')
+              : h('button', { type: 'button', class: 'small', onclick: () => setPick({ label: '觸發' + (n + 1) + '：點冒出黑霧的地方', fn: q => { sp.puff = q; } }) }, '＋ 點地圖')),
+          h('small', {}, '台詞（一行一句，按 Space 一句一句看；寫「名字：台詞」是別人說的）'),
+          h('textarea', { rows: 3, placeholder: '台詞：一行一句；「名字：台詞」＝別人說的', value: (Array.isArray(sp.lines) ? sp.lines : []).join('\n'),
+            onchange: e => { const v = e.target.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean); if (v.length) sp.lines = v; else delete sp.lines; commit(false); } }))),
+        h('span', { class: 'row' }, h('button', { type: 'button', class: 'small', onclick: () => setPick({ label: '第 ' + (i + 1) + ' 頁：點走到哪裡會觸發', fn: q => { (P.spots || (P.spots = [])).push({ at: q, lines: [] }); } }) }, '＋ 一個走到就觸發的地方'),
+          h('small', {}, '每個地方只觸發一次；有「鏡頭先看」的話，那段時間角色不能走')));
       // 能打開的門：按 Space 打開、可以走過去；沒點到的門都是鎖住的（自言自語）
       const opens = P.opens || [];
       box.append(h('span', { class: 'row' }, '能開的門', ...opens.map((q, n) => h('button', { type: 'button', class: 'small', title: '(' + q.join(', ') + ')：點一下拿掉', onclick: () => { opens.splice(n, 1); if (!opens.length) delete P.opens; commit(); } }, '🔓' + (n + 1) + ' ×')),
@@ -930,7 +1002,10 @@ function beatBody(s, b, i) {
       // 好幾句的台詞：一行一句；「名字：台詞」＝別人說的
       const lines = (key, text) => h('label', { class: 'row', style: 'align-items:flex-start' }, h('span', { style: 'min-width:120px' }, text),
         h('textarea', { rows: 3, style: 'flex:1', value: (P[key] || []).join('\n'), onchange: e => { const v = e.target.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean); if (v.length) P[key] = v; else delete P[key]; commit(); } }));
-      box.append(lines('scare', '怪物靠近：嚇到'), lines('blind', '發現看不見自己'));
+      box.append(lines('scare', '怪物靠近：嚇到'),
+        h('span', { class: 'row' }, '嚇到時頭上', choose({ v: P.scareEmote ?? 'shade' }, 'v', [['shade', '｜｜ 陰影線（預設）'], ['', '不冒符號（已經知道怪物看不見自己）'], ['question', '❓ 問號'], ['drop', '💧 一顆汗滴']],
+          { parse: v => { if (v === 'shade') delete P.scareEmote; else P.scareEmote = v; return v; } })),
+        lines('blind', '發現看不見自己'));
       box.append(h('span', { class: 'row' }, '📣 打開這扇門時聽到呼喚', P.callAt ? h('button', { type: 'button', class: 'small', title: '點一下拿掉', onclick: () => { delete P.callAt; commit(); } }, '(' + P.callAt.join(', ') + ') ×') : h('small', {}, '（沒有）'),
         h('button', { type: 'button', class: 'small', onclick: () => setPick({ label: '第 ' + (i + 1) + ' 頁：點一扇門，第一次打開它時會聽到呼喚', fn: q => { const d = nearDoor(m, q); if (!d) { status('3 格內找不到門（後室木門這類）', true); return; } P.callAt = d.at; } }) }, '＋ 點一扇門')),
         lines('call', '開門後的台詞'),
@@ -946,7 +1021,7 @@ function beatBody(s, b, i) {
     // 拉炮、吹笛：道具的圖、位置在 js/story-scene.js 的 PARTY；沒勾「手上拿著拉炮」「咬著吹笛」的人，這頁也會自動拿出來
     pop: () => many('pop', '拉炮', () => h('small', {}, '拉下去：碰一聲，彩帶從開口往上噴（拉過就變成空的拉炮）')),
     blow: () => many('blow', '吹笛', () => h('small', {}, '吹一下：吹笛伸直、嗶一聲（約 1 秒後捲回來）')),
-    emote: () => many('emote', '情緒符號', id => choose(b.emote, id, [['anger', '💢 生氣（紅色青筋一跳一跳）'], ['sweat', '💧 慌張冒汗（汗滴往下滑）'], ['shade', '｜｜ 陰影線（嚇到、背脊發涼）'], ['drop', '💧 一顆汗滴（慢慢往下滴）'], ['shade+drop', '｜｜💧 陰影線＋一顆汗滴'], ['flower', '🌸 小花（開心、得意）'], ['sparkle', '✨ 閃亮亮'], ['flower+sparkle', '🌸✨ 小花＋閃亮亮'], ['smoke', '💨 頭頂冒煙（焦掉）'], ['question', '❓ 疑惑（頭上冒問號）'], ['', '收掉']])),
+    emote: () => many('emote', '情緒符號', id => choose(b.emote, id, [['anger', '💢 生氣（紅色青筋一跳一跳）'], ['sweat', '💧 慌張冒汗（汗滴往下滑）'], ['shade', '｜｜ 陰影線（嚇到、背脊發涼）'], ['drop', '💧 一顆汗滴（慢慢往下滴）'], ['shade+drop', '｜｜💧 陰影線＋一顆汗滴'], ['flower', '🌸 小花（開心、得意）'], ['sparkle', '✨ 閃亮亮'], ['flower+sparkle', '🌸✨ 小花＋閃亮亮'], ['smoke', '💨 頭頂冒煙（焦掉）'], ['question', '❓ 疑惑（頭上冒問號）'], ['tears', '😢 哭泣（眼淚沿著臉頰流下來）'], ['', '收掉']])),
     bubble: () => many('bubble', '泡泡框', id => txt(b.bubble, id, { placeholder: '頭上泡泡裡的心裡話；空白＝收掉（不清空會一直留著）', style: 'flex:1' })),
     tug: () => many('tug', '扯呆毛', id => h('span', { class: 'row' }, '被', choose(b.tug, id, [['', '（放手）'], ...actorOptions().filter(o => o[0] !== id)]), h('small', {}, '扯著呆毛，一下一下往上拉；選「放手」就停'))),
     carry: () => many('carry', '拿著', id => txt(b.carry, id, { placeholder: '圖片路徑；空白＝放下', style: 'flex:1' })),

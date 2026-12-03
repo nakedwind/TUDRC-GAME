@@ -46,9 +46,12 @@ const StoryScene = (() => {
   // 路人哨兵的持槍圖、受傷躺床圖（檔名跟主角的 _withgun 不同，另外載入）
   const MOB_B_EXTRA = { gunLeft: 'mobB_0003_Leftside_gun.png', gunRight: 'mobB_0006_right-side_gun.png' };
   const spriteCache = {};
+  // 檔名開頭跟資料夾名字對不上的角色圖（一般是資料夾 avaren_B → 檔名 avarenB_…）：照這裡寫的開頭去找
+  const SPRITE_PREFIX = { avaren_small: 'avarensmallC_' };   // 小時候的阿瓦倫
   function sprites(name) {
     if (spriteCache[name]) return spriteCache[name];
-    const set = loadCharacterSprites(name);
+    const set = SPRITE_PREFIX[name] ? Object.fromEntries(Object.entries(CHARACTER_SPRITE_FILES).map(([k, files]) => [k, files.map(f => image('images/character/' + name + '/' + SPRITE_PREFIX[name] + f))]))
+      : loadCharacterSprites(name);
     if (name === 'mob_B') {
       for (const k in MOB_B_EXTRA) set[k] = [image('images/character/mob_B/' + MOB_B_EXTRA[k])];
       set.wounded = image('images/character/mob_B/mobB_0012_wounded.png');
@@ -262,6 +265,8 @@ const StoryScene = (() => {
   function cameraTarget() {
     const base = state.cfg.cameras?.[state.cameraKey] || state.camera, a = state.follow && actor(state.follow);
     const walker = typeof StoryWalk !== 'undefined' && StoryWalk.actor();   // 自由行動中：鏡頭跟著玩家操控的角色
+    const focus = walker && StoryWalk.focus();   // 自由行動「走到就觸發」：鏡頭先移過去看那個地方
+    if (focus) return [focus.at[0], focus.at[1], focus.zoom || base[2]];
     if (walker) return [walker.x / CELL, walker.y / CELL - FOLLOW_UP, base[2]];
     if (!state.follow) return base;
     return a && !a.hidden ? [a.x / CELL, a.y / CELL - FOLLOW_UP, base[2]] : [state.camera[0], state.camera[1], base[2]];
@@ -763,6 +768,7 @@ const StoryScene = (() => {
       door: findDoor(cfg), party: { rain: false, rainAcc: 0, drift: [], bits: [], puffs: [] }, screen: null, endDelay: 1.4, baseZoom, zoom: camZoom(cfg.cameras?.[cameraKey], baseZoom), flash: null, zap: null };
     VIEW_SCALE = state.zoom;
     if (typeof StoryWalk !== 'undefined') StoryWalk.reset();   // 自由行動、濃霧、亮過的壁燈：重播時從頭來
+    if (typeof StoryFx !== 'undefined') StoryFx.reset(cfg);   // 湖面閃爍、黑霧（js/story-fx.js）：重播時從頭來
     document.body.classList.add('story-scene');
     ui.hidden = true;
     showBanner('');   // 重新播放：收掉上次的大字
@@ -996,7 +1002,8 @@ const StoryScene = (() => {
     state.walkTalk = null; state.walkQueue = null;
     if (beat.play && typeof StoryWalk !== 'undefined') {   // 自由行動：玩家操控 play.who 走動，走進出口才翻下一頁（js/story-walk.js）
       const a = actor(beat.play.who);
-      if (a) StoryWalk.start(beat.play, a, { skipping: !!state.skipping, talk: walkTalk, spawn: spawnRoamers, onScreen: (x, y) => x > cam.x && x < cam.x + viewW() && y > cam.y && y < cam.y + viewH(), snapCam: (x, y) => { state.camera = [x / CELL, y / CELL - FOLLOW_UP]; } });
+      if (a) StoryWalk.start(beat.play, a, { skipping: !!state.skipping, talk: walkTalk, spawn: spawnRoamers, onScreen: (x, y) => x > cam.x && x < cam.x + viewW() && y > cam.y && y < cam.y + viewH(), snapCam: (x, y) => { state.camera = [x / CELL, y / CELL - FOLLOW_UP]; },
+        puff: (x, y) => { if (typeof StoryFx !== 'undefined') StoryFx.burst(x, y, 1.4); }, focusStart: p => { if (typeof StoryFx !== 'undefined') StoryFx.wake(p[0], p[1]); } });
       if (a && !state.skipping) state.walkHint = { walked: 0 };   // 畫面下方提示「可以自由走動了」：走一小段路後自己淡掉
     }
   }
@@ -1385,8 +1392,10 @@ const StoryScene = (() => {
       if (boom && (state.boomT -= dt) <= 0) { state.boomT = rnd(boom.min ?? 7, Math.max(boom.min ?? 7, boom.max ?? 16)); distantBoom(boom); }
       state.shake = Math.max(0, state.shake - dt * 10);
       if (state.rumble && (state.rumble.t += dt) >= state.rumble.dur) state.rumble = null;
-      const walking = typeof StoryWalk !== 'undefined' && StoryWalk.active();
-      const target = cameraTarget(), k = 1 - Math.exp(-dt * (walking ? 6 : state.follow ? 3 : 1.5));   // 跟著人的時候鏡頭跟緊一點（自由行動時更緊）
+      const walking = typeof StoryWalk !== 'undefined' && StoryWalk.active(), walker = walking ? StoryWalk.actor() : null;
+      const focusing = walking && !!StoryWalk.focus();   // 走到就觸發的鏡頭聚焦：慢慢移過去、慢慢回來
+      const target = cameraTarget(), k = 1 - Math.exp(-dt * (focusing ? 1.4 : walking ? 6 : state.follow ? 3 : 1.5));   // 跟著人的時候鏡頭跟緊一點（自由行動時更緊）
+      if (typeof StoryFx !== 'undefined') StoryFx.update(dt, { x: cam.x, y: cam.y, w: viewW(), h: viewH() }, open, walker || null);
       const zoomTo = camZoom(target, state.baseZoom) * (1 + CHARGE.zoom * chargeLevel());   // 集氣時鏡頭慢慢推近
       const aim = keepChargerInView(target, zoomTo);
       state.camera = [0, 1].map(i => state.camera[i] + (aim[i] - state.camera[i]) * k);
@@ -1407,6 +1416,9 @@ const StoryScene = (() => {
   const DROP_AT = [-17.5, 16];   // 一顆汗滴：從哪裡開始往下滑（左右、從頭頂往下，像素）
   const SPARKLE_SPOTS = [[-17, 0, 0], [14, -6, .25], [-25, 22, .5], [26, 14, .75]];
   const SMOKE = { x: [-6, 1, 7], y: 12, rise: 10, len: 12 };
+  // 哭泣（emote 'tears'）：眼睛在角色圖（64×64）上的位置——front＝面向前面的兩隻眼睛、side＝面向左／右時看得到的那隻
+  //   cheek＝淚珠沿著臉頰滑多長（像素）、drop＝離開臉後往下掉多遠、speed＝每秒流幾輪
+  const TEARS = { front: [[26, 40], [37, 40]], side: [[24, 40], [39, 40]], cheek: 5, drop: 9, speed: .6 };   // 位置是照小時候的阿瓦倫（avaren_small）量的
   const QUESTION = { dx: 17, dy: 4, font: '900 23px "Microsoft JhengHei", "Noto Sans TC", sans-serif' };   // 疑惑的「？」：在頭頂往右幾像素、往下幾像素，字多大   // 頭頂冒煙：三縷煙的左右位置、從頭頂往下第幾像素冒出來、往上飄多高、每縷多長
   // ---- 扯呆毛（tug）：被扯的人一下一下被往上拉，頭頂一撮頭髮被拉長，末端一隻手捏著 ----
   const TUG = { every: .42, lift: 3.5, hairX: 2, hairY: 15, reach: 9, hair: '#b8322a', hand: '#f3d2b6' };
@@ -1528,6 +1540,20 @@ const StoryScene = (() => {
         ctx.beginPath(); ctx.moveTo(x, y - 7); ctx.quadraticCurveTo(x + 5, y + 1.5, x, y + 4); ctx.quadraticCurveTo(x - 5, y + 1.5, x, y - 7);
         ctx.fillStyle = '#b5e6ff'; ctx.fill(); ctx.strokeStyle = '#1f5e8f'; ctx.lineWidth = 1.4; ctx.stroke();
       }
+    } else if (a.emote === 'tears') {   // 哭泣：眼睛下面兩行淚痕，淚珠一顆顆沿著臉頰滑下來、滴下去
+      const eyes = a.dir === 'back' ? [] : a.dir === 'left' ? [TEARS.side[0]] : a.dir === 'right' ? [TEARS.side[1]] : TEARS.front;
+      eyes.forEach(([ex, ey], i) => {
+        const [x, y] = spritePoint(a, ex, ey);
+        ctx.globalAlpha = base * .55;   // 淚痕：一直掛在臉上的細細一條
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + TEARS.cheek); ctx.strokeStyle = '#9fdcff'; ctx.lineWidth = 1.2; ctx.stroke();
+        for (let k = 0; k < 2; k++) {   // 淚珠：前一段沿著臉頰慢慢滑，後一段掉下去變淡
+          const p = (t * TEARS.speed + i * .37 + k * .5) % 1, slide = Math.min(1, p / .6), fall = Math.max(0, (p - .6) / .4);
+          const yy = y + slide * TEARS.cheek + fall * fall * TEARS.drop;
+          ctx.globalAlpha = base * (1 - fall);
+          ctx.beginPath(); ctx.moveTo(x, yy - 2.6); ctx.quadraticCurveTo(x + 1.8, yy, x, yy + 1.6); ctx.quadraticCurveTo(x - 1.8, yy, x, yy - 2.6);
+          ctx.fillStyle = '#d4f0ff'; ctx.fill(); ctx.strokeStyle = '#3a8cc4'; ctx.lineWidth = .7; ctx.stroke();
+        }
+      });
     }
     ctx.restore();
   }
@@ -1645,6 +1671,7 @@ const StoryScene = (() => {
     if (!readyImage(img)) return;
     ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = Math.max(0, Math.min(1, a.alpha ?? 1));
     if (a.charred) ctx.filter = 'brightness(.5) saturate(.55) contrast(1.15)';   // 被雷劈到焦黑（還認得出是誰）
+    if (a.miasma && typeof StoryFx !== 'undefined') ctx.filter = StoryFx.darkFilter();   // 全身纏著黑霧（角色欄位 miasma）：變成暗暗的影子，看不清楚是誰
     const zap = a.charging ? Math.sin(state.time * 60) * .6 : 0;   // 集氣：全身微微發抖
     const breath = a.breathing ? Math.sin(state.time * 2.1 + a.x) * .45 : 0;
     const kick = a.recoil ? (a.dir === 'left' ? a.recoil : -a.recoil) : 0;   // 開槍後座力：往後退一點
@@ -1788,6 +1815,7 @@ const StoryScene = (() => {
     if (typeof StoryWalk !== 'undefined') StoryWalk.drawFog(ctx);   // 濃霧（自由行動）：畫在黑幕前面，暗處也看得到霧
     drawDarkness();
     drawLightTint();
+    if (typeof StoryFx !== 'undefined') StoryFx.draw(ctx, state.actors, PLAYER.drawSize);   // 湖面閃爍、黑霧、角色身上的黑霧：畫在黑幕上面，暗處也看得到
     for (const a of state.actors) { drawTug(a); drawBubble(a); drawEmote(a); }   // 扯呆毛的手、泡泡框、頭上的情緒符號：蓋在地圖上層、黑幕上面，不會被櫃子擋住、暗處也看得到
     drawParty();   // 拉炮噴出來的、天上飄的彩帶：蓋在桌子、角色上面，也畫在黑幕上面（燈暗時彩帶照樣看得到）
     if (typeof drawPoweredLights === 'function') drawPoweredLights(ctx);

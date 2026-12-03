@@ -6,7 +6,10 @@
    手電筒：角色欄位 flash、每頁 flash: { 角色id: true／false }；朝面向的方向照出扇形光（自由行動時跟著滑鼠）。
    光錐的畫法跟遊戲的高亮度手電筒共用 js/equipment.js（光源上的 storyBeam、holder 標記）。
    每頁的寫法：play: { who: 角色id, exit: [欄, 列], opens: [[欄, 列], …], lamps: true, fogL: [欄, 列, 寬, 高], …, lock, lockAgain, loop,
-     roamAfter: 秒, roamers: [{ type: 'slime'／'lifeform', at: [欄, 列], to: [欄, 列] }, …], scare: [台詞…], blind: [台詞…], callAt: [欄, 列], call: [台詞…] } */
+     roamAfter: 秒, roamers: [{ type: 'slime'／'lifeform', at: [欄, 列], to: [欄, 列] }, …], scare: [台詞…], blind: [台詞…], callAt: [欄, 列], call: [台詞…],
+     scareEmote: 嚇到時頭上的符號（沒寫＝陰影線，''＝不冒符號）, exitLabel: 出口的提示字（沒寫＝「開門」，例如「進去」「上樓」）,
+     spots: [{ at: [欄, 列], r: 幾格內觸發, lines: [台詞…], emote, look: [欄, 列] 鏡頭先移過去看, hold: 看幾秒才說話, zoom, puff: [欄, 列] 冒一大團黑霧 }, …] }
+   走到就觸發（spots）：角色第一次走進 r 格內就自言自語；有 look 的話鏡頭先慢慢移過去聚焦（這時不能走），看 hold 秒後才說話，講完鏡頭回到角色身上 */
 const StoryWalk = (() => {
   // 手電筒：跟遊戲裡「高亮度手電筒」LV3 一樣亮（直接讀 data/equipment.js，裝備編輯器改了這裡也跟著變）
   //   r＝照多遠（像素）、half＝扇形的一半有幾度（跟遊戲一樣用 spread）；讀不到裝備資料時用後面的數字
@@ -24,6 +27,8 @@ const StoryWalk = (() => {
   // 濃霧的四個方向：左邊的霧走到最左邊 → 從右邊的霧出來；上面的霧走到最上面 → 從下面的霧出來（反過來也一樣）
   const FOG_KEYS = { fogL: 'left', fogR: 'right', fogU: 'up', fogD: 'down' }, FOG_PAIR = { fogL: 'fogR', fogR: 'fogL', fogU: 'fogD', fogD: 'fogU' };
   // 自言自語的預設台詞（編輯器沒填就用這些）
+  // 走到就觸發的預設：r＝幾格內觸發、hold＝鏡頭聚焦後看幾秒才開始說話
+  const SPOT = { r: 2, hold: 2.2 };
   const LINES = { lock: '這扇門被鎖住了……剛剛還打得開的……', lockAgain: '……還是打不開。', loop: '……這裡，剛剛是不是走過了？' };
   const FACE_ANGLE = { right: 0, front: Math.PI / 2, left: Math.PI, back: -Math.PI / 2 };
   const KEY_DIR = { w: 'up', arrowup: 'up', s: 'down', arrowdown: 'down', a: 'left', arrowleft: 'left', d: 'right', arrowright: 'right' };
@@ -57,7 +62,7 @@ const StoryWalk = (() => {
     a.target = null; a.path = []; a.moving = false; a.sitting = null;
     if (a.hidden) { a.hidden = false; a.alpha = 0; }
     keys.clear(); aimByMouse = false;
-    W = { step, a, host, loops: 0, loopLine: false, tried: new Set(), t: 0, roamers: null, scared: false, blind: false, called: false, calmAt: 0, clearEmote: false };
+    W = { step, a, host, loops: 0, loopLine: false, tried: new Set(), t: 0, roamers: null, scared: false, blind: false, called: false, calmAt: 0, clearEmote: false, spotsDone: new Set(), focus: null };
     return true;
   }
   // 這一點（像素）在某個濃霧範圍裡有多深：0＝霧的入口那一邊、1＝最外側；不在範圍裡＝-1
@@ -124,7 +129,7 @@ const StoryWalk = (() => {
   function nearThing() {
     if (!W) return null;
     const a = W.a, e = W.step.exit, ex = exitDoor();
-    if (e && Math.hypot(a.x - e[0] * CELL, a.y - e[1] * CELL) < PLAY.exit * CELL) return { kind: 'exit', spot: ex, x: ex ? ex.x : e[0] * CELL, top: ex ? ex.top : e[1] * CELL - CELL * 2 };
+    if (e && Math.hypot(a.x - e[0] * CELL, a.y - e[1] * CELL) < PLAY.exit * CELL) return { kind: 'exit', spot: ex, x: ex ? ex.x : e[0] * CELL, top: ex ? ex.top : e[1] * CELL - CELL * 1.3 };   // 沒有門圖的出口（小屋門口、樓梯）：提示框放在出口上面一點
     let best = null, bd = PLAY.talk * CELL;
     // 量到門板最近的地方（門的上緣到下緣之間）：從門的下面、上面都搆得到（跟遊戲的門一樣）
     for (const d of doorSpots()) { const dd = Math.hypot(d.x - a.x, clamp(a.y, d.top, d.y) - a.y); if (dd < bd) { bd = dd; best = d; } }
@@ -138,7 +143,7 @@ const StoryWalk = (() => {
   // 提示框要寫的字和位置（播放器畫在角色附近的門上面）；正在自言自語時不顯示
   function prompt() {
     const t = nearThing(); if (!t) return null;
-    return { x: t.x, top: t.top - 6, text: t.kind === 'door' && t.door.open ? '關門' : '開門' };
+    return { x: t.x, top: t.top - 6, text: t.kind === 'door' && t.door.open ? '關門' : t.kind === 'exit' && W.step.exitLabel ? W.step.exitLabel : '開門' };
   }
   // 角色身體有沒有壓在門的格子上（壓著就關不起來，不然會被關在牆裡）
   function standingIn(door) {
@@ -169,7 +174,7 @@ const StoryWalk = (() => {
     if (!W.roamers && st.roamers?.length && W.t >= (Number(st.roamAfter) || 0) && W.host.spawn) W.roamers = W.host.spawn(st.roamers) || [];
     if (!W.roamers?.length || talking) return;
     const near = cells => W.roamers.some(e => !e.gone && Math.hypot(e.x - a.x, e.y - a.y) < cells * CELL && clearLine(a, e));
-    if (!W.scared && W.roamers.some(e => seen(a, e))) { W.scared = true; say(st.scare, 'shade'); return; }
+    if (!W.scared && W.roamers.some(e => seen(a, e))) { W.scared = true; say(st.scare, st.scareEmote ?? 'shade'); return; }
     if (W.scared && !W.blind && W.t - W.calmAt >= PLAY.blindDelay && near(PLAY.blindAt)) { W.blind = true; say(st.blind, 'question'); }
   }
   // 角色真的「看到」這隻怪物了嗎：在畫面裡、中間沒有牆擋著，而且被照亮——在手電筒的光裡、身邊 seeGlow 格內，或站在亮著的壁燈旁
@@ -197,6 +202,33 @@ const StoryWalk = (() => {
     if (emote) { W.a.emote = emote; W.a.emoteT = 0; W.clearEmote = true; } else W.clearEmote = true;
     W.host.talk(list);
   }
+  // ---- 走到就觸發（play.spots）：回傳 true＝這時不能走（鏡頭正在聚焦） ----
+  function spotEvents(dt, talking) {
+    const f = W.focus, a = W.a;
+    if (f) {   // 鏡頭聚焦中：看 hold 秒 → 說話 → 講完才把鏡頭還給角色
+      f.t += dt;
+      if (!f.said && f.t >= f.hold) { f.said = true; say(f.lines, f.emote); if (!f.lines?.length) W.focus = null; }
+      else if (f.said && !talking) W.focus = null;
+      return true;
+    }
+    if (talking) return false;
+    let fired = false;   // 同一格畫面只觸發一個（不然台詞會互相蓋掉）
+    (W.step.spots || []).forEach((sp, i) => {
+      if (fired || W.spotsDone.has(i) || !Array.isArray(sp?.at)) return;
+      const r = Number(sp.r) > 0 ? Number(sp.r) : SPOT.r;
+      if (Math.hypot(a.x - sp.at[0] * CELL, a.y - sp.at[1] * CELL) > r * CELL) return;
+      W.spotsDone.add(i); fired = true;
+      if (Array.isArray(sp.puff)) W.host.puff?.(sp.puff[0] * CELL, sp.puff[1] * CELL);
+      const lines = Array.isArray(sp.lines) ? sp.lines : String(sp.lines || '').split(/\r?\n/).filter(Boolean);
+      if (Array.isArray(sp.look)) {
+        const dx = sp.look[0] * CELL - a.x, dy = sp.look[1] * CELL - a.y;   // 轉頭看過去
+        a.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'back' : 'front');
+        W.focus = { at: sp.look, zoom: Number(sp.zoom) > 0 ? Number(sp.zoom) : null, hold: sp.hold === '' || sp.hold == null ? SPOT.hold : Math.max(0, Number(sp.hold) || 0), lines, emote: sp.emote, t: 0, said: false };
+        W.host.focusStart?.(sp.look);
+      } else say(lines, sp.emote);
+    });
+    return !!W.focus;
+  }
   function finish() {   // 走進出口：自由行動結束
     if (typeof sfx === 'function') sfx(DOOR_TILES?.[exitDoor()?.s.id]?.sound || 'backroomDoor');
     W.a.moving = false; W = null; stopSteps();
@@ -210,7 +242,7 @@ const StoryWalk = (() => {
     W.t += dt;
     if (!talking && W.clearEmote) { W.clearEmote = false; a.emote = null; W.calmAt = W.t; }   // 自言自語講完：頭上的符號收掉
     roamEvents(talking);
-    if (talking) { a.moving = false; steps(false); return false; }
+    if (spotEvents(dt, talking) || talking) { a.moving = false; steps(false); return false; }
     const dx = (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0), dy = (keys.has('down') ? 1 : 0) - (keys.has('up') ? 1 : 0);
     a.moving = !!(dx || dy);
     if (a.moving) {
@@ -347,6 +379,6 @@ const StoryWalk = (() => {
     const [r, gg, b] = PLAY.veil;
     g.fillStyle = `rgba(${r},${gg},${b},${veil.toFixed(3)})`; g.fillRect(x0 - 2, y0 - 2, w + 4, h + 4);
   }
-  return { PLAY, LINES, reset, start, frame, interact, prompt, key, footFile, lights, drawFog, drawVeil, nearDoor, stopSteps,
+  return { PLAY, LINES, SPOT, focus: () => W?.focus || null, reset, start, frame, interact, prompt, key, footFile, lights, drawFog, drawVeil, nearDoor, stopSteps,
     active: () => !!W, actor: () => W?.a || null, debug: () => ({ W, fogs, lampsLit, veil }) };
 })();

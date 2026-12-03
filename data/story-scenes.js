@@ -2080,7 +2080,15 @@ const STORY_SCENES = {
       { "speaker": "不明的聲音", "text": "……艾德林……", "wait": 2, "auto": 2.6, "face": { "eldrin": "right" } },
       { "speaker": "艾德林", "text": "……咦？", "wait": 1.5, "auto": 2.2, "face": { "eldrin": "left" }, "emote": { "eldrin": "question" } },
       { "speaker": "艾德林", "text": "剛剛……有人在叫我嗎？", "camera": "左邊", "wait": 3.2, "auto": 2.8, "emote": { "eldrin": "" } },
-      { "speaker": "艾德林", "text": "什麼都沒有啊...", "camera": "回頭", "wait": 3, "auto": 2.6, "face": { "eldrin": "right" }, "hide": { "captain": true, "noah": true, "member": true } },
+      {
+        "speaker": "艾德林",
+        "text": "什麼都沒有啊...",
+        "camera": "回頭",
+        "wait": 3,
+        "auto": 2.6,
+        "face": { "eldrin": "right" },
+        "hide": { "captain": true, "noah": true, "member": true }
+      },
       { "speaker": "艾德林", "text": "……隊長？諾亞？", "wait": 0.3, "auto": 2.4 },
       { "speaker": "艾德林", "text": "咦？\n大家……去哪裡了……？", "wait": 0.4, "auto": 3 },
       {
@@ -2113,7 +2121,152 @@ const STORY_SCENES = {
     "zoom": 2,
     "subtitle": "八年前 · 月湖",
     "endTitle": "艾德林回憶01",
-    "cameras": { "月湖": [25, 31] },
-    "beats": [{ "speaker": "", "text": "", "camera": "月湖", "wait": 0, "end": 3 }]
+    "bgm": "music/基地音樂/snowfall-music-box.mp3",
+    "bgmVolume": 0.3,
+    "footsteps": true,
+    "vignette": 0.6,
+    "opening": { "black": 1, "fade": 2 },
+    "next": "eldrin_memory_03",
+    "cameras": { "門口": [42.2, 53.5], "月湖": [16.5, 43.5] },
+    "portraits": { "艾德林": "eldrin_B" },
+    "shimmer": [{ "at": [8.5, 41, 15, 6.5], "color": "#a8dcff", "wake": true }],
+    "actors": [{ "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "at": [42.3, 56.6], "dir": "back", "speed": 38, "flash": true }],
+    "beats": [
+      {
+        "speaker": "艾德林",
+        "text": "……門的另一邊，是森林？",
+        "camera": "門口",
+        "wait": 2.4,
+        "auto": 2.6,
+        "move": { "eldrin": [42.2, 53] },
+        "emote": { "eldrin": "question" }
+      },
+      { "speaker": "艾德林", "text": "地下街裡……怎麼會有這種地方……", "wait": 0.3, "auto": 2.8, "emote": { "eldrin": "" } },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0,
+        "play": {
+          "who": "eldrin",
+          "exit": [16, 19.6],
+          "exitLabel": "進去",
+          "lamps": true,
+          "roamAfter": 1,
+          "roamers": [{ "type": "slime", "count": 3 }],
+          "scare": ["又是那種軟軟的……", "反正牠們看不見我，別碰到就好。"],
+          "scareEmote": "",
+          "spots": [
+            { "at": [16.2, 41.2], "r": 1.5, "look": [16.5, 43.5], "hold": 2.2, "lines": ["……好漂亮。", "湖裡的月亮……在發光……？", "可是天上……根本沒有月亮啊。"] },
+            { "at": [16.3, 32.8], "r": 1.2, "emote": "question", "lines": ["地上這個是……時鐘？", "指針……停住了。"] },
+            { "at": [16.5, 29.6], "r": 1.5, "lines": ["？？？：……艾德林……", "聲音……是從那間屋子傳來的。"] }
+          ]
+        }
+      },
+      { "speaker": "", "text": "", "wait": 0, "screen": "black", "screenFade": 1.5, "end": 1.8 }
+    ]
+  },
+  "eldrin_memory_03": {
+    "map": "map_mw9k2zz2",
+    "title": "艾德林回憶03",
+    "zoom": 2,
+    "subtitle": "八年前 · 月湖的小屋",
+    "endTitle": "艾德林回憶01",
+    "bgm": "music/基地音樂/snowfall-music-box.mp3",
+    "bgmVolume": 0.3,
+    "darkness": true,
+    "darkAmount": 0.75,
+    "darkColor": "#1a1024",
+    "footsteps": true,
+    "vignette": 0.6,
+    "opening": { "black": 0.8, "fade": 1.5 },
+    "next": "eldrin_memory_04",
+    "cameras": { "屋內": [7, 6] },
+    "portraits": { "艾德林": "eldrin_B" },
+    "miasma": { "rate": 0.5, "size": 2 },
+    "lights": [[3.2, 4.6, 4, "#ffb35c", 0.5], [7.4, 4.6, 3, "#ffc77a", 0.45]],
+    "actors": [{ "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "at": [5.9, 8.8], "dir": "back", "speed": 38, "flash": true }],
+    "beats": [
+      { "speaker": "艾德林", "text": "……打擾了，有人在嗎？", "camera": "屋內", "wait": 2 },
+      { "speaker": "艾德林", "text": "這裡有人住過嗎？燈還亮著...而且沒什麼灰塵...。", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "但是空氣感覺好奇怪.....像是凝結又靜止了一樣......。", "wait": 0.3 },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0,
+        "play": {
+          "who": "eldrin",
+          "exit": [11.5, 2.5],
+          "exitLabel": "上樓",
+          "lamps": false,
+          "spots": [
+            { "at": [5.5, 6.8], "r": 1.3, "puff": [3.2, 7.3], "emote": "shade", "lines": ["——！？黑色的……霧？", "這間屋子……感覺好不舒服。"] },
+            { "at": [6.1, 7.6], "r": 1.2, "lines": ["這個圖案……跟外面的法陣有點像。"] },
+            { "at": [11.5, 6.5], "r": 1.5, "lines": ["？？？：……好冷……", "……在樓上。"] }
+          ]
+        }
+      },
+      { "speaker": "", "text": "", "wait": 0, "screen": "black", "screenFade": 1.5, "end": 1.8 }
+    ]
+  },
+  "eldrin_memory_04": {
+    "map": "map_mw9kzq1e",
+    "title": "艾德林回憶04",
+    "zoom": 1.7,
+    "subtitle": "八年前 · 小屋的房間",
+    "endTitle": "艾德林回憶01",
+    "bgm": "music/基地音樂/snowfall-music-box.mp3",
+    "bgmVolume": 0.3,
+    "darkness": true,
+    "darkAmount": 0.75,
+    "darkColor": "#1a1024",
+    "footsteps": true,
+    "vignette": 0.6,
+    "opening": { "black": 0.8, "fade": 1.5 },
+    "cameras": { "房間": [5.5, 5.4] },
+    "portraits": { "艾德林": "eldrin_B" },
+    "miasma": { "rate": 0.35, "size": 1.6 },
+    "lights": [[8.6, 4, 3.5, "#ffc77a", 0.5], [5.2, 1.8, 3, "#8fb4ff", 0.35]],
+    "actors": [
+      { "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "at": [2.6, 8.6], "dir": "back", "speed": 34 },
+      { "id": "kid", "sprite": "avaren_small", "name": "？？？", "at": [2.9, 3.7], "dir": "front", "speed": 50, "miasma": true }
+    ],
+    "beats": [
+      {
+        "speaker": "艾德林",
+        "text": "……是你嗎？\n從剛剛就一直在叫我的……",
+        "camera": "房間",
+        "wait": 1.8,
+        "auto": 2.8,
+        "move": { "eldrin": [3.6, 5.3] },
+        "face": { "kid": "front" }
+      },
+      { "speaker": "？？？", "text": "——！", "wait": 0.3, "auto": 1.6, "hop": { "kid": true }, "emote": { "kid": "shade" } },
+      {
+        "speaker": "",
+        "text": "那孩子跑了過來，緊緊抓住艾德林的衣角。",
+        "wait": 0.4,
+        "auto": 3,
+        "move": { "kid": [2.85, 5.3] },
+        "emote": { "kid": "" },
+        "face": { "eldrin": "left" }
+      },
+      {
+        "speaker": "？？？",
+        "text": "…………",
+        "wait": 0.2,
+        "auto": 2,
+        "emote": { "kid": "tears" },
+        "tremble": { "kid": true },
+        "face": { "kid": "right" }
+      },
+      { "speaker": "艾德林", "text": "你、你怎麼了？\n哪裡受傷了嗎？", "wait": 0.3, "emote": { "eldrin": "sweat" } },
+      { "speaker": "？？？", "text": "……嗚……嗚嗚……", "wait": 0.2 },
+      { "speaker": "艾德林", "text": "……沒事了，沒事了喔。", "wait": 0.3, "emote": { "eldrin": "" } },
+      { "speaker": "艾德林", "text": "你一直一個人待在這裡嗎……？\n是以前災難的時候，跟家人走散的孩子吧。", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "別怕，我是救援隊的人。\n我是來救你的。", "wait": 0.3 },
+      { "speaker": "？？？", "text": "……嗚……", "wait": 0.2 },
+      { "speaker": "艾德林", "text": "我一定會把你安全的帶出去。\n所以……不要再一個人哭了，好嗎？", "wait": 0.3 },
+      { "speaker": "", "text": "", "wait": 0.5, "screen": "black", "screenFade": 3, "end": 3.4 }
+    ]
   }
 };

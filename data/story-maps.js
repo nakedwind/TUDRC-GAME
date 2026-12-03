@@ -32255,7 +32255,8 @@ const STORY_MAPS = [
         "r": 11,
         "layer": "object4",
         "ox": 22,
-        "oy": 21.333333
+        "oy": 21.333333,
+        "sortDepth": 8.25
       },
       {
         "id": "tile_forestblue_layer_124_copy",
@@ -33295,7 +33296,8 @@ const STORY_MAPS = [
         "layer": "object3",
         "oy": 20,
         "ox": 20,
-        "scale": 110
+        "scale": 110,
+        "sortDepth": 4.25
       },
       {
         "id": "tile_forestblue_layer_149",
@@ -33304,7 +33306,8 @@ const STORY_MAPS = [
         "layer": "object5",
         "oy": 2.666667,
         "scale": 115,
-        "ox": 22.666667
+        "ox": 22.666667,
+        "sortDepth": 4.25
       },
       {
         "id": "tile_forestblue_layer_48_copy",
@@ -33350,7 +33353,8 @@ const STORY_MAPS = [
         "r": 34,
         "layer": "object3",
         "oy": 26,
-        "ox": 19.333333
+        "ox": 19.333333,
+        "sortDepth": 0.5
       },
       {
         "id": "tile_forestblue_layer_34_copy_4",
@@ -33358,7 +33362,8 @@ const STORY_MAPS = [
         "r": 34,
         "layer": "object3",
         "ox": 10,
-        "oy": 24.666667
+        "oy": 24.666667,
+        "sortDepth": 0.5
       },
       {
         "id": "tile_forestblue_layer_45_copy",
@@ -35983,7 +35988,19 @@ const STORY_MAPS = [
       "26,40",
       "26,38",
       "21,35",
-      "24,35"
+      "24,35",
+      "28,37",
+      "29,37",
+      "30,37",
+      "31,37",
+      "32,37",
+      "33,37",
+      "34,37",
+      "35,37",
+      "36,37",
+      "37,37",
+      "38,37",
+      "39,37"
     ],
     "breakable": [],
     "coreSpots": [],
