@@ -2040,7 +2040,7 @@ const BOSS_SETTINGS_DEFAULT = {
     "moteSpeed": 1
   },
   "FINAL_STAGE": {
-    "prepTime": 18,
+    "prepTime": 45,
     "duration": 900,
     "breakCut": 30,
     "regrow": [
@@ -2051,9 +2051,9 @@ const BOSS_SETTINGS_DEFAULT = {
     "regrowAnim": 1.6,
     "sizeMul": 1.2,
     "atkMul": 1.3,
-    "spawnStart": 1,
-    "spawnEnd": 2,
-    "maxEnemies": 70,
+    "spawnStart": 0.5,
+    "spawnEnd": 1.5,
+    "maxEnemies": 50,
     "eliteChance": 0.1,
     "spawnRadius": [
       1,

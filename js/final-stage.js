@@ -4,6 +4,8 @@
    - 前面的波次不出 BOSS（虱目魚王），也不出水中怪物（留到 BOSS 戰淹水時）；其他種類照地圖的怪物比例出。
    - 冒出來的怪物都加強：體型 sizeMul 倍、攻擊力 atkMul 倍（跟難度倍率疊在一起）。
    - 越後面冒得越快：從 spawnStart 倍慢慢變成 spawnEnd 倍。
+   - 場上怪物滿了（maxEnemies）的時候，核心照樣重新計時，不會排隊等空位：清掉怪物之後照正常速度慢慢補，
+     不會打死一隻馬上補一隻（js/anomalous-core.js 的 updateCores）。
    - 核心被打破：
        · 倒數減少 breakCut 秒（積極出去拆核心，可以早點打到 BOSS）
        · 過 regrow 秒（最短～最長）被雙蛇「倒帶」長回來：原地一個時鐘倒轉，核心再出現；每長回來一次血量乘 regrowHp
@@ -17,7 +19,7 @@
 const FINAL_STAGE = applyBossSettings('FINAL_STAGE', {
   thumb: 'images/background/Anomalous-Core.png',   // 怪物編輯器列表用的小圖
   maps: { 'map_f839e4e7-8234-4eed-9e74-8816d546689c': true },   // 哪張地圖是最終關卡（「03. 台北車站大廳（裂開2）」）
-  prepTime: 18,      // 一開場的準備時間（秒）：這段時間核心不冒怪，可以先擺建築
+  prepTime: 45,      // 一開場的準備時間（秒）：這段時間核心不冒怪，可以先擺建築
   duration: 900,     // 塔防波次總長（秒）：900＝15 分鐘，倒數到 0 最終 BOSS 甦醒
   breakCut: 30,      // 每打破一顆核心，倒數減少幾秒
   regrow: [60, 90],  // 打破的核心過幾秒長回來（最短～最長，秒）
@@ -25,9 +27,9 @@ const FINAL_STAGE = applyBossSettings('FINAL_STAGE', {
   regrowAnim: 1.6,   // 長回來之前，時鐘倒轉的表演幾秒
   sizeMul: 1.2,      // 冒出來的怪物體型倍率
   atkMul: 1.3,       // 冒出來的怪物攻擊力倍率（打溫特、打隊員、打建築都算；再乘難度）
-  spawnStart: 1,     // 剛開始的冒怪速度倍率（1＝核心原本的速度）
-  spawnEnd: 2,       // 倒數快結束時的冒怪速度倍率（中間慢慢變快）
-  maxEnemies: 70,    // 場上怪物上限（再乘難度的出現量）
+  spawnStart: .5,    // 剛開始的冒怪速度倍率（1＝核心原本的速度）
+  spawnEnd: 1.5,     // 倒數快結束時的冒怪速度倍率（中間慢慢變快）
+  maxEnemies: 50,    // 場上怪物上限（再乘難度的出現量）
   eliteChance: .1,   // 冒出來的怪物有幾成是菁英體（js/elite-mob.js；0.1＝大約每 10 隻 1 隻；平常地圖照怪物編輯器「⭐ 菁英體」的機率）
   spawnRadius: [1, 3],   // 怪物冒在核心旁邊幾格內（最近～最遠）
 });
@@ -51,6 +53,9 @@ function updateFinalStage(dt) {
   if (!S.started) {
     if (S.t < FINAL_STAGE.prepTime) return;
     S.started = true;
+    // 每顆核心的第一批錯開：隨機排在「開場冒怪速度」的一個召喚間隔裡。
+    // 不然準備時間一結束，7 顆核心會在幾秒內一起冒第一批（開場冒怪速度 spawnStart 對第一批沒作用）
+    for (const c of G.cores) if (!c.dead) c.timer = Math.random() * randRange(coreSpawnRule(c).every) * finalStageSpawnScale();
     coreBannerSafe('異質體開始進攻', '', '#ff5a6e');   // 只顯示大標，不要小標
     if (typeof systemNotice === 'function') systemNotice('異質體開始從核心湧出，守住營地！', true);
   }

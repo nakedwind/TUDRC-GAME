@@ -331,6 +331,27 @@ function drawMap() {
     label('第' + (beatSel + 1) + '頁：' + actorName(id) + text, q[0] * C, q[1] * C - 12, color);
     handle(key, q, 12, p => { beat[kind][id] = p; });
   }
+  if (beat?.play) {   // 自由行動：濃霧範圍（灰框）、出口（綠點）、能開的門（黃點），都可以拖
+    const P = beat.play;
+    for (const [key, name, arrowText] of PLAY_FOGS) {
+      const f = P[key]; if (!f) continue;
+      ctx.save(); ctx.fillStyle = 'rgba(184,196,208,.22)'; ctx.strokeStyle = '#b8c4d0'; ctx.lineWidth = 2; ctx.setLineDash([7, 5]);
+      ctx.fillRect(f[0] * C, f[1] * C, f[2] * C, f[3] * C); ctx.strokeRect(f[0] * C, f[1] * C, f[2] * C, f[3] * C); ctx.restore();
+      label('🌫️ ' + name + ' ' + arrowText, (f[0] + f[2] / 2) * C, f[1] * C + 16, '#dfe7ef');
+      handle('fog:' + beatSel + ':' + key, [f[0], f[1]], 12, q => { P[key] = [q[0], q[1], f[2], f[3]]; });   // 左上角：拖曳整個框
+      handle('fogsize:' + beatSel + ':' + key, [f[0] + f[2], f[1] + f[3]], 12, q => { P[key] = [f[0], f[1], r1(Math.max(.5, q[0] - f[0])), r1(Math.max(.5, q[1] - f[1]))]; });   // 右下角：改大小
+      for (const [x, y] of [[f[0], f[1]], [f[0] + f[2], f[1] + f[3]]]) { ctx.fillStyle = '#dfe7ef'; ctx.fillRect(x * C - 5, y * C - 5, 10, 10); }
+    }
+    (P.opens || []).forEach((q, n) => {
+      ctx.fillStyle = '#ffd27a'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(q[0] * C, q[1] * C, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      label('🔓 能開的門' + (n + 1), q[0] * C, q[1] * C - 11, '#ffd27a');
+    });
+    if (P.exit) {
+      ctx.fillStyle = '#7fe0a8'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(P.exit[0] * C, P.exit[1] * C, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      label('🚪 第' + (beatSel + 1) + '頁：出口', P.exit[0] * C, P.exit[1] * C - 12, '#7fe0a8');
+      handle('playexit:' + beatSel, P.exit, 12, q => { P.exit = q; });
+    }
+  }
   if (pick) { ctx.fillStyle = 'rgba(255,212,121,.08)'; ctx.fillRect(0, 0, W, H); }
 }
 // 某一頁開始前，這個角色在哪（往前找最近一次走位；沒有就用初始位置）
@@ -381,7 +402,7 @@ window.addEventListener('keydown', e => { if (e.key === 'Escape' && pick) setPic
 function select(key) {
   sel = key ? { key } : null;
   const [kind, a] = (key || '').split(':');
-  if (kind === 'move' || kind === 'exit' || kind === 'place' || kind === 'via') { beatSel = Number(a); showTab('beats'); }
+  if (kind === 'move' || kind === 'exit' || kind === 'place' || kind === 'via' || kind === 'fog' || kind === 'fogsize' || kind === 'playexit') { beatSel = Number(a); showTab('beats'); }
   else if (key) showTab('obj');
   renderPanels(); drawSoon();
 }
@@ -662,6 +683,7 @@ function renderObj() {
       chk(ac, 'hidden', '一開始先隱藏（第一次走位才出現）'),
       chk(ac, 'gun', '一開始拿著槍預備（持槍圖：希奧妮、安柏、艾德林、克里斯、溫特有）'),
       chk(ac, 'shield', '一開始舉著盾（只有雷德有盾牌圖）'),
+      chk(ac, 'flash', '一開始拿著手電筒（朝面向照出扇形光；要開「後室黑幕」才看得出來）'),
       chk(ac, 'breathing', '呼吸起伏（躺著的人）'),
       del('這個角色', () => s.actors.splice(i, 1)));
   } else if (kind === 'wounded') {
@@ -734,17 +756,17 @@ function renameActor(s, old, v) {   // 主要角色改 id：對話演出裡的�
   if (!old || !v || old === v) return;
   for (const b of s.beats) for (const k of ['swallow', 'monsterWander']) for (const id of Object.keys(b[k] || {})) if (b[k][id] === old) b[k][id] = v;
   for (const b of s.beats) for (const k of ACTOR_ACTS) if (b[k] && old in b[k]) { b[k][v] = b[k][old]; delete b[k][old]; }
-  for (const b of s.beats) { if (b.heal) { if (b.heal.from === old) b.heal.from = v; if (b.heal.to === old) b.heal.to = v; } for (const [k, d] of Object.entries(b.face || {})) if (d === old) b.face[k] = v; }
+  for (const b of s.beats) { if (b.heal) { if (b.heal.from === old) b.heal.from = v; if (b.heal.to === old) b.heal.to = v; } for (const [k, d] of Object.entries(b.face || {})) if (d === old) b.face[k] = v; if (b.play?.who === old) b.play.who = v; }
 }
 
 // ---- 右邊：對話與演出 ----
 // 每頁可以指名角色的演出（同一個人一頁只能有一筆）
-const ACTOR_ACTS = ['move', 'exit', 'place', 'via', 'straight', 'hide', 'show', 'trail', 'holdAt', 'face', 'eyes', 'speed', 'moveDelay', 'tremble', 'punch', 'leak', 'pop', 'blow', 'shout', 'hop', 'carry', 'gun', 'shield', 'down', 'charge', 'fight', 'emote', 'bubble', 'tug', 'tie'];
+const ACTOR_ACTS = ['move', 'exit', 'place', 'via', 'straight', 'hide', 'show', 'trail', 'holdAt', 'face', 'eyes', 'speed', 'moveDelay', 'tremble', 'punch', 'leak', 'pop', 'blow', 'shout', 'hop', 'carry', 'gun', 'shield', 'down', 'charge', 'fight', 'emote', 'bubble', 'tug', 'tie', 'flash'];
 // 每頁指名怪物的演出（monsterMove 走位、monsterPose 姿勢、swallow 吞掉哪個角色）
 const MONSTER_ACTS = ['monsterMove', 'monsterPose', 'swallow', 'monsterWander', 'preyKick', 'spit'];
 const MONSTER_POSES = [['', '站好（一般站姿、走路圖）'], ['smile', '笑（笑臉圖交替）'], ['attack', '張嘴（朝最近的人）']];
 const beatTags = b => [b.camera && '🎥', b.move && '🚶', b.exit && '🚪', b.place && '⤴', b.hide && '👻', b.show && '✨', b.trail && '👣', b.moveDelay && '⏱', b.holdAt && '⏳', b.face && '↻', b.eyes && '👁', b.tremble && '〰', b.punch && '👊', b.leak && '⏳', b.pop && '🎉', b.blow && '🎺', b.shout && '❗', b.hop && '⤒', b.carry && '📦',
-  b.gun && '🔫', b.shield && '🛡', b.down && '⤓', b.charge && '✦', b.fight && '⚔', b.tie && '🪢', b.radio && '📻', b.emote && '💢', b.bubble && '💭', b.tug && '✊', b.monsterMove && '🐟', b.monsterPose && '🐟', b.monsterWander && '🐟', b.swallow && '🍽', b.preyKick && '🦵', b.spit && '💦', b.choices && '🔀', b.label && '🏷', b.stop && '⏹', b.card && '🃏', b.thunder && '⚡', b.sweat && '💧', (b.gloom || b.portraitFlip || b.portraitDark) && '😶',
+  b.gun && '🔫', b.shield && '🛡', b.down && '⤓', b.charge && '✦', b.fight && '⚔', b.tie && '🪢', b.flash && '🔦', b.play && '🕹', b.radio && '📻', b.emote && '💢', b.bubble && '💭', b.tug && '✊', b.monsterMove && '🐟', b.monsterPose && '🐟', b.monsterWander && '🐟', b.swallow && '🍽', b.preyKick && '🦵', b.spit && '💦', b.choices && '🔀', b.label && '🏷', b.stop && '⏹', b.card && '🃏', b.thunder && '⚡', b.sweat && '💧', (b.gloom || b.portraitFlip || b.portraitDark) && '😶',
   b.bgmLevel && '🔉', 'confetti' in b && '🎊', b.banner && '🅰', b.caption && '🎬', 'meter' in b && '📊', 'records' in b && '📋', 'filter' in b && '🎞', 'heal' in b && '✚', 'hush' in b && '🔇', b.door && '⇆', b.sfx && '🔊', Number(b.textSize) > 0 && '🔠', 'bgm' in b && '🎵', b.screen && '⬛', Number(b.shake) > 0 && '📳', b.elevator && '🛗', 'follow' in b && '🎯', 'auto' in b && '⏩', Number.isFinite(b.end) && '⏹'].filter(Boolean).join('');
 function renderBeats() {
   const box = $('paneBeats'), s = scene(); box.innerHTML = ''; if (!s) return;
@@ -761,16 +783,31 @@ function renderBeats() {
 // 每頁的演出：只列出這頁有用到的；要加新的從「＋ 加演出」選單挑（照類別分好，順序也是畫面上列出來的順序）
 const ACT_MENU = [
   ['走位', [['move', '走位'], ['exit', '離場'], ['place', '瞬移'], ['hide', '消失'], ['show', '出現'], ['trail', '跟在後面'], ['holdAt', '等他走到才能翻頁'], ['speed', '速度'], ['moveDelay', '晚幾秒才走']]],
-  ['角色動作', [['face', '轉向'], ['eyes', '眼睛'], ['shout', '大喊'], ['hop', '小跳'], ['tremble', '顫抖'], ['punch', '出拳'], ['leak', '沙包破掉漏沙'], ['pop', '拉炮'], ['blow', '吹生日吹笛'], ['emote', '情緒符號'], ['bubble', '泡泡框'], ['tug', '扯呆毛'], ['carry', '拿著'], ['gun', '持槍'], ['shield', '盾牌'], ['down', '倒地'], ['charge', '集氣'], ['fight', '打架'], ['tie', '綁繩子']]],
+  ['角色動作', [['face', '轉向'], ['eyes', '眼睛'], ['shout', '大喊'], ['hop', '小跳'], ['tremble', '顫抖'], ['punch', '出拳'], ['leak', '沙包破掉漏沙'], ['pop', '拉炮'], ['blow', '吹生日吹笛'], ['emote', '情緒符號'], ['bubble', '泡泡框'], ['tug', '扯呆毛'], ['carry', '拿著'], ['gun', '持槍'], ['shield', '盾牌'], ['down', '倒地'], ['charge', '集氣'], ['fight', '打架'], ['tie', '綁繩子'], ['flash', '手電筒']]],
   ['怪物', [['monsterMove', '怪物走位'], ['monsterPose', '怪物姿勢'], ['monsterWander', '繞著人走'], ['swallow', '吞人'], ['preyKick', '嘴裡的人抽一下'], ['spit', '吐出來'], ['thunder', '巨雷']]],
   ['畫面', [['camera', '換鏡頭'], ['follow', '鏡頭跟著人'], ['screen', '黑幕'], ['shake', '鏡頭晃一下'], ['card', '介紹卡'], ['door', '自動門'], ['elevator', '電梯門'], ['heal', '治療光'], ['confetti', '彩帶飄落'], ['banner', '中間壓大字'], ['caption', '過場字卡（同一時間）'], ['meter', '數值條（負荷率）'], ['records', '紀錄表'], ['filter', '回想濾鏡']]],
   ['聲音', [['sfx', '音效'], ['exitSfx', '離場音效（走進門那一刻）'],['bgm', '音樂'], ['bgmLevel', '音樂音量'], ['hush', '槍聲']]],
   ['對話框', [['portrait', '頭像情緒'], ['radio', '無線電']]],
-  ['流程', [['label', '分支名字'], ['choices', '選項'], ['auto', '自動翻頁（點了也不翻）'], ['end', '自動結束']]],
+  ['流程', [['play', '自由行動（玩家操控角色走）'], ['label', '分支名字'], ['choices', '選項'], ['auto', '自動翻頁（點了也不翻）'], ['end', '自動結束']]],
 ];
 // 新增時的預設值（走位類要先在地圖上點位置，見 PICK_ACTS）
-const ACT_DEFAULT = { face: 'front', eyes: 'open', hide: true, show: true, trail: '', speed: 60, moveDelay: 1, tremble: true, punch: true, leak: true, pop: true, blow: true, shout: true, hop: true, carry: '', gun: true, shield: true, down: true, charge: true, fight: true, tie: true, emote: 'anger', bubble: '……', tug: '',
+const ACT_DEFAULT = { face: 'front', eyes: 'open', hide: true, show: true, trail: '', speed: 60, moveDelay: 1, tremble: true, punch: true, leak: true, pop: true, blow: true, shout: true, hop: true, carry: '', gun: true, shield: true, down: true, charge: true, fight: true, tie: true, flash: true, emote: 'anger', bubble: '……', tug: '',
   monsterPose: 'smile', preyKick: true, spit: true };
+// 自由行動的四個濃霧範圍：[欄位, 名字, 往哪邊走到底會從對面出來]（播放器在 js/story-walk.js）
+const PLAY_FOGS = [['fogL', '左邊的霧', '←'], ['fogR', '右邊的霧', '→'], ['fogU', '上面的霧', '↑'], ['fogD', '下面的霧', '↓']];
+const PLAY_LINES = { lock: '這扇門被鎖住了……剛剛還打得開的……', lockAgain: '……還是打不開。', loop: '……這裡，剛剛是不是走過了？' };
+// 地圖上的門（data/doors.js 的後室木門這類）：門的中心（格）
+function doorSpots(m) {
+  if (!m || typeof DOOR_TILES === 'undefined') return [];
+  return (m.stamps || []).filter(st => DOOR_TILES[st.id]).map(st => { const t = tileMap.get(st.id) || {}; return { st, at: [r1(st.c + (t.w || 1) / 2 + (st.ox || 0) / C), r1(st.r + (t.h || 1) / 2 + (st.oy || 0) / C)] }; });
+}
+function nearDoor(m, q) { let best = null, bd = 3; for (const d of doorSpots(m)) { const dd = Math.hypot(d.at[0] - q[0], d.at[1] - q[1]); if (dd < bd) { bd = dd; best = d; } } return best; }
+// 框範圍：在地圖上點兩下（左上角、右下角）
+function pickBox(label, done) {
+  setPick({ label: label + '：先點左上角', fn: a => setTimeout(() => setPick({ label: label + '：再點右下角', fn: b => {
+    const x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]); done([r1(x), r1(y), r1(Math.max(.5, Math.abs(b[0] - a[0]))), r1(Math.max(.5, Math.abs(b[1] - a[1])))]);
+  } }), 0) });
+}
 const PICK_ACTS = { holdAt: '走到哪才能翻頁', move: '走到哪', exit: '走到哪後消失', place: '瞬移到哪', monsterMove: '走到哪' };
 // 這頁有沒有這個演出（大部分看欄位在不在；頭像情緒、分支是好幾個欄位合成一列）
 function beatHas(b, key) {
@@ -841,6 +878,32 @@ function beatBody(s, b, i) {
     hop: () => many('hop', '小跳', () => h('small', {}, '台詞出現時驚訝地輕輕跳一下（對話框不震）')),
     tremble: () => many('tremble', '顫抖', id => onOff(b.tremble, id, '開始顫抖', '停止顫抖')),
     tie: () => many('tie', '綁繩子', id => onOff(b.tie, id, '綁起來（面向前面時看得到繩子）', '鬆綁')),
+    flash: () => many('flash', '手電筒', id => onOff(b.flash, id, '打開（朝面向照出扇形光；要開「後室黑幕」才看得出來）', '關掉')),
+    // 自由行動：這頁停下來讓玩家用 WASD／方向鍵操控一個角色，走進出口的門才翻下一頁（js/story-walk.js）
+    play: () => {
+      const P = b.play, m = curMap();
+      const box = h('div', { class: 'act', style: 'flex-direction:column;align-items:stretch;gap:5px' }, h('b', {}, '🕹 自由行動'),
+        h('span', { class: 'row' }, '操控', choose(P, 'who', actorOptions()), h('small', {}, 'WASD／方向鍵走路、滑鼠控制手電筒方向；這頁不會跳對話框')),
+        h('span', { class: 'row' }, '出口', xy(P, 'exit', '第 ' + (i + 1) + ' 頁自由行動的出口（點在出口那扇門的正前方）'), h('small', {}, '走近會出現「開門」提示，按 Space 就進去、翻下一頁')));
+      // 能打開的門：按 Space 打開、可以走過去；沒點到的門都是鎖住的（自言自語）
+      const opens = P.opens || [];
+      box.append(h('span', { class: 'row' }, '能開的門', ...opens.map((q, n) => h('button', { type: 'button', class: 'small', title: '(' + q.join(', ') + ')：點一下拿掉', onclick: () => { opens.splice(n, 1); if (!opens.length) delete P.opens; commit(); } }, '🔓' + (n + 1) + ' ×')),
+        h('button', { type: 'button', class: 'small', onclick: () => setPick({ label: '第 ' + (i + 1) + ' 頁：點一扇門，自由行動時按 Space 就打得開', fn: q => { const d = nearDoor(m, q); if (!d) { status('3 格內找不到門（後室木門這類）', true); return; } const list = P.opens || (P.opens = []); if (!list.some(x => x[0] === d.at[0] && x[1] === d.at[1])) list.push(d.at); } }) }, '＋ 點一扇門'),
+        h('small', {}, '沒點到的門都鎖著，試著開會自言自語')));
+      for (const [key, name, arrowText] of PLAY_FOGS) {
+        const f = P[key];
+        box.append(h('span', { class: 'row' }, arrowText + ' ' + name,
+          f ? h('small', {}, '欄 ' + f[0] + '、列 ' + f[1] + '、寬 ' + f[2] + '、高 ' + f[3]) : h('small', {}, '（沒有）'),
+          h('button', { type: 'button', class: 'small', onclick: () => pickBox('第 ' + (i + 1) + ' 頁' + name, v => { P[key] = v; commit(); }) }, '⌖ 框範圍'),
+          f && h('button', { type: 'button', class: 'small danger', onclick: () => { delete P[key]; commit(); } }, '×')));
+      }
+      box.append(h('small', {}, '濃霧要成對（左＋右、上＋下）：往那邊一直走，走到霧的最外側就從對面的霧出來'),
+        chk(P, 'lamps', '壁燈（森林的木柱吊燈）走近才亮，亮了不會熄', { rerender: false }));
+      const line = (key, text) => h('span', { class: 'row' }, text, txt(P, key, { optional: true, placeholder: PLAY_LINES[key], style: 'flex:1' }));
+      box.append(line('lock', '第一次開鎖住的門'), line('lockAgain', '同一扇門再開'), line('loop', '第一次被霧送回來'),
+        h('small', {}, '自言自語的台詞（空白＝灰字的預設），說話的人是被操控的角色'));
+      acts.append(box);
+    },
     // 無線電：對話框名字後面加「（無線電）」；換人接起無線電時有「嗶—沙沙」一聲（音效 radio）
     radio: () => one('📻 無線電', ['radio'], h('small', {}, '名字後面加「（無線電）」，換人說話時有無線電聲')),
     // 出拳：一直揮拳直到「停止出拳」；要有 xxx_0007_right-side-punch.png／punch02.png 的角色才看得到（目前只有溫特）
@@ -850,7 +913,7 @@ function beatBody(s, b, i) {
     // 拉炮、吹笛：道具的圖、位置在 js/story-scene.js 的 PARTY；沒勾「手上拿著拉炮」「咬著吹笛」的人，這頁也會自動拿出來
     pop: () => many('pop', '拉炮', () => h('small', {}, '拉下去：碰一聲，彩帶從開口往上噴（拉過就變成空的拉炮）')),
     blow: () => many('blow', '吹笛', () => h('small', {}, '吹一下：吹笛伸直、嗶一聲（約 1 秒後捲回來）')),
-    emote: () => many('emote', '情緒符號', id => choose(b.emote, id, [['anger', '💢 生氣（紅色青筋一跳一跳）'], ['sweat', '💧 慌張冒汗（汗滴往下滑）'], ['shade', '｜｜ 陰影線（嚇到、背脊發涼）'], ['drop', '💧 一顆汗滴（慢慢往下滴）'], ['shade+drop', '｜｜💧 陰影線＋一顆汗滴'], ['flower', '🌸 小花（開心、得意）'], ['sparkle', '✨ 閃亮亮'], ['flower+sparkle', '🌸✨ 小花＋閃亮亮'], ['smoke', '💨 頭頂冒煙（焦掉）'], ['', '收掉']])),
+    emote: () => many('emote', '情緒符號', id => choose(b.emote, id, [['anger', '💢 生氣（紅色青筋一跳一跳）'], ['sweat', '💧 慌張冒汗（汗滴往下滑）'], ['shade', '｜｜ 陰影線（嚇到、背脊發涼）'], ['drop', '💧 一顆汗滴（慢慢往下滴）'], ['shade+drop', '｜｜💧 陰影線＋一顆汗滴'], ['flower', '🌸 小花（開心、得意）'], ['sparkle', '✨ 閃亮亮'], ['flower+sparkle', '🌸✨ 小花＋閃亮亮'], ['smoke', '💨 頭頂冒煙（焦掉）'], ['question', '❓ 疑惑（頭上冒問號）'], ['', '收掉']])),
     bubble: () => many('bubble', '泡泡框', id => txt(b.bubble, id, { placeholder: '頭上泡泡裡的心裡話；空白＝收掉（不清空會一直留著）', style: 'flex:1' })),
     tug: () => many('tug', '扯呆毛', id => h('span', { class: 'row' }, '被', choose(b.tug, id, [['', '（放手）'], ...actorOptions().filter(o => o[0] !== id)]), h('small', {}, '扯著呆毛，一下一下往上拉；選「放手」就停'))),
     carry: () => many('carry', '拿著', id => txt(b.carry, id, { placeholder: '圖片路徑；空白＝放下', style: 'flex:1' })),
@@ -1004,7 +1067,7 @@ function addActMenu(s, b, i) {
       thunder: () => { b.thunder = true; }, camera: () => { b.camera = beatCamera(i); }, screen: () => { b.screen = 'black'; }, shake: () => { b.shake = 4; },
       card: () => { b.card = { image: '', subtitle: '', title: '', text: '' }; }, door: () => { b.door = 'open'; }, elevator: () => { b.elevator = 'open'; }, follow: () => { b.follow = s.actors[0]?.id || ''; }, confetti: () => { b.confetti = true; }, banner: () => { b.banner = ''; }, caption: () => { b.caption = ['同一時間', '']; }, meter: () => { b.meter = { label: '負荷率', value: 50, line: 80 }; }, records: () => { b.records = { title: '', rows: [] }; }, filter: () => { b.filter = 'memory'; }, heal: () => { b.heal = healPair(s); },
       sfx: () => { b.sfx = ''; }, exitSfx: () => { b.exitSfx = 'door'; }, bgm: () => { b.bgm = 'music/'; }, bgmLevel: () => { b.bgmLevel = { vol: .3, secs: 1 }; }, hush: () => { b.hush = true; }, portrait: () => { b.sweat = true; }, radio: () => { b.radio = true; },
-      label: () => { b.label = ''; }, choices: () => { b.choices = [{ text: '' }]; }, auto: () => { b.auto = 1.5; }, end: () => { b.end = 2; },
+      play: () => { b.play = { who: s.actors[0]?.id || '', lamps: true }; b.text = b.text || ''; }, label: () => { b.label = ''; }, choices: () => { b.choices = [{ text: '' }]; }, auto: () => { b.auto = 1.5; }, end: () => { b.end = 2; },
     })[key]();
     commit();
   };
@@ -1012,6 +1075,7 @@ function addActMenu(s, b, i) {
     if (ACTOR_ACTS.includes(key)) return !s.actors.length ? '還沒有主要角色' : s.actors.every(a => b[key] && a.id in b[key]) ? '每個人這頁都有了' : '';
     if (MONSTER_ACTS.includes(key)) return (key === 'swallow' || key === 'monsterWander') && !s.actors.length ? '還沒有主要角色' : s.monsters.every(m => b[key] && m.id in b[key]) ? '每隻怪物這頁都有了' : '';
     if (key === 'camera' && !Object.keys(s.cameras).length) return '還沒有鏡頭';
+    if (key === 'play' && !s.actors.length) return '還沒有主要角色';
     if (key === 'door' && !s.door) return '先在「⚙️ 劇情設定」選會開關的自動門';
     return beatHas(b, key) ? '這頁已經有了' : '';
   };
@@ -1073,10 +1137,16 @@ function problems() {
     for (const [id, who] of Object.entries(b.swallow || {})) if (!ids.has(who)) out.push([at + id + '要吞的角色「' + who + '」不存在', key]);
     for (const [id, who] of Object.entries(b.monsterWander || {})) if (!ids.has(who)) out.push([at + id + '要繞著走的角色「' + who + '」不存在', key]);
     if (b.door && !s.door) out.push([at + '要開關自動門，但劇情設定裡還沒選門', key]);
+    if (b.play) {
+      if (!ids.has(b.play.who)) out.push([at + '自由行動要操控的角色不存在', key]);
+      if (!b.play.exit) out.push([at + '自由行動還沒設出口（走不出去）', key]);
+      for (const [a1, a2] of [['fogL', 'fogR'], ['fogU', 'fogD']]) if (!!b.play[a1] !== !!b.play[a2]) out.push([at + '自由行動的濃霧要成對（左右、上下各一個），不然走不回來', key]);
+      if (b.text) out.push([at + '自由行動的頁不會顯示台詞（台詞請放到前一頁）', key]);
+    }
     for (const d of Object.values(b.face || {})) if (!DIRS.some(x => x[0] === d) && !s.points[d] && !ids.has(d)) out.push([at + '轉向的目標「' + d + '」不存在', key]);
     if (b.heal && (!ids.has(b.heal.from) || !ids.has(b.heal.to))) out.push([at + '治療的人不存在', key]);
     // 單張圖的路人（家屬背影）本來就沒有正面頭像，不用提醒
-    if (b.speaker && !s.portraits[b.speaker] && !s.actors.some(a => a.image && a.name === b.speaker)) out.push([at + '「' + b.speaker + '」沒有設定頭像（會不放頭像）', key]);
+    if (b.speaker && b.speaker !== '？？？' && !s.portraits[b.speaker] && !s.actors.some(a => a.image && a.name === b.speaker)) out.push([at + '「' + b.speaker + '」沒有設定頭像（會不放頭像）', key]);
   });
   return out;
 }

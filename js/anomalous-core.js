@@ -229,9 +229,13 @@ function updateCores(dt) {
     if (typeof tutorialHoldsSpawns === 'function' && tutorialHoldsSpawns()) continue;
     if (typeof finalStageHoldsSpawns === 'function' && finalStageHoldsSpawns()) continue;   // 最終關卡的準備時間：先不冒怪（js/final-stage.js）   // 新手區開場的 3 隻史萊姆打完之前不召喚（js/tutorial.js）
     core.timer -= dt;
-    if (core.timer <= 0 && G.enemies.length + (typeof burrowLurkerCount === 'function' ? burrowLurkerCount() : 0) < coreMaxEnemies()) {
-      spawnCoreGroup(core);
-      core.timer = randRange(coreSpawnRule(core).every) * (typeof finalStageSpawnScale === 'function' ? finalStageSpawnScale() : 1);   // 最終關卡：越後面冒得越快
+    if (core.timer <= 0) {
+      const room = G.enemies.length + (typeof burrowLurkerCount === 'function' ? burrowLurkerCount() : 0) < coreMaxEnemies();
+      if (room) spawnCoreGroup(core);
+      // 重新計時：有空位、召喚了一批之後才重算。
+      // 最終關卡例外：場上滿了也照樣重新計時。不然 7 顆核心會一直「排隊等空位」，打死一隻馬上被補一隻，怎麼清都清不完；
+      // 改成這樣以後，清出來的空位照正常的冒怪速度慢慢補回來，玩家有喘口氣的時間（js/final-stage.js）
+      if (room || G.finalStage) core.timer = randRange(coreSpawnRule(core).every) * (typeof finalStageSpawnScale === 'function' ? finalStageSpawnScale() : 1);   // 最終關卡：越後面冒得越快
     }
   }
   updateCoreShards(dt);

@@ -128,6 +128,7 @@
         <button type="button" data-add="show">角色出現</button><button type="button" data-add="hide">角色消失</button><button type="button" data-add="move">角色位置</button>
         <button type="button" data-add="map" title="在哪張劇情地圖演出；同一段回憶裡要換場景時再加一行"><b>＋</b>演出地圖</button><button type="button" data-add="act" title="小跳、持槍、倒地、集氣">角色演出</button>
         <button type="button" data-add="door" title="開關地圖上的門（後室木門這類）：點門，勾「開」＝開門、不勾＝關門">開關門</button>
+        <button type="button" data-add="play" title="劇情停在這一行，讓玩家用 WASD／方向鍵操控一個角色走動；走到出口的門才接著跑下一行。可以設定壁燈走近才亮、濃霧繞圈（從一邊走出去、從另一邊回來）、鎖住的門自言自語"><b>＋</b>自由行動</button>
       </div></details>
       <details class="fold" open><summary>怪物與道具</summary><div class="btns">
         <button type="button" data-add="mshow" title="怪物編輯器裡的怪物；用「怪物代號」分辨是哪一隻">怪物出現</button><button type="button" data-add="mhide">怪物消失</button>
@@ -251,24 +252,24 @@
   <script src="js/draft-sync.js?v=orderfix-20261111"></script>
   <script src="data/tiles.js?v=pillar-20261202"></script>
   <script src="data/story-maps.js?v=tidy-20261118"></script>
-  <script src="data/characters.js?v=ultdata-20261130"></script>
+  <script src="data/characters.js?v=redult5-20261203"></script>
   <script src="data/costumes.js?v=misc-20261125"></script>
   <script src="data/costume-placement.js?v=bday-20261108"></script>
   <script src="js/costume-draw.js?v=dismantle-20261109"></script>
   <script src="data/chairs.js?v=mrtseat-20261115"></script>   <!-- 椅子的座位（「坐下」用） -->
   <script src="js/chair-data.js?v=mrtseat-20261115"></script>
   <script src="data/doors.js?v=winterlines-20261127"></script>   <!-- 可以開關的門（開關門用） -->
-  <script src="data/monsters.js?v=rw2"></script>   <!-- 怪物種類（怪物出現用） -->
+  <script src="data/monsters.js?v=fsease1203"></script>   <!-- 怪物種類（怪物出現用） -->
   <script src="data/items.js?v=swimring-20261113"></script>   <!-- 道具出現用：背包物品 -->
   <script src="data/supplies.js?v=reinforce300-20261203"></script>
-  <script src="data/story-scenes.js?v=tanabags-20261118"></script>   <!-- 舊劇情編輯器的劇情：可以搬過來（js/story-kai-import.js） -->
-  <script src="data/story-kai.js?v=colynfx14-20261106"></script>
+  <script src="data/story-scenes.js?v=eldrin3-20261203"></script>   <!-- 舊劇情編輯器的劇情：可以搬過來（js/story-kai-import.js） -->
+  <script src="data/story-kai.js?v=eldrin03-20261203"></script>
   <script src="js/story-kai-fx.js?v=colynfx18-20261106"></script>
   <script src="js/ui-feedback.js"></script>
   <script src="js/project-save.js?v=saveguard-20261130"></script>
   <script src="js/stamp-transform.js?v=stampscale-20261105"></script>   <!-- 物件的大小、角度（跟遊戲共用同一套算法） -->
   <script src="js/sound-trim.js?v=soundclip-20261115"></script>   <!-- 音效剪輯的波形視窗（音效編輯器也用） -->
-  <script src="js/story-kai-editor.js?v=soundclip-20261115"></script>
+  <script src="js/story-kai-editor.js?v=play2-20261203"></script>
   <script src="js/story-kai-import.js?v=kai4-20261103"></script>
   <script>const kaiSaver = ProjectSave.attach({
     after: ['exportFile'],

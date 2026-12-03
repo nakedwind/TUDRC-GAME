@@ -2043,5 +2043,73 @@ const STORY_SCENES = {
     "vignette": 0.3,
     "darkBlend": "multiply",
     "darkColor": "#c9cae4"
+  },
+  "eldrin_memory_01": {
+    "map": "map_2476cef8-8c4e-4592-8eb9-b299eb9f85ba",
+    "title": "艾德林回憶01",
+    "zoom": 2,
+    "subtitle": "八年前 · 地下街",
+    "endTitle": "艾德林回憶01",
+    "darkness": true,
+    "footsteps": true,
+    "vignette": 0.6,
+    "next": "eldrin_memory_02",
+    "cameras": { "開場": [22, 24], "走廊": [30, 24], "左邊": [15, 24], "回頭": [32, 24] },
+    "portraits": { "艾德林": "eldrin_B", "諾亞": "noah_B", "隊長": "mob_B", "隊員": "mob_A" },
+    "actors": [
+      { "id": "captain", "sprite": "mob_B", "name": "隊長", "at": [21.5, 24.2], "dir": "right", "speed": 50, "flash": true },
+      { "id": "noah", "sprite": "noah_B", "name": "諾亞", "at": [20, 25.4], "dir": "right", "speed": 50, "flash": true },
+      { "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "at": [18.4, 24.6], "dir": "right", "speed": 50, "flash": true },
+      { "id": "member", "sprite": "mob_A", "name": "隊員", "at": [16.8, 25.5], "dir": "right", "speed": 50, "flash": true }
+    ],
+    "beats": [
+      { "speaker": "", "text": "八年前。\n後室與地下街融合後的第 3382 天。", "camera": "開場", "wait": 2.2 },
+      {
+        "speaker": "隊長",
+        "text": "新人，跟緊一點。\n地下街的路會『變』，走散了就麻煩了。",
+        "camera": "走廊",
+        "wait": 4,
+        "move": { "captain": [33.5, 24.2], "noah": [32, 25.4], "eldrin": [30.4, 24.6], "member": [28.8, 25.5] }
+      },
+      { "speaker": "艾德林", "text": "是、是的！", "wait": 0.3 },
+      { "speaker": "諾亞", "text": "放輕鬆啦～第一次出勘查任務誰不緊張？\n手電筒抓好就行了。", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "……嗯，謝謝。", "wait": 0.3 },
+      {
+        "speaker": "？？？",
+        "text": "……艾德林……",
+        "wait": 1.8,
+        "move": { "captain": [46, 24.2], "noah": [44.5, 25.4], "member": [41.3, 25.5], "eldrin": [32, 24.6] },
+        "face": { "eldrin": "right" }
+      },
+      { "speaker": "艾德林", "text": "……咦？", "wait": 1, "face": { "eldrin": "left" }, "emote": { "eldrin": "question" } },
+      { "speaker": "艾德林", "text": "剛剛……是誰在叫我？", "camera": "左邊", "wait": 3.2, "emote": { "eldrin": "" }, "hide": { "captain": true, "noah": true, "member": true } },
+      { "speaker": "艾德林", "text": "……隊長？諾亞？", "camera": "回頭", "wait": 2.4, "face": { "eldrin": "right" } },
+      { "speaker": "艾德林", "text": "大家……去哪裡了……？", "wait": 0.3 },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0,
+        "play": {
+          "who": "eldrin",
+          "exit": [35, 9.7],
+          "opens": [[36, 22], [22, 28]],
+          "lamps": true,
+          "fogL": [0, 22, 9, 6],
+          "fogR": [76, 22, 9, 6],
+          "fogU": [63, 2, 8, 8],
+          "fogD": [17, 40, 8, 9]
+        }
+      },
+      { "speaker": "", "text": "", "wait": 0, "screen": "black", "screenFade": 2, "end": 2.6 }
+    ]
+  },
+  "eldrin_memory_02": {
+    "map": "map_mw7lxuj5",
+    "title": "艾德林回憶02",
+    "zoom": 2,
+    "subtitle": "八年前 · 月湖",
+    "endTitle": "艾德林回憶01",
+    "cameras": { "月湖": [25, 31] },
+    "beats": [{ "speaker": "", "text": "", "camera": "月湖", "wait": 0, "end": 3 }]
   }
 };

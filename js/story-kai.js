@@ -61,6 +61,19 @@ const StoryKai = (() => {
   const MON_DIE = 2.6;                        // 怪物死亡：倒下、變黑、淡出總共幾秒（跟遊戲裡倒下的屍體一樣）
   const ITEM_SIZE = 26;                       // 道具畫多大（跟遊戲裡放在地上的東西一樣，js/ground-items.js）
   const ratio = () => VIEW_H / VIEW_W;        // 鏡頭的長寬比跟遊戲畫面一樣（16:9），畫面才不會變形
+  // 手電筒（角色演出「手電筒」）：r＝照多遠（像素）、half＝扇形的一半有幾度。畫法跟遊戲的高亮度手電筒一樣（js/equipment.js）
+  const STORY_FLASHLIGHT = { r: 260, half: 24 };
+  // 自由行動（指令「自由行動」：劇情停下來，讓玩家用 WASD／方向鍵操控一個角色走動）
+  //   speed＝走路速度是遊戲裡溫特的幾倍；talk＝離門幾格內按 Space 算「試著開門」；exit＝離出口幾格內按 Space（或往門走）就進去
+  //   lamp＝離壁燈幾格內，壁燈就亮起來（亮了不會熄）；lampOn＝壁燈亮起來花幾秒（中間會閃幾下）
+  //   wrapAt＝濃霧走到多深（0＝霧的入口，1＝最外側）就被送到另一邊；arriveAt＝送過去時站在那一邊的多深（要比 wrapAt 淺，不然會被送回來）
+  //   veil＝走進濃霧時蓋在畫面上的霧色（R, G, B）、veilMax＝最濃時蓋多少（1＝完全看不到）
+  //   camFollow＝鏡頭跟上角色的快慢（越大越快）
+  const PLAY = { speed: .85, talk: 1.6, exit: 1.1, lamp: 2.5, lampOn: .6, wrapAt: .92, arriveAt: .8, veil: [118, 124, 130], veilMax: .97, camFollow: 6 };
+  // 濃霧的四個方向：左邊的霧走到最左邊 → 從右邊的霧出來；上面的霧走到最上面 → 從下面的霧出來（反過來也一樣）
+  const FOG_KEYS = { fogL: 'left', fogR: 'right', fogU: 'up', fogD: 'down' }, FOG_PAIR = { fogL: 'fogR', fogR: 'fogL', fogU: 'fogD', fogD: 'fogU' };
+  // 自由行動時角色自言自語的預設台詞（編輯器沒填就用這些）
+  const PLAY_LINES = { lock: '這扇門被鎖住了……剛剛還打得開的……', lockAgain: '……還是打不開。', loop: '……這裡，剛剛是不是走過了？' };
 
   // ---- 音量：遊戲設定靜音、或測試時 Howler.mute(true) 都不出聲 ----
   const muted = () => (typeof SFX !== 'undefined' && !SFX.enabled) || (typeof Howler !== 'undefined' && Howler._muted);
@@ -282,7 +295,9 @@ const StoryKai = (() => {
     state = { cfg, steps, i: 0, time: 0, playing: false, ending: null, ended: false, waitUntil: 0, talk: null, moveWait: null,
       actors: (cfg.cast || []).map(makeActor), monsters: [], items: [], blood: [], cam: { x: COLS / 2, y: ROWS / 2, w: fullW }, camMove: null,
       black: { from: firstBlack?.do === 'blackOut' ? 1 : 0, to: firstBlack?.do === 'blackOut' ? 1 : 0, t: 0, dur: 0 },
-      white: { from: 0, to: 0, t: 0, dur: 0 }, shake: null, sway: 0, vignette: 0, fx: [], fxLater: [], fxKeep: [], glows: [], skipping: false };
+      white: { from: 0, to: 0, t: 0, dur: 0 }, shake: null, sway: 0, vignette: 0, fx: [], fxLater: [], fxKeep: [], glows: [], skipping: false,
+      play: null, fogs: null, lampsLit: new Map(), veil: 0 };   // play＝自由行動中；fogs＝這張地圖的濃霧範圍；lampsLit＝已經亮起來的壁燈（哪盞 → 幾秒時亮的）
+    stopPlaySteps();
     // 劇情裡有用到受傷、坐下的人：先把差分圖載好（第一次切過去才不會閃一下原本的圖）
     for (const s of steps) if (s.do === 'act' && (s.act === 'hurt' || s.act === 'sit')) {
       const a = actor(s.who); if (!a) continue;
@@ -335,7 +350,7 @@ const StoryKai = (() => {
   // ---- 跑指令：一行一行往下，遇到要等的就停在那裡 ----
   // 鏡頭位移不擋：鏡頭一邊移，下一行一邊跑；但下一行是「＋新鏡頭」時，要等上一個運鏡移完才切過去
   const camBusy = () => state.camMove && state.steps[state.i]?.do === 'cam';
-  const blocked = () => state.talk || state.time < state.waitUntil || (state.moveWait && state.moveWait.target) || camBusy() || state.ending;
+  const blocked = () => state.talk || state.time < state.waitUntil || (state.moveWait && state.moveWait.target) || camBusy() || state.ending || state.play;   // 自由行動中：等玩家走到出口
   function run() {
     let guard = 0;
     while (state.playing && !blocked() && guard++ < 500) {
@@ -394,6 +409,7 @@ const StoryKai = (() => {
         else if (s.act === 'bleed') { a.bleed = on; a.trail = []; a.dripIn = rnd(.1, .3); }   // 滴血：開著的時候一路滴
         else if (s.act === 'hurt') { a.hurt = on; if (on) hurtSet(a); }   // 受傷：換成流血的差分
         else if (s.act === 'light') a.light = on ? clamp(Number(s.r) || 4, 1, 20) : 0;   // 光源：身上發光，照亮幾格（後室黑幕時看得出來）
+        else if (s.act === 'flashlight') a.flash = on;   // 手電筒：朝面向的方向照出扇形光（自由行動時跟著滑鼠或走的方向）
         else if (s.act === 'sit') {   // 坐下：附近有椅子就坐到椅子上（跟遊戲一樣的座位、面向、遮擋）；沒有椅子：有畫坐下圖的方向才會坐（停下來的時候）
           a.sit = on;
           if (!on) leaveSeat(a);
@@ -442,6 +458,7 @@ const StoryKai = (() => {
         break;
       }
       case 'dark': LIGHT.enabled = s.on !== false; break;
+      case 'play': startPlay(s); break;
       case 'glow': {   // ＋光源：從中心點發光，r＝照亮幾格、color＝色票；同一個代號再設一次就是改它，取消勾選「開」就熄掉
         state.glows = state.glows.filter(g => g.no !== Number(s.glow));
         if (s.on !== false && s.at) state.glows.push({ no: Number(s.glow), x: s.at[0] * CELL, y: s.at[1] * CELL, r: clamp(Number(s.r) || 5, 1, 30) * CELL, color: s.color || '#ffd27a' });
@@ -650,6 +667,8 @@ const StoryKai = (() => {
     if (!gotoMap(id)) { console.warn('演出地圖找不到：' + id); return; }
     for (const a of state.actors) { a.seat = null; a.sitFrom = null; a.hidden = true; a.fade = 0; a.alpha = 1; a.target = null; a.path = []; a.moving = false; }
     state.monsters = []; state.items = []; state.blood = []; state.glows = [];   // 怪物、道具、地上的血、光源也留在上一個場景
+    state.fogs = null; state.lampsLit = new Map(); state.veil = 0; lampCache = null;   // 濃霧、亮起來的壁燈也是上一張地圖的
+    if (state.play) { state.play = null; stopPlaySteps(); }
     state.moveWait = null; state.camMove = null;
     state.cam = { x: COLS / 2, y: ROWS / 2, w: VIEW_W / Math.max(.1, VIEW_SCALE) / CELL };
     state.lights = lights();
@@ -698,6 +717,7 @@ const StoryKai = (() => {
         if (state.talk.chars < n) { state.talk.chars = Math.min(n, state.talk.chars + dt * 1000 / Math.max(5, Number(NPC_TALK.typeSpeed) || 24)); renderText(); }
       }
       if (state.moveWait && !state.moveWait.target && state.time >= state.waitUntil) state.moveWait = null;
+      if (state.play && !state.ending) tickPlay(dt);   // 自由行動：玩家操控角色走動
       if (state.ending) {
         const e = state.ending; e.t += dt;
         state.black = { from: e.from, to: 1, t: e.t, dur: END_FADE };
@@ -721,10 +741,11 @@ const StoryKai = (() => {
     for (const b of state.blood) if (b.t < .12) b.t += dt;
     state.fx = state.fx.filter(f => f.t < fxTime(f));
     updateWorldEffects(dt); updateLightFlashes(dt);
-    if (typeof updateFlickerLights === 'function') updateFlickerLights(dt);
+    if (typeof updateFlickerLights === 'function') updateFlickerLights(dt, true);   // 劇情中：日光燈一直亮，不閃不劈啪，嗡嗡聲小聲一半
     paintLayers(); applyCam(); draw();
   }
   function tickActor(a, dt) {
+    if (!a.target && !(state.play && state.play.a === a)) a.moving = false;   // 自由行動結束：放開按鍵時還在走的樣子要停下來
     a.anim += dt * (a.animRate || 1);   // 跑步時腳步快一點、慢走時慢一點
     if (a.hopT > 0) a.hopT = Math.max(0, a.hopT - dt);
     if (a.trembleLeft > 0 && (a.trembleLeft -= dt) <= 0) { a.trembleLeft = 0; a.tremble = 0; }   // 角色震動時間到
@@ -913,7 +934,8 @@ const StoryKai = (() => {
     if (!state) return;
     const carried = state.actors.filter(a => a.light && !a.hidden).map(a => ({ x: a.x, y: a.y, r: a.light * CELL }));   // 角色演出「光源」：跟著人走的光
     const glowLights = state.glows.map(g => ({ x: g.x, y: g.y, r: g.r }));   // ＋光源：開了後室黑幕時也照得亮
-    lightsCache = [...state.lights, ...carried, ...glowLights, ...(typeof flickerLightSources === 'function' ? flickerLightSources() : []), ...(typeof poweredLightSources === 'function' ? poweredLightSources() : [])];
+    lightsCache = [...state.lights, ...carried, ...glowLights, ...(typeof flickerLightSources === 'function' ? flickerLightSources() : []), ...(typeof poweredLightSources === 'function' ? poweredLightSources() : []),
+      ...flashlightSources(), ...litLampSources()];   // 角色的手電筒、自由行動時亮起來的壁燈
     computeLightField(); computeFlashField();
     ctx.clearRect(0, 0, cv.width, cv.height); ctx.save();
     ctx.scale(VIEW_SCALE, VIEW_SCALE); ctx.translate(-cam.x, -cam.y); ctx.imageSmoothingEnabled = false;
@@ -934,13 +956,249 @@ const StoryKai = (() => {
     drawMapTop(ctx);
     drawWorldEffects();
     drawFx('world');
+    drawStoryFog();   // 濃霧：畫在黑幕前面（暗的地方還是黑的，手電筒照過去才看得到霧）
     drawDarkness();
     if (typeof drawPoweredLights === 'function') drawPoweredLights(ctx);
     if (typeof drawFlickerLights === 'function') drawFlickerLights(ctx);
     drawGlows();
     drawFx('top');
+    drawFogVeil();    // 走進濃霧深處：整個畫面被霧蓋住
     drawFixedVignette();
     ctx.restore();
+  }
+
+  // ===================== 自由行動 =====================
+  // 指令「自由行動」：劇情停在這一行，玩家用 WASD／方向鍵操控 who 那個角色，鏡頭跟著走。
+  //   ・門（後室木門這類 data/doors.js 的門）前按 Space：出口那扇門＝進去（劇情接著跑下一行）；其他門＝鎖住了，角色自言自語
+  //   ・壁燈（森林的木柱吊燈，js/lighting.js 的 MAP_LAMP_TILES）：走近就亮，亮了不會熄
+  //   ・濃霧（fogL／fogR／fogU／fogD 四個範圍）：越往外走霧越濃，走到最外側就從對面的霧裡出來（被困在這張地圖）
+  const playKeys = new Set();   // 自由行動中按著的方向鍵
+  const KEY_DIR = { w: 'up', arrowup: 'up', s: 'down', arrowdown: 'down', a: 'left', arrowleft: 'left', d: 'right', arrowright: 'right' };
+  let aimAt = null, aimByMouse = false;   // 手電筒跟著滑鼠：滑鼠動了就跟滑鼠，用鍵盤走路就改回照走的方向
+  const footAudio = { a: null };
+  function stopPlaySteps() { playKeys.clear(); if (footAudio.a) footAudio.a.pause(); }
+  function startPlay(s) {
+    const a = actor(s.who); if (!a) return;
+    state.fogs = {}; for (const k of Object.keys(FOG_KEYS)) if (Array.isArray(s[k]) && s[k].length === 4) state.fogs[k] = s[k];
+    if (state.skipping) {   // 快轉（從後面的行預覽）：直接當作已經走到出口
+      for (const pt of s.opens || []) { const d = nearDoor(pt); if (d) setDoorOpen(d, true, true); }   // 能打開的門當作已經打開過
+      if (s.exit) { a.x = s.exit[0] * CELL; a.y = s.exit[1] * CELL; a.dir = 'back'; }
+      a.hidden = false; return;
+    }
+    leaveSeat(a); a.target = null; a.path = []; a.moving = false;
+    if (a.hidden) { a.hidden = false; a.alpha = 0; a.fade = 1; }
+    state.camMove = null; playKeys.clear(); aimByMouse = false;
+    state.play = { step: s, a, camW: state.cam.w, loops: 0, loopLine: false, tried: new Set(), wasIn: null };
+  }
+  // 這一點（像素）在某個濃霧範圍裡有多深：0＝霧的入口那一邊、1＝最外側；不在範圍裡＝-1
+  function fogDepth(key, x, y) {
+    const b = state.fogs?.[key]; if (!b) return -1;
+    const cx = x / CELL, cy = y / CELL, [bx, by, bw, bh] = b;
+    if (cx < bx || cx > bx + bw || cy < by || cy > by + bh) return -1;
+    const side = FOG_KEYS[key];
+    return clamp(side === 'left' ? (bx + bw - cx) / bw : side === 'right' ? (cx - bx) / bw : side === 'up' ? (by + bh - cy) / bh : (cy - by) / bh, 0, 1);
+  }
+  function deepestFog(x, y) {   // 這一點在哪個霧裡、有多深
+    let best = null;
+    for (const k of Object.keys(state.fogs || {})) { const d = fogDepth(k, x, y); if (d >= 0 && (!best || d > best.d)) best = { k, d }; }
+    return best;
+  }
+  // 走路會不會撞到：跟遊戲裡溫特走路用同一套判定（js/game.js 的 playerBlocked）；出錯就退回簡單的格子判定
+  function walkBlocked(a, x, y) {
+    try { if (typeof playerBlocked === 'function') return playerBlocked(x, y, a); } catch (e) { /* 劇情裡沒有戰場資料：改用下面的 */ }
+    const r = typeof PLAYER !== 'undefined' ? PLAYER.r : 10;
+    return [[-r, -r], [r, -r], [-r, r], [r, r]].some(([ox, oy]) => !open(...cellAt(x + ox, y + oy)));
+  }
+  function freeSpotNear(a, x, y, box) {   // 被濃霧送過去時，找離目標最近、站得下的地方（不能跑出那個霧的範圍）
+    const inBox = (px, py) => !box || (px >= box[0] * CELL && px <= (box[0] + box[2]) * CELL && py >= box[1] * CELL && py <= (box[1] + box[3]) * CELL);
+    for (let rad = 0; rad <= CELL * 4; rad += CELL / 4) {
+      const n = rad ? Math.max(8, Math.round(rad / 6)) : 1;
+      for (let i = 0; i < n; i++) {
+        const t = i / n * Math.PI * 2, px = x + Math.cos(t) * rad, py = y + Math.sin(t) * rad;
+        if (inBox(px, py) && !walkBlocked(a, px, py)) return [px, py];
+      }
+    }
+    return null;
+  }
+  function wrapThroughFog(P, key) {   // 走到霧的最外側：從對面的霧出來，站在差不多深、差不多相對位置的地方
+    const to = FOG_PAIR[key], from = state.fogs[key], dest = state.fogs[to]; if (!dest) return false;
+    const a = P.a, side = FOG_KEYS[to], horiz = side === 'left' || side === 'right';
+    const cross = horiz ? (a.y / CELL - from[1]) / from[3] : (a.x / CELL - from[0]) / from[2];   // 跟走的方向垂直那一邊的相對位置（0～1）
+    const [bx, by, bw, bh] = dest, k = PLAY.arriveAt;
+    const tx = horiz ? (side === 'left' ? bx + bw * (1 - k) : bx + bw * k) : bx + bw * clamp(cross, 0, 1);
+    const ty = horiz ? by + bh * clamp(cross, 0, 1) : (side === 'up' ? by + bh * (1 - k) : by + bh * k);
+    const spot = freeSpotNear(a, tx * CELL, ty * CELL, dest); if (!spot) return false;
+    [a.x, a.y] = spot;
+    state.cam.x = a.x / CELL; state.cam.y = a.y / CELL;   // 鏡頭直接跟過去（霧很濃，看不出來）
+    P.loops++; if (P.loops === 1) P.loopLine = true;      // 第一次繞回來：走出霧之後自言自語一句
+    return true;
+  }
+  // 自由行動時角色自己說的話（借用對白框，按 Space／點一下關掉）
+  function selfTalk(P, text) {
+    if (!text) return;
+    const step = { who: P.a.no, text };
+    state.talk = { step, chars: 0 }; setSpeaker(step); showBox(true); renderText();
+  }
+  // 地圖上的門（data/doors.js 的門，「只是圖片」的也算）：門板正下方的位置（像素）
+  function doorSpots() {
+    const out = [];
+    if (typeof DOOR_TILES === 'undefined' || !MAP) return out;
+    const ox = typeof OX !== 'undefined' ? OX : 0, oy = typeof OY !== 'undefined' ? OY : 0;
+    for (const s of MAP.stamps || []) {
+      if (!DOOR_TILES[s.id]) continue;
+      const t = mapTileById(s.id); if (!t) continue;
+      out.push({ s, x: ox + (s.c + mapStampW(s, t) / 2) * CELL + (s.ox || 0), y: oy + (s.r + mapStampH(s, t)) * CELL + (s.oy || 0) });
+    }
+    return out;
+  }
+  function exitDoor(P) {   // 出口那扇門：離「出口」那一點最近的門（3 格以內）
+    const e = P.step.exit; if (!e) return null;
+    let best = null, bd = CELL * 3;
+    for (const d of doorSpots()) { const dd = Math.hypot(d.x - e[0] * CELL, d.y - e[1] * CELL); if (dd < bd) { bd = dd; best = d; } }
+    return best;
+  }
+  function playInteract() {   // 自由行動中按 Space
+    const P = state.play, a = P.a, ex = exitDoor(P);
+    if (P.step.exit && Math.hypot(a.x - P.step.exit[0] * CELL, a.y - P.step.exit[1] * CELL) < PLAY.exit * CELL) { finishPlay(P); return; }
+    let best = null, bd = PLAY.talk * CELL;
+    for (const d of doorSpots()) { const dd = Math.hypot(d.x - a.x, d.y - a.y); if (dd < bd) { bd = dd; best = d; } }
+    if (!best) return;
+    if (ex && best.s === ex.s) { finishPlay(P); return; }
+    // 「能打開的門」（編輯器裡點過的門）：按一下就打開、可以走過去；已經開了就不用再說話
+    const md = typeof mapDoors !== 'undefined' ? mapDoors.find(d => d.stamp === best.s) : null;
+    if (md && (P.step.opens || []).some(pt => nearDoor(pt) === md)) { if (!md.open) setDoorOpen(md, true); return; }
+    if (md && md.open) return;
+    if (typeof sfx === 'function') sfx('TryingToOpenDoor');   // 轉門把轉不開的聲音
+    const again = P.tried.has(best.s); P.tried.add(best.s);
+    selfTalk(P, again ? (P.step.lockAgain || PLAY_LINES.lockAgain) : (P.step.lock || PLAY_LINES.lock));
+  }
+  function finishPlay(P) {   // 走進出口：結束自由行動，劇情接著跑下一行
+    if (typeof sfx === 'function') sfx(DOOR_TILES?.[exitDoor(P)?.s.id]?.sound || 'backroomDoor');
+    P.a.moving = false; state.play = null; stopPlaySteps();
+  }
+  function tickPlay(dt) {
+    const P = state.play, a = P.a;
+    if (state.talk) { a.moving = false; playFootsteps(false); return; }   // 說話中不能走
+    const dx = (playKeys.has('right') ? 1 : 0) - (playKeys.has('left') ? 1 : 0), dy = (playKeys.has('down') ? 1 : 0) - (playKeys.has('up') ? 1 : 0);
+    a.moving = !!(dx || dy);
+    if (a.moving) {
+      aimByMouse = false;
+      if (Math.abs(dx) >= Math.abs(dy) && dx) a.dir = dx < 0 ? 'left' : 'right'; else if (dy) a.dir = dy < 0 ? 'back' : 'front';
+      const len = Math.hypot(dx, dy), step = (typeof PLAYER !== 'undefined' ? PLAYER.speed : 160) * PLAY.speed * dt;
+      const nx = a.x + dx / len * step, xHit = !!dx && walkBlocked(a, nx, a.y);
+      if (dx && !xHit) a.x = nx;
+      const ny = a.y + dy / len * step, yHit = !!dy && walkBlocked(a, a.x, ny);
+      if (dy && !yHit) a.y = ny;
+      // 正面被擋住：往旁邊挪一點看過不過得去（走進一格寬的門口、繞過牆角，不用對得很準，最多挪 32 像素；跟遊戲的 slideIntoGap 一樣）
+      if ((xHit && !dy) || (yHit && !dx)) slideGap(a, xHit ? 'x' : 'y', xHit ? nx - a.x : ny - a.y, step);
+      // 往出口的門走（按著往上）：走到門前就進去
+      const e = P.step.exit;
+      if (e && dy < 0 && Math.hypot(a.x - e[0] * CELL, a.y - e[1] * CELL) < PLAY.exit * CELL * .7) { finishPlay(P); return; }
+    }
+    playFootsteps(a.moving);
+    // 濃霧：走到最外側就被送到對面
+    const fog = deepestFog(a.x, a.y);
+    if (fog && fog.d >= PLAY.wrapAt) wrapThroughFog(P, fog.k);
+    const now = deepestFog(a.x, a.y);
+    if (P.loopLine && (!now || now.d < .35)) { P.loopLine = false; selfTalk(P, P.step.loop || PLAY_LINES.loop); }   // 走出霧了才說
+    // 壁燈：走近就亮（亮了不會熄）
+    if (P.step.lamps !== false) for (const L of lampSpots()) if (!state.lampsLit.has(L.key) && Math.hypot(L.x - a.x, L.y - a.y) < PLAY.lamp * CELL) state.lampsLit.set(L.key, state.time);
+    // 鏡頭跟著角色
+    const k = Math.min(1, dt * PLAY.camFollow);
+    state.cam = { x: state.cam.x + (a.x / CELL - state.cam.x) * k, y: state.cam.y + (a.y / CELL - 1 - state.cam.y) * k, w: P.camW };
+  }
+  function slideGap(a, axis, move, step) {
+    for (let off = 2; off <= 32; off += 2) for (const sign of [-1, 1]) {
+      const sx = axis === 'y' ? sign * off : 0, sy = axis === 'x' ? sign * off : 0;
+      if (walkBlocked(a, a.x + sx + (axis === 'x' ? move : 0), a.y + sy + (axis === 'y' ? move : 0)) || walkBlocked(a, a.x + sx, a.y + sy)) continue;
+      const k = Math.min(step, off);
+      if (axis === 'y') a.x += sign * k; else a.y += sign * k;
+      return;
+    }
+  }
+  function playFootsteps(on) {   // 腳步聲：用池核那種有回音的腳步（音效編輯器的 FootstepEcho），沒有就用一般的
+    if (!footAudio.a) {
+      const file = (typeof footSoundFile === 'function' && footSoundFile('FootstepEcho')) || 'Sound effects/環境/腳步/footsteps01.mp3';
+      footAudio.a = Object.assign(new Audio(file), { loop: true });
+    }
+    const f = footAudio.a;
+    f.volume = muted() ? 0 : clamp(.5 * sfxMaster(), 0, 1);
+    if (on && f.paused) f.play().catch(() => {}); else if (!on && !f.paused) f.pause();
+  }
+  // ---- 手電筒：角色演出「手電筒」開著的人，朝面向的方向（自由行動時跟著滑鼠或走的方向）照出扇形光 ----
+  function flashlightSources() {
+    const out = [], dy = typeof FLASH_BEAM !== 'undefined' ? FLASH_BEAM.dy : 2;
+    for (const a of state.actors) {
+      if (!a.flash || a.hidden) continue;
+      let ang = FACE_ANGLE[a.dir] ?? Math.PI / 2;
+      if (state.play?.a === a && aimByMouse && aimAt && typeof clientToWorld === 'function') {
+        const w = clientToWorld(aimAt.x, aimAt.y); if (Math.hypot(w.x - a.x, w.y - a.y) > 8) ang = Math.atan2(w.y - (a.y + dy), w.x - a.x);
+      }
+      out.push({ x: Math.round(a.x), y: Math.round(a.y + dy), r: STORY_FLASHLIGHT.r, smooth: true, cone: { ang: Math.round(ang * 100) / 100, half: STORY_FLASHLIGHT.half * Math.PI / 180 },
+        storyBeam: true, holder: { x: a.x, y: a.y } });   // storyBeam、holder：js/equipment.js 照這個畫平滑的光束、身邊的光暈
+    }
+    return out;
+  }
+  // ---- 壁燈：森林的木柱吊燈（js/lighting.js 的 MAP_LAMP_TILES）。劇情裡平常是暗的，自由行動時走近才亮 ----
+  let lampCache = null;
+  function lampSpots() {
+    if (lampCache && lampCache.map === MAP) return lampCache.list;
+    const list = [];
+    if (MAP && typeof lightStampSpecs === 'function') {
+      const ox = typeof OX !== 'undefined' ? OX : 0, oy = typeof OY !== 'undefined' ? OY : 0;
+      for (const { s, t, spec } of lightStampSpecs().lamps) {
+        const x0 = ox + s.c * CELL + (s.ox || 0), y0 = oy + s.r * CELL + (s.oy || 0), w = mapStampW(s, t) * CELL, h = mapStampH(s, t) * CELL;
+        spec.lamps.forEach(([fx, fy], i) => list.push({ key: s, i, x: x0 + w * (s.fx ? 1 - fx : fx), y: y0 + h * (s.fy ? 1 - fy : fy), r: spec.r, lantern: !!spec.lantern, phase: s.c * 7 + s.r * 13 + i }));
+      }
+    }
+    lampCache = { map: MAP, list };
+    return list;
+  }
+  function litLampSources() {
+    if (!state.lampsLit.size) return [];
+    const out = [];
+    for (const L of lampSpots()) {
+      const at = state.lampsLit.get(L.key); if (at == null) continue;
+      const t = (state.time - at) / PLAY.lampOn;
+      // 亮起來：前面一小段閃幾下（像接觸不良），之後穩定亮著
+      const k = t >= 1 ? 1 : t < 0 ? 0 : (Math.sin(t * 40) > .2 ? .35 + t * .65 : .08);
+      out.push({ x: L.x, y: L.y, visualX: L.x, visualY: L.y, r: L.r, intensity: k, warm: true, single: true, lantern: L.lantern, phase: L.phase });
+    }
+    return out;
+  }
+  // ---- 濃霧 ----
+  function drawStoryFog() {
+    if (!state.fogs) return;
+    const T = state.time, puff = i => typeof fogPuffImg === 'function' && typeof FOG !== 'undefined' ? fogPuffImg(i) : null;
+    for (const key of Object.keys(state.fogs)) {
+      const [bx, by, bw, bh] = state.fogs[key].map(v => v * CELL), side = FOG_KEYS[key];
+      ctx.save(); ctx.beginPath(); ctx.rect(bx - CELL, by - CELL, bw + CELL * 2, bh + CELL * 2); ctx.clip();
+      // 底下一層：越往外越濃的霧色
+      const g = side === 'left' ? ctx.createLinearGradient(bx + bw, 0, bx, 0) : side === 'right' ? ctx.createLinearGradient(bx, 0, bx + bw, 0) : side === 'up' ? ctx.createLinearGradient(0, by + bh, 0, by) : ctx.createLinearGradient(0, by, 0, by + bh);
+      const [r, gg, b] = PLAY.veil;
+      g.addColorStop(0, `rgba(${r},${gg},${b},0)`); g.addColorStop(.45, `rgba(${r},${gg},${b},.35)`); g.addColorStop(1, `rgba(${r},${gg},${b},.92)`);
+      ctx.fillStyle = g; ctx.fillRect(bx, by, bw, bh);
+      // 上面一層：一團團慢慢飄的霧（外側的霧團比較濃）
+      const step = CELL * 1.6;
+      for (let y = by; y < by + bh; y += step) for (let x = bx; x < bx + bw; x += step) {
+        const seed = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453, rr = seed - Math.floor(seed);
+        const px = x + Math.sin(T * .35 + rr * 9) * CELL * .8, py = y + Math.cos(T * .27 + rr * 7) * CELL * .5;
+        const d = fogDepth(key, px, py); if (d < 0) continue;
+        const im = puff(Math.floor(rr * 4)), size = CELL * (3 + rr * 2);
+        ctx.globalAlpha = Math.min(1, d * 1.3) * (.5 + rr * .4);
+        if (im) ctx.drawImage(im, px - size / 2, py - size / 2, size, size);
+        else { const rg = ctx.createRadialGradient(px, py, 0, px, py, size / 2); rg.addColorStop(0, `rgba(${r},${gg},${b},.5)`); rg.addColorStop(1, `rgba(${r},${gg},${b},0)`); ctx.fillStyle = rg; ctx.fillRect(px - size / 2, py - size / 2, size, size); }
+      }
+      ctx.restore();
+    }
+  }
+  function drawFogVeil() {   // 自由行動的角色走進霧裡：整個畫面慢慢被霧蓋住，最外側幾乎全白（被送到對面的那一下看不出來）
+    const a = state.play?.a, fog = a && state.fogs ? deepestFog(a.x, a.y) : null;
+    const want = fog ? PLAY.veilMax * smooth(clamp((fog.d - .15) / (PLAY.wrapAt - .15), 0, 1)) : 0;
+    state.veil += (want - state.veil) * .2;
+    if (state.veil < .01) return;
+    const [r, g, b] = PLAY.veil;
+    ctx.fillStyle = `rgba(${r},${g},${b},${state.veil.toFixed(3)})`; ctx.fillRect(cam.x - 2, cam.y - 2, viewW() + 4, viewH() + 4);
   }
 
   // ---- 背景音樂、音效（音檔在專案資料夾裡，例如 music/xxx.mp3）----
@@ -1027,7 +1285,7 @@ const StoryKai = (() => {
   }
   function leave() {
     if (!state && !ui) return;
-    stopBgm(0); stopSound(true, 0); storyFlicker(false); clearInput(); state = null;
+    stopBgm(0); stopSound(true, 0); storyFlicker(false); clearInput(); stopPlaySteps(); state = null;
     if (ui) { ui.hidden = true; el('storyKaiEnd').hidden = true; }
     document.body.classList.remove('story-scene');
     if (box()) { box().classList.add('hidden'); box().classList.remove('story-narration', 'story-noface', 'story-kai-shake'); }
@@ -1078,13 +1336,19 @@ const StoryKai = (() => {
     wakeSound();
     if (['F5', 'F9', 'F12'].includes(e.key) || ((e.ctrlKey || e.metaKey) && ['r', 'l', 'w'].includes(e.key.toLowerCase()))) return;
     e.preventDefault(); e.stopImmediatePropagation();
+    const dir = KEY_DIR[e.key.toLowerCase()];
+    if (dir && state?.play) { playKeys.add(dir); return; }   // 自由行動：WASD／方向鍵走路
     if (e.repeat) return;
     if (e.key === ' ' || e.key === 'Enter') {
       const b = document.activeElement?.closest('[data-kai-action]');
-      if (b && b.getClientRects().length) action(b.dataset.kaiAction); else if (state?.playing) next(); else if (!state?.ended) start();
+      if (b && b.getClientRects().length) action(b.dataset.kaiAction);
+      else if (state?.play && !state.talk) playInteract();   // 自由行動：門前按 Space＝開門
+      else if (state?.playing) next(); else if (!state?.ended) start();
     }
   }, true);
-  window.addEventListener('keyup', e => { if (on()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  window.addEventListener('keyup', e => { if (on()) { e.preventDefault(); e.stopImmediatePropagation(); const dir = KEY_DIR[e.key.toLowerCase()]; if (dir) playKeys.delete(dir); } }, true);
+  window.addEventListener('blur', () => playKeys.clear());
+  window.addEventListener('pointermove', e => { if (on() && state?.play) { aimAt = { x: e.clientX, y: e.clientY }; aimByMouse = true; } });   // 自由行動：手電筒跟著滑鼠
   for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'contextmenu', 'wheel', 'dblclick', 'touchstart']) {
     window.addEventListener(type, e => { if (on()) wakeSound(); if (on() && el('wrap')?.contains(e.target) && !e.target.closest('[data-kai-action]')) { e.preventDefault(); e.stopImmediatePropagation(); } }, { capture: true, passive: false });
   }

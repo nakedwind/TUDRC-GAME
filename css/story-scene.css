@@ -161,3 +161,11 @@ body.story-scene #dialogueBox.story-anger #storyPortraitEmote {
 @keyframes story-record-in { from { opacity:0; translate:-14px 0; } to { opacity:1; translate:0 0; } }
 @media (prefers-reduced-motion: reduce) { #storyMeter, #storyRecords, #storyRecords li { animation:none; } #storyFilter { transition:none; } }
 @media (max-width:620px) { #storyMeter { top:16%; } #storyMeter b { font-size:26px; } #storyRecords { width:86%; } #storyRecords li { font-size:12px; } }
+
+/* 自由行動的提示「可以自由走動了」（js/story-scene.js 的 updateWalkHint）：畫面下方中間，淡入淡出 */
+#storyWalkHint { position: absolute; z-index: 3; left: 50%; bottom: 9%; transform: translate(-50%, 8px); display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 9px 20px 10px; border-radius: 10px; background: rgba(12, 16, 22, .82); border: 1.5px solid rgba(143, 211, 255, .7); color: #e6ebf2;
+  font: 600 14px "Microsoft JhengHei", "Noto Sans TC", sans-serif; pointer-events: none; opacity: 0; transition: opacity .6s, transform .6s; white-space: nowrap; }
+#storyWalkHint.on { opacity: 1; transform: translate(-50%, 0); }
+#storyWalkHint b { font-size: 16px; color: #ffe9a8; letter-spacing: 1px; }
+#storyWalkHint kbd { display: inline-block; padding: 0 5px; margin: 0 2px; border-radius: 4px; border: 1px solid rgba(230, 235, 242, .5); background: rgba(255, 255, 255, .08); font: inherit; font-size: 12px; }

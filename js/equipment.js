@@ -200,7 +200,9 @@ function squadEquipLights() {
   return L;
 }
 // 這一幀所有「平滑畫法」的裝備燈：溫特的頭燈、手電筒＋隊員的頭盔光（隊員的光從這一幀的光源清單 lightsCache 拿，不重找一次）
-const allEquipLights = () => equipLight().concat(typeof lightsCache !== 'undefined' ? lightsCache.filter(l => l.squad) : []);
+// storyBeam＝回憶劇情裡角色拿的手電筒（js/story-kai.js 的 flashlightSources）：holder＝拿手電筒的人站在哪（光暈、身體遮罩照這個人畫，不是溫特）
+const allEquipLights = () => equipLight().concat(typeof lightsCache !== 'undefined' ? lightsCache.filter(l => l.squad || l.storyBeam) : []);
+const beamHolder = l => l.holder || (G && G.player);   // 這道光束是誰拿著的（沒寫＝溫特）
 // 手電筒光束的外觀：dy＝起點在溫特腳底往上／下幾像素（手的高度）；r0＝起點離手多遠（圓弧，不是尖角）；
 // body＝溫特身體的範圍（橢圓：中心往上 cy、半寬 rx、半高 ry；soft＝柔邊往外延伸幾倍），暖黃色那層在這裡慢慢淡掉，不會壓在溫特身上
 // color＝光的顏色（偏暖黃）、alpha＝暖黃色那層多濃、reveal＝把黑幕掀開多少（1＝全亮）
@@ -241,9 +243,8 @@ function flashBeamTexture(R, half, r0) {
 // js/lighting.js 的 drawDarkness 拿它把黑幕挖開；回傳 null＝頭燈、手電筒都沒有
 const beamLayer = { cv: document.createElement('canvas'), mask: document.createElement('canvas') };
 function flashlightBeamLayer(mask) {
-  const lights = allEquipLights(), l = lights.find(x => x.cone && !x.squad), helmets = lights.filter(x => x.helmet);
-  if (!l && !helmets.length) return null;
-  const p = G.player;
+  const lights = allEquipLights(), cones = lights.filter(x => x.cone && !x.squad), helmets = lights.filter(x => x.helmet);
+  if (!cones.length && !helmets.length) return null;
   const x0 = Math.floor(cam.x) - 2, y0 = Math.floor(cam.y) - 2, W = Math.ceil(viewW()) + 4, H = Math.ceil(viewH()) + 4;
   const cv2 = beamLayer.cv; if (cv2.width !== W || cv2.height !== H) { cv2.width = W; cv2.height = H; }
   const c2 = cv2.getContext('2d');
@@ -256,7 +257,7 @@ function flashlightBeamLayer(mask) {
     g.addColorStop(0, col(b)); g.addColorStop(HELMET_LIGHT.core, col(.92 * b)); g.addColorStop(.75, col(.35 * b)); g.addColorStop(1, col(0));
     c2.fillStyle = g; c2.beginPath(); c2.arc(helmet.x, helmet.y, hr, 0, Math.PI * 2); c2.fill();
   }
-  if (l) drawFlashlightShape(c2, l, p, col);
+  for (const l of cones) { const p = beamHolder(l); if (p) drawFlashlightShape(c2, l, p, col); }   // 遊戲裡只有溫特一道；回憶劇情可能好幾個人一起拿
   // 牆後面不亮：照得到的格子（一格一像素）平滑放大後，只留重疊的部分
   const m = beamLayer.mask; if (m.width !== COLS || m.height !== ROWS) { m.width = COLS; m.height = ROWS; }
   const mc = m.getContext('2d'), mi = mc.createImageData(COLS, ROWS);
@@ -289,7 +290,8 @@ function equipLightAt(x, y) {
       const t = Math.hypot(x - l.x, y - l.y) / (l.r * HELMET_LIGHT.size);
       k = Math.max(k, (l.bright ?? 1) * (t >= 1 ? 0 : t <= HELMET_LIGHT.core ? 1 : 1 - (t - HELMET_LIGHT.core) / (1 - HELMET_LIGHT.core)));
     } else if (l.cone) {
-      const p = G.player, hx = p.x, hy = p.y + FLASH_BEAM.body.cy;
+      const p = beamHolder(l); if (!p) continue;
+      const hx = p.x, hy = p.y + FLASH_BEAM.body.cy;
       const ht = Math.hypot((x - hx) / FLASH_BEAM.halo, (y - hy) / (FLASH_BEAM.halo * FLASH_BEAM.haloTall));
       if (ht < 1) k = Math.max(k, .85 * (1 - ht));
       const R = l.r * .95, dx = x - l.x, dy = y - l.y, dist = Math.hypot(dx, dy); if (dist > R) continue;
@@ -304,17 +306,23 @@ function equipLightAt(x, y) {
 const beamTint = document.createElement('canvas');
 function drawFlashlightBeam(ctx, beam) {
   if (!beam) return;
-  const p = G.player, b = FLASH_BEAM.body, W = beam.cv.width, H = beam.cv.height;
+  const b = FLASH_BEAM.body, W = beam.cv.width, H = beam.cv.height;
   if (beamTint.width !== W || beamTint.height !== H) { beamTint.width = W; beamTint.height = H; }
   const t = beamTint.getContext('2d');
   t.setTransform(1, 0, 0, 1, 0, 0); t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, W, H);
   t.drawImage(beam.cv, 0, 0);
   // 身體：橢圓形的柔邊遮罩（中間全挖、往外慢慢恢復），用圓形漸層再壓扁成橢圓
+  // 遊戲裡是溫特；回憶劇情裡是每個拿手電筒的人（js/story-kai.js）
+  const bodies = (G && G.player ? [G.player] : []).concat(allEquipLights().filter(l => l.storyBeam && l.holder).map(l => l.holder));
   t.globalCompositeOperation = 'destination-out';
-  t.translate(p.x - beam.x, p.y + b.cy - beam.y); t.scale(1, b.ry / b.rx);
-  const R = b.rx * b.soft, g = t.createRadialGradient(0, 0, 0, 0, 0, R);
-  g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.45, 'rgba(0,0,0,.9)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-  t.fillStyle = g; t.beginPath(); t.arc(0, 0, R, 0, Math.PI * 2); t.fill();
+  const R = b.rx * b.soft;
+  for (const p of bodies) {
+    t.setTransform(1, 0, 0, 1, 0, 0);
+    t.translate(p.x - beam.x, p.y + b.cy - beam.y); t.scale(1, b.ry / b.rx);
+    const g = t.createRadialGradient(0, 0, 0, 0, 0, R);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.45, 'rgba(0,0,0,.9)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    t.fillStyle = g; t.beginPath(); t.arc(0, 0, R, 0, Math.PI * 2); t.fill();
+  }
   ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = FLASH_BEAM.alpha;
   ctx.drawImage(beamTint, beam.x, beam.y);
   ctx.restore();

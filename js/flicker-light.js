@@ -15,6 +15,7 @@ const FLICKER = {
   sparkEvery: [15, 60],            // 每隔幾秒噴一次火花
   humRange: 18,                     // 幾格內聽得到嗡嗡聲
   humVolume: 0.08,                 // 嗡嗡聲最大音量（小數要寫成 0.15 這樣，只能有一個小數點）
+  storyHum: 0.5,                   // 劇情播放中嗡嗡聲變成幾倍（0.5＝小聲一半；劇情裡燈也不閃、不劈啪）
   silent: false,                   // true＝嗡嗡聲、跳電聲都不出聲（回憶劇情的特效會用，燈還是照樣閃）
   humFade: 0,                      // 嗡嗡聲變大變小要幾秒（0＝很快；回憶劇情的特效要慢慢淡出時才設）
   // 其他長得不一樣的燈管：檔名 → 燈管在圖片裡的位置（寬、高的比例）、燈管半長（寬的比例）、光暈圖（疊在燈上、跟著亮暗）
@@ -69,8 +70,11 @@ function flickerLights() {
 // ---- 每幀更新（在 update 裡呼叫）----
 // 這張地圖的異質核心被打破了：日光燈穩定下來，一直亮著
 const flickerStable = () => !!(G && G.cores && G.cores.some(c => c.dead));
-function updateFlickerLights(dt) {
-  const stable = flickerStable();
+// calm＝劇情播放中：日光燈一直亮著，不閃、不跳電、不噴火花（沒有劈啪聲），嗡嗡聲也小聲一半（FLICKER.storyHum）
+let flickerCalm = false;
+function updateFlickerLights(dt, calm) {
+  flickerCalm = !!calm;
+  const stable = flickerStable() || flickerCalm;
   for (const L of flickerLights()) {
     if (typeof inHiddenArea === 'function' && inHiddenArea(L.x, L.y)) { L.flick = null; L.on = false; L.level = 0; continue; }   // 還沒炸開的隱藏區：不亮、不跳電、沒有嗡嗡聲
     if (L.powered && !mapPowerIsOn(L.circuit)) { L.flick = null; L.on = false; L.level = 0; L.powerOff = true; continue; }   // 電源關掉：不亮、不閃、沒有嗡嗡聲
@@ -101,6 +105,7 @@ function updateFlickerLights(dt) {
         L.flick = { t: 0, steps };
       }
     }
+    if (flickerCalm) { L.flick = null; L.on = true; L.level = 1; continue; }
     L.sparkT -= dt;
     if (L.sparkT <= 0) { L.sparkT = flickRand(FLICKER.sparkEvery); zapSpark(L, 4 + Math.floor(Math.random() * 4)); }
     L.level = L.on ? .88 + .12 * Math.sin(performance.now() / 1000 * 47 + L.seed) : 0;   // 亮著時也有細微的電流抖動
@@ -192,7 +197,7 @@ function updateFlickerHum() {
   if (!best && !humAudio) return;
   const h = humContext(); if (!h) return;
   const enabled = (typeof SFX === 'undefined' || SFX.enabled) && !(typeof previewBgMuted === 'function' && previewBgMuted());   // 編輯器的預覽視窗可以關掉背景音（js/preview-mute.js）
-  const vol = enabled ? best * best * FLICKER.humVolume * ((typeof SFX !== 'undefined' ? SFX.volume : .35) / .35) : 0;
+  const vol = enabled ? best * best * FLICKER.humVolume * (flickerCalm ? FLICKER.storyHum : 1) * ((typeof SFX !== 'undefined' ? SFX.volume : .35) / .35) : 0;
   h.out.gain.setTargetAtTime(vol, h.ctx.currentTime, FLICKER.humFade > 0 ? FLICKER.humFade / 3 : .05);   // setTargetAtTime 的時間常數：大約 3 倍的時間才幾乎到目標
 }
 // 保險：遊戲邏輯沒在跑（換地圖、結算畫面、選單開著…）或回到安全區時，嗡嗡聲不會停在上一次的音量

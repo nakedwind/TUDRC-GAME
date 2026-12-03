@@ -1,9 +1,10 @@
-/* 角色資料頁：草稿只存在瀏覽器；匯出時保留其他角色與所有對話。 */
+/* 角色資料頁：改的東西先存成瀏覽器草稿；按「💾 存到專案」（js/project-save.js）直接寫進 data/characters.js，遊戲重新整理就生效。匯出時保留其他角色與所有對話。 */
 const CHARACTER_DRAFT_KEY = 'tudrc-character-editor-v1';
 const cloneCharacterData = value => JSON.parse(JSON.stringify(value));
 const fighterIds = Object.keys(CHARACTERS).filter(id => id === 'winter' || !!CHARACTERS[id].combat);
 let charactersDraft = cloneCharacterData(CHARACTERS);
-let selectedCharacterId = fighterIds[0];
+// 網址帶 ?char=隊員id（例如從 Y102 編輯器的「到角色資料頁修改」點過來）：直接選那位
+let selectedCharacterId = (() => { try { const q = new URLSearchParams(location.search).get('char'); return fighterIds.includes(q) ? q : fighterIds[0]; } catch (_) { return fighterIds[0]; } })();
 
 const FIELD_LABELS = {
   name:'名稱', sprite:'角色圖片資料夾', rank:'等級', role:'戰鬥定位', ability:'能力',
@@ -59,8 +60,8 @@ function saveDraft() {
   const edits = Object.fromEntries(fighterIds.map(id => [id, editablePart(charactersDraft[id])]));
   try {
     localStorage.setItem(CHARACTER_DRAFT_KEY, JSON.stringify(edits));
-    setCharacterStatus('已自動儲存在這台瀏覽器。下載檔案後才會套用到遊戲。');
-  } catch (_) { setCharacterStatus('瀏覽器草稿儲存失敗；請先下載設定檔。', true); }
+    setCharacterStatus('已暫存在這台瀏覽器。按「💾 存到專案」（Ctrl+S）才會寫進遊戲。');
+  } catch (_) { setCharacterStatus('瀏覽器草稿儲存失敗；請按「💾 存到專案」或下載設定檔。', true); }
   if ($character('exportOut').classList.contains('visible')) $character('exportOut').value = exportSource();
 }
 function setCharacterStatus(message, error = false) {
@@ -201,7 +202,7 @@ function renderCharacter() {
     if (c.combat.ratings) addSection('星級評價', Object.keys(c.combat.ratings).map(key => 'combat.ratings.' + key), '星級是人物介紹用的評價，實際戰鬥仍以數值欄位為準。');
   } else {
     addSection('玩家本體', PLAYER_FIELDS.map(key => 'player.' + key));
-    addSection('玩家槍械', PLAYER_ATTACK_FIELDS.map(key => 'playerAttack.' + key), '這些數值會在匯出並替換角色檔後，由遊戲直接讀取。');
+    addSection('玩家槍械', PLAYER_ATTACK_FIELDS.map(key => 'playerAttack.' + key), '這些數值存到專案後，遊戲直接讀取。');
   }
   addSection('人物描述', c.combat ? ['combat.trait','intro','captainImpression'] : ['intro','captainImpression']);
 }

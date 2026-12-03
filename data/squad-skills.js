@@ -517,7 +517,7 @@ const SQUAD_SKILLS = {
         "name": "特性",
         "desc": "範圍攻擊；吸引異質體仇恨，並持續恢復生命與精神負荷。",
         "effect": "初始技能",
-        "note": "被動「鐵壁守護」：吸引異質體仇恨，並持續恢復生命與精神負荷。\n大招「盾擊衝鋒」：每 10 秒用盾牌衝撞周圍 2.8 格（傷害 2.2 倍），擊退 1.6 格，自己恢復 25 HP、降低 10 精神負荷。",
+        "note": "吸引異質體仇恨，並持續恢復生命與精神負荷。\n大招「盾擊衝鋒」：每 10 秒用盾牌衝撞周圍 2.8 格（傷害 2.2 倍），擊退 1.6 格，自己恢復 25 HP、降低 5 精神負荷。",
         "icon": "images/ui/skills/red/ironwall-guard.png",
         "mods": [],
         "cost": 0
@@ -525,12 +525,12 @@ const SQUAD_SKILLS = {
       "trait-2": {
         "name": "再生",
         "desc": "傷口好得更快。",
-        "effect": "每秒回復 HP +2",
+        "effect": "每秒回復 HP +1",
         "icon": "images/ui/skills/red/regeneration.png",
         "mods": [
           {
             "path": "hpRegen",
-            "add": 2
+            "add": 1
           }
         ],
         "note": "「鐵壁守護」的恢復力更強，每秒回復更多 HP。"
@@ -669,8 +669,8 @@ const SQUAD_SKILLS = {
         "note": "跑得更快，能更早擋到隊友前面。"
       },
       "aux-2": {
-        "name": "不用一個人扛",
-        "desc": "學著讓隊友分擔，自己也輕鬆一點。",
+        "name": "堅韌的精神",
+        "desc": "鍛鍊自己的精神，不再被動搖。",
         "effect": "每次攻擊增加的精神負荷 −25%",
         "icon": "images/ui/skills/red/shared-burden.png",
         "mods": [

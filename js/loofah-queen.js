@@ -291,7 +291,7 @@ function lqStomp(e) {
   if (!G.vines) G.vines = [];
   let made = 0;
   // 瞄準我方：離她最近的幾個人站的地方
-  const people = [G.player, ...G.towers].filter(a => a && a.hp > 0 && !a.vineCap && lqDist(a, e) <= Q.loseRange * CELL)
+  const people = [G.player, ...G.towers].filter(a => a && a.hp > 0 && !a.vineCap && lqDist(a, e) <= Q.loseRange * CELL && hasLineOfSight(e.x, e.y, a.x, a.y))   // 看得到的人才瞄準（不會穿牆垂到隔壁房間）
     .sort((a, b) => lqDist(a, e) - lqDist(b, e)).slice(0, V.aimed);
   for (const a of people) {
     const ang = Math.random() * Math.PI * 2, j = Math.random() * V.aimJitter * CELL;
@@ -353,7 +353,7 @@ function lqStompFx(e) {
   }
   if (list.length > 200) list.splice(0, list.length - 200);
   // 小碎石：先在地上出現影子，影子越來越深，砸下來（不擋路）
-  const foes = [G.player, ...G.towers].filter(a => a && a.hp > 0 && lqDist(a, e) <= S.leafRange * CELL);
+  const foes = [G.player, ...G.towers].filter(a => a && a.hp > 0 && lqDist(a, e) <= S.leafRange * CELL && hasLineOfSight(e.x, e.y, a.x, a.y));   // 看得到的人才瞄準（牆另一邊的人不會被砸）
   const rocks = (G.lqRocks = G.lqRocks || []);
   for (let i = 0; i < S.rocks; i++) {
     let x, y;
@@ -362,7 +362,7 @@ function lqStompFx(e) {
       if (aim) { x = aim.x + (Math.random() * 2 - 1) * 16; y = aim.y + (Math.random() * 2 - 1) * 10; }
       else { const a = Math.random() * Math.PI * 2, d = (1 + Math.random() * (S.leafRange - 1)) * CELL; x = e.x + Math.cos(a) * d; y = e.y + Math.sin(a) * d * .7; }
       const [c, r] = cellAt(x, y);
-      if (inGrid(c, r) && !isWall(c, r)) break;
+      if (inGrid(c, r) && !isWall(c, r) && hasLineOfSight(e.x, e.y, x, y)) break;   // 只落在她看得到的地方（不會掉到牆另一邊）
       x = null;
     }
     if (x == null) continue;

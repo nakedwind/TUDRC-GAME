@@ -27,7 +27,7 @@ const RAT_KING = applyBossSettings('RAT_KING', {
   name: '花蓮老鼠王',
   // 哪張地圖：train＝被卡住的那班列車的車頭位置 [欄, 列]（地圖編輯器裡車頭圖章的位置）；
   // area＝手會冒出來的範圍 [左欄, 上列, 右欄, 下列]（只會冒在有地板、不是牆的格子）
-  maps: { 'map_691cf40a-884b-423d-b1df-beef88b16f00': { train: [20, 4], area: [12, 8, 57, 39] } },   // O666區-橘線捷運站：上方月台
+  maps: { 'map_691cf40a-884b-423d-b1df-beef88b16f00': { train: [20, 4], area: [20, 8, 49, 24] } },   // O666區-橘線捷運站：上方月台（只到月台這一塊，下面大廳、手扶梯口都不算）
   scale: 4,                      // 體型：花蓮版權老鼠原圖（110×90）的幾倍
   showRow: 72,                   // 原圖第幾列對齊月台邊緣（這列以下被月台擋住看不到）
   hp: 4200,                      // 血量
@@ -426,7 +426,7 @@ function rkHandSpotNear(K, a, lead) {
     const d = lead + (k ? rkRand(.8, 2.2) * CELL : 0), ang = Math.random() * Math.PI * 2;
     const x = a.x + Math.cos(ang) * d, y = a.y + Math.sin(ang) * d * .7;
     const [c, r] = cellAt(x, y);
-    if (!inGrid(c, r) || isWall(c, r) || rkNearCoreHole(x, y)) continue;
+    if (!inGrid(c, r) || isWall(c, r) || !rkInArea(x, y) || rkNearCoreHole(x, y)) continue;   // 手只會冒在月台範圍裡
     if (K.hands.some(h => Math.hypot(h.cx - x, h.cy - y) < CELL * 1.6)) continue;
     return { x, y };
   }
