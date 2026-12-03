@@ -798,7 +798,7 @@ function partyPanel(html, bind) {   // 結算卡片：樣式跟訓練室、開�
 }
 function partyClosePanel() { if (partyPanelEl) partyPanelEl.remove(); partyPanelEl = null; partyPanelOpen = false; }
 function partyAsk() {
-  const fund = typeof partyFundReady === 'function' && partyFundReady();   // 出完任務了：提醒這次有士氣補助
+  const fund = typeof partyFundReady === 'function' && partyFundReady();   // 開場提醒這次有士氣補助（測試模式沒有）
   partyTalk(PARTY.lines.ask + (fund && PARTY.lines.fundAsk ? PARTY.lines.fundAsk : ''), [
     { label: '🎉 辦慶功宴', run: () => partyTalk(PARTY.lines.yes, null, partyGoToRestaurant) },
     { label: '不辦', run: () => partyTalk(PARTY.lines.no) },
@@ -923,14 +923,13 @@ function partyFinish() {
     });
   });
 }
-// 士氣補助：出完任務後的第一場才有，看全場平均滿意程度（data/rewards.js 的 party，🏅 獎勵編輯器改）發經費、存進錢包
+// 士氣補助：每次辦都有，看全場平均滿意程度（data/rewards.js 的 party，🏅 獎勵編輯器改）發經費、存進錢包
 // 回傳結算畫面要加的一列和艾德林多說的一句話
 function partyPayFund(moods) {
   const F = typeof REWARDS_DATA !== 'undefined' && REWARDS_DATA.party, ready = F && typeof partyFundReady === 'function' && partyFundReady();
   const avg = moods.length ? Math.round(moods.reduce((s, m) => s + m.mood, 0) / moods.length) : 0;
   const tier = ready ? (F.tiers || []).find(t => avg >= t.min) : null;
   const money = tier ? Math.max(0, Math.floor(Number(tier.money) || 0)) : 0;
-  if (ready) usePartyFund();   // 不管拿到多少，這張都用掉了
   if (money > 0) {
     G.money = (G.money || 0) + money;
     if (typeof walletSet === 'function' && !window.TEST_MODE) walletSet(G.money);

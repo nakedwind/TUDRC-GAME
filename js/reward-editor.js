@@ -4,7 +4,7 @@
      ・BOSS：在任務地圖討伐後，回應變中心由通訊員報告並入帳（每次討伐都給）
      ・區域：每次徹底控制（核心全破＋異質體清光）都給，回應變中心由通訊員報告並存進錢包
      ・全區：作戰桌上所有區域都控制了，再多給一次
-     ・慶功宴士氣補助：出完任務後的第一場慶功宴，看全場平均滿意程度分段發經費（js/party.js 讀）
+     ・慶功宴士氣補助：每次辦慶功宴都有，看全場平均滿意程度分段發經費（js/party.js 讀）
    改動會自動暫存在這台瀏覽器（跟專案檔自動合併，js/draft-sync.js），按「💾 存到專案」或「下載」才會寫進 data/rewards.js。 */
 const REWARD_KEY = 'tudrc_rewards_v1';
 const FILE_REWARDS = typeof REWARDS_DATA !== 'undefined' ? REWARDS_DATA : { bosses: [], zones: {}, allZones: { money: 0, crystals: 0 } };
@@ -125,7 +125,7 @@ function exportSource() {
     '   ・zones：區域控制獎勵。每次徹底控制都給（核心全破＋異質體全部清光；只打破核心不給；新手區看完救援劇情那次也算），重新出擊再徹底控制一次可以再領；回應變中心由通訊員報告並存進錢包，台詞在對話編輯器「報告任務」的 zoneReward_區域id',
     '   ・allZones：全區控制獎勵。作戰桌上所有區域都控制了，再多給一次（只給一次；一樣由通訊員報告，台詞 zoneReward_all）',
     '   ・entryFunds：第一次進入的作戰經費（地圖 id → 經費）。每張戰鬥地圖第一次進去時撥一次（js/maploader.js 讀；沒寫的地圖才用地圖編輯器「規則」裡舊的經費）',
-    '   ・party：慶功宴士氣補助。出完任務後辦的第一場才有（不累積），看全場平均滿意程度：由上往下找，到 min（%）以上就發 money，艾德林在結算說 line（{money}＝金額）；js/party.js */',
+    '   ・party：慶功宴士氣補助。每次辦都有，看全場平均滿意程度：由上往下找，到 min（%）以上就發 money，艾德林在結算說 line（{money}＝金額）；js/party.js */',
     'const REWARDS_DATA = {',
     '  "bosses": [',
     d.bosses.map(b => '    ' + inline(b)).join(',\n'),

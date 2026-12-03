@@ -4,7 +4,7 @@
    ・zones：區域控制獎勵。每次徹底控制都給（核心全破＋異質體全部清光；只打破核心不給；新手區看完救援劇情那次也算），重新出擊再徹底控制一次可以再領；回應變中心由通訊員報告並存進錢包，台詞在對話編輯器「報告任務」的 zoneReward_區域id
    ・allZones：全區控制獎勵。作戰桌上所有區域都控制了，再多給一次（只給一次；一樣由通訊員報告，台詞 zoneReward_all）
    ・entryFunds：第一次進入的作戰經費（地圖 id → 經費）。每張戰鬥地圖第一次進去時撥一次（js/maploader.js 讀；沒寫的地圖才用地圖編輯器「規則」裡舊的經費）
-   ・party：慶功宴士氣補助。出完任務後辦的第一場才有（不累積），看全場平均滿意程度：由上往下找，到 min（%）以上就發 money，艾德林在結算說 line（{money}＝金額）；js/party.js */
+   ・party：慶功宴士氣補助。每次辦都有，看全場平均滿意程度：由上往下找，到 min（%）以上就發 money，艾德林在結算說 line（{money}＝金額）；js/party.js */
 const REWARDS_DATA = {
   "bosses": [
     { "id": "bird", "name": "鳥頭大隊長", "flag": "elite", "money": 2000, "crystals": 0 },

@@ -4,8 +4,8 @@
 //  ・區域、台詞、作戰桌位置都在 data/missions.js。進度存在瀏覽器（localStorage）。
 // ============================================================
 const MISSION_STORE = 'tudrc_missions_v1';
-const missionState = { cleared: [], briefed: [], reached: [], bossBounty: [], fundedMaps: [], zonePaid: [], bossDown: [], zoneReward: [], partyFund: [] };   // partyFund：['ready']＝出完任務了，下一次慶功宴可以領士氣補助（不累積，辦一次就用掉；js/party.js）   // zoneReward：控制了、還沒領的區域控制獎勵（控制幾次就有幾筆；'all'＝全區控制獎勵），回應變中心由通訊員發放   // bossDown：打倒過的 BOSS（例如人面蝶后打倒後，B56 不再出現預兆影子）   // zonePaid：領過控制獎勵的區域（'all'＝全區控制獎勵，只給一次；區域獎勵每次都給）   // 已控制的區域、亞許已經報告過的任務、進去過的區域、討伐了還沒領特別獎金的 BOSS（打倒幾次就有幾筆）、給過作戰經費的非任務戰鬥地圖
-try { const saved = JSON.parse(localStorage.getItem(MISSION_STORE) || '{}'); for (const k of ['cleared', 'briefed', 'reached', 'bossBounty', 'fundedMaps', 'zonePaid', 'bossDown', 'zoneReward', 'partyFund']) if (Array.isArray(saved[k])) missionState[k] = saved[k].filter(id => typeof id === 'string'); } catch (_) {}
+const missionState = { cleared: [], briefed: [], reached: [], bossBounty: [], fundedMaps: [], zonePaid: [], bossDown: [], zoneReward: [] };   // zoneReward：控制了、還沒領的區域控制獎勵（控制幾次就有幾筆；'all'＝全區控制獎勵），回應變中心由通訊員發放   // bossDown：打倒過的 BOSS（例如人面蝶后打倒後，B56 不再出現預兆影子）   // zonePaid：領過控制獎勵的區域（'all'＝全區控制獎勵，只給一次；區域獎勵每次都給）   // 已控制的區域、亞許已經報告過的任務、進去過的區域、討伐了還沒領特別獎金的 BOSS（打倒幾次就有幾筆）、給過作戰經費的非任務戰鬥地圖
+try { const saved = JSON.parse(localStorage.getItem(MISSION_STORE) || '{}'); for (const k of ['cleared', 'briefed', 'reached', 'bossBounty', 'fundedMaps', 'zonePaid', 'bossDown', 'zoneReward']) if (Array.isArray(saved[k])) missionState[k] = saved[k].filter(id => typeof id === 'string'); } catch (_) {}
 function saveMissions() { try { localStorage.setItem(MISSION_STORE, JSON.stringify(missionState)); } catch (_) {} }
 // 打倒過的 BOSS：一般模式記進存檔；測試模式只記到重新整理頁面為止（不改到存檔）
 const bossDownTest = new Set();
@@ -45,19 +45,12 @@ const missionMoneyGiven = mapId => { const m = missionOfMap(mapId); return m ? m
 function markMissionMapCleared(mapId) {
   const m = missionOfMap(mapId); if (!m || missionState.cleared.includes(m.id)) return;
   missionState.cleared.push(m.id); saveMissions();
-  armPartyFund();   // 新手區看完救援劇情也算出完一次任務
   const got = payZoneRewards(m);   // 區域控制獎勵（＋全區控制獎勵）；這裡只有第一次會跑到（劇情只看一次）
   if (got.length) systemNotice('🏅 ' + got.join('　'));
 }
 
-// ---- 慶功宴的士氣補助（金額在 data/party.js 的 funding）----
-// 每打贏一次任務地圖（打破核心、出現「已控制」，重打也算）就記一張「可以領」；辦一次慶功宴就用掉，出好幾次任務也只算一張。測試模式不記。
-function armPartyFund() {
-  if (window.TEST_MODE || missionState.partyFund.length) return;
-  missionState.partyFund = ['ready']; saveMissions();
-}
-const partyFundReady = () => !window.TEST_MODE && missionState.partyFund.length > 0;
-function usePartyFund() { missionState.partyFund = []; saveMissions(); }
+// ---- 慶功宴的士氣補助：每次辦都有（金額在 data/rewards.js 的 party）。測試模式不發。----
+const partyFundReady = () => !window.TEST_MODE;
 
 // ---- 區域控制獎勵、全區控制獎勵（金額在 data/rewards.js，「🏅 獎勵編輯器」改）----
 // 每次「徹底控制」（核心全破＋異質體全部清光）都給，只打破核心不給；重新出擊再徹底控制一次可以再領；全區控制獎勵只給一次。
@@ -343,7 +336,6 @@ function missionWinOverlay() {
   const m = missionOfMap(MAP && MAP.id); if (!m) return false;
   const first = !missionCleared(m);
   if (first) { missionState.cleared.push(m.id); saveMissions(); }
-  armPartyFund();   // 出完一次任務：下一次慶功宴可以領士氣補助
   // 區域控制獎勵要「徹底控制」（核心全破＋異質體清光）才給：打破核心時剛好也清光了就在這裡給，
   // 還沒清光的話，留下來清光時由 missionFullControlRewards 給（js/core-clear.js 呼叫）
   const full = !!G.fullControl || typeof checkCoreClear !== 'function';   // 沒載入 core-clear.js 的頁面：本來就要清光才會打贏
