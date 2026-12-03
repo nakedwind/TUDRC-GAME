@@ -569,6 +569,25 @@ function rkHandBroken(handEnemy) {
 function rkRelease(a) {
   a.rkHeld = null; a.rkUnder = false; a.hitT = .3; a.navPath = null; a.navGoal = null;
 }
+// 戰場暫停後接續、全員回營地時（js/sentry.js 的 releaseFromCaptors、js/combat-progress.js 的 playerBackToCamp）：
+// 老鼠王把這個人整個放掉——握著他的手縮回去、地底等著拋出來的取消。
+// 不然手還握著他，每一幀又把他拉回 BOSS 那邊；被拖進地底的人時間到也會從 BOSS 附近冒出來
+function rkFreeActor(a) {
+  const K = G && G.ratKing; if (!a) return;
+  if (K) {
+    for (const h of K.hands || []) {
+      if (h.held === a) {
+        h.held = null;
+        if (h.enemy) { h.enemy.dead = true; G.enemies = G.enemies.filter(o => o !== h.enemy); h.enemy = null; }
+        h.age = Math.max(h.age, h.windup + h.rise + h.hold);   // 這隻手馬上縮回去
+      }
+      if (h.carry === a) h.carry = null;
+    }
+    K.under = (K.under || []).filter(u => u.who !== a);
+    if (K.pops) K.pops = K.pops.filter(p => p.who !== a);
+  }
+  a.rkHeld = null; a.rkUnder = false;
+}
 // 手縮回地底的那一刻
 function rkHandSink(K, h) {
   if (h.enemy) { h.enemy.dead = true; G.enemies = G.enemies.filter(o => o !== h.enemy); h.enemy = null; }

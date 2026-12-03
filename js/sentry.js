@@ -322,6 +322,7 @@ function releaseFromCaptors(t) {
     t.eatenBy = null;
   }
   if (Array.isArray(G.vineCaps)) G.vineCaps = G.vineCaps.filter(c => c.actor !== t);   // 藤蔓吊著的（js/vines.js 等）
+  if (typeof rkFreeActor === 'function') rkFreeActor(t);   // 花蓮老鼠王握在手裡、拖進地底的（js/rat-king.js）
 }
 
 // ---- 場景 NPC：從營地附近出生，只在亮處自由走動 ----

@@ -119,6 +119,7 @@ function keepBattleMoney() {
 // 接續作戰、戰敗撤退都用這個；走出入口回來的，之後會再被放到入口旁邊（js/game.js 的 enterPortal）
 function playerBackToCamp() {
   const p = G.player; if (!p) return;
+  if (typeof releaseFromCaptors === 'function') releaseFromCaptors(p);   // 被怪物吞著、藤蔓吊著、老鼠王抓著的：先放開（不然又被拉回去）
   const [x, y] = playerSpawnPos(), [c, r] = cellAt(x, y);
   Object.assign(p, { x, y, moving: false, target: null, escSide: null, poolFall: null, drowning: false, trackJump: null, swimRing: false });
   if (typeof hasFloors !== 'undefined' && hasFloors && typeof spawnFloorAt === 'function') p.floor = spawnFloorAt(c, r); else delete p.floor;   // 營地在幾樓就站幾樓
