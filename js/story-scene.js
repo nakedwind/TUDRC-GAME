@@ -1418,7 +1418,16 @@ const StoryScene = (() => {
   const SMOKE = { x: [-6, 1, 7], y: 12, rise: 10, len: 12 };
   // 哭泣（emote 'tears'）：眼睛在角色圖（64×64）上的位置——front＝面向前面的兩隻眼睛、side＝面向左／右時看得到的那隻
   //   cheek＝淚珠沿著臉頰滑多長（像素）、drop＝離開臉後往下掉多遠、speed＝每秒流幾輪
-  const TEARS = { front: [[26, 40], [37, 40]], side: [[24, 40], [39, 40]], cheek: 5, drop: 9, speed: .6 };   // 位置是照小時候的阿瓦倫（avaren_small）量的
+  //   r＝淚珠底部的圓半徑、tip＝尖端在圓心上面多高（原本整顆高 4.2，改成 0.8 倍＝3.36：r＋tip）
+  const TEARS = { front: [[26, 40], [37, 40]], side: [[24, 40], [39, 40]], cheek: 5, drop: 9, speed: .6, r: 1.2, tip: 2.16 };   // 位置是照小時候的阿瓦倫（avaren_small）量的
+  // 水滴的形狀（汗滴、眼淚共用）：底部是一個圓，兩邊從圓的切點直直收到上面的尖端——底部是大半個圓，看起來圓滾滾的
+  //   x＝左右位置、cy＝底部那個圓的圓心、r＝圓的半徑、tipH＝尖端在圓心上面多高（越大越細長）
+  function dropPath(x, cy, r, tipH) {
+    const a = Math.acos(Math.min(.98, r / tipH));   // 切點離正上方幾度
+    ctx.beginPath(); ctx.moveTo(x, cy - tipH);
+    ctx.arc(x, cy, r, -Math.PI / 2 + a, -Math.PI / 2 - a + Math.PI * 2);
+    ctx.closePath();
+  }
   const QUESTION = { dx: 17, dy: 4, font: '900 23px "Microsoft JhengHei", "Noto Sans TC", sans-serif' };   // 疑惑的「？」：在頭頂往右幾像素、往下幾像素，字多大   // 頭頂冒煙：三縷煙的左右位置、從頭頂往下第幾像素冒出來、往上飄多高、每縷多長
   // ---- 扯呆毛（tug）：被扯的人一下一下被往上拉，頭頂一撮頭髮被拉長，末端一隻手捏著 ----
   const TUG = { every: .42, lift: 3.5, hairX: 2, hairY: 15, reach: 9, hair: '#b8322a', hand: '#f3d2b6' };
@@ -1499,7 +1508,7 @@ const StoryScene = (() => {
       const p = (t * .7) % 1, [dx, dy] = DROP_AT, x = Math.round(a.x + dx), y = top + dy + p * 9;
       ctx.globalAlpha = base * (p < .15 ? p / .15 : 1 - Math.max(0, p - .55) / .45);
       // 上面尖、下面圓：兩側從尖端彎下來，底部接一個半圓
-      ctx.beginPath(); ctx.moveTo(x, y - 9); ctx.quadraticCurveTo(x + 4.2, y - 3.5, x + 4, y + .5); ctx.arc(x, y + .5, 4, 0, Math.PI); ctx.quadraticCurveTo(x - 4.2, y - 3.5, x, y - 9); ctx.closePath();
+      dropPath(x, y + .1, 4.4, 9.1);   // 尖端 y-9、底部 y+4.5（跟原本一樣大）
       ctx.fillStyle = '#b5e6ff'; ctx.fill(); ctx.strokeStyle = '#1f5e8f'; ctx.lineWidth = 1.2; ctx.stroke();
       ctx.beginPath(); ctx.arc(x - 1.5, y + .3, .9, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();   // 亮點
     } else if (a.emote === 'anger') {
@@ -1537,7 +1546,7 @@ const StoryScene = (() => {
         const p = (t * 1.3 + i / 3) % 1, side = i === 1 ? -1 : 1;
         const x = a.x + side * (17 + i * 2), y = top + 14 + i * 4 + p * 12;
         ctx.globalAlpha = Math.max(0, Math.min(1, a.alpha ?? 1)) * (p < .2 ? p / .2 : 1 - (p - .2) / .8);
-        ctx.beginPath(); ctx.moveTo(x, y - 7); ctx.quadraticCurveTo(x + 5, y + 1.5, x, y + 4); ctx.quadraticCurveTo(x - 5, y + 1.5, x, y - 7);
+        dropPath(x, y + 1, 3, 8);   // 尖端 y-7、底部 y+4（跟原本一樣大）
         ctx.fillStyle = '#b5e6ff'; ctx.fill(); ctx.strokeStyle = '#1f5e8f'; ctx.lineWidth = 1.4; ctx.stroke();
       }
     } else if (a.emote === 'tears') {   // 哭泣：眼睛下面兩行淚痕，淚珠一顆顆沿著臉頰滑下來、滴下去
@@ -1550,7 +1559,7 @@ const StoryScene = (() => {
           const p = (t * TEARS.speed + i * .37 + k * .5) % 1, slide = Math.min(1, p / .6), fall = Math.max(0, (p - .6) / .4);
           const yy = y + slide * TEARS.cheek + fall * fall * TEARS.drop;
           ctx.globalAlpha = base * (1 - fall);
-          ctx.beginPath(); ctx.moveTo(x, yy - 2.6); ctx.quadraticCurveTo(x + 1.8, yy, x, yy + 1.6); ctx.quadraticCurveTo(x - 1.8, yy, x, yy - 2.6);
+          dropPath(x, yy + .4, TEARS.r, TEARS.tip);   // 底部 yy+1.6 不變；高度是原本的 0.8 倍（TEARS.r、TEARS.tip）
           ctx.fillStyle = '#d4f0ff'; ctx.fill(); ctx.strokeStyle = '#3a8cc4'; ctx.lineWidth = .7; ctx.stroke();
         }
       });
