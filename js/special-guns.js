@@ -7,7 +7,7 @@
    - 分裂彈：一次扇形噴出好幾顆小子彈（每顆各自算打到誰）。
    - 閃光彈：拋過去落地爆出強光，範圍內的怪物暈眩；隊員也會被閃到（站著不動、不攻擊）。生命體沒有效果。
    - 雷電彈：直線打中的怪物觸電受傷、麻痺，電流再跳到附近幾隻；打到的地方旁邊有隊員也會被電到。
-   - 治療彈：直線打中誰就補誰的 HP（隊員、怪物都會補；暴走的隊員也補）。
+   - 治療彈：直線打中誰就補誰的 HP（隊員、怪物都會補；暴走的隊員也補）。瞄準線上有隊員就優先補隊員，前面擋著怪物也會穿過去。
    - 黏著彈：直線打出去，落地（打中怪物就落在牠腳下）噴出一灘黏膠，留在地上 BULLETS.sticky.stick 秒。
      踩進去的都會變很慢：怪物、溫特、隊員都一樣（js/build.js 的 slowFactorAt 問 glueSlowAt）。飛在空中的人面蝶、珍珠小童，鑽在地底的版權老鼠不受影響。
    - 擊退彈：直線打中的怪物被往後推開；推去撞到牆壁或建築：暈一下、再受一點傷。
@@ -161,9 +161,9 @@ function tranqLand(s) {
 }
 
 // ---- 共用：沿瞄準線找第一個打到的（腳底或身體中心離線夠近就算）----
-function lineHit(p, ang, maxD, cands, hitR) {
+function lineHit(p, ang, maxD, cands, hitR, noMiss) {   // noMiss＝打偏已經擲過了，這次不要再擲（治療彈分兩次找目標時用）
   let target = null, d = maxD;
-  if (typeof mothPlayerMisses === 'function' && mothPlayerMisses(p)) return { target, d };   // 吸了人面蝶的混亂鱗粉：八成打偏（js/human-face-butterfly.js）
+  if (!noMiss && typeof mothPlayerMisses === 'function' && mothPlayerMisses(p)) return { target, d };   // 吸了人面蝶的混亂鱗粉：八成打偏（js/human-face-butterfly.js）
   for (const o of cands) {
     if ((G.enemies.includes(o) || G.towers.includes(o)) && !onFloor(actorFloor(p), o)) continue;   // 特殊彈只打得到同一層的怪物、隊員（陸橋上／下打不到）；核心、油桶這些照原本
     const b = o.hitPt ? { cx: o.hitPt.x, cy: o.hitPt.y } : typeof targetBodyBox === 'function' && (G.enemies.includes(o) || G.cores.includes(o)) ? targetBodyBox(o) : { cx: o.x, cy: o.y - 20 };   // 核心浮在空中：看畫面上的身體
@@ -375,8 +375,12 @@ function fireShock(p, aim, b) {
 function fireHeal(p, aim, b) {
   const ang = Math.atan2(aim.y - p.y, aim.x - p.x);
   aimPose(p, ang);
-  const cands = [...liveEnemies(), ...G.towers.filter(t => t.hp > 0)];
-  const dist = clearDistance(p, ang, 10 * CELL), r = lineHit(p, ang, dist, cands, 18);
+  // 隊員優先：瞄準線上只要有隊員，就算前面擋著怪物也直接補到隊員（隊員被怪物圍住時才補得到）；
+  // 線上沒有隊員才看怪物。打偏（人面蝶鱗粉）只擲一次。
+  const dist = clearDistance(p, ang, 10 * CELL);
+  const missed = typeof mothPlayerMisses === 'function' && mothPlayerMisses(p);
+  let r = missed ? { target: null, d: dist } : lineHit(p, ang, dist, G.towers.filter(t => t.hp > 0), 18, true);
+  if (!missed && !r.target) r = lineHit(p, ang, dist, liveEnemies(), 18, true);
   const { x: mx, y: my } = gunMuzzleAt(p, ang);
   const end = r.target ? bodyPoint(r.target) : { x: p.x + Math.cos(ang) * r.d, y: p.y + Math.sin(ang) * r.d };
   G.effects.push({ bullet: true, x1: mx, y1: my, x2: end.x, y2: end.y, life: .14, life0: .14, color: b.color });

@@ -218,7 +218,7 @@ const BULLETS = {
   shock:      { name: '雷電彈', icon: '⚡', image: 'images/weapon/bullet/ElectronBomb.png', color: '#8fd8ff', max: BULLET_SET, source: 'field',
     desc: '打中的怪物觸電受傷、短暫麻痺，電流再跳到附近幾隻怪物。旁邊有隊員也會被電到。' },
   heal:       { name: '治療彈', icon: '💚', image: 'images/weapon/bullet/TreatmentBullet.png', color: '#7ee0a0', max: BULLET_SET, source: 'field',
-    desc: '打中誰就補誰的 HP：瞄準隊員可以幫他補血；打歪打到怪物，也會幫怪物補血。' },
+    desc: '打中誰就補誰的 HP：瞄準線上有隊員就優先補隊員，被怪物圍住也補得到；線上只有怪物，就會幫怪物補血。' },
   sticky:     { name: '黏著彈', icon: '🟢', image: 'images/weapon/bullet/StickyBullet.png', color: '#7ed957', max: BULLET_SET, source: 'field',
     desc: '打出去落地噴出一灘黏膠（打中怪物就黏在牠腳下），黏膠會留在地上 30 秒。踩進去的怪物會變很慢；溫特和隊員踩到也一樣會被黏住，小心打的位置。飛在空中、鑽在地底的怪物不受影響。' },
   knock:      { name: '擊退彈', icon: '💨', image: 'images/weapon/bullet/KnockbackBullet.png', color: '#6f9bff', max: BULLET_SET, source: 'develop', cost: 130,
