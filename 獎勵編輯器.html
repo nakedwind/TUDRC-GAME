@@ -52,15 +52,15 @@
     <table><thead><tr><th></th><th>經費 $</th><th>異質碎片</th></tr></thead><tbody id="allRows"></tbody></table>
   </section>
   <section class="panel"><h2>🎉 慶功宴士氣補助</h2>
-    <small class="note">每次辦慶功宴都有（不用先出任務，可以一直辦來賺）。結算時看全場平均滿意程度，由上往下找第一個「門檻以上」的那一段發經費、存進錢包，艾德林說那一段的台詞（<code>{money}</code>＝金額）。</small>
+    <small class="note">每次辦完整一場慶功宴都有（不用先出任務，可以一直辦來賺）；按「提早結束」中途散場就沒有。結算時看全場平均滿意程度，由上往下找第一個「門檻以上」的那一段發經費、存進錢包，艾德林說那一段的台詞（<code>{money}</code>＝金額）。</small>
     <table><thead><tr><th>段落</th><th>平均滿意 % 以上</th><th>經費 $</th><th>艾德林的台詞</th></tr></thead><tbody id="partyRows"></tbody></table>
   </section>
   <script src="data/missions.js?v=fight-20261201"></script>   <!-- 作戰桌上的區域（區域控制獎勵每區一列） -->
   <script src="data/maps.js?v=g11shift-20261203"></script>   <!-- 戰鬥地圖（第一次進入的經費每張一列） -->
-  <script src="data/rewards.js?v=partyfund2-20261204"></script>    <!-- 目前存在檔案裡的獎勵 -->
+  <script src="data/rewards.js?v=partyfull-20261204"></script>    <!-- 目前存在檔案裡的獎勵 -->
   <script src="js/draft-sync.js?v=listpick-20261203"></script>   <!-- 編輯器暫存和專案檔自動合併（多人協作不掉資料） -->
   <script src="js/sfx.js?v=rw3"></script><script src="js/ui-feedback.js"></script>
-  <script src="js/reward-editor.js?v=partyfund2-20261204"></script>
+  <script src="js/reward-editor.js?v=partyfull-20261204"></script>
   <script src="js/project-save.js?v=saveguard-20261130"></script>   <!-- 一鍵存到專案 -->
   <script>ProjectSave.attach({ after: ['download'], files: [{ path: 'data/rewards.js', label: '獎勵', text: () => exportSource() }], status: (m, e) => setStatus(m, e) });</script>
   <script src="js/editor-nav.js?v=inspect-20261201"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->

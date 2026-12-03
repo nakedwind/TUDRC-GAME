@@ -731,8 +731,8 @@ const partyFaceTag = id => '<span class="ph-face" data-char="' + id + '" style="
 function partyRenderHud() {
   if (!partyHudEl) {
     partyHudEl = document.createElement('div'); partyHudEl.id = 'partyHud';
-    partyHudEl.innerHTML = '<div class="ph-top"><b>🎉 慶功宴</b><span class="ph-time"></span><span class="ph-stock"></span><button type="button" class="ph-end">提早結束</button></div><div class="ph-tickets"></div>';
-    partyHudEl.querySelector('.ph-end').addEventListener('click', e => { e.currentTarget.blur(); partyFinish(); });
+    partyHudEl.innerHTML = '<div class="ph-top"><b>🎉 慶功宴</b><span class="ph-time"></span><span class="ph-stock"></span><button type="button" class="ph-end" title="提早結束就沒有士氣補助">提早結束</button></div><div class="ph-tickets"></div>';
+    partyHudEl.querySelector('.ph-end').addEventListener('click', e => { e.currentTarget.blur(); partyFinish(true); });   // 中途結束：不給士氣補助
     document.getElementById('wrap').appendChild(partyHudEl);
   }
   partyHudEl.querySelector('.ph-stock').textContent = '餐盤 ' + party.stock.plate + '　碗 ' + party.stock.bowl;
@@ -899,14 +899,14 @@ function partyToggleComment(el, btn, m) {   // 看評語：小視窗跳在按鈕
   if (y + c.offsetHeight > el.clientHeight - 8) y = (B.top - P.top) / k - c.offsetHeight - 5;
   c.style.left = Math.max(8, x) + 'px'; c.style.top = Math.max(8, y) + 'px';
 }
-function partyFinish() {
+function partyFinish(early) {   // early＝按「提早結束」中途散場（時間到、或最後幾秒大家都吃完才算完整一場）
   if (party.stage !== 'play') return;
   party.stage = 'result'; partyClosePicker();
   const fans = party.guests.filter(g => g.served);
   if (typeof favorPoints !== 'undefined') for (const g of fans) favorPoints[g.id] = Math.max(0, (favorPoints[g.id] || 0) + PARTY.favorPerGuest);
   const S = party.stats, moods = partyMoods();
   if (typeof addStat === 'function' && moods.every(m => m.mood >= PARTY.mood.high)) addStat('partyAllHappy');   // 成就：全場都滿意
-  const fund = partyPayFund(moods);
+  const fund = partyPayFund(moods, early);
   const row = (k, v) => '<li><span>' + k + '</span><b>' + v + '</b></li>';
   // 好感度：滑鼠移過去才列出是誰加的
   const favorTip = fans.length ? fans.map(g => '<span>' + partyName(g.id) + ' <b>+' + PARTY.favorPerGuest + '</b></span>').join('') : '<span>這次沒有人加好感度</span>';
@@ -923,10 +923,10 @@ function partyFinish() {
     });
   });
 }
-// 士氣補助：每次辦都有，看全場平均滿意程度（data/rewards.js 的 party，🏅 獎勵編輯器改）發經費、存進錢包
+// 士氣補助：每次辦完整一場都有（按「提早結束」中途散場就沒有），看全場平均滿意程度（data/rewards.js 的 party，🏅 獎勵編輯器改）發經費、存進錢包
 // 回傳結算畫面要加的一列和艾德林多說的一句話
-function partyPayFund(moods) {
-  const F = typeof REWARDS_DATA !== 'undefined' && REWARDS_DATA.party, ready = F && typeof partyFundReady === 'function' && partyFundReady();
+function partyPayFund(moods, early) {
+  const F = typeof REWARDS_DATA !== 'undefined' && REWARDS_DATA.party, ready = !early && F && typeof partyFundReady === 'function' && partyFundReady();
   const avg = moods.length ? Math.round(moods.reduce((s, m) => s + m.mood, 0) / moods.length) : 0;
   const tier = ready ? (F.tiers || []).find(t => avg >= t.min) : null;
   const money = tier ? Math.max(0, Math.floor(Number(tier.money) || 0)) : 0;
@@ -938,8 +938,8 @@ function partyPayFund(moods) {
   }
   const tip = '全場平均滿意程度 ' + avg + '%';
   return {
-    row: '<li title="' + tip + '"><span>士氣補助</span><b>' + (money > 0 ? '$' + money.toLocaleString() : '沒有') + '</b></li>',
-    line: money > 0 ? (tier.line || '').replace(/\{money\}/g, money.toLocaleString()) : (window.TEST_MODE ? '' : PARTY.lines.noFund),
+    row: '<li title="' + tip + '"><span>士氣補助</span><b>' + (money > 0 ? '$' + money.toLocaleString() : early ? '沒有（提早結束）' : '沒有') + '</b></li>',
+    line: money > 0 ? (tier.line || '').replace(/\{money\}/g, money.toLocaleString()) : (window.TEST_MODE ? '' : early ? PARTY.lines.earlyNoFund : PARTY.lines.noFund),
   };
 }
 function partyLeave() {   // 全部還原，重新佈置成平常的餐廳
