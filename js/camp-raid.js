@@ -7,7 +7,8 @@
    - 突襲前 RAID_WARN_BEFORE 秒先跳一次提醒，突襲開始時畫面中間跳大橫幅、響營地警報。
    - BOSS、守核心的菁英、在水裡游的、有自己特別行動方式的怪物（鳥頭人、珍珠小童、夯吉寶、絲瓜小姐、地鼠、葫蘆猴、金蕉王、人面蝶）不會被派去。
    - 每次突襲，小隊裡有一隻菁英體當隊長（e.raidLeader）：已經有菁英體就用牠，沒有就把離營地最近的那隻變成菁英體（js/elite-mob.js）。
-   - 基地（安全區域）、劇情地圖、訓練室不會突襲。 */
+   - 基地（安全區域）、劇情地圖、訓練室不會突襲。
+   - 這張地圖的異質核心全部打破之後就不再突襲（留下來清場時只要專心追殘存的怪物）。 */
 const RAID_DEFAULT_SIZE = 4;     // 地圖沒填「一次幾隻」時用這個
 const RAID_WARN_BEFORE = 30;     // 突襲前幾秒先提醒
 // 會走去打營地的怪物種類（其他種類有自己的行動方式，派了也不會去）：沒有 behavior 的一般怪物（史萊姆等）＋這幾種
@@ -30,6 +31,7 @@ function campRaidActiveHere() {
   if (typeof MAP_STORY !== 'undefined' && MAP_STORY) return false;
   if (typeof isPracticeMap === 'function' && isPracticeMap()) return false;
   if (!G || G.over || !G.obstacles || !G.obstacles.some(o => o.isBase && o.hp > 0)) return false;   // 沒有營地（或已經被打爆）就不用派
+  if (G.cores && G.cores.length && G.cores.every(c => c.dead)) return false;   // 核心全部打破了：不再突襲
   return campRaidEvery() > 0;
 }
 // 這隻怪物能不能被派去突襲
