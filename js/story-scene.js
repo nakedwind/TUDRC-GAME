@@ -1549,12 +1549,10 @@ const StoryScene = (() => {
         dropPath(x, y + 1, 3, 8);   // 尖端 y-7、底部 y+4（跟原本一樣大）
         ctx.fillStyle = '#b5e6ff'; ctx.fill(); ctx.strokeStyle = '#1f5e8f'; ctx.lineWidth = 1.4; ctx.stroke();
       }
-    } else if (a.emote === 'tears') {   // 哭泣：眼睛下面兩行淚痕，淚珠一顆顆沿著臉頰滑下來、滴下去
+    } else if (a.emote === 'tears') {   // 哭泣：淚珠一顆顆從眼睛下面沿著臉頰滑下來、滴下去（不畫淚痕的直線）
       const eyes = a.dir === 'back' ? [] : a.dir === 'left' ? [TEARS.side[0]] : a.dir === 'right' ? [TEARS.side[1]] : TEARS.front;
       eyes.forEach(([ex, ey], i) => {
         const [x, y] = spritePoint(a, ex, ey);
-        ctx.globalAlpha = base * .55;   // 淚痕：一直掛在臉上的細細一條
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + TEARS.cheek); ctx.strokeStyle = '#9fdcff'; ctx.lineWidth = 1.2; ctx.stroke();
         for (let k = 0; k < 2; k++) {   // 淚珠：前一段沿著臉頰慢慢滑，後一段掉下去變淡
           const p = (t * TEARS.speed + i * .37 + k * .5) % 1, slide = Math.min(1, p / .6), fall = Math.max(0, (p - .6) / .4);
           const yy = y + slide * TEARS.cheek + fall * fall * TEARS.drop;
