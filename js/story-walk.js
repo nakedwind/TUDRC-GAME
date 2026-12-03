@@ -315,6 +315,14 @@ const StoryWalk = (() => {
     }
     return out;
   }
+  // 沒開「後室黑幕」的劇情（例如艾德林回憶02 的月湖）：燈光系統是關的，亮起來的壁燈改成直接在畫面上疊光暈和亮芯
+  // 畫法跟遊戲的燈同一份（js/lighting.js 的 drawLampHalo）；剛亮起來那一下一樣會閃幾下
+  function drawLampGlow(g) {
+    if (!lampsLit.size || typeof drawLampHalo !== 'function') return;
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (const l of lights([])) { g.globalAlpha = Math.max(0, Math.min(1, l.intensity)); drawLampHalo(g, l, performance.now() / 1000); }
+    g.restore();
+  }
   function lampSpots() {
     if (lampCache && lampCache.map === MAP) return lampCache.list;
     const list = [];
@@ -379,6 +387,6 @@ const StoryWalk = (() => {
     const [r, gg, b] = PLAY.veil;
     g.fillStyle = `rgba(${r},${gg},${b},${veil.toFixed(3)})`; g.fillRect(x0 - 2, y0 - 2, w + 4, h + 4);
   }
-  return { PLAY, LINES, SPOT, focus: () => W?.focus || null, reset, start, frame, interact, prompt, key, footFile, lights, drawFog, drawVeil, nearDoor, stopSteps,
+  return { PLAY, LINES, SPOT, focus: () => W?.focus || null, reset, start, frame, interact, prompt, key, footFile, lights, drawLampGlow, drawFog, drawVeil, nearDoor, stopSteps,
     active: () => !!W, actor: () => W?.a || null, debug: () => ({ W, fogs, lampsLit, veil }) };
 })();

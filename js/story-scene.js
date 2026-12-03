@@ -1815,6 +1815,7 @@ const StoryScene = (() => {
     if (typeof StoryWalk !== 'undefined') StoryWalk.drawFog(ctx);   // 濃霧（自由行動）：畫在黑幕前面，暗處也看得到霧
     drawDarkness();
     drawLightTint();
+    if (!LIGHT.enabled && typeof StoryWalk !== 'undefined') StoryWalk.drawLampGlow(ctx);   // 沒開黑幕：亮起來的壁燈直接疊光暈（開黑幕時燈光由上面的 drawDarkness 畫）
     if (typeof StoryFx !== 'undefined') StoryFx.draw(ctx, state.actors, PLAYER.drawSize);   // 湖面閃爍、黑霧、角色身上的黑霧：畫在黑幕上面，暗處也看得到
     for (const a of state.actors) { drawTug(a); drawBubble(a); drawEmote(a); }   // 扯呆毛的手、泡泡框、頭上的情緒符號：蓋在地圖上層、黑幕上面，不會被櫃子擋住、暗處也看得到
     drawParty();   // 拉炮噴出來的、天上飄的彩帶：蓋在桌子、角色上面，也畫在黑幕上面（燈暗時彩帶照樣看得到）

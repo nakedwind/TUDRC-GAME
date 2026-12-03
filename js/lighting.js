@@ -334,6 +334,33 @@ const enemyVisible = e => !!(e && (e.finalBoss || e.finalPillar)) || !(typeof in
 const BASE_ART_LAMPS = [
   { file: /Poolcore_field-base\.png$/i, lamps: [[.094, .2], [.904, .2], [.094, .767], [.904, .767]] },   // 池核基地：四角的燈頭
 ];
+// 一盞燈的燈頭光暈和亮芯（ctx 要先設成 'lighter' 疊加）。遊戲的黑幕、回憶劇情沒開黑幕時亮起來的壁燈（js/story-walk.js）都用這一份
+function drawLampHalo(ctx, l, now) {
+  const sx = (l.visualX ?? l.x), sy = (l.visualY ?? l.y);
+  if (sx < cam.x - 80 || sy < cam.y - 80 || sx > cam.x + viewW() + 80 || sy > cam.y + viewH() + 80) return;
+  const pulse = 1 + 0.045 * Math.sin(now * 1.8 + l.phase), pal = l.cool ? LIGHT_COOL : LIGHT_WARM;   // 藍白光的燈用藍白色
+  const haloR = 42 * pulse;
+  const halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, haloR);
+  halo.addColorStop(0, lightRgba(pal.halo[0], .25));
+  halo.addColorStop(0.2, lightRgba(pal.halo[1], .19));
+  halo.addColorStop(0.58, lightRgba(pal.halo[2], .08));
+  halo.addColorStop(1, lightRgba(pal.halo[3], 0));
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(sx, sy, haloR, 0, Math.PI * 2); ctx.fill();
+  if (l.lantern) {   // 吊燈：周圍再染一圈淡淡的橘黃色，讓照到的地方看起來是暖色的燈光
+    const warmR = l.r * .85 * pulse, wg = ctx.createRadialGradient(sx, sy, 0, sx, sy, warmR);
+    wg.addColorStop(0, 'rgba(255,170,70,.22)'); wg.addColorStop(.45, 'rgba(255,150,55,.10)'); wg.addColorStop(1, 'rgba(255,130,40,0)');
+    ctx.fillStyle = wg; ctx.beginPath(); ctx.arc(sx, sy, warmR, 0, Math.PI * 2); ctx.fill();
+  }
+
+  for (const lampX of (l.single ? [sx] : [sx - 9, sx + 9])) {
+    const coreR = 5.5 * pulse;
+    const core = ctx.createRadialGradient(lampX, sy, 0, lampX, sy, coreR);
+    core.addColorStop(0, lightRgba(pal.core[0], .82));
+    core.addColorStop(0.32, lightRgba(pal.core[1], .58));
+    core.addColorStop(1, lightRgba(pal.core[2], 0));
+    ctx.fillStyle = core; ctx.beginPath(); ctx.arc(lampX, sy, coreR, 0, Math.PI * 2); ctx.fill();
+  }
+}
 // 會亮的燈具素材：放在地圖上就發出溫暖的燈光（不用另外設定「發光」）。lamps＝燈泡在圖上的位置（寬、高的比例），r＝照亮半徑 px
 // 吊燈這種不畫往上的光束（lantern），只有燈旁邊的暖色光暈和亮芯
 const MAP_LAMP_TILES = [
@@ -597,33 +624,7 @@ function drawDarknessLayers() {
   // 燈頭附近的柔光與左右兩顆亮芯；控制半徑，避免白光蓋住燈具圖片。
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  for (const l of lightsCache) {
-    if (!l.warm) continue;
-    const sx = (l.visualX ?? l.x), sy = (l.visualY ?? l.y);
-    if (sx < cam.x - 80 || sy < cam.y - 80 || sx > cam.x + viewW() + 80 || sy > cam.y + viewH() + 80) continue;
-    const pulse = 1 + 0.045 * Math.sin(now * 1.8 + l.phase), pal = l.cool ? LIGHT_COOL : LIGHT_WARM;   // 藍白光的燈用藍白色
-    const haloR = 42 * pulse;
-    const halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, haloR);
-    halo.addColorStop(0, lightRgba(pal.halo[0], .25));
-    halo.addColorStop(0.2, lightRgba(pal.halo[1], .19));
-    halo.addColorStop(0.58, lightRgba(pal.halo[2], .08));
-    halo.addColorStop(1, lightRgba(pal.halo[3], 0));
-    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(sx, sy, haloR, 0, Math.PI * 2); ctx.fill();
-    if (l.lantern) {   // 吊燈：周圍再染一圈淡淡的橘黃色，讓照到的地方看起來是暖色的燈光
-      const warmR = l.r * .85 * pulse, wg = ctx.createRadialGradient(sx, sy, 0, sx, sy, warmR);
-      wg.addColorStop(0, 'rgba(255,170,70,.22)'); wg.addColorStop(.45, 'rgba(255,150,55,.10)'); wg.addColorStop(1, 'rgba(255,130,40,0)');
-      ctx.fillStyle = wg; ctx.beginPath(); ctx.arc(sx, sy, warmR, 0, Math.PI * 2); ctx.fill();
-    }
-
-    for (const lampX of (l.single ? [sx] : [sx - 9, sx + 9])) {
-      const coreR = 5.5 * pulse;
-      const core = ctx.createRadialGradient(lampX, sy, 0, lampX, sy, coreR);
-      core.addColorStop(0, lightRgba(pal.core[0], .82));
-      core.addColorStop(0.32, lightRgba(pal.core[1], .58));
-      core.addColorStop(1, lightRgba(pal.core[2], 0));
-      ctx.fillStyle = core; ctx.beginPath(); ctx.arc(lampX, sy, coreR, 0, Math.PI * 2); ctx.fill();
-    }
-  }
+  for (const l of lightsCache) if (l.warm) drawLampHalo(ctx, l, now);
   ctx.restore();
 
   // 攻擊閃光的色光（火焰偏橘、雷擊偏藍白…），疊在黑幕上面
