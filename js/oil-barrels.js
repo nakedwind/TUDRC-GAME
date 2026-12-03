@@ -271,6 +271,20 @@ function addOilFire(x, y, r, life, dps, foeDps = dps) {   // foeDps：燒怪物�
   for (const t of G.towers) { t.navPath = null; t.navGoal = null; t.navTimer = 0; }   // 哨兵重新找路，繞開剛燒起來的火
 }
 
+// ---- 火會照亮周圍（燃燒彈、油桶爆炸、油汙被點燃的火海都算）----
+// 跟照明彈一樣算光源：火的周圍算「亮處」，隊員看得到、打得到那裡的怪物，怕黑的隊員也敢走進去。
+// 照亮的半徑＝火海半徑 × scale ＋ extra（像素）；最後 1.5 秒火勢變小，光也跟著縮，最小剩 min 倍。
+const FIRE_LIGHT = { scale: 1.5, extra: 90, min: .3 };
+function oilFireLightSources() {   // 給 js/lighting.js 的 buildLights
+  if (!G || !G.oilFires || !G.oilFires.length) return [];
+  return G.oilFires.filter(f => f.t > 0).map(f => {
+    const k = Math.max(FIRE_LIGHT.min, Math.min(1, f.t / 1.5, (f.t0 - f.t) / .2 + .5));   // 剛點著很快亮起來、快熄時變暗
+    const l = { x: f.x, y: f.y, r: (f.r * FIRE_LIGHT.scale + FIRE_LIGHT.extra) * k };
+    if (f.floor) l.floor = f.floor;   // 陸橋：火在幾樓就照幾樓（0＝不分，交給 lighting.js 看位置）
+    return l;
+  });
+}
+
 // ---- 哨兵不會主動打油桶或油汙（要不要射爆由玩家決定）----
 // 但安柏、希奧妮攻擊怪物時，攻擊落點附近的油桶會被波及而立刻爆炸、油汙會被點燃（不小心的）。
 // accidentRadius：落點周圍多少格內的油桶算被波及（有範圍攻擊時取範圍和這個值較大的那個）
