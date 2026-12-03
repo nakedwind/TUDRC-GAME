@@ -26035,12 +26035,6 @@ const STORY_MAPS = [
         "oy": 4
       },
       {
-        "id": "tile_dmg_rubble_rocks",
-        "c": 29,
-        "r": 23,
-        "layer": "ground2"
-      },
-      {
         "id": "tile_new_decor_rock02",
         "c": 21,
         "r": 26,
@@ -26087,10 +26081,12 @@ const STORY_MAPS = [
       },
       {
         "id": "tile_dmg_broken_pillar_rebar",
-        "c": 43,
-        "r": 28,
+        "c": 36,
+        "r": 26,
         "layer": "object",
-        "fx": true
+        "fx": true,
+        "ox": 30,
+        "oy": 20
       },
       {
         "id": "tile_bg_backroom_wall02_dmg_heavy",
@@ -26247,15 +26243,6 @@ const STORY_MAPS = [
         "c": 39,
         "r": 6,
         "layer": "top"
-      },
-      {
-        "id": "tile_interactive_power_switch_off",
-        "c": 27,
-        "r": 21,
-        "layer": "object3",
-        "ox": 0,
-        "oy": 14,
-        "circuit": 1
       },
       {
         "id": "tile_mv5my8dk",
@@ -27307,10 +27294,11 @@ const STORY_MAPS = [
       },
       {
         "id": "tile_forest_bg_forest_light",
-        "c": 49,
-        "r": 28,
+        "c": 47,
+        "r": 27,
         "layer": "object2",
-        "oy": 30
+        "oy": 30,
+        "ox": 30
       },
       {
         "id": "tile_forest_bg_forest_light",
@@ -27323,10 +27311,11 @@ const STORY_MAPS = [
       },
       {
         "id": "tile_forest_bg_forest_light",
-        "c": 42,
-        "r": 28,
+        "c": 35,
+        "r": 27,
         "layer": "object2",
-        "oy": 30
+        "oy": 10,
+        "ox": 30
       },
       {
         "id": "tile_forest_bg_forest_light",
@@ -27495,6 +27484,28 @@ const STORY_MAPS = [
         "r": 20,
         "layer": "object3",
         "ox": 10
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 30,
+        "r": 21,
+        "layer": "object2",
+        "oy": 20
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 37,
+        "r": 14,
+        "layer": "object2",
+        "oy": 20
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 39,
+        "r": 9,
+        "layer": "object2",
+        "ox": 30,
+        "oy": 20
       }
     ],
     "solid": [

@@ -5,7 +5,8 @@
      ・濃霧（fogL／fogR／fogU／fogD 四個範圍，[欄, 列, 寬, 高]）：越往外走霧越濃，走到最外側就從對面的霧裡出來（被困在這張地圖）
    手電筒：角色欄位 flash、每頁 flash: { 角色id: true／false }；朝面向的方向照出扇形光（自由行動時跟著滑鼠）。
    光錐的畫法跟遊戲的高亮度手電筒共用 js/equipment.js（光源上的 storyBeam、holder 標記）。
-   每頁的寫法：play: { who: 角色id, exit: [欄, 列], opens: [[欄, 列], …], lamps: true, fogL: [欄, 列, 寬, 高], …, lock, lockAgain, loop } */
+   每頁的寫法：play: { who: 角色id, exit: [欄, 列], opens: [[欄, 列], …], lamps: true, fogL: [欄, 列, 寬, 高], …, lock, lockAgain, loop,
+     roamAfter: 秒, roamers: [{ type: 'slime'／'lifeform', at: [欄, 列], to: [欄, 列] }, …], scare: [台詞…], blind: [台詞…], callAt: [欄, 列], call: [台詞…] } */
 const StoryWalk = (() => {
   // 手電筒：跟遊戲裡「高亮度手電筒」LV3 一樣亮（直接讀 data/equipment.js，裝備編輯器改了這裡也跟著變）
   //   r＝照多遠（像素）、half＝扇形的一半有幾度（跟遊戲一樣用 spread）；讀不到裝備資料時用後面的數字
@@ -14,11 +15,12 @@ const StoryWalk = (() => {
     const v = typeof EQUIPMENT !== 'undefined' && EQUIPMENT.find(e => e.id === 'headlamp')?.levels?.[FLASH_LV - 1];
     return { r: v?.light || 340, half: v?.spread || 36 };
   };
+  // scareAt＝怪物在幾格內、而且看得到（在畫面裡、沒被牆擋住、被手電筒／身邊 seeGlow 格／亮著的壁燈、日光燈照到）才會嚇到；blindAt＝嚇到之後，怪物在幾格內會發現牠們看不見自己；blindDelay＝嚇到講完至少隔幾秒；roamSpeed＝遊蕩怪物走多快（像素／秒）
   // speed＝走路速度是遊戲裡溫特的幾倍；talk＝離門幾格內會出現「開門」提示、按 Space 開門；exit＝離出口幾格內按 Space 就進去
   // lamp＝離壁燈幾格內就亮起來；lampOn＝壁燈亮起來花幾秒（中間會閃幾下）
   // wrapAt＝濃霧走到多深（0＝霧的入口，1＝最外側）就被送到另一邊；arriveAt＝送過去時站在那一邊的多深（要比 wrapAt 淺，不然會被送回來）
   // veil＝走進濃霧時蓋在畫面上的霧色（R, G, B）、veilMax＝最濃時蓋多少（1＝完全看不到）
-  const PLAY = { speed: .85, talk: 1.6, exit: 1.1, lamp: 2.5, lampOn: .6, wrapAt: .92, arriveAt: .8, veil: [118, 124, 130], veilMax: .97 };
+  const PLAY = { scareAt: 9, seeGlow: 2.5, blindAt: 3, blindDelay: 1.5, roamSpeed: 38, speed: .85, talk: 1.6, exit: 1.1, lamp: 2.5, lampOn: .6, wrapAt: .92, arriveAt: .8, veil: [118, 124, 130], veilMax: .97 };
   // 濃霧的四個方向：左邊的霧走到最左邊 → 從右邊的霧出來；上面的霧走到最上面 → 從下面的霧出來（反過來也一樣）
   const FOG_KEYS = { fogL: 'left', fogR: 'right', fogU: 'up', fogD: 'down' }, FOG_PAIR = { fogL: 'fogR', fogR: 'fogL', fogU: 'fogD', fogD: 'fogU' };
   // 自言自語的預設台詞（編輯器沒填就用這些）
@@ -55,7 +57,7 @@ const StoryWalk = (() => {
     a.target = null; a.path = []; a.moving = false; a.sitting = null;
     if (a.hidden) { a.hidden = false; a.alpha = 0; }
     keys.clear(); aimByMouse = false;
-    W = { step, a, host, loops: 0, loopLine: false, tried: new Set() };
+    W = { step, a, host, loops: 0, loopLine: false, tried: new Set(), t: 0, roamers: null, scared: false, blind: false, called: false, calmAt: 0, clearEmote: false };
     return true;
   }
   // 這一點（像素）在某個濃霧範圍裡有多深：0＝霧的入口那一邊、1＝最外側；不在範圍裡＝-1
@@ -151,12 +153,49 @@ const StoryWalk = (() => {
       const d = t.door, open = !d.open;
       if (!open && standingIn(d)) return false;
       if (typeof setDoorOpen === 'function' && setDoorOpen(d, open, true) && typeof sfx === 'function') sfx(d.sound || 'door');   // 開門聲直接播（遊戲的 sfxAt 是量到溫特的距離，劇情裡溫特不在旁邊會聽不到）
+      if (open && !W.called && W.step.callAt && nearDoor(W.step.callAt) === d) { W.called = true; say(W.step.call); }   // 第一次打開這扇門：又聽到呼喚聲（play.call）
       return false;
     }
     if (typeof sfx === 'function') sfx('TryingToOpenDoor');   // 轉門把轉不開的聲音
     const again = W.tried.has(t.spot.s); W.tried.add(t.spot.s);
     W.host.talk(again ? (W.step.lockAgain || LINES.lockAgain) : (W.step.lock || LINES.lock));
     return false;
+  }
+  // ---- 遊蕩的怪物（play.roamers）：自由行動開始 roamAfter 秒後出現，在兩點之間來回走、不會攻擊（js/story-scene.js 生出來） ----
+  //   怪物第一次靠近到 PLAY.scareAt 格內：嚇到（頭上陰影線）＋說 play.scare 的台詞
+  //   嚇到講完、過 PLAY.blindDelay 秒後，怪物在 PLAY.blindAt 格內：發現牠們看不見自己（頭上問號）＋說 play.blind 的台詞
+  function roamEvents(talking) {
+    const st = W.step, a = W.a;
+    if (!W.roamers && st.roamers?.length && W.t >= (Number(st.roamAfter) || 0) && W.host.spawn) W.roamers = W.host.spawn(st.roamers) || [];
+    if (!W.roamers?.length || talking) return;
+    const near = cells => W.roamers.some(e => !e.gone && Math.hypot(e.x - a.x, e.y - a.y) < cells * CELL && clearLine(a, e));
+    if (!W.scared && W.roamers.some(e => seen(a, e))) { W.scared = true; say(st.scare, 'shade'); return; }
+    if (W.scared && !W.blind && W.t - W.calmAt >= PLAY.blindDelay && near(PLAY.blindAt)) { W.blind = true; say(st.blind, 'question'); }
+  }
+  // 角色真的「看到」這隻怪物了嗎：在畫面裡、中間沒有牆擋著，而且被照亮——在手電筒的光裡、身邊 seeGlow 格內，或站在亮著的壁燈旁
+  function seen(a, e) {
+    if (e.gone || Math.hypot(e.x - a.x, e.y - a.y) > PLAY.scareAt * CELL) return false;
+    if (W.host.onScreen && !W.host.onScreen(e.x, e.y - CELL * .4)) return false;
+    if (!clearLine(a, e)) return false;
+    const d = Math.hypot(e.x - a.x, e.y - a.y);
+    if (d < PLAY.seeGlow * CELL) return true;
+    const F = flash(), diff = Math.atan2(e.y - a.y, e.x - a.x) - beamAngle(a), off = Math.abs(Math.atan2(Math.sin(diff), Math.cos(diff)));
+    if (a.flash && d < F.r * .85 && off < (F.half + 6) * Math.PI / 180) return true;
+    for (const L of lampsLit.size ? lampSpots() : []) if (lampsLit.has(L.key) && Math.hypot(L.x - e.x, L.y - e.y) < (L.r || 170) * .7) return true;
+    if (typeof flickerLights === 'function') for (const L of flickerLights()) if (L.on && Math.hypot(L.x - e.x, L.y - e.y) < (typeof FLICKER !== 'undefined' ? FLICKER.radius : 180) * .6) return true;   // 亮著的日光燈下
+    return false;
+  }
+  function clearLine(a, e) {   // 中間有沒有牆擋住（每 8 像素檢查一次）
+    const n = Math.ceil(Math.hypot(e.x - a.x, e.y - a.y) / 8);
+    for (let i = 1; i < n; i++) { const [c, r] = cellAt(a.x + (e.x - a.x) * i / n, a.y + (e.y - a.y) * i / n); if (!inGrid(c, r) || isWall(c, r)) return false; }
+    return true;
+  }
+  // 自言自語一串台詞（每行一句；「名字：台詞」＝別人說的，例如「？？？：……」）；emote＝說話時頭上的符號，講完收掉
+  function say(lines, emote) {
+    const list = (Array.isArray(lines) ? lines : String(lines || '').split(/\r?\n/)).map(x => String(x).trim()).filter(Boolean);
+    if (!list.length) { W.calmAt = W.t; return; }
+    if (emote) { W.a.emote = emote; W.a.emoteT = 0; W.clearEmote = true; } else W.clearEmote = true;
+    W.host.talk(list);
   }
   function finish() {   // 走進出口：自由行動結束
     if (typeof sfx === 'function') sfx(DOOR_TILES?.[exitDoor()?.s.id]?.sound || 'backroomDoor');
@@ -168,6 +207,9 @@ const StoryWalk = (() => {
     T += dt;
     if (!W) return false;
     const a = W.a;
+    W.t += dt;
+    if (!talking && W.clearEmote) { W.clearEmote = false; a.emote = null; W.calmAt = W.t; }   // 自言自語講完：頭上的符號收掉
+    roamEvents(talking);
     if (talking) { a.moving = false; steps(false); return false; }
     const dx = (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0), dy = (keys.has('down') ? 1 : 0) - (keys.has('up') ? 1 : 0);
     a.moving = !!(dx || dy);
@@ -217,14 +259,19 @@ const StoryWalk = (() => {
   window.addEventListener('blur', () => keys.clear());
   window.addEventListener('pointermove', e => { if (W) { aimAt = { x: e.clientX, y: e.clientY }; aimByMouse = true; } });
   // ---- 光：拿手電筒的人＋亮起來的壁燈（加進 lightsCache）----
+  // 手電筒照的方向：跟著面向；被操控的角色用滑鼠瞄準時跟著滑鼠
+  function beamAngle(a, dy = typeof FLASH_BEAM !== 'undefined' ? FLASH_BEAM.dy : 2) {
+    let ang = FACE_ANGLE[a.dir] ?? Math.PI / 2;
+    if (W?.a === a && aimByMouse && aimAt && typeof clientToWorld === 'function') {
+      const w = clientToWorld(aimAt.x, aimAt.y); if (Math.hypot(w.x - a.x, w.y - a.y) > 8) ang = Math.atan2(w.y - (a.y + dy), w.x - a.x);
+    }
+    return ang;
+  }
   function lights(actors) {
     const out = [], F = flash(), dy = typeof FLASH_BEAM !== 'undefined' ? FLASH_BEAM.dy : 2;
     for (const a of actors) {
       if (!a.flash || a.hidden) continue;
-      let ang = FACE_ANGLE[a.dir] ?? Math.PI / 2;
-      if (W?.a === a && aimByMouse && aimAt && typeof clientToWorld === 'function') {
-        const w = clientToWorld(aimAt.x, aimAt.y); if (Math.hypot(w.x - a.x, w.y - a.y) > 8) ang = Math.atan2(w.y - (a.y + dy), w.x - a.x);
-      }
+      const ang = beamAngle(a, dy);
       out.push({ x: Math.round(a.x), y: Math.round(a.y + dy), r: F.r, smooth: true, cone: { ang: Math.round(ang * 100) / 100, half: F.half * Math.PI / 180 },
         storyBeam: true, holder: { x: a.x, y: a.y } });   // storyBeam、holder：js/equipment.js 照這個畫平滑的光束、身邊的光暈
     }
@@ -300,6 +347,6 @@ const StoryWalk = (() => {
     const [r, gg, b] = PLAY.veil;
     g.fillStyle = `rgba(${r},${gg},${b},${veil.toFixed(3)})`; g.fillRect(x0 - 2, y0 - 2, w + 4, h + 4);
   }
-  return { LINES, reset, start, frame, interact, prompt, key, footFile, lights, drawFog, drawVeil, nearDoor, stopSteps,
+  return { PLAY, LINES, reset, start, frame, interact, prompt, key, footFile, lights, drawFog, drawVeil, nearDoor, stopSteps,
     active: () => !!W, actor: () => W?.a || null, debug: () => ({ W, fogs, lampsLit, veil }) };
 })();

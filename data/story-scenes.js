@@ -1463,7 +1463,7 @@ const STORY_SCENES = {
       },
       { "speaker": "", "text": "雷德看著手上的奶茶。", "wait": 0.8, "auto": 1.5 },
       { "speaker": "雷德", "text": "應該是早上比較沒精神吧。沒關係，中午再來！", "wait": 0.3, "auto": 2.2, "hop": { "red": true }, "emote": { "red": "flower" } },
-      { "speaker": "", "text": "", "wait": 1.6, "camera": "餐廳", "caption": ["中午 12:30", "1F　餐廳"], "hide": { "red": true } },
+      { "speaker": "", "text": "", "wait": 1.6, "auto": 1.2, "camera": "餐廳", "caption": ["中午 12:30", "1F　餐廳"], "hide": { "red": true } },
       { "speaker": "", "text": "溫特一個人坐在餐廳角落吃飯。\n周圍的哨兵都很自覺地坐得遠遠的。", "wait": 0.6 },
       {
         "speaker": "",
@@ -2054,7 +2054,7 @@ const STORY_SCENES = {
     "footsteps": true,
     "vignette": 0.6,
     "next": "eldrin_memory_02",
-    "cameras": { "開場": [22, 24], "走廊": [30, 24], "左邊": [15, 24], "回頭": [32, 24] },
+    "cameras": { "開場": [24.1, 23.9], "走廊": [31, 24], "左邊": [22.8, 23.8, 2], "回頭": [34.5, 24] },
     "portraits": { "艾德林": "eldrin_B", "諾亞": "noah_B", "隊長": "mob_B", "隊員": "mob_A" },
     "actors": [
       { "id": "captain", "sprite": "mob_B", "name": "隊長", "at": [21.5, 24.2], "dir": "right", "speed": 50, "flash": true },
@@ -2063,28 +2063,25 @@ const STORY_SCENES = {
       { "id": "member", "sprite": "mob_A", "name": "隊員", "at": [16.8, 25.5], "dir": "right", "speed": 50, "flash": true }
     ],
     "beats": [
-      { "speaker": "", "text": "八年前。\n後室與地下街融合後的第 3382 天。", "camera": "開場", "wait": 2.2 },
+      { "speaker": "", "text": "八年前。\n後室與地下街融合後的第 3382 天。", "camera": "開場", "wait": 2.2, "auto": 2.5 },
       {
         "speaker": "隊長",
-        "text": "新人，跟緊一點。\n地下街的路會『變』，走散了就麻煩了。",
+        "text": "新人，跟緊一點。\n地下街的路會變來會去，走散了就麻煩了。",
         "camera": "走廊",
-        "wait": 4,
-        "move": { "captain": [33.5, 24.2], "noah": [32, 25.4], "eldrin": [30.4, 24.6], "member": [28.8, 25.5] }
+        "wait": 2.5,
+        "auto": 2.6,
+        "move": { "captain": [46, 24.2], "noah": [44.5, 25.4], "eldrin": [34.5, 24.6], "member": [41.3, 25.5] }
       },
-      { "speaker": "艾德林", "text": "是、是的！", "wait": 0.3 },
-      { "speaker": "諾亞", "text": "放輕鬆啦～第一次出勘查任務誰不緊張？\n手電筒抓好就行了。", "wait": 0.3 },
-      { "speaker": "艾德林", "text": "……嗯，謝謝。", "wait": 0.3 },
-      {
-        "speaker": "？？？",
-        "text": "……艾德林……",
-        "wait": 1.8,
-        "move": { "captain": [46, 24.2], "noah": [44.5, 25.4], "member": [41.3, 25.5], "eldrin": [32, 24.6] },
-        "face": { "eldrin": "right" }
-      },
-      { "speaker": "艾德林", "text": "……咦？", "wait": 1, "face": { "eldrin": "left" }, "emote": { "eldrin": "question" } },
-      { "speaker": "艾德林", "text": "剛剛……是誰在叫我？", "camera": "左邊", "wait": 3.2, "emote": { "eldrin": "" }, "hide": { "captain": true, "noah": true, "member": true } },
-      { "speaker": "艾德林", "text": "……隊長？諾亞？", "camera": "回頭", "wait": 2.4, "face": { "eldrin": "right" } },
-      { "speaker": "艾德林", "text": "大家……去哪裡了……？", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "是、是的！", "wait": 0.2, "auto": 1.1 },
+      { "speaker": "諾亞", "text": "放輕鬆啦～第一次出勘查任務誰不緊張？\n手電筒抓好就行了。", "wait": 0.2, "auto": 2.4 },
+      { "speaker": "艾德林", "text": "……嗯，謝謝。", "wait": 0.2, "auto": 1 },
+      { "speaker": "不明的聲音", "text": "......林", "wait": 1, "auto": 1, "textSize": 14 },
+      { "speaker": "不明的聲音", "text": "……艾德林……", "wait": 2, "auto": 1.6, "face": { "eldrin": "right" } },
+      { "speaker": "艾德林", "text": "……咦？", "wait": 1.5, "auto": 1.2, "face": { "eldrin": "left" }, "emote": { "eldrin": "question" } },
+      { "speaker": "艾德林", "text": "剛剛……有人在叫我嗎？", "camera": "左邊", "wait": 3.2, "auto": 1.8, "emote": { "eldrin": "" } },
+      { "speaker": "艾德林", "text": "什麼都沒有啊...", "camera": "回頭", "wait": 3, "auto": 1.6, "face": { "eldrin": "right" }, "hide": { "captain": true, "noah": true, "member": true } },
+      { "speaker": "艾德林", "text": "……隊長？諾亞？", "wait": 0.3, "auto": 1.4 },
+      { "speaker": "艾德林", "text": "咦？\n大家……去哪裡了……？", "wait": 0.4, "auto": 2 },
       {
         "speaker": "",
         "text": "",
@@ -2097,7 +2094,13 @@ const STORY_SCENES = {
           "fogL": [0, 22, 9, 6],
           "fogR": [76, 22, 9, 6],
           "fogU": [63, 2, 8, 8],
-          "fogD": [17, 40, 8, 9]
+          "fogD": [17, 40, 8, 9],
+          "roamAfter": 5,
+          "roamers": [{ "type": "slime", "count": 5 }, { "type": "lifeform", "count": 5 }],
+          "scare": ["——！？", "異、異質體……！", "剛剛叫我的……該不會就是你們吧……？"],
+          "blind": ["……咦？", "明明就在旁邊……難道牠們看不見我嗎？"],
+          "callAt": [36, 22],
+          "call": ["？？？：……艾德林……", "……不是怪物。", "真的有人在叫我……", "這個聲音……為什麼會覺得這麼懷念……"]
         }
       },
       { "speaker": "", "text": "", "wait": 0, "screen": "black", "screenFade": 2, "end": 2.6 }

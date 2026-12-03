@@ -861,6 +861,8 @@ const StoryScene = (() => {
   function setBeat(index) {
     state.index = index; state.beatTime = 0; state.chars = 0; state.held = null; state.holding = false; state.autoT = 0;
     const beat = state.cfg.beats[index];
+    // 從自動翻頁換成要手動點的第一頁：按鈕發光提示（字打完才亮，點了就換頁、不再亮）
+    state.glowNext = index > 0 && autoSecs(state.cfg.beats[index - 1]) != null && autoSecs(beat) == null && !beat.play;
     state.shown = false; showBox(false);
     el('dialogueProgress').textContent = (index + 1) + ' / ' + state.cfg.beats.length;
     el('dialogueText').textContent = '';
@@ -991,22 +993,82 @@ const StoryScene = (() => {
       if (bgm) bgmFade(bgm, bgmTarget(), state.skipping ? .01 : Math.max(.01, secOr(beat.bgmLevel.secs, 1)));
     }
     setSpeaker(beat);   // 眼睛狀態套用後，頭像才跟著切換睜眼／閉眼受傷圖。
-    state.walkTalk = null;
+    state.walkTalk = null; state.walkQueue = null;
     if (beat.play && typeof StoryWalk !== 'undefined') {   // 自由行動：玩家操控 play.who 走動，走進出口才翻下一頁（js/story-walk.js）
       const a = actor(beat.play.who);
-      if (a) StoryWalk.start(beat.play, a, { skipping: !!state.skipping, talk: walkTalk, snapCam: (x, y) => { state.camera = [x / CELL, y / CELL - FOLLOW_UP]; } });
+      if (a) StoryWalk.start(beat.play, a, { skipping: !!state.skipping, talk: walkTalk, spawn: spawnRoamers, onScreen: (x, y) => x > cam.x && x < cam.x + viewW() && y > cam.y && y < cam.y + viewH(), snapCam: (x, y) => { state.camera = [x / CELL, y / CELL - FOLLOW_UP]; } });
       if (a && !state.skipping) state.walkHint = { walked: 0 };   // 畫面下方提示「可以自由走動了」：走一小段路後自己淡掉
     }
   }
   // ---- 自由行動時角色自言自語（借用對話框；按 Space／點一下關掉）----
+  // text：一句，或好幾句的陣列（按 Space 一句一句看）；「名字：台詞」＝別人說的（例如「？？？：……艾德林……」），沒寫名字＝被操控的角色
   function walkTalk(text) {
     if (!text || !state) return;
-    const a = StoryWalk.actor(); state.walkTalk = text;
-    setSpeaker({ speaker: a?.name || '' });
+    const list = (Array.isArray(text) ? text : [text]).filter(Boolean);
+    if (!list.length) return;
+    state.walkQueue = list.slice(1); showWalkLine(list[0]);
+  }
+  function showWalkLine(line) {
+    const a = StoryWalk.actor(), m = String(line).match(/^([^：:]{1,8})[：:]\s*(.+)$/s);
+    const who = m ? m[1].trim() : a?.name || '', text = m ? m[2] : String(line);
+    state.walkTalk = text;
+    setSpeaker({ speaker: who });
     el('dialogueText').textContent = text; el('dialogueText').classList.remove('typing');
     setDialogueNextLabel('下一句'); showBox(true);
   }
-  function closeWalkTalk() { state.walkTalk = null; showBox(false); }
+  function closeWalkTalk(silent) {
+    if (silent !== true && typeof sfx === 'function') sfx('blip');   // 翻下一句的音效（跟一般對話翻頁一樣）
+    if (state.walkQueue?.length) { showWalkLine(state.walkQueue.shift()); return; }   // 還有下一句：接著說
+    state.walkTalk = null; showBox(false);
+  }
+  // ---- 自由行動時出現的遊蕩怪物（play.roamers）：不會攻擊，看不見被操控的角色（js/story-walk.js 決定什麼時候生） ----
+  //   { type, count }：count 隻散在整張地圖（角色走得到的地方）各自閒晃
+  //   { type, at, to }：一隻在 at、to 兩點之間來回走
+  //   ROAM：far＝生的時候離角色至少幾格；hop＝每次閒晃走幾格（最少、最多）；rest＝走到後停幾秒
+  const ROAM = { far: 8, hop: [2.5, 7], rest: [.4, 2.2] };
+  function roamCells(a, fogs) {   // 角色走得到的格子（從角色站的地方往外找，關著的門算牆）；濃霧裡的不算
+    const inFog = (c, r) => fogs.some(f => c + .5 >= f[0] && c + .5 <= f[0] + f[2] && r + .5 >= f[1] && r + .5 <= f[1] + f[3]);
+    const [c0, r0] = cellAt(a.x, a.y), seen = new Set([c0 + ',' + r0]), out = [], q = [[c0, r0]];
+    while (q.length) {
+      const [c, r] = q.shift();
+      if (!inFog(c, r)) out.push([c, r]);
+      for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (c + dc) + ',' + (r + dr); if (!seen.has(k) && open(c + dc, r + dr)) { seen.add(k); q.push([c + dc, r + dr]); } }
+    }
+    return out;
+  }
+  const lineOpen = (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 8); for (let i = 1; i <= n; i++) if (!open(...cellAt(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n))) return false; return true; };
+  function spawnRoamers(list) {
+    const a = StoryWalk.actor(), step = state.cfg.beats[state.index]?.play || {};
+    const fogs = ['fogL', 'fogR', 'fogU', 'fogD'].map(k => step[k]).filter(f => Array.isArray(f) && f.length === 4);
+    const cells = a && list.some(m => m.count > 0) ? roamCells(a, fogs) : [];
+    const farCells = a ? cells.filter(([c, r]) => Math.hypot((c + .5) * CELL - a.x, (r + .5) * CELL - a.y) > ROAM.far * CELL) : [];
+    const out = [];
+    const add = (type, at, extra) => {
+      let e; try { e = makeMonster({ id: 'roamer' + out.length, type, at, face: Math.random() < .5 ? 'right' : 'left' }); } catch (_) { return; }
+      Object.assign(e, { calm: true, storySpeed: StoryWalk.PLAY.roamSpeed }, extra);
+      state.monsters.push(e); out.push(e);
+      motes(e.x, e.y - 10, [120, 90, 160], 18);   // 冒出來的地方飄一點紫色的光點
+    };
+    for (const m of list) {
+      const type = m.type || 'slime';
+      if (Array.isArray(m.at)) { const to = Array.isArray(m.to) ? m.to : m.at; add(type, m.at, { roam: { pts: [m.at, to].map(p => [p[0] * CELL, p[1] * CELL]), i: 1, wait: rnd(0, .8) } }); continue; }
+      for (let n = 0; n < (Number(m.count) || 0) && farCells.length; n++) {
+        const [c, r] = farCells.splice(Math.floor(Math.random() * farCells.length), 1)[0];
+        add(type, [c + .5, r + .5], { roamFree: { cells, wait: rnd(0, 1.5) } });
+      }
+    }
+    return out;
+  }
+  function roamPick(e) {   // 閒晃：挑附近一個走得到、直線過得去的格子
+    const R = e.roamFree;
+    for (let i = 0; i < 14; i++) {
+      const [c, r] = R.cells[Math.floor(Math.random() * R.cells.length)];
+      const x = (c + .5) * CELL, y = (r + .5) * CELL, d = Math.hypot(x - e.x, y - e.y) / CELL;
+      if (d < ROAM.hop[0] || d > ROAM.hop[1] || !lineOpen(e.x, e.y, x, y)) continue;
+      return [x, y];
+    }
+    return null;
+  }
   // ---- 「可以自由走動了」的提示：自由行動一開始出現在畫面下方，角色走了 WALK_HINT_SECS 秒後淡掉；自言自語時先藏起來 ----
   const WALK_HINT_SECS = 2.5;
   function updateWalkHint(dt) {
@@ -1020,7 +1082,7 @@ const StoryScene = (() => {
   }
   function walkDone() {   // 走進出口了：鏡頭繼續對著他，翻到下一頁
     const a = StoryWalk.actor() || actor(state.cfg.beats[state.index]?.play?.who);
-    if (state.walkTalk) closeWalkTalk();
+    state.walkQueue = null; if (state.walkTalk) closeWalkTalk(true);
     if (a) state.follow = a.id;
     if (state.index + 1 < state.cfg.beats.length) setBeat(state.index + 1); else finish(false);
   }
@@ -1075,7 +1137,8 @@ const StoryScene = (() => {
     if (el('dialogueText').textContent !== text) el('dialogueText').textContent = text;
     el('dialogueText').classList.toggle('typing', typing);
     state.holding = !typing && holdBusy();
-    setDialogueNextLabel(autoSecs(beat) != null ? '自動播放' : typing ? '快速顯示' : state.holding ? '……' : state.index === state.cfg.beats.length - 1 ? '結束' : '下一句');   // 等人走到定點時按鈕顯示「……」
+    el('dialogueNext')?.classList.toggle('story-glow', !!state.glowNext && !typing && !state.holding && !beat.choices?.length);
+    setDialogueNextLabel(autoSecs(beat) != null ? '自動播放中' : typing ? '快速顯示' : state.holding ? '……' : state.index === state.cfg.beats.length - 1 ? '結束' : '下一句');   // 等人走到定點時按鈕顯示「……」
   }
   function positionCamera() {
     const vw = viewW(), vh = viewH(), mw = COLS * CELL, mh = ROWS * CELL;
@@ -1188,12 +1251,17 @@ const StoryScene = (() => {
       if (a && Math.hypot(e.goal[0] - a.x, e.goal[1] - a.y) > (WANDER.far + .6) * CELL) e.goal = null;
     }
     if (!e.goal && e.wander) wanderStep(e, dt);
+    if (!e.goal && e.roam && (e.roam.wait -= dt) <= 0) { e.goal = [...e.roam.pts[e.roam.i]]; e.roam.i = 1 - e.roam.i; e.roam.wait = rnd(.6, 1.6); }   // 遊蕩：兩點之間來回走，走到停一下
+    if (!e.goal && e.roamFree && (e.roamFree.wait -= dt) <= 0) { e.goal = roamPick(e); e.roamFree.wait = rnd(...ROAM.rest); }   // 閒晃：走到附近隨便一個地方，停一下再換
+    let moveDt = dt;
+    if (e.calm && e.goal) moveDt = roamGait(e, dt);   // 遊蕩怪物走路跟遊戲一樣：史萊姆一跳一跳、生命體有腳步聲
+    else if (e.calm && e.type === 'slime') { e.slimeLift = 0; e.slimeScaleX = 1; e.slimeScaleY = 1; }
     if (e.goal) {   // 走位（直線走過去，走路圖由 js/render.js 依移動自動換）
-      const dx = e.goal[0] - e.x, dy = e.goal[1] - e.y, d = Math.hypot(dx, dy), step = dt * (e.wander ? WANDER.speed : e.storySpeed);
+      const dx = e.goal[0] - e.x, dy = e.goal[1] - e.y, d = Math.hypot(dx, dy), step = moveDt * (e.wander ? WANDER.speed : e.storySpeed);
       if (d <= step) { [e.x, e.y] = e.goal; e.goal = null; } else { e.x += dx / d * step; e.y += dy / d * step; }
     }
     poseMonster(e);
-    if (e.type !== 'lifeform') return;   // 只有生命體會一直揮擊；其他怪物只做走位、姿勢
+    if (e.type !== 'lifeform' || e.calm) return;   // 只有生命體會一直揮擊；其他怪物只做走位、姿勢（自由行動的遊蕩怪物也不揮）
     e.cd -= dt;
     // 往面前一格多的地方揮（拒馬、哨兵那邊），只有斬擊與衝擊特效
     const tx = e.x + (e.faceRight ? 1 : -1) * CELL * 1.3, ty = e.y;
@@ -1204,6 +1272,18 @@ const StoryScene = (() => {
     playSfx('knock2', .52, tx, ty, e.id);   // 打在拒馬上的敲擊聲
     e.cd = rnd(2, 3.3) * (state.hush ? 1.8 : 1);
     state.shake = Math.max(state.shake, 2);
+  }
+  // 遊蕩怪物的步伐：史萊姆用遊戲的跳躍節奏（js/enemy-ai.js 的 updateSlimeJump：騰空時才前進），落地播 slimeLand；
+  // 生命體每隔一段時間播 lifeformWalk（跟遊戲的 moveEnemyToward 一樣）。回傳這一幀可以走多少（秒）
+  function roamGait(e, dt) {
+    if (e.type === 'slime' && typeof updateSlimeJump === 'function' && typeof SLIME_JUMP !== 'undefined') {
+      const before = e.slimeClock == null ? null : e.slimeClock / SLIME_JUMP.total;
+      const k = updateSlimeJump(e, dt), after = e.slimeClock / SLIME_JUMP.total;
+      if (before != null && before < SLIME_JUMP.airRatio && after >= SLIME_JUMP.airRatio) playSfx('slimeLand', .36, e.x, e.y, e.id);
+      return k;
+    }
+    if (e.type === 'lifeform') { e.lifeStepT = (e.lifeStepT || 0) - dt; if (e.lifeStepT <= 0) { e.lifeStepT = .78; playSfx('lifeformWalk', .9, e.x, e.y, e.id); } }
+    return dt;
   }
   function tickMedic(a) {
     if (a.target) return;
@@ -1741,7 +1821,7 @@ const StoryScene = (() => {
     if (ui) showCard(null);
     stopBgm(0); clearInput(); state = null; updateSteps();
     if (typeof StoryWalk !== 'undefined') StoryWalk.reset();
-    el('storyWalkHint')?.classList.remove('on');   // 自由行動的提示也收掉
+    el('dialogueNext')?.classList.remove('story-glow'); el('storyWalkHint')?.classList.remove('on');   // 自由行動的提示也收掉
     document.body.classList.remove('story-scene');
     if (ui) ui.hidden = true;
     if (box()) { box().classList.add('hidden'); box().classList.remove('story-narration', 'story-sweat', 'story-loud', 'story-gloom', 'story-flip', 'story-anger'); el('dialogueText').style.fontSize = ''; el('dialoguePortrait').style.filter = ''; }

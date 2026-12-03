@@ -346,6 +346,20 @@ function drawMap() {
       ctx.fillStyle = '#ffd27a'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(q[0] * C, q[1] * C, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       label('🔓 能開的門' + (n + 1), q[0] * C, q[1] * C - 11, '#ffd27a');
     });
+    (P.roamers || []).forEach((r, n) => {   // 來回走的遊蕩怪物（有設位置的）：起點（紅）→ 來回到（淡紅），中間虛線，兩點都能拖
+      if (!Array.isArray(r.at)) return;   // 散在整張地圖閒晃的（只有數量）：地圖上不畫
+      const name = (r.type === 'lifeform' ? '生命體' : '史萊姆') + (n + 1), to = r.to || r.at;
+      ctx.save(); ctx.strokeStyle = '#ff7b7b'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(r.at[0] * C, r.at[1] * C); ctx.lineTo(to[0] * C, to[1] * C); ctx.stroke(); ctx.restore();
+      for (const [q, k, t] of [[r.at, 'at', ''], [to, 'to', '（來回到）']]) {
+        ctx.fillStyle = k === 'at' ? '#ff5b5b' : '#ffaaaa'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(q[0] * C, q[1] * C, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        label('👾 ' + name + t, q[0] * C, q[1] * C - 11, '#ff9b9b');
+        handle('roam:' + beatSel + ':' + n + ':' + k, q, 11, v => { r[k] = v; });
+      }
+    });
+    if (P.callAt) {
+      ctx.fillStyle = '#c9a7ff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(P.callAt[0] * C, P.callAt[1] * C + 9, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      label('📣 開門聽到呼喚', P.callAt[0] * C, P.callAt[1] * C + 26, '#c9a7ff');
+    }
     if (P.exit) {
       ctx.fillStyle = '#7fe0a8'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(P.exit[0] * C, P.exit[1] * C, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       label('🚪 第' + (beatSel + 1) + '頁：出口', P.exit[0] * C, P.exit[1] * C - 12, '#7fe0a8');
@@ -402,7 +416,7 @@ window.addEventListener('keydown', e => { if (e.key === 'Escape' && pick) setPic
 function select(key) {
   sel = key ? { key } : null;
   const [kind, a] = (key || '').split(':');
-  if (kind === 'move' || kind === 'exit' || kind === 'place' || kind === 'via' || kind === 'fog' || kind === 'fogsize' || kind === 'playexit') { beatSel = Number(a); showTab('beats'); }
+  if (kind === 'move' || kind === 'exit' || kind === 'place' || kind === 'via' || kind === 'fog' || kind === 'fogsize' || kind === 'playexit' || kind === 'roam') { beatSel = Number(a); showTab('beats'); }
   else if (key) showTab('obj');
   renderPanels(); drawSoon();
 }
@@ -902,6 +916,25 @@ function beatBody(s, b, i) {
       const line = (key, text) => h('span', { class: 'row' }, text, txt(P, key, { optional: true, placeholder: PLAY_LINES[key], style: 'flex:1' }));
       box.append(line('lock', '第一次開鎖住的門'), line('lockAgain', '同一扇門再開'), line('loop', '第一次被霧送回來'),
         h('small', {}, '自言自語的台詞（空白＝灰字的預設），說話的人是被操控的角色'));
+      // 遊蕩怪物：自由行動開始幾秒後出現，在兩點之間來回走、不會攻擊
+      const roamers = P.roamers || [];
+      box.append(h('b', { style: 'margin-top:6px' }, '👾 遊蕩的怪物（看不見被操控的角色）'),
+        h('span', { class: 'row' }, '開始自由行動', num(P, 'roamAfter', { min: 0, step: .5 }), h('small', {}, '秒後出現')),
+        ...roamers.map((r, n) => h('span', { class: 'row' }, (n + 1) + '.', choose(r, 'type', [['slime', '史萊姆'], ['lifeform', '生命體']]),
+          ...(Array.isArray(r.at) ? ['從', xy(r, 'at', '怪物' + (n + 1) + '出現的位置'), '來回走到', xy(r, 'to', '怪物' + (n + 1) + '來回走到哪')]
+            : [num(r, 'count', { min: 1, step: 1 }), h('small', {}, '隻，散在整張地圖閒晃')]),
+          h('button', { type: 'button', class: 'small danger', onclick: () => { roamers.splice(n, 1); if (!roamers.length) delete P.roamers; commit(); } }, '×'))),
+        h('span', { class: 'row' }, h('button', { type: 'button', class: 'small', onclick: () => { (P.roamers || (P.roamers = [])).push({ type: 'slime', count: 5 }); if (P.roamAfter == null) P.roamAfter = 5; commit(); } }, '＋ 一種散在地圖上的怪物'),
+          h('button', { type: 'button', class: 'small', onclick: () => setPick({ label: '第 ' + (i + 1) + ' 頁：點怪物出現的位置（之後可以在地圖上拖起點、終點）', fn: q => { (P.roamers || (P.roamers = [])).push({ type: 'slime', at: q, to: [r1(q[0] + 6), q[1]] }); if (P.roamAfter == null) P.roamAfter = 5; } }) }, '＋ 一隻來回走的怪物'),
+          h('small', {}, '怪物第一次靠近 ' + (typeof StoryWalk !== 'undefined' ? StoryWalk.PLAY.scareAt : '?') + ' 格內會嚇到；講完再靠近 ' + (typeof StoryWalk !== 'undefined' ? StoryWalk.PLAY.blindAt : '?') + ' 格內會發現牠們看不見自己')));
+      // 好幾句的台詞：一行一句；「名字：台詞」＝別人說的
+      const lines = (key, text) => h('label', { class: 'row', style: 'align-items:flex-start' }, h('span', { style: 'min-width:120px' }, text),
+        h('textarea', { rows: 3, style: 'flex:1', value: (P[key] || []).join('\n'), onchange: e => { const v = e.target.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean); if (v.length) P[key] = v; else delete P[key]; commit(); } }));
+      box.append(lines('scare', '怪物靠近：嚇到'), lines('blind', '發現看不見自己'));
+      box.append(h('span', { class: 'row' }, '📣 打開這扇門時聽到呼喚', P.callAt ? h('button', { type: 'button', class: 'small', title: '點一下拿掉', onclick: () => { delete P.callAt; commit(); } }, '(' + P.callAt.join(', ') + ') ×') : h('small', {}, '（沒有）'),
+        h('button', { type: 'button', class: 'small', onclick: () => setPick({ label: '第 ' + (i + 1) + ' 頁：點一扇門，第一次打開它時會聽到呼喚', fn: q => { const d = nearDoor(m, q); if (!d) { status('3 格內找不到門（後室木門這類）', true); return; } P.callAt = d.at; } }) }, '＋ 點一扇門')),
+        lines('call', '開門後的台詞'),
+        h('small', {}, '一行一句、按 Space 一句一句看；寫「名字：台詞」是別人說的（例如「？？？：……艾德林……」），沒寫名字就是被操控的角色。嚇到時頭上冒陰影線、發現看不見時冒問號'));
       acts.append(box);
     },
     // 無線電：對話框名字後面加「（無線電）」；換人接起無線電時有「嗶—沙沙」一聲（音效 radio）

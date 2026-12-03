@@ -152,21 +152,22 @@
   </div>
 
   <script src="data/asset-moves.js?v=init-20261106"></script><script src="js/asset-moves.js?v=init-20261106"></script>   <!-- 素材搬家：瀏覽器暫存裡的舊路徑換成新路徑（必須最先載入） -->
-  <script src="js/draft-sync.js?v=orderfix-20261111"></script>
+  <script src="js/draft-sync.js?v=listpick-20261203"></script>
   <script src="data/tiles.js?v=pillar-20261202"></script>
   <script src="data/chairs.js?v=mrtseat-20261115"></script>
   <script src="data/story-maps.js?v=tidy-20261118"></script>
   <script src="data/characters.js?v=redult5-20261203"></script>
   <script src="data/monsters.js?v=fsease1203"></script>
   <script src="data/doors.js?v=winterlines-20261127"></script>   <!-- 後室木門這類的門（自由行動：點能打開的門） -->
-  <script src="data/story-scenes.js?v=eldrin3-20261203"></script>
+  <script src="data/story-scenes.js?v=restore-20261203"></script>
   <script src="js/ui-feedback.js"></script>
   <script src="js/project-save.js?v=saveguard-20261130"></script>
   <script src="js/stamp-transform.js?v=stampscale-20261105"></script>   <!-- 物件的大小、角度（跟遊戲共用同一套算法） -->
   <script src="data/elevators.js?v=passage-20261002"></script>   <!-- 電梯的擋路格（走位路線要繞開） -->
   <script src="js/story-route.js?v=route2-20261108"></script>   <!-- 劇情找路：走位虛線＝遊戲真的會走的路 -->
   <script src="data/costumes.js?v=misc-20261125"></script><script src="data/costume-placement.js?v=bday-20261108"></script>   <!-- 角色身上的配件選單 -->
-  <script src="js/story-editor.js?v=question-20261203"></script>
+  <script src="js/story-walk.js?v=seen-20261203"></script>   <!-- 自由行動的設定數字（怪物幾格內會嚇到…），編輯器說明文字跟遊戲用同一份 -->
+  <script src="js/story-editor.js?v=roam2-20261203"></script>
   <script>const storySaver = ProjectSave.attach({
     after: ['exportFile'],
     files: [{ path: 'data/story-scenes.js', label: '劇情', text: () => storyExportText() }],
