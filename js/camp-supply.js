@@ -102,17 +102,22 @@ function guideKit(t) {
       return t.kit;
     }
     t.kit = { firstaid: 0, 'almond-water': 0 };
-    if (!MAP_SAFE && campSupplySpot()) refillGuideKit(t, true);
+    if (!MAP_SAFE && campSupplySpot()) refillGuideKit(t, 'start');   // 'start'：開場拿的，頭上不冒字，改在畫面左邊跳一行提示（不然玩家打開箱子只看到剩電池，不知道是嚮導拿走的）
   }
   return t.kit;
 }
+// silent：true＝什麼都不顯示；'start'＝開場從箱子帶上身，在畫面左邊跳「○○從物資箱帶走了…」（只有這一次）；沒給＝頭上冒「拿了…」
 function refillGuideKit(t, silent) {
   const box = campBox(), got = [];
   for (const k of CAMP_SUPPLY.guideItems) {
     const n = Math.min(guideCarryTarget(t, k) - (t.kit[k] || 0), box[k] || 0);
     if (n > 0) { t.kit[k] += n; box[k] -= n; got.push(itemById(k).name + '×' + n); }
   }
-  if (got.length) { saveCampSupply(); if (!silent && typeof sentryStatus === 'function') sentryStatus(t, '拿了 ' + got.join('、'), '#9ff0c0'); }
+  if (got.length) {
+    saveCampSupply();
+    if (silent === 'start') systemNotice('🧰 ' + (TYPES[t.type]?.name || '嚮導') + '從物資箱帶走了 ' + got.join('、'));
+    else if (!silent && typeof sentryStatus === 'function') sentryStatus(t, '拿了 ' + got.join('、'), '#9ff0c0');
+  }
   if (campSupplyOpen) renderCampSupply();
   return got.length > 0;
 }
