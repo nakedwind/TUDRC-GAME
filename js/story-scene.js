@@ -70,6 +70,7 @@ const StoryScene = (() => {
   const extraImages = {};
   const imageOnce = src => extraImages[src] || (extraImages[src] = image(src));
   const ropeImg = () => imageOnce('images/回憶場景/rope_tied.png');   // 綁人的繩子（tools/draw-rope.py 畫的，64×64 跟角色圖對齊）
+  const strapImg = () => imageOnce('images/回憶場景/restraint_tied.png');   // 醫療用束縛帶（tools/draw-restraint.py 畫的，角色欄位 tied: "strap"）
   function ensureUI() {
     if (ui) return;
     ui = document.createElement('section'); ui.id = 'storySceneUI';
@@ -161,6 +162,8 @@ const StoryScene = (() => {
       // seatDx／seatDy：坐在椅子、床上的人往右／往下微調幾像素（負＝往左／往上）
       x: seat ? seat.x + (Number(a.seatDx) || 0) : a.at[0] * CELL, y: seat ? seat.y + (Number(a.seatDy) || 0) : a.at[1] * CELL, alpha: 1,
       dir: a.dir || seat?.dir || 'front', anim: 0, moving: false, blinkTime: -1, blinkWait: 2 + Math.random() * 4, eyesClosed: !!seat?.bed,   // bed 也可以是椅子：坐椅子的人眼睛睜開
+      tieKind: typeof a.tied === 'string' ? a.tied : null,
+      ...(a.miasmaLevel != null && Number.isFinite(Number(a.miasmaLevel)) ? { miasmaK: Number(a.miasmaLevel), miasmaGoal: Number(a.miasmaLevel) } : {}),   // 黑霧一開始的濃淡（角色欄位 miasmaLevel，0＝一開始看不到）   // 原本的綁法（"strap" 束縛帶），中途鬆綁再綁回來時沿用
       gunT: a.gun ? 1 : a.gunT || 0 };   // gun：拿著槍預備（用持槍圖，只有 GUN_FOLDERS 裡的角色有）
   }
   // ---- 自動門（door: [欄, 列]＝地圖上門圖章的位置）：劇情自己畫，兩片門板往左右滑開 ----
@@ -476,17 +479,23 @@ const StoryScene = (() => {
   const RECORD_STEP = .35;   // 每一行隔幾秒跳出來
   function setRecords(r) {
     const box = el('storyRecords'); if (!box) return;
-    if (!r || !(r.rows || []).length) { box.hidden = true; return; }
+    if (!r || !(r.rows || []).length) { box.hidden = true; box.dataset.rows = ''; return; }
+    // 同一張表只改了幾行（例如把「異常」改成「無異常」）：沒改的行直接留著，只有改過的那行重新跳出來
+    const same = !box.hidden && box.dataset.title === (r.title || '') ? JSON.parse(box.dataset.rows || '[]') : [];
+    box.dataset.title = r.title || ''; box.dataset.rows = JSON.stringify(r.rows.map(String));
+    let k0 = 0;
     el('storyRecordsTitle').textContent = r.title || '';
     el('storyRecordsSub').textContent = r.sub || ''; el('storyRecordsSub').hidden = !r.sub;   // sub：標題下面的小字（例如「近六個月」）
     el('storyRecordsRows').replaceChildren(...r.rows.map((row, i) => {
       const li = document.createElement('li');
       String(row).split('｜').forEach((cell, k) => {
         const s = document.createElement('span'); s.textContent = cell.trim();
-        if (k === 1) s.className = 'tag' + (/完成|正常/.test(cell) ? ' ok' : '');   // 第二欄做成小標籤：完成＝綠色，其他（例如名額轉讓）＝橘色
+        // 第二欄做成小標籤：完成／正常／無異常＝綠色，異常／警告＝紅色，其他（例如名額轉讓）＝橘色
+        if (k === 1) s.className = 'tag' + (/完成|正常|無異常/.test(cell) ? ' ok' : /異常|警告/.test(cell) ? ' bad' : '');
         li.appendChild(s);
       });
-      li.style.animationDelay = state.skipping ? '0s' : (i * RECORD_STEP) + 's';
+      if (same[i] === String(row)) li.style.animation = 'none';   // 沒改過的行：不再跳一次
+      else li.style.animationDelay = state.skipping ? '0s' : (k0++ * RECORD_STEP) + 's';
       return li;
     }));
     box.hidden = false;
@@ -987,7 +996,8 @@ const StoryScene = (() => {
     const prevBeat = state.cfg.beats[index - 1];
     if (beat.radio && !(prevBeat?.radio && prevBeat.speaker === beat.speaker) && typeof SFX !== 'undefined' && !state.skipping) SFX.play('radio', .8, 'radio:story-beat');
     // 綁繩子（每頁 tie: { 角色id: true 綁起來／false 鬆綁 }）
-    for (const [id, v] of Object.entries(beat.tie || {})) { const a = actor(id); if (a) a.tied = !!v; }
+    // 綁起來／鬆綁：填 "strap"＝束縛帶、"rope"＝繩子；填 true＝沿用這個角色原本設定的綁法（沒設定就是繩子）
+    for (const [id, v] of Object.entries(beat.tie || {})) { const a = actor(id); if (a) a.tied = !v ? false : v === 'strap' || v === 'rope' ? v : (a.tieKind || true); }
     const show = a => { if (a.hidden) { a.hidden = false; a.alpha = 0; } a.fading = false; };   // 先隱藏的人：淡入出現
     for (const id of Object.keys(beat.hide || {})) { const a = actor(id); if (a) { a.hidden = true; a.target = null; a.path = []; a.exiting = a.fading = false; } }
     // 出現（每頁 show: { 角色id: true }）：先隱藏的人在原地淡入出現；坐著的照樣坐著（走位／瞬移會讓人站起來，這個不會）
@@ -1824,8 +1834,12 @@ const StoryScene = (() => {
     } else {
       if (!a.set.single) drawEquip(a, size, 'behind');
       ctx.drawImage(img, -w / 2, size / 2 - hgt, w, hgt);
-      // 被繩子綁著（角色欄位 tied、每頁 tie）：繩子圖跟角色圖一樣是 64×64，一格一格對齊身體疊上去；只有面向前面時畫
-      if (a.tied && !a.set.single && a.dir === 'front' && readyImage(ropeImg())) ctx.drawImage(ropeImg(), -size / 2, size / 2 - size, size, size);
+      // 被綁著（角色欄位 tied、每頁 tie）：繩子／束縛帶的圖跟角色圖一樣是 64×64，一格一格對齊身體疊上去；只有面向前面時畫
+      // 束縛帶（tied: "strap"）是綁在床上的：圖 80×96，比角色寬，跟直向床一樣寬，上緣對齊角色圖、左右置中（tools/draw-restraint.py）
+      const tieImg = a.tied === 'strap' ? strapImg() : ropeImg();
+      if (a.tied && !a.set.single && a.dir === 'front' && readyImage(tieImg)) {
+        const k = size / 64; ctx.drawImage(tieImg, -tieImg.naturalWidth * k / 2, -size / 2, tieImg.naturalWidth * k, tieImg.naturalHeight * k);
+      }
       if (!a.set.single) drawEquip(a, size, 'front');
     }
     drawPartyProps(a, size);
@@ -1942,7 +1956,9 @@ const StoryScene = (() => {
         drawElevators(ctx, s, 'base'); inside.forEach(drawActor); drawElevators(ctx, s, 'doors');
       } });
     }
-    for (const a of state.actors) if (!a.hidden && !a.onTop && !inLift.has(a)) sortables.push({ y: a.sitting ? seatDrawY(a.sitting) : a.y + 17, draw: () => drawActor(a) });
+    // 躺在床上、身上會腐蝕的人（corrode）：腐蝕痕跡跟著人一起畫在床上（床單被腐蝕），不然會被床蓋住
+    const bedMarks = a => { if (a.corrode && a.sitting?.bed && typeof StoryFx !== 'undefined') StoryFx.drawMarks(ctx, a); };
+    for (const a of state.actors) if (!a.hidden && !a.onTop && !inLift.has(a)) sortables.push({ y: a.sitting ? seatDrawY(a.sitting) : a.y + 17, draw: () => { bedMarks(a); drawActor(a); } });
     for (const a of state.actors) if (a.tray && !a.hidden) pushActorTray(a, sortables);
     const drawFried = e => {   // 被雷劈：焦黑；倒下時以腳底為軸往後轉 90 度，躺在地上
       const k = Math.max(0, Math.min(1, (e.friedT - THUNDER.fry) / THUNDER.fall)), fy = e.y + 13;

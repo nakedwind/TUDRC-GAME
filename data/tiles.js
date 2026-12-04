@@ -8040,5 +8040,13 @@ const SHARED_TILES = [
     "file": "images/收容觀察室/毀壞/security-camera-ruined.png",
     "w": 1,
     "h": 1
+  },
+  {
+    "id": "tile_mx8uwcs8",
+    "name": "EmergencyLight",
+    "role": "floor",
+    "file": "images/收容觀察室/EmergencyLight.png",
+    "w": 1,
+    "h": 1
   }
 ];

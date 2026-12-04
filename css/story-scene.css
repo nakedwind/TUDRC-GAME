@@ -158,6 +158,8 @@ body.story-scene #dialogueBox.story-anger #storyPortraitEmote {
 #storyRecords li span:last-child { color:#d8ecff; text-align:right; }
 #storyRecords .tag { padding:1px 9px; border:1px solid rgba(255,170,90,.45); border-radius:999px; background:rgba(255,150,60,.14); color:#ffc48a; font-size:12px; font-weight:700; }
 #storyRecords .tag.ok { border-color:rgba(120,230,160,.45); background:rgba(90,210,140,.14); color:#9df0bd; }
+#storyRecords .tag.bad { border-color:rgba(255,90,90,.6); background:rgba(255,60,60,.18); color:#ff9a9a; animation:story-tag-alert .8s ease-in-out infinite alternate; }   /* 異常：紅色、一閃一閃 */
+@keyframes story-tag-alert { from { box-shadow:0 0 0 rgba(255,60,60,0); } to { box-shadow:0 0 10px rgba(255,60,60,.7); } }
 @keyframes story-record-in { from { opacity:0; translate:-14px 0; } to { opacity:1; translate:0 0; } }
 @media (prefers-reduced-motion: reduce) { #storyMeter, #storyRecords, #storyRecords li { animation:none; } #storyFilter { transition:none; } }
 @media (max-width:620px) { #storyMeter { top:16%; } #storyMeter b { font-size:26px; } #storyRecords { width:86%; } #storyRecords li { font-size:12px; } }

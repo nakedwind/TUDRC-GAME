@@ -40,7 +40,7 @@ const SPRITES = [...new Set([...Object.values(typeof CHARACTERS !== 'undefined' 
 document.body.append(h('datalist', { id: 'spriteList' }, SPRITES.map(s => h('option', { value: s }))));
 // 每頁的音效：js/sfx.js 的音效名字（音效編輯器裡看得到全部）；選單先列劇情常用的
 const STORY_SFX = [['storyDoor', '自動門開關'], ['door', '關門'], ['storyDoorSlam', '用力關門（關門＋敲打）'], ['backroomDoor', '後室開門'], ['elevator', '電梯'], ['ironGateSlide', '鐵門滑動'], ['stairsDown', '腳步聲（樓梯）'],
-  ['soothe', '疏導'], ['itemPickup', '撿東西'], ['knock2', '敲打'], ['glassBreak3', '玻璃破掉'], ['phoneBuzz', '手機震動（來電）'], ['phonePickup', '接起／掛掉電話'], ['midBoom', '中爆炸'], ['storyPunch', '出拳'], ['storySandbagBreak', '沙包破掉'], ['storyPartyPopper', '拉炮'], ['storyPartyHorn', '生日吹笛'], ['glassKnock', '敲玻璃門']];
+  ['soothe', '疏導'], ['itemPickup', '撿東西'], ['knock2', '敲打'], ['glassBreak3', '玻璃破掉'], ['phoneBuzz', '手機震動（來電）'], ['phonePickup', '接起／掛掉電話'], ['storyBeep', '監測器嗶嗶響'], ['midBoom', '中爆炸'], ['storyPunch', '出拳'], ['storySandbagBreak', '沙包破掉'], ['storyPartyPopper', '拉炮'], ['storyPartyHorn', '生日吹笛'], ['glassKnock', '敲玻璃門']];
 document.body.append(h('datalist', { id: 'sfxList' }, STORY_SFX.map(([v, t]) => h('option', { value: v }, t))));
 function testSfx(name, gain) {   // 編輯器沒有載入音效引擎：照 js/sfx.js 的檔名直接播
   const file = (typeof SFX !== 'undefined' && SFX.defaultFiles?.()[name]) || { storyDoor: '環境/門與機關/電梯.mp3', door: '環境/門與機關/關門.mp3', backroomDoor: '環境/門與機關/後室開門.mp3', elevator: '環境/門與機關/電梯.mp3', ironGateSlide: '環境/門與機關/鐵門滑動.mp3', stairsDown: '環境/腳步/footsteps03 (mp3cut.net).mp3' }[name];
@@ -464,9 +464,9 @@ function num(obj, key, opts = {}) {
 }
 function choose(obj, key, options, opts = {}) {
   const cur = obj[key] ?? '';
-  const list = options.some(o => o[0] === cur) || cur === '' ? options : [...options, [cur, cur + '（找不到）']];
+  const list = options.some(o => String(o[0]) === String(cur)) || cur === '' ? options : [...options, [cur, cur + '（找不到）']];   // 用字串比，true（繩子）也對得上
   return h('select', { onchange: e => { const v = e.target.value; if (v === '' && opts.optional) delete obj[key]; else obj[key] = opts.parse ? opts.parse(v) : v; commit(opts.rerender !== false); } },
-    list.map(([v, t]) => h('option', { value: v, ...(v === cur ? { selected: true } : {}) }, t)));
+    list.map(([v, t]) => h('option', { value: v, ...(String(v) === String(cur) ? { selected: true } : {}) }, t)));
 }
 function chk(obj, key, text, opts = {}) {
   return h('label', { class: 'row', style: 'font-size:12px' }, h('input', { type: 'checkbox', checked: !!obj[key], onchange: e => { if (e.target.checked) obj[key] = true; else delete obj[key]; commit(opts.rerender !== false); } }), text);
@@ -740,7 +740,7 @@ function renderObj() {
       ac.sprite && equipField(ac, 'face', '臉上戴的配件'),
       chk(ac, 'popper', '手上拿著拉炮（演出「拉炮」時拉下去）'),
       chk(ac, 'horn', '嘴上咬著生日吹笛（演出「吹生日吹笛」時吹一下；背對鏡頭看不到）'),
-      ac.sprite && chk(ac, 'tied', '一開始就被繩子綁著（面向前面時看得到；演出「綁繩子」可以中途綁／鬆綁）'),
+      ac.sprite && field('一開始就被綁著（面向前面時看得到；演出「綁繩子」可以中途綁／鬆綁）', choose(ac, 'tied', [['', '沒有綁'], ['true', '繩子'], ['strap', '束縛帶（醫療用）']], { optional: true, parse: v => v === 'true' ? true : v })),
       field('位置', choose(posMode, 'mode', [['', '站著（自己選格子）'], ...beds], { parse: v => { if (v) { ac.bed = v.split(',').map(Number); delete ac.at; } else { delete ac.bed; ac.at = ac.at || [r1(curMap().cols / 2), r1(curMap().rows / 2)]; } return v; } })),
       !ac.bed && field('站的格子', xy(ac, 'at', '選' + (ac.name || '角色') + '站的位置')),
       ac.bed && field('坐的位置微調（像素；往右／往下是正數，往左／往上填負數）', h('span', { class: 'row' }, '往右', num(ac, 'seatDx', { optional: true, step: 1, placeholder: '0' }), '往下', num(ac, 'seatDy', { optional: true, step: 1, placeholder: '0' }))),
@@ -754,6 +754,7 @@ function renderObj() {
       // 黑霧：true＝人變成暗暗的影子＋紅眼睛（看不清楚是誰）、'aura'＝只有黑霧繞著轉，人照樣看得清楚（js/story-fx.js）
       field('身上的黑霧', choose({ v: ac.miasma === true ? 'shadow' : ac.miasma || '' }, 'v', [['', '沒有'], ['shadow', '全身纏著黑霧（人變成暗暗的影子、紅眼睛，看不清楚是誰）'], ['aura', '黑霧繞著身體轉（人照樣看得清楚）']],
         { parse: v => { if (v === 'shadow') ac.miasma = true; else if (v) ac.miasma = v; else delete ac.miasma; return v; } })),
+      ac.miasma && field('黑霧一開始的濃淡（0～1，空白＝1 照常；填 0＝一開始看不到，之後用演出「黑霧濃淡」冒出來）', num(ac, 'miasmaLevel', { optional: true, step: .05, placeholder: '1' })),
       chk(ac, 'corrode', '腳底有腐蝕的痕跡（走過的地方留下冒泡的腳印，站著時腳底也有一灘）'),
       field('跟在別人後面時離多近（格，空白＝1.5 格；用在演出「跟在後面」）', num(ac, 'trailGap', { optional: true, step: .1, placeholder: '1.5' })),
       del('這個角色', () => s.actors.splice(i, 1)));
@@ -964,7 +965,7 @@ function beatBody(s, b, i) {
     knock: () => many('knock', '敲玻璃', id => h('span', { class: 'row' }, num(b.knock, id, { min: 1, step: 1 }), h('small', {}, '下（同一頁有走位的話，走到了才開始敲）'))),
     hop: () => many('hop', '小跳', () => h('small', {}, '台詞出現時驚訝地輕輕跳一下（對話框不震）')),
     tremble: () => many('tremble', '顫抖', id => onOff(b.tremble, id, '開始顫抖', '停止顫抖')),
-    tie: () => many('tie', '綁繩子', id => onOff(b.tie, id, '綁起來（面向前面時看得到繩子）', '鬆綁')),
+    tie: () => many('tie', '綁繩子', id => onOff(b.tie, id, '綁起來（沿用角色設定的繩子／束縛帶；面向前面時看得到）', '鬆綁')),
     flash: () => many('flash', '手電筒', id => onOff(b.flash, id, '打開（朝面向照出扇形光；要開「後室黑幕」才看得出來）', '關掉')),
     // 自由行動：這頁停下來讓玩家用 WASD／方向鍵操控一個角色，走進出口的門才翻下一頁（js/story-walk.js）
     play: () => {

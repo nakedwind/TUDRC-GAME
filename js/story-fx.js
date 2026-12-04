@@ -112,9 +112,12 @@ const StoryFx = (() => {
     }
   }
   const markAlpha = m => { const k = m.t / m.life; return Math.min(1, m.t / .25) * (k < .7 ? 1 : 1 - (k - .7) / .3) * (m.under ? .75 : .9); };   // 0.25 秒浮現、最後三成時間淡掉
-  function drawMarks(g) {
+  // owner 沒填：畫地上的痕跡（躺在床上的人留的不畫）；owner 填角色：只畫這個人的（躺床的人：畫在床上、人的下面，不然會被床蓋住）
+  const inBed = a => !!a?.sitting?.bed;
+  function drawMarks(g, owner) {
     if (!marks.length) return;
     for (const m of marks) {
+      if (owner ? m.owner !== owner : inBed(m.owner)) continue;
       const a = markAlpha(m);
       if (m.shape && typeof drawScorchMark === 'function') { drawScorchMark(g, m.shape, a); continue; }
       g.save(); g.globalAlpha = a; g.fillStyle = rgba(CORRODE.liquid, .92);   // 遊戲的畫法沒載入時（例如單獨開的頁面）：畫一個簡單的扁圓

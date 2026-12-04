@@ -2442,105 +2442,102 @@ const STORY_SCENES = {
     "bgm": "music/基地音樂/snowfall-music-box.mp3",
     "bgmVolume": 0.3,
     "vignette": 0.45,
-    "opening": {
-      "black": 1,
-      "fade": 2
-    },
-    "door": [
-      5,
-      10
-    ],
+    "opening": { "black": 1, "fade": 2 },
+    "door": [5, 10],
     "doorAuto": true,
-    "cameras": {
-      "電梯前": [24.5, 8, 2.4], "收容室前": [8, 11, 2.4],
-      "房間": [
-        7.5,
-        10,
-        2.4
-      ],
-      "書桌": [7.6,
-        8.4,
-        2.8
-      ], "書桌左": [5.4, 8.4, 3.2]
-    },
-    "portraits": {
-      "艾德林": "eldrin_B"
-    },
+    "cameras": { "電梯前": [24.5, 8, 2.4], "收容室前": [8, 11, 2.4], "房間": [7.5, 10, 2.4], "書桌": [7.6, 8.4, 2.8], "書桌左": [5.4, 8.4, 3.2] },
+    "portraits": { "艾德林": "eldrin_B" },
     "actors": [
-      {
-        "id": "eldrin",
-        "sprite": "eldrin_B",
-        "name": "艾德林",
-        "at": [
-          24.5,
-          8.6
-        ],
-        "dir": "front",
-        "speed": 60
-      },
-      {
-        "id": "kid",
-        "sprite": "avarensmall_B",
-        "name": "小孩子",
-        "at": [
-          7,
-          9.6
-        ],
-        "dir": "left",
-        "speed": 60,
-        "miasma": "aura",
-        "corrode": true
-      }
+      { "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "at": [24.5, 8.6], "dir": "front", "speed": 60 },
+      { "id": "kid", "sprite": "avarensmall_B", "name": "小孩子", "at": [7, 9.6], "dir": "left", "speed": 60, "miasma": "aura", "corrode": true }
     ],
     "beats": [
-      { "speaker": "", "text": "", "wait": 1.6, "auto": 1.4, "camera": "電梯前", "caption": ["幾天後", "應變中心　B4・收容觀察室"], "pace": {"kid": [[6,9.6], [8.6,9.6]]} },
-      { "speaker": "艾德林", "text": "……！", "wait": 0.6, "sfx": "phoneBuzz", "emote": {"eldrin": "shade"} },
-      { "speaker": "艾德林", "text": "是、是！我是艾德林。", "wait": 0.3, "sfx": "phonePickup", "emote": {"eldrin": ""} },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 1.6,
+        "auto": 1.4,
+        "camera": "電梯前",
+        "caption": ["幾天後", "應變中心　B4・收容觀察室"],
+        "pace": { "kid": [[6, 9.6], [8.6, 9.6]] }
+      },
+      { "speaker": "艾德林", "text": "……！", "wait": 0.6, "sfx": "phoneBuzz", "emote": { "eldrin": "shade" } },
+      { "speaker": "艾德林", "text": "是、是！我是艾德林。", "wait": 0.3, "sfx": "phonePickup", "emote": { "eldrin": "" } },
       { "speaker": "管理局", "text": "實習嚮導艾德林。\n關於你提出的申請，上面已經做出決定。", "phone": true, "wait": 0.4 },
       { "speaker": "管理局", "text": "那個異質體，暫時交由你負責觀察。", "phone": true, "wait": 0.3 },
-      { "speaker": "艾德林", "text": "真的嗎！？謝謝、謝謝您！", "wait": 0.3, "hop": {"eldrin": true}, "emote": {"eldrin": "flower"} },
-      { "speaker": "管理局", "text": "不要誤會。這不是信任，\n是因為除了你，沒有人靠近得了牠。", "phone": true, "wait": 0.4, "emote": {"eldrin": ""} },
+      { "speaker": "艾德林", "text": "真的嗎！？謝謝、謝謝您！", "wait": 0.3, "hop": { "eldrin": true }, "emote": { "eldrin": "flower" } },
+      { "speaker": "管理局", "text": "不要誤會。這不是信任，\n是因為除了你，沒有人靠近得了牠。", "phone": true, "wait": 0.4, "emote": { "eldrin": "" } },
       { "speaker": "管理局", "text": "牠一旦失控，或傷到任何人，處置會立刻執行。\n到時候，你也要一起承擔。", "phone": true, "wait": 0.5 },
       { "speaker": "艾德林", "text": "……我明白。", "wait": 0.5 },
       { "speaker": "艾德林", "text": "但是他不會傷害任何人的。\n我保證。", "wait": 0.4 },
       { "speaker": "管理局", "text": "希望如此。", "phone": true, "wait": 0.8 },
-      { "speaker": "艾德林", "text": "……「牠」嗎。", "wait": 0.6, "sfx": "phonePickup", "face": {"eldrin": "left"} },
-      { "speaker": "艾德林", "text": "好！\n先從好好認識彼此開始吧！", "wait": 0.3, "face": {"eldrin": "back"} },
+      { "speaker": "艾德林", "text": "……「牠」嗎。", "wait": 0.6, "sfx": "phonePickup", "face": { "eldrin": "left" } },
+      { "speaker": "艾德林", "text": "好！\n先從好好認識彼此開始吧！", "wait": 0.3, "face": { "eldrin": "back" } },
       { "speaker": "", "text": "", "wait": 0.3, "auto": 0.4, "screen": "black", "screenFade": 1 },
-      { "speaker": "", "text": "玻璃後面，孩子還是一個人來回走著。", "wait": 0.6, "camera": "收容室前", "screen": "clear", "screenFade": 1.2, "place": { "eldrin": [9.4, 13.3] }, "face": { "eldrin": "back" } },
-      { "speaker": "", "text": "艾德林打開門，走了進去。", "wait": 0.6, "move": {"eldrin": [7.5,11.2]}, "via": {"eldrin": [[7.5,13.4]]}, "straight": {"eldrin": true}, "holdAt": {"eldrin": [7.5,11.2]} },
-      { "speaker": "小孩子", "text": "……！", "wait": 0.4, "camera": "房間", "move": {"kid": [7.5,10.3]}, "face": {"eldrin": "back"} },
-      { "speaker": "", "text": "艾德林一靠近，\n纏在孩子身上的黑霧，就慢慢淡了下來。", "wait": 0.8, "miasmaLevel": {"kid": 0.15}, "face": {"kid": "front", "eldrin": "back"} },
+      {
+        "speaker": "",
+        "text": "玻璃後面，孩子還是一個人來回走著。",
+        "wait": 0.6,
+        "camera": "收容室前",
+        "screen": "clear",
+        "screenFade": 1.2,
+        "place": { "eldrin": [9.4, 13.3] },
+        "face": { "eldrin": "back" }
+      },
+      {
+        "speaker": "",
+        "text": "艾德林打開門，走了進去。",
+        "wait": 0.6,
+        "move": { "eldrin": [7.5, 11.2] },
+        "via": { "eldrin": [[7.5, 13.4]] },
+        "straight": { "eldrin": true },
+        "holdAt": { "eldrin": [7.5, 11.2] }
+      },
+      { "speaker": "小孩子", "text": "……！", "wait": 0.4, "camera": "房間", "move": { "kid": [7.5, 10.3] }, "face": { "eldrin": "back" } },
+      {
+        "speaker": "",
+        "text": "艾德林一靠近，\n纏在孩子身上的黑霧，就慢慢淡了下來。",
+        "wait": 0.8,
+        "miasmaLevel": { "kid": 0.15 },
+        "face": { "kid": "front", "eldrin": "back" }
+      },
       { "speaker": "艾德林", "text": "我回來了喔。等很久了吧？", "wait": 0.4 },
       { "speaker": "小孩子", "text": "……艾德林。", "wait": 0.4 },
-      { "speaker": "艾德林", "text": "對，艾德林～你記得好清楚喔。", "wait": 0.3, "emote": {"eldrin": "flower"} },
-      { "speaker": "艾德林", "text": "今天我帶了好東西來。\n來，我們坐這邊。", "wait": 1.6, "emote": {"eldrin": ""}, "sit": {"eldrin": [7,7], "kid": [6,7]}, "camera": "書桌" },
+      { "speaker": "艾德林", "text": "對，艾德林～你記得好清楚喔。", "wait": 0.3, "emote": { "eldrin": "flower" } },
+      {
+        "speaker": "艾德林",
+        "text": "今天我帶了好東西來。\n來，我們坐這邊。",
+        "wait": 1.6,
+        "emote": { "eldrin": "" },
+        "sit": { "eldrin": [7, 7], "kid": [6, 7] },
+        "camera": "書桌"
+      },
       { "speaker": "艾德林", "text": "這個叫注音符號。\n學會了，你就可以把想說的話寫下來喔。", "wait": 0.5, "picture": "images/回憶場景/注音符號表.png", "camera": "書桌左" },
       { "speaker": "艾德林", "text": "跟我念，ㄅ、ㄆ、ㄇ。", "wait": 0.4 },
       { "speaker": "小孩子", "text": "……ㄅ……ㄆ……", "wait": 0.4 },
-      { "speaker": "艾德林", "text": "好厲害！你這孩子學得好快啦！", "wait": 0.4, "picture": "", "camera": "書桌", "emote": {"eldrin": "sparkle"} },
-      { "speaker": "小孩子", "text": "……Noli me relinquere.", "foreign": true, "wait": 0.5, "emote": {"eldrin": ""} },
-      { "speaker": "艾德林", "text": "咦？你剛剛說什麼？", "wait": 0.3, "emote": {"eldrin": "question"} },
+      { "speaker": "艾德林", "text": "好厲害！你這孩子學得好快啦！", "wait": 0.4, "picture": "", "camera": "書桌", "emote": { "eldrin": "sparkle" } },
+      { "speaker": "小孩子", "text": "……Noli me relinquere.", "foreign": true, "wait": 0.5, "emote": { "eldrin": "" } },
+      { "speaker": "艾德林", "text": "咦？你剛剛說什麼？", "wait": 0.3, "emote": { "eldrin": "question" } },
       { "speaker": "小孩子", "text": "……Noli… me… relinquere.", "foreign": true, "wait": 0.5 },
-      { "speaker": "艾德林", "text": "嗯～我聽不懂耶……\n這是哪裡的話啊？", "wait": 0.4, "emote": {"eldrin": "drop"} },
-      { "speaker": "艾德林", "text": "沒關係，慢慢來。\n我們有很多時間喔。", "wait": 0.5, "emote": {"eldrin": ""} },
+      { "speaker": "艾德林", "text": "嗯～我聽不懂耶……\n這是哪裡的話啊？", "wait": 0.4, "emote": { "eldrin": "drop" } },
+      { "speaker": "艾德林", "text": "沒關係，慢慢來。\n我們有很多時間喔。", "wait": 0.5, "emote": { "eldrin": "" } },
       { "speaker": "艾德林", "text": "對了，我還不知道你的名字呢。\n你叫什麼名字？", "wait": 0.4 },
       { "speaker": "小孩子", "text": "……", "wait": 0.6 },
       { "speaker": "阿瓦倫", "text": "……阿瓦倫。", "wait": 0.8 },
-      { "speaker": "艾德林", "text": "阿瓦倫……阿瓦倫！\n好好聽的名字喔！", "wait": 0.4, "emote": {"eldrin": "flower+sparkle"} },
-      { "speaker": "艾德林", "text": "那我們來寫寫看你的名字吧。\n阿～瓦～倫～", "wait": 0.4, "emote": {"eldrin": ""} },
+      { "speaker": "艾德林", "text": "阿瓦倫……阿瓦倫！\n好好聽的名字喔！", "wait": 0.4, "emote": { "eldrin": "flower+sparkle" } },
+      { "speaker": "艾德林", "text": "那我們來寫寫看你的名字吧。\n阿～瓦～倫～", "wait": 0.4, "emote": { "eldrin": "" } },
       { "speaker": "", "text": "艾德林一個音一個音念給他聽，\n孩子跟著，在紙上慢慢寫下歪歪扭扭的注音。", "wait": 1, "paper": "images/回憶場景/word_avaren.png", "camera": "書桌左" },
-      { "speaker": "艾德林", "text": "寫得很好喔！", "wait": 0.4, "emote": {"eldrin": "flower"} },
-      { "speaker": "艾德林", "text": "然後啊，中文字是這樣寫的……", "wait": 1, "paper": "images/回憶場景/word_avaren_chinese.png", "emote": {"eldrin": ""} },
-      { "speaker": "阿瓦倫", "text": "……", "wait": 0.6, "emote": {"kid": "shade"} },
-      { "speaker": "艾德林", "text": "啊哈哈……現在看中文字，好像還太難了喔。\n這個我們之後再慢慢學吧！", "wait": 0.4, "emote": {"eldrin": "sweat", "kid": ""} },
-      { "speaker": "阿瓦倫", "text": "……阿、瓦、倫。", "wait": 0.5, "emote": {"eldrin": ""} },
-      { "speaker": "艾德林", "text": "對！這是你的名字喔，阿瓦倫。", "wait": 0.5, "emote": {"eldrin": "flower"} },
-      { "speaker": "阿瓦倫", "text": "……艾德林的。", "wait": 0.5, "emote": {"eldrin": ""} },
-      { "speaker": "艾德林", "text": "嗯？", "wait": 0.3, "emote": {"eldrin": "question"} },
-      { "speaker": "阿瓦倫", "text": "……艾德林的名字，怎麼寫？", "wait": 0.5, "emote": {"eldrin": ""} },
-      { "speaker": "艾德林", "text": "你想學我的名字呀？", "wait": 0.4, "emote": {"eldrin": "flower+sparkle"} },
-      { "speaker": "艾德林", "text": "好啊！你看喔，艾～德～林～", "wait": 0.3, "auto": 0.3, "paper": "images/回憶場景/word_eldrin.png", "emote": {"eldrin": ""} },
+      { "speaker": "艾德林", "text": "寫得很好喔！", "wait": 0.4, "emote": { "eldrin": "flower" } },
+      { "speaker": "艾德林", "text": "然後啊，中文字是這樣寫的……", "wait": 1, "paper": "images/回憶場景/word_avaren_chinese.png", "emote": { "eldrin": "" } },
+      { "speaker": "阿瓦倫", "text": "……", "wait": 0.6, "emote": { "kid": "shade" } },
+      { "speaker": "艾德林", "text": "啊哈哈……現在看中文字，好像還太難了喔。\n這個我們之後再慢慢學吧！", "wait": 0.4, "emote": { "eldrin": "sweat", "kid": "" } },
+      { "speaker": "阿瓦倫", "text": "……阿、瓦、倫。", "wait": 0.5, "emote": { "eldrin": "" } },
+      { "speaker": "艾德林", "text": "對！這是你的名字喔，阿瓦倫。", "wait": 0.5, "emote": { "eldrin": "flower" } },
+      { "speaker": "阿瓦倫", "text": "……艾德林的。", "wait": 0.5, "emote": { "eldrin": "" } },
+      { "speaker": "艾德林", "text": "嗯？", "wait": 0.3, "emote": { "eldrin": "question" } },
+      { "speaker": "阿瓦倫", "text": "……艾德林的名字，怎麼寫？", "wait": 0.5, "emote": { "eldrin": "" } },
+      { "speaker": "艾德林", "text": "你想學我的名字呀？", "wait": 0.4, "emote": { "eldrin": "flower+sparkle" } },
+      { "speaker": "艾德林", "text": "好啊！你看喔，艾～德～林～", "wait": 0.3, "auto": 0.3, "paper": "images/回憶場景/word_eldrin.png", "emote": { "eldrin": "" } },
       { "speaker": "", "text": "", "wait": 0.5, "screen": "black", "screenFade": 4, "end": 3 }
     ]
   },
@@ -2553,50 +2550,38 @@ const STORY_SCENES = {
     "bgm": "music/基地音樂/snowfall-music-box.mp3",
     "bgmVolume": 0.3,
     "vignette": 0.3,
-    "opening": {
-      "black": 1,
-      "fade": 2
-    },
+    "opening": { "black": 1, "fade": 2 },
     "next": "eldrin_memory04_2",
-    "cameras": {
-      "大廳": [
-        19.5,
-        8,
-        2.6
-      ],
-      "電梯": [
-        22.3,
-        8,
-        3.1
-      ]
-    },
-    "portraits": {
-      "艾德林": "eldrin_B"
-    },
-    "actors": [
-      {
-        "id": "eldrin",
-        "sprite": "eldrin_B",
-        "name": "艾德林",
-        "at": [
-          14,
-          9.2
-        ],
-        "dir": "right",
-        "speed": 70
-      }
-    ],
+    "cameras": { "大廳": [19.5, 8, 2.6], "電梯": [22.3, 8, 3.1] },
+    "portraits": { "艾德林": "eldrin_B" },
+    "actors": [{ "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "at": [14, 9.2], "dir": "right", "speed": 70 }],
     "beats": [
-      { "speaker": "", "text": "", "wait": 1.6, "auto": 1.4, "camera": "大廳", "caption": ["一週後", "應變中心　1F"], "carry": {"eldrin": "images/costumes/05.hand_R/gaji_bag/Hand_gaji bag_side.png"} },
-      { "speaker": "艾德林", "text": "終於回來了～！\n這次任務比想像中還久耶。", "wait": 0.3, "move": {"eldrin": [20,9.2]} },
-      { "speaker": "艾德林", "text": "阿瓦倫一定等很久了吧……\n不知道有沒有乖乖吃飯？", "wait": 0.3, "face": {"eldrin": "front"} },
-      { "speaker": "艾德林", "text": "嘿嘿，這是車站那間很有名的泡芙喔。\n排了好久才買到的！", "wait": 0.3, "emote": {"eldrin": "flower"} },
-      { "speaker": "艾德林", "text": "他第一次吃泡芙，會是什麼表情呢～", "wait": 0.3, "emote": {"eldrin": "sparkle"} },
-      { "speaker": "艾德林", "text": "上次說想學寫我的名字……\n今天就來教他吧！", "wait": 0.3, "emote": {"eldrin": ""} },
-      { "speaker": "艾德林", "text": "快點下去吧！", "wait": 0.3, "hop": {"eldrin": true}, "camera": "電梯", "move": {"eldrin": [24,8.8]}, "holdAt": {"eldrin": [24,8.8]} },
-      { "speaker": "", "text": "叮——", "wait": 0.6, "elevator": "open", "face": {"eldrin": "back"} },
-      { "speaker": "", "text": "", "wait": 0.4, "auto": 0.6, "move": {"eldrin": [24,7.3]}, "holdAt": {"eldrin": [24,7.3]} },
-      { "speaker": "", "text": "", "wait": 0.3, "auto": 0.8, "face": {"eldrin": "front"}, "elevator": "close" },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 1.6,
+        "auto": 1.4,
+        "camera": "大廳",
+        "caption": ["一週後", "應變中心　1F"],
+        "carry": { "eldrin": "images/costumes/05.hand_R/gaji_bag/Hand_gaji bag_side.png" }
+      },
+      { "speaker": "艾德林", "text": "終於回來了～！\n這次任務比想像中還久耶。", "wait": 0.3, "move": { "eldrin": [20, 9.2] } },
+      { "speaker": "艾德林", "text": "阿瓦倫一定等很久了吧……\n不知道有沒有乖乖吃飯？", "wait": 0.3, "face": { "eldrin": "front" } },
+      { "speaker": "艾德林", "text": "嘿嘿，這是車站那間很有名的泡芙喔。\n排了好久才買到的！", "wait": 0.3, "emote": { "eldrin": "flower" } },
+      { "speaker": "艾德林", "text": "他第一次吃泡芙，會是什麼表情呢～", "wait": 0.3, "emote": { "eldrin": "sparkle" } },
+      { "speaker": "艾德林", "text": "上次說想學寫我的名字……\n今天就來教他吧！", "wait": 0.3, "emote": { "eldrin": "" } },
+      {
+        "speaker": "艾德林",
+        "text": "快點下去吧！",
+        "wait": 0.3,
+        "hop": { "eldrin": true },
+        "camera": "電梯",
+        "move": { "eldrin": [24, 8.8] },
+        "holdAt": { "eldrin": [24, 8.8] }
+      },
+      { "speaker": "", "text": "叮——", "wait": 0.6, "elevator": "open", "face": { "eldrin": "back" } },
+      { "speaker": "", "text": "", "wait": 0.4, "auto": 0.6, "move": { "eldrin": [24, 7.3] }, "holdAt": { "eldrin": [24, 7.3] } },
+      { "speaker": "", "text": "", "wait": 0.3, "auto": 0.8, "face": { "eldrin": "front" }, "elevator": "close" },
       { "speaker": "", "text": "", "wait": 0.5, "screen": "black", "screenFade": 1.5, "end": 1 }
     ]
   },
@@ -2609,155 +2594,266 @@ const STORY_SCENES = {
     "bgm": "music/基地音樂/snowfall-music-box.mp3",
     "bgmVolume": 0.3,
     "vignette": 0.5,
-    "opening": {
-      "black": 0.5,
-      "fade": 1.5
-    },
+    "opening": { "black": 0.5, "fade": 1.5 },
     "darkness": true,
     "darkAmount": 0.88,
-    "lights": [[26.5, 8.6, 5, "#ff2a1f", 0.9, "multiply", 3], [16, 14.4, 6, "#ff2a1f", 0.9, "multiply", 3.6], [8.2, 13.6, 5, "#ff2a1f", 0.9, "multiply", 3.2], [6.8, 8.8, 4.5, "#ff4a33", 0.8, "multiply", 2.6]],
-    "door": [
-      5,
-      10
+    "lights": [
+      [26.5, 8.6, 5, "#ff2a1f", 0.9, "multiply", 3],
+      [16, 14.4, 6, "#ff2a1f", 0.9, "multiply", 3.6],
+      [8.2, 13.6, 5, "#ff2a1f", 0.9, "multiply", 3.2],
+      [6.8, 8.8, 4.5, "#ff4a33", 0.8, "multiply", 2.6]
     ],
+    "door": [5, 10],
     "doorAuto": true,
-    "cameras": {
-      "電梯前": [
-        25.5,
-        8,
-        2.4
-      ],
-      "走廊": [
-        9.8,
-        12.8,
-        2.6
-      ],
-      "收容室前": [
-        8,
-        11,
-        2.4
-      ],
-      "房間": [
-        7.5,
-        10,
-        2.4
-      ],
-      "床邊": [
-        6.6,
-        8.6,
-        3
-      ],
-      "床邊左": [
-        4.3,
-        8.4,
-        3.2
-      ]
-    },
-    "portraits": {
-      "艾德林": "eldrin_B",
-      "諾亞": "noah_B",
-      "工作人員": "mob_B"
-    },
+    "cameras": { "電梯前": [25.5, 8, 2.4], "走廊": [9.8, 12.8, 2.6], "收容室前": [8, 11, 2.4], "房間": [7.5, 10, 2.4], "床邊": [6.6, 8.6, 3], "床邊左": [4.3, 8.4, 3.2] },
+    "portraits": { "艾德林": "eldrin_B", "諾亞": "noah_B", "工作人員": "mob_B" },
     "actors": [
+      { "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "at": [26.5, 7.3], "dir": "front", "speed": 70 },
+      { "id": "noah", "sprite": "noah_B", "name": "諾亞", "at": [22.7, 15.6], "dir": "left", "speed": 120, "hidden": true },
+      { "id": "staff1", "sprite": "mob_B", "name": "工作人員", "at": [8.6, 13.5], "dir": "right", "speed": 70, "hidden": true },
+      { "id": "staff2", "sprite": "mob_A", "name": "工作人員", "at": [7.4, 13.7], "dir": "right", "speed": 70, "hidden": true },
+      { "id": "kid", "sprite": "avarensmall_B", "name": "阿瓦倫", "bed": [5, 7], "at": [5, 7], "hidden": true, "tied": "strap" }
+    ],
+    "beats": [
       {
-        "id": "eldrin",
-        "sprite": "eldrin_B",
-        "name": "艾德林",
-        "at": [
-          26.5,
-          7.3
-        ],
-        "dir": "front",
-        "speed": 70
+        "speaker": "",
+        "text": "",
+        "wait": 1,
+        "auto": 1,
+        "camera": "電梯前",
+        "elevator": "open",
+        "carry": { "eldrin": "images/costumes/05.hand_R/gaji_bag/Hand_gaji bag_side.png" }
       },
+      {
+        "speaker": "艾德林",
+        "text": "……咦？怎麼這麼暗？",
+        "wait": 0.4,
+        "move": { "eldrin": [26.4, 8.9] },
+        "emote": { "eldrin": "question" },
+        "bgmLevel": { "vol": 0, "secs": 2.5 }
+      },
+      { "speaker": "艾德林", "text": "停電了嗎……？", "wait": 0.3, "emote": { "eldrin": "" }, "elevator": "close" },
+      {
+        "speaker": "",
+        "text": "艾德林往收容觀察室走去。",
+        "wait": 0.3,
+        "follow": "eldrin",
+        "move": { "eldrin": [9.6, 13.6] },
+        "via": { "eldrin": [[22.7, 16], [18.2, 15.9]] },
+        "holdAt": { "eldrin": [9.6, 13.6] }
+      },
+      { "speaker": "", "text": "玻璃門上滿是裂痕。\n房間裡的地板、牆壁、床……到處都是腐蝕過的痕跡。", "wait": 0.8, "follow": "", "camera": "收容室前", "face": { "eldrin": "back" } },
+      { "speaker": "艾德林", "text": "這……這是怎麼回事……", "wait": 0.4, "tremble": { "eldrin": true } },
+      { "speaker": "艾德林", "text": "阿瓦倫？阿瓦倫！\n你在哪裡！？", "wait": 0.3, "shout": { "eldrin": true }, "tremble": { "eldrin": false } },
+      {
+        "speaker": "諾亞",
+        "text": "艾德林！",
+        "wait": 0.3,
+        "show": { "noah": true },
+        "camera": "走廊",
+        "move": { "noah": [11.4, 13.9] },
+        "holdAt": { "noah": [11.4, 13.9] },
+        "face": { "eldrin": "right" }
+      },
+      { "speaker": "諾亞", "text": "你終於回來了……\n我一直在等你。", "wait": 0.3, "face": { "noah": "left" }, "emote": { "noah": "sweat" } },
+      { "speaker": "艾德林", "text": "諾亞！阿瓦倫呢！？\n他去哪裡了！？", "wait": 0.3 },
+      { "speaker": "諾亞", "text": "……你先冷靜聽我說。", "wait": 0.4, "emote": { "noah": "" } },
+      { "speaker": "諾亞", "text": "你出任務的隔天，他就開始不對勁了。\n一直在門口走來走去，叫你的名字。", "wait": 0.4 },
+      { "speaker": "諾亞", "text": "到了第三天晚上……他失控了。", "wait": 0.5 },
+      { "speaker": "諾亞", "text": "腐蝕擴散到整個房間，連玻璃門都撐不住。\n去阻止他的人……有兩個受了傷。", "wait": 0.5 },
+      { "speaker": "艾德林", "text": "……", "wait": 0.6, "emote": { "eldrin": "shade" } },
+      { "speaker": "諾亞", "text": "上面派了鎮壓小組過來。\n然後……就把他帶走「處置」了。", "wait": 0.5 },
+      { "speaker": "艾德林", "text": "處置……？", "wait": 0.5, "emote": { "eldrin": "" } },
+      { "speaker": "艾德林", "text": "他只是個孩子啊！！\n他只是……只是在等我回來而已……！", "wait": 0.4, "shout": { "eldrin": true } },
+      { "speaker": "諾亞", "text": "我知道。我也跟他們說了……\n可是我只是個實習的，根本沒有人聽。", "wait": 0.4, "emote": { "noah": "drop" } },
+      { "speaker": "艾德林", "text": "……是我的錯。", "wait": 0.5, "face": { "eldrin": "back" }, "emote": { "noah": "" } },
+      { "speaker": "艾德林", "text": "明明答應過他，很快就回來的……", "wait": 0.8, "tremble": { "eldrin": true } },
+      { "speaker": "", "text": "", "wait": 0.4, "auto": 0.6, "screen": "black", "screenFade": 1.2, "tremble": { "eldrin": false } },
+      {
+        "speaker": "工作人員",
+        "text": "觀察對象已經送回收容室了。",
+        "wait": 0.5,
+        "screen": "clear",
+        "screenFade": 1.5,
+        "show": { "kid": true, "staff1": true, "staff2": true },
+        "place": { "eldrin": [10.2, 13.7], "noah": [11.4, 14] },
+        "face": { "eldrin": "left", "noah": "left", "staff1": "right", "staff2": "right" }
+      },
+      { "speaker": "工作人員", "text": "已經注射過鎮靜劑。\n藥效退之前，不會有反應。", "wait": 0.4 },
+      { "speaker": "工作人員", "text": "上面交代——\n下次再發生，就不會只是這樣了。", "wait": 0.8 },
+      {
+        "speaker": "艾德林",
+        "text": "阿瓦倫……",
+        "wait": 0.4,
+        "exit": { "staff1": [22.7, 16], "staff2": [22.7, 16.4] },
+        "camera": "房間",
+        "speed": { "eldrin": 95 },
+        "move": { "eldrin": [7.2, 9.2] },
+        "via": { "eldrin": [[7.5, 13.2], [7.5, 11]] },
+        "straight": { "eldrin": true },
+        "holdAt": { "eldrin": [7.2, 9.2] }
+      },
+      { "speaker": "艾德林", "text": "對不起……\n我回來了，我回來了喔……", "wait": 0.5, "camera": "床邊", "face": { "eldrin": "left" }, "emote": { "eldrin": "tears" } },
+      { "speaker": "", "text": "阿瓦倫的眼睛，慢慢睜開了一點。", "wait": 0.6, "eyes": { "kid": "open" } },
+      { "speaker": "阿瓦倫", "text": "……艾……德林……", "wait": 0.6 },
+      { "speaker": "阿瓦倫", "text": "……Noli… me… relinquere……", "foreign": true, "wait": 0.8 },
+      { "speaker": "", "text": "艾德林還是聽不懂那句話。\n可是這一次，他好像懂了。", "wait": 0.6, "bgmLevel": { "vol": 0.2, "secs": 3 } },
+      { "speaker": "", "text": "床邊掉著一張紙，\n上面歪歪扭扭地，寫滿了艾德林的名字。", "wait": 0.8, "camera": "床邊左", "picture": "images/回憶場景/word_eldrin_practice.png" },
+      { "speaker": "艾德林", "text": "……嗯。我不會走了。", "wait": 0.6, "camera": "床邊", "picture": "", "emote": { "eldrin": "tears" } },
+      { "speaker": "艾德林", "text": "不管是誰……\n我都不會再讓他們這樣對你了。", "wait": 0.6, "emote": { "eldrin": "" }, "eyes": { "kid": "closed" } },
+      { "speaker": "艾德林", "text": "泡芙……等你醒來，我們一起吃喔。", "wait": 0.8 },
+      { "speaker": "", "text": "", "wait": 0.5, "screen": "black", "screenFade": 3, "end": 3 }
+    ]
+  },
+  "eldrin_memory05_1": {
+    "map": "map_story_b4_containment_ruined",
+    "title": "艾德林回憶05",
+    "zoom": 2.4,
+    "subtitle": "八年前 · 收容觀察室",
+    "endTitle": "艾德林回憶05",
+    "bgm": "music/基地音樂/snowfall-music-box.mp3",
+    "bgmVolume": 0.2,
+    "vignette": 0.5,
+    "opening": { "black": 1, "fade": 2 },
+    "darkness": true,
+    "darkAmount": 0.88,
+    "lights": [
+      [26.5, 8.6, 5, "#ff2a1f", 0.9, "multiply", 3],
+      [16, 14.4, 6, "#ff2a1f", 0.9, "multiply", 3.6],
+      [8.2, 13.6, 5, "#ff2a1f", 0.9, "multiply", 3.2],
+      [6.8, 8.8, 4.5, "#ff4a33", 0.8, "multiply", 2.6]
+    ],
+    "door": [5, 10],
+    "doorAuto": true,
+    "cameras": { "房間": [7.5, 10, 2.4], "床邊": [6.6, 8.6, 3], "床邊左": [4.3, 8.4, 3.2], "走廊": [9.4, 12.8, 2.8], "門口": [7.2, 10, 2.6] },
+    "portraits": { "艾德林": "eldrin_B", "諾亞": "noah_B" },
+    "actors": [
+      { "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "bed": [7, 7], "dir": "back", "speed": 50 },
       {
         "id": "noah",
         "sprite": "noah_B",
         "name": "諾亞",
-        "at": [
-          22.7,
-          15.6
-        ],
+        "at": [22.7, 15.6],
         "dir": "left",
-        "speed": 120,
-        "hidden": true
-      },
-      {
-        "id": "staff1",
-        "sprite": "mob_B",
-        "name": "工作人員",
-        "at": [
-          8.6,
-          13.5
-        ],
-        "dir": "right",
         "speed": 70,
-        "hidden": true
-      },
-      {
-        "id": "staff2",
-        "sprite": "mob_A",
-        "name": "工作人員",
-        "at": [
-          7.4,
-          13.7
-        ],
-        "dir": "right",
-        "speed": 70,
-        "hidden": true
+        "hidden": true,
+        "carry": "images/costumes/05.hand_R/gaji_bag/Hand_gaji bag_side.png"
       },
       {
         "id": "kid",
         "sprite": "avarensmall_B",
         "name": "阿瓦倫",
-        "bed": [
-          5,
-          7
-        ],
-        "at": [
-          5,
-          7
-        ],
-        "hidden": true,
-        "tied": true
+        "bed": [5, 7],
+        "at": [5, 7],
+        "tied": "strap",
+        "miasma": "aura",
+        "miasmaLevel": 0,
+        "corrode": true
       }
     ],
     "beats": [
-      { "speaker": "", "text": "", "wait": 1, "auto": 1, "camera": "電梯前", "elevator": "open", "carry": {"eldrin": "images/costumes/05.hand_R/gaji_bag/Hand_gaji bag_side.png"} },
-      { "speaker": "艾德林", "text": "……咦？怎麼這麼暗？", "wait": 0.4, "move": {"eldrin": [26.4,8.9]}, "emote": {"eldrin": "question"}, "bgmLevel": {"vol": 0, "secs": 2.5} },
-      { "speaker": "艾德林", "text": "停電了嗎……？", "wait": 0.3, "emote": {"eldrin": ""}, "elevator": "close" },
-      { "speaker": "", "text": "艾德林往收容觀察室走去。", "wait": 0.3, "follow": "eldrin", "move": {"eldrin": [9.6,13.6]}, "via": {"eldrin": [[22.7,16],[18.2,15.9]]}, "holdAt": {"eldrin": [9.6,13.6]} },
-      { "speaker": "", "text": "玻璃門上滿是裂痕。\n房間裡的地板、牆壁、床……到處都是腐蝕過的痕跡。", "wait": 0.8, "follow": "", "camera": "收容室前", "face": {"eldrin": "back"} },
-      { "speaker": "艾德林", "text": "這……這是怎麼回事……", "wait": 0.4, "tremble": {"eldrin": true} },
-      { "speaker": "艾德林", "text": "阿瓦倫？阿瓦倫！\n你在哪裡！？", "wait": 0.3, "shout": {"eldrin": true}, "tremble": {"eldrin": false} },
-      { "speaker": "諾亞", "text": "艾德林！", "wait": 0.3, "show": {"noah": true}, "camera": "走廊", "move": {"noah": [11.4,13.9]}, "holdAt": {"noah": [11.4,13.9]}, "face": {"eldrin": "right"} },
-      { "speaker": "諾亞", "text": "你終於回來了……\n我一直在等你。", "wait": 0.3, "face": {"noah": "left"}, "emote": {"noah": "sweat"} },
-      { "speaker": "艾德林", "text": "諾亞！阿瓦倫呢！？\n他去哪裡了！？", "wait": 0.3 },
-      { "speaker": "諾亞", "text": "……你先冷靜聽我說。", "wait": 0.4, "emote": {"noah": ""} },
-      { "speaker": "諾亞", "text": "你出任務的隔天，他就開始不對勁了。\n一直在門口走來走去，叫你的名字。", "wait": 0.4 },
-      { "speaker": "諾亞", "text": "到了第三天晚上……他失控了。", "wait": 0.5 },
-      { "speaker": "諾亞", "text": "腐蝕擴散到整個房間，連玻璃門都撐不住。\n去阻止他的人……有兩個受了傷。", "wait": 0.5 },
-      { "speaker": "艾德林", "text": "……", "wait": 0.6, "emote": {"eldrin": "shade"} },
-      { "speaker": "諾亞", "text": "上面派了鎮壓小組過來。\n然後……就把他帶走「處置」了。", "wait": 0.5 },
-      { "speaker": "艾德林", "text": "處置……？", "wait": 0.5, "emote": {"eldrin": ""} },
-      { "speaker": "艾德林", "text": "他只是個孩子啊！！\n他只是……只是在等我回來而已……！", "wait": 0.4, "shout": {"eldrin": true} },
-      { "speaker": "諾亞", "text": "我知道。我也跟他們說了……\n可是我只是個實習的，根本沒有人聽。", "wait": 0.4, "emote": {"noah": "drop"} },
-      { "speaker": "艾德林", "text": "……是我的錯。", "wait": 0.5, "face": {"eldrin": "back"}, "emote": {"noah": ""} },
-      { "speaker": "艾德林", "text": "明明答應過他，很快就回來的……", "wait": 0.8, "tremble": {"eldrin": true} },
-      { "speaker": "", "text": "", "wait": 0.4, "auto": 0.6, "screen": "black", "screenFade": 1.2, "tremble": {"eldrin": false} },
-      { "speaker": "工作人員", "text": "觀察對象已經送回收容室了。", "wait": 0.5, "screen": "clear", "screenFade": 1.5, "show": {"kid": true, "staff1": true, "staff2": true}, "place": {"eldrin": [10.2,13.7], "noah": [11.4,14]}, "face": {"eldrin": "left", "noah": "left", "staff1": "right", "staff2": "right"} },
-      { "speaker": "工作人員", "text": "已經注射過鎮靜劑。\n藥效退之前，不會有反應。", "wait": 0.4 },
-      { "speaker": "工作人員", "text": "上面交代——\n下次再發生，就不會只是這樣了。", "wait": 0.8 },
-      { "speaker": "艾德林", "text": "阿瓦倫……", "wait": 0.4, "exit": {"staff1": [22.7,16], "staff2": [22.7,16.4]}, "camera": "房間", "speed": {"eldrin": 95}, "move": {"eldrin": [7.2,9.2]}, "via": {"eldrin": [[7.5,13.2],[7.5,11]]}, "straight": {"eldrin": true}, "holdAt": {"eldrin": [7.2,9.2]} },
-      { "speaker": "艾德林", "text": "對不起……\n我回來了，我回來了喔……", "wait": 0.5, "camera": "床邊", "face": {"eldrin": "left"}, "emote": {"eldrin": "tears"} },
-      { "speaker": "", "text": "阿瓦倫的眼睛，慢慢睜開了一點。", "wait": 0.6, "eyes": {"kid": "open"} },
-      { "speaker": "阿瓦倫", "text": "……艾……德林……", "wait": 0.6 },
-      { "speaker": "阿瓦倫", "text": "……Noli… me… relinquere……", "foreign": true, "wait": 0.8 },
-      { "speaker": "", "text": "艾德林還是聽不懂那句話。\n可是這一次，他好像懂了。", "wait": 0.6, "bgmLevel": {"vol": 0.2, "secs": 3} },
-      { "speaker": "", "text": "床邊掉著一張紙，\n上面歪歪扭扭地，寫滿了艾德林的名字。", "wait": 0.8, "camera": "床邊左", "picture": "images/回憶場景/word_eldrin_practice.png" },
-      { "speaker": "艾德林", "text": "……嗯。我不會走了。", "wait": 0.6, "camera": "床邊", "picture": "", "emote": {"eldrin": "tears"} },
-      { "speaker": "艾德林", "text": "不管是誰……\n我都不會再讓他們這樣對你了。", "wait": 0.6, "emote": {"eldrin": ""}, "eyes": {"kid": "closed"} },
-      { "speaker": "艾德林", "text": "泡芙……等你醒來，我們一起吃喔。", "wait": 0.8 },
+      { "speaker": "", "text": "", "wait": 1.6, "auto": 1.4, "camera": "床邊", "caption": ["那天深夜", "應變中心　B4・收容觀察室"], "eyes": { "eldrin": "closed" } },
+      { "speaker": "", "text": "那天深夜。\n艾德林一直沒有離開。", "wait": 0.8 },
+      { "speaker": "艾德林", "text": "……！", "wait": 0.6, "sfx": "phoneBuzz", "eyes": { "eldrin": "open" }, "emote": { "eldrin": "shade" } },
+      { "speaker": "艾德林", "text": "……噓。", "wait": 0.5, "emote": { "eldrin": "" } },
+      {
+        "speaker": "",
+        "text": "他輕輕起身，走到門外才接起來。",
+        "wait": 0.4,
+        "camera": "走廊",
+        "move": { "eldrin": [9.4, 13.4] },
+        "via": { "eldrin": [[7.5, 9.6], [7.5, 11], [7.5, 13.2]] },
+        "straight": { "eldrin": true },
+        "holdAt": { "eldrin": [9.4, 13.4] },
+        "bgmLevel": { "vol": 0, "secs": 2 }
+      },
+      { "speaker": "艾德林", "text": "……我是艾德林。", "wait": 0.3, "sfx": "phonePickup", "face": { "eldrin": "front" } },
+      { "speaker": "管理局", "text": "艾德林。\n這次的事件報告，我們已經看過了。", "phone": true, "wait": 0.4 },
+      { "speaker": "管理局", "text": "觀察對象失控、收容設施毀損、兩名職員受傷。", "phone": true, "wait": 0.4 },
+      { "speaker": "管理局", "text": "這個異質體是由你負責管理的。\n這是你的疏失。", "phone": true, "wait": 0.4 },
+      { "speaker": "管理局", "text": "事件已經波及到應變中心的安全，\n管理局不得不採取必要的措施。", "phone": true, "wait": 0.4 },
+      { "speaker": "管理局", "text": "……你最好做好心理準備。", "phone": true, "wait": 0.6 },
+      { "speaker": "艾德林", "text": "……", "wait": 0.8 },
+      { "speaker": "艾德林", "text": "不會有下一次了。", "wait": 0.5 },
+      { "speaker": "管理局", "text": "你憑什麼保證？", "phone": true, "wait": 0.4 },
+      { "speaker": "艾德林", "text": "我說，不會有下一次。\n絕對不會。", "wait": 0.8 },
+      { "speaker": "", "text": "電話那頭還想說什麼，\n艾德林已經掛斷了。", "wait": 0.6, "sfx": "phonePickup" },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.3,
+        "auto": 0.4,
+        "camera": "房間",
+        "move": { "eldrin": [7.2, 9.2] },
+        "via": { "eldrin": [[7.5, 13.2], [7.5, 11]] },
+        "straight": { "eldrin": true },
+        "holdAt": { "eldrin": [7.2, 9.2] }
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "……嗚……",
+        "wait": 0.6,
+        "camera": "床邊",
+        "face": { "eldrin": "left" },
+        "miasmaLevel": { "kid": 0.65 },
+        "tremble": { "kid": true }
+      },
+      { "speaker": "", "text": "床單上，冒出了一小塊腐蝕。", "wait": 0.8 },
+      {
+        "speaker": "",
+        "text": "嗶——嗶——\n觀察紀錄上跳出一行字。",
+        "wait": 0.8,
+        "sfx": "storyBeep",
+        "camera": "床邊左",
+        "records": { "title": "收容觀察紀錄", "sub": "觀察對象：阿瓦倫　B4 收容觀察室", "rows": ["00:00｜無異常｜鎮靜劑作用中", "01:00｜無異常｜生命徵象穩定", "02:00｜無異常｜生命徵象穩定", "03:12｜異常｜能量波動異常"] }
+      },
+      { "speaker": "艾德林", "text": "沒事、沒事的……\n我在這裡。", "wait": 0.5, "move": { "eldrin": [6.8, 9.1] }, "holdAt": { "eldrin": [6.8, 9.1] } },
+      {
+        "speaker": "",
+        "text": "艾德林握住他的手，\n黑霧慢慢退了下去。",
+        "wait": 1,
+        "face": { "eldrin": "left" },
+        "miasmaLevel": { "kid": 0 },
+        "tremble": { "kid": false },
+        "bgmLevel": { "vol": 0.2, "secs": 3 }
+      },
+      { "speaker": "", "text": "他看著那行字，看了很久。", "wait": 1.2, "face": { "eldrin": "back" } },
+      {
+        "speaker": "",
+        "text": "然後，把它改成了「無異常」。",
+        "wait": 0.8,
+        "records": { "title": "收容觀察紀錄", "sub": "觀察對象：阿瓦倫　B4 收容觀察室", "rows": ["00:00｜無異常｜鎮靜劑作用中", "01:00｜無異常｜生命徵象穩定", "02:00｜無異常｜生命徵象穩定", "03:12｜無異常｜生命徵象穩定"] }
+      },
+      { "speaker": "", "text": "再拉起被子，蓋住床單上的腐蝕。", "wait": 0.8, "records": false, "camera": "床邊", "face": { "eldrin": "left" } },
+      {
+        "speaker": "諾亞",
+        "text": "艾德林，我帶了宵夜來……",
+        "wait": 0.3,
+        "show": { "noah": true },
+        "camera": "門口",
+        "move": { "noah": [7.5, 10.4] },
+        "via": { "noah": [[18.2, 15.9], [7.5, 13.4]] },
+        "straight": { "noah": true },
+        "holdAt": { "noah": [7.5, 10.4] },
+        "face": { "eldrin": "front" }
+      },
+      { "speaker": "艾德林", "text": "……", "wait": 0.8, "face": { "noah": "back" }, "emote": { "eldrin": "shade" } },
+      { "speaker": "諾亞", "text": "……", "wait": 0.8, "emote": { "noah": "drop" } },
+      { "speaker": "諾亞", "text": "……我什麼都沒看到喔。", "wait": 0.5, "emote": { "eldrin": "", "noah": "" } },
+      { "speaker": "諾亞", "text": "宵夜放這裡。\n……你也要吃。", "wait": 0.5, "carry": { "noah": false } },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.3,
+        "auto": 0.6,
+        "exit": { "noah": [22.7, 16] },
+        "via": { "noah": [[7.5, 13.4], [18.2, 15.9]] },
+        "straight": { "noah": true },
+        "camera": "床邊",
+        "face": { "eldrin": "left" }
+      },
+      { "speaker": "艾德林", "text": "……阿瓦倫。", "wait": 0.8 },
+      { "speaker": "艾德林", "text": "以後……難受的時候，不要讓別人看到，\n先來找我，好嗎？", "wait": 1 },
       { "speaker": "", "text": "", "wait": 0.5, "screen": "black", "screenFade": 3, "end": 3 }
     ]
   }

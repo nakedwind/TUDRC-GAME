@@ -11991,6 +11991,41 @@ const BASE_MAPS = [
         "layer": "object",
         "ox": 12,
         "oy": 0
+      },
+      {
+        "id": "tile_mx8uwcs8",
+        "c": 12,
+        "r": 4,
+        "layer": "overlay",
+        "oy": 30
+      },
+      {
+        "id": "tile_mx8uwcs8",
+        "c": 4,
+        "r": 11,
+        "layer": "overlay",
+        "oy": 30
+      },
+      {
+        "id": "tile_mx8uwcs8",
+        "c": 14,
+        "r": 11,
+        "layer": "overlay",
+        "oy": 30
+      },
+      {
+        "id": "tile_mx8uwcs8",
+        "c": 2,
+        "r": 4,
+        "layer": "overlay",
+        "oy": 30
+      },
+      {
+        "id": "tile_mx8uwcs8",
+        "c": 25,
+        "r": 4,
+        "layer": "overlay",
+        "oy": 30
       }
     ],
     "solid": [
