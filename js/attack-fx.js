@@ -248,6 +248,12 @@ const SCORCH = {
   },
 };
 function addScorchMark(x, y, R0, pool, styleId = 'corrosion') {
+  G.scorchMarks = G.scorchMarks || [];
+  G.scorchMarks.push(makeScorchMark(x, y, R0, pool, styleId));
+  if (G.scorchMarks.length > SCORCH.max) G.scorchMarks.shift();
+}
+// 做出一個焦痕的形狀（還沒放到地上）；回憶劇情裡阿瓦倫腳底的腐蝕也用這個（js/story-fx.js）
+function makeScorchMark(x, y, R0, pool, styleId = 'corrosion') {
   const st = SCORCH.styles[styleId] || SCORCH.styles.corrosion;
   const R = R0 * st.size;
   const flecks = [], cracks = [];
@@ -291,11 +297,9 @@ function addScorchMark(x, y, R0, pool, styleId = 'corrosion') {
     }
     cracks.push({ pts, w: 1.6 - Math.random() * .6 });
   }
-  G.scorchMarks = G.scorchMarks || [];
-  G.scorchMarks.push({ x, y, floor: blastFloor, R, radii,   // floor：爆炸、火海在幾樓留下的（0＝不分，js/pathfinding.js）
+  return { x, y, floor: typeof blastFloor !== 'undefined' ? blastFloor : 0, R, radii,   // floor：爆炸、火海在幾樓留下的（0＝不分，js/pathfinding.js）
     haloRadii, splats, flecks, cracks, st, t: st.life, pool, ph: Math.random() * 6.28,
-    rot: Math.random() * Math.PI, stretch: 1 + Math.random() * .45 });   // 隨機轉向、拉長，不會每個都一樣圓
-  if (G.scorchMarks.length > SCORCH.max) G.scorchMarks.shift();
+    rot: Math.random() * Math.PI, stretch: 1 + Math.random() * .45 };   // 隨機轉向、拉長，不會每個都一樣圓
 }
 // 不規則外形：大塊凸起＋細碎鋸齒＋隨機噴濺尖角與缺口（n＝外形點數）
 function scorchShape(R, n = 24) {
@@ -332,12 +336,19 @@ function scorchGlow(m) {
 }
 function drawScorchMarks(ctx) {
   if (!G.scorchMarks) return;
-  const rgba = (c, al) => `rgba(${c[0]},${c[1]},${c[2]},${al.toFixed(3)})`;
   for (const m of G.scorchMarks) {
     if (fxSkip(m.floor)) continue;   // 陸橋補畫時跳過橋下的焦痕
     const st = m.st;
     const a = Math.min(1, (st.life - m.t) / .25, m.t / st.fade);   // 0.25 秒浮現、最後幾秒淡出
     if (a <= 0) continue;
+    drawScorchMark(ctx, m, a);
+  }
+}
+// 畫一個焦痕（a＝整體透明度 0～1）；回憶劇情裡阿瓦倫腳底的腐蝕也用這個（js/story-fx.js）
+function drawScorchMark(ctx, m, a) {
+  const rgba = (c, al) => `rgba(${c[0]},${c[1]},${c[2]},${al.toFixed(3)})`;
+  const st = m.st;
+  {
     ctx.save(); ctx.translate(m.x, m.y); ctx.scale(1, .6);   // 壓扁貼地
     ctx.rotate(m.rot || 0); ctx.scale(m.stretch || 1, 1 / Math.sqrt(m.stretch || 1));   // 隨機轉向＋拉長
     // 外圈燒灼暈（有自己的不規則外形）＋旁邊噴濺的小焦斑

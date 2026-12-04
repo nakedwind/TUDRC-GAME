@@ -1237,14 +1237,17 @@ $('resetFile').onclick = () => {
   localStorage.removeItem(KAI_STORE); DraftSync.forget(KAI_STORE); loadData(true); sel = scene()?.steps.length ? 0 : -1; castSel = null; view.fitFor = null; renderAll(); drawSoon(); status('已從檔案重新載入。');
 };
 // 專案檔在編輯器開著的時候被改過了（例如 Claude 回覆了特效留言）：提醒重新整理，修改會自動合併保留
-const FILE_AT_LOAD = JSON.stringify(typeof STORY_KAI !== 'undefined' ? STORY_KAI : {});
+// fileKnown＝這頁知道的專案檔內容：打開時讀到的；按「💾 存到專案」存好後換成剛存的那份（不然存完再改、切回這頁會誤報）
+const parseKai = t => JSON.stringify(new Function(t.replace('const STORY_KAI =', 'return ').replace(/;\s*$/, ''))());
+let fileKnown = JSON.stringify(typeof STORY_KAI !== 'undefined' ? STORY_KAI : {});
+function markKaiSaved() { try { fileKnown = parseKai(storyKaiExportText()); } catch (_) {} }   // 劇情編輯器（改）.html 的 ProjectSave.attach（onSaved）存好後呼叫
 async function askReloadIfStale() {
   if (location.protocol === 'file:') return;
   try {
     const text = await (await fetch('data/story-kai.js?t=' + Date.now(), { cache: 'no-store' })).text();
-    const parse = t => JSON.stringify(new Function(t.replace('const STORY_KAI =', 'return ').replace(/;\s*$/, ''))());
+    const parse = parseKai;
     const now = parse(text);
-    if (now === FILE_AT_LOAD) return;
+    if (now === fileKnown) return;
     // 檔案跟這頁現在的內容一樣（例如剛按 💾 存到專案）：不是別人改的，不用重新整理
     try { if (now === parse(storyKaiExportText())) return; } catch (_) {}
   } catch (_) { return; }

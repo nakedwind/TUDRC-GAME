@@ -75,7 +75,7 @@ const StoryScene = (() => {
     ui = document.createElement('section'); ui.id = 'storySceneUI';
     ui.setAttribute('aria-label', '回憶劇情');
     // storyFilter：回想濾鏡；storyMeter：右上角的數值條（例如負荷率）；storyRecords：紀錄表（一行一行跳出來）
-    ui.innerHTML = '<div id="storyWalkHint" hidden><b>可以自由走動了</b><span><kbd>WASD</kbd>／<kbd>方向鍵</kbd> 移動　<kbd>Space</kbd> 開門</span></div><div id="storyFilter" aria-hidden="true"></div><div id="storyVignette" aria-hidden="true"></div><aside id="storyMeter" hidden><small id="storyMeterLabel"></small><b id="storyMeterNum"></b><div class="bar"><i id="storyMeterFill"></i><span id="storyMeterLine"></span></div></aside><aside id="storyRecords" hidden><header><span class="rec-icon" aria-hidden="true">📋</span><div><h4 id="storyRecordsTitle"></h4><p id="storyRecordsSub"></p></div></header><ol id="storyRecordsRows"></ol></aside><header class="story-head"><div><small id="storySubtitle"></small><h1 id="storyTitle"></h1></div><button type="button" data-story-action="exit" id="storyExitTop">離開預覽</button></header><div id="storyBanner" hidden></div><div id="storyFade" aria-hidden="true"></div><div id="storyFlash" aria-hidden="true"></div><div id="storyChoices" role="group" aria-label="要怎麼做" hidden></div><aside id="storyCard" hidden><img id="storyCardImg" alt=""><div><small id="storyCardSub"></small><h3 id="storyCardTitle"></h3><p id="storyCardText"></p></div></aside><button id="storyAudioStart" type="button" data-story-action="opening" hidden>點一下開始回憶</button><section id="storyEnd" hidden><small>回憶片段結束</small><h2 id="storyEndTitle"></h2><p id="storyEndText"></p><div><button type="button" data-story-action="replay">重新播放</button><button type="button" data-story-action="exit" id="storyExitEnd">返回開始畫面</button></div></section>';
+    ui.innerHTML = '<div id="storyWalkHint" hidden><b>可以自由走動了</b><span><kbd>WASD</kbd>／<kbd>方向鍵</kbd> 移動　<kbd>Space</kbd> 開門</span></div><div id="storyFilter" aria-hidden="true"></div><div id="storyVignette" aria-hidden="true"></div><div id="storyPicture" aria-hidden="true"><img alt=""></div><div id="storyPaper" aria-hidden="true"><p></p></div><aside id="storyMeter" hidden><small id="storyMeterLabel"></small><b id="storyMeterNum"></b><div class="bar"><i id="storyMeterFill"></i><span id="storyMeterLine"></span></div></aside><aside id="storyRecords" hidden><header><span class="rec-icon" aria-hidden="true">📋</span><div><h4 id="storyRecordsTitle"></h4><p id="storyRecordsSub"></p></div></header><ol id="storyRecordsRows"></ol></aside><header class="story-head"><div><small id="storySubtitle"></small><h1 id="storyTitle"></h1></div><button type="button" data-story-action="exit" id="storyExitTop">離開預覽</button></header><div id="storyBanner" hidden></div><div id="storyFade" aria-hidden="true"></div><div id="storyFlash" aria-hidden="true"></div><div id="storyChoices" role="group" aria-label="要怎麼做" hidden></div><aside id="storyCard" hidden><img id="storyCardImg" alt=""><div><small id="storyCardSub"></small><h3 id="storyCardTitle"></h3><p id="storyCardText"></p></div></aside><button id="storyAudioStart" type="button" data-story-action="opening" hidden>點一下開始回憶</button><section id="storyEnd" hidden><small>回憶片段結束</small><h2 id="storyEndTitle"></h2><p id="storyEndText"></p><div><button type="button" data-story-action="replay">重新播放</button><button type="button" data-story-action="exit" id="storyExitEnd">返回開始畫面</button></div></section>';
     el('wrap').appendChild(ui);
     // 頭像外面包一層：上下顛倒時只翻頭像，頭像框上的汗滴、陰沉線條不跟著翻（框裡原本的排版規則照樣套用）
     const pic = el('dialoguePortrait');
@@ -119,7 +119,10 @@ const StoryScene = (() => {
     const dark = Math.max(0, Math.min(1, Number(beat.portraitDark) || 0));
     el('dialoguePortrait').style.filter = dark ? 'brightness(' + (1 - dark) + ')' : '';
     // radio：用無線電說話——名字後面加「（無線電）」（跟新手區希奧妮的無線電一樣），頭像照樣用這個人的
-    el('dialogueName').textContent = (beat.speaker || '') + (beat.speaker && beat.radio ? '（無線電）' : '');
+    // phone：用電話說話——名字後面加「（電話）」（鈴聲、接起來的聲音用每頁的 sfx 放）
+    el('dialogueName').textContent = (beat.speaker || '') + (beat.speaker && beat.radio ? '（無線電）' : beat.speaker && beat.phone ? '（電話）' : '');
+    // foreign：說的是另一種語言（例如阿瓦倫原本的語言＝拉丁文）：台詞換成斜體的西洋字體（css/story-scene.css）
+    box().classList.toggle('story-foreign', !!beat.foreign);
     if (sprite) {
       const who = state.actors.find(a => a.name === beat.speaker && a.sprite === sprite);
       const set = who ? who.set : sprites(sprite);   // 頭像一律用一般正面圖（雷德舉盾時頭像也不拿盾）
@@ -167,6 +170,10 @@ const StoryScene = (() => {
   const DOOR_PANELS = {
     building: { box: [0, 32, 114, 88], split: 58 },   // images/回憶場景/building_door.png（120×120）：左片 0～57、右片 58～113
     tile_mvfonrdd: { box: [0, 37, 80, 83], split: 40 },   // B-2 訓練室的玻璃門 containment-glass-door03.png（80×120）：左片 0～39、右片 40～79
+    // 收容觀察室的雙開玻璃門 containment-glass-door.png（200×120，連牆一起畫）：門片在 70～129、從 100 分左右兩片
+    // frame：這張圖除了門片還有牆和門框，門框那些照常畫，只有門片會滑開
+    tile_containment_glass_door: { box: [70, 37, 60, 83], split: 100, frame: true },
+    tile_ruined_glass_door: { box: [70, 37, 60, 83], split: 100, frame: true },   // 毀壞版（滿是裂痕，艾德林回憶04），大小跟原本一樣
   }, DOOR_TIME = .8;
   // doorAuto（劇情設定「有人經過自動開關」）：有人走到門前這個範圍內就打開，走開就關上（單位：格，從門的下緣中間算）
   const DOOR_SENSE = { side: 1.3, up: 2.2, down: .8 };
@@ -199,6 +206,10 @@ const StoryScene = (() => {
     const iw = img.naturalWidth, ih = img.naturalHeight, sx = w / iw, sy = h / ih;
     const [bx, by, bw, bh] = d.panels.box, cut = d.panels.split;
     const k = d.open * d.open * (3 - 2 * d.open);   // 慢慢起步、慢慢停
+    if (d.panels.frame) {   // 連牆一起畫的門：門片以外（牆、門框）照原樣畫上去
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.rect(x + bx * sx, y + by * sy, bw * sx, bh * sy); ctx.clip('evenodd');
+      ctx.drawImage(img, x, y, w, h); ctx.restore();
+    }
     ctx.save(); ctx.beginPath(); ctx.rect(x + bx * sx, y + by * sy, bw * sx, bh * sy); ctx.clip();   // 門後直接露出地圖上鋪的地板
     ctx.drawImage(img, bx, by, cut - bx, bh, x + (bx - k * (cut - bx)) * sx, y + by * sy, (cut - bx) * sx, bh * sy);   // 左片往左滑
     ctx.drawImage(img, cut, by, bx + bw - cut, bh, x + (cut + k * (bx + bw - cut)) * sx, y + by * sy, (bx + bw - cut) * sx, bh * sy);   // 右片往右滑
@@ -225,8 +236,9 @@ const StoryScene = (() => {
   // ---- 跟在後面（每頁 trail: { 跟的人: 被跟的人 }，空白＝不跟了）----
   // 先用自己的速度追上去，追到對方身後就配合對方的速度一路跟著（邊走邊講話用）；對方離場（走進門）或不跟了，就停在原地
   // gap＝跟在身後多遠、side＝往下錯開多少（像素，才不會兩個人疊在一起）、near＝離這麼近就算追上了
-  const TRAIL = { gap: 60, side: 6, near: 8 };
-  const trailSpot = (a, L) => [L.x + ((L.dir === 'left' ? 1 : L.dir === 'right' ? -1 : a.x >= L.x ? 1 : -1) * TRAIL.gap), L.y + TRAIL.side];
+  const TRAIL = { gap: 60, side: 6, near: 8, stay: 1.4 };   // stay：對方停下來時，離他 gap 的幾倍以內就站著不動
+  const trailGap = a => Number(a.trailGap) > 0 ? Number(a.trailGap) * CELL : TRAIL.gap;   // 角色欄位 trailGap（格）：這個人跟得多近，沒填用 TRAIL.gap
+  const trailSpot = (a, L) => [L.x + ((L.dir === 'left' ? 1 : L.dir === 'right' ? -1 : a.x >= L.x ? 1 : -1) * trailGap(a)), L.y + TRAIL.side];
   function stopTrail(a) {
     const L = actor(a.trail);
     a.trail = ''; a.moving = false; if (a.trailSpeed != null) a.speed = a.trailSpeed; a.trailSpeed = null;
@@ -237,12 +249,35 @@ const StoryScene = (() => {
     if (!L || L.hidden || L.fading) { stopTrail(a); return; }
     if (a.trailSpeed == null) a.trailSpeed = a.speed || 26;
     const [tx, ty] = trailSpot(a, L), dx = tx - a.x, dy = ty - a.y, d = Math.hypot(dx, dy), walking = !!L.target;
+    // 對方停下來、自己也已經在他身邊：站著不動、看著他（對方只是轉身時，不會繞到他另一邊去）
+    if (!walking && Math.hypot(L.x - a.x, L.y - a.y) < trailGap(a) * TRAIL.stay) { a.target = null; a.path = []; a.moving = false; return; }
     a.speed = d > TRAIL.near || !walking ? a.trailSpeed : Math.min(a.trailSpeed, L.speed || 26);   // 追上之後配合對方的速度
     const step = dt * a.speed;
     a.target = null; a.path = [];
     if (d <= step) { a.x = tx; a.y = ty; a.moving = walking; a.dir = walking ? L.dir : L.x < a.x ? 'left' : 'right'; }
     else { a.x += dx / d * step; a.y += dy / d * step; a.moving = true; a.dir = Math.abs(dx) > Math.abs(dy) ? dx < 0 ? 'left' : 'right' : dy < 0 ? 'back' : 'front'; }
   }
+  // ---- 來回走（每頁 pace）：wait＝走到一端後停幾秒（[最短, 最長]），停的時候會左右張望一下 ----
+  const PACE = { wait: [.25, .7] };
+  function tickPace(a, dt) {
+    const P = a.pace;
+    if ((P.wait -= dt) > 0) return;
+    const q = P.pts[P.i]; P.i = 1 - P.i; P.wait = rnd(...PACE.wait);
+    walkTo(a, q, null, true);
+  }
+  // ---- 敲玻璃（每頁 knock）：lead＝開始前停一下、gap＝每下隔幾秒、bump＝往前碰多遠（像素）、hit＝碰一下多久 ----
+  const KNOCK = { lead: .25, gap: .42, bump: 3, hit: .16 };
+  function tickKnock(a, dt) {
+    if (a.knockT > 0) a.knockT = Math.max(0, a.knockT - dt);
+    const K = a.knock; if (!K) return;
+    if (a.target) return;   // 還在走過去（同一頁有走位）：走到了才開始敲
+    if ((K.t -= dt) > 0) return;
+    a.knockT = KNOCK.hit; K.left--; K.t = KNOCK.gap;
+    if (typeof SFX !== 'undefined') SFX.play('glassKnock', 1, 'glassKnock:story');
+    if (K.left <= 0) a.knock = null;
+  }
+  const knockOffset = a => { if (!(a.knockT > 0)) return [0, 0]; const k = Math.sin(a.knockT / KNOCK.hit * Math.PI) * KNOCK.bump;
+    return a.dir === 'left' ? [-k, 0] : a.dir === 'right' ? [k, 0] : a.dir === 'back' ? [0, -k] : [0, k]; };
   // ---- 等人走到才能翻頁（每頁 holdAt: { 角色id: [欄, 列] }）----
   // 這個人走到（經過）這個位置之前，這一頁不能翻：邊走邊講話時，讓下一頁的演出等人走到定點才開始，玩家點再快也不會對不上
   // 那個人沒在走路、已經離場，就不等了（不會卡住）；near＝離多近算走到（格）
@@ -466,6 +501,38 @@ const StoryScene = (() => {
     const small = document.createElement('small'), big = document.createElement('b');
     small.textContent = cap[0] || ''; big.textContent = cap[1] || '';
     box.append(small, big); ui.appendChild(box); state.captionOn = true;
+  }
+  // ---- 畫面中間的圖（每頁 picture: 圖片路徑／'' 收掉）：例如海報的特寫 ----
+  function setPicture(src) {
+    const box = el('storyPicture'); if (!box) return;
+    const img = box.querySelector('img');
+    if (src) { if (img.getAttribute('src') !== src) img.src = src; box.classList.add('on'); }
+    else box.classList.remove('on');
+  }
+  // ---- 寫字的紙（每頁 paper: 要寫的字／圖片路徑／'' 收掉）：紙先淡入，字一個一個寫出來（每個字由左往右慢慢出現，像筆在寫）----
+  // 填圖片路徑（.png／.jpg，例如 images/回憶場景/word_avaren.png 手寫的注音）＝把那張圖貼在紙上，整張由左往右慢慢寫出來
+  const PAPER = { delay: .6, perChar: .9, imageSecs: 2.6 };   // delay：紙出來後幾秒才開始寫；perChar：每個字寫幾秒；imageSecs：一張圖寫幾秒
+  const isPaperImage = t => /\.(png|jpe?g|webp|gif)$/i.test(String(t));
+  function setPaper(text) {
+    const box = el('storyPaper'); if (!box) return;
+    const p = box.querySelector('p');
+    if (!text) { box.classList.remove('on'); box.dataset.text = ''; return; }   // 收掉：下次再出現會重新寫一次
+    if (box.dataset.text !== text) {
+      box.dataset.text = text; p.textContent = '';
+      if (isPaperImage(text)) {   // 圖片：跟字用同一套「由左往右出現」的動畫，只是整張一起寫
+        const span = document.createElement('span'), img = document.createElement('img');
+        img.src = text; img.alt = ''; span.className = 'paper-img'; span.appendChild(img);
+        span.style.animationDelay = (state.skipping ? 0 : PAPER.delay) + 's';
+        span.style.animationDuration = (state.skipping ? 0.01 : PAPER.imageSecs) + 's';
+        p.appendChild(span);
+      } else Array.from(String(text)).forEach((ch, i) => {
+        const span = document.createElement('span'); span.textContent = ch;
+        span.style.animationDelay = (state.skipping ? 0 : PAPER.delay + i * PAPER.perChar) + 's';
+        span.style.animationDuration = (state.skipping ? 0.01 : PAPER.perChar * .85) + 's';
+        p.appendChild(span);
+      });
+    }
+    box.classList.add('on');
   }
   // ---- 回想濾鏡（每頁 filter: 'memory' 泛黃回想／'' 收掉）：蓋在畫面上，慢慢淡入淡出 ----
   function setFilter(kind) {
@@ -735,6 +802,8 @@ const StoryScene = (() => {
     // speed＝演出裡走位的速度（像素／秒）；phase：每隻笑的節奏錯開一點
     return Object.assign(createMonster(spec, m.at[0] * CELL, m.at[1] * CELL), { id: m.id, hideBar: true, faceRight: m.face === 'right', cd: rnd(.8, 2.6),
       storySpeed: Number(m.speed) > 0 ? Number(m.speed) : 40, pose: '', phase: Math.random(),
+      // calm：走位時照遊戲的步伐走（史萊姆一跳一跳、落地有黏黏的聲音；生命體有腳步聲），不會揮擊
+      ...(m.calm ? { calm: true } : {}),
       // fried：一開始就是被雷劈過、焦黑倒在地上（fall：-1 往左倒、1 往右倒）
       ...(m.fried ? { fried: true, friedT: 99, fell: true, fallDir: Number(m.fall) < 0 ? -1 : 1 } : {}) });
   }
@@ -768,11 +837,12 @@ const StoryScene = (() => {
       door: findDoor(cfg), party: { rain: false, rainAcc: 0, drift: [], bits: [], puffs: [] }, screen: null, endDelay: 1.4, baseZoom, zoom: camZoom(cfg.cameras?.[cameraKey], baseZoom), flash: null, zap: null };
     VIEW_SCALE = state.zoom;
     if (typeof StoryWalk !== 'undefined') StoryWalk.reset();   // 自由行動、濃霧、亮過的壁燈：重播時從頭來
+    if (cfg.lampsOn && typeof StoryWalk !== 'undefined') StoryWalk.lightAll();   // 劇情設定 lampsOn：地圖上的壁燈一開始就全部亮著
     if (typeof StoryFx !== 'undefined') StoryFx.reset(cfg);   // 湖面閃爍、黑霧（js/story-fx.js）：重播時從頭來
     document.body.classList.add('story-scene');
     ui.hidden = true;
     showBanner('');   // 重新播放：收掉上次的大字
-    setMeter(null); setRecords(null); setFilter(''); el('storyCaption')?.remove();   // 重新播放：收掉數值條、紀錄表、回想濾鏡、過場字卡
+    setMeter(null); setRecords(null); setFilter(''); setPicture(''); setPaper(''); el('storyCaption')?.remove();   // 重新播放：收掉數值條、紀錄表、回想濾鏡、圖、寫字的紙、過場字卡
     el('storyTitle').textContent = cfg.title || ''; el('storySubtitle').textContent = cfg.subtitle || '';
     el('storyEndTitle').textContent = cfg.endTitle || cfg.title || ''; el('storyEndText').textContent = cfg.endText || '';
     // autoExit：從遊戲裡播的（例如新遊戲的開場）看完直接回遊戲，不出現結束畫面；上面的按鈕變成「跳過劇情」
@@ -818,6 +888,19 @@ const StoryScene = (() => {
     setBeat(from);
   }
   const actor = id => state.actors.find(a => a.id === id);
+  // ---- 走過去坐下（每頁 sit）----
+  // from：從椅子的哪一邊走過來（格，照椅子的方向）——背對鏡頭的椅子從下面走上去坐、面向鏡頭的從上面……
+  const MIASMA_FADE = 2.5;   // 黑霧濃淡（miasmaLevel）從 1 變到 0 要幾秒
+  const SIT = { back: .7, from: { back: [0, .7], front: [0, -.7], left: [.7, 0], right: [-.7, 0] } };
+  function seatAt(v) {   // v：[欄, 列]（椅子素材擺的格子）或 "欄,列"
+    const key = Array.isArray(v) ? v.join(',') : String(v || '');
+    if (!key || typeof mapSeats !== 'function') return null;
+    return mapSeats().find(s => s.key && s.key.endsWith('@' + key)) || null;
+  }
+  function sitDown(a) {   // 走到椅子上了：坐下，面向照椅子
+    const seat = a.sitOnArrive; a.sitOnArrive = null; if (!seat) return;
+    a.sitting = seat; a.x = seat.x + (Number(a.seatDx) || 0); a.y = seat.y + (Number(a.seatDy) || 0); a.dir = seat.dir || a.dir; a.moving = false;
+  }
   // ---- 快轉：第 from～to-1 頁的走位、轉向、黑幕、換音樂一次做完（不播音效、不出特效），鏡頭直接到位 ----
   // &storyFrom=N 從中間開始、按「跳過劇情」跳到選項頁都用這個
   function fastForward(from, to) {
@@ -825,6 +908,7 @@ const StoryScene = (() => {
       for (const a of state.actors) if (a.target && a.role !== 'medic') {
         [a.x, a.y] = a.path?.length ? a.path[a.path.length - 1] : a.target;
         a.target = null; a.path = []; a.walkHold = 0; a.dir = arriveFace(a) || a.dir;
+        if (a.sitOnArrive) sitDown(a);   // 快轉經過「走過去坐下」：直接坐好
       }
       for (const a of state.actors) {
         if (a.exiting) a.hidden = true; a.exiting = a.fading = false; a.alpha = 1; a.swA = a.swV = 0;
@@ -916,6 +1000,13 @@ const StoryScene = (() => {
     }
     for (const [id, v] of Object.entries(beat.speed || {})) { const a = actor(id); if (a && Number(v) > 0) { a.speed = Number(v); if (a.trail) a.trailSpeed = Number(v); } }   // 正在跟著別人的人：這就是他之後的速度（對方加速、他照這個速度走，就會被甩開）
     for (const [id, v] of Object.entries(beat.tremble || {})) { const a = actor(id); if (a) a.tremble = !!v; }
+    // 來回走（pace: { 角色id: [[欄, 列], [欄, 列]] }，空白＝停下來）：在兩點之間走來走去、到了停一下又折回（焦急等人的樣子），直到別的走位或停下來
+    for (const [id, v] of Object.entries(beat.pace || {})) { const a = actor(id); if (!a) continue; if (a.trail) stopTrail(a);
+      if (Array.isArray(v) && v.length === 2) { show(a); a.pace = { pts: v, i: 0, wait: 0 }; } else { a.pace = null; } }
+    // 敲玻璃（knock: { 角色id: 敲幾下 }）：往前輕輕碰幾下，每下播一次「敲玻璃門」
+    // 黑霧濃淡（每頁 miasmaLevel: { 角色id: 0～1 }）：1＝照常、0＝完全散掉；花 MIASMA_FADE 秒慢慢變過去；低於一半就不再留新的腐蝕
+    for (const [id, v] of Object.entries(beat.miasmaLevel || {})) { const a = actor(id); if (!a) continue; const n = Math.max(0, Math.min(1, Number(v))); a.miasmaGoal = Number.isFinite(n) ? n : 1; if (state.skipping) a.miasmaK = a.miasmaGoal; }
+    for (const [id, v] of Object.entries(beat.knock || {})) { const a = actor(id); if (a && Number(v) > 0 && !state.skipping) { a.knock = { left: Math.round(Number(v)), t: KNOCK.lead }; a.pace = null; } }
     for (const [id, v] of Object.entries(beat.punch || {})) { const a = actor(id); if (a) { a.punch = !!v; a.pk = null; } }
     // 沙包破掉漏沙（每頁 leak: { 沙包id: true／false }）：換成破掉的圖、整個大晃一下、破口一直漏沙、地上堆出一小堆；false＝恢復原狀
     for (const [id, v] of Object.entries(beat.leak || {})) {
@@ -949,17 +1040,32 @@ const StoryScene = (() => {
     if ('meter' in beat) setMeter(beat.meter);
     if ('records' in beat) setRecords(beat.records);
     if ('filter' in beat) setFilter(beat.filter);
-    const rise = a => { if (a.sitting && !a.sitting.bed) a.sitting = null; };   // 坐在椅子上的人：站起來再走（躺床的不會自己下床）
+    if ('picture' in beat) setPicture(beat.picture);   // 畫面中間放大顯示一張圖（例如注音符號表）：一直留著，直到某一頁清空
+    if ('paper' in beat) setPaper(beat.paper);   // 畫面中間一張紙，一個字一個字寫出來（例如「阿瓦倫」）：一直留著，直到某一頁清空
+    const rise = a => { if (a.sitting && !a.sitting.bed) a.sitting = null; a.sitOnArrive = null; };   // 坐在椅子上的人：站起來再走（躺床的不會自己下床）
     for (const id of [...Object.keys(beat.move || {}), ...Object.keys(beat.exit || {}), ...Object.keys(beat.place || {})]) { const a = actor(id); if (a?.trail && !(beat.trail && id in beat.trail)) stopTrail(a); }   // 自己走位／離場／瞬移：不再跟著別人
     // 晚幾秒才走（每頁 moveDelay: { 角色id: 幾秒 }）：這頁的走位／離場先在原地等這麼多秒才起步（例如一個人先跑、另一個慢一拍才追）
     const walkHold = id => state.skipping ? 0 : Math.max(0, Number(beat.moveDelay?.[id]) || 0);
-    for (const [id, p] of Object.entries(beat.move || {})) { const a = actor(id); if (!a) continue; show(a); rise(a); a.exiting = false; a.walkHold = walkHold(id); walkTo(a, p, beat.via?.[id], beat.straight?.[id]); }
+    for (const [id, p] of Object.entries(beat.move || {})) { const a = actor(id); if (!a) continue; a.pace = null; show(a); rise(a); a.exiting = false; a.walkHold = walkHold(id); walkTo(a, p, beat.via?.[id], beat.straight?.[id]); }
     // exitSfx（離場音效）：這頁離場的人真的走到、開始淡出的那一刻才播（例如關門聲）——人還在路上就翻頁也不會先響
     for (const [id, p] of Object.entries(beat.exit || {})) { const a = actor(id); if (!a) continue; show(a); rise(a); a.exiting = true; a.walkHold = walkHold(id); a.exitSfx = beat.exitSfx || ''; walkTo(a, p, beat.via?.[id], beat.straight?.[id]); }   // 走到那裡後淡出消失（走進門裡）
     for (const [id, who] of Object.entries(beat.trail || {})) {   // 跟在後面：先隱藏的人會淡入出現；空白＝不跟了，停在原地
       const a = actor(id); if (!a) continue;
       if (a.trail) stopTrail(a);
       if (who && actor(who)) { show(a); rise(a); a.exiting = false; a.target = null; a.path = []; a.trail = who; }
+    }
+    // 走過去坐下（每頁 sit: { 角色id: [椅子的欄, 列] }，空白＝站起來）：先走到椅子的後面（照椅子的方向），再坐上去
+    for (const [id, v] of Object.entries(beat.sit || {})) {
+      const a = actor(id); if (!a) continue;
+      if (a.trail) stopTrail(a);
+      a.pace = null; a.exiting = false; rise(a);
+      if (!v || (Array.isArray(v) && !v.length)) continue;   // 空白：站起來就好
+      const seat = seatAt(v); if (!seat) continue;
+      show(a); a.walkHold = walkHold(id);
+      const [ox, oy] = SIT.from[seat.dir] || [0, SIT.back], sx = seat.x / CELL, sy = seat.y / CELL;
+      walkTo(a, [sx + ox, sy + oy], beat.via?.[id]); a.path.push([seat.x, seat.y]);   // 最後一小段直直走到椅子上
+      if (!a.target) a.target = a.path.shift();
+      a.sitOnArrive = seat;
     }
     if ('follow' in beat) {
       state.follow = beat.follow || null;
@@ -1348,15 +1454,20 @@ const StoryScene = (() => {
     if (state.playing || state.ended) {   // 回憶結束畫面後面，背景的戰鬥仍繼續
       for (const a of state.actors) {
         a.anim += dt; a.emoteT = (a.emoteT || 0) + dt;
+        if (a.miasmaGoal != null) {   // 黑霧濃淡（miasmaLevel）：慢慢變到設定的濃度
+          const k = a.miasmaK ?? 1, step = dt / MIASMA_FADE; a.miasmaK = k < a.miasmaGoal ? Math.min(a.miasmaGoal, k + step) : Math.max(a.miasmaGoal, k - step);
+        }
         if (a.role === 'shooter') tickShooter(a, dt);
         if (a.role === 'medic') { if (!a.target) a.pause -= dt; tickMedic(a); }
         if (a.trail) { tickTrail(a, dt); continue; }   // 跟在別人後面：位置由 tickTrail 決定
+        tickKnock(a, dt);
+        if (a.pace && !a.target && !a.knock) tickPace(a, dt);
         if (!a.target) continue;
         if (a.walkHold > 0) { a.walkHold -= dt; a.moving = false; continue; }   // 晚幾秒才走（moveDelay）：先站在原地等
         const dx = a.target[0] - a.x, dy = a.target[1] - a.y, d = Math.hypot(dx, dy), step = dt * (a.speed || 26);
         a.moving = d > step;
         if (a.exiting && a.exitSfx && !a.path?.length && d <= (a.speed || 26) * EXIT_SFX_LEAD) { if (typeof SFX !== 'undefined') SFX.play(a.exitSfx, 1, a.exitSfx + ':story-exit'); a.exitSfx = ''; }   // 離場音效：最後一小段路、快到門口時播
-        if (d <= step) { [a.x, a.y] = a.target; a.target = a.path?.shift() || null; if (!a.target) { if (a.exiting) { a.fading = true; if (a.exitSfx && typeof SFX !== 'undefined') SFX.play(a.exitSfx, 1, a.exitSfx + ':story-exit'); a.exitSfx = ''; } else a.dir = arriveFace(a) || a.dir; } }   // 離場（exit）的人走到後維持走路的方向淡出，不轉身
+        if (d <= step) { [a.x, a.y] = a.target; a.target = a.path?.shift() || null; if (!a.target) { if (a.exiting) { a.fading = true; if (a.exitSfx && typeof SFX !== 'undefined') SFX.play(a.exitSfx, 1, a.exitSfx + ':story-exit'); a.exitSfx = ''; } else { a.dir = arriveFace(a) || a.dir; if (a.sitOnArrive) sitDown(a); } } }   // 離場（exit）的人走到後維持走路的方向淡出，不轉身
         else { a.x += dx / d * step; a.y += dy / d * step; a.dir = Math.abs(dx) > Math.abs(dy) ? dx < 0 ? 'left' : 'right' : dy < 0 ? 'back' : 'front'; }
       }
       for (const a of state.actors) {
@@ -1395,7 +1506,7 @@ const StoryScene = (() => {
       const walking = typeof StoryWalk !== 'undefined' && StoryWalk.active(), walker = walking ? StoryWalk.actor() : null;
       const focusing = walking && !!StoryWalk.focus();   // 走到就觸發的鏡頭聚焦：慢慢移過去、慢慢回來
       const target = cameraTarget(), k = 1 - Math.exp(-dt * (focusing ? 1.4 : walking ? 6 : state.follow ? 3 : 1.5));   // 跟著人的時候鏡頭跟緊一點（自由行動時更緊）
-      if (typeof StoryFx !== 'undefined') StoryFx.update(dt, { x: cam.x, y: cam.y, w: viewW(), h: viewH() }, open, walker || null);
+      if (typeof StoryFx !== 'undefined') StoryFx.update(dt, { x: cam.x, y: cam.y, w: viewW(), h: viewH() }, open, walker || null, state.actors);
       const zoomTo = camZoom(target, state.baseZoom) * (1 + CHARGE.zoom * chargeLevel());   // 集氣時鏡頭慢慢推近
       const aim = keepChargerInView(target, zoomTo);
       state.camera = [0, 1].map(i => state.camera[i] + (aim[i] - state.camera[i]) * k);
@@ -1685,7 +1796,7 @@ const StoryScene = (() => {
     if (!readyImage(img)) return;
     ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = Math.max(0, Math.min(1, a.alpha ?? 1));
     if (a.charred) ctx.filter = 'brightness(.5) saturate(.55) contrast(1.15)';   // 被雷劈到焦黑（還認得出是誰）
-    if (a.miasma && typeof StoryFx !== 'undefined') ctx.filter = StoryFx.darkFilter();   // 全身纏著黑霧（角色欄位 miasma）：變成暗暗的影子，看不清楚是誰
+    if (a.miasma === true && typeof StoryFx !== 'undefined') ctx.filter = StoryFx.darkFilter();   // 全身纏著黑霧（角色欄位 miasma: true）：變成暗暗的影子，看不清楚是誰；miasma: 'aura'＝只有黑霧繞著，人照樣看得清楚
     const zap = a.charging ? Math.sin(state.time * 60) * .6 : 0;   // 集氣：全身微微發抖
     const breath = a.breathing ? Math.sin(state.time * 2.1 + a.x) * .45 : 0;
     const kick = a.recoil ? (a.dir === 'left' ? a.recoil : -a.recoil) : 0;   // 開槍後座力：往後退一點
@@ -1698,7 +1809,8 @@ const StoryScene = (() => {
     const L = a.lunge, lp = L ? L.t / L.dur : 0, lk = L ? (lp < .25 ? lp / .25 : 1 - (lp - .25) / .75) : 0;
     const lungeX = L ? (a.dir === 'left' ? -1 : 1) * L.amt * lk : 0, lungeY = L?.heavy ? LUNGE.sink * lk : 0;
     const tugX = a.tug ? Math.sin(state.time * 55) * .5 : 0;   // 被扯呆毛：一下一下往上拉，還會微微抖
-    ctx.translate(Math.round(a.x + kick + lungeX + bagSlide(a)) + shiver + shoutX + zap + tugX, a.y - size / 2 + 18 + breath + shoutY + lungeY - tugLift(a));
+    const [knockX, knockY] = knockOffset(a);   // 敲玻璃：往面向的方向輕輕碰一下
+    ctx.translate(Math.round(a.x + kick + lungeX + bagSlide(a)) + shiver + shoutX + zap + tugX + knockX, a.y - size / 2 + 18 + breath + shoutY + lungeY - tugLift(a) + knockY);
     if (a.sitting?.rotation) ctx.rotate(a.sitting.rotation * Math.PI / 180);
     if (img === fistImg && a.dir === 'left') ctx.scale(-1, 1);   // 出拳圖只有朝右的，朝左就翻過來
     // 單張圖：照原本比例、跟人一樣高；imageScale＝照原圖像素大小畫（1＝跟角色同一個比例，例如擔架），底部對齊腳底
@@ -1759,9 +1871,21 @@ const StoryScene = (() => {
     // 劇情自己加的光（劇情設定 lights: [[欄, 列, 半徑格數], …]）：地圖上沒有燈、但演出要看得到的地方；只照亮，不畫燈頭光暈
     // 第 4 個＝光的顏色（'#ffb347' 這種；空白＝白光，只照亮不上色）、第 5 個＝上色多濃（0～1，空白＝0.5）
     // 第 6 個＝光怎麼疊上去（BLENDS 裡的名字，空白＝濾色）
-    for (const [c, r, rad, color, tint, blend] of state?.cfg.lights || []) out.push({ x: c * CELL, y: r * CELL, r: (Number(rad) || 4) * CELL, warm: false, phase: 0,
-      tint: hexRgb(color), tintAmount: tint === undefined || tint === null || tint === '' ? .5 : Number(tint), blend: BLENDS[blend] ? blend : 'screen' });
+    // 第 7 個＝慢慢一明一暗（緊急照明燈）：填幾秒一次，空白／0＝不閃；明暗的幅度在 LIGHT_PULSE
+    for (const [c, r, rad, color, tint, blend, pulse] of state?.cfg.lights || []) out.push({ x: c * CELL, y: r * CELL, r: (Number(rad) || 4) * CELL, warm: false, phase: 0,
+      tint: hexRgb(color), tintAmount: tint === undefined || tint === null || tint === '' ? .5 : Number(tint), blend: BLENDS[blend] ? blend : 'screen',
+      pulse: Number(pulse) > 0 ? Number(pulse) : 0, pulseAt: (c * 7 + r * 13) % 10 });
     return out;
+  }
+  // 緊急照明燈一明一暗：暗的時候照亮範圍縮成 range 倍、顏色淡成 tint 倍
+  const LIGHT_PULSE = { range: .72, tint: .45 };
+  function pulsedLights(list) {
+    const t = state?.time || 0;
+    return list.map(l => {
+      if (!l.pulse) return l;
+      const k = .5 + .5 * Math.sin((t + l.pulseAt) / l.pulse * Math.PI * 2);   // 1＝最亮、0＝最暗
+      return { ...l, r: l.r * (LIGHT_PULSE.range + (1 - LIGHT_PULSE.range) * k), tintAmount: l.tintAmount * (LIGHT_PULSE.tint + (1 - LIGHT_PULSE.tint) * k) };
+    });
   }
   // 有顏色的劇情燈：黑幕蓋完後，在燈的範圍疊一層那個顏色的光（中間濃、往外淡掉）
   function drawLightTint() {
@@ -1790,7 +1914,7 @@ const StoryScene = (() => {
   function drawScene() {
     if (!state) return;
     // 會閃的日光燈（js/flicker-light.js）只在亮著時算光；有開電源的電燈（js/powered-lights.js）也算
-    lightsCache = [...state.lights, ...(typeof flickerLightSources === 'function' ? flickerLightSources() : []), ...(typeof poweredLightSources === 'function' ? poweredLightSources() : []),
+    lightsCache = [...pulsedLights(state.lights), ...(typeof flickerLightSources === 'function' ? flickerLightSources() : []), ...(typeof poweredLightSources === 'function' ? poweredLightSources() : []),
       ...(typeof StoryWalk !== 'undefined' ? StoryWalk.lights(state.actors) : [])];   // 角色的手電筒、自由行動時亮起來的壁燈
     computeLightField(); computeFlashField();   // 槍口火光會暫時照亮黑暗
     ctx.clearRect(0, 0, cv.width, cv.height); ctx.save();
@@ -1798,8 +1922,13 @@ const StoryScene = (() => {
     ctx.fillStyle = '#000'; ctx.fillRect(cam.x, cam.y, viewW(), viewH());
     drawMapGround(ctx);
     if (typeof drawScorchMarks === 'function') drawScorchMarks(ctx);   // 雷擊焦痕
-    drawDoor();   // 自動門畫在地面這層：從門裡走出來、走進去的人都在門前面
+    if (typeof StoryFx !== 'undefined') StoryFx.drawMarks(ctx);   // 腐蝕的痕跡（角色欄位 corrode）：畫在地上、人的下面
+    if (!state.door?.panels.frame) drawDoor();   // 自動門畫在地面這層：從門裡走出來、走進去的人都在門前面
     const sortables = []; collectMapOccluders(ctx, sortables);
+    if (state.door?.panels.frame) {   // 連牆一起畫的門（收容觀察室）：照門的下緣跟人排前後——房間裡的人被牆擋住、門外的人在牆前面
+      const s = state.door.stamp, t = mapTileById(s.id);
+      if (t) sortables.push({ y: s.r * CELL + (s.oy || 0) + mapTileH(t) * CELL, draw: drawDoor });
+    }
     // 電梯（關著／開著／開關門動畫，js/maploader.js）：排在它後面那面牆的前面、站在電梯門口的人後面
     // 站在電梯裡的人（腳在電梯圖範圍內）：跟電梯一起畫——電梯開著＝本體 → 人 → 滑動中的門片（人在門片裡面、電梯上面）；關著＝人被門擋住
     const inLift = new Set();

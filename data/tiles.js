@@ -7901,5 +7901,144 @@ const SHARED_TILES = [
     "w": 43,
     "h": 24,
     "flat": true
+  },
+  {
+    "id": "tile_ruined_glass_door",
+    "name": "玻璃門（雙開・毀壞）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/containment-glass-door-ruined.png",
+    "w": 5,
+    "h": 3
+  },
+  {
+    "id": "tile_ruined_bed_vertical",
+    "name": "直向床（毀壞）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/bed-vertical-ruined.png",
+    "w": 2,
+    "h": 4
+  },
+  {
+    "id": "tile_ruined_table",
+    "name": "桌子（毀壞）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/containment-table-ruined.png",
+    "w": 2,
+    "h": 2
+  },
+  {
+    "id": "tile_ruined_tall_cabinet",
+    "name": "高櫃（毀壞）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/containment-tall-cabinet-ruined.png",
+    "w": 2,
+    "h": 3
+  },
+  {
+    "id": "tile_ruined_equipment_cabinets",
+    "name": "設備櫃組（毀壞）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/containment-equipment-cabinets-ruined.png",
+    "w": 2,
+    "h": 4
+  },
+  {
+    "id": "tile_ruined_medical_cart",
+    "name": "醫療儀器推車（毀壞）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/containment-medical-monitor-cart-ruined.png",
+    "w": 2,
+    "h": 3
+  },
+  {
+    "id": "tile_ruined_wall_1",
+    "name": "收容室牆面（毀壞1）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/containment-wall-ruined-1.png",
+    "w": 1,
+    "h": 4
+  },
+  {
+    "id": "tile_ruined_wall_2",
+    "name": "收容室牆面（毀壞2）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/containment-wall-ruined-2.png",
+    "w": 1,
+    "h": 4
+  },
+  {
+    "id": "tile_ruined_wall_3",
+    "name": "收容室牆面（毀壞3）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/containment-wall-ruined-3.png",
+    "w": 1,
+    "h": 4
+  },
+  {
+    "id": "tile_ruined_floor_1",
+    "name": "收容室地板（腐蝕1）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/containment-floor-tile-ruined-1.png",
+    "w": 1,
+    "h": 1,
+    "flat": true
+  },
+  {
+    "id": "tile_ruined_floor_2",
+    "name": "收容室地板（腐蝕2）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/containment-floor-tile-ruined-2.png",
+    "w": 1,
+    "h": 1,
+    "flat": true
+  },
+  {
+    "id": "tile_ruined_floor_3",
+    "name": "收容室地板（腐蝕3）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/containment-floor-tile-ruined-3.png",
+    "w": 1,
+    "h": 1,
+    "flat": true
+  },
+  {
+    "id": "tile_ruined_chair_back",
+    "name": "折疊椅（背面・毀壞）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/folding-chair-back-ruined.png",
+    "w": 1,
+    "h": 2
+  },
+  {
+    "id": "tile_ruined_chair_fallen",
+    "name": "折疊椅（倒下）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/folding-chair-fallen.png",
+    "w": 2,
+    "h": 1
+  },
+  {
+    "id": "tile_ruined_desk_lamp",
+    "name": "桌燈（倒下）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/desk-lamp-fallen.png",
+    "w": 1,
+    "h": 1
+  },
+  {
+    "id": "tile_ruined_book_stack",
+    "name": "書堆（毀壞）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/book-stack-ruined.png",
+    "w": 1,
+    "h": 1
+  },
+  {
+    "id": "tile_ruined_security_camera",
+    "name": "監視器（壞掉）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/security-camera-ruined.png",
+    "w": 1,
+    "h": 1
   }
 ];

@@ -177,3 +177,24 @@ body.story-scene #dialogueNext.story-glow .dn-keys { color: #ffe48a; }
   0%, 100% { box-shadow: 0 0 0 0 rgba(255, 228, 138, 0); }
   50% { box-shadow: 0 0 14px 3px rgba(255, 228, 138, .8); }
 }
+/* 另一種語言的台詞（每頁 foreign，例如阿瓦倫原本說的拉丁文）：斜體的西洋字體，顏色偏紫，字距拉開一點 */
+body.story-scene #dialogueBox.story-foreign #dialogueText { font-family: 'Palatino Linotype', 'Book Antiqua', Georgia, serif; font-style: italic; color: #d9c8ff; letter-spacing: .06em; }
+/* 放大的圖（每頁 picture，例如注音符號表）和寫字的紙（每頁 paper）：放在畫面左半邊、對話框上面，從左邊滑進來，不擋到人物
+   （跟雷德鹹酥雞篇的疏導紀錄表一樣的擺法；鏡頭記得往左移，讓人物站到右半邊） */
+#storyPicture { position:absolute; inset:11% 52% 27% 3%; z-index:auto; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:0; transform:translateX(-24px); transition:opacity .6s ease, transform .6s ease; }
+#storyPicture.on { opacity:1; transform:none; }
+#storyPicture img { max-height:100%; max-width:100%; transform:rotate(-1.5deg) scale(.96); transition:transform .6s ease; border-radius:4px; box-shadow:0 14px 40px rgba(0,0,0,.6), 0 0 0 6px rgba(255,255,255,.9); }
+#storyPicture.on img { transform:rotate(-1.5deg) scale(1); }
+/* 放大的圖和寫字的紙不設圖層高度（z-index:auto），排在黑幕（#storyFade）前面：畫面變黑時會跟著一起變暗 */
+/* 寫字的紙（每頁 paper）：橫線筆記紙，字用楷書，一個字一個字由左往右寫出來 */
+#storyPaper { position:absolute; inset:11% 52% 27% 3%; z-index:auto; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:0; transform:translateX(-24px); transition:opacity .6s ease, transform .6s ease; }
+#storyPaper.on { opacity:1; transform:none; }
+#storyPaper p { margin:0; padding:34px 40px 30px; min-width:80%; max-width:100%; box-sizing:border-box; text-align:center; transform:rotate(1.2deg);
+  background:repeating-linear-gradient(#fffdf6 0 46px, #c9dbef 46px 48px); border-radius:3px; box-shadow:0 14px 40px rgba(0,0,0,.55);
+  font-family:'DFKai-SB', 'BiauKai', 'KaiTi', '標楷體', serif; font-size:clamp(44px, 6.4vw, 86px); line-height:1.1; color:#2b2f3a; letter-spacing:.12em; }
+#storyPaper p span { display:inline-block; clip-path:inset(0 100% 0 0); animation-name:story-write; animation-timing-function:linear; animation-fill-mode:forwards; }
+@keyframes story-write { to { clip-path:inset(0 0 0 0); } }
+/* 紙上貼的是圖（例如手寫的注音）：放大到跟字差不多高，保持像素清楚不模糊 */
+#storyPaper p span.paper-img { vertical-align:middle; }
+#storyPaper p span.paper-img img { display:block; height:1.15em; width:auto; image-rendering:pixelated; }
+@media (prefers-reduced-motion: reduce) { #storyPaper p span { animation-duration:.01s !important; } }

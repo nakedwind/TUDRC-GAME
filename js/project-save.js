@@ -96,7 +96,7 @@ const ProjectSave = (() => {
   }
 
   // 存這一頁的所有檔案
-  async function save(files, say, pickAgain, buttons, beforeSave) {
+  async function save(files, say, pickAgain, buttons, beforeSave, onSaved) {
     // 雙擊開啟（file://）沒辦法做下面的存檔保護：存之前再問一次（提醒列在 js/editor-nav.js）
     if (location.protocol === 'file:' && !confirm('你是直接雙擊開啟編輯器的，沒辦法檢查檔案有沒有被朋友或 Claude 更新過，存檔可能會蓋掉新內容。\n\n建議按「取消」，改用「開啟編輯器.bat」開啟後再存。\n確定還是要存嗎？')) {
       say('已取消存檔：請改用「開啟編輯器.bat」開啟編輯器再存。', true); return false;
@@ -119,6 +119,7 @@ const ProjectSave = (() => {
         done.push(f.label + (r === 'same' ? '（沒有變動）' : ' ✓'));
       }
       say('已存到專案：' + done.join('、') + '　遊戲頁按 Ctrl+F5 重新整理就會套用；舊檔備份在 backups/編輯器存檔/', false);
+      if (onSaved) try { onSaved(); } catch (e) { console.warn('存檔後通知失敗', e); }
       return true;
     } catch (e) {
       if (e && e.name === 'AbortError') say('已取消存檔', false);
@@ -128,7 +129,8 @@ const ProjectSave = (() => {
   }
 
   // beforeSave（可以不寫）：存檔前先呼叫，回傳 false 就不存
-  function attach({ after = [], files, status, title, beforeSave }) {
+  // onSaved（可以不寫）：存檔成功後呼叫，例如讓編輯器知道「現在專案檔就是我剛存的那份」
+  function attach({ after = [], files, status, title, beforeSave, onSaved }) {
     const say = (m, err) => { try { status(m, err); } catch (_) { console.log(m); } };
     // 頁面打開時就記下基準（有些檔案是其他程式之後才加進 files 的，所以等頁面載入完再補一次）
     const initBaselines = () => files.forEach(f => baselineOf(f.path));
@@ -141,14 +143,14 @@ const ProjectSave = (() => {
       b.type = 'button'; b.className = (ref.className || '') + ' project-save-btn';
       b.textContent = '💾 存到專案';
       b.title = title || ('直接寫進遊戲資料夾：' + files.map(f => f.path).join('、') + '（Ctrl+S）。按住 Shift 點可以重新選資料夾');
-      b.addEventListener('click', e => save(files, say, e.shiftKey, buttons, beforeSave));
+      b.addEventListener('click', e => save(files, say, e.shiftKey, buttons, beforeSave, onSaved));
       ref.insertAdjacentElement('afterend', b);
       buttons.push(b);
     }
     document.addEventListener('keydown', e => {
-      if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) { e.preventDefault(); save(files, say, false, buttons, beforeSave); }
+      if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) { e.preventDefault(); save(files, say, false, buttons, beforeSave, onSaved); }
     });
-    return { save: pickAgain => save(files, say, pickAgain, buttons, beforeSave) };
+    return { save: pickAgain => save(files, say, pickAgain, buttons, beforeSave, onSaved) };
   }
   return { attach, writeFile, subDir, projectDir };   // projectDir：開發工坊編輯器挑圖片時用（取得遊戲資料夾）
 })();

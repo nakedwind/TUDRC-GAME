@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <script src="data/asset-moves.js?v=init-20261106"></script><script src="js/asset-moves.js?v=init-20261106"></script>   <!-- 素材搬家：瀏覽器暫存裡的舊路徑換成新路徑（必須最先載入） -->
-<script src="data/story-scenes.js?v=battleaudio-20261203"></script>   <!-- 劇情（🎬 劇情編輯器）：要先載入，下面才知道哪些地圖是回憶劇情 -->
+<script src="data/story-scenes.js?v=eldrin04d-20261204"></script>   <!-- 劇情（🎬 劇情編輯器）：要先載入，下面才知道哪些地圖是回憶劇情 -->
 <script>
   window.STORY_PREVIEW = /[?&]storyPreview=/.test(location.search);
   if (/[?&]preview=1(&|$)/.test(location.search)) {   // 劇情地圖編輯器預覽的是有劇情的地圖：同樣只讀
@@ -10,13 +10,13 @@
   }
 </script>
 <script src="js/story-route.js?v=route2-20261108"></script>   <!-- 劇情找路（劇情編輯器也用同一份） -->
-<script src="js/story-walk.js?v=lampglow-20261203"></script>   <!-- 劇情的自由行動、手電筒（js/story-scene.js 用；要在它前面） -->
-<script src="js/story-fx.js?v=moonlake2-20261203"></script>   <!-- 劇情的湖面閃爍、黑霧（js/story-scene.js 用；要在它前面） -->
-<script src="js/story-scene.js?v=roundtear-20261203"></script>
+<script src="js/story-walk.js?v=eldrin02-20261204"></script>   <!-- 劇情的自由行動、手電筒（js/story-scene.js 用；要在它前面） -->
+<script src="js/story-fx.js?v=eldrin03-20261204"></script>   <!-- 劇情的湖面閃爍、黑霧（js/story-scene.js 用；要在它前面） -->
+<script src="js/story-scene.js?v=eldrin04a-20261204"></script>
 <script src="data/story-kai.js?v=eldrin03-20261203"></script>   <!-- 回憶劇情（改）（🎬 劇情編輯器（改）） -->
 <script src="js/story-kai-fx.js?v=colynfx18-20261106"></script>   <!-- 回憶劇情（改）的特效 -->
 <script src="js/story-kai.js?v=calmlight-20261203"></script>   <!-- 回憶劇情（改）的播放器：要在 story-scene.js 後面、maploader.js 前面 -->
-<link rel="stylesheet" href="css/story-scene.css?v=glow-20261203">
+<link rel="stylesheet" href="css/story-scene.css?v=eldrin03e-20261204">
 <link rel="stylesheet" href="css/story-kai.css?v=shake2-20261104">
 <link rel="stylesheet" href="css/memory-doors.css?v=20261025c">
 <script>   /* UI 編輯器、背包編輯器、查看編輯器裡的預覽遊戲（?uiedit=1、?bagedit=1、?inspectedit=1）、BOSS 出場演出預覽（?cinemaPreview=1，BOSS出場演出預覽.html）：瀏覽器存檔只能讀、不能寫，預覽怎麼點都不會動到真正的進度（UI編輯器.html） */
@@ -278,7 +278,7 @@
   <script src="js/asset-gate.js?v=playquiet-20261020"></script>   <!-- 0. 載入畫面：圖片還沒下載完先擋住（必須最先載入） -->
   <script src="js/config.js?v=cleanwaves-20261017"></script>       <!-- 1. 格線與座標設定 -->
   <script src="data/sound-settings.js?v=voice-20261201"></script> <!-- 1a. 音量、替換與自訂音效 -->
-  <script src="js/sfx.js?v=rw3"></script>                    <!-- 1b. 音效（支援分類子資料夾、多檔疊加與隨機組） -->
+  <script src="js/sfx.js?v=eldrin03-20261204"></script>                    <!-- 1b. 音效（支援分類子資料夾、多檔疊加與隨機組） -->
   <script src="js/preview-mute.js?v=pmute-20261026"></script>   <!-- 編輯器「▶ 預覽遊戲」視窗可以關掉背景音（只影響預覽） -->
   <script src="js/music.js?v=battleaudio2-20261203"></script>        <!-- 1c. 背景音樂 -->
   <script src="js/ui-feedback.js?v=tpad-20261022"></script> <!-- 共用按鈕與切換回饋 -->
@@ -312,10 +312,10 @@
   <script src="data/maps.js?v=g11shift-20261203"></script>       <!-- 4. 戰鬥地圖資料（🗺️ 地圖編輯器匯出） -->
   <script src="data/base-maps.js?v=g11-20261119"></script>  <!-- 4a. 基地地圖資料（🏠 基地編輯器匯出） -->
   <script src="data/base-floorplan.js?v=dorms-20261024"></script>  <!-- 4a-2. T-Pad 地圖：每層樓的房間怎麼排 -->
-  <script src="data/story-maps.js?v=tidy-20261118"></script>      <!-- 4b. 劇情地圖資料（📖 劇情地圖編輯器匯出） -->
+  <script src="data/story-maps.js?v=eldrin04b-20261204"></script>      <!-- 4b. 劇情地圖資料（📖 劇情地圖編輯器匯出） -->
   <script src="js/map-data.js?v=story-20261021"></script>          <!-- 4c. 三份地圖合在一起給遊戲用（MAPS_DEFAULT） -->
   <script src="data/doors.js?v=winterlines-20261127"></script> <!-- 可開關的門（哪些素材是門）-->
-  <script src="data/chairs.js?v=mrtseat-20261115"></script> <!-- 可互動椅子的坐姿、深度與碰撞 -->
+  <script src="data/chairs.js?v=eldrin04b-20261204"></script> <!-- 可互動椅子的坐姿、深度與碰撞 -->
   <script src="js/chair-data.js?v=mrtseat-20261115"></script>
   <script src="data/elevators.js?v=passage-20261002"></script> <!-- 電梯開關門的擋路格與遮擋深度 -->
   <script src="js/elevator-data.js?v=sync-20261021"></script>
@@ -391,7 +391,7 @@
   <script src="js/milkfish-kid.js?v=blog-20261201"></script> <!-- 9f7. 虱目魚小子：吃隊友（卡在魚嘴）、吃一格的物品 -->
   <script src="js/render.js?v=oreflash-20261203"></script> <!-- 9g. 繪圖：各種角色物件的畫法與每幀繪製 -->
   <script src="js/crisp-scale.js?v=crisp-20261026"></script> <!-- 9g2. 平滑放大：先整數倍放大再平滑縮回，減少 1.5 倍的鋸齒（F9 切換） -->
-  <script src="js/attack-fx.js?v=levels3-20261115"></script> <!-- 9e. 攻擊特效：打擊感、火焰／雷電／揮砍／腐蝕／槍擊 -->
+  <script src="js/attack-fx.js?v=eldrin02f-20261204"></script> <!-- 9e. 攻擊特效：打擊感、火焰／雷電／揮砍／腐蝕／槍擊 -->
   <script src="js/blast-fx-v2.js?v=v2-20261105"></script> <!-- 9e2. 爆炸特效 V2：pixelfx 風格的煙霧、火星（BLAST_FX_VERSION 切換 1／2） -->
   <script src="js/fire-fx-v2.js?v=v2-20261105"></script> <!-- 9e3. 火焰特效 V2：原本的火舌＋營火風格的火光、火星、煙；火海炭床；燒傷（FIRE_FX_VERSION 切換 1／2） -->
   <script src="js/status-fx-v2.js?v=v2-20261105"></script> <!-- 9e4. 怪物狀態特效 V2：顫抖星星、麻痺電弧、混亂問號（STATUS_FX_VERSION 切換 1／2） -->

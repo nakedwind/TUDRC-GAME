@@ -39,7 +39,10 @@ const SFX = (() => {
     bikeBell: '環境/腳踏車鈴聲.mp3',
     door: '環境/門與機關/關門.mp3',
     backroomDoor: '環境/門與機關/後室開門.mp3',
-    doorKnock: '環境/門與機關/敲門.mp3',      // 走近後室的門，20% 機率門後傳來敲門聲（data/doors.js 的 knock）
+    doorKnock: '環境/門與機關/敲門.mp3',
+    phoneBuzz: '介面/電話震動.mp3',   // 回憶劇情：手機震動（來電，每頁的 sfx 放）
+    phonePickup: '介面/接電話.mp3',   // 回憶劇情：接起電話／掛掉電話（同一個聲音）
+    glassKnock: '環境/門與機關/敲玻璃門.mp3',   // 回憶劇情：敲玻璃門（每頁演出「敲玻璃」每敲一下播一次，js/story-scene.js）      // 走近後室的門，20% 機率門後傳來敲門聲（data/doors.js 的 knock）
     lockedDoor: '環境/門與機關/關門.mp3',     // 鎖住的房門：轉門把（js/locked-doors.js）
     doorUnlock: '環境/門與機關/關門.mp3',     // 用後室門鑰匙開鎖（js/doors.js）
     chainUnlock: '設施/打磨.mp3',             // 解開神秘門的鎖鏈（js/doors.js）

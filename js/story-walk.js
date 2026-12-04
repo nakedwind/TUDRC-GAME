@@ -43,6 +43,8 @@ const StoryWalk = (() => {
   let foot = null;
 
   function reset() { W = null; fogs = null; lampsLit = new Map(); veil = 0; T = 0; lampCache = null; stopSteps(); }
+  // 地圖上的壁燈一開始就全部亮著（劇情設定 lampsOn；不用走近、也不會閃）
+  function lightAll() { for (const L of lampSpots()) lampsLit.set(L.key, -99); }
   function stopSteps() { keys.clear(); if (foot) foot.pause(); }
   // 離這一點最近的門（3 格以內；js/doors.js 的 mapDoors）
   function nearDoor(p) {
@@ -387,6 +389,6 @@ const StoryWalk = (() => {
     const [r, gg, b] = PLAY.veil;
     g.fillStyle = `rgba(${r},${gg},${b},${veil.toFixed(3)})`; g.fillRect(x0 - 2, y0 - 2, w + 4, h + 4);
   }
-  return { PLAY, LINES, SPOT, focus: () => W?.focus || null, reset, start, frame, interact, prompt, key, footFile, lights, drawLampGlow, drawFog, drawVeil, nearDoor, stopSteps,
+  return { PLAY, LINES, SPOT, focus: () => W?.focus || null, reset, lightAll, start, frame, interact, prompt, key, footFile, lights, drawLampGlow, drawFog, drawVeil, nearDoor, stopSteps,
     active: () => !!W, actor: () => W?.a || null, debug: () => ({ W, fogs, lampsLit, veil }) };
 })();
