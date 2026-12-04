@@ -33,6 +33,10 @@ const SITUATIONS = [
   { group: '送禮與委託', key: 'requestReward', label: '委託：完成時交給你東西', when: '照他想吃的送了之後，把回憶碎片（或異質碎片）交給溫特時說的話（隨機一句）。' },
   { group: '戰鬥中', key: 'battle', label: '出勤時的頭上泡泡', when: '戰鬥地圖中，每隔 <b>11～22 秒</b>隨機冒出一句。' },
   { group: '戰鬥中', key: 'lowSp', label: '嚮導 SP 偏低・頭暈', when: '嚮導 SP 低於 <b>40</b> 時說一句；恢復到 45 以上後可再次觸發。' },
+  { group: '戰鬥中', key: 'askFirstAid', label: '嚮導：跟部隊長要急救包', when: '嚮導身上的<b>急救包用完</b>、部隊長背包裡有，而且物資箱沒有（或部隊長比較近）時，走到部隊長旁邊說一句；等著的時候每 <b>9 秒</b>再說一次（js/camp-supply.js 的 CAMP_SUPPLY.ask）。<b>克莉思不說這句</b>，她直接拿（見下面）。' },
+  { group: '戰鬥中', key: 'askAlmond', label: '嚮導：跟部隊長要杏仁水', when: '同上，要的是<b>杏仁水</b>（SP 少到可以喝一瓶時才會來要）。' },
+  { group: '戰鬥中', key: 'askThanks', label: '嚮導：部隊長給了補給', when: '嚮導跑來要東西、部隊長點他的頭像按「給急救包」「給杏仁水」給他時說一句。' },
+  { group: '戰鬥中', key: 'grabBag', label: '嚮導：直接從部隊長背包拿東西', when: '<b>只有克莉思會這樣做</b>（CAMP_SUPPLY.grabbers）：急救包或杏仁水用完時，走到部隊長旁邊直接從背包拿走，同時說這句。其他嚮導填了也不會用。' },
   { group: '戰鬥中', key: 'ultimate', label: '放大招時喊的話', when: '大招冷卻好、<b>放大招的瞬間</b>。' },
   { group: '戰鬥中', key: 'bitten', label: '在黑暗中被咬', when: '待在暗處被 Smiler 咬到、還站得住時。' },
   { group: '戰鬥中', key: 'fogThick', label: '霧變濃了', when: '森林的霧<b>變濃</b>時，站在霧裡的其中一位隊友說一句（霧會隨機變濃、變淡；變濃時隊友看不遠、命中率下降、走路變慢）。' },
@@ -117,7 +121,7 @@ try {
 if (usingDraft && typeof DIALOGUES !== 'undefined') {
   for (const [id, entry] of Object.entries(DIALOGUES.characters || {})) {
     if (!draft.characters[id]) continue;
-    for (const [key, lines] of Object.entries(entry)) if ((key.startsWith('brief_') || key.startsWith('bounty_') || key.startsWith('zoneReward_') || key === 'lowSp' || GIFT_SITUATIONS.includes(key) || MATE_HURT_SITUATIONS.includes(key) || PLAYER_SITUATIONS.includes(key)) && !(key in draft.characters[id])) draft.characters[id][key] = clone(lines);
+    for (const [key, lines] of Object.entries(entry)) if ((key.startsWith('brief_') || key.startsWith('bounty_') || key.startsWith('zoneReward_') || ['lowSp', 'askFirstAid', 'askAlmond', 'askThanks', 'grabBag'].includes(key) || GIFT_SITUATIONS.includes(key) || MATE_HURT_SITUATIONS.includes(key) || PLAYER_SITUATIONS.includes(key)) && !(key in draft.characters[id])) draft.characters[id][key] = clone(lines);
   }
 }
 // 通訊員還沒有某個任務的報告格時，補一個空的，編輯器才會顯示（data/missions.js 的 MISSION_BASE.briefer）
@@ -149,7 +153,7 @@ if (typeof CHARACTERS !== 'undefined') {   // 原本有的照原本的順序（�
 // 補上的格子沒寫台詞的話，匯出時會拿掉（autoAdded），檔案不會多一堆空資料。
 const COMBAT_SITUATIONS = {
   sentinel: ['battle', 'ultimate', 'bitten', ...MATE_HURT_SITUATIONS, 'friendlyHit', 'taintWarn', 'berserk', 'relief', 'soothed'],
-  guide: ['battle', 'bitten', ...MATE_HURT_SITUATIONS, 'friendlyHit', 'lowSp'],
+  guide: ['battle', 'bitten', ...MATE_HURT_SITUATIONS, 'friendlyHit', 'lowSp', 'askFirstAid', 'askAlmond', 'askThanks'],
 };
 const NO_ULTIMATE = ['tino'];   // 沒有大招的哨兵（大招數值在 data/characters.js 的 combat.ultimate），不補「放大招時喊的話」
 const autoAdded = new Set();

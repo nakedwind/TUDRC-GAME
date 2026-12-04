@@ -6,6 +6,10 @@
 //  ・嚮導身上最多帶 carry 個急救包、carry 瓶杏仁水：杏仁水恢復 SP，疏導花 SP，補血（隊友和自己）花急救包。
 //    其中一樣用完就自己走回物資箱拿；沒用完但沒帶滿，手上沒事時也會回去補滿（地上有溫特放的就先撿地上的，js/ground-items.js）；
 //    箱子裡也沒有的話，頭上冒思考泡泡顯示缺什麼。
+//  ・找溫特要（12-04）：身上用完、溫特背包裡有，而且箱子沒有（或溫特比箱子近）時，嚮導會走到溫特旁邊，用自己的口氣說要急救包／杏仁水
+//    （對話編輯器「跟部隊長要急救包」「跟部隊長要杏仁水」）。有禮貌的嚮導只會開口、在旁邊等：溫特點左上角他的頭像按「給急救包」「給杏仁水」，
+//    或把東西丟在地上給他撿；等 ask.wait 秒沒拿到就放棄，ask.again 秒後才會再來要。
+//    克莉思（grabbers）不等：走到溫特旁邊就直接從背包拿走（對話編輯器「直接從部隊長背包拿東西」）。
 //  ・存檔：localStorage（CAMP_SUPPLY_KEY），依地圖分開存；開始新遊戲會清掉（js/new-game.js）。
 // ============================================================
 const CAMP_SUPPLY = {
@@ -15,7 +19,11 @@ const CAMP_SUPPLY = {
   start: { firstaid: 10, 'almond-water': 6, battery: 2 },   // 第一次出任務時箱子裡有多少（11-29 醫療包 7＋急救包 7 合併成急救包 10）
   sortie: { 'almond-water': 2, firstaid: 2, battery: 2 },                 // 第二次出勤起，每次從應變中心出勤多給幾個（應變中心配發；第一次只有 start 的數量）
   guideItems: ['firstaid', 'almond-water'],                   // 嚮導身上帶的
-  carry: 5,                                    // 嚮導每樣最多帶幾個
+  carry: 10,                                   // 嚮導每樣最多帶幾個（12-04 從 5 改 10）
+  // 找溫特要補給（guideAskStep）：take＝一次給／拿幾個；reach＝走到離溫特幾像素算到了；walk＝走幾秒還沒走到就放棄；
+  // wait＝走到後等幾秒沒拿到就放棄；again＝放棄後幾秒內不再來要；sayEvery＝等的時候每幾秒再說一次
+  ask: { take: 3, reach: 46, walk: 20, wait: 25, again: 40, sayEvery: 9 },
+  grabbers: ['chris'],                         // 不等溫特給、直接從背包拿的嚮導（克莉思；其他嚮導比較有禮貌）
   minTaint: 30,                                // 隊員汙染到多少，嚮導才會花 SP 疏導（太少不浪費）
   minHeal: 30,                                 // 隊員少多少血，嚮導才會花一個急救包補血
   sootheMul: 2,                                // 疏導量倍率（原本：艾德林一次清 15）
@@ -143,9 +151,10 @@ function guideWants(t) {
 
 // ---- 嚮導自己回箱子拿（js/sentry.js 呼叫；回傳 true＝這一幀在走去拿，不做別的）----
 function guideSupplyStep(t, dt, care) {
-  if (MAP_SAFE || t.berserk || t.hp <= 0 || t.mode === 'goto') { t.supplyTrip = null; return false; }
+  if (MAP_SAFE || t.berserk || t.hp <= 0 || t.mode === 'goto') { t.supplyTrip = null; t.askTrip = null; return false; }
   if (typeof guideGroundStep === 'function' && guideGroundStep(t, dt, care)) { t.supplyTrip = null; return true; }   // 地上有溫特放的急救包、杏仁水：先去撿（js/ground-items.js）
-  if (care) { t.supplyTrip = null; return false; }   // 現在能照顧的隊友（js/sentry.js 的 guideCareTarget）：補血、疏導優先，忙完才回營地拿；走到一半也會折返
+  if (care) { t.supplyTrip = null; t.askTrip = null; return false; }   // 現在能照顧的隊友（js/sentry.js 的 guideCareTarget）：補血、疏導優先，忙完才回營地拿；走到一半也會折返
+  if ((t.askTrip || !t.supplyTrip) && guideAskStep(t, dt)) { t.supplyTrip = null; return true; }   // 箱子沒有或溫特比較近：去找溫特要（克莉思直接拿）
   const box = campBox(), canGet = guideWants(t).filter(k => (box[k] || 0) > 0);
   if (!canGet.length) { t.supplyTrip = null; return false; }
   const spot = campSupplySpot(); if (!spot) { t.supplyTrip = null; return false; }
@@ -163,6 +172,88 @@ function guideSupplyStep(t, dt, care) {
   if (t.navFailed) { t.supplyTrip = null; t.navFailed = false; }
   t.target = null;
   return true;
+}
+// ---- 找溫特要補給（上面 guideSupplyStep 呼叫；回傳 true＝這一幀在走去找溫特或在旁邊等，不做別的）----
+// 要跟溫特要的東西：身上用完、溫特背包裡有，而且箱子沒有（或溫特比箱子近；已經在找溫特的路上就不再比）。
+// 杏仁水只有 SP 少到可以喝一瓶時才要（SP 還很多就不去煩溫特）
+function guideAskWants(t) {
+  const p = G.player; if (!p || p.hp <= 0 || p.sitting) return [];
+  if (typeof mrtSeparated === 'function' && mrtSeparated(t)) return [];   // 坐在溫特沒坐的捷運上：找不到人
+  const spot = campSupplySpot(), box = campBox();
+  const nearer = t.askTrip || !spot || Math.hypot(p.x - t.x, p.y - t.y) < Math.hypot(spot.x - t.x, spot.y - t.y);
+  const restore = supplyById('almond-water')?.restore || 30;
+  return guideMissing(t).filter(k => (supplyInventory.get(k) || 0) > 0 && (nearer || !(box[k] > 0))
+    && (k !== 'almond-water' || guideSPPractice() || guideSP(t) <= t.maxsp - restore));
+}
+const askNames = ks => ks.map(k => itemById(k).name).join('、');
+// 用自己的口氣說要什麼（對話編輯器；沒填就不說，頭上的狀態字照樣會寫）
+function guideAskSay(t, ks, key) {
+  const line = typeof pickDialogueLine === 'function' && pickDialogueLine(t.type, key || (ks.includes('firstaid') ? 'askFirstAid' : 'askAlmond'));
+  if (line) { t.say = { text: line, life: 4 }; t.sayWait = Math.max(t.sayWait || 0, 6); }
+}
+function guideAskStep(t, dt) {
+  const A = CAMP_SUPPLY.ask, p = G.player;
+  if (!t.askTrip && (t.askCd = Math.max(0, (t.askCd || 0) - dt)) > 0) return false;
+  const want = guideAskWants(t);
+  if (!want.length) { t.askTrip = null; return false; }
+  const grab = CAMP_SUPPLY.grabbers.includes(t.type);
+  if (!t.askTrip) {
+    t.askTrip = { walkT: 0, waitT: 0, sayT: 0, asked: false };
+    sentryStatus(t, (grab ? '去部隊長那裡拿' : '去找部隊長要') + askNames(want), '#8fd3ff');
+  }
+  const trip = t.askTrip, giveUp = () => { t.askTrip = null; t.askCd = A.again; t.navPath = null; };
+  t.followDark = true;   // 溫特可能站在暗處：照樣走過去（js/sentry.js 的 moveSentryWithPath）
+  if (trip.asked) trip.waitT += dt;
+  if (Math.hypot(p.x - t.x, p.y - t.y) > A.reach) {   // 還沒走到（或溫特走開了）：走過去
+    moveSentryWithPath(t, p.x, p.y, (TYPES[t.type].walkSpeed || 80) * 1.3, dt);
+    if (t.navFailed) { t.navFailed = false; giveUp(); return false; }   // 走不到：改回營地拿／冒思考泡泡
+    if (!trip.asked && (trip.walkT += dt) > A.walk) { giveUp(); return false; }
+    t.target = null;
+    return true;
+  }
+  t.moving = false; t.navPath = null; t.target = null;
+  if (grab) { guideGrabFromBag(t, want); t.askTrip = null; t.askCd = 3; return true; }   // 克莉思：直接從背包拿
+  if (!trip.asked) {
+    trip.asked = true; guideAskSay(t, want);
+    sentryStatus(t, '想跟你要' + askNames(want) + '（點左上角頭像按「給」，或丟在地上）', '#ffd479');
+  } else if ((trip.sayT += dt) >= A.sayEvery) { trip.sayT = 0; guideAskSay(t, want); }
+  if (trip.waitT >= A.wait) { giveUp(); return false; }
+  return true;
+}
+// 從溫特背包拿 k 給嚮導（最多 ask.take 個，身上不超過 carry）；回傳拿了幾個
+function moveBagToGuide(t, k) {
+  const kit = guideKit(t), have = supplyInventory.get(k) || 0;
+  const n = Math.min(have, CAMP_SUPPLY.ask.take, CAMP_SUPPLY.carry - (kit[k] || 0));
+  if (n <= 0) return 0;
+  if (have - n <= 0) supplyInventory.delete(k); else supplyInventory.set(k, have - n);
+  kit[k] = (kit[k] || 0) + n;
+  return n;
+}
+function afterBagChange() {
+  if (typeof saveGame === 'function') saveGame();
+  if (typeof updateHUD === 'function') updateHUD();
+  if (typeof backpackOpen !== 'undefined' && backpackOpen && typeof renderBackpack === 'function') renderBackpack();
+  if (typeof renderFieldSquadHud === 'function') renderFieldSquadHud();
+  if (campSupplyOpen) renderCampSupply();
+}
+// 溫特給（左上角頭像選單的「給急救包」「給杏仁水」，js/team.js）
+function giveGuideFromBag(t, k) {
+  if (MAP_SAFE || !t || t.hp <= 0 || t.berserk) return false;
+  const n = moveBagToGuide(t, k); if (!n) { if (typeof sfx === 'function') sfx('error'); return false; }
+  sentryStatus(t, '收到 ' + itemById(k).name + '×' + n, '#9ff0c0');
+  if (typeof sfxAt === 'function') sfxAt('pop', t.x, t.y, .5, 'guide-pick');
+  if (t.askTrip) { guideAskSay(t, [k], 'askThanks'); if (!guideAskWants(t).length) { t.askTrip = null; t.askCd = 3; } }
+  afterBagChange();
+  return true;
+}
+// 克莉思直接從背包拿
+function guideGrabFromBag(t, ks) {
+  const got = ks.map(k => [k, moveBagToGuide(t, k)]).filter(([, n]) => n > 0);
+  if (!got.length) return;
+  guideAskSay(t, ks, 'grabBag');
+  systemNotice('🎒 ' + TYPES[t.type].name + '從你的背包拿走了 ' + got.map(([k, n]) => itemById(k).name + '×' + n).join('、'));
+  if (typeof sfxAt === 'function') sfxAt('pop', t.x, t.y, .5, 'guide-pick');
+  afterBagChange();
 }
 // 箱子前面能站的位置
 function campSupplyStand(t, spot) {
