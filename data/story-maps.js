@@ -36300,7 +36300,8 @@ const STORY_MAPS = [
       "9,2",
       "7,3",
       "8,3",
-      "9,3"
+      "9,3",
+      "2,6"
     ],
     "breakable": [],
     "coreSpots": [],
@@ -47241,7 +47242,6 @@ const STORY_MAPS = [
         "6,11": "tile_containment_floor_tile",
         "6,12": "tile_containment_floor_tile",
         "6,13": "tile_containment_floor_tile",
-        "6,14": "tile_ruined_floor_2",
         "7,5": "tile_ruined_floor_3",
         "7,6": "tile_containment_floor_tile",
         "7,7": "tile_containment_floor_tile",
@@ -47251,7 +47251,6 @@ const STORY_MAPS = [
         "7,11": "tile_containment_floor_tile",
         "7,12": "tile_containment_floor_tile",
         "7,13": "tile_containment_floor_tile",
-        "7,14": "tile_ruined_floor_3",
         "8,5": "tile_containment_floor_tile",
         "8,6": "tile_containment_floor_tile",
         "8,7": "tile_containment_floor_tile",
@@ -47260,7 +47259,6 @@ const STORY_MAPS = [
         "8,10": "tile_ruined_floor_2",
         "8,11": "tile_containment_floor_tile",
         "8,12": "tile_containment_floor_tile",
-        "8,13": "tile_ruined_floor_1",
         "8,14": "tile_containment_floor_tile",
         "9,5": "tile_ruined_floor_2",
         "9,6": "tile_containment_floor_tile",
@@ -47270,7 +47268,6 @@ const STORY_MAPS = [
         "9,10": "tile_ruined_floor_3",
         "9,11": "tile_ruined_floor_1",
         "9,12": "tile_ruined_floor_3",
-        "9,13": "tile_ruined_floor_2",
         "9,14": "tile_containment_floor_tile",
         "10,5": "tile_containment_floor_tile",
         "10,6": "tile_containment_floor_tile",
@@ -47550,9 +47547,22 @@ const STORY_MAPS = [
         "28,16": "tile_containment_floor_tile",
         "28,15": "tile_containment_floor_tile",
         "28,14": "tile_containment_floor_tile",
-        "11,8": "tile_containment_floor_tile"
+        "11,8": "tile_containment_floor_tile",
+        "9,13": "tile_containment_floor_tile",
+        "8,13": "tile_containment_floor_tile",
+        "7,14": "tile_containment_floor_tile",
+        "6,14": "tile_containment_floor_tile"
       },
-      "ground": {},
+      "ground": {
+        "7,14": "tile_containment_floor_tile",
+        "6,15": "tile_containment_floor_tile",
+        "6,14": "tile_containment_floor_tile",
+        "8,13": "tile_containment_floor_tile",
+        "14,16": "tile_containment_floor_tile",
+        "9,14": "tile_containment_floor_tile",
+        "15,12": "tile_containment_floor_tile",
+        "11,13": "tile_containment_floor_tile"
+      },
       "ground2": {
         "0,7": "tile_containment_wall_top_straight",
         "0,8": "tile_containment_wall_top_straight",
@@ -47645,7 +47655,7 @@ const STORY_MAPS = [
       },
       {
         "id": "tile_ruined_wall_1",
-        "c": 5,
+        "c": 7,
         "r": 4,
         "layer": "ground"
       },
@@ -47657,7 +47667,7 @@ const STORY_MAPS = [
       },
       {
         "id": "tile_ruined_wall_3",
-        "c": 7,
+        "c": 5,
         "r": 4,
         "layer": "ground"
       },
@@ -47812,20 +47822,12 @@ const STORY_MAPS = [
         "oy": 8
       },
       {
-        "id": "tile_ruined_chair_fallen",
-        "c": 7,
-        "r": 10,
-        "layer": "object3",
-        "ox": 25.333333,
-        "oy": 30.666667
-      },
-      {
         "id": "tile_ruined_chair_back",
         "c": 7,
         "r": 7,
         "layer": "object3",
-        "ox": 26.666667,
-        "oy": 31.333333
+        "ox": 26.666667000000018,
+        "oy": 31.333332999999982
       },
       {
         "id": "tile_mu5e3ndv",
@@ -48264,6 +48266,12 @@ const STORY_MAPS = [
         "oy": 6
       },
       {
+        "id": "tile_restaurant_chair_side",
+        "c": 17,
+        "r": 8,
+        "layer": "object"
+      },
+      {
         "id": "tile_dorm_bed_vertical",
         "c": 15,
         "r": 6,
@@ -48313,6 +48321,156 @@ const STORY_MAPS = [
         "layer": "object",
         "ox": 12,
         "oy": 0
+      },
+      {
+        "id": "tile_ruined_floor_3",
+        "c": 5,
+        "r": 6,
+        "layer": "overlay",
+        "ox": 20
+      },
+      {
+        "id": "tile_ruined_floor_3",
+        "c": 5,
+        "r": 10,
+        "layer": "ground",
+        "scale": 195,
+        "oy": 20,
+        "ox": 30,
+        "alpha": 85
+      },
+      {
+        "id": "tile_new_decor_crack04",
+        "c": 7,
+        "r": 11,
+        "layer": "ground",
+        "ox": 20,
+        "oy": 30
+      },
+      {
+        "id": "tile_new_decor_crack04",
+        "c": 7,
+        "r": 14,
+        "layer": "ground",
+        "ox": 30,
+        "rot": 1,
+        "scale": 120,
+        "oy": 20
+      },
+      {
+        "id": "tile_new_decor_crack04",
+        "c": 5,
+        "r": 7,
+        "layer": "ground",
+        "ox": 20,
+        "oy": 20
+      },
+      {
+        "id": "tile_new_decor_crack04",
+        "c": 7,
+        "r": 5,
+        "layer": "ground",
+        "ox": 10,
+        "oy": 20
+      },
+      {
+        "id": "tile_new_decor_crack03",
+        "c": 4,
+        "r": 9,
+        "layer": "ground",
+        "ox": 10,
+        "oy": 30
+      },
+      {
+        "id": "tile_new_decor_crack02",
+        "c": 5,
+        "r": 13,
+        "layer": "ground",
+        "ox": 30,
+        "oy": 30
+      },
+      {
+        "id": "tile_new_decor_crack02",
+        "c": 5,
+        "r": 6,
+        "layer": "ground",
+        "ox": 20
+      },
+      {
+        "id": "tile_new_decor_crack01",
+        "c": 5,
+        "r": 12,
+        "layer": "ground",
+        "oy": 30
+      },
+      {
+        "id": "tile_new_decor_crack01",
+        "c": 7,
+        "r": 10,
+        "layer": "ground",
+        "ox": 30,
+        "oy": 10
+      },
+      {
+        "id": "tile_dmg_crack05",
+        "c": 5,
+        "r": 10,
+        "layer": "ground",
+        "ox": 30,
+        "oy": 20
+      },
+      {
+        "id": "tile_ruined_floor_3",
+        "c": 8,
+        "r": 12,
+        "layer": "ground",
+        "oy": 30,
+        "scale": 195,
+        "alpha": 85
+      },
+      {
+        "id": "tile_ruined_floor_3",
+        "c": 7,
+        "r": 11,
+        "layer": "ground",
+        "scale": 195,
+        "alpha": 85
+      },
+      {
+        "id": "tile_mx8uwcs8",
+        "c": 14,
+        "r": 11,
+        "layer": "overlay",
+        "oy": 30
+      },
+      {
+        "id": "tile_mx8uwcs8",
+        "c": 12,
+        "r": 4,
+        "layer": "overlay",
+        "oy": 30
+      },
+      {
+        "id": "tile_mx8uwcs8",
+        "c": 25,
+        "r": 4,
+        "layer": "overlay",
+        "oy": 29.333333,
+        "ox": -2
+      },
+      {
+        "id": "tile_mx8uwcs8",
+        "c": 2,
+        "r": 4,
+        "layer": "overlay",
+        "oy": 30
+      },
+      {
+        "id": "tile_mx8uwcs8",
+        "c": 4,
+        "r": 11,
+        "layer": "overlay",
+        "oy": 30
       }
     ],
     "solid": [
