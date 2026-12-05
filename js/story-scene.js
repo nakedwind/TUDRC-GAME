@@ -191,12 +191,14 @@ const StoryScene = (() => {
     const cx = (d.stamp.c + mapTileW(t) / 2) * CELL + (d.stamp.ox || 0), by = (d.stamp.r + mapTileH(t)) * CELL + (d.stamp.oy || 0);
     return state.actors.some(a => !a.hidden && !a.fading && Math.abs(a.x - cx) < DOOR_SENSE.side * CELL && a.y > by - DOOR_SENSE.up * CELL && a.y < by + DOOR_SENSE.down * CELL);
   }
+  // 自動門的開關聲：劇情設定 doorSfx（例如 glassDoorSensor 感應玻璃門），沒設定就用 storyDoor
+  const doorSfx = () => state.cfg.doorSfx || 'storyDoor';
   function tickDoor(d, dt) {
     if (d.auto) {
-      const want = someoneAtDoor(d) ? 1 : 0;
+      const want = !d.locked && someoneAtDoor(d) ? 1 : 0;   // 上鎖的門（每頁「自動門：上鎖」）：有人站在門前也不開，要等「解鎖」（例如刷卡後）
       if (want !== d.target) {
         d.target = want;
-        if (!state.skipping && typeof SFX !== 'undefined') SFX.play('storyDoor', .8, 'storyDoor:auto');   // 開、關都響一聲
+        if (!state.skipping && typeof SFX !== 'undefined') SFX.play(doorSfx(), doorSfx() === 'storyDoor' ? .8 : 1, doorSfx() + ':auto');   // 開、關都響一聲
       }
     }
     const s = dt / DOOR_TIME; d.open = d.open < d.target ? Math.min(d.target, d.open + s) : Math.max(d.target, d.open - s);
@@ -926,7 +928,7 @@ const StoryScene = (() => {
       for (const a of state.actors) if (a.trail) { const L = actor(a.trail); if (L) { [a.x, a.y] = trailSpot(a, L); a.hidden = false; a.alpha = 1; if (L.hidden) stopTrail(a); } }   // 跟在後面的人：直接站到對方身後（對方已經離場就停在那裡）
       if (state.lift) { state.lift.t = 0; tickLift(0); }
       for (const e of state.monsters) if (e.goal) { [e.x, e.y] = e.goal; e.goal = null; }
-      if (state.door) { if (state.door.auto) state.door.target = someoneAtDoor(state.door) ? 1 : 0; state.door.open = state.door.target; }
+      if (state.door) { if (state.door.auto) state.door.target = !state.door.locked && someoneAtDoor(state.door) ? 1 : 0; state.door.open = state.door.target; }
       if (state.screen) state.screen.t = state.screen.dur;
       if (state.meter) { state.meter.t = state.meter.dur; drawMeter(); }   // 快轉經過數值條：數字直接到位
     };
@@ -981,6 +983,9 @@ const StoryScene = (() => {
       state.screen = { from, to: beat.screen === 'black' ? 1 : 0, t: 0, dur: Math.max(.1, Number(beat.screenFade) || 2), free: !!beat.screenFree };
     }
     if (state.door && (beat.door === 'open' || beat.door === 'close')) state.door.target = beat.door === 'open' ? 1 : 0;
+    // 自動門上鎖／解鎖：lock＝關上而且有人經過也不開（例如裡面的人站在門前敲玻璃），unlock＝恢復有人經過就自動開（刷卡認證後）
+    if (state.door && beat.door === 'lock') { state.door.locked = true; state.door.target = 0; }
+    if (state.door && beat.door === 'unlock') state.door.locked = false;
     if (beat.elevator === 'open' || beat.elevator === 'close') storyElevator(beat.elevator);
     // sfx：翻到這頁時播一個音效（js/sfx.js 的名字，例如 storyDoor 自動門）；sfxVolume＝音量倍率；快轉（storyFrom）時不播
     // bgm：這頁換音樂（先把現在的收掉，bgmDelay 秒後播新的；空白＝只停掉）

@@ -39,7 +39,7 @@ const monsterSpec = id => (typeof MONSTERS_DEFAULT !== 'undefined' ? MONSTERS_DE
 const SPRITES = [...new Set([...Object.values(typeof CHARACTERS !== 'undefined' ? CHARACTERS : {}).flatMap(c => c.sprite ? [c.sprite, c.sprite.replace(/_[A-Z]$/, '_A')] : []), 'mob_A', 'mob_B'])].sort();
 document.body.append(h('datalist', { id: 'spriteList' }, SPRITES.map(s => h('option', { value: s }))));
 // 每頁的音效：js/sfx.js 的音效名字（音效編輯器裡看得到全部）；選單先列劇情常用的
-const STORY_SFX = [['storyDoor', '自動門開關'], ['door', '關門'], ['storyDoorSlam', '用力關門（關門＋敲打）'], ['backroomDoor', '後室開門'], ['elevator', '電梯'], ['ironGateSlide', '鐵門滑動'], ['stairsDown', '腳步聲（樓梯）'],
+const STORY_SFX = [['storyDoor', '自動門開關'], ['glassDoorSensor', '感應玻璃門開關'], ['mrtGate', '刷卡（嗶）'], ['door', '關門'], ['storyDoorSlam', '用力關門（關門＋敲打）'], ['backroomDoor', '後室開門'], ['elevator', '電梯'], ['ironGateSlide', '鐵門滑動'], ['stairsDown', '腳步聲（樓梯）'],
   ['soothe', '疏導'], ['itemPickup', '撿東西'], ['knock2', '敲打'], ['glassBreak3', '玻璃破掉'], ['phoneBuzz', '手機震動（來電）'], ['phonePickup', '接起／掛掉電話'], ['storyBeep', '監測器嗶嗶響'], ['midBoom', '中爆炸'], ['storyPunch', '出拳'], ['storySandbagBreak', '沙包破掉'], ['storyPartyPopper', '拉炮'], ['storyPartyHorn', '生日吹笛'], ['glassKnock', '敲玻璃門']];
 document.body.append(h('datalist', { id: 'sfxList' }, STORY_SFX.map(([v, t]) => h('option', { value: v }, t))));
 function testSfx(name, gain) {   // 編輯器沒有載入音效引擎：照 js/sfx.js 的檔名直接播
@@ -548,7 +548,9 @@ function doorBox(s) {
   return h('div', {}, field('會開關的自動門（選地圖上的門圖章）', choose(holder, 'v', [['', '沒有'], ...stamps.map(st => [st.c + ',' + st.r, (tileMap.get(st.id)?.name || st.id) + '（' + st.c + ', ' + st.r + '）'])],
     { parse: v => { if (v) s.door = v.split(',').map(Number); else { delete s.door; delete s.doorAuto; } return v; } })),
     // doorAuto：不用每頁寫「門：打開／關上」，有人走到門前就自己打開、走開就關上（js/story-scene.js 的 DOOR_SENSE）
-    s.door ? chk(s, 'doorAuto', '有人經過時自動打開、走開後關上') : null);
+    s.door ? chk(s, 'doorAuto', '有人經過時自動打開、走開後關上') : null,
+    // doorSfx：自動門開、關時播哪個音效（沒選＝自動門開關 storyDoor）
+    s.door ? field('自動門開關的音效', choose(s, 'doorSfx', [['', '自動門開關（預設）'], ...STORY_SFX.filter(([k]) => k !== 'storyDoor')], { optional: true })) : null);
 }
 // BGM：bgm＝音樂檔路徑（放在 music/ 資料夾）、bgmVolume＝音量 0～1；劇情開始淡入、整段循環、結尾淡出
 let bgmTest = null;
@@ -1104,7 +1106,7 @@ function beatBody(s, b, i) {
     picture: () => one('🖼 放大顯示一張圖', ['picture'], txt(b, 'picture', { placeholder: 'images/回憶場景/檔名.png（空白＝收掉）', style: 'flex:1;min-width:220px' }), h('small', {}, '一直留著，直到某一頁清空')),
     paper: () => one('✍ 寫字的紙', ['paper'], txt(b, 'paper', { placeholder: '要寫的字或圖片路徑（空白＝收掉）', style: 'width:220px' }), h('small', {}, '一個字一個字寫出來；填圖片路徑（.png）就把那張圖貼在紙上慢慢寫出來；一直留著，直到某一頁清空')),
     filter: () => one('回想濾鏡', ['filter'], choose(b, 'filter', [['memory', '泛黃回想（四邊亮邊）'], ['', '收掉']]), h('small', {}, '慢慢淡入淡出，一直留到收掉；對話框不受影響')),
-    door: () => one('自動門', ['door'], choose(b, 'door', [['open', '打開'], ['close', '關上']])),
+    door: () => one('自動門', ['door'], choose(b, 'door', [['open', '打開'], ['close', '關上'], ['lock', '上鎖（關上，有人經過也不開）'], ['unlock', '解鎖（恢復有人經過自動開，例如刷卡後）']])),
     // 電梯門：離現在鏡頭最近的那台電梯，跟遊戲裡一樣的開關門動畫
     elevator: () => one('電梯門', ['elevator'], choose(b, 'elevator', [['open', '打開'], ['close', '關上']]), h('small', {}, '離現在鏡頭最近的那台電梯')),
     // 鏡頭跟著人：鏡頭一路跟著這個人走（遠近照目前的鏡頭）；之後再「換鏡頭」就不跟了

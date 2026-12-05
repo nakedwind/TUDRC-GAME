@@ -66,6 +66,7 @@ const SFX = (() => {
     mrtBrake: '設施/捷運煞車.mp3',                           // 捷運列車：煞車來不及、撞飛花蓮老鼠王前的煞車聲（js/rat-king.js 的死亡表演）
     mrtHorn: '環境/門與機關/列車啟動音.m4a',                  // 捷運列車：鳴笛衝進站撞飛花蓮老鼠王（js/rat-king.js；還沒有鳴笛音檔，先用列車啟動音，可在音效編輯器換）
     elevator: '環境/門與機關/電梯.mp3',
+    glassDoorSensor: '環境/門與機關/感應玻璃門.mp3',   // 回憶劇情：感應玻璃門開關（劇情設定「自動門音效」可選，例如艾德林回憶03 的收容室門）
     storyDoor: '環境/門與機關/電梯.mp3',   // 回憶劇情的自動門開關（data/story-scenes.js 的 sfx；先借電梯聲，可在音效編輯器換）
     storyDoorSlam: ['環境/門與機關/關門.mp3', '戰鬥/命中/敲打.mp3'],   // 回憶劇情：用力關門（關門＋敲打一起播）
     storyPunch: '戰鬥/命中/敲打2.mp3',   // 回憶劇情的出拳（每打出去一拳響一次；js/story-scene.js 的 PUNCH）
