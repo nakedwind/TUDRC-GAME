@@ -2774,7 +2774,7 @@ const STORY_SCENES = {
     "brokenDoor": { "at": [5, 10], "open": 0.7 },
     "footsteps": "echo",
     "footstepVolume": 2,
-    "hideStamps": [[17, 8]]
+    "hideStamps": ["tile_restaurant_chair_side"]
   },
   "eldrin_memory05_1": {
     "map": "map_story_b4_containment_ruined",
@@ -2801,7 +2801,7 @@ const STORY_SCENES = {
     "cameras": { "房間": [17.5, 10, 2.4], "床邊": [16.6, 8.6, 3], "床邊左": [14.3, 8.4, 3.2], "走廊": [19.4, 12.8, 2.8], "門口": [17.2, 10, 2.6] },
     "portraits": { "艾德林": "eldrin_B", "諾亞": "noah_B" },
     "actors": [
-      { "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "bed": [17, 8], "dir": "left", "speed": 50 },
+      { "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "bed": [16, 7], "dir": "left", "speed": 50 },
       {
         "id": "noah",
         "sprite": "noah_B",
@@ -2857,7 +2857,7 @@ const STORY_SCENES = {
         "wait": 0.3,
         "auto": 0.4,
         "camera": "房間",
-        "sit": { "eldrin": [17, 8] },
+        "sit": { "eldrin": [16, 7] },
         "via": { "eldrin": [[17.5, 13.2], [17.5, 11], [18.1, 10]] },
         "holdAt": { "eldrin": [18.1, 9.05] }
       },

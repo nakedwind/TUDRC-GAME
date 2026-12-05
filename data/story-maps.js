@@ -48267,9 +48267,11 @@ const STORY_MAPS = [
       },
       {
         "id": "tile_restaurant_chair_side",
-        "c": 17,
-        "r": 8,
-        "layer": "object"
+        "c": 16,
+        "r": 7,
+        "layer": "object",
+        "ox": 25.333333,
+        "oy": 24.666667
       },
       {
         "id": "tile_dorm_bed_vertical",

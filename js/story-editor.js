@@ -562,19 +562,26 @@ function doorBox(s) {
     s.brokenDoor ? field('壞掉的門開多少（0＝關著、0.5＝半開、1＝全開）', num(s.brokenDoor, 'open', { min: 0, max: 1, step: .1 })) : null,
     hideStampsBox(s));
 }
-// hideStamps：這段劇情不顯示的地圖物件 [[欄, 列], …]；同一張地圖給好幾段劇情用時，讓某段先不出現某個東西
+// hideStamps：這段劇情不顯示的地圖物件；每一項是 "物件id"（這種物件全部不畫，搬位置也不會失效）或 [欄, 列]（只藏那一個）
 function hideStampsBox(s) {
   const all = curMap()?.stamps || [];
-  const label = st => (tileMap.get(st.id)?.name || st.id) + '（' + st.c + ', ' + st.r + '）';
+  const name = id => tileMap.get(id)?.name || id;
+  const label = st => name(st.id) + '（' + st.c + ', ' + st.r + '）';
   const list = Array.isArray(s.hideStamps) ? s.hideStamps : [];
+  const ids = [...new Set(all.map(st => st.id))].filter(id => !list.includes(id));
   const pick = { v: '' };
+  const show = a => {
+    if (typeof a === 'string') { const n = all.filter(st => st.id === a).length; return '所有「' + name(a) + '」' + (n ? '（地圖上 ' + n + ' 個）' : '（地圖上找不到）'); }
+    const st = all.find(x => x.c === a[0] && x.r === a[1]); return st ? label(st) : '（' + a.join(', ') + '）地圖上找不到，可能搬了位置';
+  };
   return h('div', { style: 'margin-top:8px' }, h('b', { style: 'display:block' }, '🙈 這段不顯示的物件'),
-    h('p', { class: 'note' }, '地圖上有、但這段劇情還不該出現的東西（例如之後的回憶才搬進來的椅子），選了就不畫。'),
-    ...list.map((a, i) => h('div', { class: 'row', style: 'font-size:12px' },
-      (() => { const st = all.find(x => x.c === a[0] && x.r === a[1]); return st ? label(st) : '（' + a.join(', ') + '）地圖上找不到'; })(),
+    h('p', { class: 'note' }, '地圖上有、但這段劇情還不該出現的東西（例如之後的回憶才搬進來的椅子），選了就不畫。選「所有○○」的話，物件在地圖上搬位置也一樣藏得住。'),
+    ...list.map((a, i) => h('div', { class: 'row', style: 'font-size:12px' }, show(a),
       h('button', { type: 'button', class: 'small danger', onclick: () => { list.splice(i, 1); if (!list.length) delete s.hideStamps; commit(); } }, '×'))),
-    field('＋ 加一個不顯示的物件', choose(pick, 'v', [['', '（選地圖上的物件）'], ...all.filter(st => !list.some(a => a[0] === st.c && a[1] === st.r)).map(st => [st.c + ',' + st.r, label(st)])],
-      { parse: v => { if (v) { (s.hideStamps || (s.hideStamps = [])).push(v.split(',').map(Number)); } return ''; } })));
+    field('＋ 加一個不顯示的物件', choose(pick, 'v', [['', '（選地圖上的物件）'],
+      ...ids.map(id => ['id:' + id, '所有「' + name(id) + '」']),
+      ...all.filter(st => !list.some(a => Array.isArray(a) && a[0] === st.c && a[1] === st.r)).map(st => [st.c + ',' + st.r, '只有這個：' + label(st)])],
+      { parse: v => { if (v) (s.hideStamps || (s.hideStamps = [])).push(v.startsWith('id:') ? v.slice(3) : v.split(',').map(Number)); return ''; } })));
 }
 // BGM：bgm＝音樂檔路徑（放在 music/ 資料夾）、bgmVolume＝音量 0～1；劇情開始淡入、整段循環、結尾淡出
 let bgmTest = null;
