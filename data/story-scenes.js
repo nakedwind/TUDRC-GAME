@@ -2821,7 +2821,9 @@ const STORY_SCENES = {
         "miasma": "aura",
         "miasmaLevel": 0,
         "miasmaAmount": 0.5,
-        "corrode": "spot"
+        "corrode": "spot",
+        "corrodeDx": 3,
+        "corrodeDy": -10
       }
     ],
     "beats": [
@@ -2879,11 +2881,14 @@ const STORY_SCENES = {
         "speaker": "",
         "text": "艾德林握住他的手，\n黑霧慢慢退了下去。",
         "wait": 1,
+        "heal": { "from": "eldrin", "to": "kid" },
+        "sfx": "soothe",
+        "corrodeFade": { "kid": 2.5 },
         "face": { "eldrin": "left" },
         "miasmaLevel": { "kid": 0 },
         "bgmLevel": { "vol": 0.2, "secs": 3 }
       },
-      { "speaker": "", "text": "他看著那行字，看了很久。", "wait": 1.2, "face": { "eldrin": "back" } },
+      { "speaker": "", "text": "他看著那行字，看了很久。", "wait": 1.2, "heal": false, "face": { "eldrin": "back" } },
       {
         "speaker": "",
         "text": "然後，把它改成了「無異常」。",

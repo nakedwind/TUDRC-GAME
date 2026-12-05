@@ -1036,6 +1036,8 @@ const StoryScene = (() => {
     // 敲玻璃（knock: { 角色id: 敲幾下 }）：往前輕輕碰幾下，每下播一次「敲玻璃門」
     // 黑霧濃淡（每頁 miasmaLevel: { 角色id: 0～1 }）：1＝照常、0＝完全散掉；花 MIASMA_FADE 秒慢慢變過去；低於一半就不再留新的腐蝕
     for (const [id, v] of Object.entries(beat.miasmaLevel || {})) { const a = actor(id); if (!a) continue; const n = Math.max(0, Math.min(1, Number(v))); a.miasmaGoal = Number.isFinite(n) ? n : 1; if (state.skipping) a.miasmaK = a.miasmaGoal; }
+    // 腐蝕消失（corrodeFade: { 角色id: 等幾秒 }）：corrode: 'spot' 那一小塊腐蝕等幾秒後慢慢淡掉（js/story-fx.js 的 fadeSpot）
+    for (const [id, v] of Object.entries(beat.corrodeFade || {})) { const a = actor(id); if (a && typeof StoryFx !== 'undefined') StoryFx.fadeSpot(a, state.skipping ? -1 : Math.max(0, Number(v) || 0)); }
     for (const [id, v] of Object.entries(beat.knock || {})) { const a = actor(id); if (a && Number(v) > 0 && !state.skipping) { a.knock = { left: Math.round(Number(v)), t: KNOCK.lead }; a.pace = null; } }
     for (const [id, v] of Object.entries(beat.punch || {})) { const a = actor(id); if (a) { a.punch = !!v; a.pk = null; } }
     // 沙包破掉漏沙（每頁 leak: { 沙包id: true／false }）：換成破掉的圖、整個大晃一下、破口一直漏沙、地上堆出一小堆；false＝恢復原狀
@@ -1844,6 +1846,7 @@ const StoryScene = (() => {
     const lungeX = L ? (a.dir === 'left' ? -1 : 1) * L.amt * lk : 0, lungeY = L?.heavy ? LUNGE.sink * lk : 0;
     const tugX = a.tug ? Math.sin(state.time * 55) * .5 : 0;   // 被扯呆毛：一下一下往上拉，還會微微抖
     const [knockX, knockY] = knockOffset(a);   // 敲玻璃：往面向的方向輕輕碰一下
+    const worldT = ctx.getTransform();   // 還沒移到角色身上的座標（床上那一小塊腐蝕要照地圖位置畫）
     ctx.translate(Math.round(a.x + kick + lungeX + bagSlide(a)) + shiver + shoutX + zap + tugX + knockX, a.y - size / 2 + 18 + breath + shoutY + lungeY - tugLift(a) + knockY);
     if (a.sitting?.rotation) ctx.rotate(a.sitting.rotation * Math.PI / 180);
     if (img === fistImg && a.dir === 'left') ctx.scale(-1, 1);   // 出拳圖只有朝右的，朝左就翻過來
@@ -1860,6 +1863,8 @@ const StoryScene = (() => {
       ctx.drawImage(img, -w / 2, size / 2 - hgt, w, hgt);
       // 被綁著（角色欄位 tied、每頁 tie）：繩子／束縛帶的圖跟角色圖一樣是 64×64，一格一格對齊身體疊上去；只有面向前面時畫
       // 束縛帶（tied: "strap"）是綁在床上的：圖 80×96，比角色寬，跟直向床一樣寬，上緣對齊角色圖、左右置中（tools/draw-restraint.py）
+      // 躺在床上、只冒一小塊腐蝕的人（corrode: 'spot'）：那一塊畫在身上（被單上）、束縛帶下面，不然會被身體擋住
+      if (a.corrode === 'spot' && a.sitting?.bed && typeof StoryFx !== 'undefined') { ctx.save(); ctx.setTransform(worldT); StoryFx.drawMarks(ctx, a, 'spot'); ctx.restore(); }
       const tieImg = a.tied === 'strap' ? strapImg() : ropeImg();
       if (a.tied && !a.set.single && a.dir === 'front' && readyImage(tieImg)) {
         const k = size / 64; ctx.drawImage(tieImg, -tieImg.naturalWidth * k / 2, -size / 2, tieImg.naturalWidth * k, tieImg.naturalHeight * k);
@@ -1984,7 +1989,7 @@ const StoryScene = (() => {
       } });
     }
     // 躺在床上、身上會腐蝕的人（corrode）：腐蝕痕跡跟著人一起畫在床上（床單被腐蝕），不然會被床蓋住
-    const bedMarks = a => { if (a.corrode && a.sitting?.bed && typeof StoryFx !== 'undefined') StoryFx.drawMarks(ctx, a); };
+    const bedMarks = a => { if (a.corrode && a.sitting?.bed && typeof StoryFx !== 'undefined') StoryFx.drawMarks(ctx, a, a.corrode === 'spot' ? 'marks' : undefined); };
     for (const a of state.actors) if (!a.hidden && !a.onTop && !inLift.has(a)) sortables.push({ y: a.sitting ? seatDrawY(a.sitting) : a.y + 17, draw: () => { bedMarks(a); drawActor(a); } });
     for (const a of state.actors) if (a.tray && !a.hidden) pushActorTray(a, sortables);
     const drawFried = e => {   // 被雷劈：焦黑；倒下時以腳底為軸往後轉 90 度，躺在地上
