@@ -764,19 +764,22 @@ const StoryScene = (() => {
     const k = Math.min(1, (t - f.hold) / f.dur);
     return ['#fff', 1 - k * k * (3 - 2 * k)];
   }
-  // ---- 腳步聲（劇情設定 footsteps: true）：主要角色走路時循環播放，跟遊戲裡玩家走路同一個音檔；跑得快播得快 ----
-  const STEP_FILE = 'Sound effects/環境/腳步/footsteps02.mp3';
+  // ---- 腳步聲（劇情設定 footsteps: true＝一般、"echo"＝有回音）：主要角色走路時循環播放，跟遊戲裡玩家走路同一個音檔；跑得快播得快 ----
+  //   有回音的用池核那種腳步聲（音效編輯器的 FootstepEcho，可在那裡換檔、調音量），適合空蕩蕩的地下室、走廊
+  const STEP_FILE = 'Sound effects/環境/腳步/footsteps02.mp3', ECHO_STEP_FILE = 'Sound effects/環境/腳步/footsteps01.mp3';
   let stepAudio = null;
   function updateSteps() {
     const walkers = state?.cfg.footsteps && !state.ended ? state.actors.filter(a => !a.hidden && a.moving && a.role !== 'medic' && !(typeof StoryWalk !== 'undefined' && StoryWalk.actor() === a)) : [];
     if (!walkers.length) { if (stepAudio && !stepAudio.paused) stepAudio.pause(); return; }
     // 有自由行動（play）的劇情：用自由行動的腳步聲（js/story-walk.js），走路聲前後才會一樣
-    const walkSteps = state.cfg.beats?.some(b => b.play) && typeof StoryWalk !== 'undefined', file = walkSteps ? StoryWalk.footFile() : STEP_FILE;
+    const echo = state.cfg.footsteps === 'echo';
+    const walkSteps = !echo && state.cfg.beats?.some(b => b.play) && typeof StoryWalk !== 'undefined';
+    const file = walkSteps ? StoryWalk.footFile() : echo ? (typeof footSoundFile === 'function' && footSoundFile('FootstepEcho')) || ECHO_STEP_FILE : STEP_FILE;
     if (stepAudio && stepAudio.srcFile !== file) { stepAudio.pause(); stepAudio = null; }
     if (!stepAudio) { stepAudio = new Audio(file); stepAudio.loop = true; stepAudio.srcFile = file; }
     const speed = Math.max(...walkers.map(a => a.speed || 26));
     stepAudio.playbackRate = walkSteps ? 1 : Math.max(.7, Math.min(1.8, speed / 45));   // 自由行動的腳步聲：速度、音量都跟自由行動時一樣
-    stepAudio.volume = typeof SFX === 'undefined' ? .4 : walkSteps ? Math.min(1, .5 * SFX.volume / .35) : Math.min(1, .45 * SFX.volume / .35 * (SFX.gainOf?.('footsteps') ?? 1));
+    stepAudio.volume = typeof SFX === 'undefined' ? .4 : walkSteps ? Math.min(1, .5 * SFX.volume / .35) : Math.min(1, .45 * SFX.volume / .35 * (SFX.gainOf?.(echo ? 'FootstepEcho' : 'footsteps') ?? 1));
     stepAudio.muted = typeof SFX !== 'undefined' && !SFX.enabled;
     if (stepAudio.paused) stepAudio.play().catch(() => {});
   }
