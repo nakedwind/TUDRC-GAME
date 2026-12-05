@@ -779,7 +779,7 @@ const StoryScene = (() => {
     if (!stepAudio) { stepAudio = new Audio(file); stepAudio.loop = true; stepAudio.srcFile = file; }
     const speed = Math.max(...walkers.map(a => a.speed || 26));
     stepAudio.playbackRate = walkSteps ? 1 : Math.max(.7, Math.min(1.8, speed / 45));   // 自由行動的腳步聲：速度、音量都跟自由行動時一樣
-    stepAudio.volume = typeof SFX === 'undefined' ? .4 : walkSteps ? Math.min(1, .5 * SFX.volume / .35) : Math.min(1, .45 * SFX.volume / .35 * (SFX.gainOf?.(echo ? 'FootstepEcho' : 'footsteps') ?? 1));
+    stepAudio.volume = typeof SFX === 'undefined' ? .4 : walkSteps ? Math.min(1, .5 * SFX.volume / .35) : Math.min(1, .45 * SFX.volume / .35 * (SFX.gainOf?.(echo ? 'FootstepEcho' : 'footsteps') ?? 1) * (Number(state.cfg.footstepVolume) || 1));   // footstepVolume（劇情設定）：只這段劇情的腳步聲大幾倍，不影響遊戲裡同一個音效
     stepAudio.muted = typeof SFX !== 'undefined' && !SFX.enabled;
     if (stepAudio.paused) stepAudio.play().catch(() => {});
   }

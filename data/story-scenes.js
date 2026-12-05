@@ -2605,6 +2605,7 @@ const STORY_SCENES = {
     "endTitle": "艾德林回憶04",
     "bgm": "music/基地音樂/snowfall-music-box.mp3",
     "footsteps": "echo",
+    "footstepVolume": 2,
     "bgmVolume": 0.3,
     "vignette": 0.5,
     "opening": { "black": 0.5, "fade": 1.5 },

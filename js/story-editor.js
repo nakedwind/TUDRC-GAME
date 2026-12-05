@@ -510,6 +510,8 @@ function renderScenes() {
       // footsteps：true＝一般腳步聲、"echo"＝有回音的腳步聲（池核那種，適合空蕩蕩的地下室）
       h('div', { class: 'row', style: 'font-size:12px;margin:6px 0' }, '主要角色走路時的腳步聲（跑得快播得快）',
         choose(s, 'footsteps', [['', '沒有'], ['true', '一般'], ['echo', '有回音']], { optional: true, parse: v => v === 'true' ? true : v })),
+      // footstepVolume：只這段劇情的腳步聲大幾倍（空白＝1 倍；最大聲到瀏覽器上限為止），音效編輯器的音量不變
+      s.footsteps ? h('div', { class: 'row', style: 'font-size:12px;margin:6px 0' }, '腳步聲音量（倍）', num(s, 'footstepVolume', { min: .1, step: .1, optional: true, placeholder: '1' }), h('small', { style: 'color:#8c98a6' }, '只影響這段劇情')) : null,
       h('div', { class: 'row', style: 'font-size:12px;margin:6px 0' }, '畫面四周壓暗', num(s, 'vignette', { min: 0, step: .05, optional: true, placeholder: '0' }), h('small', { style: 'color:#8c98a6' }, '（0＝不壓暗，1＝最暗）')),
       h('div', { class: 'row', style: 'font-size:12px;margin:6px 0' }, '壓黑的顏色', colorPick(s, 'darkColor', '#000000'), h('small', { style: 'color:#8c98a6' }, '黑幕的暗處、四周壓暗都用這個顏色（例如深藍、深紫）')),
       h('div', { class: 'row', style: 'font-size:12px;margin:6px 0' }, '壓黑怎麼疊上去', choose(s, 'darkBlend', [['', '一般（直接蓋一層顏色）'], ['multiply', '色彩增值（畫面染上那個顏色，暗處還看得到圖案）']], { optional: true }),
