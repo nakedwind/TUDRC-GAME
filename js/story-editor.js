@@ -545,12 +545,17 @@ function fxBox(s) {
 function doorBox(s) {
   const stamps = (curMap()?.stamps || []).filter(st => { const t = tileMap.get(st.id); return t && (t.w || 1) * (t.h || 1) <= 16; });
   const holder = { v: Array.isArray(s.door) ? s.door.join(',') : '' };
+  const brokenHolder = { v: Array.isArray(s.brokenDoor?.at) ? s.brokenDoor.at.join(',') : '' };
   return h('div', {}, field('會開關的自動門（選地圖上的門圖章）', choose(holder, 'v', [['', '沒有'], ...stamps.map(st => [st.c + ',' + st.r, (tileMap.get(st.id)?.name || st.id) + '（' + st.c + ', ' + st.r + '）'])],
     { parse: v => { if (v) s.door = v.split(',').map(Number); else { delete s.door; delete s.doorAuto; } return v; } })),
     // doorAuto：不用每頁寫「門：打開／關上」，有人走到門前就自己打開、走開就關上（js/story-scene.js 的 DOOR_SENSE）
     s.door ? chk(s, 'doorAuto', '有人經過時自動打開、走開後關上') : null,
     // doorSfx：自動門開、關時播哪個音效（沒選＝自動門開關 storyDoor）
-    s.door ? field('自動門開關的音效', choose(s, 'doorSfx', [['', '自動門開關（預設）'], ...STORY_SFX.filter(([k]) => k !== 'storyDoor')], { optional: true })) : null);
+    s.door ? field('自動門開關的音效', choose(s, 'doorSfx', [['', '自動門開關（預設）'], ...STORY_SFX.filter(([k]) => k !== 'storyDoor')], { optional: true })) : null,
+    // brokenDoor：壞掉的門，門片固定開在那裡（open 0～1，0.5＝半開），不會自動開關、有人走過也不動
+    field('壞掉的門（固定開著，不會自動開關）', choose(brokenHolder, 'v', [['', '沒有'], ...stamps.map(st => [st.c + ',' + st.r, (tileMap.get(st.id)?.name || st.id) + '（' + st.c + ', ' + st.r + '）'])],
+      { parse: v => { if (v) s.brokenDoor = { at: v.split(',').map(Number), open: s.brokenDoor?.open ?? .5 }; else delete s.brokenDoor; return v; } })),
+    s.brokenDoor ? field('壞掉的門開多少（0＝關著、0.5＝半開、1＝全開）', num(s.brokenDoor, 'open', { min: 0, max: 1, step: .1 })) : null);
 }
 // BGM：bgm＝音樂檔路徑（放在 music/ 資料夾）、bgmVolume＝音量 0～1；劇情開始淡入、整段循環、結尾淡出
 let bgmTest = null;
@@ -738,6 +743,8 @@ function renderObj() {
       field('坐著時拿著的東西往左／往右幾像素（負＝往左；站起來就回原位）', num(ac, 'carrySitDx', { optional: true, step: 1, placeholder: '0' })),
       field('拿著的東西往上／往下幾像素（負＝往上）', num(ac, 'carryDy', { optional: true, step: 1, placeholder: '0' })),
       field('側面拿東西時往前／往身體幾像素（負＝往身體；面向左右會自動對調）', num(ac, 'carrySideDx', { optional: true, step: 1, placeholder: '0' })),
+      field('側面拿東西時往上／往下幾像素（負＝往上）', num(ac, 'carrySideDy', { optional: true, step: 1, placeholder: '0' })),
+      field('側面哭的時候，眼淚往臉前面／後面幾像素（負＝往後；面向左右會自動對調）', num(ac, 'tearsSideDx', { optional: true, step: 1, placeholder: '0' })),
       ac.sprite && field('餐盤（坐在餐桌前＝放在面前桌上；站起來走路＝端著一起走）', chk(ac, 'tray', '有餐盤')),
       ac.sprite && equipField(ac, 'head', '頭上戴的配件（服裝的配件，位置用服裝編輯器調的）'),
       ac.sprite && equipField(ac, 'face', '臉上戴的配件'),

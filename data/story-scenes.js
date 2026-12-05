@@ -2565,7 +2565,7 @@ const STORY_SCENES = {
     "next": "eldrin_memory04_2",
     "cameras": { "大廳": [19.5, 8, 2.6], "電梯": [22.3, 8, 3.1] },
     "portraits": { "艾德林": "eldrin_B" },
-    "actors": [{ "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "at": [14, 9.2], "dir": "right", "speed": 70, "carrySideDx": -6 }],
+    "actors": [{ "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "at": [14, 9.2], "dir": "right", "speed": 70, "carrySideDx": -11, "carrySideDy": 5 }],
     "beats": [
       {
         "speaker": "",
@@ -2616,11 +2616,12 @@ const STORY_SCENES = {
       [16.8, 8.8, 4.5, "#ff4a33", 0.8, "multiply", 2.6]
     ],
     "door": [15, 10],
+    "brokenDoor": { "at": [5, 10], "open": 0.5 },
     "doorAuto": true,
-    "cameras": { "電梯前": [25.5, 8, 2.4], "走廊": [9.8, 12.8, 2.6], "收容室前": [8, 11, 2.4], "右收容室前": [18, 11, 2.4], "房間": [17.5, 10, 2.4], "床邊": [16.6, 8.6, 3], "床邊左": [14.3, 8.4, 3.2] },
+    "cameras": { "電梯前": [25.5, 8, 2.4], "走廊": [9.8, 12.8, 2.6], "收容室前": [8, 11, 2.4], "毀房": [7.5, 10, 2.4], "毀房床邊": [6.6, 8.6, 3], "毀房床邊左": [4.3, 8.4, 3.2], "右收容室前": [18, 11, 2.4], "房間": [17.5, 10, 2.4], "床邊": [16.6, 8.6, 3], "床邊左": [14.3, 8.4, 3.2] },
     "portraits": { "艾德林": "eldrin_B", "諾亞": "noah_B", "工作人員": "mob_B" },
     "actors": [
-      { "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "at": [26.5, 7.3], "dir": "front", "speed": 70, "carrySideDx": -6 },
+      { "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "at": [26.5, 7.3], "dir": "front", "speed": 70, "carrySideDx": -11, "carrySideDy": 5, "tearsSideDx": 4 },
       { "id": "noah", "sprite": "noah_B", "name": "諾亞", "at": [22.7, 15.6], "dir": "left", "speed": 120, "hidden": true },
       { "id": "staff1", "sprite": "mob_B", "name": "工作人員", "at": [18.6, 13.5], "dir": "right", "speed": 70, "hidden": true },
       { "id": "staff2", "sprite": "mob_A", "name": "工作人員", "at": [17.4, 13.7], "dir": "right", "speed": 70, "hidden": true },
@@ -2679,7 +2680,18 @@ const STORY_SCENES = {
       { "speaker": "艾德林", "text": "他只是個孩子啊！！\n他只是……只是在等我回來而已……！", "wait": 0.4, "shout": { "eldrin": true } },
       { "speaker": "諾亞", "text": "我知道。我也跟他們說了……\n可是我只是個實習的，根本沒有人聽。", "wait": 0.4, "emote": { "noah": "drop" } },
       { "speaker": "艾德林", "text": "……是我的錯。", "wait": 0.5, "face": { "eldrin": "back" }, "emote": { "noah": "" } },
-      { "speaker": "艾德林", "text": "明明答應過他，很快就回來的……", "wait": 0.8, "tremble": { "eldrin": true } },
+      {
+        "speaker": "",
+        "text": "艾德林穿過半開的玻璃門，走進了房間。",
+        "wait": 0.4,
+        "camera": "毀房",
+        "move": { "eldrin": [7.2, 9.2] },
+        "via": { "eldrin": [[7.5, 13.2], [7.5, 11]] },
+        "straight": { "eldrin": true },
+        "holdAt": { "eldrin": [7.2, 9.2] }
+      },
+      { "speaker": "", "text": "床邊掉著一張紙，\n上面歪歪扭扭地，寫滿了艾德林的名字。", "wait": 0.8, "camera": "毀房床邊左", "face": { "eldrin": "left" }, "picture": "images/回憶場景/word_eldrin_practice.png" },
+      { "speaker": "艾德林", "text": "明明答應過他，很快就回來的……", "wait": 0.8, "camera": "毀房床邊", "picture": "", "tremble": { "eldrin": true } },
       { "speaker": "", "text": "", "wait": 0.4, "auto": 0.6, "screen": "black", "screenFade": 1.2, "tremble": { "eldrin": false } },
       {
         "speaker": "工作人員",
@@ -2711,8 +2723,7 @@ const STORY_SCENES = {
       { "speaker": "阿瓦倫", "text": "……艾……德林……", "wait": 0.6 },
       { "speaker": "阿瓦倫", "text": "……Noli… me… relinquere……", "foreign": true, "wait": 0.8 },
       { "speaker": "", "text": "艾德林還是聽不懂那句話。\n可是這一次，他好像懂了。", "wait": 0.6, "bgmLevel": { "vol": 0.2, "secs": 3 } },
-      { "speaker": "", "text": "床邊掉著一張紙，\n上面歪歪扭扭地，寫滿了艾德林的名字。", "wait": 0.8, "camera": "床邊左", "picture": "images/回憶場景/word_eldrin_practice.png" },
-      { "speaker": "艾德林", "text": "……嗯。我不會走了。", "wait": 0.6, "camera": "床邊", "picture": "", "emote": { "eldrin": "tears" } },
+      { "speaker": "艾德林", "text": "……嗯。我不會走了。", "wait": 0.6, "camera": "床邊", "emote": { "eldrin": "tears" } },
       { "speaker": "艾德林", "text": "不管是誰……\n我都不會再讓他們這樣對你了。", "wait": 0.6, "emote": { "eldrin": "" }, "eyes": { "kid": "closed" } },
       { "speaker": "艾德林", "text": "泡芙……等你醒來，我們一起吃喔。", "wait": 0.8 },
       { "speaker": "", "text": "", "wait": 0.5, "screen": "black", "screenFade": 3, "end": 3 }

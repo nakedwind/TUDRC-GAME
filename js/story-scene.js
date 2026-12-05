@@ -181,6 +181,14 @@ const StoryScene = (() => {
   }, DOOR_TIME = .8;
   // doorAuto（劇情設定「有人經過自動開關」）：有人走到門前這個範圍內就打開，走開就關上（單位：格，從門的下緣中間算）
   const DOOR_SENSE = { side: 1.3, up: 2.2, down: .8 };
+  // 壞掉的門（劇情設定 brokenDoor: { at: [欄, 列], open: 0～1 }）：門片固定開在那裡（0.5＝半開），不會自動開關、也不會被人觸發
+  //   畫法跟自動門一樣（DOOR_PANELS 的門片範圍）；例如艾德林回憶04 毀壞的收容室玻璃門
+  function findBrokenDoor(cfg) {
+    const b = cfg.brokenDoor; if (!b || !Array.isArray(b.at)) return null;
+    const stamp = (MAP.stamps || []).find(s => s.c === b.at[0] && s.r === b.at[1]); if (!stamp) return null;
+    const open = Math.max(0, Math.min(1, Number(b.open ?? .5)));
+    return { stamp, open, target: open, auto: false, broken: true, panels: DOOR_PANELS[stamp.id] || DOOR_PANELS.building };
+  }
   function findDoor(cfg) {
     if (!Array.isArray(cfg.door)) return null;
     const stamp = (MAP.stamps || []).find(s => s.c === cfg.door[0] && s.r === cfg.door[1]);
@@ -204,9 +212,9 @@ const StoryScene = (() => {
     }
     const s = dt / DOOR_TIME; d.open = d.open < d.target ? Math.min(d.target, d.open + s) : Math.max(d.target, d.open - s);
   }
-  const ownsStamp = s => !!state?.door && state.door.stamp === s;   // js/maploader.js 問：這張圖章由劇情自己畫嗎
-  function drawDoor() {
-    const d = state.door; if (!d) return;
+  const ownsStamp = s => !!state && ((!!state.door && state.door.stamp === s) || (!!state.brokenDoor && state.brokenDoor.stamp === s));   // js/maploader.js 問：這張圖章由劇情自己畫嗎
+  function drawDoor(d = state.door) {
+    if (!d) return;
     const s = d.stamp, t = mapTileById(s.id), img = t && tileImage(t); if (!readyImage(img)) return;
     const x = OX + s.c * CELL + (s.ox || 0), y = OY + s.r * CELL + (s.oy || 0), w = mapTileW(t) * CELL, h = mapTileH(t) * CELL;
     const iw = img.naturalWidth, ih = img.naturalHeight, sx = w / iw, sy = h / ih;
@@ -846,7 +854,7 @@ const StoryScene = (() => {
       playing: false, ending: false, ended: false, nextAt: 0, cameraKey, camera: [...(cfg.cameras?.[cameraKey] || [COLS / 2, ROWS / 2])],
       heal: false, hush: false, shake: 0, rumble: null, moteT: 0, boomT: cfg.opening?.firstExplosion ?? rnd(3, 6),
       openingBlack: Math.max(0, Number(cfg.opening?.black) || 0), openingFade: Math.max(.1, Number(cfg.opening?.fade) || 1.5), waitingForSound: false,
-      door: findDoor(cfg), party: { rain: false, rainAcc: 0, drift: [], bits: [], puffs: [] }, screen: null, endDelay: 1.4, baseZoom, zoom: camZoom(cfg.cameras?.[cameraKey], baseZoom), flash: null, zap: null };
+      door: findDoor(cfg), brokenDoor: findBrokenDoor(cfg), party: { rain: false, rainAcc: 0, drift: [], bits: [], puffs: [] }, screen: null, endDelay: 1.4, baseZoom, zoom: camZoom(cfg.cameras?.[cameraKey], baseZoom), flash: null, zap: null };
     VIEW_SCALE = state.zoom;
     if (typeof StoryWalk !== 'undefined') StoryWalk.reset();   // 自由行動、濃霧、亮過的壁燈：重播時從頭來
     if (cfg.lampsOn && typeof StoryWalk !== 'undefined') StoryWalk.lightAll();   // 劇情設定 lampsOn：地圖上的壁燈一開始就全部亮著
@@ -1684,7 +1692,9 @@ const StoryScene = (() => {
     } else if (a.emote === 'tears') {   // 哭泣：淚珠一顆顆從眼睛下面沿著臉頰滑下來、滴下去（不畫淚痕的直線）
       const eyes = a.dir === 'back' ? [] : a.dir === 'left' ? [TEARS.side[0]] : a.dir === 'right' ? [TEARS.side[1]] : TEARS.front;
       eyes.forEach(([ex, ey], i) => {
-        const [x, y] = spritePoint(a, ex, ey);
+        // tearsSideDx（角色欄位）：面向左右時，眼淚往臉的前面（正）／後面（負）挪幾像素；不同角色眼睛位置不一樣時用（TEARS 是照小阿瓦倫量的）
+        const tdx = (a.dir === 'left' ? -1 : a.dir === 'right' ? 1 : 0) * (Number(a.tearsSideDx) || 0);
+        const [x, y] = spritePoint(a, ex + tdx, ey);
         for (let k = 0; k < 2; k++) {   // 淚珠：前一段沿著臉頰慢慢滑，後一段掉下去變淡
           // 每一輪裡只有前面 life 那段在流，後面一小段空著：兩顆淚珠之間的距離會拉開一點
           const p = ((t * TEARS.speed + i * .37 + k * .5) % 1) / TEARS.life; if (p >= 1) continue;
@@ -1858,13 +1868,14 @@ const StoryScene = (() => {
     const small = readyImage(held) && isSmall;
     // carrySideDx：面向左右（側面）時，拿著的東西往前（正）／往身體這邊（負）挪幾像素（角色圖的像素）；面向左邊會自動左右對調
     const sideDx = (a.dir === 'right' ? 1 : a.dir === 'left' ? -1 : 0) * (Number(a.carrySideDx) || 0);
+    const sideDy = a.dir === 'right' || a.dir === 'left' ? Number(a.carrySideDy) || 0 : 0;   // carrySideDy：面向左右時，拿著的東西再往下（正）／往上（負）幾像素
     const sitDx = a.sitting ? Number(a.carrySitDx) || 0 : 0;   // carrySitDx：坐著時拿的東西往左（負）／往右（正）挪幾像素；站起來走路就回到原本的位置
     if (small) {   // 小道具（紅豆餅、紙袋…）：照原圖大小拿在手邊，位置跟劇情（改）的「手上」一樣（js/story-kai.js 的 HOLD_AT）
       const k = size / 64, [dx, dy] = HAND_AT[a.dir] || HAND_AT.front, hw = held.naturalWidth * k, hh = held.naturalHeight * k;
-      ctx.drawImage(held, Math.round((dx + sitDx + sideDx) * k - hw / 2), Math.round(size / 2 - 18 + (dy + (Number(a.carryDy) || 0)) * k - hh / 2), hw, hh);   // 畫布原點在身體中間，腳底在 size/2-18 的地方
+      ctx.drawImage(held, Math.round((dx + sitDx + sideDx) * k - hw / 2), Math.round(size / 2 - 18 + (dy + (Number(a.carryDy) || 0) + sideDy) * k - hh / 2), hw, hh);   // 畫布原點在身體中間，腳底在 size/2-18 的地方
     } else if (readyImage(held)) {
       const k = size / 64 * Math.min(1, 24 / Math.max(held.naturalWidth, held.naturalHeight)), hw = held.naturalWidth * k, hh = held.naturalHeight * k;   // 太大的圖（急救包）縮到手拿得住
-      ctx.drawImage(held, Math.round(-hw / 2 + (a.dir === 'left' ? -6 : a.dir === 'right' ? 6 : 0) * k + sitDx + sideDx * size / 64), Math.round(size * .14 + (Number(a.carryDy) || 0)), hw, hh);   // carryDy：拿著的東西往上（負）／往下（正）幾像素
+      ctx.drawImage(held, Math.round(-hw / 2 + (a.dir === 'left' ? -6 : a.dir === 'right' ? 6 : 0) * k + sitDx + sideDx * size / 64), Math.round(size * .14 + (Number(a.carryDy) || 0) + sideDy * size / 64), hw, hh);   // carryDy：拿著的東西往上（負）／往下（正）幾像素
     }
     ctx.restore();
     if (a.leak) drawSand(a);
@@ -1947,11 +1958,11 @@ const StoryScene = (() => {
     drawMapGround(ctx);
     if (typeof drawScorchMarks === 'function') drawScorchMarks(ctx);   // 雷擊焦痕
     if (typeof StoryFx !== 'undefined') StoryFx.drawMarks(ctx);   // 腐蝕的痕跡（角色欄位 corrode）：畫在地上、人的下面
-    if (!state.door?.panels.frame) drawDoor();   // 自動門畫在地面這層：從門裡走出來、走進去的人都在門前面
+    for (const d of [state.door, state.brokenDoor]) if (d && !d.panels.frame) drawDoor(d);   // 自動門畫在地面這層：從門裡走出來、走進去的人都在門前面
     const sortables = []; collectMapOccluders(ctx, sortables);
-    if (state.door?.panels.frame) {   // 連牆一起畫的門（收容觀察室）：照門的下緣跟人排前後——房間裡的人被牆擋住、門外的人在牆前面
-      const s = state.door.stamp, t = mapTileById(s.id);
-      if (t) sortables.push({ y: s.r * CELL + (s.oy || 0) + mapTileH(t) * CELL, draw: drawDoor });
+    for (const d of [state.door, state.brokenDoor]) if (d?.panels.frame) {   // 連牆一起畫的門（收容觀察室）：照門的下緣跟人排前後——房間裡的人被牆擋住、門外的人在牆前面
+      const s = d.stamp, t = mapTileById(s.id);
+      if (t) sortables.push({ y: s.r * CELL + (s.oy || 0) + mapTileH(t) * CELL, draw: () => drawDoor(d) });
     }
     // 電梯（關著／開著／開關門動畫，js/maploader.js）：排在它後面那面牆的前面、站在電梯門口的人後面
     // 站在電梯裡的人（腳在電梯圖範圍內）：跟電梯一起畫——電梯開著＝本體 → 人 → 滑動中的門片（人在門片裡面、電梯上面）；關著＝人被門擋住
