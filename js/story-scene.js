@@ -1011,7 +1011,7 @@ const StoryScene = (() => {
     if (Number(beat.shake) > 0 && !state.skipping) state.shake = Math.max(state.shake, Number(beat.shake));
     for (const [id, p] of Object.entries(beat.place || {})) {   // 瞬間移到某處（黑幕轉場時用）
       const a = actor(id); if (!a) continue;
-      a.hidden = false; a.alpha = 1; a.fading = a.exiting = false; a.target = null; a.path = []; a.x = p[0] * CELL; a.y = p[1] * CELL; a.sitting = null;
+      a.hidden = false; a.alpha = 1; a.fading = a.exiting = false; a.target = null; a.path = []; a.x = p[0] * CELL; a.y = p[1] * CELL; a.sitting = null; a.moving = false; a.pace = null;   // 瞬移後站好：原本在走路（例如來回走）的話要停下腳步，不然會原地一直踏步
     }
     for (const [id, v] of Object.entries(beat.speed || {})) { const a = actor(id); if (a && Number(v) > 0) { a.speed = Number(v); if (a.trail) a.trailSpeed = Number(v); } }   // 正在跟著別人的人：這就是他之後的速度（對方加速、他照這個速度走，就會被甩開）
     for (const [id, v] of Object.entries(beat.tremble || {})) { const a = actor(id); if (a) a.tremble = !!v; }
