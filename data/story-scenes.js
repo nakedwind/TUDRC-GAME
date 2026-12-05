@@ -2773,7 +2773,8 @@ const STORY_SCENES = {
     ],
     "brokenDoor": { "at": [5, 10], "open": 0.7 },
     "footsteps": "echo",
-    "footstepVolume": 2
+    "footstepVolume": 2,
+    "hideStamps": [[17, 8]]
   },
   "eldrin_memory05_1": {
     "map": "map_story_b4_containment_ruined",

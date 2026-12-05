@@ -212,7 +212,9 @@ const StoryScene = (() => {
     }
     const s = dt / DOOR_TIME; d.open = d.open < d.target ? Math.min(d.target, d.open + s) : Math.max(d.target, d.open - s);
   }
-  const ownsStamp = s => !!state && ((!!state.door && state.door.stamp === s) || (!!state.brokenDoor && state.brokenDoor.stamp === s));   // js/maploader.js 問：這張圖章由劇情自己畫嗎
+  // 這段劇情不顯示的物件（劇情設定 hideStamps: [[欄, 列], …]）：同一張地圖給好幾段劇情用時，某段還不該出現的東西（例如回憶05才搬進來的椅子）
+  const hiddenStamp = s => (state.cfg.hideStamps || []).some(a => Array.isArray(a) && a[0] === s.c && a[1] === s.r);
+  const ownsStamp = s => !!state && ((!!state.door && state.door.stamp === s) || (!!state.brokenDoor && state.brokenDoor.stamp === s) || hiddenStamp(s));   // js/maploader.js 問：這張圖章由劇情自己畫嗎
   function drawDoor(d = state.door) {
     if (!d) return;
     const s = d.stamp, t = mapTileById(s.id), img = t && tileImage(t); if (!readyImage(img)) return;

@@ -559,7 +559,22 @@ function doorBox(s) {
     // brokenDoor：壞掉的門，門片固定開在那裡（open 0～1，0.5＝半開），不會自動開關、有人走過也不動
     field('壞掉的門（固定開著，不會自動開關）', choose(brokenHolder, 'v', [['', '沒有'], ...stamps.map(st => [st.c + ',' + st.r, (tileMap.get(st.id)?.name || st.id) + '（' + st.c + ', ' + st.r + '）'])],
       { parse: v => { if (v) s.brokenDoor = { at: v.split(',').map(Number), open: s.brokenDoor?.open ?? .5 }; else delete s.brokenDoor; return v; } })),
-    s.brokenDoor ? field('壞掉的門開多少（0＝關著、0.5＝半開、1＝全開）', num(s.brokenDoor, 'open', { min: 0, max: 1, step: .1 })) : null);
+    s.brokenDoor ? field('壞掉的門開多少（0＝關著、0.5＝半開、1＝全開）', num(s.brokenDoor, 'open', { min: 0, max: 1, step: .1 })) : null,
+    hideStampsBox(s));
+}
+// hideStamps：這段劇情不顯示的地圖物件 [[欄, 列], …]；同一張地圖給好幾段劇情用時，讓某段先不出現某個東西
+function hideStampsBox(s) {
+  const all = curMap()?.stamps || [];
+  const label = st => (tileMap.get(st.id)?.name || st.id) + '（' + st.c + ', ' + st.r + '）';
+  const list = Array.isArray(s.hideStamps) ? s.hideStamps : [];
+  const pick = { v: '' };
+  return h('div', { style: 'margin-top:8px' }, h('b', { style: 'display:block' }, '🙈 這段不顯示的物件'),
+    h('p', { class: 'note' }, '地圖上有、但這段劇情還不該出現的東西（例如之後的回憶才搬進來的椅子），選了就不畫。'),
+    ...list.map((a, i) => h('div', { class: 'row', style: 'font-size:12px' },
+      (() => { const st = all.find(x => x.c === a[0] && x.r === a[1]); return st ? label(st) : '（' + a.join(', ') + '）地圖上找不到'; })(),
+      h('button', { type: 'button', class: 'small danger', onclick: () => { list.splice(i, 1); if (!list.length) delete s.hideStamps; commit(); } }, '×'))),
+    field('＋ 加一個不顯示的物件', choose(pick, 'v', [['', '（選地圖上的物件）'], ...all.filter(st => !list.some(a => a[0] === st.c && a[1] === st.r)).map(st => [st.c + ',' + st.r, label(st)])],
+      { parse: v => { if (v) { (s.hideStamps || (s.hideStamps = [])).push(v.split(',').map(Number)); } return ''; } })));
 }
 // BGM：bgm＝音樂檔路徑（放在 music/ 資料夾）、bgmVolume＝音量 0～1；劇情開始淡入、整段循環、結尾淡出
 let bgmTest = null;
