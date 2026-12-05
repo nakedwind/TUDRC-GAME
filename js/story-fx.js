@@ -7,6 +7,8 @@
    ・角色身上纏著黑霧（角色欄位 miasma: true）：人變成暗暗的影子，身邊一直有黑霧繞著轉、往上冒
        miasma: 'aura'＝只有黑霧繞著轉、往上冒，人照樣看得清楚（沒有紅眼睛）
    ・腐蝕的痕跡（角色欄位 corrode: true）：走過的地方留下一個個冒泡的腐蝕腳印，站著不動時腳底也一直有一灘，過一陣子慢慢淡掉
+       corrode: 'spot'＝只冒出一小塊、固定在同一個地方不會擴散也不會消失（例如回憶05 床單上的一小塊腐蝕），黑霧照常從身上冒
+   ・黑霧多寡（角色欄位 miasmaAmount: 0～1）：身上冒的霧團數量，0.5＝少一半
    ・一大團黑霧（puff）：自由行動「走到就觸發」設了黑霧位置時，在那裡突然冒出一大團（嚇人用）
    特效都畫在黑幕上面（暗的地方也看得到）。 */
 const StoryFx = (() => {
@@ -28,8 +30,12 @@ const StoryFx = (() => {
   //   calm＝黑霧濃淡（miasmaLevel）低於這個就不再留新的腐蝕（被安撫、控制住了）
   //   side＝左右腳錯開多少（像素）、cracks＝要不要畫裂痕（遊戲裡的腐蝕有，劇情腳印先不要）、liquid＝遊戲的畫法沒載入時用的顏色（樣子和顏色照遊戲裡阿瓦倫攻擊的腐蝕，見 js/attack-fx.js 的 SCORCH）
   const CORRODE = { step: 18, life: 7, r: [6.4, 9.2], under: 18, side: 6, cracks: false, calm: .5, liquid: [22, 12, 30] };
+  // 一小塊固定的腐蝕（corrode: 'spot'）：r＝多大（像素，橫的半徑）、grow＝花幾秒從一點滲開到這麼大、dx／dy＝離角色腳底中心往右／往下幾像素
+  //   core＝中間深色、rim＝邊緣透出的紫光（R, G, B）、bubbles＝表面一直有幾顆小泡泡冒出來破掉
+  const SPOT = { r: 7, grow: 1.6, dx: 4, dy: 2, core: [26, 10, 34], rim: [150, 70, 210], bubbles: 3 };
 
   let cfg = null, T = 0, sparks = [], glints = [], puffs = [], miasmaT = 0, marks = [];
+  const spots = new Map();   // corrode: 'spot' 的角色 → 那一塊腐蝕（冒出來就固定在那裡）
   const walked = new Map();   // 每個會留腐蝕痕跡的角色：上一個腳印的位置、下一步是左腳還是右腳
   const woke = new Map();   // 已經被看到的閃爍範圍 → 從什麼時候開始亮
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -38,7 +44,7 @@ const StoryFx = (() => {
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
   const areas = () => (Array.isArray(cfg?.shimmer) ? cfg.shimmer : []).filter(s => Array.isArray(s?.at) && s.at.length === 4);
 
-  function reset(sceneCfg) { cfg = sceneCfg || null; T = 0; sparks = []; glints = []; puffs = []; miasmaT = 1.2; woke.clear(); marks = []; walked.clear(); }
+  function reset(sceneCfg) { cfg = sceneCfg || null; T = 0; sparks = []; glints = []; puffs = []; miasmaT = 1.2; woke.clear(); marks = []; walked.clear(); spots.clear(); }
   // 鏡頭聚焦到這一點（格）：範圍裡有設 wake 的閃爍開始亮起來
   function wake(c, r) { for (const s of areas()) { const [x, y, w, h] = s.at; if (c >= x - 1 && c <= x + w + 1 && r >= y - 1 && r <= y + h + 1 && !woke.has(s)) woke.set(s, T); } }
   function areaLevel(s) {   // 這一塊現在多亮（0～1）
@@ -97,7 +103,12 @@ const StoryFx = (() => {
   function stepMarks(dt, actors) {
     for (const m of marks) { m.t += dt; m.glow.t = m.life - m.t; }
     marks = marks.filter(m => m.t < m.life);
+    for (const s of spots.values()) s.t += dt;
     for (const a of actors || []) {
+      if (a.corrode === 'spot') {   // 一小塊固定的腐蝕：黑霧第一次濃到 calm 以上才冒出來，之後就一直留在原地
+        if (!spots.has(a) && !a.hidden && level(a) >= CORRODE.calm) spots.set(a, makeSpot(a));
+        continue;
+      }
       if (!a.corrode || a.hidden || level(a) < CORRODE.calm) { walked.delete(a); continue; }   // 黑霧淡到 calm 以下（被安撫了）：不再留新的腐蝕
       const fx = a.x, fy = a.y + 15, fog = !!a.miasma;   // 腳底
       let w = walked.get(a);
@@ -111,10 +122,39 @@ const StoryFx = (() => {
       }
     }
   }
+  // 一小塊腐蝕的形狀：不規則的一攤（邊緣一圈高低不平），位置照角色當下的腳底＋SPOT.dx／dy
+  function makeSpot(a) {
+    const n = 14, edge = Array.from({ length: n }, () => rnd(.72, 1.12));
+    return { owner: a, x: a.x + (Number(a.corrodeDx) || 0) + SPOT.dx, y: a.y + 15 + (Number(a.corrodeDy) || 0) + SPOT.dy, t: 0, edge,
+      bubbles: Array.from({ length: SPOT.bubbles }, () => ({ ph: Math.random(), sp: rnd(.5, .9), a: Math.random() * Math.PI * 2, d: rnd(.1, .6) })) };
+  }
+  function spotPath(g, s, R) {   // 照 edge 畫一圈平滑的不規則形狀（扁的，躺在床單上）
+    const n = s.edge.length, pt = i => { const k = s.edge[(i + n) % n], ang = (i / n) * Math.PI * 2; return [s.x + Math.cos(ang) * R * k, s.y + Math.sin(ang) * R * k * .62]; };
+    g.beginPath();
+    for (let i = 0; i <= n; i++) { const [x0, y0] = pt(i), [x1, y1] = pt(i + 1), mx = (x0 + x1) / 2, my = (y0 + y1) / 2; if (!i) g.moveTo(mx, my); else g.quadraticCurveTo(x0, y0, mx, my); }
+    g.closePath();
+  }
+  function drawSpot(g, s) {
+    const grow = Math.min(1, s.t / SPOT.grow), R = SPOT.r * (1 - Math.pow(1 - grow, 2)) + .5;   // 從一點慢慢滲開，越到後面越慢
+    const pulse = .5 + .5 * Math.sin(T * 2.2 + s.edge[0] * 9);   // 紫光一明一暗
+    g.save();
+    g.globalAlpha = Math.min(1, s.t / .4);
+    spotPath(g, s, R * 1.25); g.fillStyle = rgba(SPOT.rim, .18 + .12 * pulse); g.fill();   // 外圈：床單被侵蝕、透出淡淡紫光
+    spotPath(g, s, R); g.fillStyle = rgba(SPOT.core, .92); g.fill();   // 中間：深色的腐蝕
+    g.lineWidth = 1; g.strokeStyle = rgba(SPOT.rim, .35 + .25 * pulse); g.stroke();
+    spotPath(g, s, R * .45); g.fillStyle = rgba(SPOT.rim, .12 + .1 * pulse); g.fill();   // 中心一點濕濕的反光
+    if (grow >= 1) for (const b of s.bubbles) {   // 小泡泡：從表面冒出來、變大、破掉，再換個地方冒
+      const p = (T * b.sp + b.ph) % 1, x = s.x + Math.cos(b.a + Math.floor(T * b.sp + b.ph)) * R * b.d, y = s.y + Math.sin(b.a) * R * b.d * .5;
+      g.globalAlpha = Math.sin(p * Math.PI) * .8; g.beginPath(); g.arc(x, y, .6 + p * 1.4, 0, Math.PI * 2);
+      g.strokeStyle = rgba(SPOT.rim, .9); g.lineWidth = .8; g.stroke();
+    }
+    g.restore();
+  }
   const markAlpha = m => { const k = m.t / m.life; return Math.min(1, m.t / .25) * (k < .7 ? 1 : 1 - (k - .7) / .3) * (m.under ? .75 : .9); };   // 0.25 秒浮現、最後三成時間淡掉
   // owner 沒填：畫地上的痕跡（躺在床上的人留的不畫）；owner 填角色：只畫這個人的（躺床的人：畫在床上、人的下面，不然會被床蓋住）
   const inBed = a => !!a?.sitting?.bed;
   function drawMarks(g, owner) {
+    for (const s of spots.values()) if (owner ? s.owner === owner : !inBed(s.owner)) drawSpot(g, s);
     if (!marks.length) return;
     for (const m of marks) {
       if (owner ? m.owner !== owner : inBed(m.owner)) continue;
@@ -196,14 +236,18 @@ const StoryFx = (() => {
     g.save();
     // 每團霧：從身體周圍冒出來 → 一邊左右晃一邊往上飄、慢慢變大 → 淡掉消失，接著在別的位置重新冒出來
     const rnd = s => { const v = Math.sin(s) * 43758.5453; return v - Math.floor(v); };   // 固定的亂數（同一輪同一團位置不變）
-    for (let i = 0; i < (a.corrode ? 0 : AURA.blobs); i++) {   // 有腐蝕痕跡的角色：黑霧改從地上的痕跡冒（drawMarkFog），身上不另外冒
-      const t = T / AURA.life + i / AURA.blobs, p = t % 1, seed = i * 7.13 + Math.floor(t) * 3.71;
+    // 有腐蝕腳印的角色：黑霧改從地上的痕跡冒（drawMarkFog），身上不另外冒；只有一小塊腐蝕（'spot'）的照常從身上冒
+    // miasmaAmount（角色欄位，0～1）：霧團數量，0.5＝少一半
+    const amt = Number.isFinite(Number(a.miasmaAmount)) && a.miasmaAmount !== '' ? Math.max(0, Math.min(1, Number(a.miasmaAmount))) : 1;
+    const blobs = a.corrode && a.corrode !== 'spot' ? 0 : Math.round(AURA.blobs * amt);
+    for (let i = 0; i < blobs; i++) {
+      const t = T / AURA.life + i / blobs, p = t % 1, seed = i * 7.13 + Math.floor(t) * 3.71;
       const sx = cx + (rnd(seed) - .5) * R * 2.2, sy = cy + R * (.1 + rnd(seed + 1) * 1.1);   // 冒出來的位置：身體周圍、偏下半身
       const x = sx + Math.sin(p * 3.2 + seed) * R * AURA.sway, y = sy - p * size * AURA.rise;
       drawBlob(g, x, y, R * (.45 + .5 * p), AURA.ring * Math.sin(p * Math.PI) * lv);   // 一開始淡淡浮現、中間最濃、最後淡掉
     }
     const aura = a.miasma === 'aura';   // 只有黑霧：身體中間那團淡一點、不畫紅眼睛，人才看得清楚
-    drawBlob(g, cx, cy, R * 1.6, (aura ? AURA.center * .35 : AURA.center) * lv);
+    drawBlob(g, cx, cy, R * 1.6, (aura ? AURA.center * .35 : AURA.center) * lv * amt);
     const k = size / 64, glow = (.55 + .3 * Math.sin(T * 2.3)) * lv;   // 紅眼睛：一明一暗
     for (const [px, py] of aura ? [] : AURA.eyes[a.dir] || []) {
       const x = a.x + (px - 32) * k, y = a.y + 18 - size + py * k, rg = g.createRadialGradient(x, y, 0, x, y, 4);
@@ -226,5 +270,5 @@ const StoryFx = (() => {
     drawMarkFog(g, size);
     for (const a of actors || []) if (a.miasma && !a.hidden) drawAura(g, a, size);
   }
-  return { SHIMMER, MIASMA, AURA, CORRODE, reset, wake, burst, update, draw, drawMarks, darkFilter: () => `brightness(${AURA.dark}) saturate(.4)` };
+  return { SHIMMER, MIASMA, AURA, CORRODE, SPOT, reset, wake, burst, update, draw, drawMarks, darkFilter: () => `brightness(${AURA.dark}) saturate(.4)` };
 })();

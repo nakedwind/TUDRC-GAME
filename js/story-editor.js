@@ -791,7 +791,11 @@ function renderObj() {
       field('身上的黑霧', choose({ v: ac.miasma === true ? 'shadow' : ac.miasma || '' }, 'v', [['', '沒有'], ['shadow', '全身纏著黑霧（人變成暗暗的影子、紅眼睛，看不清楚是誰）'], ['aura', '黑霧繞著身體轉（人照樣看得清楚）']],
         { parse: v => { if (v === 'shadow') ac.miasma = true; else if (v) ac.miasma = v; else delete ac.miasma; return v; } })),
       ac.miasma && field('黑霧一開始的濃淡（0～1，空白＝1 照常；填 0＝一開始看不到，之後用演出「黑霧濃淡」冒出來）', num(ac, 'miasmaLevel', { optional: true, step: .05, placeholder: '1' })),
-      chk(ac, 'corrode', '腳底有腐蝕的痕跡（走過的地方留下冒泡的腳印，站著時腳底也有一灘）'),
+      ac.miasma && field('黑霧多寡（0～1，空白＝1 照常；0.5＝霧團少一半）', num(ac, 'miasmaAmount', { optional: true, min: 0, max: 1, step: .1, placeholder: '1' })),
+      // corrode：true＝走過留下冒泡的腳印、站著腳底一灘（會一直冒、會淡掉）；'spot'＝只冒出一小塊，固定在同一個地方（js/story-fx.js 的 SPOT）
+      field('腐蝕的痕跡', choose({ v: ac.corrode === true ? 'feet' : ac.corrode || '' }, 'v', [['', '沒有'], ['feet', '腳底有腐蝕（走過留下冒泡的腳印，站著時腳底也有一灘，會一直冒）'], ['spot', '只冒出一小塊（固定在同一個地方，不擴散、不消失；黑霧濃到一半以上才冒出來）']],
+        { parse: v => { if (v === 'feet') ac.corrode = true; else if (v) ac.corrode = v; else delete ac.corrode; return v; } })),
+      ac.corrode === 'spot' && h('span', { class: 'row', style: 'font-size:12px' }, '那一小塊的位置微調：往右', num(ac, 'corrodeDx', { optional: true, step: 1, placeholder: '0' }), '往下', num(ac, 'corrodeDy', { optional: true, step: 1, placeholder: '0' }), '像素'),
       field('跟在別人後面時離多近（格，空白＝1.5 格；用在演出「跟在後面」）', num(ac, 'trailGap', { optional: true, step: .1, placeholder: '1.5' })),
       del('這個角色', () => s.actors.splice(i, 1)));
   } else if (kind === 'wounded') {
