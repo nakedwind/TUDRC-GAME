@@ -2476,24 +2476,28 @@ const STORY_SCENES = {
       { "speaker": "", "text": "", "wait": 0.3, "auto": 0.4, "screen": "black", "screenFade": 1 },
       {
         "speaker": "",
-        "text": "玻璃後面，孩子還是一個人來回走著。",
+        "text": "玻璃門後面，孩子站在門前，\n一下、一下地拍著門。",
         "wait": 0.6,
         "camera": "收容室前",
         "screen": "clear",
         "screenFade": 1.2,
-        "place": { "eldrin": [9.4, 13.3] },
-        "face": { "eldrin": "back" }
+        "place": { "eldrin": [9.4, 13.3], "kid": [7.5, 10.25] },
+        "face": { "eldrin": "back", "kid": "front" },
+        "knock": { "kid": 12 }
       },
       {
         "speaker": "",
         "text": "艾德林打開門，走了進去。",
         "wait": 0.6,
-        "move": { "eldrin": [7.5, 11.2] },
+        "move": { "eldrin": [7.5, 11.2], "kid": [7.5, 9.7] },
         "via": { "eldrin": [[7.5, 13.4]] },
-        "straight": { "eldrin": true },
+        "straight": { "eldrin": true, "kid": true },
+        "backstep": { "kid": true },
+        "moveDelay": { "kid": 1.7 },
+        "speed": { "kid": 20 },
         "holdAt": { "eldrin": [7.5, 11.2] }
       },
-      { "speaker": "小孩子", "text": "……！", "wait": 0.4, "camera": "房間", "move": { "kid": [7.5, 10.3] }, "face": { "eldrin": "back" } },
+      { "speaker": "小孩子", "text": "……！", "wait": 0.4, "camera": "房間", "speed": { "kid": 60 }, "face": { "eldrin": "back", "kid": "front" } },
       {
         "speaker": "",
         "text": "艾德林一靠近，\n纏在孩子身上的黑霧，就慢慢淡了下來。",

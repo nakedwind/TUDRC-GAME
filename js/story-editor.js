@@ -836,7 +836,7 @@ function renameActor(s, old, v) {   // 主要角色改 id：對話演出裡的�
 
 // ---- 右邊：對話與演出 ----
 // 每頁可以指名角色的演出（同一個人一頁只能有一筆）
-const ACTOR_ACTS = ['move', 'exit', 'place', 'via', 'straight', 'hide', 'show', 'trail', 'pace', 'sit', 'knock', 'miasmaLevel', 'holdAt', 'face', 'eyes', 'speed', 'moveDelay', 'tremble', 'punch', 'leak', 'pop', 'blow', 'shout', 'hop', 'carry', 'gun', 'shield', 'down', 'charge', 'fight', 'emote', 'bubble', 'tug', 'tie', 'flash'];
+const ACTOR_ACTS = ['move', 'exit', 'place', 'via', 'straight', 'backstep', 'hide', 'show', 'trail', 'pace', 'sit', 'knock', 'miasmaLevel', 'holdAt', 'face', 'eyes', 'speed', 'moveDelay', 'tremble', 'punch', 'leak', 'pop', 'blow', 'shout', 'hop', 'carry', 'gun', 'shield', 'down', 'charge', 'fight', 'emote', 'bubble', 'tug', 'tie', 'flash'];
 // 每頁指名怪物的演出（monsterMove 走位、monsterPose 姿勢、swallow 吞掉哪個角色）
 const MONSTER_ACTS = ['monsterMove', 'monsterPose', 'swallow', 'monsterWander', 'preyKick', 'spit'];
 const MONSTER_POSES = [['', '站好（一般站姿、走路圖）'], ['smile', '笑（笑臉圖交替）'], ['attack', '張嘴（朝最近的人）']];
@@ -906,14 +906,16 @@ function beatBody(s, b, i) {
   const whoSelect = (map, id) => h('select', { onchange: e => { const v = e.target.value; const hasVia = (map === b.move || map === b.exit) && b.via?.[id];
       if (!swap(map, id, v, actorName(v))) { e.target.value = id; return; }
       if (hasVia && !b.via[v]) { b.via[v] = b.via[id]; delete b.via[id]; commit(); }
-      if ((map === b.move || map === b.exit) && b.straight?.[id] && !b.straight[v]) { b.straight[v] = true; delete b.straight[id]; commit(); } } },
+      if ((map === b.move || map === b.exit) && b.straight?.[id] && !b.straight[v]) { b.straight[v] = true; delete b.straight[id]; commit(); }
+      if (map === b.move && b.backstep?.[id] && !b.backstep[v]) { b.backstep[v] = true; delete b.backstep[id]; commit(); } } },
     s.actors.map(a => h('option', { value: a.id, ...(a.id === id ? { selected: true } : {}) }, a.name || a.id)));
   const monSelect = (map, id) => h('select', { onchange: e => { if (!swap(map, id, e.target.value, e.target.value)) e.target.value = id; } },
     s.monsters.map(m => h('option', { value: m.id, ...(m.id === id ? { selected: true } : {}) }, m.id)));
   const many = (key, title, make, sel = whoSelect) => { for (const id of Object.keys(b[key] || {})) acts.append(h('div', { class: 'act' }, h('b', {}, title), sel(b[key], id), make(id),
     xBtn(() => { delete b[key][id]; if (!Object.keys(b[key]).length) delete b[key];
       if ((key === 'move' || key === 'exit') && b.via?.[id] && !b.move?.[id] && !b.exit?.[id]) { delete b.via[id]; if (!Object.keys(b.via).length) delete b.via; }
-      if ((key === 'move' || key === 'exit') && b.straight?.[id] && !b.move?.[id] && !b.exit?.[id]) { delete b.straight[id]; if (!Object.keys(b.straight).length) delete b.straight; } }))); };
+      if ((key === 'move' || key === 'exit') && b.straight?.[id] && !b.move?.[id] && !b.exit?.[id]) { delete b.straight[id]; if (!Object.keys(b.straight).length) delete b.straight; }
+      if (key === 'move' && b.backstep?.[id]) { delete b.backstep[id]; if (!Object.keys(b.backstep).length) delete b.backstep; } }))); };
   // 走位／離場的經過點：角色會先依序走過這些點，最後才到終點（不是只能兩點一線）
   const viaRows = (id, kind) => {
     const list = b.via?.[id] || [], out = [];
@@ -930,6 +932,10 @@ function beatBody(s, b, i) {
       h('label', { class: 'row', style: 'flex-basis:100%;padding-left:62px;order:1;font-size:12px' }, h('input', { type: 'checkbox', checked: !!b.straight?.[id],
         onchange: e => { if (e.target.checked) (b.straight = b.straight || {})[id] = true; else if (b.straight) { delete b.straight[id]; if (!Object.keys(b.straight).length) delete b.straight; } commit(); } }),
         '直直走（照經過點走直線，不自動繞開擋路的東西）'));
+    // 倒退走：走位時不轉身，維持原本面向的方向往後退（例如面對走進來的人一步步後退）；只有「走位」有
+    if (kind !== 'exit') out.push(h('label', { class: 'row', style: 'flex-basis:100%;padding-left:62px;order:1;font-size:12px' }, h('input', { type: 'checkbox', checked: !!b.backstep?.[id],
+      onchange: e => { if (e.target.checked) (b.backstep = b.backstep || {})[id] = true; else if (b.backstep) { delete b.backstep[id]; if (!Object.keys(b.backstep).length) delete b.backstep; } commit(); } }),
+      '倒退走（不轉身，面向原本的方向往後退；會停下敲玻璃）'));
     return out;
   };
   const mon = (key, title, make) => many(key, title, make, monSelect);

@@ -1056,7 +1056,8 @@ const StoryScene = (() => {
     for (const id of [...Object.keys(beat.move || {}), ...Object.keys(beat.exit || {}), ...Object.keys(beat.place || {})]) { const a = actor(id); if (a?.trail && !(beat.trail && id in beat.trail)) stopTrail(a); }   // 自己走位／離場／瞬移：不再跟著別人
     // 晚幾秒才走（每頁 moveDelay: { 角色id: 幾秒 }）：這頁的走位／離場先在原地等這麼多秒才起步（例如一個人先跑、另一個慢一拍才追）
     const walkHold = id => state.skipping ? 0 : Math.max(0, Number(beat.moveDelay?.[id]) || 0);
-    for (const [id, p] of Object.entries(beat.move || {})) { const a = actor(id); if (!a) continue; a.pace = null; show(a); rise(a); a.exiting = false; a.walkHold = walkHold(id); walkTo(a, p, beat.via?.[id], beat.straight?.[id]); }
+    // 倒退走（每頁 backstep: { 角色id: true }）：這頁的走位維持原本面向的方向往後退（例如有人走進來、面對著他一步步後退），也會停下敲玻璃
+    for (const [id, p] of Object.entries(beat.move || {})) { const a = actor(id); if (!a) continue; a.pace = null; show(a); rise(a); a.exiting = false; a.walkHold = walkHold(id); a.backstep = !!beat.backstep?.[id]; if (a.backstep) a.knock = null; walkTo(a, p, beat.via?.[id], beat.straight?.[id]); }
     // exitSfx（離場音效）：這頁離場的人真的走到、開始淡出的那一刻才播（例如關門聲）——人還在路上就翻頁也不會先響
     for (const [id, p] of Object.entries(beat.exit || {})) { const a = actor(id); if (!a) continue; show(a); rise(a); a.exiting = true; a.walkHold = walkHold(id); a.exitSfx = beat.exitSfx || ''; walkTo(a, p, beat.via?.[id], beat.straight?.[id]); }   // 走到那裡後淡出消失（走進門裡）
     for (const [id, who] of Object.entries(beat.trail || {})) {   // 跟在後面：先隱藏的人會淡入出現；空白＝不跟了，停在原地
@@ -1064,7 +1065,7 @@ const StoryScene = (() => {
       if (a.trail) stopTrail(a);
       if (who && actor(who)) { show(a); rise(a); a.exiting = false; a.target = null; a.path = []; a.trail = who; }
     }
-    // 走過去坐下（每頁 sit: { 角色id: [椅子的欄, 列] }，空白＝站起來）：先走到椅子的後面（照椅子的方向），再坐上去
+    // 走過去坐下（每頁 sit: { 角色id: [椅子的欄, 列] }，空白＝站起來）：先走到椅子旁邊（照椅子的方向），再像遊戲裡坐椅子一樣「咻」一下直接坐上去
     for (const [id, v] of Object.entries(beat.sit || {})) {
       const a = actor(id); if (!a) continue;
       if (a.trail) stopTrail(a);
@@ -1073,9 +1074,9 @@ const StoryScene = (() => {
       const seat = seatAt(v); if (!seat) continue;
       show(a); a.walkHold = walkHold(id);
       const [ox, oy] = SIT.from[seat.dir] || [0, SIT.back], sx = seat.x / CELL, sy = seat.y / CELL;
-      walkTo(a, [sx + ox, sy + oy], beat.via?.[id]); a.path.push([seat.x, seat.y]);   // 最後一小段直直走到椅子上
-      if (!a.target) a.target = a.path.shift();
+      walkTo(a, [sx + ox, sy + oy], beat.via?.[id]);   // 走到椅子旁邊就好；到了由 sitDown 直接移到座位上（跟遊戲 js/game.js 的 toggleSit 一樣）
       a.sitOnArrive = seat;
+      if (!a.target) sitDown(a);   // 本來就站在椅子旁邊：馬上坐下
     }
     if ('follow' in beat) {
       state.follow = beat.follow || null;
@@ -1477,8 +1478,8 @@ const StoryScene = (() => {
         const dx = a.target[0] - a.x, dy = a.target[1] - a.y, d = Math.hypot(dx, dy), step = dt * (a.speed || 26);
         a.moving = d > step;
         if (a.exiting && a.exitSfx && !a.path?.length && d <= (a.speed || 26) * EXIT_SFX_LEAD) { if (typeof SFX !== 'undefined') SFX.play(a.exitSfx, 1, a.exitSfx + ':story-exit'); a.exitSfx = ''; }   // 離場音效：最後一小段路、快到門口時播
-        if (d <= step) { [a.x, a.y] = a.target; a.target = a.path?.shift() || null; if (!a.target) { if (a.exiting) { a.fading = true; if (a.exitSfx && typeof SFX !== 'undefined') SFX.play(a.exitSfx, 1, a.exitSfx + ':story-exit'); a.exitSfx = ''; } else { a.dir = arriveFace(a) || a.dir; if (a.sitOnArrive) sitDown(a); } } }   // 離場（exit）的人走到後維持走路的方向淡出，不轉身
-        else { a.x += dx / d * step; a.y += dy / d * step; a.dir = Math.abs(dx) > Math.abs(dy) ? dx < 0 ? 'left' : 'right' : dy < 0 ? 'back' : 'front'; }
+        if (d <= step) { [a.x, a.y] = a.target; a.target = a.path?.shift() || null; if (!a.target) { if (a.exiting) { a.fading = true; if (a.exitSfx && typeof SFX !== 'undefined') SFX.play(a.exitSfx, 1, a.exitSfx + ':story-exit'); a.exitSfx = ''; } else { a.backstep = false; a.dir = arriveFace(a) || a.dir; if (a.sitOnArrive) sitDown(a); } } }   // 離場（exit）的人走到後維持走路的方向淡出，不轉身
+        else { a.x += dx / d * step; a.y += dy / d * step; if (!a.backstep) a.dir = Math.abs(dx) > Math.abs(dy) ? dx < 0 ? 'left' : 'right' : dy < 0 ? 'back' : 'front'; }   // 倒退走的人不轉身
       }
       for (const a of state.actors) {
         tickActorBlink(a, dt);
