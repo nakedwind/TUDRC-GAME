@@ -5,10 +5,9 @@
 程式名稱：js/sfx.js 的 storyEdit
 用在：艾德林回憶05，紀錄表上「異常」被改成「無異常」的那一頁（每頁 sfx 選「修改紀錄」）
 
-聲音的樣子（大約 1.1 秒）：
-  1. 按三下刪除鍵（喀、喀、喀，一下比一下輕）→ 把「異常」刪掉
-  2. 很快打四下字（嗒嗒嗒嗒）→ 打上「無異常」
-  3. 一聲低低的、短短的電子確認音（兩個音往上）→ 存檔
+聲音的樣子（大約 0.4 秒）：
+  一聲低低的、短短的電子確認音（兩個音往上）→ 存檔
+  （12-06 原本前面還有刪除鍵三下＋打字四下，試聽後拿掉，只留電子音；key_click 留著備用）
   整體壓低、悶一點，因為是深夜偷偷改紀錄，不要太歡樂。
 
 想改音色：改下面 make_record_edit() 裡的時間、音高、音量；最後 finish(…, peak) 的 peak 決定整體多大聲。
@@ -32,18 +31,10 @@ def key_click(buf, t, gain=1.0, heavy=False):
 
 
 def make_record_edit():
-    buf = blank(1.25)
-    # 1. 刪除鍵三下（比較重、間隔平均）
-    for i, t in enumerate([.02, .16, .29]):
-        key_click(buf, t, gain=1 - i * .12, heavy=True)
-    # 2. 打字四下（輕、快、間隔有點不規則才像真的在打）
-    t = .5
-    for gap in [0, .075, .07, .085]:
-        t += gap
-        key_click(buf, t + random.uniform(-.006, .006), gain=random.uniform(.6, .8))
-    # 3. 存檔確認音：兩個短音往上（Mi → La），柔和的三角波
-    tone(buf, .9, .09, note(76), wave_type='triangle', gain=.16, curve=5)
-    tone(buf, .98, .2, note(81), wave_type='triangle', gain=.16, curve=6)
+    buf = blank(.42)
+    # 存檔確認音：兩個短音往上（Mi → La），柔和的三角波
+    tone(buf, .01, .09, note(76), wave_type='triangle', gain=.16, curve=5)
+    tone(buf, .09, .2, note(81), wave_type='triangle', gain=.16, curve=6)
     buf = lowpass(buf, 6500)                       # 悶一點，不刺耳
     buf = echo(buf, delay=.07, feedback=.22, wet=.18)   # 一點點房間的空間感
     return finish(buf, .7)
