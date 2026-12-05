@@ -140,12 +140,13 @@ const StoryScene = (() => {
   function portraitFrame(a) {
     if (a.wounded) return a.eyesClosed ? a.set.wounded : a.set.woundedOpen || a.set.wounded;
     if (a.eyesClosed) return a.set.blink?.[2] || a.set.front[0];
+    if (a.eyesHalf) return a.set.blink?.[1] || a.set.front[0];
     return a.set.front[0];
   }
   // 舉盾（shield）：雷德換成遊戲裡舉盾的那套圖（js/game.js 的 redShieldSprites）；其他人沒有盾牌圖，照常
   const actorSet = a => a.shield && a.sprite === 'red_B' && typeof redShieldSprites !== 'undefined' && redShieldSprites.front ? redShieldSprites : a.set;
   function tickActorBlink(a, dt) {
-    if (a.hidden || a.eyesClosed || a.moving || a.target || a.gunT > 0) {
+    if (a.hidden || a.eyesClosed || a.eyesHalf || a.moving || a.target || a.gunT > 0) {   // 半閉眼的人也不眨眼
       a.blinkTime = -1;
       return;
     }
@@ -1093,7 +1094,8 @@ const StoryScene = (() => {
       a.faceTarget = point || other ? d : null;   // 看向地點／某個人：走到之後才依當下的位置算方向（還在路上就翻頁也不會轉錯邊）
       a.arriveDir = point || other ? arriveFace(a) : d; if (!a.target) a.dir = a.arriveDir;
     }
-    for (const [id, e] of Object.entries(beat.eyes || {})) { const a = actor(id); if (a) a.eyesClosed = e === 'closed'; }
+    // 眼睛（每頁 eyes: { 角色id: open／closed／half }）：half＝半閉（眨眼到一半那張圖 closeeyes02，例如剛醒來、沒什麼精神）
+    for (const [id, e] of Object.entries(beat.eyes || {})) { const a = actor(id); if (a) { a.eyesClosed = e === 'closed'; a.eyesHalf = e === 'half'; } }
     for (const [id, v] of Object.entries(beat.flash || {})) { const a = actor(id); if (a) a.flash = !!v; }   // 手電筒：開／關（朝面向照出扇形光，js/story-walk.js）
     for (const [id, v] of Object.entries(beat.gun || {})) { const a = actor(id); if (a) a.gunT = v ? 1 : 0; }   // 拿槍預備／放下
     for (const [id, v] of Object.entries(beat.shield || {})) { const a = actor(id); if (a) a.shield = !!v; }   // 舉盾／放下
@@ -1803,7 +1805,7 @@ const StoryScene = (() => {
     const size = PLAYER.drawSize;
     const frameActor = { ...a, sitting: null };
     const set = actorSet(a);
-    let img = a.down && readyImage(a.set.fail) ? a.set.fail : a.wounded ? woundedFrame(a) : a.eyesClosed ? set.blink?.[2] : pickCharacterFrame(set, frameActor);
+    let img = a.down && readyImage(a.set.fail) ? a.set.fail : a.wounded ? woundedFrame(a) : a.eyesClosed ? set.blink?.[2] : a.eyesHalf && !a.moving && readyImage(set.blink?.[1]) ? set.blink[1] : pickCharacterFrame(set, frameActor);   // 半閉眼：站著／躺著不動時用半閉的圖
     if (!readyImage(img)) img = set.front?.[0];
     // 出拳：站著不動、面向左右時換成出拳圖（走路中、坐著、倒地時不換）
     const fist = a.punch && !a.target && !a.down && !a.sitting && (a.dir === 'right' || a.dir === 'left') && punchFrames(a);
@@ -1854,13 +1856,15 @@ const StoryScene = (() => {
     const img0 = a.carry && imageOnce(a.carry), isSmall = readyImage(img0) && Math.max(img0.naturalWidth, img0.naturalHeight) <= SMALL_CARRY;
     const held = a.carry && (a.dir !== 'back' || isSmall) && img0;
     const small = readyImage(held) && isSmall;
+    // carrySideDx：面向左右（側面）時，拿著的東西往前（正）／往身體這邊（負）挪幾像素（角色圖的像素）；面向左邊會自動左右對調
+    const sideDx = (a.dir === 'right' ? 1 : a.dir === 'left' ? -1 : 0) * (Number(a.carrySideDx) || 0);
     const sitDx = a.sitting ? Number(a.carrySitDx) || 0 : 0;   // carrySitDx：坐著時拿的東西往左（負）／往右（正）挪幾像素；站起來走路就回到原本的位置
     if (small) {   // 小道具（紅豆餅、紙袋…）：照原圖大小拿在手邊，位置跟劇情（改）的「手上」一樣（js/story-kai.js 的 HOLD_AT）
       const k = size / 64, [dx, dy] = HAND_AT[a.dir] || HAND_AT.front, hw = held.naturalWidth * k, hh = held.naturalHeight * k;
-      ctx.drawImage(held, Math.round((dx + sitDx) * k - hw / 2), Math.round(size / 2 - 18 + (dy + (Number(a.carryDy) || 0)) * k - hh / 2), hw, hh);   // 畫布原點在身體中間，腳底在 size/2-18 的地方
+      ctx.drawImage(held, Math.round((dx + sitDx + sideDx) * k - hw / 2), Math.round(size / 2 - 18 + (dy + (Number(a.carryDy) || 0)) * k - hh / 2), hw, hh);   // 畫布原點在身體中間，腳底在 size/2-18 的地方
     } else if (readyImage(held)) {
       const k = size / 64 * Math.min(1, 24 / Math.max(held.naturalWidth, held.naturalHeight)), hw = held.naturalWidth * k, hh = held.naturalHeight * k;   // 太大的圖（急救包）縮到手拿得住
-      ctx.drawImage(held, Math.round(-hw / 2 + (a.dir === 'left' ? -6 : a.dir === 'right' ? 6 : 0) * k + sitDx), Math.round(size * .14 + (Number(a.carryDy) || 0)), hw, hh);   // carryDy：拿著的東西往上（負）／往下（正）幾像素
+      ctx.drawImage(held, Math.round(-hw / 2 + (a.dir === 'left' ? -6 : a.dir === 'right' ? 6 : 0) * k + sitDx + sideDx * size / 64), Math.round(size * .14 + (Number(a.carryDy) || 0)), hw, hh);   // carryDy：拿著的東西往上（負）／往下（正）幾像素
     }
     ctx.restore();
     if (a.leak) drawSand(a);

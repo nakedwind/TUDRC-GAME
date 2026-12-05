@@ -737,6 +737,7 @@ function renderObj() {
       field('一開始手上拿著（圖片，例如遺物箱；空白＝沒拿東西）', txt(ac, 'carry', { optional: true, placeholder: 'images/回憶場景/relics.png' })),
       field('坐著時拿著的東西往左／往右幾像素（負＝往左；站起來就回原位）', num(ac, 'carrySitDx', { optional: true, step: 1, placeholder: '0' })),
       field('拿著的東西往上／往下幾像素（負＝往上）', num(ac, 'carryDy', { optional: true, step: 1, placeholder: '0' })),
+      field('側面拿東西時往前／往身體幾像素（負＝往身體；面向左右會自動對調）', num(ac, 'carrySideDx', { optional: true, step: 1, placeholder: '0' })),
       ac.sprite && field('餐盤（坐在餐桌前＝放在面前桌上；站起來走路＝端著一起走）', chk(ac, 'tray', '有餐盤')),
       ac.sprite && equipField(ac, 'head', '頭上戴的配件（服裝的配件，位置用服裝編輯器調的）'),
       ac.sprite && equipField(ac, 'face', '臉上戴的配件'),
@@ -958,7 +959,7 @@ function beatBody(s, b, i) {
     moveDelay: () => many('moveDelay', '晚幾秒才走', id => h('span', { class: 'row' }, num(b.moveDelay, id, { min: 0, step: .1 }), h('small', {}, '秒；這頁的走位／離場先站著等這麼久才起步'))),
     speed: () => many('speed', '速度', id => h('span', { class: 'row' }, num(b.speed, id, { min: 1, step: 1 }), h('small', {}, '像素／秒（之後都用這個速度）'))),
     face: () => many('face', '轉向', id => choose(b.face, id, faceOptions.filter(o => o[0] !== id))),
-    eyes: () => many('eyes', '眼睛', id => choose(b.eyes, id, [['open', '睜開'], ['closed', '閉上']])),
+    eyes: () => many('eyes', '眼睛', id => choose(b.eyes, id, [['open', '睜開'], ['half', '半閉（沒精神）'], ['closed', '閉上']])),
     shout: () => many('shout', '大喊', () => h('small', {}, '台詞出現時這個人頓一下，對話框也震一下')),
     // 來回走：在兩點之間走來走去、到了停一下又折回（焦急等人的樣子）；之後這個人有走位就不走了，或選「停下來」
     pace: () => many('pace', '來回走', id => b.pace[id] ? [h('small', {}, '從'), xy(b.pace[id], 0, actorName(id) + '來回走的一端'), h('small', {}, '到'), xy(b.pace[id], 1, actorName(id) + '來回走的另一端'),
