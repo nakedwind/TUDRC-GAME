@@ -2797,7 +2797,7 @@ const STORY_SCENES = {
     ],
     "door": [15, 10],
     "doorAuto": true,
-    "cameras": { "房間": [17.7, 9.5, 2.4], "床邊": [16.9, 8.6, 3], "床邊左": [16.1, 8.6, 3.2], "走廊": [19.4, 12.8, 2.8], "門口": [17.4, 10.2, 2.6] },
+    "cameras": { "房間": [17.7, 9.5, 2.4], "床邊": [16.9, 8.6, 3], "床邊左": [16.6, 8.7, 3.2], "走廊": [19.4, 12.8, 2.8], "門口": [17.4, 10.2, 2.6] },
     "portraits": { "艾德林": "eldrin_B", "諾亞": "noah_B" },
     "actors": [
       { "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "bed": [16, 7], "dir": "left", "speed": 50 },
@@ -2870,7 +2870,7 @@ const STORY_SCENES = {
       { "speaker": "", "text": "床單上，冒出了一小塊腐蝕。", "wait": 0.8 },
       {
         "speaker": "",
-        "text": "嗶——嗶——\n觀察紀錄上跳出一行字。",
+        "text": "嗶——嗶——\n觀察儀器上跳出一行字。",
         "wait": 0.8,
         "sfx": "storyBeep",
         "camera": "床邊左",
@@ -2888,21 +2888,22 @@ const STORY_SCENES = {
         "miasmaLevel": { "kid": 0 },
         "bgmLevel": { "vol": 0.2, "secs": 3 }
       },
-      { "speaker": "", "text": "觀察記錄跳出了異常\n艾德林看著那行字，看了很久。", "wait": 1.2, "heal": false, "face": { "eldrin": "back" } },
+      { "speaker": "", "text": "觀察記錄跳出了能量波動異常。\n艾德林看著那行字，看了很久。", "wait": 1.2, "heal": false, "face": { "eldrin": "back" } },
       {
         "speaker": "",
         "text": "然後，把它改成了「無異常」。",
         "wait": 0.8,
+        "sfx": "storyEdit",
         "records": { "title": "收容觀察紀錄", "sub": "觀察對象：阿瓦倫　B4 收容觀察室", "rows": ["00:00｜無異常｜鎮靜劑作用中", "01:00｜無異常｜生命徵象穩定", "02:00｜無異常｜生命徵象穩定", "03:12｜無異常｜生命徵象穩定"] }
       },
       { "speaker": "", "text": "再拉起被子，蓋住床單上的腐蝕過的痕跡。", "wait": 0.8, "records": false, "camera": "床邊", "face": { "eldrin": "left" } },
       {
         "speaker": "諾亞",
-        "text": "艾德林，我帶了宵夜來……",
+        "text": "艾德林，我帶了宵夜來了",
         "wait": 0.3,
         "show": { "noah": true },
         "camera": "門口",
-        "move": { "noah": [17.5, 10.9] },
+        "move": { "noah": [17.1, 10.1] },
         "straight": { "noah": true },
         "holdAt": { "noah": [17.5, 10.4] },
         "face": { "eldrin": "front" }
@@ -2925,7 +2926,8 @@ const STORY_SCENES = {
       },
       { "speaker": "艾德林", "text": "……阿瓦倫。", "wait": 0.8 },
       { "speaker": "艾德林", "text": "以後……難受的時候，不要讓別人看到，\n先來找我，好嗎？", "wait": 1 },
-      { "speaker": "艾德林", "text": "我絕對...會好好保護你的......", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "我會在別人發現之前，就治療好你的......", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "絕對......不能再讓這種事情發生了。", "wait": 0.3 },
       { "speaker": "", "text": "", "wait": 0.5, "screen": "black", "screenFade": 3, "end": 3 }
     ],
     "brokenDoor": { "at": [5, 10], "open": 0.7 }
