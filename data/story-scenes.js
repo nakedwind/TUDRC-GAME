@@ -2797,7 +2797,7 @@ const STORY_SCENES = {
     ],
     "door": [15, 10],
     "doorAuto": true,
-    "cameras": { "房間": [17.5, 10, 2.4], "床邊": [16.6, 8.6, 3], "床邊左": [14.3, 8.4, 3.2], "走廊": [19.4, 12.8, 2.8], "門口": [17.2, 10, 2.6] },
+    "cameras": { "房間": [17.7, 9.5, 2.4], "床邊": [16.9, 8.6, 3], "床邊左": [16.1, 8.6, 3.2], "走廊": [19.4, 12.8, 2.8], "門口": [17.4, 10.2, 2.6] },
     "portraits": { "艾德林": "eldrin_B", "諾亞": "noah_B" },
     "actors": [
       { "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "bed": [16, 7], "dir": "left", "speed": 50 },
@@ -2827,10 +2827,10 @@ const STORY_SCENES = {
       }
     ],
     "beats": [
-      { "speaker": "", "text": "", "wait": 1.6, "auto": 1.4, "camera": "床邊", "caption": ["那天深夜", "應變中心　B4・收容觀察室"] },
+      { "speaker": "", "text": "", "wait": 1.6, "auto": 0.2, "camera": "床邊", "caption": ["那天深夜", "應變中心　B4・收容觀察室"] },
       { "speaker": "", "text": "那天深夜。\n艾德林一直沒有離開。", "wait": 0.8 },
       { "speaker": "艾德林", "text": "……！", "wait": 0.6, "sfx": "phoneBuzz" },
-      { "speaker": "艾德林", "text": "……噓。", "wait": 0.5, "emote": { "eldrin": "" } },
+      { "speaker": "艾德林", "text": "……是電話。", "wait": 0.5, "emote": { "eldrin": "" } },
       {
         "speaker": "",
         "text": "他輕輕起身，走到門外才接起來。",
@@ -2848,7 +2848,6 @@ const STORY_SCENES = {
       { "speaker": "管理局", "text": "這個異質體是由你負責管理的。\n這是你的疏失。", "phone": true, "wait": 0.4 },
       { "speaker": "管理局", "text": "事件已經波及到應變中心的安全，\n管理局不得不採取必要的措施。", "phone": true, "wait": 0.4 },
       { "speaker": "管理局", "text": "這個異質體的數值只要出現異常，就要立刻回報。", "wait": 0.3 },
-      { "speaker": "管理局", "text": "", "wait": 0.3 },
       { "speaker": "艾德林", "text": "……", "wait": 0.8 },
       { "speaker": "艾德林", "text": "知道了。", "wait": 0.5 },
       { "speaker": "管理局", "text": "希望你這次別讓我失望了", "phone": true, "wait": 0.4 },
@@ -2863,8 +2862,9 @@ const STORY_SCENES = {
         "auto": 0.4,
         "camera": "房間",
         "sit": { "eldrin": [16, 7] },
-        "via": { "eldrin": [[17.5, 13.2], [17.5, 11], [18.1, 10]] },
-        "holdAt": { "eldrin": [18.1, 9.05] }
+        "sitFrom": { "eldrin": "below" },
+        "via": { "eldrin": [[17.5, 13.2], [17.5, 11]] },
+        "holdAt": { "eldrin": [17, 10.1] }
       },
       { "speaker": "阿瓦倫", "text": "……嗚……", "wait": 0.6, "camera": "床邊", "face": { "eldrin": "left" }, "miasmaLevel": { "kid": 0.65 } },
       { "speaker": "", "text": "床單上，冒出了一小塊腐蝕。", "wait": 0.8 },
@@ -2888,14 +2888,14 @@ const STORY_SCENES = {
         "miasmaLevel": { "kid": 0 },
         "bgmLevel": { "vol": 0.2, "secs": 3 }
       },
-      { "speaker": "", "text": "他看著那行字，看了很久。", "wait": 1.2, "heal": false, "face": { "eldrin": "back" } },
+      { "speaker": "", "text": "觀察記錄跳出了異常\n艾德林看著那行字，看了很久。", "wait": 1.2, "heal": false, "face": { "eldrin": "back" } },
       {
         "speaker": "",
         "text": "然後，把它改成了「無異常」。",
         "wait": 0.8,
         "records": { "title": "收容觀察紀錄", "sub": "觀察對象：阿瓦倫　B4 收容觀察室", "rows": ["00:00｜無異常｜鎮靜劑作用中", "01:00｜無異常｜生命徵象穩定", "02:00｜無異常｜生命徵象穩定", "03:12｜無異常｜生命徵象穩定"] }
       },
-      { "speaker": "", "text": "再拉起被子，蓋住床單上的腐蝕。", "wait": 0.8, "records": false, "camera": "床邊", "face": { "eldrin": "left" } },
+      { "speaker": "", "text": "再拉起被子，蓋住床單上的腐蝕過的痕跡。", "wait": 0.8, "records": false, "camera": "床邊", "face": { "eldrin": "left" } },
       {
         "speaker": "諾亞",
         "text": "艾德林，我帶了宵夜來……",

@@ -917,7 +917,9 @@ const StoryScene = (() => {
   // ---- 走過去坐下（每頁 sit）----
   // from：從椅子的哪一邊走過來（格，照椅子的方向）——背對鏡頭的椅子從下面走上去坐、面向鏡頭的從上面……
   const MIASMA_FADE = 2.5;   // 黑霧濃淡（miasmaLevel）從 1 變到 0 要幾秒
-  const SIT = { back: .7, from: { back: [0, .7], front: [0, -.7], left: [.7, 0], right: [-.7, 0] } };
+  const SIT = { back: .7, from: { back: [0, .7], front: [0, -.7], left: [.7, 0], right: [-.7, 0] },
+    // side：每頁 sitFrom 指定從椅子哪一邊走過去（格）：below＝椅子下面、above＝上面、left＝左邊、right＝右邊
+    side: { below: [0, 1], above: [0, -.7], left: [-.7, 0], right: [.7, 0] } };
   function seatAt(v) {   // v：[欄, 列]（椅子素材擺的格子）或 "欄,列"
     const key = Array.isArray(v) ? v.join(',') : String(v || '');
     if (!key || typeof mapSeats !== 'function') return null;
@@ -1095,7 +1097,8 @@ const StoryScene = (() => {
       if (!v || (Array.isArray(v) && !v.length)) continue;   // 空白：站起來就好
       const seat = seatAt(v); if (!seat) continue;
       show(a); a.walkHold = walkHold(id);
-      const [ox, oy] = SIT.from[seat.dir] || [0, SIT.back], sx = seat.x / CELL, sy = seat.y / CELL;
+      // sitFrom: { 角色id: 'below'｜'above'｜'left'｜'right' }：指定從椅子哪一邊走過去；沒寫＝照椅子的方向（坐的時候背對的那一邊）
+      const [ox, oy] = SIT.side[beat.sitFrom?.[id]] || SIT.from[seat.dir] || [0, SIT.back], sx = seat.x / CELL, sy = seat.y / CELL;
       walkTo(a, [sx + ox, sy + oy], beat.via?.[id]);   // 走到椅子旁邊就好；到了由 sitDown 直接移到座位上（跟遊戲 js/game.js 的 toggleSit 一樣）
       a.sitOnArrive = seat;
       if (!a.target) sitDown(a);   // 本來就站在椅子旁邊：馬上坐下

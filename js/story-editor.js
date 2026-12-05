@@ -1005,7 +1005,11 @@ function beatBody(s, b, i) {
     // 敲玻璃：往面向的方向輕輕碰幾下，每下播一次「敲玻璃門」音效（glassKnock）；同一頁有走位的話走到了才敲
     // 走過去坐下：選地圖上的椅子（角色先走到椅子後面再坐上去）；「站起來」＝原地站起來
     sit: () => many('sit', '走過去坐下', id => { const hd = { v: Array.isArray(b.sit[id]) ? b.sit[id].join(',') : '' };
-      return choose(hd, 'v', [...chairOptions(), ['', '站起來']], { parse: v => { b.sit[id] = v ? v.split(',').map(Number) : ''; return v; } }); }),
+      // sitFrom：從椅子哪一邊走過去再坐上去（沒選＝照椅子的方向）
+      const from = { v: b.sitFrom?.[id] || '' };
+      return h('span', { class: 'row' }, choose(hd, 'v', [...chairOptions(), ['', '站起來']], { parse: v => { b.sit[id] = v ? v.split(',').map(Number) : ''; return v; } }),
+        b.sit[id] ? [h('small', {}, '從'), choose(from, 'v', [['', '照椅子方向'], ['below', '椅子下面'], ['above', '椅子上面'], ['left', '椅子左邊'], ['right', '椅子右邊']],
+          { parse: v => { if (v) (b.sitFrom || (b.sitFrom = {}))[id] = v; else if (b.sitFrom) { delete b.sitFrom[id]; if (!Object.keys(b.sitFrom).length) delete b.sitFrom; } return v; } }), h('small', {}, '走過去')] : null); }),
     // 黑霧濃淡：1＝照常、0＝完全散掉；慢慢變過去，低於 0.5 就不再留新的腐蝕（js/story-fx.js 的 CORRODE.calm）
     // 腐蝕消失：角色欄位「只冒出一小塊」的那塊腐蝕，等幾秒後慢慢淡掉不見（例如疏導完）；0＝這頁一開始就淡掉
     corrodeFade: () => many('corrodeFade', '腐蝕消失', id => h('span', { class: 'row' }, '等', num(b.corrodeFade, id, { min: 0, step: .5 }), h('small', {}, '秒後，那一小塊腐蝕慢慢淡掉不見'))),
