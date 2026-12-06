@@ -2203,7 +2203,11 @@ const BOSS_SETTINGS_DEFAULT = {
       "glitch": 1,
       "shatter": 1.6,
       "blinks": 3,
-      "blinkTime": 1.3
+      "blinkTime": 1.3,
+      "oreGlow": 0.85,
+      "oreGlowPulse": 0.35,
+      "oreGlowBlur": 14,
+      "oreGlowLight": 110
     },
     "eyeDark": [
       182,

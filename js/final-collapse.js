@@ -39,7 +39,7 @@ const FINAL_COLLAPSE = applyBossSettings('FINAL_COLLAPSE', {
   pillarWarn: 1.6,   // 柱子落下前，地上的影子預告幾秒
   pillarNear: [2, 8],    // 柱子落在溫特附近幾格內（最近～最遠）
   pillarAim: .25,    // 柱子有幾成直接瞄準溫特站的地方
-  pillarTrainGap: 100,   // 柱子底部至少要離列車上緣幾像素（太靠近月台邊會砸到列車前面）
+  pillarTrainGap: 100,   // 柱子底部至少離列車上緣幾像素（越大越往上）
   crushW: 1.1,       // 被柱子正面砸中＝直接死掉：柱子底部中央左右幾格內（柱子 2 格寬，1.1＝兩格再寬一點點）
   crushUp: 1,        // 　　　　　　　　　　　　　　底部往上幾格內（站在柱子影子裡）
   crushDown: .5,     // 　　　　　　　　　　　　　　底部往下幾格內

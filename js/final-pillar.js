@@ -267,7 +267,8 @@ function fpDrawEnergyLines(ctx, now) {
 // 做法：把柱子目前那張圖裡「偏紫色」的像素挑出來，做成一張只有礦的發光圖（每張圖只算一次、存起來），
 // 畫在黑幕上面，用「加亮」的方式疊上去，一明一暗地呼吸，外面再暈一圈紫光。
 // 柱子的圖換成 02、03（核心露出更多）時，發光的範圍也跟著變大。
-const FP_ORE_GLOW = { strength: .85, pulse: .35, blur: 14, light: 110 };   // 亮度、呼吸幅度、外暈大小、照亮周圍的半徑（像素）
+// 亮度、呼吸幅度、外暈大小、照亮半徑都在怪物編輯器「🐍 最終BOSS戰」的 pillar（oreGlow、oreGlowPulse、oreGlowBlur、oreGlowLight）
+const fpGlowCfg = () => { const C = fpCfg() || {}; return { strength: C.oreGlow ?? .85, pulse: C.oreGlowPulse ?? .35, blur: C.oreGlowBlur ?? 14, light: C.oreGlowLight ?? 110 }; };
 const fpOreMasks = {};
 function fpOreMask(t) {
   if (!t) return null;
@@ -294,7 +295,8 @@ function fpOreMaskNow() {
 }
 function fpDrawOreGlow(ctx, now) {
   const P = G.finalPillar, m = fpOreMaskNow(); if (!m) return;
-  const R = P.rect, G0 = FP_ORE_GLOW, k = G0.strength * (1 - G0.pulse + G0.pulse * (.5 + .5 * Math.sin(now * 2.4)));
+  const R = P.rect, G0 = fpGlowCfg(); if (!(G0.strength > 0)) return;
+  const k = G0.strength * (1 - G0.pulse + G0.pulse * (.5 + .5 * Math.sin(now * 2.4)));
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   ctx.globalAlpha = k * .9; ctx.shadowColor = '#b46cff'; ctx.shadowBlur = G0.blur;   // 外暈
   ctx.drawImage(m.c, R.x, R.y, R.w, R.h);
@@ -304,10 +306,10 @@ function fpDrawOreGlow(ctx, now) {
 // 礦發出的紫光也會照亮柱子周圍（js/lighting.js 的 visualLights 收集）
 function finalPillarLights() {
   const P = G && G.finalPillar, F = G && G.finalFight; if (!P || !F || P.broken) return [];
-  const m = fpOreMaskNow(); if (!m) return [];
-  const now = performance.now() / 1000, R = P.rect;
-  return [{ x: R.x + R.w * m.mx, y: R.y + R.h * m.my, r: FP_ORE_GLOW.light * (1 + .25 * P.stage), life: 1, life0: 1,
-    power: .55 + .1 * P.stage + .12 * Math.sin(now * 2.4), color: [190, 110, 255] }];
+  const m = fpOreMaskNow(), G0 = fpGlowCfg(); if (!m || !(G0.light > 0) || !(G0.strength > 0)) return [];
+  const now = performance.now() / 1000, R = P.rect, sk = Math.min(1, G0.strength / .85);   // 發光調暗，照到周圍的光也跟著變弱
+  return [{ x: R.x + R.w * m.mx, y: R.y + R.h * m.my, r: G0.light * (1 + .25 * P.stage), life: 1, life0: 1,
+    power: sk * (.55 + .1 * P.stage + .12 * G0.pulse / .35 * Math.sin(now * 2.4)), color: [190, 110, 255] }];
 }
 
 // ---- 世界裡：防護罩（js/render.js 在 drawFinalFightFx 後面呼叫）----

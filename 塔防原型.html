@@ -307,7 +307,7 @@
   <script src="data/npc-locations.js?v=floornames-20261021"></script> <!-- 2a. 基地裡每個人平時在哪張地圖、哪一區（依章節） -->
   <script src="js/dialogue-data.js?v=winterlines-20261127"></script>
   <script src="js/mate-hurt-talk.js?v=vinetalk-20261105"></script>   <!-- 隊友被怪物攻擊時頭上冒泡泡（台詞在 data/dialogues.js） -->
-  <script src="data/monsters.js?v=trgap1-20261206"></script>  <!-- 2b. 怪物種類與數值 -->
+  <script src="data/monsters.js?v=oreglow2-20261206"></script>  <!-- 2b. 怪物種類與數值 -->
   <script src="js/monster-data.js?v=elite2-20261201"></script>
   <!-- 3. 物件編輯器會直接改寫的資料（障礙物、裝飾、異質礦、置物箱）：每次都重新讀，編輯器存檔後重新整理遊戲就看得到，不會讀到瀏覽器記住的舊檔 -->
   <script>(() => { const v = Date.now(); for (const f of ['storage-boxes', 'ores', 'objects', 'decorations']) document.write('<script src="data/' + f + '.js?v=' + v + '"><\/script>'); })();</script>
@@ -412,10 +412,10 @@
   <script src="js/fog.js?v=fogglow-20261126"></script> <!-- 9n2. 起霧：遠處白茫茫、飄動的霧團（地圖編輯器設定） -->
   <script src="js/final-boss.js?v=fcol1-20261206"></script> <!-- 9n3. 最終 BOSS：台北車站大廳中心飄著的雙蛇核心（目前只有外觀） -->
   <script src="js/final-stage.js?v=tpehall1-20261206"></script> <!-- 9n4. 最終關卡：台北車站大廳的塔防波次（準備時間、倒數、核心倒帶長回來） -->
-  <script src="js/final-fight.js?v=fcol3-20261206"></script> <!-- 9n5. 最終 BOSS 戰：登場表演、招式、地板裂開、打倒 -->
+  <script src="js/final-fight.js?v=oreglow2-20261206"></script> <!-- 9n5. 最終 BOSS 戰：登場表演、招式、地板裂開、打倒 -->
   <script src="js/final-ores.js?v=topple1-20261206"></script> <!-- 9n5b. 蛇王大叫震下落石、異質礦、補給、特殊礦 -->
-  <script src="js/final-collapse.js?v=banner2-20261206"></script> <!-- 9n5c. 最終 BOSS 倒下（變暗閉眼、核心破掉）＋大廳崩塌（落石、柱子砸洞）＋倒數搭捷運逃出去 -->
-  <script src="js/final-pillar.js?v=oreglow1-20261206"></script> <!-- 9n5b. 最終關卡的核心柱：防護罩、打破時畫面碎掉、蛇王出現 -->
+  <script src="js/final-collapse.js?v=oreglow2-20261206"></script> <!-- 9n5c. 最終 BOSS 倒下（變暗閉眼、核心破掉）＋大廳崩塌（落石、柱子砸洞）＋倒數搭捷運逃出去 -->
+  <script src="js/final-pillar.js?v=oreglow2-20261206"></script> <!-- 9n5b. 最終關卡的核心柱：防護罩、打破時畫面碎掉、蛇王出現 -->
   <script src="js/vines.js?v=20261206b"></script> <!-- 9n3. 森林的垂吊藤蔓：碰到被拉上去、再丟回地面（地圖編輯器擺放） -->
   <script src="js/loofah-queen.js?v=los-20261203"></script> <!-- 9n4. 菁英絲瓜小姐「絲瓜女王」：踏地垂下藤蔓、核心吊在頭上、農田長藤蔓 -->
   <script src="js/milkfish-king.js?v=voice-20261201"></script> <!-- 9n5. 菁英 BOSS「虱目魚王」：吞核心保護、吃建築和隊友再吐出來砸人（G11區） -->
