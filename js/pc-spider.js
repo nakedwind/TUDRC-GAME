@@ -37,32 +37,34 @@ function initPcSpider(body) {
       '<span class="pcd-sp-levels">' + Object.entries(PCS_LEVELS).map(([k, n]) => '<button type="button" data-suits="' + k + '">' + n + '</button>').join('') + '</span>' +
       '<span class="pcd-fc-info"></span></div>' +
     '<div class="pcd-sp-gift hidden"></div><div class="pcd-fc-table"></div><div class="pcd-fc-msg"></div>' +
-    // 換色數前的確認小視窗：這局已經走過、還沒破關時才會跳出來，避免一按就把進度弄丟
+    // 換色數、新牌局、重玩這局前的確認小視窗：這局已經走過、還沒破關時才會跳出來，避免一按就把進度弄丟
     '<div class="pcd-sp-ask hidden"><div class="pcd-sp-ask-box"><div class="pcd-sp-ask-text"></div>' +
       '<div class="pcd-sp-ask-btns"><button type="button" data-ask="yes">確定</button><button type="button" data-ask="no">取消</button></div></div></div></div>';
   body.querySelector('.pcd-sp').addEventListener('click', e => {   // 上方按鈕列和「這局輸了」提示裡的按鈕都走這裡
     const g = pcd.sp, lv = e.target.closest('[data-suits]'), b = e.target.closest('[data-sp]');
     const ask = e.target.closest('[data-ask]');
-    if (ask) {   // 確認小視窗的按鈕：按「確定」才真的換色數開新局
-      const box = body.querySelector('.pcd-sp-ask');
-      box.classList.add('hidden');
-      if (ask.dataset.ask === 'yes') newPcSpider(g.askSuits);
+    if (ask) {   // 確認小視窗的按鈕：按「確定」才真的開新局
+      body.querySelector('.pcd-sp-ask').classList.add('hidden');
+      if (ask.dataset.ask === 'yes' && g.askGo) g.askGo();
+      g.askGo = null;
       sfx('button'); return;
     }
     const play = e.target.closest('[data-gift-play]'); if (play) { playPcGiftStory(play.dataset.giftPlay); return; }
-    if (lv) {
-      const suits = +lv.dataset.suits;
-      if (g.moves > 0 && !g.won && !g.lost) {   // 這局已經開始玩了：先問一聲，不要直接換掉
-        g.askSuits = suits;
-        body.querySelector('.pcd-sp-ask-text').textContent = '確定要結束此局，並開始新的' + PCS_LEVELS[suits] + '遊戲嗎？\n目前這局的進度會不見。';
+    // 會把目前這局丟掉的按鈕（換色數、新牌局、重玩這局）：這局已經動過、還沒破關，就先問一聲
+    // 「這局輸了」提示框裡的按鈕是看到輸了才按的，不用再問
+    const fromOver = !!e.target.closest('.pcd-fc-over');
+    const confirmThen = (text, go) => {
+      if (!fromOver && !g.won && (g.moves > 0 || g.hist.length)) {
+        g.askGo = go;
+        body.querySelector('.pcd-sp-ask-text').textContent = text + '\n目前這局的進度會不見。';
         body.querySelector('.pcd-sp-ask').classList.remove('hidden');
-        sfx('button'); return;
-      }
-      newPcSpider(suits); sfx('button'); return;
-    }
+      } else go();
+      sfx('button');
+    };
+    if (lv) { const suits = +lv.dataset.suits; confirmThen('確定要結束此局，並開始新的' + PCS_LEVELS[suits] + '遊戲嗎？', () => newPcSpider(suits)); return; }
     if (!b) return;
-    if (b.dataset.sp === 'new') { newPcSpider(g.suits); sfx('button'); }
-    else if (b.dataset.sp === 'retry') { newPcSpider(g.suits, g.no); sfx('button'); }
+    if (b.dataset.sp === 'new') confirmThen('確定要結束此局，並開始新牌局嗎？', () => newPcSpider(g.suits));
+    else if (b.dataset.sp === 'retry') confirmThen('確定要結束此局，從頭重玩這局嗎？', () => newPcSpider(g.suits, g.no));
     else if (b.dataset.sp === 'undo') pcsUndo(g);
     else pcsHint(g);
   });
