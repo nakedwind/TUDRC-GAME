@@ -979,6 +979,7 @@ function updateSentryMain(t, dt) {
   if (t.hp <= 0) { t.target = null; t.moving = false; if (!(t.say && t.say.hurt)) t.say = null; return; }   // 失去戰鬥能力：頭上的泡泡也收掉（倒下時喊的那句留著，js/mate-hurt-talk.js）
   if (t.eatenBy || t.rkHeld) { t.target = null; t.moving = false; return; }   // rkHeld：被老鼠王的手抓住（js/rat-king.js）   // 卡在虱目魚小子嘴裡（js/milkfish-kid.js）
   if (t.mrtRide) { t.target = null; t.moving = false; return; }   // 搭捷運：跟著列車動（js/mrt-train.js）
+  if (typeof finalEscapeWait === 'function' && finalEscapeWait(t)) return;   // 大廳崩塌：已經逃進列車，站在車上等溫特（js/final-collapse.js）
   if (typeof mealInviteStep === 'function' && mealInviteStep(t, dt)) return;   // 被邀請一起去吃飯：跟著溫特、吃飯、吃完逛一下（js/meal-invite.js）
   if (typeof baseFollowStep === 'function') baseFollowStep(t);   // 雷德跟著溫特換地圖：剛過來的放到溫特旁邊（js/base-follow.js）
   if (tinoSootheTripStep(t, dt)) return;
@@ -1069,6 +1070,7 @@ function updateSentryMain(t, dt) {
     const speed = (ownSpec.walkSpeed || 80) * 1.5;
     if (moveSentryWithPath(t, t.target.x, t.target.y, speed, dt)) {
       t.target = null; t.navPath = null; t.navGoal = null;
+      if (typeof finalEscapeArrived === 'function' && finalEscapeArrived(t)) return;   // 大廳崩塌時逃進列車：到了就安靜站著等（js/final-collapse.js）
       t.mode = 'hold'; t.anchor = { x: t.x, y: t.y };
       if (typeof resetSentryProgress === 'function') resetSentryProgress(t);
       flash('開始巡邏', t.x, t.y - 24, '#7ee0c0', 3);

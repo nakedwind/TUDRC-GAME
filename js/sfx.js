@@ -258,6 +258,8 @@ const SFX = (() => {
     timeTickFast: '怪物/迴圈雙蛇/快速滴答.mp3',   // 溫特站在紫色（變快）時間泥沼裡循環播放
     floorCrack: '怪物/迴圈雙蛇/地板裂開.mp3',     // 地板裂痕瞬間出現
     floorDrop: '怪物/迴圈雙蛇/地板掉下來.mp3',   // 下半塊地板突然掉下去
+    pillarRockFall: '戰鬥/爆炸/石塊掉落.mp3',   // 大廳崩塌：柱子砸下來（js/final-collapse.js）
+    pillarRockBreak: '石頭碎裂.mp3',            // 大廳崩塌：柱子砸碎地板（跟上面一起播）
     milkfishKingStep: '戰鬥/heavy-walking-footsteps.mp3',   // 沉重的腳步
     milkfishKingRoar: '怪物/虱目魚小子/虱目魚小子被打.mp3',   // 甦醒吼叫：被打的聲音壓低、加回音（SOUND_PITCH、SOUND_ECHO）
     milkfishKingSpit: '怪物/史萊姆/slime-land.mp3',          // 吐東西、吐隊友、吐核心：壓低一點
