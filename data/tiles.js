@@ -7998,8 +7998,7 @@ const SHARED_TILES = [
     "role": "floor",
     "file": "images/收容觀察室/毀壞/containment-floor-tile-ruined-3.png",
     "w": 1,
-    "h": 1,
-    "flat": true
+    "h": 1
   },
   {
     "id": "tile_ruined_chair_back",

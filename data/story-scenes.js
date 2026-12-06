@@ -2797,7 +2797,7 @@ const STORY_SCENES = {
     ],
     "door": [15, 10],
     "doorAuto": true,
-    "cameras": { "房間": [17.7, 9.5, 2.4], "床邊": [16.9, 8.6, 3], "床邊左": [16.6, 8.7, 3.2], "走廊": [19.4, 12.8, 2.8], "門口": [17.4, 10.2, 2.6] },
+    "cameras": { "房間": [17.7, 9.5, 2.4], "床邊": [16.9, 8.6, 3], "床邊左": [16.6, 8.7, 3.2], "走廊": [19.4, 12.8, 2.8], "門口": [17.3, 9.5, 2.6] },
     "portraits": { "艾德林": "eldrin_B", "諾亞": "noah_B" },
     "actors": [
       { "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "bed": [16, 7], "dir": "left", "speed": 50 },
@@ -2853,7 +2853,7 @@ const STORY_SCENES = {
       { "speaker": "管理局", "text": "希望你這次別讓我失望了", "phone": true, "wait": 0.4 },
       { "speaker": "艾德林", "text": "不會有下一次了", "wait": 0.8 },
       { "speaker": "管理局", "text": "你拿什麼做保證？", "wait": 0.3 },
-      { "speaker": "艾德林", "text": "我說不會，就絕對不會。", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "......\n", "wait": 0.3 },
       { "speaker": "", "text": "電話那頭還想說什麼，\n艾德林已經掛斷了。", "wait": 0.6, "sfx": "phonePickup" },
       {
         "speaker": "",
@@ -2897,6 +2897,7 @@ const STORY_SCENES = {
         "records": { "title": "收容觀察紀錄", "sub": "觀察對象：阿瓦倫　B4 收容觀察室", "rows": ["00:00｜無異常｜鎮靜劑作用中", "01:00｜無異常｜生命徵象穩定", "02:00｜無異常｜生命徵象穩定", "03:12｜無異常｜生命徵象穩定"] }
       },
       { "speaker": "", "text": "再拉起被子，蓋住床單上的腐蝕過的痕跡。", "wait": 0.8, "records": false, "camera": "床邊", "face": { "eldrin": "left" } },
+      { "speaker": "艾德林", "text": "沒事的......穩定下來了。\n\n", "wait": 0.3 },
       {
         "speaker": "諾亞",
         "text": "艾德林，我帶了宵夜來了",
