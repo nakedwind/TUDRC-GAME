@@ -28,6 +28,7 @@ const NUM_FIELDS = [
   ['walkSpeed', '溫特走路速度', '車廂圖的像素／秒', 10, 400, 5],
   ['runSpeed', '按住 Shift 跑步速度', '車廂圖的像素／秒', 10, 600, 5],
   ['musicVolume', '結局音樂音量倍率', '再乘上設定裡的音樂音量（音樂檔在音效編輯器的 endingMusic）', 0, 2, .05],
+  ['bubbleText', '隊員泡泡字大小（px）', '車廂裡隊員頭上泡泡的字多大；泡泡框會跟著一起變大（遊戲平常的泡泡是 14）', 10, 30, 1],
 ];
 const THANKS_NUM = [
   ['achvDelay', '成就幾秒後跳出', '艾德林說完話後幾秒跳出「全部地圖控制成功」成就', 0, 30, .1],
@@ -38,7 +39,7 @@ const THANKS_NUM = [
 function cleanEnding(d) {
   const src = d && typeof d === 'object' ? d : {}, f = FILE_ENDING;
   const out = {};
-  const DEF = { sleepChance: .3 };   // 檔案裡還沒有這格時的預設（跟遊戲 js/final-ending.js 的預設一樣）
+  const DEF = { sleepChance: .3, bubbleText: 16 };   // 檔案裡還沒有這格時的預設（跟遊戲 js/final-ending.js 的預設一樣）
   for (const [k, , , lo, hi] of NUM_FIELDS) out[k] = Math.min(hi, Math.max(lo, numOr(src[k], numOr(f[k], DEF[k] ?? lo))));
   const gap = Array.isArray(src.chatGap) ? src.chatGap : (f.chatGap || [3.5, 7]);
   const g0 = Math.max(.5, numOr(gap[0], 3.5)), g1 = Math.max(g0, numOr(gap[1], 7));
@@ -227,6 +228,7 @@ function exportSource() {
     '  walkSpeed: ' + d.walkSpeed + ',           // 溫特走路速度（車廂圖的像素／秒）',
     '  runSpeed: ' + d.runSpeed + ',           // 按住 Shift 跑步的速度',
     '  musicVolume: ' + d.musicVolume + ',        // 結局音樂的音量倍率（再乘上設定裡的音樂音量）',
+    '  bubbleText: ' + d.bubbleText + ',          // 車廂裡隊員泡泡的字大小（px，泡泡框跟著一起變大；遊戲平常的泡泡是 14）',
     '  shake: { sway: ' + d.shake.sway + ', bump: ' + d.shake.bump + ', bumpEvery: [' + d.shake.bumpEvery.join(', ') + '] },   // 列車晃動：sway＝一直輕輕晃的大小、bump＝鐵軌接縫喀噔震一下的大小（車廂圖的像素）、bumpEvery＝幾秒震一次（隨機）',
     '  // 工作人員名單（由上往下）：title＝大標題；sub＝小字；role＝職稱、names＝名字（可以好幾個）；gap＝空一段；cast: true＝自動列出所有登場角色',
     '  credits: [',

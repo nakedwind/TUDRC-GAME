@@ -433,14 +433,18 @@ function feDrawBubbles(g, dpr) {
   const keep = typeof ctx !== 'undefined' ? ctx : null;
   try {
     if (keep) ctx = g;   // drawSpeechBubble（js/render.js）畫在 ctx 上：暫時換成車廂這張畫布
+    // 隊員的泡泡：整個泡泡（框、小尾巴、字）一起放大，字從遊戲平常的 14px 變成 bubbleText px（結局編輯器可以改）
+    const z = Math.max(.5, (feCfg().bubbleText ?? 16) / 14);
+    g.setTransform(k * z, 0, 0, k * z, 0, 0);
     for (const m of FE.mates) {
       if (!m.say || typeof drawSpeechBubble !== 'function') continue;
       const headY = -FE_CAR.charSize + 6 + (m.seat ? FE_CAR.sitDrop + 2 : 0);
       const [x, y] = toScreen(m, headY);
       g.globalAlpha = Math.min(1, m.sayT * 3);
-      drawSpeechBubble(x, y, m.say, typeof BUBBLE_COLORS !== 'undefined' ? BUBBLE_COLORS[m.type] : null);
+      drawSpeechBubble(x / z, y / z, m.say, typeof BUBBLE_COLORS !== 'undefined' ? BUBBLE_COLORS[m.type] : null);
       g.globalAlpha = 1;
     }
+    g.setTransform(k, 0, 0, k, 0, 0);   // 其他東西（ZZZ、提示）照原本大小
     // 睡著的隊員頭上飄 ZZZ（跟躺床睡覺同一套：js/bed-zzz.js 的 drawZzzAt）
     if (typeof drawZzzAt === 'function') {
       g.save();
