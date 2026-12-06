@@ -41,6 +41,7 @@ function updateCoreFrenzy(dt) {
 // 狂暴的異質體要不要衝回核心（js/enemy-ai.js 呼叫）：回傳要去的核心，不用就回傳 null
 function frenzyCoreGoal(e) {
   if (!e.frenzy || e.coreGiveUpT > 0) return null;
+  if (G.finalStage) return null;   // 最終關卡（台北車站大廳）：怪物不守核心，一律往營地打（js/final-stage.js）
   let core = null, d = Infinity;
   for (const c of G.cores) if (c.awake && !c.dead && !c.hidden) { const dd = Math.hypot(c.x - e.x, c.y - e.y); if (dd < d) { d = dd; core = c; } }
   if (!core) return null;

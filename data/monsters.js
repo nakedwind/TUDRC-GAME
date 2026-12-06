@@ -2043,7 +2043,7 @@ const BOSS_SETTINGS_DEFAULT = {
     "prepTime": 45,
     "waveTime": 120,
     "waveGap": 8,
-    "litHpMul": 4,
+    "litHpMul": 20,
     "litReward": 3,
     "sizeMul": 1.2,
     "atkMul": 1.3,
@@ -2181,7 +2181,7 @@ const BOSS_SETTINGS_DEFAULT = {
       "roar": 1.4
     },
     "pillar": {
-      "hp": 2500,
+      "hp": 5000,
       "crackAt": [
         0.8,
         0.55,

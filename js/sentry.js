@@ -913,6 +913,7 @@ function hasAggroTarget(t) {
   const detectR = (spec.aggroRange || spec.range + 1.5) * CELL;
   for (const e of [...G.enemies, ...cores]) {
     if (e.dead || e.awake === false || e.hidden || e.carried || (typeof poolCoreSubmerged === 'function' && G.cores.includes(e) && poolCoreSubmerged(e))) continue;   // 泡在深水裡的核心也不算（js/pool-tide.js）；沉睡的核心不算目標；躲在順順宮帽裡、抱在珍珠大童身上的也不算（js/elite-cap-king.js、js/pearl-elder.js）
+    if (e.finalPillar) continue;   // 最終關卡的核心柱：隊員不主動打，不算目標（js/final-pillar.js）
     if (typeof eliteHoldFire === 'function' && eliteHoldFire(e)) continue;   // 還在站崗的鳥頭大隊長與手下：不主動接敵（js/elite-bird-head.js）
     if (LIGHT.enabled && !isLit(e.x, e.y) && !(e.awake && cores.includes(e)) && !(typeof poolBossSeenInDark === 'function' && poolBossSeenInDark(e))) continue;   // 醒著的核心會發光，暗處也算看得到；擱淺的巨大比基尼小丑魚也是（js/pool-boss.js）
     if (!cores.includes(e) && !sameFloor(e, t)) continue;   // 陸橋上／下不同樓層的怪物打不到：不算（不然橋上的隊員會一直站在橋下怪物的正上方不走、也不跟溫特）
@@ -1036,7 +1037,7 @@ function updateSentryMain(t, dt) {
   if (ownSpec.guide && G.enemies.length) {
     let threat = null, threatD = Infinity;
     for (const e of G.enemies) {
-      if (e.dead || e.confuseT > 0 || !sameFloor(e, t)) continue;   // 陸橋上／下不同樓層的怪物碰不到，不用躲
+      if (e.dead || e.finalPillar || e.confuseT > 0 || !sameFloor(e, t)) continue;   // 核心柱不會打人，嚮導不用躲；陸橋上／下不同樓層的怪物碰不到，不用躲
       const d = Math.hypot(e.x - t.x, e.y - t.y);
       if (d < threatD) { threat = e; threatD = d; }
     }

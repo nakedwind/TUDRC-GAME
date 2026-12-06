@@ -4,6 +4,8 @@
    - 7 顆異質核心一開始都是「暗的」：不冒怪、打不破（打中只閃一下防護罩，提示「受時間迴圈保護中」）。
    - 每一波點亮一顆（順序隨機）：亮的核心會甦醒、朝營地冒怪，血量是平常的 litHpMul 倍。
      亮的核心的能量（血）會自己慢慢耗掉，waveTime 秒耗完；頭上顯示還剩幾秒，打它的血可以讓時間變少。
+     亮的核心超級硬（litHpMul 很大），打它只能讓時間少一點點，玩家主要還是回營地防守；
+     核心冒出來的怪物不會回去守核心，一律往營地打（js/core-frenzy.js 的 frenzyCoreGoal）。
      能量耗完（不管是時間到還是被打破）→ 核心碎掉、提示「此顆異質核心的能量已耗盡」，不會長回來、不掉異質鑰匙；
      被玩家打破的才有結晶獎勵（平常核心的 litReward 倍），時間到自己碎掉的沒有。
      碎掉後休息 waveGap 秒，再點亮下一顆。
@@ -23,7 +25,7 @@ const FINAL_STAGE = applyBossSettings('FINAL_STAGE', {
   prepTime: 45,      // 一開場的準備時間（秒）：這段時間核心不冒怪，可以先擺建築
   waveTime: 120,     // 一波幾秒：亮起來的核心能量（血）自己耗完要幾秒（打它的血可以讓時間變少）
   waveGap: 8,        // 一顆核心耗盡後，休息幾秒才點亮下一顆
-  litHpMul: 4,       // 亮起來的核心血量是平常核心的幾倍
+  litHpMul: 20,      // 亮起來的核心血量是平常核心的幾倍（越大越硬：能量耗完的秒數不變，但開槍打它扣得越慢）
   litReward: 3,      // 亮起來的核心被打破時，結晶獎勵是平常核心的幾倍（時間到自己碎掉的沒有獎勵）
   sizeMul: 1.2,      // 冒出來的怪物體型倍率
   atkMul: 1.3,       // 冒出來的怪物攻擊力倍率（打溫特、打隊員、打建築都算；再乘難度）
@@ -147,7 +149,7 @@ function finalStageSkipWaves() {
 function fsWake() {
   const S = G.finalStage; S.woke = true; S.lit = null;
   if (typeof finalFightWake === 'function' && finalFightWake(false)) return;   // 防護罩碎掉、打核心柱、蛇王（js/final-fight.js）
-  coreBannerSafe('核心能量全數耗盡', '雙蛇甦醒……', '#c78bff');
+  coreBannerSafe('核心能量全數耗盡', '', '#c78bff');   // 只有大標，不要下面的紅色小字
   if (typeof systemNotice === 'function') systemNotice('最終 BOSS 甦醒了！', true);
 }
 

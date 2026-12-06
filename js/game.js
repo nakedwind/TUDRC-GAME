@@ -1940,6 +1940,7 @@ function pickSentryTarget(t, R) {
   let best = null, bestScore = Infinity;
   for (const e of G.enemies) {
     if (e.dead || !sameFloor(e, t)) continue;   // 不同樓層的打不到（js/pathfinding.js）
+    if (e.finalPillar) continue;   // 最終關卡的核心柱：隊員不主動打（跟沉睡的異質核心一樣，只有溫特開槍或漆彈標記才打；js/final-pillar.js）
     if (typeof eliteHoldFire === 'function' && eliteHoldFire(e)) continue;   // 還在站崗的鳥頭大隊長與手下：等溫特先開槍（js/elite-bird-head.js）
     if (e.fkPeek && TYPES[t.type]?.ability !== '雷電') continue;   // 魚頭王開戰前冒頭偷看：隊員不打（只有安柏的雷電會電牠，js/fish-king.js）
     const distance = Math.hypot(e.x - t.x, e.y - t.y);
@@ -2481,7 +2482,7 @@ function update(dt) {
   for (const t of G.towers) {
     if (t.type !== 'red') continue;
     let nd = Infinity, near = null;
-    if (!MAP_SAFE && !t.berserk && t.hp > 0 && !t.eatenBy && !(t.sleepT > 0)) for (const e of G.enemies) { if (e.dead || !sameFloor(e, t) || (typeof eliteHoldFire === 'function' && eliteHoldFire(e))) continue; const d = Math.hypot(e.x - t.x, e.y - t.y); if (d < nd) { nd = d; near = e; } }   // 被虱目魚小子吃掉、睡著時不舉盾（不然會一直撞吃掉他的虱目魚小子）
+    if (!MAP_SAFE && !t.berserk && t.hp > 0 && !t.eatenBy && !(t.sleepT > 0)) for (const e of G.enemies) { if (e.dead || e.finalPillar || !sameFloor(e, t) || (typeof eliteHoldFire === 'function' && eliteHoldFire(e))) continue; const d = Math.hypot(e.x - t.x, e.y - t.y); if (d < nd) { nd = d; near = e; } }   // 被虱目魚小子吃掉、睡著時不舉盾（不然會一直撞吃掉他的虱目魚小子）
     t.shieldMode = nd <= 3 * CELL;
     t.ramTarget = t.shieldMode ? near : null;
     t.nearestEnemyDist = nd;

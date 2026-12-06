@@ -138,7 +138,7 @@ function fpAppear() {
 function fpStartFight() {
   const F = G.finalFight;
   if (typeof ffStartFight === 'function') ffStartFight();
-  if (typeof coreBanner === 'function') coreBanner(FINAL_FIGHT.name, '最終 BOSS 現身', '#c78bff');   // 最後才亮 BOSS 橫幅
+  if (typeof coreBanner === 'function') coreBanner(FINAL_FIGHT.name, '', '#c78bff');   // 最後才亮 BOSS 橫幅（只有大標，不要下面的紅色小字）
   if (F) F.gray = 0;
 }
 // 閃黑的節奏：blinks 次「黑一下 → 亮一下」；回傳 { idx: 第幾次, dark: 現在是不是黑的 }
