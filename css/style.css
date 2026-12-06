@@ -3497,6 +3497,8 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 
 /* ===== 背包「武器」分頁：手槍右邊的「彈匣架」（js/backpack.js 的 renderWeaponGrid）=====
    跟背包同一套玻璃風格：整個彈匣是一塊淡藍框的面板，裡面每一格中間有一條凹槽放子彈。 */
+/* 手槍＋彈匣架這一排：橫跨整排、欄位跟背包格子一樣寬；往下捲時黏在最上面，底色不透明才不會看到下面捲上來的子彈 */
+.bag-weapon-top { grid-column: 1 / -1; display: grid; grid-template-columns: inherit; gap: inherit; position: sticky; top: -6px; z-index: 3; margin: -6px 0 0; padding: 6px 0 8px; background: #111922; box-shadow: 0 6px 8px -6px rgba(0,0,0,.6); }
 .bag-mag-rack { grid-column: span var(--rack-span, 6); display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 7px 10px 10px; border: 1px solid rgba(143,211,255,.22); border-radius: 12px; background: linear-gradient(180deg, rgba(143,211,255,.07), rgba(10,18,28,.3)); }
 .bag-mag-head { display: flex; align-items: baseline; gap: 8px; color: #d8ecff; font: 700 12px "Microsoft JhengHei", sans-serif; }
 .bag-mag-head b { color: #8fd3ff; font-variant-numeric: tabular-nums; }

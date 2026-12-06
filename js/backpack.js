@@ -220,7 +220,8 @@ function renderWeaponGrid(items, columns) {
   const total = Math.max(bagCapacity('weapon'), bullets.length);
   for (let i = bullets.length; i < total; i++) rest += '<span class="bag-cell empty" aria-hidden="true"></span>';
   backpackGrid.classList.add('no-anim');
-  backpackGrid.innerHTML = row + `<p class="bag-weapon-hint">子彈 <small>拖曳到上面的彈匣格就能換子彈；每格最多一組（${BULLET_SET} 發），多的會再佔一格；只有一般子彈不佔格子</small></p>` + rest;
+  // 手槍＋彈匣架包成一排（bag-weapon-top）：往下捲子彈時，這一排會固定在最上面（css/style.css）
+  backpackGrid.innerHTML = `<div class="bag-weapon-top">${row}</div>` + `<p class="bag-weapon-hint">子彈 <small>拖曳到上面的彈匣格就能換子彈；每格最多一組（${BULLET_SET} 發），多的會再佔一格；只有一般子彈不佔格子</small></p>` + rest;
   requestAnimationFrame(() => requestAnimationFrame(() => backpackGrid.classList.remove('no-anim')));
 }
 function afterMagazineChange() { renderBackpack(); if (typeof updateAmmoHud === 'function' && typeof G !== 'undefined' && G && G.player) { ammoHudKey = ''; updateAmmoHud(); } }
