@@ -91,7 +91,7 @@ function seedEliteGuards() {
   e.drawWidth = Math.round(base.width * E.scale); e.drawHeight = Math.round(base.height * E.scale);
   e.speed = base.speed * E.speedMul;
   e.shockResist = 1;   // 不怕電：雷電照樣吃全額傷害，但不會被麻痺停住（安柏的雷擊、雷電彈）
-  e.eyeFlashColor = E.eyeFlash; e.knockMul = E.knockMul; e.staggerTime = E.stagger; e.unpushable = true;   // unpushable：隊員的盾撞、大招擊退都推不動（game.js）
+  e.eyeFlashColor = E.eyeFlash; e.knockMul = E.knockMul; e.staggerTime = E.stagger; e.unpushable = true; e.wide = true;   // unpushable：隊員的盾撞、大招擊退都推不動（game.js）；wide：大型怪物，一格的門口、捷運車廂過不去
   e.noHitSquash = true;   // 被打中不壓扁回彈（js/combat-feel.js；落腳時的壓扁是 eliteBirdFootsteps 另外設的，不受影響）
   e.home = { x, y }; e.guardCore = core;
   e.faceRight = false; e.faceBack = true;   // 背對玩家、看著核心

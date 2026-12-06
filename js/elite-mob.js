@@ -40,6 +40,8 @@ function makeEliteMob(e) {
   if (typeof e.reward === 'number') e.reward = Math.round(e.reward * g.reward);
   // 很重：比較不會被打退（跟金蕉大王的大隻隊員一樣）
   e.knockMul = (e.knockMul ?? 1) * .3;
+  // 菁英體一律算大型怪物：一格寬的門口、窄走廊擠不過去，也不能穿過停著的捷運車廂（js/enemy-ai.js、js/mrt-train.js 看 e.wide）
+  e.wide = true;
   e.eliteMob = true;
   return true;
 }

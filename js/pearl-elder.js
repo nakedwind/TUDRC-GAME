@@ -115,7 +115,7 @@ function seedPearlElder() {
   e.reward = Math.round(e.reward * P.rewardMul); e.crystals = Math.round((e.crystals ?? 4) * P.crystalMul);
   e.drawWidth = Math.round(base.width * P.scale); e.drawHeight = Math.round(base.height * P.scale);
   e.speed = base.speed * P.speedMul;
-  e.knockMul = 0; e.staggerTime = 0; e.unpushable = true; e.noHitSquash = true;   // 推不動、不硬直
+  e.knockMul = 0; e.staggerTime = 0; e.unpushable = true; e.noHitSquash = true; e.wide = true;   // 推不動、不硬直；大型怪物：一格的門口、捷運車廂過不去
   // 散射走珍珠小童的噴珍珠（js/pearl-kid.js 的 firePearls）：顆數、角度、速度、射程換成大童的
   e.shooterCfg = { ...validShooterCfg(base.shooter), pearlCount: S.count, pearlSpread: S.spread, pearlSpeed: S.speed, shootRange: S.range, windup: S.windup, cooldown: S.cooldown, hover: P.hover };
   e.home = { x, y };

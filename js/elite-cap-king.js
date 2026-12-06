@@ -196,7 +196,7 @@ function capKingSpawnBig(cap) {
   e.speed = spec.speed * B.speedMul; e.walkStride = B.walkStride;
   e.boomerangCfg = validBoomerangCfg({ ...(spec.boomerang || {}), ...B.boomerang });
   e.capSpread = B.capSpread;
-  e.knockMul = .15; e.unpushable = true; e.noHitSquash = true; e.staggerTime = 0;   // 推不太動、被打不會硬直
+  e.knockMul = .15; e.unpushable = true; e.noHitSquash = true; e.staggerTime = 0; e.wide = true;   // 推不太動、被打不會硬直；大型怪物：一格的門口、捷運車廂過不去
   e.hb = { pop: .6, pvx: 0, pvy: 50, vz: 240, cd: 1.2, wait: 0, target: G.player };   // 從帽子裡跳出來
   e.ckStep = 0; e.ckX = e.x; e.ckY = e.y;
   G.enemies.push(e);
