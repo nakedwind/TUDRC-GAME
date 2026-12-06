@@ -214,7 +214,7 @@ function finalCollapseStart() {
   G.enemies = (G.enemies || []).filter(e => !e.dead);
   if (typeof addShake === 'function') addShake(18);
   if (typeof sfxAt === 'function' && G.player) sfxAt('bigBoom', G.player.x, G.player.y, 1, 'fc-start');
-  if (typeof coreBanner === 'function') coreBanner('大廳要崩塌了', '快逃離台北大廳車站', '#ff8a5a');
+  if (typeof coreBanner === 'function') coreBanner('大廳要崩塌了', '快逃離台北車站大廳', '#ff8a5a');
   if (typeof systemNotice === 'function') systemNotice('台北車站大廳開始崩塌！' + C.time + ' 秒內搭上下面的捷運！', true);
   fcCallTrains();
 }
