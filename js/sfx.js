@@ -292,7 +292,7 @@ const SFX = (() => {
     clawMusic: '設施/娃娃機音樂.mp3',          // 夾娃娃機打開時循環播放（js/claw-machine.js）
     bossCore: '戰鬥/異質核心甦醒.mp3',        // 異質核心甦醒到被打破
     endingMusic: '../music/基地音樂/spring-sunshine.mp3',   // 結局：搭上列車後跑工作人員名單時的音樂（js/final-ending.js）；檔案在 music/ 資料夾
-    bossFinal: '../music/bluelike_u-3-strike-battle-game-bgm-261231.mp3',   // 最終 BOSS（台北車站大廳的迴圈雙蛇）：登場大吼後開始播，打倒後淡出；檔案在 music/ 資料夾
+    bossFinal: '../music/perfect-for-fight.mp3',   // 最終 BOSS（台北車站大廳的迴圈雙蛇）：登場大吼後開始播，打倒後淡出；檔案在 music/ 資料夾
     eliteScream: '怪物/鳥頭人/鳥頭人被打.mp3',   // 鳥頭大隊長甦醒時的尖叫：跟鳥頭人被打同一個音檔，開大聲、加回音（SOUND_ECHO）
     eliteStep: '戰鬥/heavy-walking-footsteps.mp3',   // 鳥頭大隊長沉重的腳步（js/elite-bird-head.js 的 eliteBirdFootsteps）
     // 順順宮主（js/elite-cap-king.js）：蓋回去、洗牌用 tools/make_missing_sfx.py 合成；其他借用夯吉寶的音檔
