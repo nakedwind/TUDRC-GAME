@@ -99,7 +99,88 @@ function fcBreakCore() {
   }
   if (typeof addLightFlash === 'function') addLightFlash('core', c.x, c.y, 2);
   if (typeof addShake === 'function') addShake(12);
-  if (typeof sfxAt === 'function') { sfxAt('glassBreak3', c.x, c.y, 1, 'fc-core'); sfxAt('corrosionImpact', c.x, c.y, .7, 'fc-core2', 'FINAL_BOSS'); }
+  if (typeof sfxAt === 'function') { sfxAt('glassBreak3', c.x, c.y, 1, 'fc-core'); sfxAt('corrosionImpact', c.x, c.y, .7, 'fc-core2', 'FINAL_BOSS'); sfxAt('oreMine', c.x, c.y, .8, 'fc-core3'); }
+  fcCoreShatter();
+  if (typeof pushCorrosionMist === 'function') for (let i = 0; i < 5; i++) { const a = Math.random() * Math.PI * 2, sp = 10 + Math.random() * 26; pushCorrosionMist(c.x + Math.cos(a) * 16, c.y + Math.sin(a) * 12, Math.cos(a) * sp, Math.sin(a) * sp); }
+}
+// ---- 蛇王核心碎成好幾塊往外噴飛（照 js/anomalous-core.js 的 breakCore：把核心圖沿著外框切成一圈楔形碎片），落地彈一下後淡出 ----
+const FC_CORE_SHARDS = 13;   // 碎成幾塊
+let fcCoreBox = null;   // 核心那張圖裡「有畫東西」的範圍（圖片像素；第一次用到時算一次）
+function fcCoreLayer() {
+  if (typeof FINAL_BOSS === 'undefined' || typeof finalBossImgs === 'undefined') return null;
+  const i = FINAL_BOSS.layers.findIndex(l => l.group === 'core'), im = finalBossImgs[i];
+  return fcReady(im) ? im : null;
+}
+function fcCoreBounds(im) {
+  if (fcCoreBox) return fcCoreBox;
+  const W = im.naturalWidth, H = im.naturalHeight;
+  try {
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, W, H).data;
+    let x0 = W, y0 = H, x1 = 0, y1 = 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 > x0 && y1 > y0) return (fcCoreBox = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 });
+  } catch (e) { /* 讀不到像素（例如直接開檔案）：用整張圖中間一塊 */ }
+  return (fcCoreBox = { x: W * .35, y: H * .35, w: W * .3, h: H * .3 });
+}
+function fcCoreShatter() {
+  const F = G.finalFight, im = fcCoreLayer(), spot = typeof finalBossSpot === 'function' ? finalBossSpot() : null;
+  if (!im || !spot || typeof finalBossBodyPos !== 'function') return;
+  // 核心現在畫在哪（跟 js/final-boss.js 的 drawFinalBossArt 一樣算）
+  const t = performance.now() / 1000, look = typeof finalBossLook === 'function' ? finalBossLook() : null;
+  const sc = FINAL_BOSS.scale, w = 311 * sc, h = 342 * sc, body = finalBossBodyPos(spot.x, spot.y + (look ? look.sink : 0), t), off = fbGroupOffset('core', t);
+  const k = w / im.naturalWidth, left = body.x - w / 2 + off.x, top = body.y - h / 2 + off.y;
+  const B = fcCoreBounds(im), cx = B.x + B.w / 2, cy = B.y + B.h * .55;   // 碎裂中心（圖片座標）
+  // 外框上平均取幾個點，每片＝中心點＋外框上兩個點（跨過角落就把角落也放進去）
+  const rim = [], per = 2 * (B.w + B.h);
+  for (let i = 0; i < FC_CORE_SHARDS; i++) {
+    let d = (i + Math.random() * .6) / FC_CORE_SHARDS * per;
+    if (d < B.w) rim.push([B.x + d, B.y]); else if ((d -= B.w) < B.h) rim.push([B.x + B.w, B.y + d]);
+    else if ((d -= B.h) < B.w) rim.push([B.x + B.w - d, B.y + B.h]); else rim.push([B.x, B.y + B.h - (d - B.w)]);
+  }
+  const corners = [[B.x + B.w, B.y], [B.x + B.w, B.y + B.h], [B.x, B.y + B.h], [B.x, B.y]];
+  const side = q => q[1] === B.y && q[0] < B.x + B.w ? 0 : q[0] === B.x + B.w && q[1] < B.y + B.h ? 1 : q[1] === B.y + B.h && q[0] > B.x ? 2 : 3;
+  const between = (a, b) => { const out = []; let sd = side(a); for (let n = 0; n < 4 && sd !== side(b); n++) { out.push(corners[sd]); sd = (sd + 1) % 4; } return out; };
+  F.fcCoreShards = [];
+  for (let i = 0; i < rim.length; i++) {
+    const a = rim[i], b = rim[(i + 1) % rim.length];
+    const jx = cx + (Math.random() * 2 - 1) * 6, jy = cy + (Math.random() * 2 - 1) * 8;   // 中心點稍微錯開，碎片才不會太整齊
+    const poly = [[jx, jy], a, ...between(a, b), b];
+    const mx = poly.reduce((v, q) => v + q[0], 0) / poly.length, my = poly.reduce((v, q) => v + q[1], 0) / poly.length;
+    const ang = Math.atan2(my - cy, mx - cx), sp = 90 + Math.random() * 140;
+    F.fcCoreShards.push({ poly, ox: mx, oy: my, k, x: left + mx * k, y: top + my * k, ground: spot.y - 6 + Math.random() * 26,
+      vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 120 - Math.random() * 80, rot: 0, spin: (Math.random() * 2 - 1) * 9,
+      life: 2 + Math.random() * .8, flash: .14 });
+  }
+}
+function fcCoreShardsStep(dt) {
+  const F = G.finalFight, list = F && F.fcCoreShards; if (!list || !list.length) return;
+  for (const q of list) {
+    q.life -= dt; if (q.flash > 0) q.flash -= dt;
+    q.vy += 620 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.spin * dt;
+    if (q.y > q.ground && q.vy > 0) {   // 落地：彈一下、摩擦、轉速變慢
+      q.y = q.ground; q.vy *= -.28; q.vx *= .55; q.spin *= .5;
+      if (Math.abs(q.vy) < 25) q.vy = 0;
+    }
+  }
+  F.fcCoreShards = list.filter(q => q.life > 0);
+}
+function fcDrawCoreShards(ctx) {
+  const F = G && G.finalFight, list = F && F.fcCoreShards, im = fcCoreLayer(); if (!list || !list.length || !im) return;
+  const white = typeof flashSprite === 'function' ? flashSprite(im, '#ffffff') : null;
+  for (const q of list) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, q.life / .5);
+    ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.scale(q.k, q.k); ctx.translate(-q.ox, -q.oy);
+    ctx.beginPath(); ctx.moveTo(q.poly[0][0], q.poly[0][1]);
+    for (let i = 1; i < q.poly.length; i++) ctx.lineTo(q.poly[i][0], q.poly[i][1]);
+    ctx.closePath(); ctx.clip();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(im, 0, 0);
+    if (q.flash > 0 && white) { ctx.globalAlpha *= Math.min(1, q.flash / .14); ctx.drawImage(white, 0, 0, im.naturalWidth, im.naturalHeight); }   // 剛碎開時閃白
+    ctx.restore();
+  }
 }
 // BOSS 現在的樣子（js/final-boss.js 的 finalBossSortables 問這裡）：null＝照平常畫
 //   dim＝多暗（0～1）、sink＝往下沉幾像素、closed＝閉眼、coreGone＝核心破掉不畫、bury＝被埋了幾成（0～1）
@@ -132,7 +213,7 @@ function finalCollapseStart() {
   G.enemies = (G.enemies || []).filter(e => !e.dead);
   if (typeof addShake === 'function') addShake(18);
   if (typeof sfxAt === 'function' && G.player) sfxAt('bigBoom', G.player.x, G.player.y, 1, 'fc-start');
-  if (typeof coreBanner === 'function') coreBanner('大廳要崩塌了', '', '#ff8a5a');
+  if (typeof coreBanner === 'function') coreBanner('大廳要崩塌了', '快逃離台北大廳車站', '#ff8a5a');
   if (typeof systemNotice === 'function') systemNotice('台北車站大廳開始崩塌！' + C.time + ' 秒內搭上下面的捷運！', true);
   fcCallTrains();
 }
@@ -441,8 +522,10 @@ function fcBossHit() {
   const n = F.fcBuried;
   for (let k = 0; k < 2; k++) F.fcPiles.push({ x: b.x + fcRand(-90, 90), y: b.y + fcRand(-4, 18), file: FC_PILE_ART[Math.floor(Math.random() * FC_PILE_ART.length)], sc: 1.3 + Math.min(n, 6) * .2 + Math.random() * .4, flip: Math.random() < .5 });
   if (n === 5 || n === 7) {   // 埋到一半以上：BOSS 身體上方再堆一大堆土石（排在 BOSS 前面，蓋住上半身）
-    F.fcPiles.push({ x: b.x + fcRand(-40, 40), y: b.y - (n === 5 ? 150 : 110), sortY: b.y + 60, file: FC_PILE_ART[0], sc: n === 5 ? 2.3 : 1.8, flip: Math.random() < .5 });
-    F.fcPiles.push({ x: b.x + fcRand(-120, 120), y: b.y - fcRand(80, 130), sortY: b.y + 58, file: FC_PILE_ART[1 + Math.floor(Math.random() * 2)], sc: 1.5, flip: Math.random() < .5 });
+    // 第二堆（n＝7）：再往上 100 像素，而且排在蛇後面（從蛇的身體後方露出來）
+    const up = n === 7 ? 100 : 0, sortY = n === 7 ? b.y - 60 : null;
+    F.fcPiles.push({ x: b.x + fcRand(-40, 40), y: b.y - (n === 5 ? 150 : 110) - up, sortY: sortY != null ? sortY : b.y + 60, file: FC_PILE_ART[0], sc: n === 5 ? 2.3 : 1.8, flip: Math.random() < .5 });
+    F.fcPiles.push({ x: b.x + fcRand(-120, 120), y: b.y - fcRand(80, 130) - up, sortY: sortY != null ? sortY : b.y + 58, file: FC_PILE_ART[1 + Math.floor(Math.random() * 2)], sc: 1.5, flip: Math.random() < .5 });
   }
   if (typeof rockBurstFx === 'function') rockBurstFx(b.x, b.y - 40, { rocks: 14, speed: [50, 170], up: [100, 220], dust: 10, dustRise: 3, size: 1.2, spread: 60 });
   if (typeof ffDust === 'function') for (let i = 0; i < 5; i++) ffDust(b.x + fcRand(-120, 120), b.y - fcRand(0, 120), fcRand(50, 80), fcRand(-20, 20), -fcRand(10, 30), .6, 2.6);
@@ -612,7 +695,9 @@ function fcDrawPile(ctx, p) {
 }
 // 黑幕上面（世界座標）：柱子的影子預告、掉下來中的柱子和砸 BOSS 的大石塊、指向列車的箭頭（js/final-fight.js 的 drawFinalFightFx 呼叫）
 function drawFinalCollapseFx(ctx) {
-  const F = G && G.finalFight; if (!F || !F.fcPillars) return;
+  const F = G && G.finalFight; if (!F) return;
+  fcDrawCoreShards(ctx);   // 核心碎片（倒下階段就開始飛）
+  if (!F.fcPillars) return;
   const now = performance.now() / 1000;
   ctx.save();
   for (const q of F.fcPillars) {
@@ -686,7 +771,9 @@ function drawFinalCollapseHud(ctx, cv) {
 }
 // 每幀都要跑的小東西（砸 BOSS 的大石塊；倒下、崩塌、逃出去都會跑）
 function finalCollapseFxStep(dt) {
-  const F = G && G.finalFight; if (!F || !F.fcPillars) return;
+  const F = G && G.finalFight; if (!F) return;
+  fcCoreShardsStep(dt);   // 核心碎片（倒下階段就開始飛）
+  if (!F.fcPillars) return;
   fcBossRocksStep(dt);
 }
 
