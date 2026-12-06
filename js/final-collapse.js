@@ -372,7 +372,8 @@ function finalEscapeRide(tr) {
   F.phase = 'escaped';
   tr.state = 'tunnel'; tr.t = 1e9; tr.fadeT = 0;
   if (typeof mrtRideFade === 'function') mrtRideFade(true);
-  // 結算：照打破全部核心的流程（js/core-clear.js 的 checkCoreClear；finalFightHoldsClear 在 escaped 時放行）
+  // 結算：照打破全部核心的流程（js/core-clear.js 的 checkCoreClear；finalFightHoldsClear 在 escaped 時放行）；
+  // win 之後不跳結算畫面，改演結局車廂（js/final-ending.js）
   G.coreClearWait = Math.max(G.coreClearWait || 0, (typeof CORE_CLEAR !== 'undefined' ? CORE_CLEAR.resultDelay : 2) - .8);
   return true;
 }

@@ -86,11 +86,15 @@ const SITUATIONS = [
   })),
   { group: '報告任務（通訊員）', key: 'zoneReward_all', label: '全區控制獎勵', ordered: true,
     when: '作戰桌上<b>所有區域都控制</b>後回到應變中心，他會報告全區控制獎勵（只有一次）。<b>{money}</b>、<b>{crystals}</b> 會換成經費、異質碎片。金額在 🏅 獎勵編輯器改。沒填就用預設的一句。' },
+  { group: '報告任務（通訊員）', key: 'endingReturn', label: '結局：回到應變中心', ordered: true,
+    when: '打倒最終 BOSS、搭列車逃出台北車站大廳、看完工作人員名單後回到應變中心，他會走過來<b>依序</b>說完這幾句（每次看完結局都會說，排在獎金報告前面）。說完後跳出「全部地圖控制成功」成就和感謝視窗（js/final-ending.js）。' },
+  // 結局：最終 BOSS 後搭上紅色列車，在車廂裡跑工作人員名單（js/final-ending.js）
+  { group: '結局（最後的列車）', key: 'endingTrain', label: '列車車廂裡的閒聊', when: '打倒最終 BOSS、搭上列車後的結局車廂：跑工作人員名單時，他（有出勤的隊員）會<b>隨機</b>在頭上冒泡泡說一句；溫特走到他旁邊按 Space 也會說一句。沒填就不說話。' },
   { group: '保留（遊戲不會用）', key: 'reserve', label: '保留台詞', when: '先收起來的台詞，<b>遊戲不會說</b>。之後要用時，複製到上面的情境就好（例如角色搬到別的地方時）。' },
 ];
 // 每一組的小圖示（右邊最上面的跳轉按鈕、分組標題用）
 const GROUP_ICON = { '找他說話': '💬', '日常（基地裡）': '🏠', '送禮與委託': '🎁', '戰鬥中': '⚔️', '戰鬥中・被怪物攻擊': '🩹', '汙染與暴走': '☣️',
-  '玩家自己說的話': '🙋', '報告任務（通訊員）': '📋', '保留（遊戲不會用）': '📦', '狂戰士人格（高汙染時性格大變）': '🔥' };
+  '玩家自己說的話': '🙋', '報告任務（通訊員）': '📋', '結局（最後的列車）': '🚇', '保留（遊戲不會用）': '📦', '狂戰士人格（高汙染時性格大變）': '🔥' };
 // 玩家（溫特）一定有的格子
 const PLAYER_SITUATIONS = SITUATIONS.filter(s => s.group === '玩家自己說的話').map(s => s.key).concat(['poolFall', 'poolStruggle']);
 // 狂戰士人格的台詞欄位
@@ -122,7 +126,7 @@ try {
 if (usingDraft && typeof DIALOGUES !== 'undefined') {
   for (const [id, entry] of Object.entries(DIALOGUES.characters || {})) {
     if (!draft.characters[id]) continue;
-    for (const [key, lines] of Object.entries(entry)) if ((key.startsWith('brief_') || key.startsWith('bounty_') || key.startsWith('zoneReward_') || ['lowSp', 'askFirstAid', 'askAlmond', 'askThanks', 'grabBag'].includes(key) || GIFT_SITUATIONS.includes(key) || MATE_HURT_SITUATIONS.includes(key) || PLAYER_SITUATIONS.includes(key)) && !(key in draft.characters[id])) draft.characters[id][key] = clone(lines);
+    for (const [key, lines] of Object.entries(entry)) if ((key.startsWith('brief_') || key.startsWith('bounty_') || key.startsWith('zoneReward_') || ['lowSp', 'askFirstAid', 'askAlmond', 'askThanks', 'grabBag', 'endingTrain', 'endingReturn'].includes(key) || GIFT_SITUATIONS.includes(key) || MATE_HURT_SITUATIONS.includes(key) || PLAYER_SITUATIONS.includes(key)) && !(key in draft.characters[id])) draft.characters[id][key] = clone(lines);
   }
 }
 // 通訊員還沒有某個任務的報告格時，補一個空的，編輯器才會顯示（data/missions.js 的 MISSION_BASE.briefer）
@@ -134,6 +138,7 @@ if (typeof MISSIONS !== 'undefined') for (const who of new Set(BRIEFERS)) {
   for (const m of MISSIONS) if (!(('brief_' + m.id) in entry)) entry['brief_' + m.id] = [];
   for (const b of typeof BOSS_BOUNTIES !== 'undefined' ? BOSS_BOUNTIES : []) if (!(('bounty_' + b.id) in entry)) entry['bounty_' + b.id] = [];
   for (const k of [...MISSIONS.filter(m => m.map).map(m => 'zoneReward_' + m.id), 'zoneReward_all']) if (!(k in entry)) entry[k] = [];   // 區域控制獎勵
+  if (who === MISSION_BASE.briefer && !('endingReturn' in entry)) entry.endingReturn = [];   // 結局：回到應變中心（只有通訊員艾德林說）
 }
 // 還沒有台詞的角色也要列出來（data/characters.js 裡的每個人；玩家溫特除外）：
 // 1. 草稿是舊的時候，正式檔案裡新加的角色整組補進草稿；2. 檔案裡也沒有的，照身分給空白的情境格子。
@@ -210,7 +215,7 @@ if (typeof CHARACTERS !== 'undefined') for (const [id, c] of Object.entries(CHAR
   if (c.kind !== 'sentinel' && c.kind !== 'guide') continue;
   const entry = draft.characters[id]; if (!entry) continue;
   const inFile = (typeof DIALOGUES !== 'undefined' && DIALOGUES.characters && DIALOGUES.characters[id]) || {};
-  for (const k of c.kind === 'guide' ? ['idleHospital', 'talkHospital'] : ['idleSoothe', 'idleHospital', 'talkHospital']) {   // 嚮導不會被送去疏導室
+  for (const k of c.kind === 'guide' ? ['idleHospital', 'talkHospital', 'endingTrain'] : ['idleSoothe', 'idleHospital', 'talkHospital', 'endingTrain']) {   // 嚮導不會被送去疏導室；endingTrain＝結局車廂的閒聊
     if (!(k in entry)) entry[k] = inFile[k] ? clone(inFile[k]) : [];   // 暫存是舊的：用正式檔案裡的台詞
     if (!(k in inFile) && Array.isArray(entry[k]) && !entry[k].length) autoAdded.add(id + '.' + k);
   }

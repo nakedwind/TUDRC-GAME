@@ -19,7 +19,7 @@ const Ambience = (() => {
 
   const fileOf = () => { const it = SFX.list().find(x => x.name === AMBIENCE.sound); return it && typeof it.file === 'string' ? it.file : null; };
   const storyBattle = () => typeof StoryScene !== 'undefined' && StoryScene.battleAudio && StoryScene.battleAudio();   // 劇情勾了「播戰鬥地圖的音樂和白噪音」也照播
-  const inYZone = () => storyBattle() || typeof MAP_SAFE !== 'undefined' && typeof MAP !== 'undefined' && MAP && !MAP_SAFE && !MAP.safe;   // Y 區＝戰鬥地圖（B1 訓練室練習時暫時算戰鬥區，但還是在應變中心裡：不播）
+  const inYZone = () => !(typeof finalEndingOn === 'function' && finalEndingOn()) && (storyBattle() || typeof MAP_SAFE !== 'undefined' && typeof MAP !== 'undefined' && MAP && !MAP_SAFE && !MAP.safe);   // Y 區＝戰鬥地圖（B1 訓練室練習時暫時算戰鬥區，但還是在應變中心裡：不播）
   const baseVolume = () => (SFX.enabled ? SFX.volume : 0) * AMBIENCE.volume * (SFX.gainOf(AMBIENCE.sound) ?? 1) * (typeof mapWhiteNoiseOf === 'function' ? mapWhiteNoiseOf(MAP) : 1) * (typeof previewBgMuted === 'function' && previewBgMuted() ? 0 : 1);   // 編輯器的預覽視窗可以關掉背景音（js/preview-mute.js）
 
   async function load() {

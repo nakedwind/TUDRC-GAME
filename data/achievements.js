@@ -39,6 +39,7 @@ const ACHIEVEMENT_DATA = {
     { "id": "win_10", "group": "任務", "name": "守住營地 10 次", "stat": "wins", "goal": 10 },
     { "id": "control_1", "group": "任務", "name": "第一次徹底控制一個區域", "stat": "fullControls", "goal": 1 },
     { "id": "control_5", "group": "任務", "name": "徹底控制區域 5 次", "stat": "fullControls", "goal": 5 },
+    { "id": "control_all", "group": "任務", "name": "全部地圖控制成功", "stat": "allControlled", "goal": 1, "desc": "打倒最終 BOSS，控制 Y 區的所有區域", "note": "看完結局（列車上的工作人員名單）、回到應變中心聽艾德林說完話時跳出。" },
     { "id": "downed_amber_1", "group": "隱藏成就", "name": "你這個爛砲兵", "stat": "downedBy:amber", "goal": 1, "secret": true, "desc": "被暴走的安柏打死" },
     { "id": "sit_30min", "group": "隱藏成就", "name": "偷懶大師", "stat": "longestSit", "goal": 30, "secret": true, "desc": "在應變中心內，坐在同一張椅子上發呆超過 30 分鐘", "note": "全地圖的椅子都算數" },
     { "id": "flawless_win", "group": "隱藏成就", "name": "無傷防衛線", "stat": "flawlessWins", "goal": 1, "secret": true, "desc": "在戰鬥中，基地沒有承受任何傷害" },

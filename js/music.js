@@ -28,7 +28,8 @@ const MUSIC = (() => {
   // 夾娃娃機有自己的音樂（js/claw-machine.js）：開著的時候這裡也停下來
   // 例外：劇情設定勾了「播戰鬥地圖的音樂和白噪音」（battleAudio，例如艾德林回憶01）＝照戰鬥地圖放 battleMusic
   const storyBattle = () => typeof StoryScene !== 'undefined' && StoryScene.battleAudio && StoryScene.battleAudio();
-  const wanted = () => storyBattle() && !(typeof clawOpen !== 'undefined' && clawOpen) ? 'battle' : window.STORY_MODE || (typeof clawOpen !== 'undefined' && clawOpen) || (typeof MAP_STORY !== 'undefined' && MAP_STORY) ? 'story' : (typeof MAP_SAFE !== 'undefined' && MAP_SAFE) ? 'safe' : 'battle';
+  // 結局車廂（js/final-ending.js）有自己的音樂：這裡也停下來
+  const wanted = () => storyBattle() && !(typeof clawOpen !== 'undefined' && clawOpen) ? 'battle' : window.STORY_MODE || (typeof finalEndingOn === 'function' && finalEndingOn()) || (typeof clawOpen !== 'undefined' && clawOpen) || (typeof MAP_STORY !== 'undefined' && MAP_STORY) ? 'story' : (typeof MAP_SAFE !== 'undefined' && MAP_SAFE) ? 'safe' : 'battle';
   const muted = () => typeof SFX !== 'undefined' && !SFX.enabled;
   const target = () => muted() ? 0 : Math.min(1, volume * MAX * (SOUNDS[mode] ? SFX.gainOf(SOUNDS[mode]) ?? 1 : 1));
 

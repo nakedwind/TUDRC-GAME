@@ -49,7 +49,7 @@ const BossMusic = (() => {
     return tracks[key];
   }
   const musicVolume = () => typeof SFX !== 'undefined' && !SFX.enabled ? 0 : (typeof MUSIC !== 'undefined' ? MUSIC.volume : .5) * B.volume;
-  const inBattle = () => typeof G !== 'undefined' && G && !window.STORY_MODE
+  const inBattle = () => typeof G !== 'undefined' && G && !window.STORY_MODE && !(typeof finalEndingOn === 'function' && finalEndingOn())
     && !(typeof MAP_STORY !== 'undefined' && MAP_STORY) && typeof MAP_SAFE !== 'undefined' && !MAP_SAFE;
 
   // 鳥頭大隊長有沒有在追打（醒著、活著、不是在走回原位、身邊有目標）

@@ -291,6 +291,7 @@ const SFX = (() => {
     bossElite: '戰鬥/中BOSS.mp3',             // 鳥頭大隊長盯上玩家
     clawMusic: '設施/娃娃機音樂.mp3',          // 夾娃娃機打開時循環播放（js/claw-machine.js）
     bossCore: '戰鬥/異質核心甦醒.mp3',        // 異質核心甦醒到被打破
+    endingMusic: '../music/the_mountain-life-memory.mp3',   // 結局：搭上列車後跑工作人員名單時的音樂（js/final-ending.js）；檔案在 music/ 資料夾
     bossFinal: '../music/bluelike_u-3-strike-battle-game-bgm-261231.mp3',   // 最終 BOSS（台北車站大廳的迴圈雙蛇）：登場大吼後開始播，打倒後淡出；檔案在 music/ 資料夾
     eliteScream: '怪物/鳥頭人/鳥頭人被打.mp3',   // 鳥頭大隊長甦醒時的尖叫：跟鳥頭人被打同一個音檔，開大聲、加回音（SOUND_ECHO）
     eliteStep: '戰鬥/heavy-walking-footsteps.mp3',   // 鳥頭大隊長沉重的腳步（js/elite-bird-head.js 的 eliteBirdFootsteps）
