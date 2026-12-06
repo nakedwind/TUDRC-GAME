@@ -50,8 +50,13 @@ const FINAL_COLLAPSE = applyBossSettings('FINAL_COLLAPSE', {
   pillarShake: 26,   // 柱子落地畫面震多大（劇烈搖晃）
   quakeTime: .8,     // 落地後繼續劇烈搖晃幾秒
   escapeRecheck: 2,  // 隊員逃去列車：每隔幾秒重新確認一次（被打斷、列車剛到站時重新出發）
+  escapeStuck: 2.5,  // 隊員逃去列車：被擋住幾秒走不動，就換車廂裡另一格重新出發
   holeScale: 2.6,    // 柱子砸出的破洞放大幾倍（破洞圖原本 114×89 像素）
   bury: [2, 5, 8.5, 12],   // 崩塌開始後第幾秒有東西砸向 BOSS（柱子、大石塊輪流），砸完就被埋住
+  fallTilt: 14,      // 柱子從天花板掉下來時斜幾度（每根隨機左斜或右斜）
+  toppleReach: 4,    // 砸向 BOSS 的柱子：落在離 BOSS 中心左右幾格的地方，接著往 BOSS 倒下去壓在牠身上
+  toppleTime: .9,    // 　　　　　　　　　落地後花幾秒倒下（越倒越快）
+  toppleRest: 62,    // 　　　　　　　　　倒下後停住的角度（90＝完全躺平；小一點＝斜靠在 BOSS 身上）
   buryDim: .75,      // BOSS 被埋住後多暗（0～1）
 });
 
@@ -115,7 +120,7 @@ function finalCollapseStart() {
   const F = G.finalFight, C = FINAL_COLLAPSE;
   F.phase = 'collapse';
   F.fc = { t: 0, left: C.time, dustT: 0, bigT: 0, rockT: .6, pillarT: C.pillarFirst, buryNext: 0, warned: false };
-  F.fcPillars = []; F.fcHoles = []; F.fcDeco = []; F.fcPiles = []; F.fcBuried = 0;
+  F.fcPillars = []; F.fcHoles = []; F.fcDeco = []; F.fcPiles = []; F.fcFallen = []; F.fcBuried = 0;
   // 剩下的怪物：被震倒（不用再打，專心逃）
   for (const e of G.enemies || []) {
     if (e.dead || e.finalBoss || e.finalPillar) continue;
@@ -177,7 +182,7 @@ function fcDropDust() {
 // 會砸人的落石：放進 js/final-ores.js 的落石清單（影子預告、落地扣血、留碎石都照那邊）
 function fcPlanRock() {
   const F = G.finalFight, C = FINAL_COLLAPSE, R = FINAL_FIGHT.rockfall;
-  const foes = [G.player, ...(G.towers || [])].filter(a => a && a.hp > 0 && !a.mrtRide);
+  const foes = [G.player, ...(G.towers || [])].filter(a => a && a.hp > 0 && !a.mrtRide && !finalEscapeSafe(a));   // 躲進車廂的人不瞄準
   if (!foes.length || typeof foSpotOk !== 'function') return;
   for (let k = 0; k < 10; k++) {
     const a = foes[Math.random() < .6 ? 0 : Math.floor(Math.random() * foes.length)];
@@ -206,8 +211,10 @@ function fcPlanPillar(at) {
     spot = { c, r };
   }
   if (!spot) return;
-  const x = OX + (spot.c + 1) * CELL, y = OY + (spot.r + 1) * CELL - 4;
-  F.fcPillars.push({ c: spot.c, r: spot.r, x, y, t: 0, warn: at && at.warn != null ? at.warn : C.pillarWarn, deco: !!(at && at.deco), tilt: fcRand(-.06, .06), boss: !!(at && at.boss) });
+  const x = at && at.x != null ? at.x : OX + (spot.c + 1) * CELL, y = at && at.y != null ? at.y : OY + (spot.r + 1) * CELL - 4;
+  const topple = at && at.topple || 0;   // 會倒下的柱子：-1＝往左倒、1＝往右倒
+  const deg = Math.PI / 180, air = (topple || (Math.random() < .5 ? -1 : 1)) * (C.fallTilt || 0) * deg * fcRand(.7, 1.2);   // 掉下來時斜一邊（會倒的柱子斜向要倒的那邊）
+  F.fcPillars.push({ c: spot.c, r: spot.r, x, y, t: 0, warn: at && at.warn != null ? at.warn : C.pillarWarn, deco: !!(at && at.deco), tilt: fcRand(-.06, .06), air, topple, boss: !!(at && at.boss) });
 }
 function fcPillarsStep(dt) {
   const F = G.finalFight;
@@ -215,7 +222,36 @@ function fcPillarsStep(dt) {
     q.t += dt;
     if (!q.landed && q.t >= q.warn) { q.landed = true; fcPillarLand(q); }
   }
-  F.fcPillars = F.fcPillars.filter(q => !q.landed || q.t < q.warn + .5);   // 落地後留一下（落地那一下的壓扁表演）再交給障礙物／裝飾畫
+  F.fcPillars = F.fcPillars.filter(q => !q.landed || (!q.topple && q.t < q.warn + .5));   // 會倒的柱子落地後交給 fcFallen（下面）
+  fcFallenStep(dt);
+}
+// 倒下中的柱子：以底部為軸，從斜斜的角度越倒越快，倒到 toppleRest 度砸在 BOSS 身上，再輕輕彈一下
+function fcFallenStep(dt) {
+  const F = G.finalFight, C = FINAL_COLLAPSE;
+  for (const f of F.fcFallen || []) {
+    f.t += dt;
+    if (!f.down) {
+      const u = Math.min(1, f.t / Math.max(.1, C.toppleTime));
+      f.ang = f.a0 + (f.rest - f.a0) * u * u;   // 越倒越快（像真的倒下去）
+      if (u < 1 && Math.random() < dt * 6 && typeof addShake === 'function') addShake(2);
+      if (u >= 1) { f.down = true; f.bt = 0; fcFallenImpact(f); }
+    } else if (f.bt < .45) {   // 砸到之後彈一下再停住
+      f.bt += dt;
+      f.ang = f.rest - Math.sign(f.rest) * .09 * Math.sin(Math.min(1, f.bt / .45) * Math.PI);
+      if (f.bt >= .45) f.ang = f.rest;
+    }
+  }
+}
+// 倒下的柱子砸到 BOSS：多埋一層、沿著柱子揚起粉塵、碎石從頂端噴出來
+function fcFallenImpact(f) {
+  const C = FINAL_COLLAPSE, L = 8 * CELL, dx = Math.sin(f.ang), dy = -Math.cos(f.ang);
+  const tx = f.x + dx * L * .85, ty = f.y + dy * L * .85;
+  fcBossHit();
+  if (typeof addShake === 'function') addShake(C.pillarShake * .7);
+  const S = G.finalFight.fc; if (S) S.quakeT = Math.max(S.quakeT || 0, C.quakeTime * .7);
+  if (typeof sfxAt === 'function') { sfxAt('pillarRockBreak', tx, ty, 1, 'fc-topple'); sfxAt('pillarRockFall', f.x, f.y, .7, 'fc-topple2'); }
+  if (typeof rockBurstFx === 'function') rockBurstFx(tx, ty, { rocks: 14, speed: [50, 170], up: [90, 220], dust: 8, dustRise: 3, size: 1.2, spread: 40 });
+  if (typeof ffDust === 'function') for (let i = 0; i <= 6; i++) { const k = i / 6; ffDust(f.x + dx * L * k + fcRand(-20, 20), f.y + dy * L * k + fcRand(-10, 20), fcRand(40, 70), fcRand(-25, 25), -fcRand(10, 30), .55, fcRand(1.8, 2.8)); }   // 落地後留一下（落地那一下的壓扁表演）再交給障礙物／裝飾畫
 }
 // 柱子落地：震動、傷害、破洞；擋得了路就變成障礙物，會堵死去列車的路就只當裝飾
 function fcPillarLand(q) {
@@ -227,6 +263,11 @@ function fcPillarLand(q) {
   if (typeof ffDust === 'function') for (let i = 0; i < 6; i++) ffDust(q.x + fcRand(-70, 70), q.y + fcRand(-30, 20), fcRand(40, 70), fcRand(-30, 30), -fcRand(10, 30), .55, fcRand(1.8, 2.8));
   G.effects.push({ ring: true, x: q.x, y: q.y, r: 10, r2: C.flingRadius * CELL, life: .5, life0: .5, color: '#b9a37c' });
   F.fcHoles.push({ x: q.x, y: q.y + 6, sc: C.holeScale, rot: fcRand(-.15, .15), flip: Math.random() < .5 });
+  if (q.topple) {   // 會倒的柱子：底部插在地上，接著往 BOSS 倒下去（fcFallenStep）
+    const rest = q.topple * Math.max(10, Math.min(90, C.toppleRest)) * Math.PI / 180;
+    (F.fcFallen = F.fcFallen || []).push({ x: q.x, y: q.y, a0: q.air, ang: q.air, rest, t: 0, down: false });
+    return;
+  }
   if (q.boss) { fcBossHit(); }
   else {
     fcPillarHits(q);   // 正面砸中＝死掉；旁邊的人被震飛
@@ -239,7 +280,7 @@ function fcPillarHits(q) {
   const C = FINAL_COLLAPSE, p = G.player;
   const crushed = a => Math.abs(a.x - q.x) <= C.crushW * CELL && a.y >= q.y - C.crushUp * CELL && a.y <= q.y + C.crushDown * CELL;
   for (const a of [p, ...(G.towers || [])]) {
-    if (!a || a.hp <= 0 || a.mrtRide || a.trackJump) continue;
+    if (!a || a.hp <= 0 || a.mrtRide || a.trackJump || finalEscapeSafe(a)) continue;   // 已經躲進車廂裡：安全
     const isP = a === p;
     if (crushed(a)) {   // 被柱子壓到：直接死掉
       a.hp = 0;
@@ -287,9 +328,10 @@ function fcPlacePillar(q) {
 function fcBuryBoss(i) {
   const F = G.finalFight, b = F.pos; if (!b) return;
   const side = i % 2 ? 1 : -1;
-  if (i % 2 === 0) {   // 柱子：插在 BOSS 前面一點
-    const [c, r] = cellAt(b.x + side * CELL * fcRand(.3, 1.6) - CELL / 2, b.y + CELL * fcRand(.2, .9));
-    fcPlanPillar({ c, r, deco: true, boss: true, warn: 1 });
+  if (i % 2 === 0) {   // 柱子：落在 BOSS 左邊或右邊（輪流），落地後往 BOSS 倒下去，斜斜地壓在牠身上
+    const from = Math.floor(i / 2) % 2 ? 1 : -1, x = b.x + from * FINAL_COLLAPSE.toppleReach * CELL, y = b.y + CELL * fcRand(-.3, .5);
+    const [c, r] = cellAt(x - CELL / 2, y);
+    fcPlanPillar({ c, r, x, y, deco: true, boss: true, warn: 1, topple: -from });
   } else {             // 大石塊：從天花板砸在 BOSS 身上
     if (typeof ffDust === 'function') ffDust(b.x, b.y - 260, 60, 0, 60, .5, 2.2);
     F.fcBossRocks = F.fcBossRocks || [];
@@ -327,24 +369,49 @@ function fcCallTrains() {
     else if (['departWarn', 'warn', 'closing', 'closed'].includes(tr.state) && !fcPlayerOnTrain()) { tr.state = 'opening'; tr.t = MRT_TRAIN.doorTime * (1 - (tr.door || 0)); }   // 要關門開走了：重新開門
   }
 }
-// 隊員逃去列車：改成「前往」列車裡的一格（跳裂縫、穿過黑暗都照前往指令的走法，js/crack-jump.js、js/sentry.js），到了就站在車上等
+// 隊員逃去列車：改成「前往」列車車廂「裡面」的一格（跳裂縫、穿過黑暗都照前往指令的走法，js/crack-jump.js、js/sentry.js），到了就站在車裡等
+//   車門那幾格（車廂上緣開口）不算車廂裡面：站在那裡看起來像站在車外，也會擋住溫特上車
+//   卡住走不動（被別人擋住）一陣子就換一格重新出發
 function fcSquadEscape(dt) {
   const F = G.finalFight, C = FINAL_COLLAPSE, S = F.fc;
+  for (const t of G.towers || []) if (t.fcEscape && t.mode === 'goto' && !fcSquadWaiting(t)) {   // 記錄有沒有在動：一直沒動＝卡住
+    const moved = !t.fcLast || Math.hypot(t.x - t.fcLast.x, t.y - t.fcLast.y) > 2;
+    t.fcLast = { x: t.x, y: t.y }; t.fcStuck = moved ? 0 : (t.fcStuck || 0) + dt;
+  }
   if ((S.escT = (S.escT || 0) - dt) > 0) return;
   S.escT = C.escapeRecheck;
   const tr = G.player ? fcNearestTrain(G.player) : null;
   if (!tr || !tr.floor || !tr.floor.length || !tr.solidKey) return;   // 列車還沒停好
-  const spots = tr.floor.map(k => k.split(',').map(Number)).filter(([c, r]) => !G.grid[c + ',' + r]);
-  (G.towers || []).forEach((t, i) => {
-    if (t.hp <= 0 || t.mrtRide || t.berserk) return;
-    if (fcSquadWaiting(t)) return;   // 已經在車上自己的位置：站著等
-    if (t.mode === 'goto' && t.fcEscape) return;   // 正在逃
-    const [c, r] = spots[(i * 5 + 2) % spots.length], [x, y] = center(c, r);   // 每個人挑不同格，不要擠在一起
-    t.fcEscape = true; t.fcSpot = { x, y }; t.mode = 'goto'; t.target = { x, y }; t.summonDark = true; t.guardSummoned = false; t.guardBase = null; t.leftBehind = false;
+  const inside = fcTrainInside(tr).filter(k => !G.grid[k]);
+  if (!inside.length) return;
+  // 每個人分到不同格，平均散開在車廂裡（避開車門正下方那一格，不擋溫特上車）
+  const doorCols = new Set(tr.floor.filter(k => !fcTrainInside(tr).includes(k)).map(k => +k.split(',')[0]));
+  const pref = inside.filter(k => !doorCols.has(+k.split(',')[0])), pool = pref.length >= (G.towers || []).length ? pref : inside;
+  const squad = (G.towers || []).filter(t => t.hp > 0 && !t.mrtRide && !t.berserk);
+  squad.forEach((t, i) => {
+    if (fcSquadWaiting(t)) return;   // 已經在車廂裡：站著等
+    const stuck = (t.fcStuck || 0) >= C.escapeStuck;
+    if (t.mode === 'goto' && t.fcEscape && !stuck) return;   // 正在逃
+    const pick = (Math.floor((i + .5) * pool.length / Math.max(1, squad.length)) + (stuck ? (t.fcTry = (t.fcTry || 0) + 1) * 3 : 0)) % pool.length;
+    const [c, r] = pool[pick].split(',').map(Number), [x, y] = center(c, r);
+    t.fcEscape = true; t.fcSpot = { x, y }; t.fcStuck = 0; t.mode = 'goto'; t.target = { x, y }; t.summonDark = true; t.guardSummoned = false; t.guardBase = null; t.leftBehind = false;
     t.navPath = null; t.navGoal = null; t.navTimer = 0; t.anchor = null;
     if (!S.squadSaid && typeof sentryStatus === 'function') sentryStatus(t, '逃往列車', '#ffd36b');
   });
   if (!S.squadSaid) { S.squadSaid = true; if (typeof systemNotice === 'function') systemNotice('隊員們先往下逃進列車了！', true); }
+}
+// 車廂「裡面」的格子：車廂地板裡、整排都是地板的那幾排（車門開口那幾排只有門的地方是地板，不算）
+function fcTrainInside(tr) {
+  const rows = {};
+  for (const k of tr.floor || []) { const r = +k.split(',')[1]; rows[r] = (rows[r] || 0) + 1; }
+  const most = Math.max(0, ...Object.values(rows));
+  return (tr.floor || []).filter(k => rows[+k.split(',')[1]] > most / 2);
+}
+// 這個人在停著等溫特的列車車廂裡面嗎（崩塌中）：在裡面＝安全，落石、柱子、震波都打不到（js/final-ores.js 的 foHitArea 也問這裡）
+function finalEscapeSafe(a) {
+  if (!a || !fcActive()) return false;
+  const k = cellAt(a.x, a.y).join(',');
+  return (G.mrtTrains || []).some(t => t.solidKey && t.floor && fcTrainInside(t).includes(k));
 }
 // 隊員逃到列車裡（js/sentry.js 的前往指令到達時問）：true＝安靜地站著等，不說「開始巡邏」
 function finalEscapeArrived(t) {
@@ -352,8 +419,9 @@ function finalEscapeArrived(t) {
   t.mode = 'hold'; t.summonDark = false; t.anchor = { x: t.x, y: t.y };
   return true;
 }
-// 隊員已經走到車上自己的位置了嗎（崩塌中）：是的話站著不動，不會亂逛走出車外
-const fcSquadWaiting = t => !!(t.fcEscape && t.fcSpot && fcActive() && Math.hypot(t.x - t.fcSpot.x, t.y - t.fcSpot.y) <= CELL * .8);
+// 隊員已經走進車廂裡了嗎（崩塌中）：到了自己的位置、或已經在車廂裡而且離位置不遠（被別人擋住就站在旁邊）→ 站著不動，不會亂逛走出車外
+const fcSquadWaiting = t => !!(t.fcEscape && t.fcSpot && fcActive() && (Math.hypot(t.x - t.fcSpot.x, t.y - t.fcSpot.y) <= CELL * .8
+  || (finalEscapeSafe(t) && Math.hypot(t.x - t.fcSpot.x, t.y - t.fcSpot.y) <= CELL * 3)));
 // js/sentry.js 每幀問：true＝這一幀站著等（不走、不逛）
 function finalEscapeWait(t) {
   if (!fcSquadWaiting(t)) return false;
@@ -415,6 +483,8 @@ function finalCollapseSortables(list) {
   const F = G && G.finalFight; if (!F || !F.fcHoles) return;
   if (F.fcHoles.length) list.push({ y: -1e9 + 1.5, draw: () => { for (const h of F.fcHoles) fcDrawHole(ctx, h); } });
   for (const d of F.fcDeco) list.push({ y: d.y, draw: () => fcDrawPillar(ctx, d.x, d.y, d.tilt, 1) });
+  const by = F.pos ? F.pos.y + 40 : 0;
+  for (const f of F.fcFallen || []) list.push({ y: Math.max(f.y, by), draw: () => fcDrawPillar(ctx, f.x, f.y, f.ang, 1) });   // 倒下的柱子：蓋在 BOSS 前面
   for (const p of F.fcPiles) list.push({ y: p.y + 30, draw: () => fcDrawPile(ctx, p) });   // 排在 BOSS 前面（BOSS 照影子的位置排）
 }
 function fcDrawHole(ctx, h) {
@@ -458,10 +528,10 @@ function drawFinalCollapseFx(ctx) {
         ctx.globalAlpha = .18 + .2 * k; ctx.setLineDash([8, 8]); ctx.beginPath(); ctx.ellipse(q.x, q.y, C.flingRadius * CELL, C.flingRadius * CELL / 1.4, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
       }
       const u = Math.max(0, (q.t - q.warn * .45) / (q.warn * .55));   // 後半段才看得到柱子從上面掉下來
-      if (u > 0) { ctx.globalAlpha = 1; fcDrawPillar(ctx, q.x, q.y - 700 * (1 - u * u), q.tilt, 1); }
-    } else {   // 剛落地：壓扁一下再彈回來
-      const s = q.t - q.warn, sq = 1 - .12 * Math.sin(Math.min(1, s / .35) * Math.PI);
-      ctx.globalAlpha = 1; fcDrawPillar(ctx, q.x, q.y, q.tilt, sq);
+      if (u > 0) { ctx.globalAlpha = 1; fcDrawPillar(ctx, q.x, q.y - 700 * (1 - u * u), q.air != null ? q.air : q.tilt, 1); }   // 斜斜地掉下來
+    } else if (!q.topple) {   // 剛落地：壓扁一下再彈回來；斜斜的角度很快插正
+      const s = q.t - q.warn, sq = 1 - .12 * Math.sin(Math.min(1, s / .35) * Math.PI), k2 = Math.min(1, s / .15);
+      ctx.globalAlpha = 1; fcDrawPillar(ctx, q.x, q.y, (q.air != null ? q.air : q.tilt) * (1 - k2) + q.tilt * k2, sq);
     }
   }
   for (const r of F.fcBossRocks || []) {

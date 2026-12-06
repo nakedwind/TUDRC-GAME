@@ -125,7 +125,7 @@ function foLand(k) {
 }
 // 砸到一圈：溫特、隊員、怪物（不分敵我；蛇王本人、核心柱不會）
 function foHitArea(x, y, r, pDmg, sDmg, mDmg, how) {
-  const p = G.player, hits = a => typeof blastHits !== 'function' || blastHits(a);
+  const p = G.player, hits = a => (typeof blastHits !== 'function' || blastHits(a)) && !(typeof finalEscapeSafe === 'function' && finalEscapeSafe(a));   // 崩塌時躲進列車車廂裡的人：落石打不到（js/final-collapse.js）
   const dm = v => typeof difficultyDamage === 'function' ? difficultyDamage(v, true) : v;
   if (p && p.hp > 0 && hits(p) && Math.hypot(p.x - x, p.y - y) <= r + 10) ffHitPlayer(p, dm(pDmg), how);
   for (const t of G.towers || []) if (t.hp > 0 && hits(t) && Math.hypot(t.x - x, t.y - y) <= r + 8) ffHitSentry(t, dm(sDmg));

@@ -148,6 +148,7 @@ function startSmilerBite(v, charmed = false) {   // charmed：平安符擋下，
 function smilerBite(v, s) {
   v.smilerCd = SMILER.biteCd;
   if (v.hp <= 0 || v.mrtRide) return;   // 撲上來的時候剛好上了捷運：咬空
+  if (typeof finalEscapeSafe === 'function' && finalEscapeSafe(v)) return;   // 大廳崩塌時躲進列車車廂裡：安全，咬空（js/final-collapse.js）
   if (typeof hurtGraceBlocked === 'function' && hurtGraceBlocked(v)) return;   // 剛被打過：短暫無敵（js/combat-feel.js）
   const isPlayer = v === G.player, charmed = s && s.charmed;
   const dmg = charmed ? 0 : isPlayer ? (typeof equipPlayerDamage === 'function' ? equipPlayerDamage(SMILER.playerDmg * difficultyDmgMul(false)) : SMILER.playerDmg * difficultyDmgMul(false)) : SMILER.sentryDmg * difficultyDmgMul(false) * (1 - sentryDefense(v));   // × 難度的怪物攻擊力（js/monster-data.js）
