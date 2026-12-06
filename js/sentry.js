@@ -979,7 +979,7 @@ function updateSentryMain(t, dt) {
   if (t.hp <= 0) { t.target = null; t.moving = false; if (!(t.say && t.say.hurt)) t.say = null; return; }   // 失去戰鬥能力：頭上的泡泡也收掉（倒下時喊的那句留著，js/mate-hurt-talk.js）
   if (t.eatenBy || t.rkHeld) { t.target = null; t.moving = false; return; }   // rkHeld：被老鼠王的手抓住（js/rat-king.js）   // 卡在虱目魚小子嘴裡（js/milkfish-kid.js）
   if (t.mrtRide) { t.target = null; t.moving = false; return; }   // 搭捷運：跟著列車動（js/mrt-train.js）
-  if (typeof finalEscapeWait === 'function' && finalEscapeWait(t)) return;   // 大廳崩塌：已經逃進列車，站在車上等溫特（js/final-collapse.js）
+  if (typeof finalEscapeWait === 'function' && finalEscapeWait(t)) { updateNpcTalk(t, dt); return; }   // 大廳崩塌：已經逃進列車，站在車上等溫特（js/final-collapse.js）；等的時候會冒泡泡催溫特
   if (typeof mealInviteStep === 'function' && mealInviteStep(t, dt)) return;   // 被邀請一起去吃飯：跟著溫特、吃飯、吃完逛一下（js/meal-invite.js）
   if (typeof baseFollowStep === 'function') baseFollowStep(t);   // 雷德跟著溫特換地圖：剛過來的放到溫特旁邊（js/base-follow.js）
   if (tinoSootheTripStep(t, dt)) return;
@@ -1227,6 +1227,15 @@ function updateNpcTalk(npc, dt) {
   }
   if (npc.sayWait <= 0) {
     const key = npc.id || npc.type;   // NPC 用 id、哨兵用 type
+    // 最終 BOSS 倒下、大廳崩塌時逃去列車的隊員（js/final-collapse.js）：不說平常的戰鬥台詞；
+    // 已經躲進車廂裡的，改說對話編輯器「結局（最後的列車）→ 崩塌時在列車裡等溫特」的台詞（催溫特快上車）
+    if (battle && npc.fcEscape && typeof fcActive === 'function' && fcActive()) {
+      const inTrain = typeof finalEscapeSafe === 'function' && finalEscapeSafe(npc);
+      const lines = inTrain && typeof dialogueLines === 'function' ? dialogueLines(key, 'escapeTrain') : null;
+      if (lines && lines.length) npc.say = { text: lines[Math.floor(Math.random() * lines.length)], life: talkCfg.duration };
+      else npc.sayWait = 1;   // 還在跑、或沒寫台詞：晚點再看
+      return;
+    }
     const away = !battle && (awayLineKey(key) || (typeof mealMapReady === 'function' && mealMapReady() ? 'idleMeal' : null));   // 負荷高被送到疏導室、受傷住院：改說那裡的台詞（對話編輯器的「在疏導室閒晃」「住院時的頭上泡泡」）；在食堂（有餐盤架、打飯台、回收區的地圖）：說「在食堂閒晃」；沒填就不說
     // 在醫院裡、但不是住院中的隊員（剛出院正要走回去）：不說平常的閒晃台詞（平常就待在醫院的人照樣說）
     const hospitalGuest = !battle && !away && npc.kind === 'tower' && typeof VITALS !== 'undefined' && MAP && MAP.name === VITALS.hospitalMap

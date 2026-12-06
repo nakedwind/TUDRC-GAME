@@ -89,6 +89,7 @@ const SITUATIONS = [
   { group: '報告任務（通訊員）', key: 'endingReturn', label: '結局：回到應變中心', ordered: true,
     when: '打倒最終 BOSS、搭列車逃出台北車站大廳、看完工作人員名單後回到應變中心，他會走過來<b>依序</b>說完這幾句（每次看完結局都會說，排在獎金報告前面）。說完後跳出「全部地圖控制成功」成就和感謝視窗（js/final-ending.js）。' },
   // 結局：最終 BOSS 後搭上紅色列車，在車廂裡跑工作人員名單（js/final-ending.js）
+  { group: '結局（最後的列車）', key: 'escapeTrain', label: '崩塌時在列車裡等溫特', when: '打倒最終 BOSS、大廳崩塌時，他（有出勤的隊員）自己逃進列車車廂後，會<b>隨機</b>在頭上冒泡泡說一句（催溫特快上車）。還在路上跑的時候不說話。沒填就不說話。' },
   { group: '結局（最後的列車）', key: 'endingTrain', label: '列車車廂裡的閒聊', when: '打倒最終 BOSS、搭上列車後的結局車廂：跑工作人員名單時，他（有出勤的隊員）會<b>隨機</b>在頭上冒泡泡說一句；溫特走到他旁邊按 Space 也會說一句。沒填就不說話。' },
   { group: '保留（遊戲不會用）', key: 'reserve', label: '保留台詞', when: '先收起來的台詞，<b>遊戲不會說</b>。之後要用時，複製到上面的情境就好（例如角色搬到別的地方時）。' },
 ];
@@ -126,7 +127,7 @@ try {
 if (usingDraft && typeof DIALOGUES !== 'undefined') {
   for (const [id, entry] of Object.entries(DIALOGUES.characters || {})) {
     if (!draft.characters[id]) continue;
-    for (const [key, lines] of Object.entries(entry)) if ((key.startsWith('brief_') || key.startsWith('bounty_') || key.startsWith('zoneReward_') || ['lowSp', 'askFirstAid', 'askAlmond', 'askThanks', 'grabBag', 'endingTrain', 'endingReturn'].includes(key) || GIFT_SITUATIONS.includes(key) || MATE_HURT_SITUATIONS.includes(key) || PLAYER_SITUATIONS.includes(key)) && !(key in draft.characters[id])) draft.characters[id][key] = clone(lines);
+    for (const [key, lines] of Object.entries(entry)) if ((key.startsWith('brief_') || key.startsWith('bounty_') || key.startsWith('zoneReward_') || ['lowSp', 'askFirstAid', 'askAlmond', 'askThanks', 'grabBag', 'endingTrain', 'escapeTrain', 'endingReturn'].includes(key) || GIFT_SITUATIONS.includes(key) || MATE_HURT_SITUATIONS.includes(key) || PLAYER_SITUATIONS.includes(key)) && !(key in draft.characters[id])) draft.characters[id][key] = clone(lines);
   }
 }
 // 通訊員還沒有某個任務的報告格時，補一個空的，編輯器才會顯示（data/missions.js 的 MISSION_BASE.briefer）
@@ -215,7 +216,7 @@ if (typeof CHARACTERS !== 'undefined') for (const [id, c] of Object.entries(CHAR
   if (c.kind !== 'sentinel' && c.kind !== 'guide') continue;
   const entry = draft.characters[id]; if (!entry) continue;
   const inFile = (typeof DIALOGUES !== 'undefined' && DIALOGUES.characters && DIALOGUES.characters[id]) || {};
-  for (const k of c.kind === 'guide' ? ['idleHospital', 'talkHospital', 'endingTrain'] : ['idleSoothe', 'idleHospital', 'talkHospital', 'endingTrain']) {   // 嚮導不會被送去疏導室；endingTrain＝結局車廂的閒聊
+  for (const k of c.kind === 'guide' ? ['idleHospital', 'talkHospital', 'escapeTrain', 'endingTrain'] : ['idleSoothe', 'idleHospital', 'talkHospital', 'escapeTrain', 'endingTrain']) {   // 嚮導不會被送去疏導室；escapeTrain＝崩塌時在列車裡等溫特；endingTrain＝結局車廂的閒聊
     if (!(k in entry)) entry[k] = inFile[k] ? clone(inFile[k]) : [];   // 暫存是舊的：用正式檔案裡的台詞
     if (!(k in inFile) && Array.isArray(entry[k]) && !entry[k].length) autoAdded.add(id + '.' + k);
   }
