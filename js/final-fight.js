@@ -886,9 +886,19 @@ const ffTideOn = () => typeof poolTideActive === 'function' && poolTideActive() 
 // 「淹水區」圖層 → 會淹水的格子：一格裡有 cover 成以上有顏色就算（牆不算）。
 // 遊戲裡直接換掉這張地圖的深水區（MAP.deepWater，只在記憶體裡，不會存回地圖檔），
 // 所以擋路、要坐泳圈、溺水、水中怪物、水中幻影都照這張圖；沒有這個圖層就照地圖編輯器畫的「🛟 深水區」
+// 注意：算好的格子和懸崖牆清單都只放在記憶體裡，戰場「保留進度」不會存到。
+// 重新開網頁、接回保留的戰場時，地圖是從檔案重讀的（沒有這些格子），所以要記住「是替哪一張地圖算的」，換了就重算，
+// 不然會以為算過了、深水區一直是空的，蛇王就永遠淹不了水（2026-12-07 修）
+let ffFloodCellsMap = null, ffCliffWallsMap = null;
 function ffEnsureFloodCells() {
-  const F = G.finalFight; if (!F || F.floodCellsDone) return;
-  const L = ffCrackLayers(); if (!L.water) { F.floodCellsDone = true; return; }
+  const F = G.finalFight; if (!F) return;
+  // 接回保留的戰場時地板已經裂開：把「裂開後加上去的懸崖牆」清單從地圖找回來，淹水時懸崖才打得開
+  if (F.cracked && ffCliffWallsMap !== MAP && typeof MAP !== 'undefined' && MAP) {
+    ffCliffWallsMap = MAP;
+    if (!ffAddedWalls.size) { const drawn = new Set(MAP.solid || []); for (const k of MAP.crackSolid || []) if (!drawn.has(k)) ffAddedWalls.add(k); }
+  }
+  if (F.floodCellsDone && ffFloodCellsMap === MAP) return;
+  const L = ffCrackLayers(); if (!L.water) { F.floodCellsDone = true; ffFloodCellsMap = MAP; return; }
   const W = L.water, im = ffImg(W.t); if (!im || !im.complete || !im.naturalWidth) return;
   const cols = Math.round(W.w / CELL), rows = Math.round(W.h / CELL), N = 8;   // 每格縮成 8×8 個點來算
   const cv = document.createElement('canvas'); cv.width = cols * N; cv.height = rows * N;
@@ -899,9 +909,9 @@ function ffEnsureFloodCells() {
     let n = 0;
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (d[((r * N + y) * cv.width + c * N + x) * 4 + 3] > 16) n++;
     const cc = c0 + c, rr = r0 + r;
-    if (n / (N * N) >= FINAL_FIGHT.water.cover && inGrid(cc, rr) && !isWall(cc, rr)) out.push(cc + ',' + rr);
+    if (n / (N * N) >= FINAL_FIGHT.water.cover && inGrid(cc, rr) && (!isWall(cc, rr) || ffAddedWalls.has(cc + ',' + rr))) out.push(cc + ',' + rr);   // 懸崖石壁那排算水（淹水時要划得過去）
   }
-  MAP.deepWater = out; F.floodCellsDone = true;
+  MAP.deepWater = out; F.floodCellsDone = true; ffFloodCellsMap = MAP;
   if (typeof computeFlow === 'function') computeFlow();
 }
 // 最終關卡的水位一開始是乾的（js/pool-tide.js 的 poolTide 建立時問這裡）；地圖要用「🛟 深水區」筆刷畫出會淹水的範圍
