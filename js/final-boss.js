@@ -13,8 +13,9 @@
 const FINAL_BOSS = applyBossSettings('FINAL_BOSS', {
   dir: 'images/monster/finalboss/',
   thumb: 'images/monster/finalboss/BOSS.png',   // 怪物編輯器列表用的小圖
-  // 出現在哪張地圖的哪一格（格子座標，可以有 .5＝兩格中間）
-  maps: { 'map_f839e4e7-8234-4eed-9e74-8816d546689c': { c: 29.5, r: 29 } },   // 「03. 台北車站大廳（裂開2）」上方黑白格子地板區（18～42 欄、15～36 列）的中間偏下；影子在 29 列。地板裂開後改到 FINAL_FIGHT.platform（js/final-fight.js）
+  // 出現在哪張地圖：只寫地圖 id；站在哪一格看下面的 spot
+  maps: { 'map_f839e4e7-8234-4eed-9e74-8816d546689c': true },   // 「03. 台北車站大廳（裂開2）」
+  spot: [29.5, 29],   // 開場站在哪一格（影子的位置：[欄, 列]，可以有 .5；列越大越下面）。地板裂開後改到 FINAL_FIGHT.platform
   scale: 1.2,        // 大小（放大倍數；1＝原圖 311×342 像素，大約 8 格寬）
   hover: 28,         // 離地多高（像素）：影子在地上，本體飄在上面
   bob: 6,            // 整隻上下飄的幅度（像素）
@@ -155,8 +156,8 @@ function drawFinalBossFull(ctx, x, groundY, t) {
 // 這張地圖有沒有最終 BOSS；有的話回傳影子中心的世界座標
 function finalBossSpotRaw() {
   if (typeof MAP === 'undefined' || !MAP || typeof center !== 'function') return null;
-  const s = FINAL_BOSS.maps[MAP.id]; if (!s) return null;
-  const [x, y] = center(s.c, s.r);
+  if (!FINAL_BOSS.maps[MAP.id]) return null;
+  const [x, y] = center(FINAL_BOSS.spot[0], FINAL_BOSS.spot[1]);
   return { x, y };
 }
 // 現在畫在哪：開打後由 js/final-fight.js 決定（地板裂開會飄到高台；打倒後消失）

@@ -1996,6 +1996,10 @@ const BOSS_SETTINGS_DEFAULT = {
     }
   },
   "FINAL_BOSS": {
+    "spot": [
+      29.5,
+      29
+    ],
     "scale": 1.2,
     "hover": 12,
     "bob": 6,
