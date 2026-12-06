@@ -2118,21 +2118,21 @@ const BOSS_SETTINGS_DEFAULT = {
       "tickFade": 0.25
     },
     "rockfall": {
-      "chance": 0.2,
+      "chance": 0.45,
       "roar": 1.2,
       "shake": 16,
-      "count": 14,
-      "aimed": 4,
+      "count": 24,
+      "aimed": 5,
       "near": 1.5,
       "far": 7,
       "delay": [
         0.1,
-        1.8
+        2.4
       ],
       "fall": 1.25,
       "height": 480,
-      "size": 1.4,
-      "radius": 40,
+      "size": 2,
+      "radius": 48,
       "playerDamage": 16,
       "sentryDamage": 20,
       "monsterDamage": 60,
@@ -2140,7 +2140,10 @@ const BOSS_SETTINGS_DEFAULT = {
       "item": 0.12,
       "rare": 0.15,
       "special": 0.3,
-      "oreShards": 3
+      "oreShards": 3,
+      "oreSize": 56,
+      "quake": 9,
+      "landShake": 6
     },
     "oreFx": {
       "weights": [

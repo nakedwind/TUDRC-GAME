@@ -34,6 +34,7 @@ function foRockRoar(who) {
   G.effects.push({ ring: true, x: c.x, y: c.y, r: 20, r2: 520, life: .9, life0: .9, color: '#e0c9a0' });
   G.effects.push({ ring: true, x: c.x, y: c.y, r: 10, r2: 300, life: .6, life0: .6, color: '#ffffff' });
   if (typeof addShake === 'function') addShake(R.shake);
+  ffSfx('floorQuake', .8, 'ff-rock-quake');   // 地震的轟隆聲
   F.foRoar = { t: 0, shook: 0 };
   // 天花板灑下粉塵（預告：快掉東西了）
   if (typeof ffDust === 'function' && typeof cam !== 'undefined' && typeof viewW === 'function')
@@ -88,10 +89,12 @@ function foPickSpecial() {
 function finalOresStep(dt) {
   const F = G.finalFight; if (!F) return;
   const R = FINAL_FIGHT.rockfall;
-  if (F.foRoar) {   // 大叫的那段時間：畫面持續小震
+  if (F.foRoar) {   // 大叫之後到最後一顆落地：畫面一直搖（地震），快結束時慢慢停
     F.foRoar.t += dt;
-    if (F.foRoar.t < R.roar + .6 && typeof addShake === 'function' && Math.random() < dt * 6) addShake(R.shake * .35);
-    if (F.foRoar.t > R.roar + 2) F.foRoar = null;
+    const left = (F.foRocks || []).filter(k => !k.hit).length, q = R.quake ?? 9;
+    const k = F.foRoar.t < R.roar ? .6 + .4 * F.foRoar.t / R.roar : left ? 1 : Math.max(0, 1 - (F.foRoar.fadeT = (F.foRoar.fadeT || 0) + dt) / .8);
+    if (typeof addShake === 'function' && k > 0) addShake(q * k * (.8 + .2 * Math.random()));
+    if (!left && F.foRoar.t > R.roar && k <= 0) F.foRoar = null;
   }
   for (const k of F.foRocks || []) {
     k.t += dt * (typeof timeScaleAt === 'function' ? timeScaleAt(k.x, k.y) : 1);   // 時間泥沼裡的落石慢慢掉
@@ -111,6 +114,7 @@ function foLand(k) {
   if (k.kind !== 'item') {
     G.effects.push({ ring: true, x: k.x, y: k.y, r: 4, r2: R.radius * 1.3, life: .3, life0: .3, color: '#a8936c' });
     if (typeof bossImpact === 'function') bossImpact(k.x, k.y, 4, 0);
+    if (typeof addShake === 'function') addShake(R.landShake ?? 6);   // 每顆砸到地上再震一下
     if (typeof sfxAt === 'function') sfxAt('gourdTossLand', k.x, k.y, .5, 'ff-rock');
     foHitArea(k.x, k.y, R.radius, R.playerDamage, R.sentryDamage, R.monsterDamage, '落石');
     if (k.kind === 'rock') { F.rubble.push({ x: k.x, y: k.y, file: k.art, sc: k.size * .75, flip: Math.random() < .5, rot: 0, life: 30, life0: 30 }); if (F.rubble.length > 160) F.rubble.shift(); }
@@ -277,6 +281,7 @@ function foDrawFloor(ctx) {
   }
   ctx.restore();
 }
+const foOreH = () => FINAL_FIGHT.rockfall.oreSize || 56;   // 異質礦、特殊礦畫多高（像素；怪物編輯器 rockfall 的 oreSize）
 // 圖片（點陣圖照原本像素畫）：x, y＝底部中央、h＝要畫多高
 function foDrawImg(ctx, file, x, y, h, rot = 0, alpha = 1) {
   if (typeof monsterImage !== 'function') return false;
@@ -299,28 +304,36 @@ function foDrawGroundOre(ctx, g) {
   let glowA = .45 * pulse, glowR = 34;
   if (g.kind === 'burn') { const u = g.t / g.life; glowA = .5 + .4 * u * (.5 + .5 * Math.sin(now * (8 + u * 20))); glowR = 30 + u * 26; }   // 越燒越亮、閃越快
   if (g.kind === 'light') { glowA = .7 * pulse; glowR = 50; }
-  foGlow(ctx, g.x, g.y - 12, glowR, A.glow, glowA * blink);
-  ctx.save(); ctx.globalAlpha = .4; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(g.x, g.y, 12, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  const oh = foOreH(), ok = oh / 30;   // 礦畫多大（光暈、影子跟著放大）
+  foGlow(ctx, g.x, g.y - 12 * ok, glowR * ok, A.glow, glowA * blink);
+  ctx.save(); ctx.globalAlpha = .4; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(g.x, g.y, 12 * ok, 4 * ok, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   const shake = g.kind === 'burn' ? Math.sin(now * 40) * (g.t / g.life) * 2.5 : 0;
-  foDrawImg(ctx, A.file, g.x + shake, g.y + 2, 30, Math.sin(g.seed) * .25, blink);
+  foDrawImg(ctx, A.file, g.x + shake, g.y + 2, oh, Math.sin(g.seed) * .25, blink);
 }
 // 正在掉下來的東西（黑幕上面）
 function drawFinalOresFx(ctx) {
   const F = G.finalFight, R = FINAL_FIGHT.rockfall; if (!F || !F.foRocks || !F.foRocks.length) return;
   ctx.save();
   for (const k of F.foRocks) {
-    if (k.t < R.fall * .35 || (typeof isVisible === 'function' && !isVisible(k.x, k.y))) continue;
+    if (k.t < 0) continue;
+    if (k.kind !== 'item' && typeof isVisible === 'function' && !isVisible(k.x, k.y)) {   // 暗處：地上的紅圈被黑幕蓋住了，在黑幕上面再畫一次預告
+      const u0 = Math.min(1, k.t / R.fall), RR = R.radius * (k.kind === 'rock' ? k.size / R.size : .8);
+      ctx.globalAlpha = .35 + .4 * u0; ctx.strokeStyle = u0 > .75 && Math.sin(k.t * 40) > 0 ? '#ffd2c4' : '#ff8665'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(k.x, k.y, RR, RR * .45, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    if (k.t < R.fall * .35) continue;   // 掉下來的東西：暗處也畫（天花板掉下來的石頭、礦一定要看得到）
     const u = (k.t - R.fall * .35) / (R.fall * .65), z = R.height * (1 - u * u), rot = k.seed + k.t * k.spin;
     if (k.kind === 'rock') { if (typeof drawRockArt === 'function') drawRockArt(ctx, k.art, k.x, k.y - z, k.size, rot); continue; }
-    if (k.kind === 'ore') { foDrawImg(ctx, FO_ORE_ART, k.x, k.y - z, 34, rot * .3); continue; }
+    if (k.kind === 'ore') { foDrawImg(ctx, FO_ORE_ART, k.x, k.y - z, foOreH(), rot * .3); continue; }
     if (k.kind === 'item') {
       const it = typeof itemById === 'function' ? itemById(k.item) : null;
       if (it && it.image) foDrawImg(ctx, it.image, k.x, k.y - z, 26, Math.sin(rot) * .4);
       continue;
     }
     const A = FO_ART[k.kind]; if (!A) continue;
-    foGlow(ctx, k.x, k.y - z - 14, 30, A.glow, .55);
-    foDrawImg(ctx, A.file, k.x, k.y - z, 30, rot * .3);
+    const oh = foOreH();
+    foGlow(ctx, k.x, k.y - z - oh * .45, oh, A.glow, .55);
+    foDrawImg(ctx, A.file, k.x, k.y - z, oh, rot * .3);
   }
   ctx.restore();
 }
