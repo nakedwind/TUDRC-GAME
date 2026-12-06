@@ -47,6 +47,7 @@ const FIRST_HINTS = {
   workshop: { label: '開發工坊', spots: () => {   // 諾亞頭上（名字的上方），跟他對話就能打開開發工坊
     const n = (G.npcs || []).find(a => a && a.id === 'noah');
     if (!n || n.hp <= 0) return [];
+    if (typeof party !== 'undefined' && party && party.stage) return [];   // 慶功宴（js/party.js）進行中：諾亞是來吃飯的，不飄「開發工坊」
     return [{ x: n.x, y: n.y - 80 + (NPC_LABEL_DY[n.id] || 0), near: { left: n.x, right: n.x, top: n.y, bottom: n.y } }];
   } },
   cabinet: { label: '置物櫃', spots: () => boxHintSpots('cabinet') },
