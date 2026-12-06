@@ -1517,6 +1517,7 @@ function ffPhRestTick(ph, dt) {
     const dx = n.x - ph.x, dy = n.y - ph.y, d = Math.hypot(dx, dy), step = S.speed * dt;
     if (d > step) {   // 一步一步走過去（走多久都照原本的速度，不會閃現）
       ph.x += dx / d * step; ph.y += dy / d * step; ph.walkDist = (ph.walkDist || 0) + step; ph.walking = true;
+      ph.walkUp = dy < -Math.abs(dx) * .3 ? true : dy > Math.abs(dx) * .3 ? false : !!ph.walkUp;   // 往畫面上方走：有背面走路圖的（鳥頭大隊長）露出背面
       if (Math.abs(dx) > 1 && ph.kind !== 'moth') ph.flip = dx > 0;
       ffPhFootstep(ph, step, dt);   // 原本那隻 BOSS 的腳步聲、震動、揚灰
       return;
@@ -1561,6 +1562,8 @@ function ffBirdTick(ph, dt) {
   const k = Math.min(1, (ph.t - B.aim) * B.speed / ph.len);
   const px = ph.x, py = ph.y;
   ph.x = ph.x0 + Math.cos(ph.a) * ph.len * k; ph.y = ph.y0 + Math.sin(ph.a) * ph.len * k;
+  ph.walkDist = (ph.walkDist || 0) + Math.hypot(ph.x - px, ph.y - py); ph.charging = k < 1;   // 衝撞是用跑的：照跑過的距離換跑步圖（ffPhWalkFrame）
+  ph.walkUp = Math.sin(ph.a) < -Math.abs(Math.cos(ph.a)) * .3;   // 往畫面上方衝：露出背面（跟鳥頭大隊長本尊一樣）
   const dmg = typeof difficultyDamage === 'function' ? difficultyDamage(B.damage, true) : B.damage, R = B.lane / 2;
   const near = a => { const t = Math.max(0, Math.min(1, ((a.x - px) * (ph.x - px) + (a.y - py) * (ph.y - py)) / (Math.hypot(ph.x - px, ph.y - py) ** 2 || 1))); return Math.hypot(a.x - (px + (ph.x - px) * t), a.y - (py + (ph.y - py) * t)) <= R; };
   // 跟鳥頭大隊長一樣：穿過路線上的每一個人，各撞一次、往衝的方向撞飛（js/bird-head.js 的 knockActor）
@@ -1649,13 +1652,14 @@ function ffDrawPhantoms(ctx) {
     let flip = ph.flip;
     const wf = ffPhWalkFrame(ph); if (wf) { src = wf.src; flip = wf.flip; }   // 走路中：換原本那隻 BOSS 的走路圖
     const im = ffGhost(src); if (!im) continue;
+    const dw = wf && wf.natural && im.height ? art.h * im.width / im.height : art.w;   // 背面圖照原圖比例（不要被撐寬）
     const shake = ph.kind === 'bird' && ph.state === 'act' && ph.t < FINAL_FIGHT.pBird.aim ? (Math.random() * 2 - 1) * 2.5 : 0;
     const lift = art.hover ? art.hover + Math.sin(now * 2 + ph.seed) * 6 : 0;
     const flick = .85 + .15 * Math.sin(now * 13 + ph.seed);   // 幻影一閃一閃
     ctx.globalAlpha = .25 * a; ctx.fillStyle = '#1a0828'; ctx.beginPath(); ctx.ellipse(ph.x, ph.y + 4, art.w * .3, art.w * .08, 0, 0, Math.PI * 2); ctx.fill();
     ctx.save(); ctx.translate(ph.x + shake, ph.y - lift); if (flip) ctx.scale(-1, 1);
-    ctx.globalAlpha = P.alpha * a * flick; ctx.imageSmoothingEnabled = false; ctx.drawImage(im, -art.w / 2, -art.h, art.w, art.h);
-    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .18 * a * flick; ctx.drawImage(im, -art.w / 2, -art.h, art.w, art.h);
+    ctx.globalAlpha = P.alpha * a * flick; ctx.imageSmoothingEnabled = false; ctx.drawImage(im, -dw / 2, -art.h, dw, art.h);
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .18 * a * flick; ctx.drawImage(im, -dw / 2, -art.h, dw, art.h);
     ctx.restore();
   }
   ctx.globalAlpha = 1;
@@ -1700,8 +1704,10 @@ function ffPhSpec(kind) {
   if (!m || !B) return null;
   const swap = f => B.artDir && typeof f === 'string' ? B.artDir + f.split('/').pop() : f;
   const walk = O.noWalk ? null : ((m.frames && m.frames.walkFront) || []).map(swap);
+  const walkBack = O.noWalk || !(m.frames && m.frames.walkBack) ? null : m.frames.walkBack.map(swap);   // 背面走路圖（鳥頭大隊長往上走時用）
   if (walk) walk.forEach(ffPhImg);   // 先載好
-  return { w: Math.round(m.width * B.scale), h: Math.round(m.height * B.scale), speed: m.speed * O.speed(B), stride: (O.stride && O.stride(B)) || 10, walk, walkFacing: (m.frames && m.frames.walkFacing) || m.walkFacing };
+  if (walkBack) walkBack.forEach(ffPhImg);
+  return { w: Math.round(m.width * B.scale), h: Math.round(m.height * B.scale), speed: m.speed * O.speed(B), stride: (O.stride && O.stride(B)) || 10, walk, walkBack, backFacing: m.frames && m.frames.backFacing, walkFacing: (m.frames && m.frames.walkFacing) || m.walkFacing };
 }
 // 畫幻影用的圖片資料：大小換成原本那隻 BOSS 的大小（沒有原本資料的照 FF_PHANTOM_ART）
 function ffPhArt(kind) {
@@ -1710,10 +1716,14 @@ function ffPhArt(kind) {
 }
 // 走路中要畫哪一張走路圖：照走過的距離換（跟原本那隻 BOSS 一樣）；圖還沒載好、不是走路中就回傳 null
 function ffPhWalkFrame(ph) {
-  if (!(ph.state === 'rest' && ph.walking) && !(ph.kind === 'mk' && ph.mk && ph.mk.step === 'run')) return null;   // 虱目魚王衝撞時也是跑步（走路圖）
+  const charge = ph.kind === 'bird' && ph.state === 'act' && ph.charging;   // 鳥頭大隊長衝撞：用跑的
+  if (!(ph.state === 'rest' && ph.walking) && !charge && !(ph.kind === 'mk' && ph.mk && ph.mk.step === 'run')) return null;   // 虱目魚王衝撞時也是跑步（走路圖）
   const S = ffPhSpec(ph.kind); if (!S || !S.walk || !S.walk.length) return null;
-  const src = S.walk[Math.floor((ph.walkDist || 0) / S.stride) % S.walk.length];
+  const back = ph.walkUp && S.walkBack && S.walkBack.length, list = back ? S.walkBack : S.walk;
+  const stride = charge ? 20 : S.stride;   // 衝刺時步伐大一點（跟鳥頭大隊長本尊一樣，js/render.js）
+  const src = list[Math.floor((ph.walkDist || 0) / stride) % list.length];
   if (!ffGhost(src)) return null;
+  if (back) return { src, flip: ph.flip === (S.backFacing === 'left'), natural: true };   // 背面圖比正面窄：照原圖比例畫
   return { src, flip: S.walkFacing ? ph.flip === (S.walkFacing === 'left') : false };   // 走路圖朝左的（金蕉大王）往右走才翻；正面走路圖不翻
 }
 Object.values(FF_PHANTOM_ART).forEach(a => { ffPhImg(a.img); if (a.cast) ffPhImg(a.cast); if (a.squash) ffPhImg(a.squash); (a.flap || []).forEach(ffPhImg); }); ffPhImg(FF_CAP_IMG);
