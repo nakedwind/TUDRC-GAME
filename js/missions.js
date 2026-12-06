@@ -25,7 +25,8 @@ const missionOfMap = mapId => MISSIONS.find(m => sameMapId(m.map, mapId)) || nul
 const missionCleared = m => missionState.cleared.includes(m.id) || MISSIONS.some(x => x.after.length === 1 && x.after[0] === m.id && missionCleared(x));
 // 開放了沒：已經進去過（戰敗回來才能再出發、或從捷運搭過去），或前面連過來的區域「任一個」控制了
 //   locked: true＝路線圖上單獨的點，還沒決定怎麼解鎖；after 是空的＝一開始就開放（新手區）
-const missionOpen = m => missionState.reached.includes(m.id) ||
+//   測試模式（開始畫面的 🧪）：全部區域都算開放，方便直接測任何一張地圖
+const missionOpen = m => !!window.TEST_MODE || missionState.reached.includes(m.id) ||
   (!m.locked && (!m.after.length || m.after.some(id => missionCleared(missionById(id) || { id }))));
 // 顯示用的名字：hidden 的區域鎖著時顯示「？？？」
 const missionName = m => m.hidden && missionStatus(m) === 'locked' ? '？？？' : m.name;
@@ -96,6 +97,8 @@ function missionStatus(m) {
   return m.map ? 'available' : 'soon';   // soon＝輪到它了，但地圖還沒做好
 }
 // 只能搭捷運去的區域（data/missions.js 的 metroOnly）：作戰桌不能直接出擊，要到 R89 搭捷運
+// 測試模式不用搭捷運：作戰桌可以直接出擊
+const metroLocked = m => !!m.metroOnly && !window.TEST_MODE;
 const metroRideHint = () => '從' + ((missionById('r89') || {}).name || 'R89區捷運站') + '搭捷運前往';
 // 下一個要打的任務（還沒控制、已開放的第一個）
 const nextMission = () => MISSIONS.find(m => !missionCleared(m) && missionOpen(m)) || null;
@@ -176,7 +179,7 @@ function missionHudText() {
     if (!m) return '目前任務：Y 區已全部控制';
     if (briefPending()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽應變中心的其他人代為報告下一個任務' : '聽' + brieferName() + '報告下一個任務');
     if (!m.map) return '目前任務：等待「' + m.name + '」的情報';
-    return '目前任務：' + (m.metroOnly ? metroRideHint() : '到作戰桌出擊') + '｜' + m.name;
+    return '目前任務：' + (metroLocked(m) ? metroRideHint() : '到作戰桌出擊') + '｜' + m.name;
   }
   return null;
 }
@@ -296,7 +299,7 @@ function returnToBase() {
 }
 function sortieTo(m) {
   if (!m || !m.map) { sfx('error'); return; }
-  if (m.metroOnly) { sfx('error'); showBoardToast('這一區只能' + metroRideHint(), true); return; }   // 只能搭捷運去（按鈕已經鎖住，這裡再擋一次）
+  if (metroLocked(m)) { sfx('error'); showBoardToast('這一區只能' + metroRideHint(), true); return; }   // 只能搭捷運去（按鈕已經鎖住，這裡再擋一次）
   const squad = squadOfMission(m), lead = SQUADS[squad].leader;
   if (lead !== 'winter' && typeof isHospitalized === 'function' && isHospitalized(lead)) { sfx('error'); showBoardToast(SQUADS[squad].name + '的隊長' + teamProfile(lead).name + '住院中，不能出擊', true); return; }
   if (!getTeam(squad).length) { sfx('error'); showBoardToast((twoSquads() ? SQUADS[squad].name : '') + '還沒有編入出勤人員', true); return; }   // 作戰桌開著：提示出現在作戰桌上
@@ -371,7 +374,7 @@ function onOverlayButton() {
 let missionBoard = null, missionBoardOpen = false, missionSel = null, boardTab = 'main';   // boardTab：main 主線／side 支線（js/quests.js）
 const STATUS_TEXT = { cleared: '已控制', available: '可出擊', locked: '未開放', soon: '情報收集中' };
 // 狀態文字：只能搭捷運去的區域，開放了顯示「搭捷運前往」而不是「可出擊」（T-Pad 也用這個）
-const missionStatusText = (m, s = missionStatus(m)) => m.metroOnly && s === 'available' ? '搭捷運前往' : STATUS_TEXT[s];
+const missionStatusText = (m, s = missionStatus(m)) => metroLocked(m) && s === 'available' ? '搭捷運前往' : STATUS_TEXT[s];
 function ensureMissionBoard() {
   if (missionBoard) return;
   missionBoard = document.createElement('div');
@@ -386,10 +389,10 @@ function ensureMissionBoard() {
     if (e.target.closest('.mission-team')) { closeMissionBoard(true); openTeamPanel(squadOfMission(missionById(missionSel))); return; }   // 打開選中區域那一隊的出勤配置
     if (e.target.closest('.mission-redeploy')) {
       const m = missionById(missionSel);
-      const ride = m.metroOnly ? '\n這一區只能搭捷運去：重設後要再' + metroRideHint() + '，到了就是全新的戰場。' : '';
+      const ride = metroLocked(m) ? '\n這一區只能搭捷運去：重設後要再' + metroRideHint() + '，到了就是全新的戰場。' : '';
       if (!confirm('放棄暫停中的戰場，重新部署？\n門、核心、建築、箱子都會重來（已解封的捷運入口不會），作戰經費不會再給一次。' + ride)) return;
       redeployCombat(m.map);
-      if (m.metroOnly) { sfx('button'); renderMissionBoard(); showBoardToast(m.name + '的戰場已重設，搭捷運過去就會重新開始'); }   // 只能搭捷運去：只重設，不直接出發
+      if (metroLocked(m)) { sfx('button'); renderMissionBoard(); showBoardToast(m.name + '的戰場已重設，搭捷運過去就會重新開始'); }   // 只能搭捷運去：只重設，不直接出發
       else sortieTo(m);
       return;
     }
@@ -410,7 +413,7 @@ function renderMissionBoard() {
   const squad = squadOfMission(sel), lead = SQUADS[squad].leader, split = twoSquads();
   const team = getTeam(squad), cleared = MISSIONS.filter(missionCleared).length;
   const teamFaces = team.map(id => { const profile = teamProfile(id); return '<span class="mission-face" data-char="' + id + '" title="' + profile.name + '"><img src="' + memberPortraitPath(profile) + '" alt="' + profile.name + '"></span>'; }).join('');   // 胸像（裁切跟 Y102隊員面板的 .squad-portrait 一樣）
-  const canGo = !!sel.map && st !== 'locked' && !sel.metroOnly;   // metroOnly：開放了也只能搭捷運去
+  const canGo = !!sel.map && st !== 'locked' && !metroLocked(sel);   // metroOnly：開放了也只能搭捷運去
   // 有暫停中的戰場：出擊＝接續，另外可以重新部署（js/combat-progress.js）。
   // 只能搭捷運去的區域（B56、G11、O666）也看得到暫停的戰場、也能重新部署；只是部署完不會直接出發，還是要搭捷運過去。
   const paused = !!sel.map && st !== 'locked' && !!readCombatProgress()[sel.map];
@@ -429,11 +432,11 @@ function renderMissionBoard() {
         '<aside class="mission-detail">' +
           '<div class="mission-detail-main"><em class="mission-status ' + st + '">' + (sel.boss ? '⚠ BOSS 反應・' : '') + missionStatusText(sel, st) + '</em>' +
             '<h3>' + missionName(sel) + '</h3><p>' + (st === 'locked' ? (sel.metroOnly ? '要' + metroRideHint() + '才到得了這裡。' : '先控制前面的區域，才能前往這裡。') : sel.desc) + '</p>' +
-            (sel.metroOnly && st !== 'locked' ? '<p class="mission-paused">🚇 這一區只能' + metroRideHint() + '，作戰桌不能直接出擊。</p>' : '') + (paused ? '<p class="mission-paused">⏸ 戰場暫停中：門、核心、建築都跟離開時一樣。</p>' : '') + '</div>' +
+            (metroLocked(sel) && st !== 'locked' ? '<p class="mission-paused">🚇 這一區只能' + metroRideHint() + '，作戰桌不能直接出擊。</p>' : '') + (paused ? '<p class="mission-paused">⏸ 戰場暫停中：門、核心、建築都跟離開時一樣。</p>' : '') + '</div>' +
           '<div class="mission-team-row"><span>' + (split ? SQUADS[squad].name + (lead !== 'winter' ? '・隊長 ' + teamProfile(lead).name : '') + '<br>' : '') + '出勤人員 ' + team.length + ' 位</span><div class="mission-faces">' + (teamFaces || '<small>尚未編入</small>') + '</div>' +
             '<button type="button" class="mission-team">🧑‍🤝‍🧑 出勤配置</button></div>' +
           (paused ? '<button type="button" class="mission-redeploy">↺ 重新部署</button>' : '') +
-          '<button type="button" class="mission-go"' + (canGo ? '' : ' disabled') + '>' + (paused && canGo ? '接續作戰' : canGo ? (st === 'cleared' ? '再次出擊' : '出擊') : sel.metroOnly && st !== 'locked' ? '🚇 從R89區搭捷運前往' : STATUS_TEXT[st]) + '</button>' +
+          '<button type="button" class="mission-go"' + (canGo ? '' : ' disabled') + '>' + (paused && canGo ? '接續作戰' : canGo ? (st === 'cleared' ? '再次出擊' : '出擊') : metroLocked(sel) && st !== 'locked' ? '🚇 從R89區搭捷運前往' : STATUS_TEXT[st]) + '</button>' +
         '</aside>' +
       '</div>' +
     '</section>'));
