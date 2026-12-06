@@ -5,11 +5,12 @@
 //    失去仇恨（走回原位、目標跑掉）但畫面上方的 BOSS 血條還在 → 照樣播（2026-11-22 拿掉「降成很小聲」）；BOSS 全部倒下、血條消失 → 淡出。
 //    再乘上溫特離最近的 BOSS 多遠：越近越大聲、越遠越小聲（distance，所有 BOSS 都一樣）。
 //  ・異質核心甦醒 → 馬上淡入「異質核心甦醒」，播放中音量慢慢忽大忽小；核心被打破 → 淡出。
-//  ・音檔、各自的音量在「音效編輯器」的「音樂」分類（bossElite、bossCore）調整；
+//  ・最終 BOSS（js/final-fight.js 的迴圈雙蛇）登場大吼後 → 淡入「最終BOSS」，打倒（開始碎裂）→ 淡出；播這首時不播「中BOSS」（幻影 BOSS、叫出來的菁英不會再疊一首）。
+//  ・音檔、各自的音量在「音效編輯器」的「音樂」分類（bossElite、bossCore、bossFinal）調整；
 //    整體再乘上設定裡的「音樂」音量，設定裡勾選靜音時也一起靜音。回到基地、劇情地圖時全部停掉。
 // ============================================================
 const BOSS_MUSIC = {
-  sounds: { elite: 'bossElite', core: 'bossCore' },   // js/sfx.js 裡的音效名稱
+  sounds: { elite: 'bossElite', core: 'bossCore', final: 'bossFinal' },   // js/sfx.js 裡的音效名稱
   volume: 1.0,          // 整體音量倍率
   fadeIn: 2.0,          // 淡入幾秒
   fadeOut: 2.5,         // 淡出幾秒
@@ -67,6 +68,8 @@ const BossMusic = (() => {
       && e.eb.state !== 'return' && (e.eb.state !== 'guard' || (typeof eliteBirdTarget === 'function' && eliteBirdTarget(e))));
   }
   const coreAwake = () => (G.cores || []).some(c => c.awake && !c.dead);
+  // 最終 BOSS 戰在打（登場大吼之後、地板裂開表演中也算；打倒開始碎裂就停）
+  const finalFighting = () => { const F = G.finalFight; return !!F && (F.phase === 'fight' || F.phase === 'crack' || (F.phase === 'intro' && F.roared)); };
   // 場上活著的 BOSS（各 BOSS 檔案給怪物加的記號）；老鼠王抓人的手不算
   const isBoss = e => e && !e.dead && e.hp > 0 && !e.ratKingHand && (e.elite || e.capKing || e.pearlBoss || e.mothBoss || e.loofahQueen
     || e.bananaEmperor || e.gourdKing || e.ratKing || e.poolBoss || e.fishKing || e.behavior === 'milkfishKing');
@@ -108,7 +111,8 @@ const BossMusic = (() => {
     if (battle && eliteHunting()) eliteHateT = B.loseDelay; else eliteHateT = Math.max(0, eliteHateT - dt);
     if (!battle || G !== battleG) { battleG = battle ? G : null; eliteHeard = false; eliteWaitT = 0; }   // 離開戰鬥、新的一場：重算「第一次」
     const claw = typeof clawOpen !== 'undefined' && clawOpen;   // 夾娃娃機開著：放機台自己的音樂（js/claw-machine.js）
-    const want = { elite: battle && !claw && eliteHateT > 0, core: battle && !claw && coreAwake() };
+    const fin = battle && !claw && finalFighting();
+    const want = { elite: battle && !claw && !fin && eliteHateT > 0, core: battle && !claw && coreAwake(), final: fin };
     const bars = battle && bossBarShown();
     const nearMul = battle ? distanceMul(nearestBossCells()) : 0;   // 離最近的 BOSS 越遠越小聲
     for (const key of Object.keys(B.sounds)) {
@@ -119,7 +123,7 @@ const BossMusic = (() => {
         if (on) eliteHeard = true;
       }
       let goal = on ? 1 : 0;
-      if (key === 'elite') goal = (on || (bars && eliteHeard) ? 1 : 0) * nearMul;   // 中BOSS：在追打、或沒在追但血條還在（這場已經開始播過）都是原本音量，再乘上離 BOSS 多遠
+      if (key === 'elite') goal = fin ? 0 : (on || (bars && eliteHeard) ? 1 : 0) * nearMul;   // 中BOSS：在追打、或沒在追但血條還在（這場已經開始播過）都是原本音量，再乘上離 BOSS 多遠
       if (!goal && !tracks[key]) continue;   // 還沒播過的不用建
       const t = track(key); if (!t) continue;
       t.level = t.level < goal ? Math.min(goal, t.level + dt / B.fadeIn) : Math.max(goal, t.level - dt / B.fadeOut);
