@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>結局編輯器｜Y102 應變中心</title>
+<link rel="stylesheet" href="css/ui-feedback.css">
+<style>
+  :root { color-scheme:dark; font-family:system-ui,'Microsoft JhengHei',sans-serif; background:#10151c; color:#e8edf5 }
+  * { box-sizing:border-box } body { margin:0; padding:28px; max-width:980px; margin-inline:auto }
+  h1 { font-size:25px; margin:0 0 6px } h2 { font-size:17px; margin:0 0 6px }
+  p, small.note { color:#aebccc; line-height:1.6; margin:0 0 12px; display:block }
+  .panel { background:#1c2530; border:1px solid #3a4b60; border-radius:14px; padding:16px 18px; margin-bottom:16px }
+  .toolbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center }
+  button { cursor:pointer; color:#eaf3ff; background:#2a3e54; border:1px solid #5b7793; border-radius:8px; padding:8px 12px; font:inherit }
+  button:hover { background:#34516d } button.primary { background:#276f80; border-color:#64b6bd } button:disabled { opacity:.35; cursor:default }
+  button.on { background:#6a5a2a; border-color:#d8b85a }
+  table { width:100%; border-collapse:collapse }
+  td { padding:6px 8px; border-top:1px solid #29384a; vertical-align:top } td b { display:block; font-weight:600 } td small { color:#7f92a8; font-size:11.5px }
+  td:first-child { width:42% }
+  input, textarea, select { background:#121a23; color:#f3f6fb; border:1px solid #52677d; border-radius:7px; padding:7px 9px; font:inherit }
+  td input[type=number] { width:120px; text-align:right }
+  .wide { width:100% } textarea { resize:vertical; line-height:1.5 }
+  #status { min-height:22px; color:#84ddbd; margin:10px 0 0 }
+  /* 名單每一行 */
+  .crow { display:grid; grid-template-columns:210px 1fr auto; gap:8px; align-items:start; padding:8px 0; border-top:1px solid #29384a }
+  .crow .cmain { display:flex; flex-direction:column; gap:6px } .crow .cmain input, .crow .cmain textarea { width:100% }
+  .crow .cmain small { color:#7f92a8; padding-top:8px }
+  .crow .ctools { display:flex; gap:4px } .crow .ctools button { padding:6px 9px }
+  .crow.kind-title .cmain input { font-weight:700; color:#ffe7a8 } .crow.kind-gap { opacity:.75 }
+  /* 預覽：跟遊戲畫面一樣的比例；#wrap、#feOverlay 是遊戲程式（js/final-ending.js）找的名字 */
+  #wrap { position:relative; width:100%; aspect-ratio:16/9; border-radius:18px; overflow:hidden; background:#000 }
+  #feOverlay .pv-car { position:absolute; left:0; top:11%; height:78%; width:auto; max-width:none; image-rendering:pixelated }
+  .pvbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px } #pvScrub { flex:1; min-width:180px } #pvClock { color:#9fb2c6; font-variant-numeric:tabular-nums; min-width:110px }
+  @media(max-width:700px) { body { padding:16px } .crow { grid-template-columns:1fr } }
+</style>
+</head>
+<body>
+  <h1>🚇 結局編輯器</h1>
+  <p>打倒最終 BOSS、搭上紅色列車之後的結局：車廂裡跑的工作人員名單、回應變中心後天然風的感謝視窗、各種時間。改動會自動暫存在這台瀏覽器，按「💾 存到專案」或「下載」才會寫進 <code>data/ending.js</code>，遊戲照這份演。<br>
+    隊員在車廂說的話、艾德林回中心說的話在 💬 對話編輯器；結局音樂在 🔊 音效編輯器（endingMusic）；成就在 🏆 成就編輯器（control_all）。</p>
+  <section class="panel">
+    <div class="toolbar">
+      <button id="download" class="primary">下載 ending.js</button>
+      <button id="reload">從檔案重新載入</button>
+    </div>
+    <div id="status" role="status"></div>
+  </section>
+  <section class="panel"><h2>👀 預覽（跟遊戲同一套畫面）</h2>
+    <small class="note">右邊漸層裡跑的就是名單。拖拉下面的時間軸可以跳到任何時間點；「感謝視窗」按一次打開、再按一次關掉。左邊車廂只是背景，隊員、溫特要到遊戲裡看（遊戲測試模式在台北車站大廳按「🚇 測試：直接看結局」）。</small>
+    <div id="wrap"><div id="feOverlay"></div></div>
+    <div class="pvbar">
+      <button id="pvPlay" type="button">▶ 播放名單</button>
+      <button id="pvFast" type="button" title="播放時快 8 倍">⏩ 快轉</button>
+      <input id="pvScrub" type="range" min="0" max="1000" value="0">
+      <span id="pvClock"></span>
+      <button id="pvThanks" type="button">💌 感謝視窗</button>
+    </div>
+  </section>
+  <section class="panel"><h2>🎞️ 工作人員名單</h2>
+    <small class="note">由上往下排。每一行先選種類：大標題、小字、職稱＋名字（名字一行一個）、登場角色（自動列出所有角色）、空一段。右邊的按鈕可以上下移動、在下面插入一行、刪掉。</small>
+    <div id="creditRows"></div>
+    <div class="toolbar" style="margin-top:10px">
+      <button id="addRole" type="button">＋ 職稱＋名字</button>
+      <button id="addTitle" type="button">＋ 大標題</button>
+      <button id="addGap" type="button">＋ 空一段</button>
+    </div>
+  </section>
+  <section class="panel"><h2>💌 感謝視窗</h2>
+    <small class="note">回到應變中心、艾德林說完話 → 跳出「全部地圖控制成功」成就 → 再跳出這個視窗。</small>
+    <table><tbody id="thanksRows"></tbody></table>
+  </section>
+  <section class="panel"><h2>⏱️ 時間與數值</h2>
+    <table><tbody id="timeRows"></tbody></table>
+  </section>
+  <script src="data/characters.js?v=redult5-20261203"></script>   <!-- 登場角色名單（cast: true 那一行） -->
+  <script src="data/ending.js?v=fedit1-20261206"></script>   <!-- 目前存在檔案裡的結局設定 -->
+  <script src="js/final-ending.js?v=fend5-20261206"></script>   <!-- 遊戲的結局程式：預覽用同一套畫法 -->
+  <script src="js/draft-sync.js?v=listpick-20261203"></script>   <!-- 編輯器暫存和專案檔自動合併（多人協作不掉資料） -->
+  <script src="js/sfx.js?v=fend1-20261206"></script><script src="js/ui-feedback.js"></script>
+  <script src="js/ending-editor.js?v=fedit1-20261206"></script>
+  <script src="js/project-save.js?v=savefix-20261204"></script>   <!-- 一鍵存到專案 -->
+  <script>ProjectSave.attach({ after: ['download'], files: [{ path: 'data/ending.js', label: '結局', text: () => exportSource() }], status: (m, e) => setStatus(m, e) });</script>
+  <script src="js/editor-nav.js?v=fedit1-20261206"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
+</body>
+</html>
