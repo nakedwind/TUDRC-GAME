@@ -2309,7 +2309,7 @@ const BOSS_SETTINGS_DEFAULT = {
     },
     "pBird": {
       "aim": 1.3,
-      "speed": 520,
+      "speed": 260,
       "dist": 6,
       "lane": 46,
       "damage": 20,

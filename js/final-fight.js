@@ -44,7 +44,7 @@ const FINAL_FIGHT = applyBossSettings('FINAL_FIGHT', {
   water: { alpha: .5, ripple: .25, cover: .5, riseSecs: 6, drainSecs: 4.5, drop: 27, line: 40, lineAlpha: .7, shine: .6 },   // 淹水的畫面：程式畫的水的濃度（0～1；地圖有「淹水區」圖層時不畫，改用那張圖）、波光亮度、「淹水區」圖一格裡有幾成有顏色才算那格會淹水（0～1）、漲水要幾秒、退水要幾秒、水位最低時比地圖編輯器擺的位置低幾像素（地圖上擺的位置＝最滿；漲水從低處一邊淡入一邊往上升，退水一邊往下降一邊淡出）、水滿時牆和柱子下方染藍幾像素、染藍的濃度（1＝最藍，.7＝減弱三成）、水線上那條淡藍色反光線的濃度（0＝不畫）
   ferry: { count: 3, stay: 18, below: [2, 8], land: [1, 4], side: 6 },
   phantom: { first: 8, every: [9, 14], lowAt: .5, few: [1, 2], many: [2, 4], alpha: .62, fade: .6, near: 10, stay: 15, rest: [1.2, 2.2], max: 2, byBoss: [2.5, 4], walkEvery: 40, walkShake: 4, waterSee: .4 },   // 幻影 BOSS：開打後幾秒第一次、之後每隔幾秒（最短～最長）、血量剩幾成以下算「血少」、血多時一次幾隻（最少～最多）、血少時一次幾隻、幻影的不透明度、出現和消失各幾秒、幻影只會出現在蛇王幾格內（目標比較遠時，出現在範圍內最靠近目標的地方）、每隻幻影復活幾秒（這段時間一直輪流出招，時間快到時會閃爍，到了就碎掉消失）、放完一招後至少隔幾秒（最短～最長；走路的時間也算在內）再出下一招、場上最多同時幾隻幻影、金蕉大王和絲瓜女王站在蛇王左右幾格的地方（最近～最遠；牠們的招範圍很大，不用走到目標旁邊）。幻影的大小、走路速度、走路圖、腳步聲和震動都照原本那隻 BOSS；walkEvery／walkShake＝原本那隻 BOSS 走路不會震的（葫蘆猴王、絲瓜女王）幻影走路時每走幾像素踩一步、每一步畫面震多大（貼身時；鳥頭大隊長、順順宮主、金蕉大王、虱目魚王照原本那隻 BOSS 的走路震動）；waterSee＝水中幻影泡在水裡時，水面下的身體看得多清楚（0～1）
-  pBird: { aim: 1.3, speed: 520, dist: 6, lane: 46, damage: 20, knock: 2.5 },   // 幻影鳥頭大隊長：衝撞前預告幾秒、衝撞速度（像素／秒）、從目標幾格外衝過來、衝撞路線寬（像素）、傷害（再乘難度）、撞飛幾格
+  pBird: { aim: 1.3, speed: 260, dist: 6, lane: 46, damage: 20, knock: 2.5 },   // 幻影鳥頭大隊長：衝撞前預告幾秒、衝撞速度（像素／秒）、從目標幾格外衝過來、衝撞路線寬（像素）、傷害（再乘難度）、撞飛幾格
   pPearl: { time: 3.5, every: .35, bigEvery: 1.4, spread: 2.5 },   // 幻影珍珠大童（用珍珠大童原本的降珍珠：傷害、範圍、大珍珠留多久照「珍珠大童」那頁）：砸幾秒、每隔幾秒一顆小的、每隔幾秒一顆大的、落在目標幾格內
   pLoofah: { stomp: .8, count: 4, aimed: 2, hangChance: .35, near: 3, stay: 2.5, vineLife: 8 },   // 幻影絲瓜女王（用絲瓜女王原本的垂吊藤蔓）：出現後幾秒踏地、一次垂幾條、其中幾條瞄準我方、每條是倒吊藤蔓的機率（0～1）、其他落在她幾格內、幻影留幾秒才消失、藤蔓留幾秒才縮回去（地板裂開後輪到上高台時改放傳送藤蔓）
   pCap: { count: 3, spread: .38, range: 6, speed: 300, r: 30, damage: 14, size: 1 },   // 幻影順順宮主：一次丟幾頂宮帽、張開多寬（弧度）、飛出去幾格再回來、飛行速度、打中範圍（像素）、傷害（再乘難度）、帽子大小（1＝跟順順宮主丟的帽子一樣大：小宮帽 × 順順宮主的 capSpread.scale）
@@ -1569,7 +1569,7 @@ function ffBirdTick(ph, dt) {
   // 跟鳥頭大隊長一樣：穿過路線上的每一個人，各撞一次、往衝的方向撞飛（js/bird-head.js 的 knockActor）
   const hit = a => { ph.hit.add(a); if (typeof knockActor === 'function') knockActor(a, Math.cos(ph.a), Math.sin(ph.a), B.knock * CELL);
     if (typeof spawnChargeImpact === 'function') spawnChargeImpact({ x: ph.x, y: ph.y, ch: { dir: { x: Math.cos(ph.a), y: Math.sin(ph.a) } } }, a); else phSfx(ph, 'knock2', 1, false, a.x, a.y); };   // 跟鳥頭大隊長一樣的撞擊特效（js/bird-head.js，含撞擊聲）
-  ph.stepT = (ph.stepT || 0) - dt; if (ph.stepT <= 0) { ph.stepT = .14; phSfx(ph, 'eliteStep', .9); }   // 衝撞中沉重的腳步聲
+  ph.stepT = (ph.stepT || 0) - dt; if (ph.stepT <= 0) { ph.stepT = 2 * 20 / Math.max(1, FINAL_FIGHT.pBird.speed); phSfx(ph, 'eliteStep', .9); }   /* 腳步聲跟跑步圖對齊：每跑兩張圖（40 像素）踩一步，衝得慢腳步也慢 */   // 衝撞中沉重的腳步聲
   const p = G.player;
   if (p && p.hp > 0 && !ph.hit.has(p) && near(p)) { hit(p); ffHitPlayer(p, dmg, '幻影鳥頭大隊長的衝撞'); }
   for (const t of G.towers || []) if (t.hp > 0 && !ph.hit.has(t) && near(t)) { hit(t); ffHitSentry(t, dmg); }
