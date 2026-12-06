@@ -1463,7 +1463,7 @@ function soothe(t) {
   if (typeof startChannel !== 'function') { finishSoothe(t); return; }
   spawnSootheCast(G.player, SOOTHE_COLORS[PLAYER_CHARACTER] || SOOTHE_COLORS.winter, 0);   // 溫特腳下法陣（跟以前一樣約 1 秒）
   SFX.play('soothe', 1, 'winter-soothe');                 // 開始疏導：「疏導」音效
-  startChannel({ kind: 'soothe', total: (SOOTHE.time || 3) * careStyle().time, target: t, label: '疏導中', color: '#8fd3ff', needAlive: true, onDone: () => finishSoothe(t),
+  startChannel({ kind: 'soothe', total: careStyle().sootheSec || (SOOTHE.time || 3) * careStyle().time, target: t, label: '疏導中', color: '#8fd3ff', needAlive: true, onDone: () => finishSoothe(t),
     onTick: dt => sootheMotes(t, dt),   // 疏導期間：溫特和隊員身邊一直飄出藍色小光點
     onCancel: () => { if (SFX.fadeOut) SFX.fadeOut('winter-soothe', .3); } });   // 中斷：開始的音效淡掉
 }

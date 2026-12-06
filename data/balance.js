@@ -21,12 +21,13 @@ const SOOTHE = {
   ashHeal: 55,       // 疏導室的亞許一位一位疏導，每次降多少（js/vitals.js；不跟著範圍疏導變少）
 };
 // 玩家親自補血、疏導的方式（疏導、急救包都算）：乘在上面的 SOOTHE、data/equipment.js 的 FIRST_AID 上
-//   time：花的時間 ×幾倍（小＝比較快）　amount：補的血／降的負荷 ×幾倍
+//   time：花的時間 ×幾倍（小＝比較快）　aidTime：只有急救包另外用這個倍數（沒寫就用 time）
+//   sootheSec：疏導直接用幾秒（沒寫就用 SOOTHE.time × time）　amount：補的血／降的負荷 ×幾倍
 //   area：範圍（格）＝身邊這麼多格內需要的人一起補（補血連自己也算）；沒寫＝一對一，只有選的那個人
 //   花的 SP、急救包都只算一次
 //   （11-29 起急救包、疏導本來就是範圍效果，範圍取 area 和 SOOTHE.area／FIRST_AID.area 比較大的那個）
 const CARE_STYLE = {
-  winter: { time: 0.75, amount: 1.3 },            // 溫特：一對一，比較快、補比較多
+  winter: { time: 0.75, aidTime: 0.375, sootheSec: 1, amount: 1.3 },   // 溫特：一對一，比較快、補比較多（12-07 急救包時間減半 0.75→0.375＝約 0.94 秒；疏導固定 1 秒）
   eldrin: { time: 1.3, amount: 0.7, area: 3 },    // 艾德林帶隊：範圍，比較慢、補比較少
 };
 const CARE_STYLE_OFF = { time: 1, amount: 1 };   // 兵分兩路關著（data/missions.js 的 TWO_SQUADS_ENABLED）：照原本的速度和量

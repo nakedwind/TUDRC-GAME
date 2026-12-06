@@ -513,7 +513,7 @@ function startAreaFirstAid() {
   if (itemCount('firstaid') <= 0) { sfx('error'); flash('沒有急救包了', p.x, p.y - 54, '#c9d3dc'); return false; }
   if (!aidAreaTargets().length) { showFirstAidTip('附近沒有人受傷'); return false; }
   const v = FIRST_AID;
-  firstAid.channel = startChannel({ kind: 'firstaid', total: v.time * careStyle().time, target: p, heal: Math.round(v.heal * careStyle().amount), selfHeal: Math.round((v.selfHeal || v.heal) * careStyle().amount), kit: 'firstaid', label: '急救中', color: '#79dbad',
+  firstAid.channel = startChannel({ kind: 'firstaid', total: v.time * (careStyle().aidTime || careStyle().time), target: p, heal: Math.round(v.heal * careStyle().amount), selfHeal: Math.round((v.selfHeal || v.heal) * careStyle().amount), kit: 'firstaid', label: '急救中', color: '#79dbad',
     onTick: dt => { if (typeof spawnSootheMotes === 'function') spawnSootheMotes([p], [121, 219, 173], dt, firstAid); },   // 包紮期間：溫特身邊飄綠色小光點
     onDone: finishAreaFirstAid, onCancel: () => { firstAid.channel = null; if (SFX.fadeOut) SFX.fadeOut('first-aid-start', .3); } });
   if (firstAid.channel) SFX.play('aidStart', 1, 'first-aid-start');   // 開始急救：「補血」音效；急救完成時播「疏導」
