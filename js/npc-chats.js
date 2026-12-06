@@ -78,6 +78,7 @@ function startNpcChat(id, force = true) {
   if (!lines.length) return false;
   for (const a of actors) {
     if (a.sitting && typeof npcStandUp === 'function') npcStandUp(a);   // 坐著的先站起來
+    if (a.ballSleep && typeof wakeBall === 'function') wakeBall(a);   // 球球在睡覺或正走去床：先叫醒（不然身體留在床上、名字跑去聊天，js/ball-poses.js）
     a.seatGoal = null; a.target = null; a.navPath = null; a.waitT = 0; a.say = null;
   }
   G.npcChat = { chat, actors, spots, lines, phase: 'walk', arrived: actors.map(() => false), t: 0, idx: -1, forced: force };

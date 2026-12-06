@@ -49,7 +49,7 @@ function ballBedStep(npc, dt) {
   npc.bedCd = Math.max(0, (npc.bedCd || 0) - dt);
   const s = npc.ballSleep;
   if (!s) return false;
-  const wake = () => { npc.ballSleep = null; npc.navPath = null; npc.bedCd = BALL_POSES.cooldown; };
+  const wake = () => wakeBall(npc);
   if (!MAP_SAFE || !ballBeds().includes(s.bed)) { wake(); return false; }   // 換地圖、或床被拿掉了
   if (s.going) {
     if (moveSentryWithPath(npc, s.bed.x, s.bed.y, 65, dt)) { s.going = false; npc.navPath = null; }
@@ -58,8 +58,18 @@ function ballBedStep(npc, dt) {
   }
   npc.x = s.bed.x; npc.y = s.bed.y; npc.moving = false; npc.anim = 0;
   s.t -= dt;
-  if (s.t <= 0) { wake(); npc.y = s.bed.y0 + s.bed.h + CELL * .4; npc.dir = 'front'; npc.waitT = 1 + Math.random(); }   // 睡醒：從床上下來
+  if (s.t <= 0) { wake(); npc.waitT = 1 + Math.random(); }   // 睡醒：從床上下來
   return true;
+}
+// 叫醒球球（睡飽了、床不見了、或被叫去做別的事，例如閒聊 js/npc-chats.js）：
+// 正睡在床上的話先從床上下來站到床前面，不然身體會一直畫在床上、名字卻跟著跑走
+function wakeBall(npc) {
+  const s = npc && npc.ballSleep; if (!s) return;
+  if (!s.going) {
+    npc.x = s.bed.x; npc.y = s.bed.y0 + s.bed.h + CELL * .4; npc.dir = 'front';
+    if (typeof rescueStuck === 'function') rescueStuck(npc, sentryBlocked);   // 床前面是牆（床靠牆擺）：挪到旁邊最近的空地，不然走不出去
+  }
+  npc.ballSleep = null; npc.navPath = null; npc.bedCd = BALL_POSES.cooldown;
 }
 const ballSleeping = npc => !!(npc && npc.ballSleep && !npc.ballSleep.going);
 // 這張床（貼圖，或格子的 'c,r'＋素材 id）上正睡著球球：原本的床不畫，免得跟睡覺圖疊成兩張床（js/maploader.js）
