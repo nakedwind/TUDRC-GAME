@@ -1933,6 +1933,8 @@ cv.addEventListener('mouseleave', () => { hoverCell = null; cv.classList.remove(
 // 優先順序：正在打營地或部隊長的怪物 → 最近的怪物 → 最近的異質核心（被召喚護衛時不打核心）
 // 打異質核心可以多搆遠一點：核心本身很大，腳下又有腐蝕池（隊員會站在池子外面），近戰才打得到
 const CORE_HIT_PAD = 36;
+// 隊員打一個目標時量距離、看不看得到用哪一點：一般就是目標站的位置；核心柱又高又寬，改用柱子身上離隊員最近的那一點（js/final-pillar.js）
+const foeSpot = (e, a) => (e && e.finalPillar && typeof finalPillarNear === 'function') ? finalPillarNear(a) : e;
 function pickSentryTarget(t, R) {
   const p = G.player;
   const marked = typeof paintTarget === 'function' && paintTarget();   // 被漆彈標記的怪物：射程內看得到就先打牠（js/special-guns.js）
@@ -1943,9 +1945,9 @@ function pickSentryTarget(t, R) {
     if (e.finalPillar && !(typeof finalPillarSquadOn === 'function' && finalPillarSquadOn())) continue;   // 最終關卡的核心柱：溫特還沒開始打之前隊員不主動打；溫特打了之後大家一起打（js/final-pillar.js）
     if (typeof eliteHoldFire === 'function' && eliteHoldFire(e)) continue;   // 還在站崗的鳥頭大隊長與手下：等溫特先開槍（js/elite-bird-head.js）
     if (e.fkPeek && TYPES[t.type]?.ability !== '雷電') continue;   // 魚頭王開戰前冒頭偷看：隊員不打（只有安柏的雷電會電牠，js/fish-king.js）
-    const distance = Math.hypot(e.x - t.x, e.y - t.y);
-    if (distance > R + (e.finalPillar ? CORE_HIT_PAD : 0)) continue;   // 核心柱很大：跟異質核心一樣可以多搆遠一點
-    if (!hasLineOfSight(t.x, t.y, e.x, e.y)) continue;   // 隔著牆看不到就不能打
+    const spot = foeSpot(e, t), distance = Math.hypot(spot.x - t.x, spot.y - t.y);   // 核心柱：量到柱子身上最近的那一點
+    if (distance > R) continue;
+    if (!hasLineOfSight(t.x, t.y, spot.x, spot.y)) continue;   // 隔著牆看不到就不能打
     const urgent = (e.attackingObstacle && e.attackingObstacle.isBase) || (p && p.underAttackT > 0 && p.lastAttacker === e);
     const score = (urgent ? distance - 100000 : distance) + (typeof ratKingTargetBias === 'function' ? ratKingTargetBias(e) : 0);   // 花蓮老鼠王：先清小怪、先救被抓的人（js/rat-king.js）
     if (score < bestScore) { best = e; bestScore = score; }
@@ -2626,7 +2628,7 @@ function update(dt) {
       if (!swing.hit && swing.age >= swing.impact) {
         swing.hit = true;
         const foe = swing.target;
-        if (foe && !foe.dead && foe.hp > 0 && (!G.enemies.includes(foe) || sameFloor(foe, t)) && Math.hypot(foe.x - t.x, foe.y - t.y) <= spec.range * CELL + 12 + (G.cores.includes(foe) ? CORE_HIT_PAD : 0)) swingTarget = foe;   // 揮到時怪物已經換樓層：打空
+        if (foe && !foe.dead && foe.hp > 0 && (!G.enemies.includes(foe) || sameFloor(foe, t)) && (sp => Math.hypot(sp.x - t.x, sp.y - t.y))(foeSpot(foe, t)) <= spec.range * CELL + 12 + (G.cores.includes(foe) ? CORE_HIT_PAD : 0)) swingTarget = foe;   // 揮到時怪物已經換樓層：打空
       }
       if (swing.age >= swing.duration) t.meleeSwing = null;
       if (!swingTarget) continue;
@@ -2640,7 +2642,7 @@ function update(dt) {
         else { playSentryAttackSound(t); spawnSentryShotVisual(t, sw, spec); }
         if (typeof ringRecoil === 'function') ringRecoil(t, sw.angle);   // 坐泳圈開槍：往後飄一點（js/water-monsters.js）
         const foe = sw.target;
-        if (foe && !foe.dead && foe.hp > 0 && (!G.enemies.includes(foe) || sameFloor(foe, t)) && Math.hypot(foe.x - t.x, foe.y - t.y) <= spec.range * CELL + 12 + (G.cores.includes(foe) ? CORE_HIT_PAD : 0)) swingTarget = foe;   // 開槍時怪物已經換樓層：打空
+        if (foe && !foe.dead && foe.hp > 0 && (!G.enemies.includes(foe) || sameFloor(foe, t)) && (sp => Math.hypot(sp.x - t.x, sp.y - t.y))(foeSpot(foe, t)) <= spec.range * CELL + 12 + (G.cores.includes(foe) ? CORE_HIT_PAD : 0)) swingTarget = foe;   // 開槍時怪物已經換樓層：打空
       }
       if (sw.age >= sw.duration) t.gunSwing = null;
       if (!swingTarget) continue;
