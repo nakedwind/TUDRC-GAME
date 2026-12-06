@@ -32,6 +32,7 @@
     ['成就編輯器.html', '🏆 成就編輯器'],
     ['查看編輯器.html', '🔍 查看編輯器'],
     ['獎勵編輯器.html', '🏅 獎勵編輯器'],
+    ['結局編輯器.html', '🚇 結局編輯器'],
   ];
   const pages = new Set(EDITORS.map(e => e[0]));
   const fileOf = href => { try { return decodeURIComponent(new URL(href, location.href).pathname.split('/').pop()); } catch (_) { return ''; } };
