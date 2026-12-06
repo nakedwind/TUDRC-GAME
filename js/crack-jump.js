@@ -172,7 +172,17 @@ function crackEnemyStep(e, dt) {
   }
   const ed = e.crackCross; if (!ed) return false;
   const f = crackFrom(ed, es);
-  if (crackAtJump(e, f)) { e.crackCross = null; crackJump(e, ed, es); return true; }
+  if (crackAtJump(e, f)) {
+    e.crackCross = null;
+    // 落地點照這隻怪物自己的身體大小找：跳點是照一般人的小身體算的，身體大的（例如菁英金蕉王）落在那裡會卡進懸崖牆，
+    // 一落地就被當成卡住、拉回跳之前的位置，然後又跳，看起來就是上下閃現（2026-12-07 修）
+    const to = crackTo(ed, es), dir = es === 'up' ? 1 : -1;
+    let ly = null;
+    for (let d = 0; d <= CELL * 2.5; d += 3) if (!enemyBlocked(to.x, to.y + dir * d, e)) { ly = to.y + dir * d; break; }
+    if (ly == null) { e.crackCrossT = CRACK_JUMP.crossCheck * 3; return false; }   // 這隻太大、對面站不下：先不跳，照平常走
+    startTrackJump(e, to.x, ly, false);
+    return true;
+  }
   if (typeof trackEnemyGo === 'function') trackEnemyGo(e, f.x, f.y, dt); else moveEnemyToward(e, f, dt);
   return true;
 }

@@ -1155,6 +1155,16 @@ function ffRwStep(dt) {
 // ① 預告：慢慢變灰、時鐘出現
 function ffRwWarnStep(dt) {
   const F = G.finalFight, R = FINAL_FIGHT.rewind, W = F.rw;
+  // 倒著快轉這段是 BOSS 演出（js/boss-cinema.js）在推進，演出不會存進戰場進度；
+  // 在倒帶中存檔、讀檔接回來時，演出已經不在了，這裡直接退回，不然會一直卡在時間凝結（變慢、變灰）消不掉（2026-12-07 修）
+  if (W.phase === 'play') {
+    if (!(typeof bossCinemaActive === 'function' && bossCinemaActive())) {
+      const s = W.snaps && W.snaps[0];
+      if (s && s.towers && s.enemies) ffRwApply(s);
+      else { const [lo, hi] = R.every; F.rwT = lo + Math.random() * Math.max(0, hi - lo); F.rwHist = []; F.rwTime = 0; F.rw = { phase: 'out', t: 0, slowK: R.slowTo }; ffRwWalkEnd(); }
+    }
+    return;
+  }
   W.t += dt;
   const k = Math.min(1, W.t / R.warn);
   F.gray = Math.max(F.gray, .75 * k); F.clock = Math.max(F.clock, Math.min(1, k * 2));
