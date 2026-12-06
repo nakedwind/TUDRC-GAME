@@ -77,15 +77,20 @@ function poolSurgeStart(x, y, kind, own) {
   }
   // ② 溢上岸：從碰到岸邊的深水格往陸地漫，每格記下「還能再漫幾格」（budget），離落水點越遠能漫的越少
   const land = new Map(), lq = [];
-  const walkable = (c, r) => inGrid(c, r) && !isWall(c, r) && !deep.has(c + ',' + r);
+  // poolSurgeBlockedCell：別的程式說「這格不畫水、水也不停在這格」（例如最終 BOSS 戰淹水時的裂縫懸崖石壁，js/final-fight.js）；
+  //   水碰到這種格子會「跳過去」，落在後面第一格能站的地上（懸崖上面的高台照樣被溢上去、推開上面的人）
+  const blockedCell = (c, r) => typeof poolSurgeBlockedCell === 'function' && poolSurgeBlockedCell(c, r);
+  const walkable = (c, r) => inGrid(c, r) && !isWall(c, r) && !deep.has(c + ',' + r) && !blockedCell(c, r);
   for (const e of deepCells) {
     const budget = Math.ceil((K.spill || 0) * (1 - e.d / (K.range + 1)));
     if (budget <= 0) continue;
     for (const [dc, dr] of dirs) {
-      const c = e.c + dc, r = e.r + dr; if (!walkable(c, r)) continue;
+      let c = e.c + dc, r = e.r + dr, hop = 0;
+      while (hop < 3 && inGrid(c, r) && !isWall(c, r) && blockedCell(c, r)) { c += dc; r += dr; hop++; }   // 跳過懸崖石壁（最多 3 格）
+      if (!walkable(c, r)) continue;
       const k = c + ',' + r, old = land.get(k);
       if (old && old.budget >= budget) continue;
-      const cell = { c, r, t: (e.d + 1) / speed, budget, step: 1, sx: e.c, sy: e.r };
+      const cell = { c, r, t: (e.d + 1 + hop) / speed, budget, step: 1, sx: e.c, sy: e.r };
       land.set(k, cell); lq.push(cell);
     }
   }
@@ -573,7 +578,7 @@ function poolSurgeSortables(out) {
     const sh = poolSurgeSheet(s); if (!sh || !sh.cells.size) continue;
     const floorY = s.floorY || (s.floorY = poolSurgeCellSortY());   // 每次溢水算一次就好（地圖不會變）
     for (const k of sh.cells) {
-      const [c, r] = k.split(',').map(Number); if (!inGrid(c, r) || isWall(c, r)) continue;
+      const [c, r] = k.split(',').map(Number); if (!inGrid(c, r) || isWall(c, r) || (typeof poolSurgeBlockedCell === 'function' && poolSurgeBlockedCell(c, r))) continue;   // 牆、懸崖石壁不畫水
       const x = OX + c * CELL, y = OY + r * CELL;
       if (v && (x + CELL < v.x0 || x > v.x1 || y + CELL < v.y0 || y > v.y1)) continue;   // 在畫面外
       out.push({ floor: 1, y: Math.max(y + W.sortDy, floorY.get(k) ?? -Infinity), draw: () => {

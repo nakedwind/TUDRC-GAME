@@ -2001,7 +2001,7 @@ const BOSS_SETTINGS_DEFAULT = {
       29
     ],
     "scale": 1.2,
-    "hover": 12,
+    "hover": 10,
     "bob": 6,
     "bobSpeed": 0.3,
     "groups": {
@@ -2066,7 +2066,7 @@ const BOSS_SETTINGS_DEFAULT = {
     "crackAt": 0.8,
     "platform": [
       30,
-      24
+      25.5
     ],
     "hitBox": {
       "w": 190,
@@ -2075,8 +2075,8 @@ const BOSS_SETTINGS_DEFAULT = {
     },
     "range": 20,
     "attackEvery": [
-      7,
-      11
+      9,
+      14
     ],
     "volley": {
       "warn": 0.9,
@@ -2085,20 +2085,15 @@ const BOSS_SETTINGS_DEFAULT = {
       "speed": 240,
       "damage": 12,
       "r": 12,
-      "life": 3.5
-    },
-    "slam": {
-      "warn": 1.3,
-      "radius": 72,
-      "damage": 22,
-      "chance": 0.45
+      "life": 3.5,
+      "size": 0.6
     },
     "venom": {
       "chance": 0.3,
       "roar": 1.2,
-      "count": 3,
+      "count": 6,
       "r": 100,
-      "spread": 5,
+      "spread": 20,
       "grow": 0.8,
       "life": 9,
       "tick": 0.5,
@@ -2106,11 +2101,11 @@ const BOSS_SETTINGS_DEFAULT = {
       "mobDamage": 10
     },
     "slow": {
-      "chance": 0.25,
+      "chance": 0.3,
       "roar": 1,
-      "count": 2,
-      "r": 260,
-      "spread": 4,
+      "count": 4,
+      "r": 312,
+      "spread": 4.8,
       "grow": 1,
       "life": 10,
       "scale": 0.4,
@@ -2122,9 +2117,9 @@ const BOSS_SETTINGS_DEFAULT = {
       "tickFade": 0.25
     },
     "rockfall": {
-      "chance": 0.45,
+      "chance": 0.2,
       "roar": 1.2,
-      "shake": 16,
+      "shake": 8,
       "count": 24,
       "aimed": 5,
       "near": 1.5,
@@ -2134,9 +2129,9 @@ const BOSS_SETTINGS_DEFAULT = {
         2.4
       ],
       "fall": 1.25,
-      "height": 480,
-      "size": 2,
-      "radius": 48,
+      "height": 940,
+      "size": 2.5,
+      "radius": 50,
       "playerDamage": 16,
       "sentryDamage": 20,
       "monsterDamage": 60,
@@ -2244,8 +2239,8 @@ const BOSS_SETTINGS_DEFAULT = {
     "ascent": {
       "first": 5,
       "every": [
-        22,
-        30
+        28,
+        38
       ]
     },
     "flood": {
@@ -2262,24 +2257,11 @@ const BOSS_SETTINGS_DEFAULT = {
       "lineAlpha": 0.7,
       "shine": 0.6
     },
-    "ferry": {
-      "count": 3,
-      "stay": 18,
-      "below": [
-        2,
-        8
-      ],
-      "land": [
-        1,
-        4
-      ],
-      "side": 6
-    },
     "phantom": {
-      "first": 8,
+      "first": 10,
       "every": [
-        9,
-        14
+        11,
+        18
       ],
       "lowAt": 0.5,
       "few": [
@@ -2295,8 +2277,8 @@ const BOSS_SETTINGS_DEFAULT = {
       "near": 10,
       "stay": 15,
       "rest": [
-        1.2,
-        2.2
+        1.5,
+        2.8
       ],
       "max": 2,
       "byBoss": [
@@ -2341,7 +2323,9 @@ const BOSS_SETTINGS_DEFAULT = {
     },
     "pBanana": {
       "warn": 1.4,
-      "peels": 6
+      "peels": 6,
+      "bossHeal": 300,
+      "bossHealChance": 0.4
     },
     "pGourd": {
       "rise": 0.5,
@@ -2398,7 +2382,7 @@ const BOSS_SETTINGS_DEFAULT = {
       "crouch": 0.35,
       "air": 0.75,
       "height": 170,
-      "gap": 0.3,
+      "gap": 0.9,
       "radius": 110,
       "damage": 18,
       "eggs": [
@@ -2437,30 +2421,30 @@ const BOSS_SETTINGS_DEFAULT = {
       15
     ],
     "elites": {
-      "first": 15,
+      "first": 19,
       "every": [
-        18,
-        26
+        22,
+        32
       ],
       "few": [
         1,
-        2
+        1
       ],
       "many": [
-        2,
-        3
+        1,
+        2
       ],
-      "max": 4,
+      "max": 2,
       "near": [
         4,
         8
       ]
     },
     "rewind": {
-      "first": 30,
+      "first": 38,
       "every": [
-        40,
-        55
+        50,
+        70
       ],
       "record": 10,
       "warn": 3,
@@ -2471,13 +2455,19 @@ const BOSS_SETTINGS_DEFAULT = {
     }
   },
   "FINAL_COLLAPSE": {
-    "dimTime": 1.2,
-    "dimLevel": 0.55,
+    "dimTime": 1.5,
+    "dimLevel": 0.65,
     "sinkAt": 0.8,
-    "sinkTime": 1.6,
-    "sinkPx": 34,
-    "coreBreakAt": 2.8,
-    "collapseAt": 4.2,
+    "sinkTime": 1.8,
+    "sinkPx": 80,
+    "coreBreakAt": 3,
+    "collapseAt": 5,
+    "camera": {
+      "focusUp": 4.5,
+      "zoom": 1,
+      "bars": 0.08,
+      "holdAfter": 0.3
+    },
     "time": 90,
     "shake": 1.6,
     "dustEvery": 0.1,

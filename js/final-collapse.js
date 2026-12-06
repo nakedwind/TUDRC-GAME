@@ -20,13 +20,19 @@
 // 新增或刪掉數字欄位、改了註解之後，要跑一次 tools/build-boss-fields.py（編輯器的欄位和說明才會跟著更新）
 const FINAL_COLLAPSE = applyBossSettings('FINAL_COLLAPSE', {
   thumb: 'images/捷運車站/pillar_A.png',   // 怪物編輯器列表用的小圖
-  dimTime: 1.2,      // BOSS 打倒後幾秒內慢慢變暗（同時閉上眼睛）
-  dimLevel: .55,     // 變多暗（0～1，1＝全黑）
-  sinkAt: .8,        // 打倒後第幾秒開始往下沉
-  sinkTime: 1.6,     // 往下沉要幾秒
-  sinkPx: 34,        // 往下沉多少像素（40＝一格）
-  coreBreakAt: 2.8,  // 打倒後第幾秒中間的核心破掉
-  collapseAt: 4.2,   // 打倒後第幾秒開始崩塌（開始倒數）
+  dimTime: 1.5,      // BOSS 打倒後幾秒內慢慢變暗（同時閉上眼睛）
+  dimLevel: .65,     // 變多暗（0～1，1＝全黑）
+  sinkAt: .8,        // 打倒後第幾秒開始往下墜
+  sinkTime: 1.8,     // 往下墜要幾秒
+  sinkPx: 80,        // 往下墜多少像素（40＝一格）
+  coreBreakAt: 3,    // 打倒後第幾秒中間的核心破掉
+  collapseAt: 5,     // 打倒後第幾秒倒下表演結束（鏡頭滑回溫特之後才開始崩塌、開始倒數）
+  camera: {          // 倒下表演的鏡頭：戰場時間停住、溫特不能動，鏡頭固定在蛇王身上，看完變暗下墜和核心破掉才滑回溫特（js/boss-cinema.js 的共用演出）
+    focusUp: 4.5,    // 鏡頭對準蛇王腳下（地上的影子）往上幾格；會再加上往下墜的一半，下墜後整條蛇都在畫面中間
+    zoom: 1,         // 鏡頭拉遠倍率（1＝不拉遠，.8＝看到的範圍大 25%）
+    bars: .08,       // 上下黑邊各佔畫面高度的幾成（0＝沒有黑邊）
+    holdAfter: .3,   // 表演演完後多停幾秒才滑回溫特
+  },
   time: 90,          // 崩塌開始後幾秒內要搭上捷運，時間到還沒上車＝溫特陣亡
   shake: 1.6,        // 崩塌時畫面一直震動的大小
   dustEvery: .1,     // 平均幾秒從天花板掉一團粉塵／小碎石（只是畫面，不會受傷）
@@ -75,7 +81,24 @@ window.addEventListener('load', () => {
   if (typeof obstacleImgs !== 'undefined') obstacleImgs.fcPillar = { h: fcImg(FC_PILLAR_ART) };   // 落地擋路的柱子：render.js 的 drawObstacle 照 type 找圖，整張畫滿 2×8 格
 });
 
-// ---- 1. 倒下：變暗、閉眼、下沉、核心破掉（js/final-fight.js 的 updateFinalFight 在 dying 階段每幀呼叫；回傳 true＝倒下演完，開始崩塌）----
+// ---- 倒下表演的鏡頭（js/final-fight.js 的 ffStartDeath 一進入倒下就呼叫）----
+// 戰場時間停住、溫特不能動，鏡頭滑到蛇王身上：看完變暗、閉眼、往下墜、核心破掉，鏡頭才滑回溫特；
+// 停住的時候只跑倒下表演本身（不會在這裡開始崩塌），鏡頭回到溫特、遊戲繼續的下一幀才跳「大廳要崩塌了」
+function finalCollapseDeathCam() {
+  if (typeof startBossCinema !== 'function') return;
+  if (FC_DEMO.on) { FC_DEMO.on = false; window.NO_BOSS_CINEMA = FC_DEMO.noCine; }   // 測試按鈕跳過的是前面的演出，倒下表演照樣要看
+  if (typeof resetBossCinema === 'function' && bossCinemaActive()) resetBossCinema();
+  const F = G.finalFight, C = FINAL_COLLAPSE, Cm = C.camera || {}, g = F.pos || finalBossSpotRaw() || ffBodyCenter();   // 蛇王腳下（影子的位置）
+  startBossCinema({
+    focus: { x: g.x, y: g.y + (C.sinkPx || 0) * .5 - CELL * (Cm.focusUp ?? 4.5) },   // 以腳下為準往上算，跟著下墜的位置一起移：蛇頭到盤起來的身體都在畫面裡
+    tick: dt => { if (F.deathT < C.collapseAt) finalCollapseDyingStep(dt); else F.deathT += dt; finalCollapseFxStep(dt); },
+    done: () => F.deathT >= C.collapseAt && !(F.fcCoreShards && F.fcCoreShards.some(q => q.life > .6)),   // 核心碎片也差不多落地淡掉了
+    holdAfter: Cm.holdAfter ?? .3,
+    zoom: Cm.zoom ?? 1, bars: Cm.bars ?? .08,
+    maxTime: C.collapseAt + 4,
+  });
+}
+// ---- 1. 倒下：變暗、閉眼、下墜、核心破掉（js/final-fight.js 的 updateFinalFight 在 dying 階段每幀呼叫；回傳 true＝倒下演完，開始崩塌）----
 function finalCollapseDyingStep(dt) {
   const F = G.finalFight, C = FINAL_COLLAPSE;
   F.deathT += dt;

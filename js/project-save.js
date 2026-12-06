@@ -42,6 +42,7 @@ const ProjectSave = (() => {
   const sameText = (a, b) => a === b || (a != null && b != null && a.replace(/\r\n/g, '\n') === b.replace(/\r\n/g, '\n'));
   // 寫一個檔案：回傳 'same'（沒變動）或 'saved'；照硬碟上原本的換行格式寫回去，git 才不會覺得整份檔案都變了
   async function writeFile(root, path, text, stamp) {
+    path = String(path).split('?')[0];   // 檔名後面的 ?v=版本號 不是檔名的一部分
     const parts = path.split('/'), name = parts.pop(), dir = await subDir(root, parts, false);
     try {   // 備份舊檔
       const old = await (await (await dir.getFileHandle(name)).getFile()).text();
@@ -66,6 +67,7 @@ const ProjectSave = (() => {
   // ・編輯器讀到的是瀏覽器快取的舊檔案（跟硬碟上的不一樣）→ 先不存，請你按 Ctrl+F5
   const baselines = new Map();   // 檔案路徑 → Promise<{ fresh: 硬碟上的內容, stale: 頁面用的是不是快取舊檔 } | null>
   function baselineOf(path) {
+    path = String(path).split('?')[0];
     if (!baselines.has(path)) baselines.set(path, (async () => {
       if (location.protocol === 'file:') return null;   // 直接雙擊開啟：讀不到檔案，不檢查
       try {
@@ -81,6 +83,7 @@ const ProjectSave = (() => {
     return baselines.get(path);
   }
   async function readDisk(root, path) {
+    path = String(path).split('?')[0];
     try { const parts = path.split('/'), name = parts.pop(); return await (await (await (await subDir(root, parts, false)).getFileHandle(name)).getFile()).text(); }
     catch (_) { return null; }
   }
@@ -131,6 +134,8 @@ const ProjectSave = (() => {
   // beforeSave（可以不寫）：存檔前先呼叫，回傳 false 就不存
   // onSaved（可以不寫）：存檔成功後呼叫，例如讓編輯器知道「現在專案檔就是我剛存的那份」
   function attach({ after = [], files, status, title, beforeSave, onSaved }) {
+    // 檔名後面不小心被加上 ?v=版本號（批次換版本號時常被一起換到）：拿掉，不然瀏覽器會說「Name is not allowed」存不進去
+    for (const f of files) if (f && typeof f.path === 'string') f.path = f.path.split('?')[0];
     const say = (m, err) => { try { status(m, err); } catch (_) { console.log(m); } };
     // 頁面打開時就記下基準（有些檔案是其他程式之後才加進 files 的，所以等頁面載入完再補一次）
     const initBaselines = () => files.forEach(f => baselineOf(f.path));

@@ -72,7 +72,7 @@ function clearDistance(p, ang, want) {
   let dist = 0;
   for (let d = 8; d <= want; d += 8) {
     const [c, r] = cellAt(p.x + Math.cos(ang) * d, p.y + Math.sin(ang) * d);
-    if (!inGrid(c, r) || isWall(c, r)) break;
+    if (!inGrid(c, r) || (isWall(c, r) && !(typeof finalPillarSeeThroughCell === 'function' && finalPillarSeeThroughCell(c, r)))) break;   // 最終關卡核心柱的擋路格：子彈打得過去（不然從柱子下面打不到柱身，js/final-pillar.js）
     dist = d;
   }
   return dist;
@@ -166,7 +166,7 @@ function lineHit(p, ang, maxD, cands, hitR, noMiss) {   // noMiss＝打偏已經
   if (!noMiss && typeof mothPlayerMisses === 'function' && mothPlayerMisses(p)) return { target, d };   // 吸了人面蝶的混亂鱗粉：八成打偏（js/human-face-butterfly.js）
   for (const o of cands) {
     if ((G.enemies.includes(o) || G.towers.includes(o)) && !onFloor(actorFloor(p), o)) continue;   // 特殊彈只打得到同一層的怪物、隊員（陸橋上／下打不到）；核心、油桶這些照原本
-    const b = o.hitPt ? { cx: o.hitPt.x, cy: o.hitPt.y } : typeof targetBodyBox === 'function' && (G.enemies.includes(o) || G.cores.includes(o)) ? targetBodyBox(o) : { cx: o.x, cy: o.y - 20 };   // 核心浮在空中：看畫面上的身體
+    const b = o.hitBox ? o.hitBox : o.hitPt ? { cx: o.hitPt.x, cy: o.hitPt.y } : typeof targetBodyBox === 'function' && (G.enemies.includes(o) || G.cores.includes(o)) ? targetBodyBox(o) : { cx: o.x, cy: o.y - 20 };   // 核心浮在空中：看畫面上的身體
     for (const [px, py] of [[o.x, o.y], [b.cx, b.cy]]) {
       const along = (px - p.x) * Math.cos(ang) + (py - p.y) * Math.sin(ang);
       if (along < 0 || along > d) continue;
@@ -216,6 +216,8 @@ function bulletShotTargets() {
     else if (typeof isRock === 'function' && isRock(o)) list.push(rockProxy(o));
   }
   for (const t of G.fogTrees || []) if (!t.burnt && typeof fogCrystalProxy === 'function') { const px = fogCrystalProxy(t); px.hitPt = { x: px.x, y: px.y }; list.push(px); }
+  const fpShield = typeof finalPillarShieldProxy === 'function' ? finalPillarShieldProxy(G.player) : null;   // 塔防波次中的核心柱防護罩：打得到但不扣血（js/final-pillar.js）
+  if (fpShield) list.push(fpShield);
   for (const bp of G.bigPearls || []) {
     if (!bp.shotProxy) bp.shotProxy = { bigPearlRef: bp };
     Object.assign(bp.shotProxy, { x: bp.x, y: bp.y, hitPt: typeof bigPearlBody === 'function' ? bigPearlBody(bp) : { x: bp.x, y: bp.y } });
@@ -231,6 +233,7 @@ function bulletHitProp(o, dmg, p) {
   if (o.fogTreeRef) { damageFogCrystal(o.fogTreeRef, dmg); return true; }
   if (o.bigPearlRef) { shootBigPearl(o.bigPearlRef, p.x, p.y); return true; }
   if (o.lqVineRef) { loofahCoreVineHit(o.lqVineRef, p.x); return true; }
+  if (o.fpShieldRef) { finalPillarShieldHit(o.hitPt.x, o.hitPt.y); return true; }   // 核心柱的防護罩：閃一下、提示受保護
   return false;
 }
 // 特殊子彈打中任何東西：怪物＝bulletHurtEnemy；核心＝跟一般子彈一樣（叫醒、扣血）；其他照 bulletHitProp

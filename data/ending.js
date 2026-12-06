@@ -11,9 +11,12 @@ const ENDING_DATA = {
   chatGap: [3.5, 7],       // 隊員多久有人冒一次泡泡（秒，隨機）
   sayTime: 4.2,            // 一句泡泡停留幾秒
   sitRatio: 0.55,          // 一開始大約有多少比例的隊員坐著（其他人站著、走來走去）
+  sleepChance: 0.3,       // 隊員坐下時打瞌睡的機率（閉眼、頭上飄 ZZZ；溫特按 Space 叫醒）
   walkSpeed: 110,           // 溫特走路速度（車廂圖的像素／秒）
   runSpeed: 170,           // 按住 Shift 跑步的速度
   musicVolume: 0.9,        // 結局音樂的音量倍率（再乘上設定裡的音樂音量）
+  bubbleText: 16,          // 車廂裡隊員泡泡的字大小（px，泡泡框跟著一起變大；遊戲平常的泡泡是 14）
+  shake: { sway: 1.2, bump: 3.5, bumpEvery: [2.5, 6] },   // 列車晃動：sway＝一直輕輕晃的大小、bump＝鐵軌接縫喀噔震一下的大小（車廂圖的像素）、bumpEvery＝幾秒震一次（隨機）
   // 工作人員名單（由上往下）：title＝大標題；sub＝小字；role＝職稱、names＝名字（可以好幾個）；gap＝空一段；cast: true＝自動列出所有登場角色
   credits: [
     { title: "台北地下災害應變中心" },
@@ -26,7 +29,7 @@ const ENDING_DATA = {
     { role: "關卡・地圖", names: ["Natural wind 天然風", "Ginn Zukaa"] },
     { role: "音樂・音效", names: ["Pixabay 的創作者們"] },
     { gap: true },
-    { role: "特別感謝", names: ["怪物、場景繪製支援：仙貝 ", "路人角色提供：", "JJ、做一休七、毛線", "一起測試、給意見的朋友們", "還有，玩到這裡的你"] },
+    { role: "特別感謝", names: ["Zukaa", "參與遊戲製作", "仙貝 ", "怪物、場景繪製支援", "JJ、做一休七、毛線", "路人角色提供", "一起測試、給意見的朋友們", "還有，玩到這裡的你"] },
     { gap: true },
     { title: "本次災害控制完成！" },
     { sub: "任務完成" },

@@ -212,6 +212,15 @@ function finalPillarShieldShotTarget(p, aim, aimAng, range, bestD, bestOnBody) {
   const hit = n > 1 ? { x: S.cx + dx / n, y: S.cy + dy / n } : { x: Math.max(box.x0, Math.min(box.x1, aim.x)), y: Math.max(box.y0, Math.min(box.y1, aim.y)) };
   return { x: hit.x, y: hit.y, fpShieldRef: true, d, onBody };
 }
+// 特殊子彈（分裂彈、雷電彈…）用的假目標：hitBox＝柱子身上打得到的範圍、hitPt＝子彈停在防護罩表面朝溫特那一點（js/special-guns.js 的 bulletShotTargets）
+function finalPillarShieldProxy(p) {
+  if (!finalPillarShielded() || !p) return null;
+  const P = G.finalPillar, box = finalPillarBox(), S = fpShieldEllipse();
+  const dx = p.x - S.cx, dy = p.y - S.cy, n = Math.hypot(dx / S.rx, dy / S.ry);
+  const hit = n > 1 ? { x: S.cx + dx / n, y: S.cy + dy / n } : { x: box.cx, y: box.cy };   // 溫特站在防護罩裡面：打在柱子上
+  if (!P.shotProxy) P.shotProxy = { fpShieldRef: true };
+  return Object.assign(P.shotProxy, { x: box.cx, y: box.y1, hitPt: hit, hitBox: box });
+}
 // 打中防護罩：閃一下、冒光點、提示「受其他異質核心保護」（不扣血、不跳數字）
 function finalPillarShieldHit(x, y) {
   const P = G.finalPillar; if (!P) return;

@@ -257382,13 +257382,13 @@ const BATTLE_MAPS = [
       },
       {
         "id": "tile_mrt_room_pillar",
-        "c": 23,
+        "c": 26,
         "r": 69,
         "layer": "object"
       },
       {
         "id": "tile_mrt_room_pillar",
-        "c": 37,
+        "c": 34,
         "r": 69,
         "layer": "object"
       },
@@ -257397,22 +257397,24 @@ const BATTLE_MAPS = [
         "c": 22,
         "r": 70,
         "layer": "object2",
-        "oy": 20
-      },
-      {
-        "id": "tile_street_claw_machine",
-        "c": 39,
-        "r": 70,
-        "layer": "object2",
-        "oy": 20
-      },
-      {
-        "id": "tile_street_claw_machine",
-        "c": 37,
-        "r": 70,
-        "layer": "object2",
         "oy": 20,
-        "ox": 10
+        "ox": -4
+      },
+      {
+        "id": "tile_street_claw_machine",
+        "c": 25,
+        "r": 70,
+        "layer": "object2",
+        "ox": 2,
+        "oy": 20
+      },
+      {
+        "id": "tile_street_claw_machine",
+        "c": 23,
+        "r": 70,
+        "layer": "object2",
+        "ox": 19.333333,
+        "oy": 20
       },
       {
         "id": "tile_mx49ksir",
@@ -257516,6 +257518,40 @@ const BATTLE_MAPS = [
         "c": 46,
         "r": 54,
         "layer": "object"
+      },
+      {
+        "id": "tile_mrt_room_wallx3",
+        "c": 23,
+        "r": 69,
+        "layer": "object"
+      },
+      {
+        "id": "tile_cvs_back_counter",
+        "c": 35,
+        "r": 70,
+        "layer": "object2",
+        "oy": 30
+      },
+      {
+        "id": "tile_mrt_room_wallx3",
+        "c": 35,
+        "r": 69,
+        "layer": "object"
+      },
+      {
+        "id": "tile_cvs_sign_twelve",
+        "c": 35,
+        "r": 69,
+        "layer": "object2",
+        "oy": 30
+      },
+      {
+        "id": "tile_cvs_checkout_counter",
+        "c": 35,
+        "r": 72,
+        "layer": "object2",
+        "ox": 20,
+        "oy": 20
       }
     ],
     "solid": [
@@ -261306,7 +261342,35 @@ const BATTLE_MAPS = [
       "32,56",
       "31,56",
       "46,56",
-      "46,57"
+      "46,57",
+      "34,72",
+      "35,72",
+      "36,72",
+      "37,72",
+      "38,72",
+      "39,72",
+      "40,72",
+      "40,71",
+      "39,71",
+      "38,71",
+      "37,71",
+      "36,71",
+      "35,71",
+      "34,71",
+      "26,71",
+      "26,72",
+      "25,72",
+      "24,72",
+      "23,72",
+      "22,72",
+      "21,72",
+      "20,72",
+      "20,71",
+      "21,71",
+      "22,71",
+      "23,71",
+      "24,71",
+      "25,71"
     ],
     "breakable": [],
     "camp": [
