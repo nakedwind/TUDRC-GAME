@@ -255512,127 +255512,127 @@ const BATTLE_MAPS = [
         "id": "tile_mrt_room_wall",
         "c": 20,
         "r": 75,
-        "layer": "object"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_room_wall",
         "c": 21,
         "r": 75,
-        "layer": "object"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_room_wall",
         "c": 22,
         "r": 75,
-        "layer": "object"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_room_wall",
         "c": 23,
         "r": 75,
-        "layer": "object"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_room_wall",
         "c": 24,
         "r": 75,
-        "layer": "object"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_room_wall",
         "c": 26,
         "r": 75,
-        "layer": "object"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_room_wall",
         "c": 25,
         "r": 75,
-        "layer": "object"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_room_wall",
         "c": 27,
         "r": 75,
-        "layer": "object"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_room_wall",
         "c": 28,
         "r": 75,
-        "layer": "object"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_room_wall",
         "c": 30,
         "r": 75,
-        "layer": "object"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_room_wall",
         "c": 31,
         "r": 75,
-        "layer": "object"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_room_wall",
         "c": 29,
         "r": 75,
-        "layer": "object"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_room_wall",
         "c": 32,
         "r": 75,
-        "layer": "object"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_room_wall",
         "c": 33,
         "r": 75,
-        "layer": "object"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_room_wall",
         "c": 35,
         "r": 75,
-        "layer": "object"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_room_wall",
         "c": 36,
         "r": 75,
-        "layer": "object"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_room_wall",
         "c": 37,
         "r": 75,
-        "layer": "object"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_room_wall",
         "c": 38,
         "r": 75,
-        "layer": "object"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_room_wall",
         "c": 40,
         "r": 75,
-        "layer": "object"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_room_wall",
         "c": 34,
         "r": 75,
-        "layer": "object"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_room_wall",
         "c": 39,
         "r": 75,
-        "layer": "object"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_floor_tile_1f",
@@ -255692,37 +255692,37 @@ const BATTLE_MAPS = [
         "id": "tile_mrt_wall_sign_platform_orange",
         "c": 20,
         "r": 76,
-        "layer": "object2"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_wall_orange_band",
         "c": 24,
         "r": 76,
-        "layer": "object2"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_wall_orange_band",
         "c": 28,
         "r": 76,
-        "layer": "object2"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_wall_orange_band",
         "c": 32,
         "r": 76,
-        "layer": "object2"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_wall_orange_band",
         "c": 36,
         "r": 76,
-        "layer": "object2"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_wall_orange_band",
         "c": 37,
         "r": 76,
-        "layer": "object2"
+        "layer": "top"
       },
       {
         "id": "tile_mrt_pillar_a",
@@ -256569,32 +256569,33 @@ const BATTLE_MAPS = [
       {
         "id": "tile_bg_electric_light",
         "c": 21,
-        "r": 77,
-        "layer": "object3"
+        "r": 76,
+        "layer": "top",
+        "oy": 20
       },
       {
         "id": "tile_bg_electric_light",
         "c": 25,
         "r": 77,
-        "layer": "object3"
+        "layer": "top"
       },
       {
         "id": "tile_bg_electric_light",
         "c": 29,
         "r": 77,
-        "layer": "object3"
+        "layer": "top"
       },
       {
         "id": "tile_bg_electric_light",
         "c": 33,
         "r": 77,
-        "layer": "object3"
+        "layer": "top"
       },
       {
         "id": "tile_bg_electric_light",
         "c": 38,
         "r": 77,
-        "layer": "object3"
+        "layer": "top"
       },
       {
         "id": "tile_interactive_electric_light_02",
@@ -257509,6 +257510,12 @@ const BATTLE_MAPS = [
         "c": 40,
         "r": 66,
         "layer": "floor"
+      },
+      {
+        "id": "tile_mr4cyq54",
+        "c": 46,
+        "r": 54,
+        "layer": "object"
       }
     ],
     "solid": [
@@ -261297,7 +261304,9 @@ const BATTLE_MAPS = [
       "34,56",
       "33,56",
       "32,56",
-      "31,56"
+      "31,56",
+      "46,56",
+      "46,57"
     ],
     "breakable": [],
     "camp": [

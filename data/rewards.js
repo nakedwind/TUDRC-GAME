@@ -7,7 +7,7 @@
    ・party：慶功宴士氣補助。每次辦完整一場都有（提早結束就沒有），看全場平均滿意程度：由上往下找，到 min（%）以上就發 money，艾德林在結算說 line（{money}＝金額）；js/party.js */
 const REWARDS_DATA = {
   "bosses": [
-    { "id": "bird", "name": "鳥頭大隊長", "flag": "elite", "money": 2000, "crystals": 0 },
+    { "id": "bird", "name": "鳥頭大隊長", "flag": "elite", "money": 2500, "crystals": 0 },
     { "id": "capKing", "name": "順順宮主", "flag": "capKingLord", "money": 3000, "crystals": 0 },
     { "id": "pearl", "name": "珍珠大童", "flag": "pearlBoss", "money": 3000, "crystals": 0 },
     { "id": "loofahQueen", "name": "絲瓜女王", "flag": "loofahQueen", "money": 4000, "crystals": 0 },
