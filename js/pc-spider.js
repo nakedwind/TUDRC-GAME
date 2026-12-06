@@ -36,11 +36,30 @@ function initPcSpider(body) {
       '<button type="button" data-sp="new">新牌局</button><button type="button" data-sp="retry">重玩這局</button><button type="button" data-sp="undo">↶ 復原</button><button type="button" data-sp="hint">💡 提示</button>' +
       '<span class="pcd-sp-levels">' + Object.entries(PCS_LEVELS).map(([k, n]) => '<button type="button" data-suits="' + k + '">' + n + '</button>').join('') + '</span>' +
       '<span class="pcd-fc-info"></span></div>' +
-    '<div class="pcd-sp-gift hidden"></div><div class="pcd-fc-table"></div><div class="pcd-fc-msg"></div></div>';
+    '<div class="pcd-sp-gift hidden"></div><div class="pcd-fc-table"></div><div class="pcd-fc-msg"></div>' +
+    // 換色數前的確認小視窗：這局已經走過、還沒破關時才會跳出來，避免一按就把進度弄丟
+    '<div class="pcd-sp-ask hidden"><div class="pcd-sp-ask-box"><div class="pcd-sp-ask-text"></div>' +
+      '<div class="pcd-sp-ask-btns"><button type="button" data-ask="yes">確定</button><button type="button" data-ask="no">取消</button></div></div></div></div>';
   body.querySelector('.pcd-sp').addEventListener('click', e => {   // 上方按鈕列和「這局輸了」提示裡的按鈕都走這裡
     const g = pcd.sp, lv = e.target.closest('[data-suits]'), b = e.target.closest('[data-sp]');
+    const ask = e.target.closest('[data-ask]');
+    if (ask) {   // 確認小視窗的按鈕：按「確定」才真的換色數開新局
+      const box = body.querySelector('.pcd-sp-ask');
+      box.classList.add('hidden');
+      if (ask.dataset.ask === 'yes') newPcSpider(g.askSuits);
+      sfx('button'); return;
+    }
     const play = e.target.closest('[data-gift-play]'); if (play) { playPcGiftStory(play.dataset.giftPlay); return; }
-    if (lv) { newPcSpider(+lv.dataset.suits); sfx('button'); return; }
+    if (lv) {
+      const suits = +lv.dataset.suits;
+      if (g.moves > 0 && !g.won && !g.lost) {   // 這局已經開始玩了：先問一聲，不要直接換掉
+        g.askSuits = suits;
+        body.querySelector('.pcd-sp-ask-text').textContent = '確定要結束此局，並開始新的' + PCS_LEVELS[suits] + '遊戲嗎？\n目前這局的進度會不見。';
+        body.querySelector('.pcd-sp-ask').classList.remove('hidden');
+        sfx('button'); return;
+      }
+      newPcSpider(suits); sfx('button'); return;
+    }
     if (!b) return;
     if (b.dataset.sp === 'new') { newPcSpider(g.suits); sfx('button'); }
     else if (b.dataset.sp === 'retry') { newPcSpider(g.suits, g.no); sfx('button'); }
@@ -54,6 +73,7 @@ function initPcSpider(body) {
 function newPcSpider(suits, no) {
   const g = pcd.sp;
   clearInterval(g.timer); clearTimeout(g.hintTimer);
+  g.body.querySelector('.pcd-sp-ask')?.classList.add('hidden');   // 開新局時，確認小視窗如果還開著就收起來
   if (g.gift && PC_GIFTS[g.gift]?.suits !== suits) g.gift = false;   // 禮物要照指定的色數玩：換成別的色數就變回一般的連環新接龍
   g.giftSaved = false;
   if (!no) {   // 新牌局：從「確定解得開」的清單裡挑一個（跟現在這局不一樣的）；清單沒載入才完全隨機
