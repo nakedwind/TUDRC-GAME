@@ -246,7 +246,7 @@ function vineHangShotTarget(aim) {
     if (cap.phase !== 'hang') continue;
     const a = cap.actor, bx = a.x + (cap.sx || 0), top = a.y - cap.h - 80, bottom = a.y - cap.h + 20;
     if (Math.abs(aim.x - bx) > 22 || aim.y < top || aim.y > bottom) continue;
-    if (Math.hypot(a.x - p.x, a.y - p.y) > PLAYER_ATK.range * CELL || !hasLineOfSight(p.x, p.y, a.x, a.y)) continue;
+    if (Math.hypot(a.x - p.x, a.y - p.y) > playerGun().range * CELL || !hasLineOfSight(p.x, p.y, a.x, a.y)) continue;
     return cap;
   }
   return null;
@@ -522,7 +522,7 @@ function drawVineActor(a, baseDraw, overlay = false) {
     if (!overlay) cap.kick = (cap.kick || 0) * .94;   // 被打中的晃動慢慢停
     ang = Math.PI + Math.sin(now * 2.2 + a.x * .01) * .12 + (cap.kick || 0) * .25;   // 倒吊著像鐘擺一樣晃
   } else if (cap.phase === 'fall') {
-    const q = cap.fallH0 > 0 ? Math.max(0, h / cap.fallH0) : 0;   // 1＝剛開始掉、0＝落地
+    const q = cap.fallH0 > 0 ? Math.min(1, Math.max(0, h / cap.fallH0)) : 0;   // 1＝剛開始掉、0＝落地（被甩出去彈起來時可能比剛開始掉還高，最多算 1，不然影子大小會變負的）
     lieK = Math.min(1, (1 - q) / .85);
     const target = cap.lieSide === 1 ? Math.PI / 2 : Math.PI * 1.5;   // 往右躺＝頭朝右、往左躺＝頭朝左（跟躺在地上暈的姿勢一樣）
     ang = Math.PI + (target - Math.PI) * lieK;

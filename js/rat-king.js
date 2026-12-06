@@ -27,7 +27,7 @@ const RAT_KING = applyBossSettings('RAT_KING', {
   name: '花蓮老鼠王',
   // 哪張地圖：train＝被卡住的那班列車的車頭位置 [欄, 列]（地圖編輯器裡車頭圖章的位置）；
   // area＝手會冒出來的範圍 [左欄, 上列, 右欄, 下列]（只會冒在有地板、不是牆的格子）
-  maps: { 'map_691cf40a-884b-423d-b1df-beef88b16f00': { train: [20, 4], area: [12, 8, 57, 39] } },   // O666區-橘線捷運站：上方月台
+  maps: { 'map_691cf40a-884b-423d-b1df-beef88b16f00': { train: [20, 4], area: [20, 8, 49, 24] } },   // O666區-橘線捷運站：上方月台（只到月台這一塊，下面大廳、手扶梯口都不算）
   scale: 4,                      // 體型：花蓮版權老鼠原圖（110×90）的幾倍
   showRow: 72,                   // 原圖第幾列對齊月台邊緣（這列以下被月台擋住看不到）
   hp: 4200,                      // 血量
@@ -154,7 +154,9 @@ function rkRandomHole(K, avoid = [], minCells = 0) {
   if (!list.length) list = free;
   return list.length ? list[Math.floor(Math.random() * list.length)] : null;
 }
-const rkSound = (name, x, y, gain = .9) => { if (typeof sfxAt === 'function') sfxAt(name, x, y, gain, 'rat-king-' + name); };
+// 老鼠王的叫聲（被打、死掉）用 BOSS 嗓音播：照音效編輯器「👑 BOSS 嗓音」裡花蓮老鼠王那組，沒設定就用共用的；鑽土、撞擊這些不算嗓音
+const RK_VOICE = new Set(['mouseHurt', 'mouseDeath']);
+const rkSound = (name, x, y, gain = .9) => { if (typeof sfxAt === 'function') sfxAt(name, x, y, gain, 'rat-king-' + name, RK_VOICE.has(name) && 'RAT_KING'); };
 
 // ---- 開場（game.js 在 newGame 裡呼叫）----
 // G.ratKing：{ phase: 'sleep'｜'rumble'｜'rise'｜'fight'｜'finale'｜'ram'｜'dead', t, e, hands, under, digs, waveT, coreT, miceT, grabCd }
@@ -424,7 +426,7 @@ function rkHandSpotNear(K, a, lead) {
     const d = lead + (k ? rkRand(.8, 2.2) * CELL : 0), ang = Math.random() * Math.PI * 2;
     const x = a.x + Math.cos(ang) * d, y = a.y + Math.sin(ang) * d * .7;
     const [c, r] = cellAt(x, y);
-    if (!inGrid(c, r) || isWall(c, r) || rkNearCoreHole(x, y)) continue;
+    if (!inGrid(c, r) || isWall(c, r) || !rkInArea(x, y) || rkNearCoreHole(x, y)) continue;   // 手只會冒在月台範圍裡
     if (K.hands.some(h => Math.hypot(h.cx - x, h.cy - y) < CELL * 1.6)) continue;
     return { x, y };
   }
@@ -566,6 +568,25 @@ function rkHandBroken(handEnemy) {
 }
 function rkRelease(a) {
   a.rkHeld = null; a.rkUnder = false; a.hitT = .3; a.navPath = null; a.navGoal = null;
+}
+// 戰場暫停後接續、全員回營地時（js/sentry.js 的 releaseFromCaptors、js/combat-progress.js 的 playerBackToCamp）：
+// 老鼠王把這個人整個放掉——握著他的手縮回去、地底等著拋出來的取消。
+// 不然手還握著他，每一幀又把他拉回 BOSS 那邊；被拖進地底的人時間到也會從 BOSS 附近冒出來
+function rkFreeActor(a) {
+  const K = G && G.ratKing; if (!a) return;
+  if (K) {
+    for (const h of K.hands || []) {
+      if (h.held === a) {
+        h.held = null;
+        if (h.enemy) { h.enemy.dead = true; G.enemies = G.enemies.filter(o => o !== h.enemy); h.enemy = null; }
+        h.age = Math.max(h.age, h.windup + h.rise + h.hold);   // 這隻手馬上縮回去
+      }
+      if (h.carry === a) h.carry = null;
+    }
+    K.under = (K.under || []).filter(u => u.who !== a);
+    if (K.pops) K.pops = K.pops.filter(p => p.who !== a);
+  }
+  a.rkHeld = null; a.rkUnder = false;
 }
 // 手縮回地底的那一刻
 function rkHandSink(K, h) {

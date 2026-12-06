@@ -1,4 +1,4 @@
-/* ===== 要花時間的動作：疏導、急救、用醫療包 =====
+/* ===== 要花時間的動作：疏導、急救（醫療包 11-29 已合併進急救包） =====
    - 開始後溫特站著不動、不能開槍；對隊員做的（疏導、急救），那位隊員也站著不動、不攻擊。
    - 頭上出現進度條，跑完才算成功（效果、消耗都在跑完那一刻才發生）。
    - 溫特倒下、換地圖、戰鬥結束、疏導對象倒下時中斷（什麼都不消耗）。
@@ -6,7 +6,7 @@
      開始時本來就按著的移動鍵不算（放開再按才算），免得邊走邊按急救就馬上被取消。
    秒數在下面的 CHANNEL_TIME（急救的秒數在 data/equipment.js 的 FIRST_AID.time）。
 */
-const CHANNEL_TIME = { medkit: 2 };   // 用醫療包要幾秒（疏導的秒數在 data/balance.js 的 SOOTHE.time）
+const CHANNEL_TIME = { medkit: 2 };   // 以前用醫療包要幾秒（醫療包已拿掉，現在沒有道具用到；疏導的秒數在 data/balance.js 的 SOOTHE.time）
 let playerChannel = null;
 // ch：{ kind, total（秒）, target（對誰做；自己就是 G.player）, label, color, needAlive（對象倒下就中斷）, onDone(ch), onCancel(ch), onTick(dt) }
 function startChannel(ch) {

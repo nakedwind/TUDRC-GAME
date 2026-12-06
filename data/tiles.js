@@ -4543,7 +4543,7 @@ const SHARED_TILES = [
   },
   {
     "id": "tile_interactive_water_pickup_medkit",
-    "name": "水上拾取（醫療包）",
+    "name": "水上拾取（醫療包→撿到急救包）",
     "role": "floor",
     "file": "images/items/medical-kit-small.png",
     "w": 1,
@@ -4772,6 +4772,102 @@ const SHARED_TILES = [
     "name": "樓層標示 B4",
     "role": "floor",
     "file": "images/應變中心/floor-sign-B4.png",
+    "w": 1,
+    "h": 1
+  },
+  {
+    "id": "tile_eoc_door_sign_301",
+    "name": "門牌 301",
+    "role": "floor",
+    "file": "images/應變中心/door-sign-301.png",
+    "w": 1,
+    "h": 1
+  },
+  {
+    "id": "tile_eoc_door_sign_302",
+    "name": "門牌 302",
+    "role": "floor",
+    "file": "images/應變中心/door-sign-302.png",
+    "w": 1,
+    "h": 1
+  },
+  {
+    "id": "tile_eoc_door_sign_303",
+    "name": "門牌 303",
+    "role": "floor",
+    "file": "images/應變中心/door-sign-303.png",
+    "w": 1,
+    "h": 1
+  },
+  {
+    "id": "tile_eoc_door_sign_304",
+    "name": "門牌 304",
+    "role": "floor",
+    "file": "images/應變中心/door-sign-304.png",
+    "w": 1,
+    "h": 1
+  },
+  {
+    "id": "tile_eoc_door_sign_305",
+    "name": "門牌 305",
+    "role": "floor",
+    "file": "images/應變中心/door-sign-305.png",
+    "w": 1,
+    "h": 1
+  },
+  {
+    "id": "tile_eoc_door_sign_306",
+    "name": "門牌 306",
+    "role": "floor",
+    "file": "images/應變中心/door-sign-306.png",
+    "w": 1,
+    "h": 1
+  },
+  {
+    "id": "tile_eoc_door_sign_401",
+    "name": "門牌 401",
+    "role": "floor",
+    "file": "images/應變中心/door-sign-401.png",
+    "w": 1,
+    "h": 1
+  },
+  {
+    "id": "tile_eoc_door_sign_402",
+    "name": "門牌 402",
+    "role": "floor",
+    "file": "images/應變中心/door-sign-402.png",
+    "w": 1,
+    "h": 1
+  },
+  {
+    "id": "tile_eoc_door_sign_403",
+    "name": "門牌 403",
+    "role": "floor",
+    "file": "images/應變中心/door-sign-403.png",
+    "w": 1,
+    "h": 1
+  },
+  {
+    "id": "tile_eoc_door_sign_404",
+    "name": "門牌 404",
+    "role": "floor",
+    "file": "images/應變中心/door-sign-404.png",
+    "w": 1,
+    "h": 1
+  },
+  {
+    "id": "tile_eoc_door_sign_405",
+    "name": "門牌 405",
+    "role": "floor",
+    "file": "images/應變中心/door-sign-405.png",
+    "w": 1,
+    "h": 1
+  },
+  {
+    "id": "tile_eoc_door_sign_406",
+    "name": "門牌 406",
+    "role": "floor",
+    "file": "images/應變中心/door-sign-406.png",
     "w": 1,
     "h": 1
   },
@@ -5925,7 +6021,8 @@ const SHARED_TILES = [
     "role": "decor",
     "file": "images/森林/forest_gradient.png",
     "w": 1,
-    "h": 3
+    "h": 3,
+    "flat": true
   },
   {
     "id": "tile_forest_group_13_1",
@@ -7691,5 +7788,264 @@ const SHARED_TILES = [
     "w": 5,
     "h": 7,
     "flat": true
+  },
+  {
+    "id": "tile_mx4373k4",
+    "name": "BG01",
+    "role": "floor",
+    "file": "images/01-station-hall/BG01.png",
+    "w": 43,
+    "h": 24,
+    "flat": true
+  },
+  {
+    "id": "tile_mx437aes",
+    "name": "BG01-crack01",
+    "role": "floor",
+    "file": "images/01-station-hall/BG01-crack01.png",
+    "w": 43,
+    "h": 24,
+    "flat": true
+  },
+  {
+    "id": "tile_mx439ehw",
+    "name": "BG01-crack02",
+    "role": "floor",
+    "file": "images/01-station-hall/BG01-crack02.png",
+    "w": 43,
+    "h": 24,
+    "flat": true
+  },
+  {
+    "id": "tile_mx43a6hp",
+    "name": "Poolcore-stair_middle - gary",
+    "role": "floor",
+    "file": "images/Poolcore/Poolcore-stair_middle - gary.png",
+    "w": 2,
+    "h": 1,
+    "flat": true
+  },
+  {
+    "id": "tile_mx49ksir",
+    "name": "BG01-water",
+    "role": "floor",
+    "file": "images/01-station-hall/BG01-water.png",
+    "w": 43,
+    "h": 21
+  },
+  {
+    "id": "tile_mx5vbbzy",
+    "name": "pillar_core01",
+    "role": "floor",
+    "file": "images/01-station-hall/pillar_core01.png",
+    "w": 4,
+    "h": 11
+  },
+  {
+    "id": "tile_pillar_core02",
+    "name": "pillar_core02",
+    "role": "floor",
+    "file": "images/01-station-hall/pillar_core02.png",
+    "w": 4,
+    "h": 11
+  },
+  {
+    "id": "tile_pillar_core03",
+    "name": "pillar_core03",
+    "role": "floor",
+    "file": "images/01-station-hall/pillar_core03.png",
+    "w": 4,
+    "h": 11
+  },
+  {
+    "id": "tile_mx3h793i",
+    "name": "Crack",
+    "role": "floor",
+    "file": "images/01-station-hall/Crack.png",
+    "w": 50,
+    "h": 14,
+    "flat": true
+  },
+  {
+    "id": "tile_mx3lykf6",
+    "name": "Poolcore-stair_middle - gary",
+    "role": "floor",
+    "file": "images/Poolcore/Poolcore-stair_middle - gary.png",
+    "w": 2,
+    "h": 1,
+    "flat": true
+  },
+  {
+    "id": "tile_mx3m4h65",
+    "name": "BG01",
+    "role": "floor",
+    "file": "images/01-station-hall/BG01.png",
+    "w": 43,
+    "h": 24,
+    "flat": true
+  },
+  {
+    "id": "tile_mx3m4owi",
+    "name": "BG01-crack01",
+    "role": "floor",
+    "file": "images/01-station-hall/BG01-crack01.png",
+    "w": 43,
+    "h": 24,
+    "flat": true
+  },
+  {
+    "id": "tile_mx3m4um7",
+    "name": "BG01-crack02",
+    "role": "floor",
+    "file": "images/01-station-hall/BG01-crack02.png",
+    "w": 43,
+    "h": 24,
+    "flat": true
+  },
+  {
+    "id": "tile_ruined_glass_door",
+    "name": "玻璃門（雙開・毀壞）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/containment-glass-door-ruined.png",
+    "w": 5,
+    "h": 3
+  },
+  {
+    "id": "tile_ruined_bed_vertical",
+    "name": "直向床（毀壞）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/bed-vertical-ruined.png",
+    "w": 2,
+    "h": 4
+  },
+  {
+    "id": "tile_ruined_table",
+    "name": "桌子（毀壞）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/containment-table-ruined.png",
+    "w": 2,
+    "h": 2
+  },
+  {
+    "id": "tile_ruined_tall_cabinet",
+    "name": "高櫃（毀壞）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/containment-tall-cabinet-ruined.png",
+    "w": 2,
+    "h": 3
+  },
+  {
+    "id": "tile_ruined_equipment_cabinets",
+    "name": "設備櫃組（毀壞）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/containment-equipment-cabinets-ruined.png",
+    "w": 2,
+    "h": 4
+  },
+  {
+    "id": "tile_ruined_medical_cart",
+    "name": "醫療儀器推車（毀壞）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/containment-medical-monitor-cart-ruined.png",
+    "w": 2,
+    "h": 3
+  },
+  {
+    "id": "tile_ruined_wall_1",
+    "name": "收容室牆面（毀壞1）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/containment-wall-ruined-1.png",
+    "w": 1,
+    "h": 4
+  },
+  {
+    "id": "tile_ruined_wall_2",
+    "name": "收容室牆面（毀壞2）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/containment-wall-ruined-2.png",
+    "w": 1,
+    "h": 4
+  },
+  {
+    "id": "tile_ruined_wall_3",
+    "name": "收容室牆面（毀壞3）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/containment-wall-ruined-3.png",
+    "w": 1,
+    "h": 4
+  },
+  {
+    "id": "tile_ruined_floor_1",
+    "name": "收容室地板（腐蝕1）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/containment-floor-tile-ruined-1.png",
+    "w": 1,
+    "h": 1,
+    "flat": true
+  },
+  {
+    "id": "tile_ruined_floor_2",
+    "name": "收容室地板（腐蝕2）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/containment-floor-tile-ruined-2.png",
+    "w": 1,
+    "h": 1,
+    "flat": true
+  },
+  {
+    "id": "tile_ruined_floor_3",
+    "name": "收容室地板（腐蝕3）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/containment-floor-tile-ruined-3.png",
+    "w": 1,
+    "h": 1
+  },
+  {
+    "id": "tile_ruined_chair_back",
+    "name": "折疊椅（背面・毀壞）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/folding-chair-back-ruined.png",
+    "w": 1,
+    "h": 2
+  },
+  {
+    "id": "tile_ruined_chair_fallen",
+    "name": "折疊椅（倒下）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/folding-chair-fallen.png",
+    "w": 2,
+    "h": 1
+  },
+  {
+    "id": "tile_ruined_desk_lamp",
+    "name": "桌燈（倒下）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/desk-lamp-fallen.png",
+    "w": 1,
+    "h": 1
+  },
+  {
+    "id": "tile_ruined_book_stack",
+    "name": "書堆（毀壞）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/book-stack-ruined.png",
+    "w": 1,
+    "h": 1
+  },
+  {
+    "id": "tile_ruined_security_camera",
+    "name": "監視器（壞掉）",
+    "role": "floor",
+    "file": "images/收容觀察室/毀壞/security-camera-ruined.png",
+    "w": 1,
+    "h": 1
+  },
+  {
+    "id": "tile_mx8uwcs8",
+    "name": "EmergencyLight",
+    "role": "floor",
+    "file": "images/收容觀察室/EmergencyLight.png",
+    "w": 1,
+    "h": 1
   }
 ];

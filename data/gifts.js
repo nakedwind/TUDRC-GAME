@@ -3,7 +3,7 @@
    ・每次回到基地，每個人最多收 GIFTS_PER_VISIT 次禮物。
    ・想改誰喜歡什麼，改這個檔案；收到禮物、委託時說的話在「對話編輯器」的「送禮與委託」（data/dialogues.js）。
    ・商品 id 對照（data/supplies.js）：
-     補給（不能送）：medkit 醫療包、almond-water 杏仁水
+     補給（不能送）：firstaid 急救包、almond-water 杏仁水
      零食：little-noodles 小學麵、cadina 卡迪這、corn-snack 可喜果、kuai-kuai 好乖、oyster-omelet 阿子煎、
            fish-snack 南海鱈魚香絲、cream-puff 美美小泡芙、spicy-snack 真有味、shrimp-snack 蝦未生、cola 口客
      飲料：water 少喝水、papaya-milk 木瓜牛奶、tea 玉茶元、sarsaparilla 白松沙士、
@@ -31,16 +31,16 @@ const GIFT_REACTION = {
 // ---- 今日想吃委託 ----
 // 每次從戰鬥回到基地，從整個基地（每一層樓）的人裡隨機 min～max 位，說想吃某樣零食飲料（頭上冒出圖示）。
 // 只收某幾樣的人（GIFT_PREFS 的 only）只會想要那幾樣：塔納＝少喝水、柯林＝好乖。
-// 照他說的送：好感度 ×favorMul，還會給回憶碎片（REQUEST_SHARDS 裡的人）或異質碎片（其他人，數量 crystals）。
+// 照他說的送：好感度 ×favorMul，還會給那段回憶的鑰匙（REQUEST_SHARDS 裡的人，第一次）或異質碎片（其他人、或鑰匙已經拿過了，數量 crystals）。
 const REQUEST_RULES = { min: 1, max: 3, favorMul: 2, crystals: 15 };
-// 誰會給哪種回憶碎片（碎片資料在 data/items.js）；那段回憶的鑰匙已經拼好之後，改給異質碎片
+// 誰給哪一段回憶（寫的是碎片 id，對應的鑰匙在 data/items.js 的 MEMORY_KEYS）：完成委託直接給鑰匙；鑰匙已經有了就改給異質碎片
 const REQUEST_SHARDS = {
   theonie: 'burning-shard', red: 'pure-shard', noah: 'warm-shard', avaren: 'black-shard', luther: 'power-shard',
   colyn: 'devotion-shard', ash: 'quiet-shard', eldrin: 'regret-shard',
   // 克莉思不給回憶碎片，完成委託給異質碎片
-  // 溫特（精神的碎片）是玩家自己，不會透過委託拿到：捷運入口都解封後打破異質核心才會掉（js/core-clear.js）
+  // 溫特（精神的鑰匙）是玩家自己，不會透過委託拿到：捷運入口都解封後打破異質核心才會掉（js/core-clear.js）
 };
-// 想吃的時候說的話、完成委託把碎片交給溫特時說的話：在「對話編輯器」的「送禮與委託」（requestAsk、requestReward）
+// 想吃的時候說的話、完成委託把鑰匙交給溫特時說的話：在「對話編輯器」的「送禮與委託」（requestAsk、requestReward）
 
 // 每個角色的喜好。沒列在 love／like／dislike 裡的東西都算「普通」。
 // only：零食飲料只收這幾樣（禮物選單只列出這些；沒寫＝什麼都收；服飾不受影響）。

@@ -2,7 +2,7 @@
    建築的放置判定（只看擋路格）、建築選單、放置動畫與塵埃。
    建築種類與數值在 data/objects.js（用「物件編輯器.html」調整）。
 */
-window.addEventListener('keydown', e => { if (!e.repeat && e.key.toLowerCase() === 'r') rotateBuild(); });   // R＝建築轉向
+// 建築不能轉向了：一律用正面（物件編輯器的「橫版」圖）。以前按 R 可以切成直版，已拿掉
 
 // ---- 佈署物件查詢 ----
 const buildAt = (c, r) => G.grid[c + ',' + r];
@@ -170,7 +170,7 @@ const buildBar = document.getElementById('buildbar');
 const buildToggle = document.getElementById('buildToggle');
 const buildQuickSlots = document.getElementById('buildQuickSlots');
 const demolishToggle = document.getElementById('demolishToggle');
-let buildOrient = 'h';         // 目前方向：h 橫版 / v 直版（按 R 切換）
+const buildOrient = 'h';       // 建築方向固定用正面（h＝橫版）；其他程式也讀這個名字，所以留著
 let buildCat = 'obstacle';     // 全部可建造物件統一歸為障礙物
 let buildTargetCell = null;    // 從地面情境選單指定的建築格
 const BUILD_CATS = [['obstacle', '🧱 障礙物']];
@@ -314,6 +314,50 @@ buildQuickSlots.addEventListener('drop', e => {
   if (buildDrag) endBuildDrag();
   if (id && buildableById(id)) setBuildQuickSlot(index, id, from); else renderBuildQuickSlots();
 });
+// ---- 從建築選單拖到快捷欄：按住選單裡的建築、移動超過幾個像素就算開始拖，一張小圖跟著滑鼠；在快捷格上放開＝放進那格 ----
+// 只是點一下（沒移動）照常是「選這個建築」。用滑鼠事件自己做，在一般瀏覽器和 Claude 的預覽視窗都能拖。
+const BUILD_MENU_DRAG_START = 6;   // 滑鼠按住後移動超過幾個像素才算在拖（太小會把手抖的點擊當成拖）
+let buildMenuDrag = null;          // { id, img, x0, y0, ghost }：拖的是哪種建築、它的圖、按下去的位置、跟著滑鼠的小圖
+function startBuildMenuDrag(e, id, img) {
+  if (e.button !== 0) return;
+  buildMenuDrag = { id, img, x0: e.clientX, y0: e.clientY, ghost: null };
+}
+function buildMenuDragSlot(e) {    // 滑鼠底下是哪一個快捷格（小圖設了不擋滑鼠，所以找得到底下的格子）
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  return el && el.closest && el.closest('#buildQuickSlots .build-quick-slot');
+}
+function clearBuildMenuDrag() {
+  if (buildMenuDrag && buildMenuDrag.ghost) buildMenuDrag.ghost.remove();
+  buildMenuDrag = null;
+  buildQuickSlots.querySelectorAll('.drag-over').forEach(b => b.classList.remove('drag-over'));
+}
+window.addEventListener('pointermove', e => {
+  const d = buildMenuDrag; if (!d) return;
+  if (!d.ghost) {
+    if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < BUILD_MENU_DRAG_START) return;
+    d.ghost = document.createElement('img');   // 開始拖：做一張跟著滑鼠的半透明小圖
+    d.ghost.src = d.img; d.ghost.alt = '';
+    d.ghost.style.cssText = 'position:fixed;width:44px;height:44px;object-fit:contain;image-rendering:pixelated;opacity:.85;pointer-events:none;z-index:99999;transform:translate(-50%,-50%)';
+    document.body.appendChild(d.ghost);
+  }
+  d.ghost.style.left = e.clientX + 'px'; d.ghost.style.top = e.clientY + 'px';
+  const slot = buildMenuDragSlot(e);   // 經過的快捷格亮起來
+  buildQuickSlots.querySelectorAll('.drag-over').forEach(b => b !== slot && b.classList.remove('drag-over'));
+  if (slot) slot.classList.add('drag-over');
+});
+window.addEventListener('pointerup', e => {
+  const d = buildMenuDrag; if (!d) return;
+  const dragged = !!d.ghost, slot = dragged && buildMenuDragSlot(e);
+  clearBuildMenuDrag();
+  if (!dragged) return;   // 沒拖：當成一般點擊，讓按鈕自己處理
+  // 拖過了：放開後瀏覽器還會送一次「點擊」，把它吃掉，免得被當成點了選單外面（關選單）或點了建築
+  const swallow = ev => { ev.stopPropagation(); ev.preventDefault(); };
+  window.addEventListener('click', swallow, { capture: true, once: true });
+  setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0);
+  if (slot && buildableById(d.id)) setBuildQuickSlot(+slot.dataset.slot, d.id);
+});
+window.addEventListener('pointercancel', clearBuildMenuDrag);
+window.addEventListener('blur', clearBuildMenuDrag);
 function selectBuildType(id) {
   if (!G || !G.running || !MAP_FIELD || !buildableById(id)) return;   // 劇情地圖也能蓋（自己放燈照亮）
   if (buildTargetCell) {
@@ -397,14 +441,11 @@ function renderBuildBar() {
     const v = o[buildOrient];
     const b = document.createElement('button');
     b.className = 'tbtn build' + (G && G.selType === 'build:' + o.id ? ' sel' : '');
-    b.draggable = true;
     b.title = '點擊建造，或拖到下方快捷欄替換';
-    b.addEventListener('dragstart', e => {
-      e.dataTransfer.effectAllowed = 'copy';
-      e.dataTransfer.setData('application/x-tudrc-build', o.id);
-      e.dataTransfer.setData('text/plain', o.id);
-    });
-    const image=document.createElement('img');image.src=v.file;image.alt='';
+    // 拖到快捷欄：自己追滑鼠（下面的 startBuildMenuDrag），不用瀏覽器內建的拖放——內建拖放在 Claude 的預覽視窗裡拖不動
+    b.addEventListener('pointerdown', e => startBuildMenuDrag(e, o.id, v.file));
+    b.addEventListener('dragstart', e => e.preventDefault());
+    const image=document.createElement('img');image.src=v.file;image.alt='';image.draggable=false;
     const info=document.createElement('span');info.className='build-option-info';
     const name=document.createElement('span');name.className='build-option-name';name.textContent=o.name;
     const stats=document.createElement('span');stats.className='build-option-stats';stats.textContent='$'+o.cost+'　HP '+o.hp;
@@ -430,13 +471,7 @@ function renderBuildBar() {
       (newbie && buildUnlocked(o.id) ? '新手區不能蓋' : '找諾亞的開發工坊開發') + '</span></span>';
     buildBar.appendChild(b);
   });
-  const rot = document.createElement('button');
-  rot.className = 'tbtn rotate';
-  rot.innerHTML = '↻ 轉向 (R)<small>目前：' + (buildOrient === 'h' ? '橫版' : '直版') + '</small>';
-  rot.addEventListener('click', rotateBuild);
-  buildBar.appendChild(rot);
 }
-function rotateBuild() { buildOrient = buildOrient === 'h' ? 'v' : 'h'; sfx('switch'); renderBuildBar(); renderBuildQuickSlots(); updateBuildToggle(); }
 // 「🧱 建築」按鈕高亮＝選單開著或已選好建築
 function updateBuildToggle() {
   const placing = !!(G && G.selType && (G.selType.startsWith('build:') || G.selType === 'demolish'));

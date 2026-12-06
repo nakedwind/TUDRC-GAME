@@ -272,7 +272,7 @@ function renderMapApp(el) {
   });
 }
 // 每次打開地圖都從目前所在的樓層開始
-function resetMapApp() { tmapFloor = null; tmapSel = null; tmapRoomSel = null; }
+function resetMapApp() { tmapFloor = null; tmapSel = null; tmapRoomSel = null; tmapMarkEdit = null; }
 
 // ================= 戰鬥區域：慣性導航記錄器 =================
 // 走過的地方記成「已探索」：溫特周圍 range 格（裝備等級決定）、而且視線沒被牆擋住的格子。
@@ -397,6 +397,114 @@ function tmapExploreTick() {
 setInterval(tmapExploreTick, 250);
 window.addEventListener('beforeunload', () => tmapExploreSave(true));
 
+// ================= 自己做的地圖標記（戰鬥區域，要帶慣性導航記錄器）=================
+// 有哪幾種標記、顏色、圖案：data/map-marks.js（MAP_MARK_TYPES）。T-Pad 地圖和右下角小地圖都讀那一份。
+// ・T-Pad「地圖」上點空白處＝放標記；點標記＝換圖示、寫備註、刪掉；左邊列出這張地圖的所有標記
+// ・遊戲中按 N＝在溫特腳下放「一般」標記；站在標記上（1 格內）再按一次＝刪掉
+// ・小地圖：看得到的範圍內畫圖示；範圍外的在邊緣畫一個指向它的小箭頭
+// 每張地圖各自記（地圖 id → [{ t: 種類, c: 第幾欄, r: 第幾列, n: 備註 }]），存在瀏覽器 tudrc_map_marks_v1。
+// 重新部署戰場時不會清掉（是玩家自己的筆記）；開新遊戲會清掉（js/new-game.js）。
+const TMAP_MARKS_KEY = 'tudrc_map_marks_v1';
+let tmapMarksAll = {};
+try { tmapMarksAll = JSON.parse(localStorage.getItem(TMAP_MARKS_KEY) || '{}') || {}; } catch (_) { tmapMarksAll = {}; }
+const tmapMarkTypes = () => (typeof MAP_MARK_TYPES !== 'undefined' ? MAP_MARK_TYPES : []);
+const tmapMarkLimit = () => (typeof MAP_MARK_LIMIT !== 'undefined' ? MAP_MARK_LIMIT : 20);
+const tmapMarkNoteMax = () => (typeof MAP_MARK_NOTE_MAX !== 'undefined' ? MAP_MARK_NOTE_MAX : 20);
+function tmapMarkType(id) {   // 找不到（例如設定檔改掉了某一種）：當成「一般」
+  const list = tmapMarkTypes(), def = typeof MAP_MARK_DEFAULT !== 'undefined' ? MAP_MARK_DEFAULT : 'normal';
+  return list.find(t => t.id === id) || list.find(t => t.id === def) || list[0] || { id: def, name: '標記', color: '#3b82d6' };
+}
+function tmapMarks(mapId) {   // 這張地圖的標記（直接改這個陣列，改完呼叫 tmapMarksSave）
+  if (!Array.isArray(tmapMarksAll[mapId])) tmapMarksAll[mapId] = [];
+  return tmapMarksAll[mapId];
+}
+function tmapMarksSave() {
+  for (const k of Object.keys(tmapMarksAll)) if (!tmapMarksAll[k].length) delete tmapMarksAll[k];   // 空的地圖不用記
+  try { localStorage.setItem(TMAP_MARKS_KEY, JSON.stringify(tmapMarksAll)); } catch (_) {}
+}
+function tmapMarkLabel(mk) { return mk.n || tmapMarkType(mk.t).name; }
+// SVG 的標記圖示：有顏色的圓圈＋白色圖案（mk＝放大倍數，跟其他地圖標記一樣用 TMAP_MARK × u）
+function tmapMarkSvg(mark, i, mk, sel) {
+  const t = tmapMarkType(mark.t);
+  return '<g class="tm-umark' + (sel ? ' sel' : '') + '" data-umark="' + i + '" transform="translate(' + mark.c + ' ' + mark.r + ') scale(' + mk + ')"><title>' + tmapEsc(tmapMarkLabel(mark)) + '</title>' +
+    (sel ? '<circle class="tm-ping" r="2"/>' : '') + '<circle class="tm-umark-bg" r="1.25" fill="' + t.color + '"/>' +
+    (t.fill ? '<path class="tm-umark-fill" d="' + t.fill + '"/>' : '') + (t.stroke ? '<path class="tm-umark-line" d="' + t.stroke + '"/>' : '') + '</g>';
+}
+// 小地圖（畫布）的標記圖示：跟 SVG 用同一份路徑（Path2D 看得懂 SVG 路徑）
+const tmapMarkPaths = new Map();
+function tmapMarkPath(d) { if (!d) return null; if (!tmapMarkPaths.has(d)) tmapMarkPaths.set(d, new Path2D(d)); return tmapMarkPaths.get(d); }
+function tmapMarkCanvas(ctx, mark, x, y, s) {   // s＝圓圈半徑 1.25 對應幾 px 的倍數
+  const t = tmapMarkType(mark.t);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.beginPath(); ctx.arc(0, 0, 1.25, 0, Math.PI * 2); ctx.fillStyle = t.color; ctx.fill();
+  ctx.lineWidth = .3; ctx.strokeStyle = '#0b0e12'; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#fff'; ctx.lineWidth = .3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const f = tmapMarkPath(t.fill), l = tmapMarkPath(t.stroke);
+  if (f) ctx.fill(f); if (l) ctx.stroke(l);
+  ctx.restore();
+}
+// N 鍵：在溫特腳下放標記；站在標記上（1 格內）＝刪掉那個標記
+function tmapMarkHere() {
+  if (typeof MAP === 'undefined' || !MAP || typeof G === 'undefined' || !G || !G.player) return;
+  const [c, r] = tmapCellOf(G.player), list = tmapMarks(MAP.id);
+  const say = (text, color) => { if (typeof flash === 'function') flash(text, G.player.x, G.player.y - 40, color); };
+  let near = -1, best = 1.01;
+  list.forEach((m, i) => { const d = Math.hypot(m.c - c, m.r - r); if (d < best) { best = d; near = i; } });
+  if (near >= 0) { list.splice(near, 1); tmapMarksSave(); say('刪掉標記', '#c9d3dd'); if (typeof sfx === 'function') sfx('blip'); return; }
+  if (list.length >= tmapMarkLimit()) { say('標記滿了（' + tmapMarkLimit() + ' 個）', '#ff8a8a'); if (typeof sfx === 'function') sfx('error'); return; }
+  list.push({ t: typeof MAP_MARK_DEFAULT !== 'undefined' ? MAP_MARK_DEFAULT : 'normal', c: +c.toFixed(2), r: +r.toFixed(2), n: '' });
+  tmapMarksSave(); say('已標記（T-Pad 地圖可以改圖示）', '#8fd3ff');
+  if (typeof sfx === 'function') sfx('blip');
+}
+window.addEventListener('keydown', e => {
+  if ((e.key || '').toLowerCase() !== 'n' || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;   // 在打字
+  if (!tmapMiniOn || MINIMAP_UIEDIT) return;   // 只有戰鬥區域、帶著慣性導航記錄器時有用（右下角小地圖收起來也可以）
+  if ((typeof tpadOpen !== 'undefined' && tpadOpen) || G.over || (typeof paused !== 'undefined' && paused) || (typeof settingsOpen !== 'undefined' && settingsOpen)) return;
+  if (typeof dialogueState !== 'undefined' && dialogueState) return;
+  if (typeof backpackOpen !== 'undefined' && backpackOpen) return;
+  if (TPAD_APPS.some(a => { try { return a.isOpen && a.isOpen(); } catch (_) { return false; } })) return;
+  e.preventDefault();
+  tmapMarkHere();
+});
+// T-Pad 地圖上的標記小視窗：edit＝{ i: 第幾個標記 } 或 { c, r: 要放新標記的位置 }；flashI＝剛從左邊清單點的標記（畫一圈提示）
+let tmapMarkEdit = null;
+function tmapMarkPopup(list) {
+  const e = tmapMarkEdit; if (!e) return '';
+  const mark = e.i != null ? list[e.i] : null;
+  if (e.i != null && !mark) { tmapMarkEdit = null; return ''; }
+  const full = !mark && list.length >= tmapMarkLimit();
+  const types = tmapMarkTypes().map(t => '<button type="button" class="tm-up-type' + (mark && tmapMarkType(mark.t).id === t.id ? ' on' : '') + '" data-umark-type="' + t.id + '" title="' + tmapEsc(t.name) + '">' +
+    '<svg viewBox="-1.5 -1.5 3 3"><circle r="1.25" fill="' + t.color + '"/>' + (t.fill ? '<path class="tm-umark-fill" d="' + t.fill + '"/>' : '') + (t.stroke ? '<path class="tm-umark-line" d="' + t.stroke + '"/>' : '') + '</svg><span>' + tmapEsc(t.name) + '</span></button>').join('');
+  return '<div class="tm-up" data-umark-pop>' +
+    '<div class="tm-up-head"><b>' + (mark ? '修改標記' : '新增標記') + '</b><button type="button" class="tm-up-x" data-umark-act="close" title="關掉（Esc）">✕</button></div>' +
+    (full ? '<p class="tm-up-full">這張地圖的標記滿了（' + tmapMarkLimit() + ' 個），先刪掉幾個再放。</p>' :
+      '<input class="tm-up-note" type="text" maxlength="' + tmapMarkNoteMax() + '" placeholder="備註（可以不寫）" value="' + tmapEsc(mark ? mark.n : (e.n || '')) + '">' +
+      '<div class="tm-up-types">' + types + '</div>' +
+      '<p class="tm-up-tip">' + (mark ? '點圖示換種類；備註打完按 Enter。' : '點一個圖示就放下標記。') + '</p>' +
+      (mark ? '<button type="button" class="tm-up-del" data-umark-act="del">刪掉這個標記</button>' : '')) + '</div>';
+}
+// 把小視窗放到標記旁邊（地圖畫好之後才知道位置）
+function tmapMarkPlacePopup(el) {
+  const pop = el.querySelector('.tm-up'), svg = el.querySelector('.tm-svg'), main = el.querySelector('.tm-main');
+  if (!pop || !svg || !main || !tmapMarkEdit) return;
+  const list = tmapMarks(MAP.id), at = tmapMarkEdit.i != null ? list[tmapMarkEdit.i] : tmapMarkEdit;
+  const ctm = svg.getScreenCTM(); if (!ctm || !at) return;
+  const pt = svg.createSVGPoint(); pt.x = at.c; pt.y = at.r;
+  const p = pt.matrixTransform(ctm), box = main.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+  let x = p.x - box.left + 18, y = p.y - box.top - h / 2;
+  if (x + w > box.width - 6) x = p.x - box.left - w - 18;   // 右邊放不下：放左邊
+  pop.style.left = Math.max(6, Math.min(box.width - w - 6, x)) + 'px';
+  pop.style.top = Math.max(6, Math.min(box.height - h - 6, y)) + 'px';
+}
+// Esc：小視窗開著時先關小視窗（不要直接回到 T-Pad 主畫面）
+window.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !tmapMarkEdit || typeof tpadOpen === 'undefined' || !tpadOpen || tpadView !== 'map') return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  tmapMarkEdit = null;
+  const body = tpadEl && tpadEl.querySelector('.tpad-appbody'); if (body) renderMapApp(body);
+}, true);
+
 // 雷達風格的格線：細線每 2 格、粗線每 10 格，畫在地圖下面（線條粗細乘上 u：不管地圖多大，畫面上看起來一樣粗；顏色在 css/tpad-map.css 的 .tmf-grid）
 function tmapRadarLayer(vx, vy, vw, vh, u) {
   return '<defs><pattern id="tmfGridS" width="2" height="2" patternUnits="userSpaceOnUse"><path class="tmf-grid" d="M2 0H0V2"/></pattern>' +
@@ -417,6 +525,28 @@ function tmapMateMark(t, mk) {
     '<text class="tm-mate-name">' + tmapEsc(name) + '</text></g>';
 }
 const TMAP_MATE_CLIP = '';   // 以前頭像裁圓形用的，現在沒有頭像了
+// 帶著異質探測器（地圖要帶慣性導航記錄器才有）：以溫特為中心、半徑幾格內的怪物會畫在右下小地圖和 T-Pad 地圖上
+// 半徑＝data/equipment.js 探測器每一級的 mapRange（開發工坊編輯器「每一級的實際數值」可以改）；基地沒有怪物、不顯示
+function tmapFoeRange() {
+  if (typeof equipLv !== 'function' || (typeof MAP_SAFE !== 'undefined' && MAP_SAFE)) return 0;
+  const v = equipLv('detector'); return v && v.mapRange > 0 ? v.mapRange : 0;
+}
+// 範圍內的怪物：活著、沒躲起來，加上還關著的順順宮帽；有陸橋（2 樓）的地圖只算跟溫特同一層的
+function tmapFoesNear() {
+  const R = tmapFoeRange(); if (!R || !G || !G.player) return [];
+  const p = G.player, R2 = (R * CELL) * (R * CELL), floorOf = typeof actorFloor === 'function' ? actorFloor : () => 1, pf = floorOf(p);
+  const near = o => (o.x - p.x) * (o.x - p.x) + (o.y - p.y) * (o.y - p.y) <= R2;
+  const caps = typeof hangiCapsClosed === 'function' ? hangiCapsClosed().filter(cap => near(cap) && (cap.floor || 1) === pf) : [];   // 還關著的順順宮帽（底下躲著夯吉寶）也畫成紅點
+  return (G.enemies || []).filter(e => !e.dead && e.hp > 0 && !e.hidden && !e.carried && near(e) && floorOf(e) === pf).concat(caps);
+}
+// 帶著異質探測器：左邊多一格「異質體 還剩 N 隻」（整張地圖、含地底的老鼠；算法跟結算畫面同一個：js/core-clear.js 的 fieldEnemiesLeft）；清光了變綠色
+// T-Pad 開著時遊戲是停住的，所以打開地圖那一刻算一次就準
+function tmapFoeBox() {
+  if (typeof equipLv !== 'function' || !equipLv('detector') || typeof fieldEnemiesLeft !== 'function') return '';
+  const n = fieldEnemiesLeft();
+  return '<div class="tm-sec tmf-foe-sec">異質探測器</div><div class="tmf-foe' + (n ? '' : ' zero') + '">' +
+    (n ? '<b>' + n + '<small>隻</small></b><span>異質體還在這一區</span>' : '<b>0<small>隻</small></b><span>異質體已經清光</span>') + '</div>';
+}
 // T-Pad「地圖」在戰鬥區域：只畫記過的格子，加上自己的位置、記過的出入口、還沒打碎的異質核心
 function renderFieldMapApp(el) {
   tmapExploreTick();
@@ -445,16 +575,71 @@ function renderFieldMapApp(el) {
   }
   const squad = tmapSquadOn();
   if (squad) for (const t of tmapSquad()) marks.push(tmapMateMark(t, mk));   // 無線電＋導航：隊員的位置（沒走過的地方也看得到）：只寫名字
-  const [pc, pr] = tmapCellOf(G.player);
+  const umarks = tmapMarks(m.id), editI = tmapMarkEdit && tmapMarkEdit.i;
+  umarks.forEach((x, i) => marks.push(tmapMarkSvg(x, i, mk, i === editI)));   // 自己做的標記：畫在核心、隊員上面
+  const [pc, pr] = tmapCellOf(G.player), foeR = tmapFoeRange();
+  if (foeR) {   // 異質探測器：偵測範圍的虛線圓圈＋範圍內的怪物（紅點；沒走過的地方也看得到）
+    marks.unshift('<clipPath id="tmfFoeClip"><rect x="' + vx + '" y="' + vy + '" width="' + vw + '" height="' + vh + '"/></clipPath>' +   // 圓圈超出地圖的部分剪掉，才不會蓋到下面的圖例
+      '<circle class="tm-foe-range" clip-path="url(#tmfFoeClip)" cx="' + pc + '" cy="' + pr + '" r="' + foeR + '"/>');
+    for (const e of tmapFoesNear()) { const [c, r] = tmapCellOf(e); marks.push('<g class="tm-foe" transform="translate(' + c + ' ' + r + ') scale(' + mk + ')"><title>怪物</title><circle r=".7"/></g>'); }
+  }
   const me = '<g class="tm-me" transform="translate(' + pc + ' ' + pr + ') scale(' + mk + ')"><title>你的位置</title><circle class="tm-ping" r="1.8"/><circle r="1.05"/></g>';
   const side = '<nav class="aa-side tm-side tmf-side"><div class="tm-sec">慣性導航記錄器</div>' +
     '<div class="tmf-pct"><b>' + pct + '<small>%</small></b><span>已記錄</span></div><i class="aa-bar tmf-bar"><u style="width:' + pct + '%"></u></i>' +
-    '<p class="tmf-note">' + (st.done ? '地圖已完整記錄。' : '走過的地方會自動記錄。') + '</p></nav>';
+    '<p class="tmf-note">' + (st.done ? '地圖已完整記錄。' : '走過的地方會自動記錄。') + '</p>' + tmapFoeBox() +
+    '<div class="tm-sec tm-umark-sec">我的標記<em>' + umarks.length + '／' + tmapMarkLimit() + '</em></div>' +
+    (umarks.length ? umarks.map((x, i) => { const t = tmapMarkType(x.t);
+      return '<button type="button" class="tm-umark-row' + (i === editI ? ' on' : '') + '" data-umark-row="' + i + '"><i style="background:' + t.color + '"></i><span>' + tmapEsc(tmapMarkLabel(x)) + '</span></button>'; }).join('')
+      : '') + '<p class="tm-umark-tip">點地圖放標記・遊戲中按 N 在腳下標記（站在標記上再按＝刪掉）</p></nav>';
   const main = '<main class="tm-main"><div class="tm-head"><h2 class="aa-title">' + tmapEsc(m.name) + '</h2><p class="aa-sub">離線模式・導航記錄中</p></div>' +
     '<svg class="tm-svg" style="--u:' + u.toFixed(3) + '" viewBox="' + [vx, vy, vw, vh].join(' ') + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + tmapEsc(m.name) + ' 已探索的地圖">' +
-    tmapRadarLayer(vx, vy, vw, vh, u) + (wall ? '<path class="tm-wall" d="' + wall + '"/>' : '') + (open ? '<path class="tm-floor" d="' + open + '"/>' : '') + (squad ? TMAP_MATE_CLIP : '') + marks.join('') + me + '</svg>' +
-    '<div class="tm-legend"><span><i class="lg-me"></i>你</span><span><i class="lg-door"></i>出入口</span><span><i class="lg-core"></i>異質核心</span>' + (squad ? '<span><i class="lg-mate"></i>隊員</span>' : '') + '<span><i class="lg-fog"></i>還沒走過</span></div></main>';
+    tmapRadarLayer(vx, vy, vw, vh, u) + '<rect class="tm-hitbox" x="' + vx + '" y="' + vy + '" width="' + vw + '" height="' + vh + '"/>' + (wall ? '<path class="tm-wall" d="' + wall + '"/>' : '') + (open ? '<path class="tm-floor" d="' + open + '"/>' : '') + (squad ? TMAP_MATE_CLIP : '') + marks.join('') + me + '</svg>' +
+    '<div class="tm-legend"><span><i class="lg-me"></i>你</span><span><i class="lg-door"></i>出入口</span><span><i class="lg-core"></i>異質核心</span>' + (squad ? '<span><i class="lg-mate"></i>隊員</span>' : '') + (foeR ? '<span><i class="lg-foe"></i>怪物（' + foeR + ' 格內）</span>' : '') + '<span><i class="lg-umark"></i>我的標記</span><span><i class="lg-fog"></i>還沒走過</span></div>' + tmapMarkPopup(umarks) + '</main>';
   el.innerHTML = '<div class="aa tm tmf">' + side + main + '</div>';
+  tmapMarkPlacePopup(el);
+  const note = el.querySelector('.tm-up-note');
+  if (note) {
+    if (tmapMarkEdit.i == null) note.focus();   // 新增：直接可以打備註
+    note.addEventListener('input', () => {   // 打字就存（修改中的標記）；新增的先記著，點圖示時一起放
+      const v = note.value.trim().slice(0, tmapMarkNoteMax());
+      if (tmapMarkEdit.i != null) { const x = umarks[tmapMarkEdit.i]; if (x) { x.n = v; tmapMarksSave(); } } else tmapMarkEdit.n = v;
+    });
+    note.addEventListener('keydown', ev => {   // 自己處理 Enter／Esc，不要傳給 T-Pad（不然 Esc 會跳回主畫面）
+      if (ev.key !== 'Enter' && ev.key !== 'Escape') return;
+      ev.preventDefault(); ev.stopPropagation();
+      if (ev.key === 'Enter' && tmapMarkEdit.i == null) {   // 新增時按 Enter：用「一般」放下
+        if (umarks.length < tmapMarkLimit()) { umarks.push({ t: tmapMarkType().id, c: tmapMarkEdit.c, r: tmapMarkEdit.r, n: tmapMarkEdit.n || '' }); tmapMarksSave(); }
+      }
+      tmapMarkEdit = null; renderFieldMapApp(el);
+    });
+  }
+  el.querySelector('.tm').addEventListener('click', e => {
+    const act = e.target.closest('[data-umark-act]'), type = e.target.closest('[data-umark-type]'), row = e.target.closest('[data-umark-row]');
+    const hitMark = e.target.closest('[data-umark]'), inPop = e.target.closest('[data-umark-pop]'), svg = e.target.closest('.tm-svg');
+    if (act) {
+      if (act.dataset.umarkAct === 'del' && tmapMarkEdit && tmapMarkEdit.i != null) { umarks.splice(tmapMarkEdit.i, 1); tmapMarksSave(); }
+      tmapMarkEdit = null;
+    } else if (type) {
+      const e2 = tmapMarkEdit; if (!e2) return;
+      if (e2.i != null) { const x = umarks[e2.i]; if (x) x.t = type.dataset.umarkType; }
+      else if (umarks.length < tmapMarkLimit()) umarks.push({ t: type.dataset.umarkType, c: e2.c, r: e2.r, n: e2.n || '' });
+      tmapMarksSave(); tmapMarkEdit = null;
+    } else if (inPop) return;   // 點小視窗裡的空白、輸入框：不動
+    else if (row) { const i = +row.dataset.umarkRow; tmapMarkEdit = tmapMarkEdit && tmapMarkEdit.i === i ? null : { i }; }
+    else if (hitMark) { const i = +hitMark.dataset.umark; tmapMarkEdit = tmapMarkEdit && tmapMarkEdit.i === i ? null : { i }; }
+    else if (svg) {
+      if (tmapMarkEdit) tmapMarkEdit = null;   // 小視窗開著時點地圖：先關掉
+      else {
+        const ctm = svg.getScreenCTM(); if (!ctm) return;
+        const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+        const p = pt.matrixTransform(ctm.inverse());
+        tmapMarkEdit = { c: +Math.max(.5, Math.min(m.cols - .5, p.x)).toFixed(2), r: +Math.max(.5, Math.min(m.rows - .5, p.y)).toFixed(2), n: '' };   // 點到地圖外圍：拉回地圖裡
+      }
+    } else if (tmapMarkEdit) tmapMarkEdit = null;
+    else return;
+    renderFieldMapApp(el);
+    if (typeof sfx === 'function') sfx('blip');
+  });
 }
 
 // ================= 小地圖拖移（基地小地圖 js/base-minimap.js、戰鬥小地圖 #navMinimap 共用）=================
@@ -610,10 +795,29 @@ function tmapMiniUpdate() {
     const x = ox + c * S, y = oy + r * S;
     ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 4, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 4, y); ctx.closePath(); ctx.fill();
   }
+  for (const mark of tmapMarks(m.id)) {   // 自己做的標記：範圍內畫圖示、範圍外在邊緣畫箭頭指過去
+    const x = ox + mark.c * S, y = oy + mark.r * S, R = 5;
+    if (x >= R && y >= R && x <= W - R && y <= H - R) { tmapMarkCanvas(ctx, mark, x, y, R / 1.25); continue; }
+    const dx = x - W / 2, dy = y - H / 2, k = Math.min((W / 2 - 7) / Math.abs(dx || 1e-6), (H / 2 - 7) / Math.abs(dy || 1e-6));
+    const ax = W / 2 + dx * k, ay = H / 2 + dy * k, a = Math.atan2(dy, dx);
+    ctx.save(); ctx.translate(ax, ay); ctx.rotate(a);
+    ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(-3, -4); ctx.lineTo(-3, 4); ctx.closePath();
+    ctx.fillStyle = tmapMarkType(mark.t).color; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#0b0e12'; ctx.stroke();
+    ctx.restore();
+  }
   if (tmapSquadOn()) for (const t of tmapSquad()) {   // 無線電＋導航：隊員（倒下＝紅色、被虱目魚小子吃掉＝紫色）
     const [c, r] = tmapCellOf(t), x = ox + c * S, y = oy + r * S; if (x < -4 || y < -4 || x > W + 4 || y > H + 4) continue;
     ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fillStyle = t.eatenBy ? '#c77dff' : t.hp <= 0 ? '#ff5a5a' : '#ffb84a'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#16191e'; ctx.stroke();
   }
+  for (const e of tmapFoesNear()) {   // 異質探測器：範圍內的怪物（紅點）
+    const [c, r] = tmapCellOf(e); let x = ox + c * S, y = oy + r * S, a = 1, rad = 2.5;
+    if (x < 3 || y < 3 || x > W - 3 || y > H - 3) {   // 小地圖畫不下：貼在邊緣、淡一點、小一點
+      const dx = x - W / 2, dy = y - H / 2, k = Math.min((W / 2 - 3) / Math.abs(dx || 1e-6), (H / 2 - 3) / Math.abs(dy || 1e-6));
+      x = W / 2 + dx * k; y = H / 2 + dy * k; a = .55; rad = 1.8;
+    }
+    ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fillStyle = '#ff4d4d'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#16191e'; ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
   ctx.beginPath(); ctx.arc(W / 2, H / 2, 4, 0, Math.PI * 2);   // 自己
   ctx.fillStyle = '#4aa3ff'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.stroke();
 }

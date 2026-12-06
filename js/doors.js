@@ -200,7 +200,9 @@ function setDoorOpen(door, open, silent = false) {
   else if (!open && typeof showChainArt === 'function') showChainArt(door);
   for (const k of door.own) { if (open) mapWalls.delete(k); else mapWalls.add(k); }
   computeFlow();
-  for (const a of [...G.towers, ...G.npcs]) { a.navPath = null; a.navGoal = null; a.navFailed = false; }
+  // 門一開關路就變了：隊員、NPC 的路線和「這段路剛剛找不到」的記錄都清掉（js/sentry.js 的 _pathFails），
+  // 不然門關著時試過、找不到路的人，門打開後還要再等 2 秒才會重找
+  for (const a of [...G.towers, ...G.npcs]) { a.navPath = null; a.navGoal = null; a.navFailed = false; a._pathFails = null; }
   for (const e of G.enemies) resetEnemyNavigation(e);
   if (!silent && typeof sfxAt === 'function') sfxAt(door.sound, door.x, door.y, .7, 'door');
   return true;

@@ -69,6 +69,12 @@ const POOL_BOSS = applyBossSettings('POOL_BOSS', {
 const poolBossState = () => (typeof G !== 'undefined' && G && G.poolBoss) || null;
 const poolBossAlive = pb => !!(pb && pb.e && pb.e.hp > 0 && !pb.e.dead);
 const poolBossRand = ([a, b]) => a + Math.random() * (b - a);
+// 隊員在暗處也看得到牠嗎：開戰後、水抽乾擱淺的時候算看得到（像醒著的核心一樣），隊員會自己走過去打（js/sentry.js）。
+// 深水區通常是暗的，不這樣的話雷德這種近戰隊員就算水抽乾了也不會過去打；還在水裡游的時候不算（近戰本來就走不進深水）
+function poolBossSeenInDark(e) {
+  const pb = poolBossState();
+  return !!(e && e.poolBoss && pb && pb.e === e && pb.phase === 'stranded' && e.eliteAwake && poolBossAlive(pb));
+}
 
 // ---- 開場（game.js 的 newGame 在 seedCores 之後呼叫）----
 function seedPoolBoss() {

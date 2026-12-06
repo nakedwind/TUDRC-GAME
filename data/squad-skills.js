@@ -309,11 +309,11 @@ const SQUAD_SKILLS = {
             "mul": 1.08
           }
         ],
-        "note": "出手更快更狠，攻擊速度和攻擊力都提升。"
+        "note": "攻擊速度和攻擊力都提升。"
       },
       "aux-1": {
-        "name": "安心的距離",
-        "desc": "知道艾德林在附近，心就穩下來。",
+        "name": "熟練的出手",
+        "desc": "累積了足夠的戰鬥經驗",
         "effect": "每次攻擊增加的精神負荷 −30%",
         "icon": "images/ui/skills/avaren/reassuring-distance.png",
         "mods": [
@@ -322,7 +322,7 @@ const SQUAD_SKILLS = {
             "mul": 0.7
           }
         ],
-        "note": "待在讓自己安心的距離作戰，每次攻擊累積的負荷大幅減少。"
+        "note": "每次攻擊累積的負荷大幅減少。"
       },
       "aux-2": {
         "name": "伸長的毒手",
@@ -335,7 +335,7 @@ const SQUAD_SKILLS = {
             "add": 0.5
           }
         ],
-        "note": "腐蝕能伸得更遠，射程增加。"
+        "note": "腐蝕能擴散得更遠，範圍增加。"
       }
     },
     "theonie": {
@@ -517,7 +517,7 @@ const SQUAD_SKILLS = {
         "name": "特性",
         "desc": "範圍攻擊；吸引異質體仇恨，並持續恢復生命與精神負荷。",
         "effect": "初始技能",
-        "note": "被動「鐵壁守護」：吸引異質體仇恨，並持續恢復生命與精神負荷。\n大招「盾擊衝鋒」：每 10 秒用盾牌衝撞周圍 2.8 格（傷害 2.2 倍），擊退 1.6 格，自己恢復 40 HP、降低 40 精神負荷。",
+        "note": "吸引異質體仇恨，並持續恢復生命與精神負荷。\n大招「盾擊衝鋒」：每 10 秒用盾牌衝撞周圍 2.8 格（傷害 2.2 倍），擊退 1.6 格，自己恢復 25 HP、降低 5 精神負荷。",
         "icon": "images/ui/skills/red/ironwall-guard.png",
         "mods": [],
         "cost": 0
@@ -525,12 +525,12 @@ const SQUAD_SKILLS = {
       "trait-2": {
         "name": "再生",
         "desc": "傷口好得更快。",
-        "effect": "每秒回復 HP +2",
+        "effect": "每秒回復 HP +1",
         "icon": "images/ui/skills/red/regeneration.png",
         "mods": [
           {
             "path": "hpRegen",
-            "add": 2
+            "add": 1
           }
         ],
         "note": "「鐵壁守護」的恢復力更強，每秒回復更多 HP。"
@@ -669,8 +669,8 @@ const SQUAD_SKILLS = {
         "note": "跑得更快，能更早擋到隊友前面。"
       },
       "aux-2": {
-        "name": "不用一個人扛",
-        "desc": "學著讓隊友分擔，自己也輕鬆一點。",
+        "name": "堅韌的精神",
+        "desc": "鍛鍊自己的精神，不再被動搖。",
         "effect": "每次攻擊增加的精神負荷 −25%",
         "icon": "images/ui/skills/red/shared-burden.png",
         "mods": [
@@ -679,7 +679,7 @@ const SQUAD_SKILLS = {
             "mul": 0.75
           }
         ],
-        "note": "相信隊友，不再什麼都一個人扛，每次攻擊累積的負荷變少。"
+        "note": "每次攻擊累積的負荷變少。"
       }
     },
     "amber": {

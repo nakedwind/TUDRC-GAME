@@ -1,10 +1,11 @@
 /* ===== 下方資訊條的快捷欄：幾格可以在「設定 → 快捷鍵」調（QUICK_COUNT，預設 8 格、最多 10 格＝1～9、0）=====
-   ・新拿到的道具（之前沒有、現在有）會依拿到的順序自動放進第一個空格；預設 1＝醫療包、2＝杏仁水。
+   ・新拿到的道具（之前沒有、現在有）會自動放進第一個空格：補血的（急救包 → 異質急救包 → 補 HP 的食物）先放，其他依拿到的順序；
+     快捷欄滿了時，新拿到補血的會擠掉最後面一格不是補血的。預設 1＝急救包、2＝杏仁水。
      自己拿掉的不會馬上又放回去：要等用完、之後再拿到才會自動放。
    ・設定方式：打開背包，把道具拖到下方的快捷格；或在背包的說明欄按格子的數字鍵。
      快捷格之間也可以拖來拖去（兩格互換）；對快捷格按右鍵、或把它拖回背包＝拿掉。
    ・同一種道具只會在一格（放到別格＝搬過去）。用完（×0）就從快捷欄拿掉；之後再拿到，會優先放回原本那一格（那格還空著的話）。
-   ・可以放的：補 HP／SP 的道具（醫療包、杏仁水、保溫杯）、急救包、異質急救包（按了選要治療的隊員）、腎上腺素、塗鴉筆。零食飲料是送禮用的。
+   ・可以放的：補 SP 的道具（杏仁水、保溫杯）、急救包（範圍補血）、異質急救包（救最近倒下的隊員）、腎上腺素、塗鴉筆。零食飲料是送禮用的。
    ・設定存在 tudrc_quickslots_v1（js/new-game.js 的進度清單：開新遊戲會重設、存檔欄位會一起存）。
      內容：{ slots：每一格放什麼, seen：已經自動放過的道具 }；以前的 Q／E／Z／X 讀進來時搬到 1～4。
    必須在 js/shop.js、js/backpack.js、js/equipment.js、js/graffiti.js 之後載入（這裡的 renderQuickSupplies 取代 shop.js 的同名函式）。
@@ -19,7 +20,7 @@ let QUICK_KEYS = (() => {
   return QUICK_ALL_KEYS.slice(0, Math.max(QUICK_COUNT.min, Math.min(QUICK_COUNT.max, n | 0)));
 })();
 const QUICK_DEFAULT = Object.fromEntries(QUICK_ALL_KEYS.map(k => [k, null]));
-QUICK_DEFAULT['1'] = 'medkit'; QUICK_DEFAULT['2'] = 'almond-water';
+QUICK_DEFAULT['1'] = 'firstaid'; QUICK_DEFAULT['2'] = 'almond-water';
 const quickSeen = new Set();   // 已經自動放過的道具（自己拿掉的不會再自動放回去；用完了才清掉）
 let quickSlots = (() => {
   try {
@@ -32,7 +33,8 @@ let quickSlots = (() => {
       }
       if (s.slots && typeof s.slots === 'object') {
         // 舊的紅／藍／黑塗鴉筆換成同一支（同一種道具只能在一格，重複的格子清空）
-        const OLD_PENS = { 'graffiti-red': 'graffiti', 'graffiti-blue': 'graffiti', 'graffiti-black': 'graffiti' }, used = new Set();
+        // 醫療包 11-29 跟急救包合併：放醫療包的格子變成急救包
+        const OLD_PENS = { 'graffiti-red': 'graffiti', 'graffiti-blue': 'graffiti', 'graffiti-black': 'graffiti', medkit: 'firstaid' }, used = new Set();
         (Array.isArray(s.seen) ? s.seen : []).forEach(id => quickSeen.add(OLD_PENS[id] || id));
         return Object.fromEntries(QUICK_ALL_KEYS.map(k => {
           const id = OLD_PENS[s.slots[k]] || s.slots[k] || null;
@@ -65,7 +67,16 @@ document.querySelectorAll('[data-qs-count]').forEach(b => b.addEventListener('cl
 renderQuickCountSetting();
 const quickItem = id => (id && typeof itemById === 'function' ? itemById(id) : null) || (typeof supplyById === 'function' ? supplyById(id) : null);
 function quickAllowed(item) { return !!item && (item.use === 'hp' || item.use === 'sp' || item.act === 'adrenaline' || item.act === 'eyedrops' || item.act === 'food' || item.act === 'toolbox' || item.act === 'graffiti' || item.act === 'firstaid'); }
-// 新拿到的道具：依拿到的順序（背包的先後）放進第一個空格。用完的從 seen 拿掉，下次拿到會再自動放
+// 補血的優先順序：0＝急救包、1＝異質急救包（救倒下的隊友）、2＝會補 HP 的道具或食物；其他（杏仁水、工具箱…）＝QUICK_NOT_HEAL
+const QUICK_NOT_HEAL = 9;
+function quickHealRank(id) {
+  const it = quickItem(id); if (!it) return QUICK_NOT_HEAL;
+  if (id === 'firstaid') return 0;
+  if (it.act === 'firstaid') return 1;
+  if (it.use === 'hp' || (it.food && it.food.hp > 0)) return 2;
+  return QUICK_NOT_HEAL;
+}
+// 新拿到的道具：補血的先放，其他依拿到的順序（背包的先後）放進第一個空格；快捷欄滿了時，補血的會擠掉最後面一格不是補血的。用完的從 seen 拿掉，下次拿到會再自動放
 // 用完的道具：從快捷欄拿掉（只拿這次遊戲中親眼看過還有剩、後來才用完的，免得背包還沒讀進來時把整排清空），並記住原本在哪一格
 const quickHad = new Set(), quickLastSlot = {}, quickNever = new Set();   // quickNever：確定不能放進快捷欄的道具（道具種類不會變，查一次就好）
 function quickAutoFill() {
@@ -76,13 +87,21 @@ function quickAutoFill() {
     if (!quickHad.has(id)) continue;
     quickHad.delete(id); quickLastSlot[id] = k; quickSlots[k] = null; changed = true;
   }
+  const fresh = [];   // 這次新拿到、要自動放的道具
   for (const [id, n] of supplyInventory) {
     if (!(n > 0) || quickSeen.has(id) || quickNever.has(id)) continue;
     if (!quickAllowed(quickItem(id))) { quickNever.add(id); continue; }   // 不能放快捷欄的道具記下來，之後不用再查（每一幀都會跑這裡，背包東西多時一幀要查上千樣，會卡）
+    fresh.push(id);
+  }
+  // 補血的先放（數字越小越先），其他照拿到的順序
+  fresh.sort((a, b) => quickHealRank(a) - quickHealRank(b));
+  for (const id of fresh) {
     quickSeen.add(id); changed = true;
     if (quickSlotOf(id)) continue;
     const back = quickLastSlot[id];   // 用完之前在哪一格：還空著就放回去
-    const empty = back && QUICK_KEYS.includes(back) && !quickSlots[back] ? back : QUICK_KEYS.find(k => !quickSlots[k]);
+    let empty = back && QUICK_KEYS.includes(back) && !quickSlots[back] ? back : QUICK_KEYS.find(k => !quickSlots[k]);
+    // 快捷欄滿了，但這是補血的：把最後面一格「不是補血的」換掉（被換掉的還在背包，可以自己拖回來）
+    if (!empty && quickHealRank(id) < QUICK_NOT_HEAL) empty = [...QUICK_KEYS].reverse().find(k => quickHealRank(quickSlots[k]) >= QUICK_NOT_HEAL);
     if (empty) quickSlots[empty] = id;
   }
   for (const id of [...quickSeen]) if (!(supplyInventory.get(id) > 0)) { quickSeen.delete(id); changed = true; }
@@ -130,8 +149,8 @@ function useQuickSlot(slot) {
   if (it.act === 'eyedrops') { if (typeof useEyeDrops === 'function') useEyeDrops(); return; }   // 眼藥水（js/equipment.js）
   if (it.act === 'food') { if (typeof useFood === 'function') useFood(it.id); return; }   // 怪物掉的食物（js/food.js）
   if (it.act === 'toolbox') { if (typeof useToolbox === 'function') useToolbox(); return; }   // 工具箱：修身邊 1.5 格內的建築（js/equipment.js）
-  if (it.act === 'firstaid') { if (typeof useFirstAid === 'function') useFirstAid(); return; }   // 急救包、異質急救包：選要治療的隊員（js/equipment.js；再按一次＝取消）
-  useSupply(it.id);   // 醫療包、杏仁水…（js/shop.js）
+  if (it.act === 'firstaid') { if (typeof useFirstAid === 'function') useFirstAid(it.id); return; }   // 急救包：範圍補血；異質急救包：救最近倒下的隊員（js/equipment.js）
+  useSupply(it.id);   // 杏仁水、保溫杯…（js/shop.js）
 }
 window.addEventListener('keydown', e => {
   const k = e.key;   // 1～9、0 裡現在有用到的格子（數字鍵盤的也算）

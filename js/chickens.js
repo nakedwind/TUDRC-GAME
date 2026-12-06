@@ -33,7 +33,7 @@ function seedChickens() {
     for (let i = 0; i < C.chickensPerNest; i++) {
       const a = Math.random() * Math.PI * 2, d = CELL * (1 + Math.random());   // 生在巢旁邊 1～2 格
       let cx = nest.x + Math.cos(a) * d, cy = nest.y + Math.sin(a) * d * .6;
-      if (chickenBlocked(cx, cy, nest.floor)) { cx = nest.x; cy = nest.y + CELL * .6; }
+      if (chickenBlocked(cx, cy, nest.floor)) [cx, cy] = chickenFreeSpot(nest.x, nest.y + CELL * .6, nest.floor);   // 隨機挑的點在牆裡：改生在巢前面附近的空地（以前直接放巢前面、沒檢查牆，巢靠牆擺時雞就生在碰撞格裡）
       G.chickens.push({ nest, x: cx, y: cy, floor: nest.floor, dx: 0, dy: 0, walkT: Math.random() * 2, frame: 0, frameT: 0, faceLeft: Math.random() < .5,
         layT: C.layEvery * (.85 + Math.random() * .3), layAnim: 0, cluckT: chickenRand(C.cluckEvery), bumpT: 0, hop: 0 });
     }
@@ -44,6 +44,22 @@ function seedChickens() {
 function chickenBlocked(x, y, floor = 1) {
   if (typeof playerBlocked !== 'function') return false;
   return playerBlocked(x, y, { x, y, floor });
+}
+// 從 (x, y) 往外一圈一圈找，最近一個雞站得下的點（3 格內都找不到就照原本的點）
+function chickenFreeSpot(x, y, floor = 1) {
+  if (!chickenBlocked(x, y, floor)) return [x, y];
+  const step = CELL / 2;
+  for (let R = 1; R <= 6; R++) {
+    let best = null, bestD = Infinity;
+    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
+      if (Math.max(Math.abs(i), Math.abs(j)) !== R) continue;
+      const px = x + i * step, py = y + j * step;
+      if (chickenBlocked(px, py, floor)) continue;
+      const d = Math.hypot(i, j); if (d < bestD) { bestD = d; best = [px, py]; }
+    }
+    if (best) return best;
+  }
+  return [x, y];
 }
 
 // ---- 鳥巢顯示哪張圖（js/maploader.js 的 drawMapStampPlain 呼叫）：有蛋＝原本有蛋的圖、沒蛋＝空巢 ----
@@ -98,6 +114,7 @@ function updateChickens(dt) {
 // 閒晃（照《苦艾與甘露》的雞）：每走一段隨機挑 8 個方向之一或停下來；撞牆就停、下一段再換方向；走出範圍就往巢走回去
 function chickenWander(ch, dt) {
   const C = CHICKEN_CONFIG;
+  if (chickenBlocked(ch.x, ch.y, ch.floor)) { const [fx, fy] = chickenFreeSpot(ch.x, ch.y, ch.floor); ch.x = fx; ch.y = fy; }   // 保險：不知道怎麼跑進牆裡的（蓋了建築壓到牠…）直接移到最近的空地，不讓牠在碰撞格裡亂走
   if ((ch.walkT -= dt) <= 0) {
     ch.walkT = chickenRand(C.walkTime);
     const far = Math.hypot(ch.x - ch.nest.x, ch.y - ch.nest.y) > C.range * CELL;
@@ -175,8 +192,9 @@ function dropChicken(scared) {
   G.carriedChicken = null; ch.hp0 = null;
   const side = p && p.dir === 'left' ? -1 : 1;
   let x = p ? p.x + side * (scared ? 30 : 18) : ch.x, y = p ? p.y + 10 : ch.y;
-  if (chickenBlocked(x, y, ch.floor)) { x = p ? p.x : ch.x; y = p ? p.y + 10 : ch.y; }
-  ch.x = x; ch.y = y; ch.floor = p ? actorFloor(p) : ch.floor;
+  ch.floor = p ? actorFloor(p) : ch.floor;
+  if (chickenBlocked(x, y, ch.floor)) [x, y] = chickenFreeSpot(p ? p.x : ch.x, p ? p.y : ch.y, ch.floor);   // 放下的地方在牆裡：放到溫特身邊最近的空地（以前放在溫特腳下 10 像素，貼牆時會掉進牆裡）
+  ch.x = x; ch.y = y;
   ch.walkT = scared ? .1 : 1.5; ch.hop = .3; ch.dx = ch.dy = 0;
   if (scared) { ch.dx = side; ch.walkT = .8; }   // 嚇到：往外衝一小段
   if (typeof sfxAt === 'function') sfxAt(scared ? 'chickenCluck' : 'chickenDrop', ch.x, ch.y, .7, 'chicken-drop');

@@ -292,7 +292,7 @@ function bomberShouldArm(e) {
 function slimeExplode(e, mul) { withBlastFloor(actorFloor(e), () => slimeExplodeNow(e, mul)); }   // 史萊姆在幾樓就只炸那一層（js/pathfinding.js）
 function slimeExplodeNow(e, mul) {
   const R = SLIME_BOMB.radius, x = e.x, y = e.y;
-  const dmul = mul * difficultyDmgMul(false);   // 炸到溫特、隊員、建築：× 難度的怪物攻擊力（js/monster-data.js）
+  const dmul = mul * difficultyDmgMul(false) * (e.eliteAtk || 1);   // 炸到溫特、隊員、建築：× 難度的怪物攻擊力（js/monster-data.js）；菁英體再 × 菁英攻擊力（js/elite-mob.js）
   if (typeof blastWalls === 'function') blastWalls(x, y, R);   // 自爆史萊姆也炸得開可炸開的牆（js/breakable-walls.js）
   if (typeof pearlBossBlast === 'function') pearlBossBlast(x, y, R);   // 炸開珍珠大童的貝殼（js/pearl-elder.js）
   if (typeof hitHangiCapsAt === 'function') hitHangiCapsAt(x, y, R);   // 自爆史萊姆的爆炸波及順順宮帽：打開帽子
@@ -316,7 +316,7 @@ function slimeExplodeNow(e, mul) {
     const dmg = SLIME_BOMB.sentry * dmul * (1 - defense);
     t.hp = Math.max(0, t.hp - dmg); t.hitT = Math.max(t.hitT || 0, .25);
     flashDmg('-' + Math.round(dmg), t.x, t.y - 30, '#ff8f8f');
-    if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+    if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '被自爆史萊姆的爆炸波及'); }
   }
   for (const o of [...G.obstacles]) {
     if (!blastHits(o)) continue;   // 不同樓層的建築炸不到
@@ -657,9 +657,9 @@ function updateAcidSpit(dt) {
       for (const t of G.towers) {
         if (t.hp <= 0 || !fieldHits(pool.floor, t) || !inPool(t)) continue;
         const def = sentryDefense(t);
-        t.hp = Math.max(0, t.hp - P.sentryDps * am * (1 - def) * dt);
+        t.hp = Math.max(0, t.hp - P.sentryDps * am * (1 - def) * dt * (typeof squadAcidMul === 'function' ? squadAcidMul(t) : 1));   // 隊員戴防毒面具也減傷（js/equipment.js）
         t.hitT = Math.max(t.hitT || 0, .12); t.hitColor = '#d4e04a';
-        if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+        if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '踩進吐酸史萊姆的酸液'); }
       }
       pool.fizzT -= dt;   // 冒泡
       if (pool.fizzT <= 0) {

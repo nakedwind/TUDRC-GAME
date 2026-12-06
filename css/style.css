@@ -103,6 +103,24 @@ canvas {
   position: absolute; inset: 10px; z-index: 2; pointer-events: none; border-radius: 12px;
   box-shadow: inset 0 0 85px rgba(0,0,0,.34), inset 0 0 0 1px rgba(255,255,255,.04);
 }
+/* 營地被摧毀的橫幅：一條暗紅色的帶子從左右展開橫過畫面中間，大字從大縮回來，像蓋章 */
+#campLostBanner {
+  position: absolute; left: 10px; right: 10px; top: 50%; z-index: 11; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 0 16px;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, rgba(90,0,0,0), rgba(120,8,8,.88) 18%, rgba(120,8,8,.88) 82%, rgba(90,0,0,0));
+  border-top: 2px solid rgba(255,90,70,.75); border-bottom: 2px solid rgba(255,90,70,.75);
+  animation: camp-lost-band .45s cubic-bezier(.2,.9,.3,1) both;
+}
+#campLostBanner.hidden { display: none; }
+#campLostBanner b { color: #fff; font-size: clamp(34px, 5.6vw, 64px); font-weight: 900; letter-spacing: .18em; line-height: 1.1;
+  text-shadow: 0 0 14px rgba(255,60,40,.9), 3px 3px 0 #3a0000; animation: camp-lost-text .55s cubic-bezier(.2,.9,.3,1.25) .1s both; }
+#campLostBanner small { color: #ffd0c8; font-size: clamp(14px, 1.8vw, 20px); font-weight: 700; letter-spacing: .12em; text-shadow: 0 1px 3px #000;
+  animation: camp-lost-fade .4s ease-out .35s both; }
+@keyframes camp-lost-band { 0% { clip-path: inset(0 50% 0 50%); } 100% { clip-path: inset(0 0 0 0); } }
+@keyframes camp-lost-text { 0% { opacity: 0; transform: scale(2.2); } 60% { opacity: 1; transform: scale(.95); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes camp-lost-fade { 0% { opacity: 0; } 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #campLostBanner, #campLostBanner b, #campLostBanner small { animation: none; } }
 #systemNotices {
   position: absolute; top: 20px; right: 22px; z-index: 12;   /* 固定於遊戲畫面右上角 */
   display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
@@ -1007,6 +1025,10 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 .shop-item-image img { width:80px; height:80px; object-fit:contain; image-rendering:pixelated; transition:transform .15s; }
 .shop-item:hover .shop-item-image img { transform:scale(1.08); }
 .shop-item-image strong { width:100%; overflow:hidden; color:#f3f5f7; font-size:13px; line-height:1.3; text-overflow:ellipsis; white-space:nowrap; }
+.shop-item-image { position:relative; }
+/* 滑鼠移到商品上才浮出來：背包裡現在有幾個（js/shop.js 的 renderSupplyShop） */
+.shop-have { position:absolute; left:50%; bottom:31px; transform:translate(-50%,4px); padding:2px 8px; border:1px solid rgba(255,255,255,.18); border-radius:7px; background:rgba(10,13,18,.9); color:#e8edf2; font-size:12px; font-weight:700; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .12s, transform .12s; box-shadow:0 2px 6px rgba(0,0,0,.35); }
+.shop-item:hover .shop-have { opacity:1; transform:translate(-50%,0); }
 .shop-effect { padding:1px 8px; border-radius:99px; font-size:13px; font-weight:700; text-align:center; }
 .shop-effect small { display:block; font-size:inherit; }   /* 第二行：剩幾個／持有幾個 */
 .shop-effect:has(small) { border-radius:10px; padding:2px 10px; }
@@ -2305,6 +2327,10 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 /* 後室商店：購買／賣出分頁，賣出按鈕綠色 */
 #supplyShop.backroom .supply-shop-tabs:not(.backroom-tabs) { display: none; }
 #supplyShop .shop-item.sell .sell-btn { border-color: #6fcf97; background: linear-gradient(180deg, #a8efc4, #5fbf86); color: #0f3a22; }
+/* 特殊子彈的賣出：「賣出（一發）」和「賣 20 發」上下兩顆（js/shop.js 的 renderSellList） */
+#supplyShop .shop-item.sell .sell-btns { display:flex; flex-direction:column; gap:5px; width:100%; }
+#supplyShop .shop-item.sell .sell-btns .sell-btn { width:100%; }
+#supplyShop .shop-item.sell .sell-btn.sell-pack { border-color:#e2b65a; background:linear-gradient(180deg,#f6dc9a,#d9a64a); color:#3a2a0f; }
 
 /* ===== 技能樹（js/skills.js）===== */
 #skillTreePanel { position: absolute; inset: 10px; z-index: 32; display: grid; place-items: center; padding: 14px; border-radius: 12px; background: rgba(4,7,11,.55); backdrop-filter: blur(6px); font-family: "Microsoft JhengHei", sans-serif; }
@@ -3328,6 +3354,13 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 .ma-face { position: relative; flex: none; width: 34px; height: 34px; overflow: hidden; border-radius: 50%; background: #2c3138; }
 .ma-face img { position: absolute; left: 50%; top: -12%; width: 160%; transform: translateX(-50%); image-rendering: pixelated; }
 .ma-face.big { width: 52px; height: 52px; }
+/* ===== T-Pad「作戰紀錄」App（js/tpad-battle-log.js）：沿用 .aa／.ma 版面，換成暗紅色 ===== */
+.ma.bl .bl-now { background: linear-gradient(160deg, rgba(184,66,79,.32), rgba(184,66,79,.08)); border-color: rgba(230,110,124,.4); }
+.ma.bl .bl-now small { color: #ffb3bb; }
+.ma.bl .bl-now b { font-size: 22px; }
+.ma.bl .bl-now span { display: block; margin-top: 2px; color: #b9a3a6; font-size: 11px; }
+.bl-row { cursor: default; }
+.bl-cause { margin-left: 8px; font-style: normal; font-weight: 400; color: #ff9da6; }
 .ma-pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font: 700 11px/1.4 "Microsoft JhengHei", sans-serif; font-style: normal; vertical-align: 2px; }
 .ma-pill.green { background: rgba(52,168,83,.2); color: #7fdc9a; } .ma-pill.orange { background: rgba(217,137,59,.22); color: #ffbf80; }
 .ma-pill.blue { background: rgba(63,127,216,.24); color: #9cc4ff; } .ma-pill.red { background: rgba(217,72,59,.24); color: #ff9d92; }

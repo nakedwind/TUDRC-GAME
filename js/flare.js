@@ -140,6 +140,7 @@ function fireFlare(p, aim) {
   const ang = Math.atan2(aim.y - p.y, aim.x - p.x), want = Math.min(Math.hypot(aim.x - p.x, aim.y - p.y), FLARE.range * CELL);
   p.dir = Math.abs(Math.cos(ang)) >= Math.abs(Math.sin(ang)) ? (Math.cos(ang) < 0 ? 'left' : 'right') : (Math.sin(ang) < 0 ? 'back' : 'front');
   p.gunT = .45; p.recoilT = .14; p.recoilAng = ang;
+  if (typeof ringRecoil === 'function') ringRecoil(p, ang);   // 坐泳圈：照明彈開一槍也會往後飄（js/water-monsters.js）
   // 沿路線一步步檢查，碰到牆就停在牆前
   let dist = 0;
   for (let d = 8; d <= want; d += 8) {

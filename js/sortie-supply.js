@@ -1,13 +1,13 @@
 // ============================================================
 //  出勤補給
-//  ・在基地打開「出勤配置」，已編入的隊員下面有 3 格補給，點格子放進背包裡的零食飲料。
+//  ・在基地打開「出勤配置」，已編入的隊員下面有 1 格補給（SORTIE_RULES.slots），點格子放進背包裡的零食飲料，每人只能帶 1 樣。
 //  ・從基地出發到戰鬥地圖時吃掉（從背包扣），效果一直維持到回基地。
 //  ・每樣東西的效果寫在 data/supplies.js 的 buff；帶到他「最愛」的東西效果 ×1.5（SORTIE_RULES）。
-//  ・同一種效果疊加時會打折：最強的 100%、第 2 個 60%、第 3 個 30%（SORTIE_RULES.stack）。
+//  ・12-04 起只能帶 1 樣，但每樣的效果比以前高（data/supplies.js 的 buff 已加倍）。
 //  ・戰鬥裡用到的地方：攻擊（sentryDamageMul）、攻速、防禦（sentryDefense）、生命上限、負荷累積。
 // ============================================================
 const SORTIE_STORE = 'tudrc_sortie_v1';
-const sortie = { loadout: {}, active: {} };   // loadout：隊員 → 3 格物品 id（還沒吃）；active：隊員 → 這次出勤的效果
+const sortie = { loadout: {}, active: {} };   // loadout：隊員 → 補給格物品 id（還沒吃）；active：隊員 → 這次出勤的效果
 try { Object.assign(sortie, JSON.parse(localStorage.getItem(SORTIE_STORE) || '{}')); } catch (_) {}
 function saveSortie() { try { localStorage.setItem(SORTIE_STORE, JSON.stringify(sortie)); } catch (_) {} }
 let sortieLastSafe = null;    // 上一張地圖是不是基地（從基地 → 戰鬥＝出勤）
@@ -15,7 +15,8 @@ let sortieJustFed = false;    // 這張地圖剛發完補給（哨兵出場時�
 let sortiePicking = null;     // 出勤配置裡正在選的格子：{ type, slot }
 
 const sortieItems = () => allItems().filter(item => item.buff);
-const slotsOf = type => { const s = sortie.loadout[type] || []; return Array.from({ length: SORTIE_RULES.slots }, (_, i) => s[i] || null); };
+const slotsOf = type => { const s = (sortie.loadout[type] || []).filter(Boolean);   // 舊存檔有 3 格：只留第一個有放東西的
+  return Array.from({ length: SORTIE_RULES.slots }, (_, i) => s[i] || null); };
 // 已經被別的格子預訂了幾個
 function sortieReserved(itemId, except) {
   let n = 0;
@@ -106,7 +107,7 @@ function sortieSlotsHtml(type) {
   }).join('');
   const total = sumBuffs(slots.filter(Boolean).map(id => itemById(id)).filter(Boolean).map(item => itemBuff(type, item)));
   const text = buffText(total, type);
-  return '<div class="sortie-slots"><span class="sortie-label">補給</span>' + cells + '<span class="sortie-sum">' + (text || '點格子帶零食飲料') + '</span></div>' +
+  return '<div class="sortie-slots"><span class="sortie-label">補給</span>' + cells + '<span class="sortie-sum">' + (text || '點格子帶 1 樣零食飲料') + '</span></div>' +
     (sortiePicking && sortiePicking.type === type ? sortiePickerHtml(type, sortiePicking.slot) : '');
 }
 function sortiePickerHtml(type, slot) {
@@ -117,7 +118,7 @@ function sortiePickerHtml(type, slot) {
       '<img src="' + item.image + '" alt=""><b>' + item.name + (knownLove(type, item.id) ? ' 💖' : '') + '</b><small>' + buffText(itemBuff(type, item), type) + '</small><em>×' + left + '</em></button>').join('');
   return '<div class="sortie-picker" role="listbox" aria-label="選擇補給">' +
     (cells || '<p class="sortie-empty">背包裡沒有零食飲料，可以去便利商店買。</p>') +
-    '<p class="sortie-empty" style="margin:4px 0">同一種效果疊加會打折：第 2 個算 60%、第 3 個算 30%。</p>' +
+    '<p class="sortie-empty" style="margin:4px 0">每人只能帶 1 樣補給。</p>' +
     '<div class="sortie-picker-foot">' + (current ? '<button type="button" class="sortie-clear">拿掉</button>' : '') + '<button type="button" class="sortie-cancel">取消</button></div></div>';
 }
 function setSortieSlot(type, slot, itemId) {

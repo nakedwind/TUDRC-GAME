@@ -3,6 +3,7 @@ const SOUND_SETTINGS = {
   "gains": {
     "achievement": 1.35,
     "aidStart": 1.7,
+    "bananaHeal": 1.4,
     "baseMusic": 0.5,
     "battleMusic": 3,
     "berserk": 1.2,
@@ -53,6 +54,7 @@ const SOUND_SETTINGS = {
     "lifeformAttack": 1.55,
     "lifeformWalk": 1.45,
     "lockedDoor": 2.5,
+    "loofahLeaves": 2.6,
     "midBoom": 1.2,
     "milkfishChew": 1.35,
     "milkfishDeath": 1.5,
@@ -70,6 +72,7 @@ const SOUND_SETTINGS = {
     "pearlHurt": 1.85,
     "pearlShot": 1.45,
     "poolDrownMate": 0.6,
+    "poolDrownSelf": 0.55,
     "powerOn": 1.4,
     "rangedShot": 1.75,
     "reload": 0.8,
@@ -185,6 +188,64 @@ const SOUND_SETTINGS = {
     "gain": 1.6,
     "delay": 0.22,
     "feedback": 0.5,
-    "wet": 0.15
+    "wet": 0.15,
+    "each": {
+      "FINAL_BOSS": {
+        "pitch": 1,
+        "gain": 1,
+        "delay": 0.25,
+        "feedback": 0.45,
+        "wet": 0.55
+      },
+      "ELITE_BIRD": {
+        "pitch": 0.75,
+        "gain": 1.8,
+        "delay": 0.22,
+        "feedback": 0.5,
+        "wet": 0.15
+      },
+      "BANANA_EMPEROR": {
+        "pitch": 0.75,
+        "gain": 1.9,
+        "delay": 0.23,
+        "feedback": 0.55,
+        "wet": 0.3
+      },
+      "LOOFAH_QUEEN": {
+        "pitch": 0.75,
+        "gain": 2.4,
+        "delay": 0.25,
+        "feedback": 0.55,
+        "wet": 0.3
+      },
+      "PEARL_ELDER": {
+        "pitch": 0.75,
+        "gain": 1.8,
+        "delay": 0.22,
+        "feedback": 0.5,
+        "wet": 0.15
+      },
+      "RAT_KING": {
+        "pitch": 0.84,
+        "gain": 1.9,
+        "delay": 0.2,
+        "feedback": 0.5,
+        "wet": 0.3
+      },
+      "FISH_KING": {
+        "pitch": 0.75,
+        "gain": 1.6,
+        "delay": 0.22,
+        "feedback": 0.35,
+        "wet": 0.15
+      },
+      "MILKFISH_KING": {
+        "pitch": 0.71,
+        "gain": 2.2,
+        "delay": 0.22,
+        "feedback": 0.5,
+        "wet": 0.15
+      }
+    }
   }
 };

@@ -44,6 +44,11 @@
   .field { margin-top:7px }
   .btns { display:flex; gap:5px; flex-wrap:wrap; margin-top:6px }
   .note { font-size:12px; color:#9eb2c4; line-height:1.6 }
+  /* 技能內容分頁：隊員的基礎數值（只能看，js/squad-editor.js 的 baseStatsHtml） */
+  .base-stats .base-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:4px 8px }
+  .base-stats .base-grid div { display:flex; flex-direction:column; padding:3px 6px; border-radius:6px; background:#0f1822 }
+  .base-stats .base-grid small { font-size:10px; color:#8ea2b5 } .base-stats .base-grid b { font-size:13px; color:#e8edf5 }
+  .base-stats .small-link { font-size:11px; font-weight:400; color:#7cc4ff; text-decoration:none } .base-stats .small-link:hover { text-decoration:underline }
   .orig { font-size:11px; color:#7d93a8; margin-top:4px; line-height:1.5; white-space:pre-wrap; word-break:break-all }
   .actions { display:grid; gap:8px; margin-top:16px }
   #props { max-height:calc(100vh - 360px); overflow:auto; padding-right:4px; scrollbar-width:thin }
@@ -56,7 +61,15 @@
   .nodes button { padding:5px 4px; font-size:11px; line-height:1.3; background:#15202b; border-color:#334a5d }
   .nodes button.on { background:#224358; border-color:#82cbe2 } .nodes button.saved { color:#8be0c2 }
   .mods { display:grid; gap:4px; margin-top:4px }
-  .mod { display:grid; grid-template-columns:1fr 58px 64px 26px; gap:4px; align-items:center }
+  /* 數值效果一行：第一排選數值＋拿掉，第二排怎麼改＋數字，第三排白話結果（js/squad-editor.js 的 modsHtml） */
+  .mod { display:grid; grid-template-columns:1fr 1fr 26px; gap:4px; align-items:center; padding:6px; border:1px solid #2c3e4f; border-radius:7px; background:#111a24 }
+  .mod .mod-path { grid-column:1 / 3 } .mod [data-sk-mod="op"], .mod [data-gf-mod="op"], .mod [data-gt-mod="op"] { grid-column:1 } .mod input { grid-column:2 / 4 }
+  .mod-res { grid-column:1 / -1; font-size:11px; color:#a9bccd; line-height:1.55 } .mod-res:empty { display:none }
+  .mod-res b { color:#e8edf5 } .mod-res b.full { color:#ffd58a }
+  .eff-hint { font-size:11px; color:#8be0c2; line-height:1.55; margin-top:3px } .eff-hint:empty { display:none }
+  .eff-hint.warn { color:#ffb38a } .eff-hint button { margin-left:4px; padding:1px 6px; font-size:11px }
+  .nodes button b { font-size:12px; color:#e8edf5 } .nodes button.saved b { color:#8be0c2 } .nodes button small { color:#7d93a8 }
+  details.fold { margin-top:10px } details.fold > summary { cursor:pointer; font-size:12px; color:#9fb1c2 }
   .mod select, .mod input { padding:4px 5px; font-size:12px }
   .mod button { padding:2px 0; font-size:12px }
 </style>
@@ -99,17 +112,18 @@
     </section>
   </div>
   <script src="data/asset-moves.js?v=init-20261106"></script><script src="js/asset-moves.js?v=init-20261106"></script>   <!-- 素材搬家：瀏覽器暫存裡的舊路徑換成新路徑（必須最先載入） -->
+  <script>document.write('<script src="data/characters.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 隊員基礎數值（技能內容分頁顯示用，只能看；跟遊戲讀同一份，角色資料頁改） -->
   <script>document.write(['squad-layout', 'squad-skills', 'squad-gear'].map(f => '<script src="data/' + f + '.js?t=' + Date.now() + '"><\/script>').join(''));</script>   <!-- 每次都讀最新的設定 -->
-  <script src="js/draft-sync.js?v=orderfix-20261111"></script>
-  <script src="data/bullet-tuning.js?v=nosticky-20261126"></script>   <!-- 特殊子彈的數值（🔫 彈藥編輯器；必須在 data/equipment.js 之前） -->
-  <script src="data/equipment.js?v=helmetbat-20261126"></script>   <!-- 裝備清單（新版裝備：溫特和隊員共用；GEAR_SYSTEM 總開關） -->
+  <script src="js/draft-sync.js?v=listpick-20261203"></script>
+  <script src="data/bullet-tuning.js?v=flashally-20261201"></script>   <!-- 特殊子彈的數值（🔫 彈藥編輯器；必須在 data/equipment.js 之前） -->
+  <script src="data/equipment.js?v=20261206b"></script>   <!-- 裝備清單（新版裝備：溫特和隊員共用；GEAR_SYSTEM 總開關） -->
   <script>document.write('<script src="data/workshop.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 開發工坊編輯器改過的裝備名稱、數值、誰能穿 -->
-  <script src="js/workshop-config.js?v=wstut-20261126"></script>   <!-- 把上面的設定套用到裝備資料（跟遊戲共用） -->
-  <script src="js/squad-gear.js?v=range5-20261122"></script>   <!-- 數值名稱（STAT_MOD_NAMES）、mods 轉文字，跟遊戲共用 -->
+  <script src="js/workshop-config.js?v=20261206b"></script>   <!-- 把上面的設定套用到裝備資料（跟遊戲共用） -->
+  <script src="js/squad-gear.js?v=taintregen-20261203"></script>   <!-- 數值名稱（STAT_MOD_NAMES）、mods 轉文字，跟遊戲共用 -->
   <script src="js/ui-feedback.js"></script>
-  <script src="js/project-save.js?v=savecheck-20261111"></script>
+  <script src="js/project-save.js?v=savefix-20261204"></script>
   <script src="data/guide-skills.js?v=range5-20261122"></script>   <!-- 嚮導技能的預設台詞（編輯器顯示用） -->
-  <script src="js/squad-editor.js?v=range5-20261122"></script>
-  <script src="js/editor-nav.js?v=rewards-20261126"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
+  <script src="js/squad-editor.js?v=modinfo2-20261203"></script>
+  <script src="js/editor-nav.js?v=inspect-20261201"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
 </body>
 </html>

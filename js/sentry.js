@@ -322,6 +322,7 @@ function releaseFromCaptors(t) {
     t.eatenBy = null;
   }
   if (Array.isArray(G.vineCaps)) G.vineCaps = G.vineCaps.filter(c => c.actor !== t);   // 藤蔓吊著的（js/vines.js 等）
+  if (typeof rkFreeActor === 'function') rkFreeActor(t);   // 花蓮老鼠王握在手裡、拖進地底的（js/rat-king.js）
 }
 
 // ---- 場景 NPC：從營地附近出生，只在亮處自由走動 ----
@@ -371,7 +372,7 @@ function sentryBlocked(x, y) {
     const px = x + sx, py = y + sy;
     const [c, rr] = cellAt(px, py);
     if (!inGrid(c, rr) || gridAtPointForWalker(px, py)) return true;   // 建築只擋同一層的人；微調過位置的照微調後的範圍（js/build.js）
-    if (solidBlocksPoint(px, py)) return true;      // 不可穿透（含像素微調）
+    if (solidBlocksPoint(px, py) && !(typeof escalatorSideSolidIgnored === 'function' && escalatorSideSolidIgnored(x, y, px, py))) return true;      // 不可穿透（含像素微調）；踩在側面手扶梯走道上時，手扶梯底下的紅格不擋（js/escalators.js）
     if (typeof poolPlatformBlocksPoint === 'function' && poolPlatformBlocksPoint(px, py)) return true;   // 抽水機平台：隊員上不去（js/pool-platform.js）
     if (typeof deepWaterBlocksAlly === 'function' && deepWaterBlocksAlly(px, py)) return true;   // 深水區：沒坐救生圈的隊員不會下水，在岸邊等（js/swim-ring.js）
     if (edgeWallBlocksPoint(px, py) || edgeWallBlocksPoint(x + sx, y) || edgeWallBlocksPoint(x, y + sy)) return true;   // 邊緣碰撞（薄牆，js/pathfinding.js）：角和四邊中點
@@ -387,6 +388,7 @@ const personnelCarriesLight = t => !!t && typeof squadHelmetLit === 'function' &
 function personnelInLight(x, y) {
   if (MAP_SAFE || !LIGHT.enabled) return true;
   if (G && G.cores && G.cores.some(c => c.awake && !c.dead && !c.hidden && Math.hypot(c.x - x, c.y - y) <= CORE_GLOW_WALK * CELL)) return true;
+  if (G && G.poolBoss && typeof poolBossSeenInDark === 'function' && poolBossSeenInDark(G.poolBoss.e) && Math.hypot(G.poolBoss.e.x - x, G.poolBoss.e.y - y) <= CORE_GLOW_WALK * CELL) return true;   // 擱淺的巨大比基尼小丑魚旁邊也一樣：走過去打牠時不會被拉回燈下（js/pool-boss.js）
   if (PERSONNEL_DARK_CELLS > 0) { const [c, r] = cellAt(x, y); return cellNearLight(c, r, PERSONNEL_DARK_CELLS * CELL); }
   return [[0,0],[-12,-12],[12,-12],[-12,12],[12,12]]
     .every(([dx,dy]) => isLit(x + dx, y + dy));
@@ -444,7 +446,7 @@ function escapeDarkness(actor, dt) {
     actor.escortRouteT = (actor.escortRouteT || 0) - dt;
     if (actor.escortRouteT <= 0) {
       actor.escortRouteT = 1;
-      actor.escortRouteOk = buildSentryPath(actor, followAnchor.x, followAnchor.y, true, hasFloors ? actorFloor(followAnchor) : null) !== null;
+      actor.escortRouteOk = buildSentryPath(actor, followAnchor.x, followAnchor.y, true, hasFloors ? sentryFollowFloor(followAnchor) : null) !== null;
     }
     if (actor.escortRouteOk) return false;
     if (actor.mode === 'escort' && typeof watchSentryProgress === 'function' && !personnelInLight(actor.x, actor.y)) watchSentryProgress(actor, dt, leaderLabel(), () => sentryLeaderBlockReason(actor));   // 過不去又待在暗處：一樣說出原因（js/sentry-blocked.js）
@@ -541,10 +543,12 @@ function sentryPathFailMark(t, key, now) {
   m.set(key, now + SENTRY_PATH_FAIL_WAIT);
 }
 function buildSentryPath(t, targetX, targetY, allowDark = !!(t.summonDark || t.followDark), goalFloor = null) {   // allowDark：找一條可以穿過黑暗的路（召喚時、跟著溫特走時、去撿地上的東西時）
-  if (hasFloors) {
+  // 沒有 2 樓、但有側面手扶梯的地圖（例如 G11：手扶梯接到月台中間那塊高台）也要用這一套：
+  // 下面那套「一格一格往外找」接不起斜坡上的格子，隊員永遠找不到走手扶梯上去的路
+  if (hasFloors || sentryHasSideEscalators()) {
     // 走不到的地方：同一個起點、同一個目的地 2 秒內不再重找（兩層一起找路走不到時會搜到上限 6000 格，一次要好幾百毫秒，
     // 隊員每隔一下就重找一次，遊戲會一頓一頓的）
-    const gf = goalFloor || placeFloorAt(targetX, targetY, t), now = sentryNavClock();
+    const gf = goalFloor || placeFloorAt(targetX, targetY, t) || 1, now = sentryNavClock();
     const failKey = cellAt(t.x, t.y).join(',') + ',' + actorFloor(t) + '>' + cellAt(targetX, targetY).join(',') + ',' + gf + (allowDark ? 'd' : '') + (t.swimRing ? 's' : '');   // s：坐救生圈（或打算游過去）找的路，跟用走的分開記
     if (sentryPathFailed(t, failKey, now)) return null;
     const path = buildSentryPathFloors(t, targetX, targetY, allowDark, gf);
@@ -591,6 +595,8 @@ const SENTRY_PATH_MAX = 6000;   // 一次找路最多搜幾格（兩層加起來
 // 所以每座當成一條「低的那頭 ↔ 高的那頭」的通道：走的時候只管左右走，高度由手扶梯自己跟著斜坡調（js/escalators.js 的 rideSideEscalator）。
 // 回傳 [{ a: [欄, 列], b: [欄, 列], cells: 斜坡長幾格, flowAB: 1＝從 a 走到 b 是順向、-1＝逆向、0＝停住不動的 }]
 let sentryLinkCache = null;   // 半秒內重複用（找路很常呼叫，每次重算太慢）
+// 這張地圖有沒有能走的側面手扶梯
+const sentryHasSideEscalators = () => typeof escalatorSideLanes === 'function' && escalatorSideLanes().length > 0;
 function sentryEscalatorLinks(allowDark) {
   if (typeof escalatorSideLanes !== 'function') return [];
   const now = performance.now();
@@ -660,7 +666,7 @@ function buildSentryPathFloors(t, targetX, targetY, allowDark, goalFloor) {
   while (heap.length) {
     const [, c, r, f] = pop(), key = c + ',' + r + ',' + f, d = dist.get(key);
     if (closed.has(key)) continue; closed.add(key);   // 同一格同一層只展開一次
-    if (++pops > SENTRY_PATH_MAX) break;   // 搜太多格還沒找到：當成走不到（不然走不到的地方會把整張地圖搜完）
+    if (++pops > (hasFloors ? SENTRY_PATH_MAX : COLS * ROWS)) break;   // 只有一層的地圖（只是有手扶梯）最多就整張地圖一遍，跟原本一格一格找一樣遠的路也找得到；搜太多格還沒找到：當成走不到（不然走不到的地方會把整張地圖搜完）
     if (key === goalKey) { found = true; break; }
     const kc = c + ',' + r, onRamp = rampCells.has(kc), onDeck = deckCells.has(kc) && !onRamp;
     const slopeStart = key === startKey && onSlope;   // 起點在手扶梯斜坡上：只能沿著手扶梯走到上下其中一頭（被扶手夾著，不能橫著走出去）
@@ -817,7 +823,10 @@ function moveSentryWithPath(t, targetX, targetY, speed, dt, goalFloor = null) {
   let moved = Math.hypot(t.x - oldX, t.y - oldY) > .001;
   // 卡在牆角（例如只有一格寬的門：兩旁的牆往下微調過，人站得偏一點就轉不了彎）：先往這一格的正中間靠，再從中間轉彎
   // （路是照格子中心找的，從格子中間一定轉得過去；不然會一直站著、頭上說「被卡住了，走不出去」）
-  if (!moved && distance > 2) {
+  // 「幾乎沒動」也算：斜著往門洞走、身體角擦到門旁的牆時，往前被擋住、橫的只挪得動一點點（每幀不到 0.01 像素），
+  // 以前算「有在動」就不靠中間，要慢慢磨好幾秒才轉得過去
+  const crawling = Math.hypot(t.x - oldX, t.y - oldY) < step * .25;
+  if ((!moved || crawling) && distance > 2) {
     const [cx, cy] = sentryCellPos(...cellAt(t.x, t.y)), ox = cx - t.x, oy = cy - t.y, od = Math.hypot(ox, oy);
     if (od > .01) {
       const k = Math.min(1, step / od), sx = t.x + ox * k, sy = t.y + oy * k;
@@ -834,7 +843,7 @@ function moveSentryWithPath(t, targetX, targetY, speed, dt, goalFloor = null) {
 // who：在誰身邊閒逛（有 2 樓的地圖才用）：只挑跟這個人同一層的地方，也不挑手扶梯上的格子。
 // 不然跟著溫特上了 2 樓的隊員，閒逛時會挑到平台底下的 1 樓、或手扶梯頂端，又走回樓下或被手扶梯帶下去，一直上上下下
 function sampleWanderTarget(cx, cy, radius, who = null) {
-  const floor = hasFloors && who ? actorFloor(who) : null;
+  const floor = hasFloors && who ? sentryFollowFloor(who) : null;   // 對方站在手扶梯頂端的平台上也算 2 樓
   for (let i = 0; i < 12; i++) {
     const ang = Math.random() * Math.PI * 2, d = 30 + Math.random() * radius;
     const x = cx + Math.cos(ang) * d, y = cy + Math.sin(ang) * d;
@@ -845,6 +854,30 @@ function sampleWanderTarget(cx, cy, radius, who = null) {
     return { x, y };
   }
   return null;
+}
+// 跟著別人走時，把對方「算在幾樓」：平常就是他記的樓層；但站在樓層出入口靠 2 樓那頭時
+// （側面手扶梯最上面的平台、正面手扶梯最上面那格），畫面上已經在 2 樓，程式卻要等他走出出入口才換成 2 樓。
+// 以前照記的樓層算：溫特停在手扶梯頂端的平台上，6 格內的隊員以為他還在 1 樓、就站在樓下不跟上去
+function sentryFollowFloor(a) {
+  if (!hasFloors || !a) return 1;
+  const f = actorFloor(a);
+  if (f === 2) return 2;
+  const k = cellAt(a.x, a.y).join(',');
+  if (!rampCells.has(k)) return f;
+  return rampUpperCells.has(k) || sentrySideTopRamps().has(k) ? 2 : f;
+}
+// 側面手扶梯高的那頭的樓層出入口格（整片平台都算，從手扶梯頂端那格往旁邊相連的出入口格找）；換地圖才重算
+let sideTopRampCache = null;
+function sentrySideTopRamps() {
+  if (sideTopRampCache && sideTopRampCache.map === MAP && sideTopRampCache.ramps === rampCells) return sideTopRampCache.set;
+  const set = new Set(), queue = [];
+  for (const ln of sentryEscalatorLinks(true)) { const k = ln.b.join(','); if (rampCells.has(k) && !set.has(k)) { set.add(k); queue.push(k); } }
+  for (let i = 0; i < queue.length; i++) {
+    const [c, r] = queue[i].split(',').map(Number);
+    for (const [dc, dr] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const n = (c + dc) + ',' + (r + dr); if (rampCells.has(n) && !set.has(n)) { set.add(n); queue.push(n); } }
+  }
+  if (set.size) sideTopRampCache = { map: MAP, ramps: rampCells, set };   // 手扶梯的圖還沒載好時找不到：下次再找
+  return set;
 }
 function sentryCompanionRule(t) {
   if (t.mode === 'escort' && G.player) {   // 跟隨護衛：貼在部隊長身邊，走得比平常快才跟得上
@@ -881,7 +914,7 @@ function hasAggroTarget(t) {
   for (const e of [...G.enemies, ...cores]) {
     if (e.dead || e.awake === false || e.hidden || e.carried || (typeof poolCoreSubmerged === 'function' && G.cores.includes(e) && poolCoreSubmerged(e))) continue;   // 泡在深水裡的核心也不算（js/pool-tide.js）；沉睡的核心不算目標；躲在順順宮帽裡、抱在珍珠大童身上的也不算（js/elite-cap-king.js、js/pearl-elder.js）
     if (typeof eliteHoldFire === 'function' && eliteHoldFire(e)) continue;   // 還在站崗的鳥頭大隊長與手下：不主動接敵（js/elite-bird-head.js）
-    if (LIGHT.enabled && !isLit(e.x, e.y) && !(e.awake && cores.includes(e))) continue;   // 醒著的核心會發光，暗處也算看得到
+    if (LIGHT.enabled && !isLit(e.x, e.y) && !(e.awake && cores.includes(e)) && !(typeof poolBossSeenInDark === 'function' && poolBossSeenInDark(e))) continue;   // 醒著的核心會發光，暗處也算看得到；擱淺的巨大比基尼小丑魚也是（js/pool-boss.js）
     if (!cores.includes(e) && !sameFloor(e, t)) continue;   // 陸橋上／下不同樓層的怪物打不到：不算（不然橋上的隊員會一直站在橋下怪物的正上方不走、也不跟溫特）
     if (Math.hypot(e.x - t.x, e.y - t.y) <= detectR) return true;
   }
@@ -932,6 +965,7 @@ function guideCareTarget(t, spec) {
 // 坐救生圈的隊員：更新時讓深水不擋、划水變慢；更新完划上岸就收起救生圈（js/swim-ring.js）
 function updateSentry(t, dt) {
   if (typeof trackSentryStep === 'function' && trackSentryStep(t, dt)) return;   // 跟著溫特跳進、跳出捷運軌道（js/mrt-track.js）
+  if (typeof crackSentryStep === 'function' && crackSentryStep(t, dt)) return;   // 人在地板裂縫另一邊：走到裂縫邊跳過去（js/crack-jump.js）
   if (typeof swimRingWithActor !== 'function') { updateSentryMain(t, dt); return; }
   swimRingAllyTick();
   const x0 = t.x, y0 = t.y;
@@ -1050,9 +1084,20 @@ function updateSentryMain(t, dt) {
   // 坐著游泳圈、跟隨的人卻在岸上：要游上岸走到他身邊。看到怪也繼續往岸上游（不然會漂在水裡不動）；
   //   坐泳圈照樣會開槍，射程內的怪邊游邊打（攻速、命中率變差，js/game.js 的隊員攻擊、js/water-monsters.js 的 WATER_COMBAT）
   const ashore = !!(companion && t.swimRing && !companion.anchor.swimRing && !(typeof deepWaterAtPoint === 'function' && deepWaterAtPoint(companion.anchor.x, companion.anchor.y)));
-  if (companion && (ashore || !hasAggroTarget(t))) {   // 有敵可打時交給接敵邏輯，護衛圈先讓位（避免圈邊抖動）
+  // 跟著人走、自己卻站在暗處（沒戴會亮的頭盔）：一定要走到跟隨的人身邊（溫特身上有燈）。
+  // 不然會卡在黑暗裡不動：溫特的燈只照 3.5 格，跟隨範圍卻是 6 格，停下來的地方常常是暗的；
+  // 停下來之後閒逛、追怪都只走亮的地方，站在暗處找不到路，就一直站著。看到怪的時候也一樣（暗處本來就不會去追怪）
+  // 已經在對方身邊 2 格內就不用再走（溫特的頭燈沒電、身邊也是暗的時候，站在旁邊等就好）
+  // 暗處也看得到的目標（醒著的核心、擱淺的巨大比基尼小丑魚）還在的時候不管：交給下面的接敵，讓他們在暗處也照樣去打
+  // （只看自己索敵範圍內的，遠處有醒著的核心不算）
+  const darkSeeR = (ownSpec.aggroRange || ownSpec.range + 1.5) * CELL, inSee = e => Math.hypot(e.x - t.x, e.y - t.y) <= darkSeeR;
+  const darkTarget = G.cores.some(c => !c.dead && c.awake && !c.hidden && inSee(c))
+    || (typeof poolBossSeenInDark === 'function' && G.poolBoss && poolBossSeenInDark(G.poolBoss.e) && inSee(G.poolBoss.e));
+  const darkAway = !!(companion && !t.leftBehind && LIGHT.enabled && !MAP_SAFE && !darkTarget && !personnelCarriesLight(t) && !personnelInLight(t.x, t.y)
+    && Math.hypot(companion.anchor.x - t.x, companion.anchor.y - t.y) > CELL * 2);
+  if (companion && (ashore || darkAway || !hasAggroTarget(t))) {   // 有敵可打時交給接敵邏輯，護衛圈先讓位（避免圈邊抖動）
     const companionDistance = Math.hypot(companion.anchor.x - t.x, companion.anchor.y - t.y);
-    const otherFloor = hasFloors && actorFloor(companion.anchor) !== actorFloor(t);   // 跟隨的人在另一層（例如溫特上了 2 樓）：再近也要跟過去
+    const otherFloor = hasFloors && sentryFollowFloor(companion.anchor) !== actorFloor(t);   // 跟隨的人在另一層（例如溫特上了 2 樓）：再近也要跟過去
     // 站在打開的門裡（門口只有一格寬）：就算已經在身邊也不要停在門裡，再往跟隨的人靠近一點、走出門口（不然會把後面的人堵住）
     const inDoorway = (typeof mapDoors !== 'undefined' && mapDoors.some(d => d.open && d.cells.includes(cellAt(t.x, t.y).join(','))))
       || (!!doorLanePoint(...cellAt(t.x, t.y)) && sentryBlocked(...center(...cellAt(t.x, t.y))));   // 沒對齊格子的門洞通道（格子正中間是牆、只能走門洞正中線的那幾格）也算門口，不要停在裡面（js/pathfinding.js）
@@ -1060,7 +1105,7 @@ function updateSentryMain(t, dt) {
     // 站在原地安靜等（看到怪照樣打），不一直說去不了；每秒看一次，部隊長回到走得到的地方就恢復跟隨
     if (t.leftBehind && t.mode === 'escort') {
       t.leftBehindT = (t.leftBehindT || 0) - dt;
-      if (t.leftBehindT <= 0) { t.leftBehindT = 1; if (buildSentryPath(t, companion.anchor.x, companion.anchor.y, true, hasFloors ? actorFloor(companion.anchor) : null) !== null) t.leftBehind = false; }
+      if (t.leftBehindT <= 0) { t.leftBehindT = 1; if (buildSentryPath(t, companion.anchor.x, companion.anchor.y, true, hasFloors ? sentryFollowFloor(companion.anchor) : null) !== null) t.leftBehind = false; }
     } else t.leftBehind = false;
     // 直線上很近、實際卻要繞一大圈（例如隔著停在月台的通道列車、隔著牆）：不算跟上了，要繞過去。
     // 不然隊員站在列車另一邊的月台，直線距離不到跟隨範圍就停下來，永遠不跟過來。每秒用找路算一次實際要走幾格
@@ -1069,7 +1114,7 @@ function updateSentryMain(t, dt) {
       t.detourCheckT = (t.detourCheckT || 0) - dt;
       if (t.detourCheckT <= 0) {
         t.detourCheckT = 1;
-        const gf = hasFloors ? actorFloor(companion.anchor) : null;
+        const gf = hasFloors ? sentryFollowFloor(companion.anchor) : null;
         const path = buildSentryPath(t, companion.anchor.x, companion.anchor.y, true, gf);
         // 用走的到不了（隔著深水），但身上有游泳圈、游得過去：一定要過去（不然直線很近就以為跟上了，站在對岸不動）
         const swim = !path && sentryCanSwim(t) && !!sentryAsSwimmer(t, () => buildSentryPath(t, companion.anchor.x, companion.anchor.y, true, gf));
@@ -1077,7 +1122,7 @@ function updateSentryMain(t, dt) {
       }
       detour = !!t.followDetour;
     } else t.followDetour = false;
-    if (ashore) detour = true;   // 要上岸：不然游到跟隨範圍內就停在水裡漂著
+    if (ashore || darkAway) detour = true;   // 要上岸：不然游到跟隨範圍內就停在水裡漂著；站在暗處：走到對方身邊 1.5 格（進到溫特的燈光裡）
     if (!t.leftBehind && (companionDistance > companion.radius || otherFloor || detour || onMovingEscalator(t) || inDoorway)) {   // 還站在手扶梯上：先跟著走下來，不在上面停
       t.target = null; t.waitT = 0;
       t.followDark = true;   // 跟著別人走（溫特、或阿瓦倫跟著艾德林）：中間是暗的也照走（溫特身上有燈）；站在門口：門外暗也要走出來，不然會一直堵在門裡
@@ -1098,7 +1143,8 @@ function updateSentryMain(t, dt) {
   // 主動接敵：看到亮處的怪物就靠近攻擊（開火由 game.js 處理；這裡只負責走過去）
   // 追多遠依模式：自由走動＝追得遠、原地巡邏／指派＝只追崗位附近，怪死或跑遠就回去巡邏。
   const litHere = !LIGHT.enabled || isLit(t.x, t.y);
-  const awakeCore = G.cores.some(c => !c.dead && c.awake && !c.hidden);   // 醒著的核心會發光：在暗處也看得到、會走過去打
+  const strandedBoss = typeof poolBossSeenInDark === 'function' && G.poolBoss && poolBossSeenInDark(G.poolBoss.e);   // 水抽乾、擱淺的巨大比基尼小丑魚：暗處也看得到（js/pool-boss.js）
+  const awakeCore = strandedBoss || G.cores.some(c => !c.dead && c.awake && !c.hidden);   // 醒著的核心會發光：在暗處也看得到、會走過去打
   if (!TYPES[t.type].noAttack && (litHere || awakeCore) && (G.enemies.length || awakeCore)) {   // 不攻擊的嚮導（塔納）：不去追怪
     const spec = TYPES[t.type];
     const fogK = typeof fogRangeMul === 'function' ? fogRangeMul(t) : 1;   // 站在霧裡：看不遠（js/fog.js）
@@ -1111,8 +1157,9 @@ function updateSentryMain(t, dt) {
     for (const e of (t.guardSummoned ? G.enemies : [...G.enemies, ...G.cores])) {
       if (e.dead || e.awake === false || e.hidden || e.carried || (typeof poolCoreSubmerged === 'function' && G.cores.includes(e) && poolCoreSubmerged(e))) continue;   // 泡在深水裡的核心也不追（js/pool-tide.js）；沉睡的核心不去追；躲在順順宮帽裡、抱在珍珠大童身上的也不追（js/elite-cap-king.js、js/pearl-elder.js）
       if (typeof eliteHoldFire === 'function' && eliteHoldFire(e)) continue;   // 還在站崗的鳥頭大隊長與手下：不去追
-      if (LIGHT.enabled && !isLit(e.x, e.y) && !(e.awake && G.cores.includes(e))) continue;    // 只追亮處看得見的怪（醒著的核心例外）
-      if (!litHere && !G.cores.includes(e)) continue;      // 自己站在暗處：只會去打醒著的核心
+      const darkOk = typeof poolBossSeenInDark === 'function' && poolBossSeenInDark(e);   // 擱淺的巨大比基尼小丑魚：暗處也看得到、站在暗處也會去打（js/pool-boss.js）
+      if (LIGHT.enabled && !isLit(e.x, e.y) && !(e.awake && G.cores.includes(e)) && !darkOk) continue;    // 只追亮處看得見的怪（醒著的核心例外）
+      if (!litHere && !G.cores.includes(e) && !darkOk) continue;      // 自己站在暗處：只會去打醒著的核心
       if (!G.cores.includes(e) && !sameFloor(e, t)) continue;   // 不同樓層（陸橋上／下）的怪物打不到，不去追（以前會走到牠正上方一直站著）
       if (Math.hypot(e.x - anchor.x, e.y - anchor.y) > leashR) continue;  // 不離崗太遠
       const d = Math.hypot(e.x - t.x, e.y - t.y);
@@ -1122,6 +1169,7 @@ function updateSentryMain(t, dt) {
       t.target = null; t.waitT = 0;                       // 取消原本的閒逛
       const stopR = G.cores.includes(foe) ? atkR + (typeof CORE_HIT_PAD !== 'undefined' ? CORE_HIT_PAD : 0) - 10 : atkR - 6;   // 打核心：站在腐蝕池外面就好
       if (fd > stopR || !hasLineOfSight(t.x, t.y, foe.x, foe.y)) {   // 還沒進射程、或隔著牆看不到→繞路靠過去
+        if (typeof poolBossSeenInDark === 'function' && poolBossSeenInDark(foe)) t.followDark = true;   // 擱淺的巨大比基尼小丑魚：中間是暗的也照走過去（js/pool-boss.js）
         moveSentryWithPath(t, foe.x, foe.y, (spec.walkSpeed || 80) * 1.25, dt); // 追敵時也會繞過障礙
       }
       return;                                             // 接敵中：不進入閒逛邏輯
@@ -1199,14 +1247,14 @@ function onMovingEscalator(a) {
 function followTarget(mover, target, cfg, dt) {
   if (!target) return false;
   const dx = target.x - mover.x, dy = target.y - mover.y, d = Math.hypot(dx, dy);
-  if (d <= cfg.dist && (!hasFloors || actorFloor(target) === actorFloor(mover)) && !onMovingEscalator(mover)) return true;   // 夠近了就停（不同樓層不算近：溫特在橋上、自己在橋下時要繞去上面；還站在手扶梯上就先走下來）
+  if (d <= cfg.dist && (!hasFloors || sentryFollowFloor(target) === actorFloor(mover)) && !onMovingEscalator(mover)) return true;   // 夠近了就停（不同樓層不算近：溫特在橋上、自己在橋下時要繞去上面；還站在手扶梯上就先走下來）
   const near = d <= cfg.dist || d < 1;   // 平面上已經很近（只是在另一層）：直接走去對方站的位置那一層
   let tx = near ? target.x : target.x - dx / d * cfg.dist, ty = near ? target.y : target.y - dy / d * cfg.dist;
   // 停的點是照直線算的，隔著牆時常常落在牆裡（例如溫特穿過門走到斜上方的走廊）：
   // 這時改成直接朝對方走，走到夠近（上面的 cfg.dist）自然會停。不然會去找「離牆裡那個點最近的空格」，常常就是門洞本身，整隊卡在門裡
   if (!near && !onFloorDo(mover, () => sentryCellWalkable(...cellAt(tx, ty), true, !!(mover.summonDark || mover.followDark)))) { tx = target.x; ty = target.y; }
   mover.navFallback = hasFloors && !near ? target : null;   // 有陸橋的地圖：停在中間的那個點找不到路（例如落在別的區塊）→ 改成直接找去對方站的地方
-  moveSentryWithPath(mover, tx, ty, cfg.speed, dt, hasFloors ? actorFloor(target) : null);
+  moveSentryWithPath(mover, tx, ty, cfg.speed, dt, hasFloors ? sentryFollowFloor(target) : null);
   mover.navFallback = null;   // 目的地在跟隨對象那一層（溫特上 2 樓就找上 2 樓的路）
   return true;
 }
@@ -1408,15 +1456,16 @@ function finishSoothe(t) {
   if (G.guide < cost) { sfx('error'); sentryStatus(t, '嚮導能量不足', '#ff8f8f', true); return; }
   G.guide -= cost;
   const amount = Math.round(SOOTHE.heal * careStyle().amount);   // 溫特：降比較多；艾德林：降比較少但身邊的哨兵一起（data/balance.js 的 CARE_STYLE）
-  const list = typeof careTargets === 'function' ? careTargets(t, o => !TYPES[o.type].guide && ((o.taint || 0) > 0 || o.berserk), false) : [t];
+  const list = typeof careTargets === 'function' ? careTargets(t, o => !TYPES[o.type].guide && ((o.taint || 0) > 0 || o.berserk), false, SOOTHE.area) : [t];   // 範圍疏導：溫特身邊 SOOTHE.area 格內的哨兵一起（點的那位一定算）
   for (const o of list) {
     const amt = Math.round(amount * (typeof equipSootheMul === 'function' ? equipSootheMul(PLAYER_CHARACTER, o.type) : 1));   // 共感手環：疏導的人、被疏導的哨兵戴著都降更多（疊加）
     o.taint = Math.max(0, o.taint - amt);
+    if (o.berserk) o.taint = Math.min(o.taint, SOOTHE.calmBerserk ?? 59);   // 暴走的哨兵：疏導一次一定解除（負荷最多剩 SOOTHE.calmBerserk）
     if (o.berserk && o.taint < 60) o.berserk = false;
     spawnSootheEffect(o.x, o.y - 8, SOOTHE_COLORS[PLAYER_CHARACTER] || SOOTHE_COLORS.winter, o);   // 玩家溫特疏導：藍色（操作艾德林時用艾德林的綠色），光環跟隨哨兵
     sentryStatus(o, '負荷 -' + amt, '#7ee0c0');
   }
-  if (list.length > 1) spawnSootheCast(G.player, SOOTHE_COLORS[PLAYER_CHARACTER] || SOOTHE_COLORS.winter, careStyle().area * CELL);   // 範圍疏導：腳下的光圈
+  if (list.length > 1) spawnSootheCast(G.player, SOOTHE_COLORS[PLAYER_CHARACTER] || SOOTHE_COLORS.winter, Math.max(careStyle().area || 0, SOOTHE.area || 0) * CELL);   // 範圍疏導：腳下的光圈
   sfx('sootheEnd');   // 疏導成功：「疏導2」音效
   addStat('soothes');   // 成就：親自疏導次數
   updateHUD();

@@ -216,7 +216,7 @@ function stepMilkfishEnemy(e, dt) {
     if (nav.blocker) mfBlocked(e, nav.blocker, dt);
     return;
   }
-  if (typeof MAP !== 'undefined' && MAP && MAP.seekBase && typeof enemySeekBase === 'function' && enemySeekBase(e, dt, dt)) return;   // 地圖勾了「怪物沒目標時去打基地」（js/enemy-ai.js）
+  if (typeof enemyWantsBase === 'function' && enemyWantsBase(e) && typeof enemySeekBase === 'function' && enemySeekBase(e, dt, dt)) return;   // 地圖勾了「怪物沒目標時去打基地」（js/enemy-ai.js）
   mfWander(e, dt * C.wanderSpeedMul);
 }
 // 追人：夠近、中間沒擋住就高速衝過去（走路圖，貼近了才張嘴）；太遠或撞到東西衝不過去就尋路走過去
@@ -356,7 +356,7 @@ function updateMilkfish(dt) {
       t.hp = Math.max(0, t.hp - dmg); t.hitT = .35;
       flash('-' + dmg, e.x, e.y - (e.drawHeight || 120) - 14, '#ff8f8f');
       if (t.hp <= 0) {
-        if (typeof sentryStatus === 'function') sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true);
+        if (typeof sentryStatus === 'function') sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '被' + monsterNameOf(e) + '吞下肚');
         mfRelease(t, false);
       }
     }

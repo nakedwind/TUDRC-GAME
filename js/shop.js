@@ -28,7 +28,7 @@ const DRINK_SHOP = { kinds: ['drink'], reach: 1.2, match: id => String(id).start
 // 後室商店：stock＝賣什麼（price 沒寫就用商品本身的價錢）；sellRate＝賣掉的東西拿回原價的幾成；sellPrice＝沒有原價的東西賣多少
 const BACKROOM_SHOP = {
   reach: 1.2, match: id => id === 'tile_cvs_checkout_counter_backroom',
-  stock: [{ id: 'almond-water' }, { id: 'thermos' }, { id: 'medkit' }, { id: 'firstaid' }, { id: 'adrenaline' }, { id: 'eye-drops' }, { id: 'battery', price: 20 }, { id: 'graffiti' }, { id: 'toolbox' }],
+  stock: [{ id: 'almond-water' }, { id: 'thermos' }, { id: 'firstaid' }, { id: 'adrenaline' }, { id: 'eye-drops' }, { id: 'battery', price: 20 }, { id: 'graffiti' }, { id: 'toolbox' }],
   sellRate: .5, crystalSellPrice: 5, sellPrice: { battery: 10 },
 };
 const BACKROOM_ONLY = ['almond-water'];   // 只有在後室（戰鬥地圖）裡的店買得到；基地的便利商店、飲料店、販賣機不賣
@@ -167,12 +167,13 @@ function renderSupplyShop() {
     const full = inCart >= shopRoom(item);
     const left2 = isEocVending() ? (eocVendingState()[vendingColor] || {})[item.id] || 0 : null, owned = supplyInventory.get(item.id) || 0;
     const limitTxt = [left2 != null ? (left2 ? '剩 ' + left2 + ' 個' : '售完') : '', carryMax(item) < Infinity && owned ? '持有 ' + owned + ' 個' : ''].filter(Boolean).join('・');   // 持有 0 個：不寫；放在效果下面第二行
+    const have = item.bullet ? bulletCount(item.bullet) + ' 發' : owned + ' 個';   // 滑鼠移到商品上才浮出來的「背包裡有幾個」（子彈算發數），樣式 .shop-have 在 css/style.css
     const fullTag = left2 === 0 ? '售完' : '已達上限';
     const effectLines = String(item.effect || '').split('・'), line2 = [...effectLines.slice(1), limitTxt].filter(Boolean).join('・');   // 效果文字有「・」（子彈：每份 1 發・持有 0 / 6）：點刪掉、後半段換到第二行   // 買滿：圖片右上角的小標籤
     return `<article class="shop-item ${item.kind} ${item.use || 'gift'}${full ? ' maxed' : ''}" data-item="${item.id}">
       ${full ? `<span class="shop-full-tag">${fullTag}</span>` : ''}
       ${inCart ? `<span class="shop-owned" title="購物車裡有 ${inCart} 個">🛒${inCart}</span>` : ''}
-      <div class="shop-item-image"><img src="${item.image}" alt=""><strong title="${item.name}">${item.name}</strong></div>
+      <div class="shop-item-image"><img src="${item.image}" alt=""><strong title="${item.name}">${item.name}</strong><span class="shop-have">背包裡有 ${have}</span></div>
       <span class="shop-effect">${use ? use.icon + ' ' + supplyEffect(item) : item.effect ? effectLines[0] : item.id === 'battery' ? '🔋 手電筒用' : '🎁 送禮用'}${line2 ? `<small>${line2}</small>` : ''}</span>
       <button class="shop-buy${full ? ' maxed' : ''}" type="button" data-buy-supply="${item.id}" ${full ? `disabled aria-label="${item.name}，${fullTag}，$${item.price}"` : short > 0 ? `disabled aria-label="${item.name}，還差 $${short}"` : `aria-label="把 ${item.name} 加入購物車，$${item.price}"`}>${full ? `<b>$${item.price}</b>` : short > 0 ? `還差 $${short}` : `<span>加入</span><b>$${item.price}</b>`}</button>
     </article>`;
@@ -222,7 +223,8 @@ function renderBackroomTabs() {
   nav.innerHTML = '<button type="button" role="tab" data-backroom-tab="buy" class="' + (backroomTab === 'buy' ? 'active' : '') + '">🛒 購買</button>' +
     '<button type="button" role="tab" data-backroom-tab="sell" class="' + (backroomTab === 'sell' ? 'active' : '') + '">💰 賣出 <em>' + sellable + '</em></button>';
 }
-// 賣出清單：背包裡能賣的東西，一次賣一個
+// 賣出清單：背包裡能賣的東西，一次賣一個；特殊子彈另外多一顆「賣一組」（一組＝data/equipment.js 的 max，目前 20 發；不到一組就把剩下的全賣）
+const sellPackOf = item => item.bullet ? Math.min(bulletCount(item.bullet), Math.max(1, BULLETS[item.bullet].max | 0 || 1)) : 0;
 function renderSellList() {
   const rows = [...supplyInventory.entries()].map(([id, n]) => ({ item: typeof itemById === 'function' ? itemById(id) : null, n }))
     .filter(r => r.item && r.n > 0 && sellPriceOf(r.item) > 0);
@@ -232,10 +234,12 @@ function renderSellList() {
       <span class="shop-owned" title="背包裡有 ${n} 個">×${n}</span>
       <div class="shop-item-image"><img src="${item.image}" alt=""><strong title="${item.name}">${item.name}</strong></div>
       <span class="shop-effect">賣一個 $${sellPriceOf(item)}</span>
+      ${sellPackOf(item) > 1 ? `<div class="sell-btns">` : ''}
       <button class="shop-buy sell-btn" type="button" data-sell-item="${item.id}" aria-label="賣掉一個 ${item.name}，$${sellPriceOf(item)}"><span>賣出</span><b>+$${sellPriceOf(item)}</b></button>
+      ${sellPackOf(item) > 1 ? `<button class="shop-buy sell-btn sell-pack" type="button" data-sell-item="${item.id}" data-sell-count="${sellPackOf(item)}" aria-label="一次賣掉 ${sellPackOf(item)} 發 ${item.name}，$${sellPriceOf(item) * sellPackOf(item)}"><span>賣 ${sellPackOf(item)} 發</span><b>+$${sellPriceOf(item) * sellPackOf(item)}</b></button></div>` : ''}
     </article>`).join('') : '<p class="supply-empty" style="grid-column:1/-1">背包裡沒有可以賣的東西（重要物品、回憶碎片、一般子彈不能賣）</p>';
 }
-function sellItem(id) {
+function sellItem(id, count = 1) {   // count：一次賣幾發（只有特殊子彈的「賣一組」會大於 1）
   if(id===CRYSTAL_SELL_ITEM.id){
     if(!G||!shopCanSell()||!backroomMode||training.crystals<1){sfx('error');return;}
     const price=BACKROOM_SHOP.crystalSellPrice;
@@ -245,15 +249,16 @@ function sellItem(id) {
     supplyShopList.querySelector('[data-sell-item="anomalous-crystals"]')?.focus();
     return;
   }
-  if (String(id).startsWith(SELL_BULLET)) {   // 賣一發特殊子彈
+  if (String(id).startsWith(SELL_BULLET)) {   // 賣特殊子彈：一發，或一組
     const bid = id.slice(SELL_BULLET.length), b = BULLETS[bid];
     if (!G || !shopCanSell() || !b || bid === 'pistol' || b.removed || bulletCount(bid) < 1) { sfx('error'); return; }
-    const price = sellPriceOf(sellBulletItem(bid));
-    bulletState().n[bid] = bulletCount(bid) - 1; bulletSave();   // 用光了還是算「拿到過」，彈藥包留一格空的（跟打光一樣）
+    const n = Math.max(1, Math.min(count | 0 || 1, bulletCount(bid)));   // 最多賣到身上剩的發數
+    const price = sellPriceOf(sellBulletItem(bid)) * n;
+    bulletState().n[bid] = bulletCount(bid) - n; bulletSave();   // 用光了還是算「拿到過」，彈藥包留一格空的（跟打光一樣）
     G.money += price;
     if (G.battle && !MAP_SAFE) G.battle.sold = (G.battle.sold || 0) + price;
     SFX.play('shopCheckout', .5, 'shop-sell'); updateHUD(); renderSupplyShop();
-    supplyShopList.querySelector(`[data-sell-item="${id}"]`)?.focus();
+    supplyShopList.querySelector(`[data-sell-item="${id}"]${count > 1 ? '[data-sell-count]' : ':not([data-sell-count])'}`)?.focus();
     return;
   }
   const item = typeof itemById === 'function' ? itemById(id) : null, price = sellPriceOf(item), n = supplyInventory.get(id) || 0;
@@ -424,7 +429,7 @@ document.getElementById('quickSupplies').addEventListener('click', e => { const 
 document.getElementById('supplyShopClose').addEventListener('click', () => closeSupplyShop());
 supplyShop.addEventListener('click', e => {
   const bt = e.target.closest('[data-backroom-tab]'); if (bt) { backroomTab = bt.dataset.backroomTab; supplyShopList.scrollTop = 0; sfx('switch'); renderSupplyShop(); return; }
-  const sell = e.target.closest('[data-sell-item]'); if (sell) { sellItem(sell.dataset.sellItem); return; }
+  const sell = e.target.closest('[data-sell-item]'); if (sell) { sellItem(sell.dataset.sellItem, +sell.dataset.sellCount || 1); return; }
 });
 supplyShop.addEventListener('click', e => { if (e.target === supplyShop) { closeSupplyShop(); return; } if (e.target.closest('[data-backroom-tab], [data-sell-item]')) return; const buy = e.target.closest('[data-buy-supply]'); if (buy) addToCart(buy.dataset.buySupply);
   const inc = e.target.closest('[data-cart-inc]'); if (inc) { addToCart(inc.dataset.cartInc, false); shopCartList.querySelector(`[data-cart-inc="${inc.dataset.cartInc}"]:not(:disabled)`)?.focus(); }

@@ -82,7 +82,7 @@ function claimQuest(q) {
     const it = itemById(id); if (!it) continue;
     const g = supplyGain(id, n); if (g) got.push(it.name + ' ×' + g);   // 持有上限：拿不下的會跳提示
   }
-  if (r.items && typeof checkMemoryKeys === 'function') setTimeout(checkMemoryKeys, 600);   // 獎勵裡有回憶碎片時，集滿就拼成鑰匙
+  if (r.items && typeof checkMemoryKeys === 'function') setTimeout(checkMemoryKeys, 600);   // 獎勵裡有（舊的）回憶碎片時，換成鑰匙
   if (r.favor && q.giver) {
     const before = favorInfo(q.giver);
     favorPoints[q.giver] = Math.max(0, (favorPoints[q.giver] || 0) + r.favor); got.push(charName(q.giver) + '好感度 +' + r.favor);

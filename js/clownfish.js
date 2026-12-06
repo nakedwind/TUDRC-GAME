@@ -322,7 +322,7 @@ function blowFishEgg(egg) {
       a.hp = Math.max(0, a.hp - hurt); a.hitT = Math.max(a.hitT || 0, .2);
       if (typeof blastPush === 'function') blastPush(a, x, y, hurt, 26);
       else flashDmg('-' + Math.round(hurt), a.x, a.y - 26, '#ff9a3c');
-      if (a.hp <= 0) { a.target = null; sentryStatus(a, '失去戰鬥能力', '#ff5b6e', true); }
+      if (a.hp <= 0) { a.target = null; sentryStatus(a, '失去戰鬥能力', '#ff5b6e', true, '被魚卵炸到'); }
     } else {   // 怪物也會被自家的卵炸到：溫特可以開槍引爆當陷阱
       const hurt = C.eggEnemy * dmg * k;
       a.hp -= hurt; a.hitT = .2; a.hitColor = '#ff9a3c';
@@ -463,7 +463,7 @@ function stepClownfishEnemy(e, dt) {
 
 // ---- 沒有目標時的閒晃（跟 stepEnemy 結尾的邏輯一致）----
 function clownfishWander(e, moveDt) {
-  if (typeof MAP !== 'undefined' && MAP && MAP.seekBase && typeof enemySeekBase === 'function' && enemySeekBase(e, moveDt, moveDt)) return;   // 地圖勾了「怪物沒目標時去打基地」（js/enemy-ai.js）：一跳一跳往基地去
+  if (typeof enemyWantsBase === 'function' && enemyWantsBase(e) && typeof enemySeekBase === 'function' && enemySeekBase(e, moveDt, moveDt)) return;   // 地圖勾了「怪物沒目標時去打基地」（js/enemy-ai.js）：一跳一跳往基地去
   e.wanderWait = Math.max(0, (e.wanderWait || 0) - moveDt);
   if (!e.wanderCell && e.wanderWait <= 0) e.wanderCell = chooseDarkWanderCell(e);
   if (e.wanderCell) {

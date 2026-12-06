@@ -12,7 +12,7 @@ const SQUAD_GEAR_CATEGORY = { id: 'squadgear', name: '隊員物資', icon: '🎽
 const STAT_MOD_NAMES = {
   dmg: { name: '攻擊力' }, rate: { name: '攻擊速度', unit: '/秒' }, hp: { name: '最大 HP' }, range: { name: '射程', unit: ' 格' },
   defense: { name: '防禦（減傷）', pct: true }, accuracy: { name: '命中率', pct: true }, walkSpeed: { name: '移動速度' },
-  hpRegen: { name: '每秒回復 HP' }, taint: { name: '每次攻擊增加的負荷' }, splash: { name: '攻擊範圍', unit: ' 格' },
+  hpRegen: { name: '每秒回復 HP' }, taint: { name: '每次攻擊增加的負荷' }, taintRegen: { name: '每秒減少的負荷' }, splash: { name: '攻擊範圍', unit: ' 格' },
   stun: { name: '麻痺時間', unit: ' 秒' }, confuse: { name: '混亂時間', unit: ' 秒' }, taunt: { name: '嘲諷範圍', unit: ' 格' },
   sense: { name: '感知範圍', unit: ' 格' }, 'burn.duration': { name: '燃燒時間', unit: ' 秒' }, 'burn.damage': { name: '燃燒每秒傷害' },
   'aura.rate': { name: '疏導量', unit: '/秒' }, 'aura.r': { name: '疏導光環範圍', unit: ' 格' }, 'aura.heal': { name: '每次疏導回復' },

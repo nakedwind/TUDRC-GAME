@@ -39,7 +39,8 @@ const POOL_TIDE = {
 // pumped＝抽水機打開過；deep＝深水區現在的水位（1＝深水、0＝淺水）；shallow＝淺水區的水（1＝有水、0＝乾了）
 function poolTide() {
   if (typeof G === 'undefined' || !G) return null;
-  if (!G.poolTide || G.poolTide.map !== MAP) G.poolTide = { map: MAP, t: 0, pumped: false, deep: 1, shallow: 1, phase: 'full', riseAt: Infinity, winterUntil: 0, warn: false };
+  if (!G.poolTide || G.poolTide.map !== MAP) G.poolTide = Object.assign({ map: MAP, t: 0, pumped: false, deep: 1, shallow: 1, phase: 'full', riseAt: Infinity, winterUntil: 0, warn: false },
+    typeof finalTideInit === 'function' ? finalTideInit() : null);   // 最終關卡：一開始是乾的，由蛇王決定什麼時候淹水（js/final-fight.js）
   return G.poolTide;
 }
 const poolTideActive = () => typeof MAP !== 'undefined' && MAP && Array.isArray(MAP.deepWater) && MAP.deepWater.length > 0;
@@ -63,6 +64,7 @@ function poolLayerMark(lid) {
 }
 // 這個圖層現在多不透明（0～1）；沒有標記的圖層＝1（js/maploader.js 畫地圖時問）
 function poolLayerAlpha(lid) {
+  if (typeof finalLayerAlpha === 'function') { const fa = finalLayerAlpha(lid || 'top'); if (fa !== null) return fa; }   // 最終關卡：「原本地板」「裂開後地板」兩層照地板裂開了沒顯示（js/final-fight.js）
   const mark = poolLayerMark(lid || 'top'); if (!mark) return 1;
   const s = poolTideActive() ? poolTide() : null;
   const deep = s ? s.deep : 1, shallow = s ? s.shallow : 1;
@@ -93,6 +95,8 @@ const poolValveShowsOn = () => { const s = poolTideActive() ? poolTide() : null;
 
 // ---- 每一幀（js/game.js 的 update 呼叫）----
 let poolDeepWas = true;
+// 漲水／退水要幾秒：最終關卡（台北車站大廳淹水）用自己的（js/final-fight.js 的 FINAL_FIGHT.water），其他照 POOL_TIDE
+const poolTideSecs = (s, key) => (s && s.ffTide && typeof FINAL_FIGHT !== 'undefined' && FINAL_FIGHT.water && FINAL_FIGHT.water[key] > 0) ? FINAL_FIGHT.water[key] : POOL_TIDE[key];
 function updatePoolTide(dt) {
   if (!poolTideActive()) { poolWarnShow(false); if (G && G.player) G.player.drowning = false; if (poolFlowOn) { poolFlowOn = false; SFX.fadeOut('poolWaterFlow', POOL_TIDE.flowSoundFade); } return; }   // 離開池核：流水聲也淡掉
   if (typeof updatePoolBoss === 'function') updatePoolBoss(dt);   // 池核 BOSS：游泳、潛水、擱淺（js/pool-boss.js）
@@ -102,18 +106,18 @@ function updatePoolTide(dt) {
   if (typeof poolSurgeTick === 'function') poolSurgeTick(dt);   // 大型怪物落水、水溢上岸把人推開（js/pool-surge.js）
   const s = poolTide(); s.t += dt;
   if (s.phase === 'drainSoon') {
-    if (s.drainFromRise) s.deep = Math.min(1, s.deep + dt / POOL_TIDE.riseSecs);
+    if (s.drainFromRise) s.deep = Math.min(1, s.deep + dt / poolTideSecs(s, 'riseSecs'));
     if (s.t >= s.drainAt) s.phase = 'draining';
   } else if (s.phase === 'draining') {
-    const k = dt / POOL_TIDE.drainSecs;
+    const k = dt / poolTideSecs(s, 'drainSecs');
     s.deep = Math.max(0, s.deep - k); s.shallow = Math.max(0, s.shallow - k);
     if (s.deep <= 0 && s.shallow <= 0) { s.drained = true; s.phase = 'low'; s.riseAt = s.t + (s.firstDrain ? POOL_TIDE.firstHoldSecs : POOL_TIDE.holdSecs); }
   } else if (s.phase === 'low' && s.t >= s.riseAt) {
     s.phase = 'rising';
     const mates = poolMatesInDeep();
-    if (!mates.length) { s.winterText = typeof playerLine === 'function' ? playerLine('tideSwitch') : null; s.winterUntil = performance.now() + POOL_TIDE.winterSecs * 1000; }   // 深水區沒有隊友：溫特自言自語（沒填就不說）
+    if (!mates.length && !s.ffTide) { s.winterText = typeof playerLine === 'function' ? playerLine('tideSwitch') : null; s.winterUntil = performance.now() + POOL_TIDE.winterSecs * 1000; }   // 深水區沒有隊友：溫特自言自語（沒填就不說）；最終關卡的水抽不掉，不說
   } else if (s.phase === 'rising') {
-    s.deep = Math.min(1, s.deep + dt / POOL_TIDE.riseSecs);
+    s.deep = Math.min(1, s.deep + dt / poolTideSecs(s, 'riseSecs'));
     if (s.deep >= 1) s.phase = 'high';
   }
   updatePoolTideNotice(s, dt);
@@ -142,7 +146,7 @@ function updatePoolTide(dt) {
       const line = typeof pickDialogueLine === 'function' ? pickDialogueLine(t.type, 'drown') : null;
       if (line && !t.berserk) t.say = { text: line, life: 2.6 };
     }
-    if (t.hp <= 0) { t.target = null; if (typeof sentryStatus === 'function') sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+    if (t.hp <= 0) { t.target = null; if (typeof sentryStatus === 'function') sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '溺水'); }
   }
   updateWinterDrown(dt, deepNow && s.drained);
   poolWarnShow(poolWarnWanted(s) && G.running && !G.over);
@@ -205,9 +209,15 @@ function updatePoolTideNotice(s, dt) {
 // 畫面中上方的提醒（js/render.js 在異質核心的大橫幅之後呼叫）：照 js/core-frenzy.js 的甦醒大橫幅，小一號、顏色淡一些
 function drawPoolTideNotice(ctx, cv) {
   const n = typeof G !== 'undefined' && G && !G.over && G.poolTide && G.poolTide.map === MAP ? G.poolTide.notice : null; if (!n) return;
+  drawSmallBanner(ctx, cv, POOL_TIDE.notice[n.kind], n.t, n.out, POOL_TIDE.notice.y);
+}
+// 小橫幅（畫面中上方一條左右淡出的深藍帶子＋一行字）：水位提醒、最終 BOSS 的「時間被倒回了…」共用
+//   t＝出現了幾秒（滑進來、字一明一暗用）、out＝開始消失了幾秒（沒有＝還沒要消失）、y＝在畫面高度的哪裡（.2＝從上面算 20%）
+function drawSmallBanner(ctx, cv, text, t, out, y) {
+  const n = { t, out };
   const inT = .35, outT = .35;
   const k = n.out ? Math.max(0, 1 - n.out / outT) : Math.min(1, n.t / inT);
-  const ease = 1 - (1 - k) * (1 - k), cy = cv.height * POOL_TIDE.notice.y, bh = 52 * ease;
+  const ease = 1 - (1 - k) * (1 - k), cy = cv.height * (y ?? .2), bh = 52 * ease;
   ctx.save();
   const band = ctx.createLinearGradient(0, 0, cv.width, 0);   // 左右淡出的深藍底
   band.addColorStop(0, 'rgba(6,18,30,0)'); band.addColorStop(.3, 'rgba(6,18,30,.55)'); band.addColorStop(.7, 'rgba(6,18,30,.55)'); band.addColorStop(1, 'rgba(6,18,30,0)');
@@ -218,7 +228,7 @@ function drawPoolTideNotice(ctx, cv) {
   ctx.fillRect(cv.width * .25, cy - bh / 2, cv.width * .5, 1); ctx.fillRect(cv.width * .25, cy + bh / 2 - 1, cv.width * .5, 1);
   ctx.globalAlpha = ease * (.78 + .22 * Math.sin(n.t * 6));   // 字輕輕一明一暗
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 26px "Microsoft JhengHei", sans-serif';
-  ctx.fillStyle = '#d4ecff'; ctx.fillText(POOL_TIDE.notice[n.kind], cv.width / 2 + (1 - ease) * 40, cy + 1);
+  ctx.fillStyle = '#d4ecff'; ctx.fillText(text, cv.width / 2 + (1 - ease) * 40, cy + 1);
   ctx.restore();
 }
 // 在深水區裡、沒坐救生圈、還站得起來的隊友
@@ -335,13 +345,13 @@ function poolIsValve(stamp) {
   return !!(l && String(l.name || '').includes('抽水閥'));
 }
 
-// ---- 水漲回深水：玩家放在深水區裡的燈（js/build.js 的 emitsLight）熄滅、消失 ----
+// ---- 水漲回深水：玩家放在深水區裡的燈（js/build.js 的 emitsLight）熄滅、消失（探照燈除外）----
 // 燈只能放在淺水池：深水區要等水抽乾才放得下去（深水時不能蓋，js/build.js 的放置判定），水一漲回來就被淹掉
 function poolDouseLights() {
   if (typeof emitsLight !== 'function' || typeof removeBarrier !== 'function') return;
   let n = 0;
   for (const o of [...(G.obstacles || [])]) {
-    if (o.hp <= 0 || !emitsLight({ id: o.type })) continue;
+    if (o.hp <= 0 || !emitsLight({ id: o.type }) || o.type === 'searchlight') continue;   // 探照燈不怕水：水漲上來也不會熄滅、消失
     let wet = false;
     for (let dc = 0; dc < (o.w || 1) && !wet; dc++) for (let dr = 0; dr < (o.h || 1) && !wet; dr++) wet = poolPointInDeepZone(...center(o.c + dc, o.r + dr));
     if (!wet) continue;

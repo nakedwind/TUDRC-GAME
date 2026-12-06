@@ -1028,5 +1028,54 @@ const CHAIRS_DEFAULT = {
       "dir": "front",
       "rotation": 0
     }
+  },
+  "tile_ruined_bed_vertical": {
+    "enabled": true,
+    "depth": 97,
+    "solid": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "seat": {
+      "x": 41,
+      "y": 92,
+      "dir": "front"
+    }
+  },
+  "tile_ruined_chair_back": {
+    "enabled": true,
+    "depth": 72,
+    "solid": [
+      [
+        0,
+        1
+      ]
+    ],
+    "seat": {
+      "x": 20,
+      "y": 40,
+      "dir": "back"
+    }
+  },
+  "tile_ruined_chair_fallen": {
+    "enabled": false,
+    "depth": 32,
+    "solid": [],
+    "seat": {
+      "x": 40,
+      "y": 20,
+      "dir": "front",
+      "rotation": 0
+    }
   }
 };

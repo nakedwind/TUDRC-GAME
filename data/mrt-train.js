@@ -37,7 +37,7 @@ const MRT_TRAIN_SETTINGS = {
   "arriveFadeCells": 30,
   "arriveMergeCells": 60,
   "stations": [{"map":"map_mvxz356e","name":"R89區-紅線捷運站","arrive":"mrtArriveRed","color":"#e3002c"},{"map":"map_mwizzi7s","name":"B56區-藍線捷運站","arrive":"mrtArriveBlue","color":"#0070bd"},{"map":"map_mwm655e8","name":"G11區-綠線捷運站","arrive":"mrtArriveGreen","color":"#008659"},{"map":"map_691cf40a-884b-423d-b1df-beef88b16f00","name":"O666區-橘線捷運站","arrive":"mrtArriveOrange","color":"#f8b61c"}],
-  "variants": {"tile_mrt_train_car_head_red":{"name":"紅色列車（O666 被花蓮老鼠王卡住的那班）","middle":"tile_mrt_train_car_middle_red","outerDoor":"images/捷運車站/mrt-train-door-red.png","farDoor":"images/捷運車站/mrt-train-door-2-red.png","dest":"map_mr4mbd88","destName":"03. 台北車站大廳（之後換成最後的 BOSS 地圖）"}},
+  "variants": {"tile_mrt_train_car_head_red":{"name":"紅色列車（O666 被花蓮老鼠王卡住的那班）","middle":"tile_mrt_train_car_middle_red","outerDoor":"images/捷運車站/mrt-train-door-red.png","farDoor":"images/捷運車站/mrt-train-door-2-red.png","dest":"map_f839e4e7-8234-4eed-9e74-8816d546689c","destName":"03. 台北車站大廳（之後換成最後的 BOSS 地圖）"}},
   "nextTrainTime": 120,
   "cells": {
     "middle": [

@@ -20,7 +20,8 @@ const ITEMS = [
   { id: 'backroom-door-key', name: '後室門鑰匙', category: 'key', image: SHARD_DIR + '後室門鑰匙.png', desc: '舊舊的黃銅鑰匙。走到上鎖的後室門前按空白鍵或 E 開鎖，每次消耗 1 支。' },
   { id: 'swim-ring', name: '救生圈', category: 'consumable', image: 'images/Poolcore/Poolcore_swimring.png', desc: '在池核找到的救生圈，顏色有點褪了，但還很牢固。' },   // 池核的彈藥箱開得到（地圖編輯器選彈藥箱 → 彈藥箱內容）
   { id: 'storage-locker-key',name: '置物櫃鑰匙', category: 'key', image: 'images/items/storage-locker-key.png', desc: '靠近鎖住的置物箱，按空白鍵或 E 開啟，每次消耗 1 支鑰匙。' },
-  // ---- 回憶碎片（重要物品）：集滿 MEMORY_KEYS 裡的數量就會拼成那段回憶的鑰匙 ----
+  // ---- 回憶碎片（舊物品，2026-12-06 起不再取得）：以前要 3 片拼成鑰匙，現在完成委託直接給鑰匙。
+  //      留著是為了舊存檔：手上有碎片的會自動換成那把鑰匙（js/gifts.js 的 checkMemoryKeys）。碎片的圖現在拿來當蛇王落石招的特殊礦（js/final-ores.js）----
   { id: 'burning-shard', name: '熾熱的碎片',   category: 'key', image: SHARD_DIR + 'burning-shard.png', noDrop: true, desc: '摸起來微微發燙。好像映著誰的身影。' },
   { id: 'pure-shard',    name: '無雜質的碎片', category: 'key', image: SHARD_DIR + 'pure-shard.png',    noDrop: true, desc: '清澈透亮，一點雜質都沒有，像某個人單純的心。' },
   { id: 'warm-shard',    name: '溫暖的碎片',   category: 'key', image: SHARD_DIR + 'warm-shard.png',    noDrop: true, desc: '握在手心裡，有種讓人安心的溫度。' },
@@ -31,26 +32,27 @@ const ITEMS = [
   { id: 'spirit-shard',  name: '精神的碎片',   category: 'key', image: SHARD_DIR + 'spirit-shard.png',  noDrop: true, desc: '透著深藍色的光，凝視久了，心情會慢慢沉靜。' },
   { id: 'regret-shard',  name: '遺憾的碎片',   category: 'key', image: SHARD_DIR + 'regret-shard.png',  noDrop: true, desc: '冰冷的淡藍色，像是沒能說出口的話。' },
   // ---- 回憶鑰匙（重要物品）：打開對應的記憶之門 ----
-  { id: 'burning-key', name: '熾熱的鑰匙',   category: 'key', image: SHARD_DIR + 'burning-key.png', desc: '用熾熱的碎片拼成的鑰匙。可以打開某扇記憶之門。' },
-  { id: 'pure-key',    name: '無雜質的鑰匙', category: 'key', image: SHARD_DIR + 'pure-key.png',    desc: '用無雜質的碎片拼成的鑰匙。可以打開某扇記憶之門。' },
-  { id: 'warm-key',    name: '溫暖的鑰匙',   category: 'key', image: SHARD_DIR + 'warm-key.png',    desc: '用溫暖的碎片拼成的鑰匙。可以打開某扇記憶之門。' },
-  { id: 'black-key',   name: '漆黑的鑰匙',   category: 'key', image: SHARD_DIR + 'black-key.png',   desc: '用漆黑的碎片拼成的鑰匙。可以打開某扇記憶之門。' },
-  { id: 'power-key',   name: '充滿力量的鑰匙', category: 'key', image: SHARD_DIR + 'power-key.png', desc: '用充滿力量的碎片拼成的鑰匙。可以打開某扇記憶之門。' },
-  { id: 'devotion-key', name: '奉獻的鑰匙', category: 'key', image: SHARD_DIR + 'Devotion-key.png',   desc: '用奉獻的碎片拼成的鑰匙。可以打開某扇記憶之門。' },
-  { id: 'quiet-key',   name: '寂靜的鑰匙',   category: 'key', image: SHARD_DIR + 'quiet-key.png',   desc: '用寂靜的碎片拼成的鑰匙。可以打開某扇記憶之門。' },
-  { id: 'spirit-key',  name: '精神的鑰匙',   category: 'key', image: SHARD_DIR + 'spirit-key.png',  desc: '用精神的碎片拼成的鑰匙。可以打開某扇記憶之門。' },
-  { id: 'regret-key',  name: '遺憾的鑰匙',   category: 'key', image: SHARD_DIR + 'regret-key.png',  desc: '用遺憾的碎片拼成的鑰匙。可以打開某扇記憶之門。' },
+  { id: 'burning-key', name: '熾熱的鑰匙',   category: 'key', image: SHARD_DIR + 'burning-key.png', desc: '希奧妮交給你的鑰匙，摸起來微微發燙。可以打開某扇記憶之門。' },
+  { id: 'pure-key',    name: '無雜質的鑰匙', category: 'key', image: SHARD_DIR + 'pure-key.png',    desc: '雷德交給你的鑰匙，清澈透亮，一點雜質都沒有。可以打開某扇記憶之門。' },
+  { id: 'warm-key',    name: '溫暖的鑰匙',   category: 'key', image: SHARD_DIR + 'warm-key.png',    desc: '諾亞交給你的鑰匙，握在手心裡有種讓人安心的溫度。可以打開某扇記憶之門。' },
+  { id: 'black-key',   name: '漆黑的鑰匙',   category: 'key', image: SHARD_DIR + 'black-key.png',   desc: '阿瓦倫交給你的鑰匙，漆黑得看不見底。可以打開某扇記憶之門。' },
+  { id: 'power-key',   name: '充滿力量的鑰匙', category: 'key', image: SHARD_DIR + 'power-key.png', desc: '路德交給你的鑰匙，沉甸甸的，裡面好像有股力量在脈動。可以打開某扇記憶之門。' },
+  { id: 'devotion-key', name: '奉獻的鑰匙', category: 'key', image: SHARD_DIR + 'Devotion-key.png',   desc: '柯林交給你的鑰匙，暖暖的光一直往外送。可以打開某扇記憶之門。' },
+  { id: 'quiet-key',   name: '寂靜的鑰匙',   category: 'key', image: SHARD_DIR + 'quiet-key.png',   desc: '亞許交給你的鑰匙，拿在手上，周圍的聲音好像都安靜了下來。可以打開某扇記憶之門。' },
+  { id: 'spirit-key',  name: '精神的鑰匙',   category: 'key', image: SHARD_DIR + 'spirit-key.png',  desc: '打破異質核心時掉出來的鑰匙，透著深藍色的光。可以打開某扇記憶之門。' },
+  { id: 'regret-key',  name: '遺憾的鑰匙',   category: 'key', image: SHARD_DIR + 'regret-key.png',  desc: '艾德林交給你的鑰匙，冰冷的淡藍色，像是沒能說出口的話。可以打開某扇記憶之門。' },
 ].map(item => ({ ...item, image: item.image || 'images/道具/' + item.file }));
 
-// 碎片 → 鑰匙：need＝要幾個碎片
+// 每段回憶的鑰匙（和以前的碎片）：完成某人的「今日想吃」委託就直接給那把鑰匙（data/gifts.js 的 REQUEST_SHARDS 決定誰給哪一把）。
+// need：以前要幾片碎片才拼得成，現在都是 1（舊存檔有 1 片以上的碎片就換成鑰匙）
 const MEMORY_KEYS = [
-  { shard: 'burning-shard', key: 'burning-key', need: 3 },   // 希奧妮篇
-  { shard: 'pure-shard',    key: 'pure-key',    need: 3 },   // 雷德篇
-  { shard: 'warm-shard',    key: 'warm-key',    need: 3 },   // 諾亞篇
-  { shard: 'black-shard',   key: 'black-key',   need: 3 },   // 阿瓦倫篇
-  { shard: 'power-shard',   key: 'power-key',   need: 3 },   // 路德篇
-  { shard: 'devotion-shard', key: 'devotion-key', need: 3 },   // 柯林篇
-  { shard: 'quiet-shard',   key: 'quiet-key',   need: 3 },   // 亞許篇
-  { shard: 'spirit-shard',  key: 'spirit-key',  need: 3 },   // 溫特篇（溫特是玩家：捷運入口都解封後打破異質核心掉，見 js/core-clear.js）
-  { shard: 'regret-shard',  key: 'regret-key',  need: 3 },   // 艾德林篇
+  { shard: 'burning-shard', key: 'burning-key', need: 1 },   // 希奧妮篇
+  { shard: 'pure-shard',    key: 'pure-key',    need: 1 },   // 雷德篇
+  { shard: 'warm-shard',    key: 'warm-key',    need: 1 },   // 諾亞篇
+  { shard: 'black-shard',   key: 'black-key',   need: 1 },   // 阿瓦倫篇
+  { shard: 'power-shard',   key: 'power-key',   need: 1 },   // 路德篇
+  { shard: 'devotion-shard', key: 'devotion-key', need: 1 },   // 柯林篇
+  { shard: 'quiet-shard',   key: 'quiet-key',   need: 1 },   // 亞許篇
+  { shard: 'spirit-shard',  key: 'spirit-key',  need: 1 },   // 溫特篇（溫特是玩家：捷運入口都解封後打破異質核心掉，見 js/core-clear.js）
+  { shard: 'regret-shard',  key: 'regret-key',  need: 1 },   // 艾德林篇
 ];

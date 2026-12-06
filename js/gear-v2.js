@@ -12,7 +12,8 @@
      隊員身上的裝備存在 localStorage 的 tudrc_squad_gear_v2：{ equip: { 隊員: [頭部, 上身, 隨身物品] } }（裡面放的是每一件的代號）
      （11/09 第一版是 4 格 [頭部, 上身, 下身, 隨身物品]，讀到舊的會自動改成 3 格，放不下的放回背包）
    ・誰能穿：每件的 who（'winter' 部隊長專用、'all' 全隊可穿、'squad' 隊員專用）。
-   ・每種開發好的裝備至少會有 1 件（最後一件不能分解），所以不會「學會了卻沒東西穿」。
+   ・每種開發好的裝備會自動補到至少 1 件（例如新手教學直接給的）。最後一件也可以分解：分解掉之後記在 equipState.gearGone，
+     就不會再自動補回來；學會的還在，想要再到開發工坊製作一件（製作後 gearGone 就拿掉）。
    ・舊存檔（11/12 以前是「同一種裝備共用一個等級、背包裡疊數量」）：讀到沒有 # 的舊代號會自動拆成一件一件，
      每一件都保留原本那個等級（gearNormalize）。更早的舊版裝備存檔：第一次用新版時轉換一次（gearV2Migrate）。
    這個檔案只在新版才有作用：舊版（GEAR_SYSTEM＝1）時什麼都不做，舊版的程式（js/equipment.js、js/squad-gear.js）照舊。
@@ -113,10 +114,11 @@ function gearNormalize() {
   for (const key of Object.keys(equipState.inst)) if (!seen.has(key) && !supplyInventory.has(key)) gearBagPut(key);   // 哪裡都找不到的：放回背包
 }
 // 每種開發好的裝備至少要有 1 件（例如新手教學直接給的頭盔、測試模式）。背包、開發工坊每次重畫前都會先整理一次
+// 玩家自己把最後一件分解掉的（equipState.gearGone）不補
 function gearEnsureCopies() {
   if (!GEAR_V2 || !gearReady) return;
   gearNormalize();
-  for (const d of EQUIPMENT) if (equipState.owned[d.id] && gearTotal(d.id) < 1) gearBagAdd(d.id, 1);
+  for (const d of EQUIPMENT) if (equipState.owned[d.id] && !(equipState.gearGone || {})[d.id] && gearTotal(d.id) < 1) gearBagAdd(d.id, 1);
   if (window.TEST_MODE || window.PREVIEW_UNLOCK) for (const d of EQUIPMENT) if (equipState.owned[d.id] && gearTotal(d.id) < 3) gearBagAdd(d.id, 3 - gearTotal(d.id));   // 測試模式：每種 3 件，隊員也有得穿
   gearSaveIfDirty();
 }
@@ -299,6 +301,7 @@ if (GEAR_V2) {
     const c = gearMakeCost(d);
     if (!spendWorkshop(c.shards, c.money)) return true;
     gearBagPut(gearNewInst(d.id, 1));   // 新做的一律 Lv1
+    if (equipState.gearGone) delete equipState.gearGone[d.id];   // 之前連最後一件都分解掉的：又有了
     gearSaveIfDirty();
     workshopLevelFx('craft', d.name);
     showWorkshopToast('🎽 諾亞做好了「' + d.name + '」Lv1，放進背包了（共 ' + gearTotal(d.id) + ' 件）');
@@ -308,13 +311,13 @@ if (GEAR_V2) {
   window.gearV2SpareList = () => EQUIPMENT.flatMap(d => gearBagKeys(d.id));
   // 分解：分解的是選到的那一件（要在背包裡）。返還一半的材料（異質碎片＋經費）：
   // 製作這一件花的＋把它從 Lv1 升到目前等級每一次花的，全部加起來退一半（js/workshop-config.js 的 workshopScrapRefund）。
-  // 每種的最後一件不能分解（學會了就一直會做）
+  // 最後一件也可以分解（學會的還在，之後可以再製作；分解掉最後一件會記在 equipState.gearGone，不會自動補回來）
   const v1ScrapInfo = wsScrapInfo, v1ScrapBox = wsScrapBox, v1ScrapGo = wsScrapGo;
   wsScrapInfo = function (key) {
     if (!key || key.startsWith('w:')) return v1ScrapInfo(key);
     const d = equipDef(key); if (!d || !equipState.inst[key]) return null;
     const lv = gearKeyLv(key), who = gearWearer(key);
-    const why = who ? '這件「' + d.name + '」' + gearWearerName(who) + '穿著，要先卸下' : gearTotal(d.id) < 2 ? '「' + d.name + '」只剩最後一件，不能分解' : '';
+    const why = who ? '這件「' + d.name + '」' + gearWearerName(who) + '穿著，要先卸下' : '';
     const paid = [gearMakeCost(d)].concat(workshopUpgradePaid(1, lv, l => ({ shards: d.cost[l] || 0, money: wsMoney(d.id, l, d.cost[l] || 0) })));   // 升一級（l→l+1）花 cost[l]，跟升級按鈕一樣
     return { name: d.name, lv, keep: !!why, keepWhy: why, refund: workshopScrapRefund(paid), gear: true };
   };
@@ -343,7 +346,9 @@ if (GEAR_V2) {
   window.gearScrapNow = function (key) {
     const info = wsScrapInfo(key);
     if (!info || !info.gear || info.keep) return null;
+    const type = gearTypeOf(key);
     gearDropInst(key);
+    if (gearTotal(type) < 1) equipState.gearGone[type] = true;   // 連最後一件都分解了：記下來，不要自動補回 1 件
     refundWorkshop(info.refund);
     gearSaveIfDirty();
     afterLoadoutChange(); SFX.play('achievement', .5, 'equip-up');
@@ -367,6 +372,8 @@ function gearSquadNote(d) {
   if (w === 'winter') return '（部隊長專用）';
   if ((d.levels[0] || {}).boost != null) return '（嚮導、哨兵都能戴，兩邊都戴效果疊加）';   // 共感手環（js/equipment.js 的 equipSootheMul）
   if (d.id === 'lamphelmet') { const k = typeof squadLampMul === 'function' ? squadLampMul() : { range: 1, bright: 1 }; return '（隊員戴了身邊也會亮，可以走進暗處、看見光圈裡的怪物；照明半徑 ' + Math.round(k.range * 100) + '%、亮度 ' + Math.round(k.bright * 100) + '%；溫特、隊員戴都要耗電，隊員的電池要丟在地上給他們撿）'; }   // js/equipment.js 的 squadEquipLights、js/sentry.js 的 personnelCarriesLight
+  if ((d.levels[0] || {}).filter != null) return '（隊員也能戴，效果相同）';   // 防毒面具：隊員的減傷在 js/equipment.js 的 squadAcidMul
+  if ((d.levels[0] || {}).winterRange != null) return '（隊員、部隊長都能戴，效果不同）';   // 戰術瞄準鏡：隊員加命中、射程；溫特加手槍射程
   const keys = Object.keys(d.levels[0] || {}).filter(k => GEAR_SQUAD_MODS[k]);
   return keys.length ? (w === 'squad' ? '（隊員專用）' : '（隊員也能穿，效果相同）') : '（隊員穿了沒有效果）';
 }

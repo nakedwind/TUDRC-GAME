@@ -1,5 +1,5 @@
 // ============================================================
-//  查看海報：走到海報前面按空白鍵，跳出放大的海報和說明（說明文字在 data/posters.js）
+//  查看海報：走到海報前面按空白鍵，跳出放大的海報和說明（說明文字在 data/posters.js，用「🔍 查看編輯器」改）
 //  外觀跟 NPC 對話一樣（js/game.js 的 openTextDialogue）：左邊是海報圖，說明一句一句顯示。
 // ============================================================
 const POSTER_REACH = 1.4;   // 站在海報前幾格內可以看
@@ -27,10 +27,16 @@ function posterNearPlayer() {
 }
 // 跟 NPC 對話一樣的對話框：左邊放海報圖、名稱欄寫海報名稱，說明照 \n 分成一句一句
 function viewPoster(spot) {
-  if (!spot || typeof openTextDialogue !== 'function') return false;
-  openTextDialogue({ name: spot.cfg.title, image: String(spot.tile.file || ''), lines: String(spot.cfg.text || '').split('\n').filter(Boolean), kind: 'poster' });
-  if (spot.cfg.art) showPosterArt(spot.cfg.art);
+  if (!spot || !showPosterDialogue(spot.cfg, spot.tile.file)) return false;
   if (typeof achieveRemember === 'function') achieveRemember('posters', spot.id, 'allPosters');   // 成就：看過每一張宣導海報
+  return true;
+}
+// 真正把查看畫面打開的地方：遊戲裡查看、查看編輯器的預覽都用這一個（cfg＝data/posters.js 的一筆，image＝物件圖）
+function showPosterDialogue(cfg, image) {
+  if (!cfg || typeof openTextDialogue !== 'function') return false;
+  openTextDialogue({ name: cfg.title, image: String(image || ''), lines: String(cfg.text || '').split('\n').filter(Boolean), kind: 'poster' });
+  if (cfg.art) showPosterArt(cfg.art);
+  else if (posterArtEl) { cancelAnimationFrame(posterArtRaf); posterArtEl.hidden = true; }   // 這一張沒有大圖：上一張的大圖要收起來
   return true;
 }
 // ---- 原始海報的大圖（data/posters.js 的 art）：畫面左右置中，從低一點的位置在 POSTER_ART.time 秒內滑到最終位置（easeOutCubic）----
@@ -62,3 +68,44 @@ function showPosterArt(src) {
   posterArtRaf = requestAnimationFrame(step);
 }
 const usePosterNearPlayer = () => viewPoster(posterNearPlayer());
+
+// ---- 查看編輯器裡的預覽（?inspectedit=1，查看編輯器.html）：編輯器傳正在寫的文案過來，用上面同一套畫面顯示 ----
+// （直接雙擊 HTML 打開時，瀏覽器不准編輯器直接碰 iframe 裡的畫面，所以一律用 postMessage；做法跟 UI 編輯器一樣）
+if (/[?&]inspectedit=1(&|$)/.test(location.search)) (() => {
+  const post = m => parent.postMessage(Object.assign({ src: 'inspectedit-game' }, m), '*');
+  function setup() {   // 停在基地（應變中心），不開標題畫面、不跑劇情
+    try {
+      const list = mapList(), idx = list.findIndex(m => /應變中心/.test(m.name));
+      switchMap(Math.max(0, idx)); newGame();
+      const ov = document.getElementById('overlay'); if (ov) ov.style.display = 'none';
+      G.running = true;
+      const editors = document.getElementById('editors'); if (editors) editors.style.display = 'none';
+    } catch (e) { console.warn('查看編輯器預覽：準備畫面失敗', e); }
+    post({ type: 'places', places: posterPlaces() });
+  }
+  // 每種物件圖擺在哪些地圖（編輯器列表上顯示「擺在：…」，方便知道去哪裡看）
+  function posterPlaces() {
+    const out = {};
+    const note = (id, name) => { const l = out[id] = out[id] || []; if (!l.includes(name)) l.push(name); };
+    for (const m of (typeof mapList === 'function' ? mapList() : [])) {
+      const name = m.name || m.id || '（沒有名字的地圖）';
+      for (const s of m.stamps || []) note(s.id, name);
+      for (const layer of Object.values(m.layers || {})) for (const id of Object.values(layer)) note(id, name);
+    }
+    return out;
+  }
+  window.addEventListener('message', e => {
+    const m = e.data; if (!m || m.src !== 'inspectedit-editor') return;
+    if (m.type === 'ping' && document.readyState !== 'loading') post({ type: 'ready' });   // 編輯器在問「好了沒」
+    else if (m.type === 'setup') setup();
+    else if (m.type === 'show') {   // 顯示編輯器傳來的這一筆（先把正在開的關掉，從第一句重新開始）
+      if (typeof dialogueState !== 'undefined' && dialogueState && typeof closeDialogue === 'function') closeDialogue(true);
+      if (m.cfg) showPosterDialogue(m.cfg, m.image);
+      // 編輯器游標停在內文第幾句：直接跳到那一句
+      if (m.line > 0 && typeof dialogueState !== 'undefined' && dialogueState && typeof renderDialogueLine === 'function') {
+        dialogueState.index = Math.min(m.line, dialogueState.lines.length - 1); renderDialogueLine();
+      }
+    }
+    else if (m.type === 'close' && typeof dialogueState !== 'undefined' && dialogueState && typeof closeDialogue === 'function') closeDialogue(true);
+  });
+})();

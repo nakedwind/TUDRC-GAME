@@ -22,7 +22,8 @@
 const GOURD_KING = applyBossSettings('GOURD_KING', {
   name: '葫蘆猴王',
   // 哪張地圖、哪一面牆是 BOSS 牆：[牆左上角的欄, 列]（地圖編輯器裡那張「捷運高牆X6」圖章的位置）
-  maps: { map_mvxz356e: { wall: [37, 13] } },   // R89區-紅線捷運站：上方的隱藏牆
+  // area：葫蘆猴王的活動範圍 [左欄, 上列, 右欄, 下列]：只追、只打範圍裡的人，自己也不會走出去（營地那邊的人不會被打）
+  maps: { map_mvxz356e: { wall: [37, 13], area: [31, 10, 49, 72] } },   // R89區-紅線捷運站：上方的隱藏牆；範圍＝上方那塊（下面兩座正面手扶梯以上）
   scale: 2,                      // 體型：一般葫蘆猴的幾倍
   artDir: 'images/monster/gourd-king/',   // 專用的圖（葫蘆紫藍）：檔名跟葫蘆猴一樣，只換資料夾；用 tools/recolor-gourd-king.py 從葫蘆猴的圖換色產生
   hp: 3600,                      // 血量（再乘整體難度）
@@ -144,6 +145,20 @@ const GK_SLAM_QUICK = Object.assign({}, GK_SLAM, { crouch: GOURD_KING.combo.crou
 function gourdKingCfg(e) { return e.gm && e.gm.slam && e.gm.slam.quick ? GK_SLAM_QUICK : GK_SLAM; }
 const gkRand = (a, b) => a + Math.random() * (b - a);
 const gkAlive = e => !!(e && !e.dead && e.hp > 0 && G.enemies.includes(e));
+// ---- 活動範圍（GOURD_KING.maps 的 area）：範圍外的人不追、不打、落石也不瞄準；猴王自己走不出去 ----
+// 這一點（世界座標）在不在葫蘆猴王的活動範圍裡；這張地圖沒設範圍＝哪裡都可以
+function gkInArea(x, y) {
+  const spot = gkSpot(), A = spot && spot.area; if (!A) return true;
+  const [c, r] = cellAt(x, y);
+  return c >= A[0] && c <= A[2] && r >= A[1] && r <= A[3];
+}
+// 把一點拉回活動範圍裡（壓頂的落點用）
+function gkClampArea(p) {
+  const spot = gkSpot(), A = spot && spot.area; if (!A) return p;
+  const x0 = OX + A[0] * CELL + CELL / 2, x1 = OX + A[2] * CELL + CELL / 2, y0 = OY + A[1] * CELL + CELL / 2, y1 = OY + A[3] * CELL + CELL / 2;
+  p.x = Math.max(x0, Math.min(x1, p.x)); p.y = Math.max(y0, Math.min(y1, p.y));
+  return p;
+}
 function gkWallStamp() {
   const spot = gkSpot(); if (!spot || !MAP) return null;
   return (MAP.stamps || []).find(s => s.c === spot.wall[0] && s.r === spot.wall[1] && gourdKingWallSpec(s)) || null;
@@ -288,10 +303,10 @@ function gkShake(x, y, amt) {
   const p = G.player, d = p ? Math.hypot(p.x - x, p.y - y) / CELL : 0;
   addShake(amt * Math.max(.35, 1 - d / GOURD_KING.knock.shakeRange));
 }
-function gkSound(name, x, y, gain, boss = false) {   // boss：用 BOSS 的嗓音播（低沉、大聲、有回音，js/sfx.js 的 BOSS_VOICE）
+function gkSound(name, x, y, gain, boss = false) {   // boss：用 BOSS 的嗓音播（低沉、大聲、有回音；照音效編輯器「👑 BOSS 嗓音」裡葫蘆猴王那組，沒設定就用共用的）
   if (typeof SFX === 'undefined' || !G.player) return;
   const d = Math.hypot(x - G.player.x, y - G.player.y) / CELL;
-  SFX.play(name, gain * (d <= 4 ? 1 : Math.max(.3, 1 - (d - 4) / 30)), name + ':gourd-king', boss);
+  SFX.play(name, gain * (d <= 4 ? 1 : Math.max(.3, 1 - (d - 4) / 30)), name + ':gourd-king', boss && 'GOURD_KING');
 }
 // 牆抖動（js/maploader.js 畫圖章時呼叫）：回傳 [dx, dy] 或 null
 function gourdKingWallJitter(s) {
@@ -402,7 +417,7 @@ function stepGourdKing(e, dt) {
 }
 function gkComboTarget(e) {
   const g = e.gm;
-  if (g.target && g.target.hp > 0 && Math.hypot(g.target.x - e.x, g.target.y - e.y) <= GK_SLAM.maxLeap * CELL * 1.6) return g.target;
+  if (g.target && g.target.hp > 0 && gkInArea(g.target.x, g.target.y) && Math.hypot(g.target.x - e.x, g.target.y - e.y) <= GK_SLAM.maxLeap * CELL * 1.6) return g.target;
   return gmPickTarget(e);
 }
 // gourd-monkey.js 的 gourdImpact 最後呼叫：每次砸下來之後
@@ -456,7 +471,7 @@ function gkCrushOres(e) {
 }
 // ---- 天花板落石：先出現影子，影子越來越深，時間到砸下來 ----
 function gkDropRocks(e, n) {
-  const R = GOURD_KING.rocks, foes = [G.player, ...(G.towers || [])].filter(a => a && a.hp > 0 && (typeof sameFloor !== 'function' || sameFloor(e, a)));
+  const R = GOURD_KING.rocks, foes = [G.player, ...(G.towers || [])].filter(a => a && a.hp > 0 && gkInArea(a.x, a.y) && (typeof sameFloor !== 'function' || sameFloor(e, a)));   // 活動範圍外的人不瞄準
   for (let i = 0; i < n; i++) {
     let x, y;
     const aim = i < R.aimed && foes.length ? foes[Math.floor(Math.random() * foes.length)] : null;
@@ -478,7 +493,7 @@ function updateGkRocks(dt) {
   if (!G.gkRocks || !G.gkRocks.length) return;
   const R = GOURD_KING.rocks;
   for (const k of G.gkRocks) {
-    k.t += dt;
+    k.t += dt * (typeof timeScaleAt === 'function' ? timeScaleAt(k.x, k.y) : 1);   // 時間泥沼（js/final-fight.js）裡的落石慢慢掉
     if (k.hit || k.t < R.fall) continue;
     k.hit = true;   // 砸下來了
     withBlastFloor(k.floor, () => gkRockLand(k, R));   // 只砸到落點那一層（js/pathfinding.js）
@@ -560,7 +575,7 @@ function gkRockLand(k, R) {
       const dmg = R.sentryDamage * (1 - sentryDefense(t));
       t.hp = Math.max(0, t.hp - dmg); t.hitT = Math.max(t.hitT || 0, .25);
       flash('-' + Math.round(dmg), t.x, t.y - 30, '#ff8f8f');
-      if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+      if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '被落石砸中'); }
     }
     // 不分敵我：怪物也會被砸到（倒下的結算在 game.js 統一處理）
     for (const m of G.enemies || []) {

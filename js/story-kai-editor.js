@@ -56,6 +56,9 @@ const KINDS = {
   ihide: { name: '道具消失', make: () => ({ item: lastCode('item') }) },
   fx: { name: '＋特效', make: () => ({ id: 'fx_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), box: null, chat: [] }) },
   door: { name: '開關門', make: () => ({ at: null, open: true }) },
+  // 自由行動（js/story-kai.js 的 startPlay）：who＝玩家操控誰、exit＝出口（點出口那扇門的前面）、lamps＝壁燈走近才亮
+  // fogL／fogR／fogU／fogD＝濃霧的範圍（左右一對、上下一對；走到最外側就從對面出來）；lock／lockAgain／loop＝自言自語（空白＝預設台詞）
+  play: { name: '自由行動', make: () => ({ who: lastWho(), exit: null, lamps: true }) },
   glow: { name: '光源', make: () => ({ glow: nextCode('glow'), at: null, r: 5, color: '#ffd27a', on: true }) },
   dark: { name: '後室黑幕', make: () => ({ on: true }) },
   vignette: { name: '暗角', make: () => ({ lv: 5 }) },
@@ -64,10 +67,14 @@ const KINDS = {
   sfxStop: { name: '停止音效', make: () => ({}) },
   sfx: { name: '音效', make: () => ({ src: '', vol: 100 }) },
 };
-const WHO_KINDS = new Set(['show', 'hide', 'move', 'tremble', 'act', 'sway']);
+const WHO_KINDS = new Set(['show', 'hide', 'move', 'tremble', 'act', 'sway', 'play']);
+// 自由行動的濃霧：欄位 → 名字、方向（js/story-kai.js 的 FOG_KEYS 是同一份）
+const PLAY_FOGS = [['fogL', '左邊的霧', '←'], ['fogR', '右邊的霧', '→'], ['fogU', '上面的霧', '↑'], ['fogD', '下面的霧', '↓']];
+// 自由行動的自言自語：沒填就用這些（js/story-kai.js 的 PLAY_LINES 是同一份）
+const PLAY_LINES = { lock: '這扇門被鎖住了……剛剛還打得開的……', lockAgain: '……還是打不開。', loop: '……這裡，剛剛是不是走過了？' };
 const DOWN_TURNS = [['ccw', '逆時針 90°'], ['cw', '順時針 90°'], ['180', '180°（上下顛倒）'], ['0', '0°（正面）']];   // 倒地怎麼轉
 const DOWN_TURN_TEXT = { ccw: ' 逆時針', cw: ' 順時針', 180: ' 180°', 0: ' 0°' };
-const ACTS = [['hop', '小跳'], ['gun', '持槍'], ['down', '倒地'], ['charge', '集氣'], ['hurt', '受傷'], ['sit', '坐下'], ['light', '光源'], ['bleed', '滴血'], ['shiver', '顫抖'], ['walk', '走路'], ['run', '跑步'], ['slow', '慢走']];   // 角色演出的種類（持槍：沒有槍的角色拿平常戰鬥用的武器）
+const ACTS = [['hop', '小跳'], ['gun', '持槍'], ['down', '倒地'], ['charge', '集氣'], ['hurt', '受傷'], ['sit', '坐下'], ['light', '光源'], ['flashlight', '手電筒'], ['bleed', '滴血'], ['shiver', '顫抖'], ['walk', '走路'], ['run', '跑步'], ['slow', '慢走']];   // 角色演出的種類（持槍：沒有槍的角色拿平常戰鬥用的武器）
 const FACES = [['', '面向：自動'], ['front', '正面'], ['back', '背面'], ['left', '朝左'], ['right', '朝右']];
 // ---- 怪物、道具：怪物用「怪物代號」、道具用「道具代號」，跟角色代號分開算（不用先加進演出者列表）----
 const MON_KINDS = new Set(['mshow', 'mhide', 'mact']), ITEM_KINDS = new Set(['ishow', 'ihide']);
@@ -189,7 +196,7 @@ function storyKaiExportText() {
 // ---- 跑到第 upto 行時：每個人在哪、鏡頭拍哪裡、後室黑幕開了沒（預覽窗用） ----
 const dirFrom = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1]; return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'back' : 'front'); };
 function simulate(upto) {
-  const st = { doors: new Map(), actors: new Map(), hurt: new Set(), sit: new Set(), down: new Map(), light: new Map(), fxPreview: [], glows: new Map(), mons: new Map(), items: new Map(), cam: null, dark: false, vig: 0, move: null };
+  const st = { doors: new Map(), actors: new Map(), hurt: new Set(), sit: new Set(), down: new Map(), light: new Map(), flash: new Set(), fxPreview: [], glows: new Map(), mons: new Map(), items: new Map(), cam: null, dark: false, vig: 0, move: null };
   const steps = scene()?.steps || [];
   for (let i = 0; i <= upto && i < steps.length; i++) {
     const p = steps[i], no = Number(p.who), a = st.actors.get(no);
@@ -213,6 +220,10 @@ function simulate(upto) {
       st.actors.set(no, { at: warp || p.at, face: p.face || (a?.shown ? dirFrom(a.at, p.at) : 'front'), src: i, shown: true });
     } else if (p.do === 'hide' && a) a.shown = false;
     else if (p.do === 'act' && p.act === 'light') { if (p.on === false) st.light.delete(no); else st.light.set(no, Number(p.r) || 4); }
+    else if (p.do === 'act' && p.act === 'flashlight') { if (p.on === false) st.flash.delete(no); else st.flash.add(no); }   // 手電筒：預覽窗畫一道淡黃色的扇形
+    else if (p.do === 'play') {   // 自由行動：選到這一行時角色站在開始走的地方；之後的行，角色已經走到出口
+      if (i < upto && p.exit && a?.shown) st.actors.set(no, { at: p.exit, face: 'back', src: i, shown: true, noDrag: true });
+    }
     else if (p.do === 'act' && p.act === 'down') { if (p.on === false) st.down.delete(no); else st.down.set(no, { turn: p.turn || (p.cw ? 'cw' : 'ccw'), eye: p.eye || '' }); }
     else if (p.do === 'act' && p.act === 'sit' && a) {   // 坐下：附近有椅子就坐到椅子上；起身回到原本站的地方
       if (p.on === false) { st.sit.delete(no); if (a.seatFrom) { a.at = a.seatFrom; a.seatFrom = null; } a.onSeat = false; }
@@ -399,6 +410,12 @@ function draw() {
     g.addColorStop(0, 'rgba(255,226,150,.35)'); g.addColorStop(1, 'rgba(255,226,150,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(a.at[0] * C, a.at[1] * C, r * C, 0, Math.PI * 2); ctx.fill();
   }   // 後室黑幕：壓暗表示（遊戲裡只有燈照到的地方亮）
+  for (const no of st.flash) {   // 角色演出「手電筒」：淡黃色扇形＝照的方向和距離（js/story-kai.js 的 STORY_FLASHLIGHT：6.5 格、扇形 48°）
+    const a = st.actors.get(no); if (!a?.shown) continue;
+    const ang = { right: 0, front: Math.PI / 2, left: Math.PI, back: -Math.PI / 2 }[a.face] ?? Math.PI / 2, R = 6.5 * C, half = 24 * Math.PI / 180, x = a.at[0] * C, y = a.at[1] * C;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, 'rgba(255,228,160,.45)'); g.addColorStop(1, 'rgba(255,228,160,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, R, ang - half, ang + half); ctx.closePath(); ctx.fill();
+  }
   const actors = [...st.actors.entries()].filter(([, a]) => a.shown).sort((p, q) => p[1].at[1] - q[1].at[1]);
   const mons = [...st.mons.entries()].filter(([, x]) => x.shown), items = [...st.items.entries()].filter(([, x]) => x.shown);
   // 人、怪物、道具一起依腳底的高低排前後
@@ -428,7 +445,7 @@ function draw() {
     ctx.fillStyle = on ? '#ffd479' : '#ffb38a'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(x, y, on ? 7 : 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     label(pad(no) + ' ' + (c ? castName(c) : '？'), x, y - (SIZE - 14) * view.z - 6, on ? '#ffd479' : '#fff');
-    handles.push({ x, y, r: Math.max(12, 22 * view.z), cursor: 'grab', drag: p => { s.steps[a.src].at = p; }, step: a.src });
+    if (!a.noDrag) handles.push({ x, y, r: Math.max(12, 22 * view.z), cursor: 'grab', drag: p => { s.steps[a.src].at = p; }, step: a.src });   // 自由行動之後站在出口：要改就改那一行的出口
   }
   // 開關過的門：門上標「開」「關」（預覽窗的地圖不會真的把門打開）
   for (const d of st.doors.values()) { const [x, y] = toScreen(...d.at); label('🚪 ' + (d.open ? '開' : '關'), x, y, d.src === sel ? '#ffd479' : d.open ? '#a9f0c6' : '#ffb4a8'); }
@@ -452,6 +469,7 @@ function draw() {
   }
   // 特效範圍：選到特效那一行時顯示
   if (cur?.do === 'fx' && cur.box) drawFxBox(cur);
+  if (cur?.do === 'play') drawPlaySetup(cur);   // 自由行動：濃霧範圍、出口
   if (rubber) {   // 正在框特效範圍
     const [x1, y1] = toScreen(rubber.a[0], rubber.a[1]), [x2, y2] = toScreen(rubber.b[0], rubber.b[1]);
     ctx.save(); ctx.setLineDash([7, 5]); ctx.strokeStyle = '#ffd479'; ctx.lineWidth = 2; ctx.strokeRect(x1, y1, x2 - x1, y2 - y1); ctx.restore();
@@ -491,23 +509,38 @@ function drawCam(c, on, ghost) {
   }
   handles.push({ rect: [x0, y0, x1, y1], cursor: 'move', step: c.src, move: true, drag: (p, d) => { step.at = [r1(d.at[0] + p[0] - d.p0[0]), r1(d.at[1] + p[1] - d.p0[1])]; } });
 }
-function drawFxBox(step) {
-  const [bx, by, bw, bh] = step.box, [x0, y0] = toScreen(bx, by), [x1, y1] = toScreen(bx + bw, by + bh);
+function drawFxBox(step, key = 'box', text = '✨ 特效範圍（中心點發生）', color = '#ffd479') {
+  const [bx, by, bw, bh] = step[key], [x0, y0] = toScreen(bx, by), [x1, y1] = toScreen(bx + bw, by + bh);
   ctx.save(); ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 4.5; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
-  ctx.strokeStyle = '#ffd479'; ctx.lineWidth = 2; ctx.setLineDash([7, 5]); ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
-  ctx.fillStyle = 'rgba(255,212,121,.08)'; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); ctx.restore();
+  ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash([7, 5]); ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+  ctx.globalAlpha = .1; ctx.fillStyle = color; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); ctx.restore();
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  ctx.strokeStyle = '#ffd479'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx - 7, cy); ctx.lineTo(cx + 7, cy); ctx.moveTo(cx, cy - 7); ctx.lineTo(cx, cy + 7); ctx.stroke();
-  label('✨ 特效範圍（中心點發生）', x0 + 4, y0 - 6, '#ffd479', 'left');
-  const center = () => [step.box[0] + step.box[2] / 2, step.box[1] + step.box[3] / 2];
+  if (key === 'box') { ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx - 7, cy); ctx.lineTo(cx + 7, cy); ctx.moveTo(cx, cy - 7); ctx.lineTo(cx, cy + 7); ctx.stroke(); }
+  label(text, x0 + 4, y0 - 6, color, 'left');
+  const center = () => [step[key][0] + step[key][2] / 2, step[key][1] + step[key][3] / 2];
   for (const [x, y] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) {
     cornerHandle(x, y, true);
     handles.push({ x, y, r: 9, cursor: 'nwse-resize', step: sel, drag: p => {
       const [ccx, ccy] = center(), hw = Math.max(.3, Math.abs(p[0] - ccx)), hh = Math.max(.3, Math.abs(p[1] - ccy));
-      step.box = [r1(ccx - hw), r1(ccy - hh), r1(hw * 2), r1(hh * 2)];
+      step[key] = [r1(ccx - hw), r1(ccy - hh), r1(hw * 2), r1(hh * 2)];
     } });
   }
-  handles.push({ rect: [x0, y0, x1, y1], cursor: 'move', step: sel, move: true, drag: (p, d) => { step.box = [r1(d.box[0] + p[0] - d.p0[0]), r1(d.box[1] + p[1] - d.p0[1]), step.box[2], step.box[3]]; } });
+  handles.push({ rect: [x0, y0, x1, y1], cursor: 'move', step: sel, move: true, boxKey: key, drag: (p, d) => { step[key] = [r1(d.box[0] + p[0] - d.p0[0]), r1(d.box[1] + p[1] - d.p0[1]), step[key][2], step[key][3]]; } });
+}
+// 自由行動：四個濃霧範圍（箭頭＝往這邊走到底會從對面出來）、出口（門的圖示，可以拖）
+function drawPlaySetup(step) {
+  for (const [key, name, arrowText] of PLAY_FOGS) if (Array.isArray(step[key])) drawFxBox(step, key, '🌫️ ' + name + ' ' + arrowText, '#b8c4d0');
+  (step.opens || []).forEach((q, n) => {   // 能打開的門
+    const [x, y] = toScreen(...q);
+    ctx.fillStyle = '#ffd27a'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    label('🔓 能開的門' + (n + 1), x, y - 11, '#ffd27a');
+  });
+  if (step.exit) {
+    const [x, y] = toScreen(...step.exit);
+    ctx.fillStyle = '#7fe0a8'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    label('🚪 出口', x, y - 12, '#7fe0a8');
+    handles.unshift({ x, y, r: 12, cursor: 'grab', step: sel, drag: p => { step.exit = p; } });
+  }
 }
 
 // ---- 預覽窗的滑鼠：點位置、框範圍、拖曳、Alt＋中鍵移動畫面、Alt＋滾輪縮放 ----
@@ -528,7 +561,8 @@ cv.addEventListener('mousedown', e => {
   if (pick?.kind === 'box') { rubber = { a: p, b: p }; e.preventDefault(); return; }
   const hd = hitHandle(x, y); if (!hd) return;
   const step = scene().steps[hd.step];
-  drag = { h: hd, p0: p, at: step?.at && [...step.at], box: step?.box && [...step.box], moved: false };
+  const bk = hd.boxKey || 'box';   // 拖的是哪個範圍（特效範圍，或自由行動的濃霧）
+  drag = { h: hd, p0: p, at: step?.at && [...step.at], box: step?.[bk] && [...step[bk]], moved: false };
   nudge = step?.at ? step : null;   // 方向鍵微調的對象
   if (hd.step !== sel) flashRow(hd.step);
   e.preventDefault(); cv.focus();
@@ -597,8 +631,20 @@ function setPick(p) {
   $('pickBar').hidden = !p; if (p) $('pickBar').textContent = '👉 ' + p.label + '（按 Esc 取消）';
   renderSteps(); drawSoon();
 }
-function startPick(step, kind) {
+function startPick(step, kind, key) {
   const i = scene().steps.indexOf(step); if (i >= 0 && i !== sel) { sel = i; }
+  const no = '第 ' + String(i + 1).padStart(3, '0') + ' 行：';
+  if (step.do === 'play' && key && key !== 'at') {   // 自由行動：濃霧範圍、出口
+    const fog = PLAY_FOGS.find(f => f[0] === key);
+    if (fog) setPick({ kind: 'box', step, key, label: no + '在預覽窗的地圖上按住拖曳，框出' + fog[1] + '（往' + fog[2] + '走到底，會從對面的霧出來）', fn: b => { step[key] = b; } });
+    else if (key === 'opens') setPick({ kind: 'point', step, key, label: no + '在預覽窗的地圖上點一扇門：自由行動時按空白鍵就打得開（沒點到的門都是鎖住的）', fn: p => {
+      const d = nearDoorSpot(curMap(), p); if (!d) return;
+      const at = d.at.map(r1), list = step.opens || (step.opens = []);
+      if (!list.some(q => q[0] === at[0] && q[1] === at[1])) list.push(at);
+    } });
+    else setPick({ kind: 'point', step, key, label: no + '在預覽窗的地圖上點一下出口（點在出口那扇門的正前方）', fn: p => { step[key] = p; } });
+    return;
+  }
   if (kind === 'box') setPick({ kind: 'box', step, label: '第 ' + String(i + 1).padStart(3, '0') + ' 行：在預覽窗的地圖上按住拖曳，框出特效範圍', fn: b => { step.box = b; } });
   else setPick({ kind: 'point', step, label: '第 ' + String(i + 1).padStart(3, '0') + ' 行：在預覽窗的地圖上點一下，設定' + (step.do === 'cam' || step.do === 'camMove' ? '鏡頭位置（鏡頭的中心）' : (step.do === 'door' ? '要開關哪扇門（點門）' : MON_KINDS.has(step.do) ? '怪物位置（腳底）' : ITEM_KINDS.has(step.do) ? '道具位置' : '角色位置（腳底）')), fn: p => { const d = step.do === 'door' && nearDoorSpot(curMap(), p); step.at = d ? d.at.map(r1) : p; } });   // 開關門：對齊到最近那扇門的中心
 }
@@ -715,6 +761,8 @@ function problem(st) {   // 這一行哪裡還沒設定好（列表上標紅）
   if (st.do === 'sfxStop' && st.loop && st.src && !scene().steps.slice(0, scene().steps.indexOf(st)).some(x => x.do === 'sfx' && x.loop && x.src === st.src)) return '這一行前面沒有開過這個循環音效';
   if (st.do === 'door' && !nearDoorSpot(storyMaps.find(m => m.id === mapAt(scene().steps.indexOf(st))), st.at)) return '點的地方附近沒有門（後室木門這類可以開關的門）';
   if (st.do === 'mact' && st.act === 'move' && !st.at) return '還沒在地圖上點要走到哪';
+  if (st.do === 'play' && !st.exit) return '還沒在地圖上點出口（不設出口的話玩家走不出去）';
+  if (st.do === 'play' && ((!!st.fogL) !== (!!st.fogR) || (!!st.fogU) !== (!!st.fogD))) return '濃霧要成對（左右一對、上下一對），只有一邊的話不會繞圈';
   if (st.do === 'mshow' && !monOf(st.type)) return '還沒選怪物';
   if (st.do === 'ishow' && !propOf(st.id)) return '還沒選道具';
   if ((st.do === 'mhide' || st.do === 'mact') && !shownBy('mon', st.mon, scene().steps.indexOf(st))) return '上面沒有這個代號的「怪物出現」';
@@ -736,6 +784,7 @@ function rowLabel(st) {
   if (st.do === 'end' && st.title) extra = ' 「' + st.title + '」';
   if (st.do === 'map' && st.map) extra = ' ' + mapName(st.map);
   if (st.do === 'door') extra = ' ' + (st.open === false ? '關門' : '開門');
+  if (st.do === 'play') extra += (st.fogL && st.fogR ? ' 左右繞圈' : '') + (st.fogU && st.fogD ? ' 上下繞圈' : '') + (st.lamps !== false ? ' 壁燈' : '') + (st.opens?.length ? ' 能開的門×' + st.opens.length : '');
   if (st.do === 'glow') extra = ' [' + (codeOk(st.glow) ? pad(st.glow) : '??') + ']' + (st.on === false ? '（熄）' : '');
   if (MON_KINDS.has(st.do)) {
     const src = st.do === 'mshow' ? st : shownBy('mon', st.mon, scene().steps.indexOf(st));
@@ -794,10 +843,10 @@ function faceSel(st, title = '走到之後面向哪邊') {
   const s = h('select', { title, onchange: e => { if (e.target.value) st.face = e.target.value; else delete st.face; commit(); } }, FACES.map(([v, t]) => h('option', { value: v }, t)));
   s.value = st.face || ''; return s;
 }
-function pickBtn(st, text, kind = 'point') {
-  const set = kind === 'box' ? !!st.box : !!st.at;
-  return h('button', { type: 'button', class: 'pick' + (set ? '' : ' unset') + (pick?.step === st ? ' active' : ''), title: set ? (kind === 'box' ? '範圍：' + st.box.join(', ') : '位置：' + st.at.join(', ')) + '（點一下重新設定；也可以在地圖上直接拖）' : '點一下，再到預覽窗的地圖上' + (kind === 'box' ? '框範圍' : '點位置'),
-    onclick: e => { e.stopPropagation(); if (pick?.step === st) setPick(null); else startPick(st, kind); } }, (set ? '✔ ' : '') + text);
+function pickBtn(st, text, kind = 'point', key = kind === 'box' ? 'box' : 'at') {   // key：設定存在哪個欄位（自由行動的濃霧、出口用自己的欄位）
+  const set = Array.isArray(st[key]);
+  return h('button', { type: 'button', class: 'pick' + (set ? '' : ' unset') + (pick?.step === st && pick?.key === key ? ' active' : ''), title: set ? (kind === 'box' ? '範圍：' : '位置：') + st[key].join(', ') + '（點一下重新設定；也可以在地圖上直接拖）' : '點一下，再到預覽窗的地圖上' + (kind === 'box' ? '框範圍' : '點位置'),
+    onclick: e => { e.stopPropagation(); if (pick?.step === st && pick?.key === key) setPick(null); else startPick(st, kind, key); } }, (set ? '✔ ' : '') + text);
 }
 function fileBtn(st) {
   const name = st.src ? st.src.split('/').pop() : '';
@@ -829,7 +878,7 @@ function controls(st) {
     case 'move': return [codeIn(st), pickBtn(st, '角色位置'), msIn(st, '等待時間（ms）：走過去花多久（0＝直接出現在那裡）'), faceSel(st, '走的途中、走到之後都面向這邊；自動＝照走的方向'),
       h('span', { title: '勾起來：不等他走到，下一行馬上接著跑（路人在背景慢慢走、好幾個人同時走）' }, check(st, 'nowait', '不等走到'))];
     case 'act': {
-      const pickAct = h('select', { title: '小跳：跳一下；持槍、倒地（用正面的圖，可選逆時針、順時針 90 度、180 度、0 度）、集氣、受傷、坐下（附近有椅子就坐到椅子上，面向、遮擋跟遊戲一樣；沒有椅子：要先在角色出現、角色位置設好面向，有畫那個方向的坐下圖才會坐）、光源（身上發光，照亮幾格；開了「後室黑幕」才看得出來）、滴血（跟著走過的路晚 0.3 秒滴到地上）、顫抖（上下左右不規則地抖，一陣強一陣弱；1～5 級）：勾「開」開始，再加一行取消勾選就停；走路、跑步、慢走：之後「角色位置」走路時，腳步看起來是普通、快（1.25 倍）、慢（0.25 倍）；走多久還是照角色位置的 ms', onchange: e => {
+      const pickAct = h('select', { title: '小跳：跳一下；持槍、倒地（用正面的圖，可選逆時針、順時針 90 度、180 度、0 度）、集氣、受傷、坐下（附近有椅子就坐到椅子上，面向、遮擋跟遊戲一樣；沒有椅子：要先在角色出現、角色位置設好面向，有畫那個方向的坐下圖才會坐）、光源（身上發光，照亮幾格；開了「後室黑幕」才看得出來）、手電筒（朝面向的方向照出扇形光；自由行動時跟著滑鼠或走的方向）、滴血（跟著走過的路晚 0.3 秒滴到地上）、顫抖（上下左右不規則地抖，一陣強一陣弱；1～5 級）：勾「開」開始，再加一行取消勾選就停；走路、跑步、慢走：之後「角色位置」走路時，腳步看起來是普通、快（1.25 倍）、慢（0.25 倍）；走多久還是照角色位置的 ms', onchange: e => {
         st.act = e.target.value;
         if (WALK_ACTS.has(st.act)) delete st.on; else if (st.act !== 'hop' && st.on == null) st.on = true;
         if (st.act === 'light') { if (st.r == null) st.r = 4; } else delete st.r;
@@ -853,6 +902,18 @@ function controls(st) {
     }
     case 'mshow': return [monCode(st), listSel(st, 'type', MONS, '（選怪物）', '哪一種怪物（怪物編輯器裡的）'), pickBtn(st, '怪物位置'), monFaceSel(st, [['', '正面'], ['left', '朝左'], ['right', '朝右']])];
     case 'door': return [pickBtn(st, '門的位置'), check(st, 'open', '開', true)];
+    case 'play': {   // 自由行動：操控誰、出口、四個濃霧範圍（設好的可以按 ✕ 拿掉）、壁燈、自言自語
+      const fogs = PLAY_FOGS.map(([key, name, arrowText]) => [pickBtn(st, arrowText + '霧', 'box', key),
+        Array.isArray(st[key]) ? h('button', { type: 'button', title: '拿掉' + name, onclick: e => { e.stopPropagation(); delete st[key]; commit(); } }, '✕') : null]);
+      const line = (key, title) => h('input', { type: 'text', value: st[key] || '', placeholder: PLAY_LINES[key], title, style: 'width:110px',
+        onchange: e => { const v = e.target.value.trim(); if (v) st[key] = v; else delete st[key]; commit(); } });
+      const opens = (st.opens || []).map((q, n) => h('button', { type: 'button', title: '能打開的門（' + q.join(', ') + '）：點一下拿掉', onclick: e => { e.stopPropagation(); st.opens.splice(n, 1); if (!st.opens.length) delete st.opens; commit(); } }, '🔓' + (n + 1) + ' ✕'));
+      const addOpen = h('button', { type: 'button', class: 'pick' + (pick?.step === st && pick?.key === 'opens' ? ' active' : ''), title: '點一下，再到地圖上點一扇門：自由行動時按空白鍵就打得開、可以走過去（沒點到的門都是鎖住的，會自言自語）',
+        onclick: e => { e.stopPropagation(); if (pick?.step === st && pick?.key === 'opens') setPick(null); else startPick(st, 'point', 'opens'); } }, '＋能開的門');
+      return [codeIn(st, '誰', 'who', '玩家操控幾號角色（演出者列表左邊的數字）'), pickBtn(st, '出口', 'point', 'exit'), addOpen, ...opens, ...fogs.flat(),
+        h('span', { title: '勾起來：地圖上的木柱吊燈一開始是暗的，角色走近才亮（亮了不會熄）' }, check(st, 'lamps', '壁燈走近才亮', true)),
+        line('lock', '第一次試著開鎖住的門時說的話（空白＝預設）'), line('lockAgain', '同一扇門再開一次時說的話（空白＝預設）'), line('loop', '第一次被濃霧送回來、走出霧時說的話（空白＝預設）')];
+    }
     case 'mhide': return [monCode(st)];
     case 'mact': {
       const pickAct = h('select', { title: '攻擊：朝面向的那邊揮一下；移動：走到地圖上點的位置（會等走到才跑下一行）；死亡：倒下、變黑、消失', onchange: e => { st.act = e.target.value; if (st.act === 'move' && st.ms == null) st.ms = 1000; commit(); } }, MON_ACTS.map(([v, t]) => h('option', { value: v }, t)));
@@ -939,6 +1000,7 @@ function addStep(kind) {
   if (kind === 'say') openSay(st);
   else if (['cam', 'camMove', 'show', 'move', 'mshow', 'ishow', 'door', 'glow'].includes(kind)) startPick(st, 'point');
   else if (kind === 'fx') startPick(st, 'box');
+  else if (kind === 'play') startPick(st, 'point', 'exit');
 }
 function removeStep(i) {
   const s = scene(); s.steps.splice(i, 1);
@@ -1175,14 +1237,17 @@ $('resetFile').onclick = () => {
   localStorage.removeItem(KAI_STORE); DraftSync.forget(KAI_STORE); loadData(true); sel = scene()?.steps.length ? 0 : -1; castSel = null; view.fitFor = null; renderAll(); drawSoon(); status('已從檔案重新載入。');
 };
 // 專案檔在編輯器開著的時候被改過了（例如 Claude 回覆了特效留言）：提醒重新整理，修改會自動合併保留
-const FILE_AT_LOAD = JSON.stringify(typeof STORY_KAI !== 'undefined' ? STORY_KAI : {});
+// fileKnown＝這頁知道的專案檔內容：打開時讀到的；按「💾 存到專案」存好後換成剛存的那份（不然存完再改、切回這頁會誤報）
+const parseKai = t => JSON.stringify(new Function(t.replace('const STORY_KAI =', 'return ').replace(/;\s*$/, ''))());
+let fileKnown = JSON.stringify(typeof STORY_KAI !== 'undefined' ? STORY_KAI : {});
+function markKaiSaved() { try { fileKnown = parseKai(storyKaiExportText()); } catch (_) {} }   // 劇情編輯器（改）.html 的 ProjectSave.attach（onSaved）存好後呼叫
 async function askReloadIfStale() {
   if (location.protocol === 'file:') return;
   try {
     const text = await (await fetch('data/story-kai.js?t=' + Date.now(), { cache: 'no-store' })).text();
-    const parse = t => JSON.stringify(new Function(t.replace('const STORY_KAI =', 'return ').replace(/;\s*$/, ''))());
+    const parse = parseKai;
     const now = parse(text);
-    if (now === FILE_AT_LOAD) return;
+    if (now === fileKnown) return;
     // 檔案跟這頁現在的內容一樣（例如剛按 💾 存到專案）：不是別人改的，不用重新整理
     try { if (now === parse(storyKaiExportText())) return; } catch (_) {}
   } catch (_) { return; }

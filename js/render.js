@@ -58,7 +58,9 @@ function drawObstacle(o) {
   if (o.rockFlashT > 0 && typeof drawRockFlash === 'function') drawRockFlash(ctx, o);   // 地圖上的石頭被打中：閃白（js/rocks.js）
   if (o.ore && typeof drawOreGlow === 'function') inStamp((gx, gy, gw, gh) => drawOreGlow(ctx, o, gx, gy, gw, gh));   // 被照亮時結晶發出紫光（js/ore.js）
   // 手槍打中異質礦：礦石的形狀閃一下白（ORE_GUN_FLASH 毫秒內淡掉）
-  const gunFlash = o.ore && o.gunFlashAt ? 1 - (performance.now() - o.gunFlashAt) / ORE_GUN_FLASH.ms : 0;
+  // 記下的閃白時間比「現在」還晚＝這是接續作戰前存下來的舊時間（重新載入後計時從 0 重算），直接當作已經閃完，不然礦石會一直白
+  if (o.gunFlashAt && performance.now() < o.gunFlashAt) delete o.gunFlashAt;
+  const gunFlash = o.ore && o.gunFlashAt ? Math.min(1, 1 - (performance.now() - o.gunFlashAt) / ORE_GUN_FLASH.ms) : 0;
   if (gunFlash > 0 && typeof flashSprite === 'function') {
     const im = t ? tileImage(t) : img;
     const sil = im && im.complete !== false && (im.naturalWidth || im.width) ? flashSprite(im, '#ffffff') : null;
@@ -377,13 +379,14 @@ function monsterWalkFrame(e) {
     if (Math.abs(mdx) > Math.abs(mdy) * .9) { e.animSide = true; e.faceRight = mdx > 0; }
     else if (Math.abs(mdy) > Math.abs(mdx) * 1.1) e.animSide = false;
   }
+  if (e.rwPose) { e.faceRight = e.rwPose.faceRight; e.animSide = e.rwPose.animSide; if (e.rwPose.showBack != null) e.showBack = e.rwPose.showBack; }   // 最終 BOSS 的時間倒帶：照那一刻的面向，倒著移動像倒退走（js/final-fight.js）
   const walking = (e.walkUntil || 0) > now && !(e.stunT > 0);
   const step = Math.floor((e.walkDist || 0) / (e.ch && e.ch.state === 'charge' ? 20 : e.walkStride || 10));   // 衝刺時步伐大一點；walkStride：體型大的怪物步伐也大（大夯吉寶，js/elite-cap-king.js）
   const lazy = !e.ch || e.ch.state === 'idle' || e.ch.state === 'wander';   // 沒在追人的時候
   if (f.walkBack && e.behavior === 'charger') {   // 鳥頭人：往畫面上方走露出背面；守衛（faceBack）背對玩家看著核心
     if (e.faceBack) e.showBack = true;
     else if (!walking) e.showBack = false;   // 停下來就轉回正面（發呆轉眼睛、蓄力瞪人）
-    else if (moved > .15 && moved < 20 && !(e.knockT > 0)) e.showBack = mdy < -Math.abs(mdx) * .3 ? true : mdy > Math.abs(mdx) * .3 ? false : e.showBack;
+    else if (!e.rwPose && moved > .15 && moved < 20 && !(e.knockT > 0)) e.showBack = mdy < -Math.abs(mdx) * .3 ? true : mdy > Math.abs(mdx) * .3 ? false : e.showBack;
     // 背面站姿圖比正面窄：照原圖比例畫（natural），不要被撐寬
     if (e.showBack) return { file: walking && !e.faceBack ? f.walkBack[step % f.walkBack.length] : f.back, flip: !!e.faceRight === (f.backFacing === 'left'), natural: true };
   }
@@ -1100,6 +1103,8 @@ function draw() {
   if (typeof drawDoorLock === 'function') for (const d of mapDoors) if (!d.open && doorLocked(d)) sortables.push({ floor: stampDrawFloor(d.stamp), y: d.y + 1.5, draw: () => drawDoorLock(ctx, d) });   // 門上的鎖鏈、大鎖（js/doors.js）：緊接在門後面畫   // 畫在牆、物品上的塗鴉：緊接在那個東西之後畫
   for(const core of G.cores) if(!core.dead && !core.hidden && !core.carried && enemyVisible(core)) sortables.push({who:core,floor:looseFloor(core),y:core.y+23,draw:()=>wadeDraw0(core,'core',()=>drawCore(core))});   // 泡在深水裡：水面以下半透明（js/pool-tide.js 的 poolCoreWade）
   if (typeof fogTreeSortables === 'function') fogTreeSortables(sortables);   // 霧樹（js/fog.js）
+  if (typeof finalFightSortables === 'function') finalFightSortables(sortables);   // 最終 BOSS 戰：地板裂開的表演、地上的落石碎塊（js/final-fight.js）
+  if (typeof finalBossSortables === 'function') finalBossSortables(sortables);   // 最終 BOSS：飄在台北車站大廳中心的雙蛇核心（js/final-boss.js）
   if (typeof vineSortables === 'function') vineSortables(sortables);   // 垂吊藤蔓（js/vines.js）
   if (typeof leafPileSortables === 'function') leafPileSortables(sortables);   // 樹葉堆（js/leaf-piles.js）
   if (typeof chickenSortables === 'function') chickenSortables(sortables);   // 森林的雞（含溫特抱著的；js/chickens.js）
@@ -1112,7 +1117,7 @@ function draw() {
     : typeof escalatorRiderKey === 'function' ? escalatorRiderKey(a, y) : { floor: visualFloor(a), band: DRAW_BAND.obj, y };
   for (const t of G.towers) sortables.push({ who: t, ...actorDrawKey(t, t.y + 17, t.sitting ? seatDrawY(t.sitting) : null), draw: () => wadeDraw(t, 'char', () => drawTower(t)) });
   for (const npc of G.npcs) { const bedY = npc.id === 'ball' && typeof ballSortY === 'function' ? ballSortY(npc) : null; sortables.push({ who: npc, ...actorDrawKey(npc, npc.y + 17, npc.sitting ? seatDrawY(npc.sitting) : bedY), draw: () => wadeDraw(npc, 'char', () => { drawWanderer(npc); if (npc.carryItem && typeof drawDogCarry === 'function') drawDogCarry(ctx, npc); }) }); }   // carryItem：球球嘴裡叼著、要送去給溫特或嚮導的東西（js/ground-items.js、js/rescue-dog.js）   // 球球睡在床上：用床底排（js/ball-poses.js）
-  for (const e of G.enemies) if ((enemyVisible(e) || e.ratKing) && e.behavior !== 'moth') sortables.push({ who: e, ...actorDrawKey(e, e.y + 13, null), draw: () => wadeDraw(e, 'enemy', () => { if (e.dummy && typeof drawSandbag === 'function') { drawSandbag(ctx, e); return; } if (e.frenzy && typeof drawFrenzyAura === 'function') drawFrenzyAura(ctx, e); drawEnemy(e); }) });   // 狂暴的異質體腳下冒紅光
+  for (const e of G.enemies) if ((enemyVisible(e) || e.ratKing) && e.behavior !== 'moth' && !e.finalBoss && !e.finalPillar) sortables.push({ who: e, ...actorDrawKey(e, e.y + 13, null), draw: () => wadeDraw(e, 'enemy', () => { if (e.dummy && typeof drawSandbag === 'function') { drawSandbag(ctx, e); return; } if (e.frenzy && typeof drawFrenzyAura === 'function') drawFrenzyAura(ctx, e); drawEnemy(e); }) });   // 狂暴的異質體腳下冒紅光
   if (typeof hangiCapSortables === 'function') hangiCapSortables(sortables);   // 順順宮帽：跟角色一起排前後（js/hangi-bao.js）
   if (typeof burrowingMouseSortables === 'function') burrowingMouseSortables(sortables);
   if (typeof ratKingSortables === 'function') ratKingSortables(sortables);   // 花蓮老鼠王的手、被撞飛的本體（js/rat-king.js）   // 獨立手洞依落點排序，不跟著本體漂移
@@ -1248,6 +1253,7 @@ function draw() {
     else if (typeof ladderNearPlayer === 'function' && ladderNearPlayer()) { const l = ladderNearPlayer(); drawInteractPrompt(l.x, l.topY - 6, LADDER.prompt); }   // 坐救生圈到梯子底下：「爬梯子」（js/swim-ring.js）
     else if (typeof poolPlatformNearPlayer === 'function' && poolPlatformNearPlayer()) { const q = poolPlatformNearPlayer(); drawInteractPrompt(q.x, q.y - 6, POOL_PLATFORM.prompt); }   // 坐救生圈到抽水機平台旁邊：「上岸」（js/pool-platform.js）
     else if (typeof trackJumpSpot === 'function' && trackJumpSpot()) drawInteractPrompt(G.player.x, G.player.y - 40, trackJumpSpot().label);   // 捷運軌道邊：【跳下】【跳上】（js/mrt-track.js）
+    else if (typeof crackJumpSpot === 'function' && crackJumpSpot()) drawInteractPrompt(G.player.x, G.player.y - 40, crackJumpSpot().label);   // 地板裂縫邊：【跳下】【跳上】（js/crack-jump.js）
     else if (typeof poolPlatformJumpSpot === 'function' && poolPlatformJumpSpot()) { const q = poolPlatformJumpSpot(); drawInteractPrompt(q.x, q.y - CELL / 2, POOL_PLATFORM.jump.prompt); }   // 站在抽乾的平台邊上：跳下去（js/pool-platform.js）
     else if (typeof swimRingShoreSpot === 'function' && swimRingShoreSpot()) { const q = swimRingShoreSpot(); drawInteractPrompt(q.x, q.y - CELL / 2, SWIM_RING.shorePrompt); }   // 坐救生圈划到深水區邊上：收起泳圈（js/swim-ring.js）
     else if (typeof poolPlatformLeaveSpot === 'function' && poolPlatformLeaveSpot()) { const q = poolPlatformLeaveSpot(); drawInteractPrompt(q.x, q.y - CELL / 2, POOL_PLATFORM.leavePrompt); }
@@ -1321,6 +1327,10 @@ function draw() {
   if (typeof redrawOverUnderMap === 'function') redrawOverUnderMap(ctx, sortables.concat(mothItems));   // 站在亮處、身體伸進空格的怪物、人、建築：在空格那一塊再畫一次，底圖才會在它們下面；飛在空中的（人面蝶、人面蝶后含手上的核心和抓著的人）不管亮暗都不會被底圖蓋住（js/under-map.js）
   // 人面蝶后體型大、飛得高，身體常常一半在亮處一半在暗處：看牠正下方的影子亮不亮，亮就整隻畫在黑幕上面，暗就整隻留在黑幕裡（js/moth-boss.js）
   for (const it of mothItems) if (it.who.mothBoss && (isVisible(it.who.x, it.who.y) || (it.who.mb && it.who.mb.intro))) it.draw();   // 出場演出中（mb.intro）：不管亮暗都整隻畫在黑幕上面
+  if (typeof drawFinalFightFx === 'function') drawFinalFightFx(ctx);
+  if (typeof drawFinalPillarFx === 'function') drawFinalPillarFx(ctx);   // 核心柱的防護罩（js/final-pillar.js）   // 最終 BOSS 戰：招式預告、紫晶、落石、熄燈、蛇眼（js/final-fight.js）
+  if (typeof drawFinalStageClocks === 'function') drawFinalStageClocks(ctx);   // 最終關卡：打破的核心倒帶長回來前的時鐘（js/final-stage.js）
+  if (typeof drawFinalBossGlow === 'function') drawFinalBossGlow(ctx);   // 最終 BOSS 核心的紫光：畫在黑幕上面，暗處也看得到（js/final-boss.js）
   if (typeof drawMapGlow === 'function') drawMapGlow(ctx);   // 設成「發光」的地圖物件：畫在黑幕上面，暗處也亮（js/maploader.js）
   if (typeof drawMrtBoardGlow === 'function') drawMrtBoardGlow(ctx);   // 捷運時間牌的 LED 字：畫在黑幕上面，暗處也發光（js/mrt-time-board.js）
   for (const f of G.effects) if (f.hammerHit) drawHammerHit(ctx, f);   // 拆除建築的槌子＋白光：畫在黑幕上面，暗處也看得清楚（js/attack-fx.js）
@@ -1449,6 +1459,8 @@ function draw() {
   drawBerserkFxScreen(ctx, cv);   // 哨兵汙染偏高：畫面四周紫色暗角；暴走瞬間閃暗紅
   if (typeof drawSmilerScreenFlash === 'function') drawSmilerScreenFlash(ctx, cv);   // 被 Smiler 咬：畫面邊框閃紅（js/smiler.js）
   drawBaseHpTopBar(ctx, cv);   // 戰鬥區域：畫面最上方的基地血條
+  if (typeof drawFinalStageHud === 'function') drawFinalStageHud(ctx, cv);
+  if (typeof drawFinalFightScreen === 'function') drawFinalFightScreen(ctx, cv);   // 最終 BOSS 戰：變灰、時鐘、BOSS 血條（js/final-fight.js）   // 最終關卡：倒數、核心已破幾顆（js/final-stage.js）
   if (typeof drawBossCinemaBars === 'function') drawBossCinemaBars(ctx, cv);   // BOSS 出場演出的上下黑邊（js/boss-cinema.js）；畫在橫幅底下
   if (typeof drawCoreBossUI === 'function') drawCoreBossUI(ctx, cv);   // 異質核心的 BOSS 血條、甦醒大橫幅（js/core-frenzy.js）
   if (typeof drawPoolTideNotice === 'function') drawPoolTideNotice(ctx, cv);   // 池核：「水位即將上升／下降……」（js/pool-tide.js）

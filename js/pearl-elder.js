@@ -115,7 +115,7 @@ function seedPearlElder() {
   e.reward = Math.round(e.reward * P.rewardMul); e.crystals = Math.round((e.crystals ?? 4) * P.crystalMul);
   e.drawWidth = Math.round(base.width * P.scale); e.drawHeight = Math.round(base.height * P.scale);
   e.speed = base.speed * P.speedMul;
-  e.knockMul = 0; e.staggerTime = 0; e.unpushable = true; e.noHitSquash = true;   // 推不動、不硬直
+  e.knockMul = 0; e.staggerTime = 0; e.unpushable = true; e.noHitSquash = true; e.wide = true;   // 推不動、不硬直；大型怪物：一格的門口、捷運車廂過不去
   // 散射走珍珠小童的噴珍珠（js/pearl-kid.js 的 firePearls）：顆數、角度、速度、射程換成大童的
   e.shooterCfg = { ...validShooterCfg(base.shooter), pearlCount: S.count, pearlSpread: S.spread, pearlSpeed: S.speed, shootRange: S.range, windup: S.windup, cooldown: S.cooldown, hover: P.hover };
   e.home = { x, y };
@@ -148,7 +148,7 @@ function pearlBossWake(e) {
   const top = e.y - e.slimeLift - e.drawHeight * .6;
   for (let i = 0; i < 3; i++) G.effects.push({ ring: true, x: e.x, y: top, r: 8 + i * 6, r2: 100 + i * 36, life: .45 + i * .15, life0: .45 + i * .15, color: i ? '#f1dcff' : '#ffffff' });
   bossImpact(e.x, e.y, 7, .05);
-  if (typeof sfxAt === 'function') bossSfxAt('pearlHurt', e.x, e.y, 1.8, 'pearl-elder-wake');
+  if (typeof sfxAt === 'function') bossSfxAtK('PEARL_ELDER', 'pearlHurt', e.x, e.y, 1.8, 'pearl-elder-wake');
 }
 // ---- 閉殼：掉到地上、開始降珍珠 ----
 function pearlBossClose(e) {
@@ -169,7 +169,7 @@ function pearlBossRammed(e, bp, speed) {
   flashCrit('-' + dmg, e.x, e.y - e.drawHeight * .6, true);
   flash('撞開貝殼！', e.x, e.y - e.drawHeight - 10, '#fff2b0');
   bossImpact(e.x, e.y, 10, .08);
-  if (typeof sfxAt === 'function') { sfxAt('knock2', e.x, e.y, 1.3, 'pearl-elder-ram'); bossSfxAt('pearlHurt', e.x, e.y, 1.4, 'pearl-elder-ram2'); }
+  if (typeof sfxAt === 'function') { sfxAt('knock2', e.x, e.y, 1.3, 'pearl-elder-ram'); bossSfxAtK('PEARL_ELDER', 'pearlHurt', e.x, e.y, 1.4, 'pearl-elder-ram2'); }
   shatterBigPearl(bp);
 }
 // ---- 被爆炸炸到：閉著的貝殼被炸開（油桶、地雷、自爆史萊姆、希奧妮大招…呼叫 blastWalls 的地方一起呼叫）----
@@ -179,7 +179,7 @@ function pearlBossBlast(x, y, R) {
     if (!e.pk || e.pk.state !== 'shell' || Math.hypot(e.x - x, e.y - y) > R + e.drawWidth * .3) continue;
     pearlBossSet(e, 'open'); e.pk.grace = PEARL_ELDER.shell.grace; e.pk.cd = Math.min(e.pk.cd, .6);
     flash('炸開貝殼！', e.x, e.y - e.drawHeight - 10, '#fff2b0');
-    if (typeof sfxAt === 'function') bossSfxAt('pearlHurt', e.x, e.y, 1.4, 'pearl-elder-blast');
+    if (typeof sfxAt === 'function') bossSfxAtK('PEARL_ELDER', 'pearlHurt', e.x, e.y, 1.4, 'pearl-elder-blast');
   }
 }
 // 核心腳下的腐蝕痕跡：抱在身上時收掉（不然會留在甦醒的地方），掉到地上時在落點重新鋪上（js/anomalous-core.js 的 wakeCore 做的那一攤）
@@ -571,7 +571,7 @@ function pearlFallHitSentry(t, dmg) {
   t.hp = Math.max(0, t.hp - d);
   t.hitT = Math.max(t.hitT || 0, .2);
   flash('-' + Math.round(d), t.x, t.y - 30, '#ff8f8f');
-  if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+  if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '被' + PEARL_ELDER.name + '的珍珠砸中'); }
 }
 
 // ---- 大珍珠 ----
@@ -702,7 +702,7 @@ function bigPearlShotTarget(p, aim, aimAng, bestD, bestOnBody) {
   let pick = null;
   for (const bp of G.bigPearls || []) {
     const d = Math.hypot(bp.x - p.x, bp.y - p.y) || 1;
-    if (d > PLAYER_ATK.range * CELL) continue;
+    if (d > playerGun().range * CELL) continue;
     const body = bigPearlBody(bp);
     if (!isLit(bp.x, bp.y) && !isLit(body.x, body.y) && d > CELL * 3) continue;
     const ex = bp.x - (bp.x - p.x) / d * (bp.r + 4), ey = bp.y - (bp.y - p.y) / d * (bp.r + 4);   // 看靠溫特這一側的邊（不然線會被這顆自己擋住）
@@ -771,7 +771,7 @@ function bigPearlCatch(pl) {
 function updatePearlElder(dt) {
   if (!G.pearlFalls) G.pearlFalls = [];
   if (!G.bigPearls) G.bigPearls = [];
-  for (const f of G.pearlFalls) { f.t -= dt; f.spin += dt * 6; if (f.t <= 0) pearlFallImpact(f); }
+  for (const f of G.pearlFalls) { const k = (typeof timeScaleAt === 'function' ? timeScaleAt(f.x, f.y) : 1); f.t -= dt * k; f.spin += dt * 6 * k; if (f.t <= 0) pearlFallImpact(f); }   // 時間泥沼（js/final-fight.js）裡的珍珠慢慢掉
   G.pearlFalls = G.pearlFalls.filter(f => f.t > 0);
   for (const bp of [...G.bigPearls]) { stepBigPearl(bp, dt); if (!bp.gone) bigPearlSeparate(bp); }
   updatePearlBeads(dt);
@@ -792,7 +792,7 @@ function pearlBossDown(e) {
   }
   for (const bp of [...(G.bigPearls || [])]) shatterBigPearl(bp);
   G.pearlFalls = [];
-  if (typeof sfxAt === 'function') bossSfxAt('pearlElderDeath', e.x, e.y, 2.2, 'monster-death');   // 先大聲播；game.js 接著用同一個來源播的那聲會被 70ms 去重吃掉
+  if (typeof sfxAt === 'function') bossSfxAtK('PEARL_ELDER', 'pearlElderDeath', e.x, e.y, 2.2, 'monster-death');   // 先大聲播；game.js 接著用同一個來源播的那聲會被 70ms 去重吃掉
   systemNotice(e.eliteName + '倒下了！', true);
   if (typeof coreBanner === 'function') coreBanner(e.eliteName + '倒下了', '', '#f4d9ff');   // 不提示核心可以打了
   bossImpact(e.x, e.y, 10, .08);

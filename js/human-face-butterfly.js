@@ -84,19 +84,83 @@ function mothNearestFloor(e) {
   }
   return null;
 }
+// ---- 碰撞格（牆、樹叢這類紅格）：人面蝶可以「飛過去」，但不會停在上面 ----
+// 以前繞著人飛、逃跑時的目的地可能剛好落在牆裡，牠就停在碰撞格上面飛來飛去（F307 的森林邊很明顯）。
+// 現在：目的地一律挑不是牆的地方；路上經過牆照樣飛得過去。
+function mothOverWall(e, x, y) {
+  const [c, r] = cellAt(x, y);
+  if (!inGrid(c, r)) return false;
+  return typeof wallAt === 'function' ? wallAt(actorFloor(e), c, r) : isWall(c, r);
+}
+const mothCanRest = (e, x, y) => mothCanFly(x, y) && !mothOverWall(e, x, y);
+// (x, y) 在牆裡：改成離它最近、可以停的格子中心；maxR 格內都找不到就回傳 fallback
+function mothOpenSpot(e, x, y, maxR = 6, fallback = null) {
+  if (mothCanRest(e, x, y)) return [x, y];
+  const [ec, er] = cellAt(x, y);
+  for (let R = 1; R <= maxR; R++) {
+    let best = null, bestD = Infinity;
+    for (let r = er - R; r <= er + R; r++) for (let c = ec - R; c <= ec + R; c++) {
+      if (Math.max(Math.abs(c - ec), Math.abs(r - er)) !== R) continue;
+      const [cx, cy] = center(c, r);
+      if (!mothCanRest(e, cx, cy)) continue;
+      const d = Math.hypot(cx - x, cy - y);
+      if (d < bestD) { bestD = d; best = [cx, cy]; }
+    }
+    if (best) return best;
+  }
+  return fallback || [x, y];
+}
+// 離人面蝶自己最近、又在 target 身邊 range 像素內的空地（格子中心）；找不到回傳 null
+function mothNearOpen(e, target, range, maxR = 8) {
+  const [ec, er] = cellAt(e.x, e.y);
+  for (let R = 1; R <= maxR; R++) {
+    let best = null, bestD = Infinity;
+    for (let r = er - R; r <= er + R; r++) for (let c = ec - R; c <= ec + R; c++) {
+      if (Math.max(Math.abs(c - ec), Math.abs(r - er)) !== R) continue;
+      const [cx, cy] = center(c, r);
+      if (Math.hypot(cx - target.x, cy - target.y) > range || !mothCanRest(e, cx, cy)) continue;
+      const d = Math.hypot(cx - e.x, cy - e.y);
+      if (d < bestD) { bestD = d; best = [cx, cy]; }
+    }
+    if (best) return best;
+  }
+  return null;
+}
 // 逃跑方向：繞一圈試 16 個方向，挑「飛得過去的距離」最長、終點離威脅最遠的（不會往地圖外的空白區逃）
+// 終點只算「不是牆」的地方（中途可以飛過牆）；回傳 { ang, x, y }，x, y＝要逃到的點
 function mothFleeAngle(e, from, D) {
-  let best = null, bestScore = -Infinity;
   const base = Math.atan2(e.y - from.y, e.x - from.x);
+  // 先挑「一路都不用越過牆」的方向（逃得出 1.5 格以上才算），這樣逃跑不會穿進牆裡、停在牆上方；
+  // 四周都被牆擋住才用下面越牆的挑法
+  let clear = null, clearScore = -Infinity;
   for (let i = 0; i < 16; i++) {
     const ang = base + i * Math.PI / 8;
     let reach = 0;
-    for (let t = 10; t <= D; t += 10) { if (!mothCanFly(e.x + Math.cos(ang) * t, e.y + Math.sin(ang) * t)) break; reach = t; }
+    for (let t = 10; t <= D; t += 10) { if (!mothCanRest(e, e.x + Math.cos(ang) * t, e.y + Math.sin(ang) * t)) break; reach = t; }
+    if (reach < CELL * 1.5) continue;
     const ex = e.x + Math.cos(ang) * reach, ey = e.y + Math.sin(ang) * reach;
     const score = reach * 1.5 + Math.hypot(ex - from.x, ey - from.y);
-    if (score > bestScore) { bestScore = score; best = ang; }
+    if (score > clearScore) { clearScore = score; clear = { ang, x: ex, y: ey }; }
   }
-  return best ?? base;
+  if (clear) return clear;
+  let best = null, bestScore = -Infinity;
+  for (let i = 0; i < 16; i++) {
+    const ang = base + i * Math.PI / 8;
+    let reach = 0, open = -1;
+    for (let t = 10; t <= D; t += 10) {
+      const px = e.x + Math.cos(ang) * t, py = e.y + Math.sin(ang) * t;
+      if (!mothCanFly(px, py)) break;
+      reach = t;
+      if (!mothOverWall(e, px, py)) open = t;   // 這方向上最遠、不在牆裡的點
+    }
+    if (open < 0) continue;   // 這方向一路都是牆：不往這邊逃
+    const ex = e.x + Math.cos(ang) * open, ey = e.y + Math.sin(ang) * open;
+    const score = open * 1.5 + Math.hypot(ex - from.x, ey - from.y);
+    if (score > bestScore) { bestScore = score; best = { ang, x: ex, y: ey }; }
+  }
+  if (best) return best;
+  const [x, y] = mothOpenSpot(e, e.x + Math.cos(base) * D, e.y + Math.sin(base) * D, 8, [e.x, e.y]);   // 每個方向都只有牆：飛到最近的空地
+  return { ang: base, x, y };
 }
 // 往 (x, y) 飛（直線、不尋路；路線左右微微晃）。到了回傳 true
 function mothFlyToward(e, x, y, dt, mul = 1) {
@@ -181,8 +245,8 @@ function mothThink(e, dt) {
     if (from) {
       const D = C.flee.dist * CELL;
       m.fleeReT = (m.fleeReT || 0) - dt;
-      if (m.fleeAng == null || m.fleeReT <= 0) { m.fleeAng = mothFleeAngle(e, from, D); m.fleeReT = .4; }   // 每 0.4 秒重挑一次方向
-      mothFlyToward(e, e.x + Math.cos(m.fleeAng) * D, e.y + Math.sin(m.fleeAng) * D, dt, C.flee.speedMul);
+      if (m.fleeAng == null || m.fleeReT <= 0) { const f = mothFleeAngle(e, from, D); m.fleeAng = f.ang; m.fleeTo = [f.x, f.y]; m.fleeReT = .4; }   // 每 0.4 秒重挑一次方向
+      mothFlyToward(e, m.fleeTo[0], m.fleeTo[1], dt, C.flee.speedMul);   // 逃到那個方向上不是牆的地方
     }
     return;
   }
@@ -208,7 +272,10 @@ function mothThink(e, dt) {
   if (target) {   // 繞著目標慢慢飛，一邊撒粉
     m.orbit += dt * .6;
     const R = (C.hoverMin + (C.hoverMax - C.hoverMin) * (.5 + .5 * Math.sin(m.phase * .7))) * CELL;
-    mothFlyToward(e, target.x + Math.cos(m.orbit) * R, target.y + Math.sin(m.orbit) * R * .6, dt);
+    // 繞到的點落在牆裡：改繞到附近的空地（找不到就直接靠近目標），不會停在碰撞格上面
+    let [ox, oy] = mothOpenSpot(e, target.x + Math.cos(m.orbit) * R, target.y + Math.sin(m.orbit) * R * .6, 4, [target.x, target.y]);
+    if (mothOverWall(e, e.x, e.y)) { const s = mothNearOpen(e, target, (C.hoverMax + 1) * CELL); if (s) [ox, oy] = s; }   // 自己飄到牆上方了（窄走道很常見）：先飛回目標附近、離自己最近的空地，不在牆上面繞
+    mothFlyToward(e, ox, oy, dt);
     return;
   }
   // 沒事做：在附近慢慢飄
@@ -223,6 +290,7 @@ function mothThink(e, dt) {
       const c = ec + Math.round(mothRand(-C.wanderRadius, C.wanderRadius)), r = er + Math.round(mothRand(-C.wanderRadius, C.wanderRadius));
       if (inGrid(c, r) && !isWall(c, r) && (!floor || !floor.size || floor.has(c + ',' + r))) m.spot = center(c, r);
     }
+    if (!m.spot && mothOverWall(e, e.x, e.y)) { const s = mothOpenSpot(e, e.x, e.y, 12); if (mothCanRest(e, s[0], s[1])) m.spot = s; }   // 停在牆上、附近隨機挑不到空地：飛到最近的空地
     m.wait = mothRand(C.idleMin, C.idleMax);
   }
 }
@@ -341,7 +409,7 @@ function mothBlastNow(c) {
     const hurt = B.sentry * dk * (1 - .4 * d / R) * (1 - sentryDefense(t));
     t.hp = Math.max(0, t.hp - hurt);
     if (typeof blastPush === 'function') blastPush(t, x, y, hurt, 30);
-    if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+    if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '被人面蝶的粉塵爆炸波及'); }
   }
   const p = G.player;
   if (p && p.hp > 0 && blastHits(p) && Math.hypot(p.x - x, p.y - y) <= R) {
@@ -455,7 +523,7 @@ function mothStatuses(dt) {
         flashDmg('-' + dmg, a.x + 12, a.y - 40, MOTH_COLORS.poison.glow, { small: true });
         if (a.hp <= 0) {
           if (isPlayer && !G.over) { flash('部隊長失去戰鬥能力', a.x, a.y - 58, '#ff5b6e'); lose('player', '中了人面蝶的毒'); }
-          else if (!isPlayer) { a.target = null; sentryStatus(a, '失去戰鬥能力', '#ff5b6e', true); }
+          else if (!isPlayer) { a.target = null; sentryStatus(a, '失去戰鬥能力', '#ff5b6e', true, '中了人面蝶的毒'); }
         }
       }
     }
@@ -579,7 +647,7 @@ function mothPlayerMisses(p) { return !!(p && p === G.player && p.mothConfuseT >
 // 手槍打偏：子彈往旁邊亂飛，回傳落點
 function mothWildShot(p, aimAng) {
   if (!mothPlayerMisses(p)) return null;
-  const ang = aimAng + (Math.random() < .5 ? -1 : 1) * mothRand(.35, .9), R = PLAYER_ATK.range * CELL * mothRand(.4, 1);
+  const ang = aimAng + (Math.random() < .5 ? -1 : 1) * mothRand(.35, .9), R = playerGun().range * CELL * mothRand(.4, 1);
   flashDmg('MISS', p.x + Math.cos(aimAng) * 60, p.y + Math.sin(aimAng) * 60 - 20, '#c98bff');
   return { x: p.x + Math.cos(ang) * R, y: p.y + Math.sin(ang) * R };
 }

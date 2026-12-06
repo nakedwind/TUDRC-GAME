@@ -457,6 +457,7 @@ function lineOfSightRaw(x0, y0, x1, y1) {
       // 捷運軌道上的碰撞格不擋視線、子彈（算光照時照舊擋，不改燈光；js/mrt-train.js 的 mrtSeeThroughCell）
       if (!losNoFloors && typeof mrtSeeThroughCell === 'function' && mrtSeeThroughCell(...cellAt(x, y))) continue;
       if (!losNoFloors && typeof tileSeeThroughCell === 'function' && tileSeeThroughCell(...cellAt(x, y))) continue;   // 玻璃月台門這類看得穿的素材（data/tiles.js 的 seeThrough，js/tile-collisions.js）
+      if (!losNoFloors && typeof finalPillarSeeThroughCell === 'function' && finalPillarSeeThroughCell(...cellAt(x, y))) continue;   // 最終關卡核心柱的擋路格：子彈打得到柱子（js/final-pillar.js）
       if (solidBlocksPoint(x, y)) return false;
     }
     return true;
@@ -705,13 +706,17 @@ function drawMapStampImg(ctx, s, glowPass = false) {
     * (typeof mrtGateAlpha === 'function' ? mrtGateAlpha(s) : 1)   // 月台閘門：捷運開門時變淡（js/mrt-train.js）
     * (typeof poolLayerAlpha === 'function' ? poolLayerAlpha(s.layer) : 1);   // 池核的水位圖層（js/pool-tide.js）
   if (alpha <= 0) return;
+  if (!glowPass && typeof finalStampDraw === 'function' && finalStampDraw(ctx, s)) return;   // 最終關卡的「淹水區」：水從裂縫漫過來、往上抬（js/final-fight.js）
   const blend = mapStampBlend(s);
-  if (!blend && alpha === 1) { drawMapStampRaw(ctx, s); return; }
-  ctx.save();
-  if (blend) ctx.globalCompositeOperation = blend;
-  ctx.globalAlpha *= alpha;
-  drawMapStampRaw(ctx, s);
-  ctx.restore();
+  if (!blend && alpha === 1) drawMapStampRaw(ctx, s);
+  else {
+    ctx.save();
+    if (blend) ctx.globalCompositeOperation = blend;
+    ctx.globalAlpha *= alpha;
+    drawMapStampRaw(ctx, s);
+    ctx.restore();
+  }
+  if (!glowPass && typeof finalStampWaterline === 'function') finalStampWaterline(ctx, s);   // 最終關卡淹水：水裡的牆、柱子下方染藍（js/final-fight.js）
 }
 // 會發光的物件：render.js 在蓋上黑幕之後呼叫，所以在黑暗裡也亮著（畫在角色上面）
 function drawMapGlow(ctx) {
@@ -744,6 +749,7 @@ function stampShownTile(s) {
   t = destroyedBaseDisplayTile(s, t);
   if (typeof breakableWallDisplayTile === 'function') t = breakableWallDisplayTile(s, t);   // 可炸開的牆：裂痕／破洞（js/breakable-walls.js）
   if (typeof mrtDisplayTile === 'function') t = mrtDisplayTile(s, t);   // 解封的捷運入口換圖（js/mrt-locks.js）
+  if (typeof finalPillarDisplayTile === 'function') { t = finalPillarDisplayTile(s, t); if (!t) return null; }   // 最終關卡的核心柱：血少換圖、打破就不畫（js/final-pillar.js）
   if (typeof fogTreeDisplayTile === 'function') t = fogTreeDisplayTile(s, t);   // 霧樹的水晶打破了：換成沒有水晶的樹（js/fog.js）
   if (typeof nestDisplayTile === 'function') t = nestDisplayTile(s, t);   // 鳥巢：有蛋／空巢換圖（js/chickens.js）
   const display = typeof storagePropDisplayTile === 'function' ? storagePropDisplayTile(s.id, s.c, s.r, s.layer || 'top', s) : null;
@@ -1188,7 +1194,7 @@ function buildLayerOverdraw(items) {
   const higher = (a, x) => a.li > x.li || (a.li === x.li && sub(a) > sub(x));
   const groupLayers = mapGroupLayerBoxes();
   for (const x of items) {
-    x.overdraw = [];
+    x.overdraw = []; x.cuts = []; x.cutPatch = null;
     for (const a of [...items, ...flats]) {
       if (a === x || !higher(a, x)) continue;                  // 只管比它上層（或同層排在它前面）的圖
       if (itemOn2F(a) !== itemOn2F(x)) continue;               // 1 樓的圖和 2 樓的圖前後由樓層決定，不互相補畫
@@ -1196,6 +1202,9 @@ function buildLayerOverdraw(items) {
       const ab = a.vis || a, xb = x.vis || x;
       const cx0 = Math.max(ab.x0, xb.x0), cy0 = Math.max(ab.y0, xb.y0), cx1 = Math.min(ab.x1, xb.x1), cy1 = Math.min(ab.y1, xb.y1);
       if (cx1 <= cx0 || cy1 <= cy0) continue;
+      // 正面的手扶梯壓在牆上（O666 的陷阱手扶梯底下就壓著牆）：不把手扶梯補畫到牆身上，改成牆被手扶梯蓋住的地方直接挖掉不畫。
+      // 補畫會跟著牆排前後，站在手扶梯中段的人腳比牆底高，就被補畫的那塊階梯蓋住；挖掉牆的話，人還是照手扶梯（地面）畫在上面
+      if (a.flat && a.kind === 'stamp' && typeof escalatorSpec === 'function' && escalatorSpec(a.stamp.id)) { x.cuts.push(a); continue; }
       x.overdraw.push({ a, clip: [cx0, cy0, cx1 - cx0, cy1 - cy0] });
     }
     // 整層混合的圖層（例如池核深水區用「色彩增值」疊上去的水）：地面那一輪就整層畫掉了，
@@ -1276,7 +1285,7 @@ function collectMapOccluders(ctx, out) {
       // 漂在水池上的小鴨、游泳圈：大型怪物落水的水浪經過時跟著晃（js/pool-surge.js 的 poolSurgeBobFor）
       const bob = typeof poolSurgeBobFor === 'function' ? poolSurgeBobFor(it) : null;
       if (bob) { ctx.save(); ctx.translate(bob.px + bob.dx, bob.py + bob.dy); ctx.rotate(bob.rot); ctx.translate(-bob.px, -bob.py); }
-      drawOccluderItem(ctx, it);
+      if (it.cuts && it.cuts.length) drawOccluderItemCut(ctx, it); else drawOccluderItem(ctx, it);   // 被手扶梯壓住的牆：挖掉手扶梯那塊再畫
       for (const od of it.overdraw || []) drawOverdrawPatch(ctx, it, od);   // 上層圖在重疊處補畫回來
       if (bob) ctx.restore();
     }) });
@@ -1310,6 +1319,7 @@ function occluderStateSigNow(x) {
     + (destroyedBaseDisplayTile(s, mapTileById(s.id) || {}).id || '')
     + (typeof breakableWallStage === 'function' && breakableWallStage(s) ? 'w' + breakableWallStage(s) : '')
     + (typeof ballBedHidden === 'function' && ballBedHidden(s) ? 'b' : '')
+    + (typeof finalPillarStampSig === 'function' ? finalPillarStampSig(s) : '')   // 核心柱換圖、打破（js/final-pillar.js）
     + (typeof fogTreeStampBroken === 'function' && fogTreeStampBroken(s) ? 'f' : '')   // 霧樹水晶破了：換圖（js/fog.js）
     + (typeof nestStampSig === 'function' ? nestStampSig(s) : '')   // 鳥巢有蛋／空巢：換圖（js/chickens.js）
     + (typeof secretAlpha === 'function' ? 'v' + Math.round(secretAlpha(s) * 10) : '')   // 隱藏區圖層淡入中：補畫也要跟著重做
@@ -1355,6 +1365,29 @@ function drawGroupOverPatch(ctx, it, od) {
   }
   ctx.save(); ctx.globalCompositeOperation = mapLayerBlend(lid) || 'source-over'; ctx.globalAlpha *= alpha;   // 跟地面那一輪整層畫的時候一樣
   ctx.drawImage(od.patch, OX + cx, OY + cy); ctx.restore();
+}
+// 被正面手扶梯壓住的牆、柱子：在小畫布上先畫這張圖，再把手扶梯的形狀挖掉（destination-out），存起來重複用
+function drawOccluderItemCut(ctx, it) {
+  const b = it.vis || it, bx = Math.floor(b.x0), by = Math.floor(b.y0);
+  const sig = occluderStateSig(it) + '|' + it.cuts.map(a => (G.mapDestroyed && G.mapDestroyed.has(a.stamp) ? 'x' : '') + a.stamp.id).join(',');
+  if (!it.cutPatch || !it.cutReady || it.cutSig !== sig) {
+    const c = it.cutPatch || (it.cutPatch = document.createElement('canvas'));
+    c.width = Math.max(1, Math.ceil(b.x1) - bx); c.height = Math.max(1, Math.ceil(b.y1) - by);
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    g.save(); g.translate(-(OX + bx), -(OY + by));
+    mapBlendSuspend = true;
+    try {
+      drawOccluderItem(g, it);
+      g.globalCompositeOperation = 'destination-out';
+      for (const a of it.cuts) if (!(G.mapDestroyed && G.mapDestroyed.has(a.stamp))) drawMapStampImg(g, a.stamp);   // 手扶梯不透明的地方＝牆挖掉的地方
+    } finally { mapBlendSuspend = false; }
+    g.restore();
+    it.cutReady = occluderImageReady(it) && it.cuts.every(a => occluderImageReady(a));   // 圖還沒載完：下一幀再做一次
+    it.cutSig = sig;
+  }
+  const blend = mapItemBlend(it);
+  if (blend) { ctx.save(); ctx.globalCompositeOperation = blend; ctx.drawImage(it.cutPatch, OX + bx, OY + by); ctx.restore(); }
+  else ctx.drawImage(it.cutPatch, OX + bx, OY + by);
 }
 function drawOverdrawPatch(ctx, it, od) {
   if (od.a.group) { drawGroupOverPatch(ctx, it, od); return; }

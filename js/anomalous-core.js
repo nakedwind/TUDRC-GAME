@@ -124,9 +124,9 @@ function coreSpawnRule(core) {
   const rate = difficultyOf('spawnRate');   // 難度的怪物出現量（怪物編輯器 🎚️ 難度）：召喚間隔跟著拉長
   return { ...rule, every: [rule.every[0] / rate, rule.every[1] / rate] };
 }
-const coreMaxEnemies = () => isNewbieMap() && NEWBIE_START.maxEnemies ? NEWBIE_START.maxEnemies : Math.max(4, Math.round(CORE.maxEnemies * difficultyOf('spawnRate')));   // 場上異質體上限（新手區另外設，data/balance.js 的 NEWBIE_START）
+const coreMaxEnemies = () => (typeof finalStageMaxEnemies === 'function' && finalStageMaxEnemies()) || (isNewbieMap() && NEWBIE_START.maxEnemies ? NEWBIE_START.maxEnemies : Math.max(4, Math.round(CORE.maxEnemies * difficultyOf('spawnRate'))));   // 最終關卡另外設上限（js/final-stage.js）   // 場上異質體上限（新手區另外設，data/balance.js 的 NEWBIE_START）
 function spawnCoreGroup(core) {
-  const cells = darkMonsterSpawnCells();
+  const cells = (typeof finalStageSpawnCells === 'function' && finalStageSpawnCells(core)) || darkMonsterSpawnCells();   // 最終關卡：怪物從核心旁邊冒出來（js/final-stage.js）
   if (!cells.length) return;
   const rule = coreSpawnRule(core);
   const want = Math.round(randRange([rule.group[0], rule.group[1] + .99]) - .49);
@@ -134,15 +134,17 @@ function spawnCoreGroup(core) {
   for (let i = 0; i < count; i++) {
     const index = Math.floor(Math.random() * cells.length), [c, r] = cells.splice(index, 1)[0];
     const [x, y] = center(c, r);
-    let spec = chooseMonster(MAP, ACTIVE_MONSTERS);
+    let spec = chooseMonster(MAP, typeof finalStageCatalog === 'function' ? finalStageCatalog(ACTIVE_MONSTERS) : ACTIVE_MONSTERS);   // 最終關卡的塔防波次：不出 BOSS（js/final-stage.js）
     if (typeof poolBossSpawnSpec === 'function') spec = poolBossSpawnSpec(spec, x, y);   // 池核 BOSS 開戰後：牠附近 8 成生小丑魚幼體（js/pool-boss.js）
     const wet = typeof aquaSpawnSpot === 'function' ? aquaSpawnSpot(spec) : null;   // 魚頭君、虱目魚小子、小虱目魚小子、比基尼小丑魚：有機會改生在深水裡、在水裡游（js/water-monsters.js）
-    if (wet) { const m = createMonster(spec, wet.x, wet.y); aquaSpawned(m); G.enemies.push(m); continue; }
+    if (wet) { const m = createMonster(spec, wet.x, wet.y); aquaSpawned(m); if (typeof rollEliteMob === 'function') rollEliteMob(m); G.enemies.push(m); continue; }   // rollEliteMob：有機率是菁英體（js/elite-mob.js）
     const spot = spec.behavior === 'burrow' ? burrowMouseSpawnPosition(x, y) : { x, y };
     if (!spot) continue;
     const m = createMonster(spec, spot.x, spot.y);
     if (hasFloors) m.floor = spawnFloorAt(c, r);   // 從出生區生的：照那一格的樓層（不看旁邊的人）
     m.speed *= rule.speed;   // 第二階段：召喚出的異質體跑得更快
+    if (typeof finalStageBuff === 'function') finalStageBuff(m);   // 最終關卡：體型、攻擊力加強（js/final-stage.js）
+    if (typeof rollEliteMob === 'function') rollEliteMob(m);   // 有機率是菁英體：更大、更慢、更痛、更耐打（js/elite-mob.js）
     G.enemies.push(m);
     G.recentMonsterSpawns = G.recentMonsterSpawns || [];
     G.recentMonsterSpawns.push(c + ',' + r);
@@ -151,8 +153,9 @@ function spawnCoreGroup(core) {
 }
 
 // ---- 甦醒與階段 ----
-function wakeCore(core) {
+function wakeCore(core, quiet = false) {   // quiet：不跳「核心甦醒」的提示和橫幅（最終關卡點亮核心時自己會跳，js/final-stage.js）
   if (core.awake || core.dead) return;
+  if (typeof finalStageCoreLocked === 'function' && finalStageCoreLocked(core)) return;   // 最終關卡還沒輪到的暗核心：叫不醒（js/final-stage.js）
   core.awake = true; core.phase = 1; core.awakeT = 0;
   core.timer = Math.min(core.timer, .8);   // 醒來後很快就召喚第一批
   // 腳下的腐蝕痕跡：沿用阿瓦倫腐蝕池（扣溫特與哨兵的血、哨兵會避開、冒黑霧），但不傷異質體
@@ -169,9 +172,11 @@ function wakeCore(core) {
   }
   nearbyImpact(core.x, core.y, 5, 0);
   if (typeof sfxAt === 'function') sfxAt('corrosionImpact', core.x, core.y, .7, 'core-wake');
-  flash('異質核心甦醒了！', core.x, core.y - CORE.h, '#d69bff');
-  systemNotice('異質核心甦醒了！異質體開始大量湧出', true);
-  if (typeof coreBanner === 'function') coreBanner('異質核心甦醒了', '異質體狂暴化，正衝回核心身邊！');   // 畫面中間的大橫幅（js/core-frenzy.js）
+  if (!quiet) {
+    flash('異質核心甦醒了！', core.x, core.y - CORE.h, '#d69bff');
+    systemNotice('異質核心甦醒了！異質體開始大量湧出', true);
+    if (typeof coreBanner === 'function') coreBanner('異質核心甦醒了', '異質體狂暴化，正衝回核心身邊！');
+  }   // 畫面中間的大橫幅（js/core-frenzy.js）
   if (typeof openAutoDoors === 'function') openAutoDoors('core-awake');   // 地圖上的自動門跟著打開
 }
 function enterPhase2(core) {
@@ -181,6 +186,7 @@ function enterPhase2(core) {
   addLightFlash('core', core.x, core.y - 40, .6);
   nearbyImpact(core.x, core.y, 7, .05);
   flash('核心狂暴化！', core.x, core.y - CORE.h, '#ff7ae0');
+  if (G.finalStage) return;   // 最終關卡：每一波都會遇到，只閃字、不跳提示和橫幅
   systemNotice('異質核心進入第二階段！異質體更多、更快', true);
   if (typeof coreBanner === 'function') coreBanner('核心進入第二階段', '異質體更多、更快', '#ff7ae0');
 }
@@ -224,11 +230,17 @@ function updateCores(dt) {
           vx: Math.cos(a) * (6 + Math.random() * 14), vy: -(10 + Math.random() * 22), r: 1.4 + Math.random() * 2.4, life: L, life0: L });
       }
     }
-    if (typeof tutorialHoldsSpawns === 'function' && tutorialHoldsSpawns()) continue;   // 新手區開場的 3 隻史萊姆打完之前不召喚（js/tutorial.js）
+    if (typeof tutorialHoldsSpawns === 'function' && tutorialHoldsSpawns()) continue;
+    if (typeof finalStageHoldsSpawns === 'function' && finalStageHoldsSpawns()) continue;
+    if (typeof finalStageCoreQuiet === 'function' && finalStageCoreQuiet(core)) continue;   // 最終關卡：只有這一波亮著的核心會冒怪（js/final-stage.js）   // 最終關卡的準備時間：先不冒怪（js/final-stage.js）   // 新手區開場的 3 隻史萊姆打完之前不召喚（js/tutorial.js）
     core.timer -= dt;
-    if (core.timer <= 0 && G.enemies.length + (typeof burrowLurkerCount === 'function' ? burrowLurkerCount() : 0) < coreMaxEnemies()) {
-      spawnCoreGroup(core);
-      core.timer = randRange(coreSpawnRule(core).every);
+    if (core.timer <= 0) {
+      const room = G.enemies.length + (typeof burrowLurkerCount === 'function' ? burrowLurkerCount() : 0) < coreMaxEnemies();
+      if (room) spawnCoreGroup(core);
+      // 重新計時：有空位、召喚了一批之後才重算。
+      // 最終關卡例外：場上滿了也照樣重新計時。不然 7 顆核心會一直「排隊等空位」，打死一隻馬上被補一隻，怎麼清都清不完；
+      // 改成這樣以後，清出來的空位照正常的冒怪速度慢慢補回來，玩家有喘口氣的時間（js/final-stage.js）
+      if (room || G.finalStage) core.timer = randRange(coreSpawnRule(core).every) * (typeof finalStageSpawnScale === 'function' ? finalStageSpawnScale() : 1);   // 最終關卡：越後面冒得越快
     }
   }
   updateCoreShards(dt);
@@ -297,9 +309,10 @@ function drawCore(core) {
 
 // ---- 打破：碎成好幾塊往外噴飛，落地彈一下後淡出 ----
 function breakCore(core) {
-  if (typeof coreKeyDrop === 'function') coreKeyDrop(core);   // 掉一把異質鑰匙（js/core-clear.js）
+  if (typeof coreKeyDrop === 'function' && !G.finalStage) coreKeyDrop(core);   // 掉一把異質鑰匙（js/core-clear.js）；最終關卡的核心不掉
+  if (typeof finalStageCoreBroken === 'function') finalStageCoreBroken(core);   // 最終關卡：能量耗盡、休息一下點亮下一顆（js/final-stage.js）
   if (typeof questEvent === 'function') questEvent('breakCore');   // 支線進度（js/quests.js）
-  if (typeof tryEquipDrop === 'function') tryEquipDrop('detector', core.x, core.y);   // 有機會拿到異質探測器（js/equipment.js）
+  if (typeof tryEquipDrop === 'function' && !G.finalStage) tryEquipDrop('detector', core.x, core.y);   // 最終關卡不掉（拿到會跳提示）   // 有機會拿到異質探測器（js/equipment.js）
   const lift = coreLift(core), bottom = core.y + 20, top = bottom - CORE.h - lift, left = core.x - CORE.w / 2;
   const cx = CORE.w / 2, cy = CORE.h * .55;   // 碎裂中心（圖片座標）
   // 把圖片沿著外框切成一圈楔形碎片（每片＝中心點＋外框上兩個點）

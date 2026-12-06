@@ -1995,6 +1995,470 @@ const BOSS_SETTINGS_DEFAULT = {
       "fleeMul": 1.8
     }
   },
+  "FINAL_BOSS": {
+    "scale": 1.2,
+    "hover": 28,
+    "bob": 6,
+    "bobSpeed": 0.3,
+    "groups": {
+      "core": {
+        "amp": 3,
+        "speed": 0.4,
+        "phase": 0,
+        "sway": 0
+      },
+      "dark": {
+        "amp": 4,
+        "speed": 0.22,
+        "phase": 1.9,
+        "sway": 2
+      },
+      "light": {
+        "amp": 4,
+        "speed": 0.22,
+        "phase": 4.6,
+        "sway": 2
+      }
+    },
+    "eyes": {
+      "lookEvery": 2.6,
+      "blinkEvery": 4,
+      "blinkTime": 0.16,
+      "threat": 1
+    },
+    "shadow": {
+      "w": 88,
+      "h": 22,
+      "alpha": 0.34
+    },
+    "glow": {
+      "r": 120,
+      "alpha": 0.32,
+      "pulse": 0.5
+    },
+    "motes": 14,
+    "moteSpeed": 1
+  },
+  "FINAL_STAGE": {
+    "prepTime": 45,
+    "waveTime": 120,
+    "waveGap": 8,
+    "litHpMul": 4,
+    "litReward": 3,
+    "sizeMul": 1.2,
+    "atkMul": 1.3,
+    "spawnStart": 0.5,
+    "spawnEnd": 1.5,
+    "maxEnemies": 50,
+    "eliteChance": 0.1,
+    "spawnRadius": [
+      1,
+      3
+    ]
+  },
+  "FINAL_FIGHT": {
+    "hp": 6000,
+    "crystals": 60,
+    "crackAt": 0.8,
+    "platform": [
+      30,
+      25
+    ],
+    "hitBox": {
+      "w": 190,
+      "h": 250,
+      "up": 40
+    },
+    "range": 20,
+    "attackEvery": [
+      7,
+      11
+    ],
+    "volley": {
+      "warn": 0.9,
+      "count": 7,
+      "spread": 0.9,
+      "speed": 240,
+      "damage": 12,
+      "r": 12,
+      "life": 3.5
+    },
+    "slam": {
+      "warn": 1.3,
+      "radius": 72,
+      "damage": 22,
+      "chance": 0.45
+    },
+    "venom": {
+      "chance": 0.3,
+      "roar": 1.2,
+      "count": 3,
+      "r": 100,
+      "spread": 5,
+      "grow": 0.8,
+      "life": 9,
+      "tick": 0.5,
+      "damage": 6,
+      "mobDamage": 10
+    },
+    "slow": {
+      "chance": 0.25,
+      "roar": 1,
+      "count": 2,
+      "r": 260,
+      "spread": 4,
+      "grow": 1,
+      "life": 10,
+      "scale": 0.4,
+      "fast": 0.4,
+      "fastScale": 1.6,
+      "mobs": 1,
+      "trail": 0.12,
+      "tickSlowRate": 0.55,
+      "tickFade": 0.25
+    },
+    "rockfall": {
+      "chance": 0.2,
+      "roar": 1.2,
+      "shake": 16,
+      "count": 14,
+      "aimed": 4,
+      "near": 1.5,
+      "far": 7,
+      "delay": [
+        0.1,
+        1.8
+      ],
+      "fall": 1.25,
+      "height": 480,
+      "size": 1.4,
+      "radius": 40,
+      "playerDamage": 16,
+      "sentryDamage": 20,
+      "monsterDamage": 60,
+      "ore": 0.15,
+      "item": 0.12,
+      "rare": 0.15,
+      "special": 0.3,
+      "oreShards": 3
+    },
+    "oreFx": {
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "burn": 5,
+      "blast": 2.5,
+      "blastEnemy": 120,
+      "blastSentry": 30,
+      "blastPlayer": 25,
+      "fire": 2,
+      "fireLife": 3,
+      "fireDps": 10,
+      "vineLife": 8,
+      "vines": 4,
+      "vineNear": 2,
+      "wave": 6,
+      "wavePush": 2.5,
+      "waveDamage": 5,
+      "acid": 3,
+      "acidLife": 8,
+      "acidDps": 8,
+      "light": 8,
+      "lightR": 5,
+      "freeze": 4,
+      "freezeR": 3
+    },
+    "intro": {
+      "dark": 2.4,
+      "eyes": 1.6,
+      "back": 1.4,
+      "gather": 3,
+      "roar": 1.4
+    },
+    "pillar": {
+      "hp": 2500,
+      "crackAt": [
+        0.8,
+        0.55,
+        0.3
+      ],
+      "grayLv": [
+        0.2,
+        0.32,
+        0.45
+      ],
+      "purpleLv": [
+        0.08,
+        0.13,
+        0.18
+      ],
+      "crackShake": 18,
+      "crackFlash": 0.12,
+      "hitGlitch": 0.12,
+      "glitch": 1,
+      "shatter": 1.6,
+      "blinks": 3,
+      "blinkTime": 1.3
+    },
+    "eyeDark": [
+      182,
+      81
+    ],
+    "eyeLight": [
+      203,
+      271
+    ],
+    "crack": {
+      "build": 2.6,
+      "sink": 2.3,
+      "rise": 1.8,
+      "settle": 0.9,
+      "sinkPx": 40,
+      "line": 0.56,
+      "jitter": 3,
+      "lag": 0.15
+    },
+    "quake": {
+      "shake": 9,
+      "rocks": 22,
+      "bigRocks": 0.25,
+      "dust": 10
+    },
+    "death": 3,
+    "ascent": {
+      "first": 5,
+      "every": [
+        22,
+        30
+      ]
+    },
+    "flood": {
+      "hold": 16
+    },
+    "water": {
+      "alpha": 0.5,
+      "ripple": 0.25,
+      "cover": 0.5,
+      "riseSecs": 6,
+      "drainSecs": 4.5,
+      "drop": 27,
+      "line": 40,
+      "lineAlpha": 0.7,
+      "shine": 0.6
+    },
+    "ferry": {
+      "count": 3,
+      "stay": 18,
+      "below": [
+        2,
+        8
+      ],
+      "land": [
+        1,
+        4
+      ],
+      "side": 6
+    },
+    "phantom": {
+      "first": 8,
+      "every": [
+        9,
+        14
+      ],
+      "lowAt": 0.5,
+      "few": [
+        1,
+        2
+      ],
+      "many": [
+        2,
+        4
+      ],
+      "alpha": 0.62,
+      "fade": 0.6,
+      "near": 10,
+      "stay": 15,
+      "rest": [
+        1.2,
+        2.2
+      ],
+      "max": 2,
+      "byBoss": [
+        2.5,
+        4
+      ],
+      "walkEvery": 40,
+      "walkShake": 4,
+      "waterSee": 0.4
+    },
+    "pBird": {
+      "aim": 1.3,
+      "speed": 520,
+      "dist": 6,
+      "lane": 46,
+      "damage": 20,
+      "knock": 2.5
+    },
+    "pPearl": {
+      "time": 3.5,
+      "every": 0.3,
+      "bigEvery": 1.4,
+      "spread": 2.5
+    },
+    "pLoofah": {
+      "stomp": 0.8,
+      "count": 4,
+      "aimed": 2,
+      "hangChance": 0.35,
+      "near": 3,
+      "stay": 2.5,
+      "vineLife": 8
+    },
+    "pCap": {
+      "count": 3,
+      "spread": 0.38,
+      "range": 6,
+      "speed": 300,
+      "r": 30,
+      "damage": 14,
+      "size": 1
+    },
+    "pBanana": {
+      "warn": 1.4,
+      "peels": 6
+    },
+    "pGourd": {
+      "rise": 0.5,
+      "follow": 1.4,
+      "lock": 0.5,
+      "fall": 0.35,
+      "chase": 150,
+      "radius": 80,
+      "damage": 24
+    },
+    "pMoth": {
+      "warn": 1,
+      "speed": 360,
+      "len": 12,
+      "every": 0.35
+    },
+    "pRat": {
+      "warn": 0.9,
+      "stay": 0.7,
+      "r": 36,
+      "damage": 16,
+      "each": 2,
+      "gap": 0.35,
+      "fly": [
+        2,
+        3.5
+      ],
+      "up": 260,
+      "wallDamage": 6
+    },
+    "sigil": {
+      "size": 360,
+      "time": 2,
+      "spin": 0,
+      "flat": 0.5,
+      "alpha": 0.9,
+      "glow": 1
+    },
+    "waterChance": 0.6,
+    "pMilk": {
+      "warn": 1.2,
+      "count": 3,
+      "r": 40,
+      "damage": 16,
+      "chain": 2,
+      "wind": 0.6,
+      "speed": 340,
+      "dist": 8,
+      "hitDamage": 20,
+      "knock": 2.5
+    },
+    "pClown": {
+      "hops": 3,
+      "crouch": 0.35,
+      "air": 0.75,
+      "height": 170,
+      "gap": 0.3,
+      "radius": 110,
+      "damage": 18,
+      "eggs": [
+        1,
+        2
+      ],
+      "eggPush": 170
+    },
+    "pFishK": {
+      "hops": 2,
+      "hopSecs": 0.9,
+      "hopHeight": 130,
+      "hopDist": [
+        3,
+        6
+      ],
+      "reach": 7,
+      "shore": 2,
+      "jumpSecs": 0.8,
+      "jumpHeight": 160,
+      "aim": 1,
+      "beam": 0.8,
+      "sweep": 0.9,
+      "width": 40,
+      "len": 12,
+      "damage": 18,
+      "knock": 3,
+      "toWater": 70,
+      "stay": 0.5
+    },
+    "floodMobs": {
+      "count": 4
+    },
+    "hissEvery": [
+      8,
+      15
+    ],
+    "elites": {
+      "first": 15,
+      "every": [
+        18,
+        26
+      ],
+      "few": [
+        1,
+        2
+      ],
+      "many": [
+        2,
+        3
+      ],
+      "max": 4,
+      "near": [
+        4,
+        8
+      ]
+    },
+    "rewind": {
+      "first": 30,
+      "every": [
+        40,
+        55
+      ],
+      "record": 10,
+      "warn": 3,
+      "play": 5.5,
+      "minLoss": 0.03,
+      "slowTo": 0.12,
+      "hold": 0.7
+    }
+  },
   "WATER_MONSTERS": {
     "spawnChance": 0.4,
     "spawnMin": 5,
@@ -2634,5 +3098,31 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "dropRate": 1.3,
     "revives": 0,
     "reviveHp": 0.5
+  }
+};
+
+/* 菁英體（由怪物編輯器「⭐ 菁英體」匯出）：一般怪物的加強版（不是 BOSS），體型更大、更慢、更痛、更耐打。
+   all＝所有怪物共用的倍率；each＝個別怪物要改的（只寫要改的那幾項，沒寫的照 all）。
+   chance＝核心召喚的一般怪物直接變菁英體的機率（0～1）；營地被定時突襲時，小隊裡一定有一隻菁英體當隊長（js/elite-mob.js）。
+   off＝true：這種怪物不會變成菁英體。史萊姆的菁英體＝巨型史萊姆（數值在「🟢 史萊姆種類」），只看 chance、off。 */
+const ELITE_SETTINGS_DEFAULT = {
+  "all": {
+    "chance": 0.03,
+    "scale": 1.5,
+    "slow": 1.3,
+    "atk": 1.5,
+    "hp": 2.5,
+    "reward": 2
+  },
+  "each": {
+    "lifeform": {
+      "scale": 1.2
+    },
+    "milkfish_kid_small": {
+      "off": true
+    },
+    "clownfish_small": {
+      "off": true
+    }
   }
 };

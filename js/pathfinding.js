@@ -270,7 +270,13 @@ const drawOrder = (a, b) => ((a.floor || 1) - (b.floor || 1)) || ((a.band ?? DRA
 const visualFloor = a => hasFloors && a && (a.floor === 2 || rampUpperCells.has(cellAt(a.x, a.y).join(',')) || (typeof inStairUpper === 'function' && inStairUpper(a.x, a.y))) ? 2 : 1;
 // 地上的東西（掉落物、屍體、核心、帽子…）畫在幾樓：產生時記下的 floor
 const looseFloor = o => hasFloors && o && o.floor === 2 ? 2 : 1;
-const sameFloor = (a, b) => actorFloor(a) === actorFloor(b);
+// 人面蝶飛在「只有 2 樓、底下是實心」的平台上空（例如 B56 月台那排白色平台）：1 樓和 2 樓都算同一層，兩邊都打得到牠。
+// 牠飛在空中，畫面上身體還在 1 樓空地上方，腳底卻已經算進平台裡；以前這時會被當成 2 樓的怪，1 樓的人看得到卻打不到。
+// 平台底下沒有空間，不會有人「躲在牠正下方」，所以不用分樓層。陸橋（底下可以走）上空照舊分 1、2 樓。
+// 1 樓的人隔著平台打不到更裡面的人面蝶：視線（hasLineOfSight）照樣被平台擋住。
+const mothOverSolidDeck = a => !!(hasFloors && a && a.behavior === 'moth' && typeof floor2OnlyCells === 'function' && MAP
+  && floor2OnlyCells().has(cellAt(a.x, a.y).join(',')));
+const sameFloor = (a, b) => actorFloor(a) === actorFloor(b) || mothOverSolidDeck(a) || mothOverSolidDeck(b);
 
 // ---- 邊緣碰撞（地圖編輯器「📏 邊緣碰撞」畫的薄牆）----
 // 只擋「跨過格線」，兩邊的格子都照常可以走（例如高台邊緣、階梯兩側）。
@@ -379,12 +385,16 @@ function doorLanePoint(c, r) {
   return null;
 }
 // 門洞通道真正的正中線：門兩旁的紅格各自微調過，空隙不一定正好在門圖的正中間（池核 24,57 差 1 像素，身體寬的鳥頭人就會擦到牆過不去）
-// 在門圖正中線左右 12 像素內找「離兩邊的牆最遠」的那條線；算一次存在門上（換地圖、重開時門會重建，再重算）
+// 在門圖正中線左右 DOOR_LANE_SEARCH 像素內找「離兩邊的牆最遠」的那條線；算一次存在門上（換地圖、重開時門會重建，再重算）
+// 為什麼要找到 20 像素：後室木門的圖 2 格寬、門圖正中線剛好在兩格交界，但常常只有一格是真的門洞（另一格畫了紅格）。
+// 真正的門洞正中間離門圖正中線 20 像素；以前只找 12 像素，會選到貼著紅格的那條線（只剩 0.001 像素空隙），
+// 隊員斜著走過來稍微偏一點就擦到牆，要慢慢磨好幾秒才擠得過去，期間還會跳「去不了部隊長身邊」
+const DOOR_LANE_SEARCH = 20;
 function doorLaneX(d, mid, r0, r1) {
   if (d.laneX != null && d.laneKey === r0 + ',' + r1) return d.laneX;
   const wallAt = (x, y) => nudgedWallAt(x, y, (c, r) => mapWalls.has(c + ',' + r));
   let best = mid, bestGap = -1;
-  for (let dx = 0; dx <= 12; dx = dx > 0 ? -dx : -dx + 1) {   // 0, 1, -1, 2, -2…：一樣寬時選最靠近門圖正中線的
+  for (let dx = 0; dx <= DOOR_LANE_SEARCH; dx = dx > 0 ? -dx : -dx + 1) {   // 0, 1, -1, 2, -2…：一樣寬時選最靠近門圖正中線的
     const x = mid + dx; let gap = Infinity;
     for (let r = r0; r <= r1 && gap > bestGap; r++) for (const y of [OY + r * CELL + 4, OY + r * CELL + CELL / 2, OY + r * CELL + CELL - 4]) {
       let L = 0, R = 0;
@@ -414,11 +424,11 @@ const isCamp = (c, r) => campCells.size ? campCells.has(c + ',' + r) : (r === RO
 
 // ---- 流場（每格到營地的最短步數，會繞過固定牆）----
 let flow = [], flow2 = [];   // flow2＝二樓的人用的（有陸橋的地圖才有）
-// 地圖設定「怪物沒目標時去打基地」（MAP.seekBase，地圖編輯器勾選）：關著的手動門也算路（怪物走到門前會推開，js/enemy-ai.js 的 enemySeekBase）
+// 這張地圖有怪物會去打基地（地圖編輯器設的比例、或定時突襲，js/enemy-ai.js 的 mapSeekBaseOn）：關著的手動門也算路（怪物走到門前會推開，js/enemy-ai.js 的 enemySeekBase）
 // 上鎖、記憶之門、畫作門不算（怪物打不開）
 const monsterOpensDoor = d => !!d && d.mode === 'manual';
 function computeFlow() {
-  const doorPass = typeof MAP !== 'undefined' && MAP && MAP.seekBase && typeof mapDoors !== 'undefined'
+  const doorPass = typeof mapSeekBaseOn === 'function' && mapSeekBaseOn() && typeof mapDoors !== 'undefined'
     ? mapDoors.filter(d => !d.open && monsterOpensDoor(d)).flatMap(d => [...d.own].filter(k => mapWalls.has(k))) : [];
   for (const k of doorPass) mapWalls.delete(k);   // 算流場時先當門開著，算完馬上放回去
   try { computeFlowNow(); } finally { for (const k of doorPass) mapWalls.add(k); }

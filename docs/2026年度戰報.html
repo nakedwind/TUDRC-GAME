@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 年度戰報</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<style>
+/* VOICE 搞笑的遊戲結算畫面，像打完一整年的關卡跳出來的戰報
+   IDEA 塔防遊戲的「關卡結算」：分數、隊員表現、BOSS 圖鑑、成就解鎖
+   PICTURE 每月提交數疊成越來越高的血條，11 月直接爆表
+   COLOUR 電玩紅色大色塊、黑字、白底，一點電光藍當重點；夜間改深紅黑
+   TYPE Huninn 圓體當標題 + Noto Sans TC 內文
+   LAYOUT 筆電：紅色橫幅放標題和大數字，下面整寬柱狀圖；手機一欄往下疊 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140a09);--ink:light-dark(#111,#f4eeee);--red:light-dark(#ff3d2e,#c92a1e);--onred:light-dark(#111,#fff);--blue:light-dark(#2449ff,#7d93ff);--soft:light-dark(#fff0ee,#24110f);--line:light-dark(#e6d6d4,#3a2220);--mute:light-dark(#5b4b49,#c4b2b0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Huninn","Noto Sans TC",sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.1;margin:0}
+h2{font-size:clamp(28px,4vw,40px);text-wrap:balance}
+h3{font-size:20px}
+p{margin:.4em 0;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--red);color:var(--onred)}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.hero h1{font-size:clamp(34px,5.4vw,56px)}
+.hero p{font-size:17px}
+.score{text-align:right}
+.score .big{font-size:clamp(64px,11vw,128px);line-height:.9}
+.score small{display:block;font-size:16px;margin-top:6px}
+.chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(6px,1.5vw,18px);align-items:end;height:clamp(240px,34vw,380px);margin-top:36px;border-bottom:3px solid var(--onred)}
+.col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px}
+.bar{width:100%;background:var(--onred);border-radius:8px 8px 0 0;min-height:4px;position:relative}
+.col b{font-family:"Huninn",sans-serif;font-weight:400;font-size:clamp(16px,2.2vw,24px);white-space:nowrap}
+.col.max .bar{background:repeating-linear-gradient(-45deg,var(--onred) 0 12px,color-mix(in srgb,var(--onred) 75%,var(--red)) 12px 24px)}
+.mlabels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(6px,1.5vw,18px);text-align:center;padding-top:8px}
+.mlabels span{font-weight:700}
+.mlabels i{display:block;font-style:normal;font-size:13px;line-height:1.35}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 56px}
+.lead{color:var(--mute)}
+.clock{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;align-items:end;height:200px;margin-top:20px;border-bottom:2px solid var(--ink)}
+.clock div{background:var(--line);border-radius:4px 4px 0 0}
+.clock div.n{background:var(--blue)}
+.clock div.pk{background:var(--red)}
+.hours{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding-top:4px}
+.note{background:var(--soft);border-radius:12px;padding:14px 16px;margin-top:16px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row .name{font-weight:700}
+.row .track{height:22px;background:var(--soft);border-radius:11px;overflow:hidden}
+.row .fill{height:100%;background:var(--red);border-radius:11px}
+.row.ai .fill{background:var(--blue)}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.row small{grid-column:2/4;color:var(--mute);font-size:14px;margin-top:-6px}
+.boss{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:22px}
+.card{border:2px solid var(--ink);border-radius:14px;padding:14px 16px;background:var(--bg)}
+.card .zone{display:inline-block;background:var(--ink);color:var(--bg);border-radius:6px;padding:0 8px;font-size:13px;font-weight:700}
+.card h3{margin:8px 0 4px}
+.card p{font-size:15px;color:var(--mute);margin:0}
+.ach{background:var(--soft)}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:22px}
+.badge{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:start;background:var(--bg);border-radius:16px;padding:16px}
+.medal{width:64px;height:64px}
+.badge h3{font-size:19px}
+.badge p{font-size:15px;margin:2px 0 0;color:var(--mute)}
+.badge .val{color:var(--ink);font-weight:700}
+foot,.foot{display:block;font-size:14px;color:var(--mute)}
+.foot p{max-width:none}
+@media(max-width:760px){.top,.grid2{grid-template-columns:minmax(0,1fr)}.score{text-align:left}}
+@media(max-width:520px){.mlabels i{display:none}.row{grid-template-columns:6em minmax(0,1fr) 3.6em}.clock{gap:1px}}
+@media(prefers-reduced-motion:no-preference){.bar{animation:grow .9s cubic-bezier(.2,.8,.2,1) both}@keyframes grow{from{transform:scaleY(0);transform-origin:bottom}to{transform:scaleY(1);transform-origin:bottom}}}
+</style>
+</head>
+<body>
+
+<section class="band hero">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>2026 年度戰報：<br>一個人、一隻 AI，和一整年的熬夜</h1>
+        <p>TUDRC-GAME 開發者 nakedwind 的年度結算畫面。這一年他做了一款塔防遊戲，打倒了十幾隻 BOSS，順便打倒了自己的作息。</p>
+      </div>
+      <div class="score">
+        <div class="big">1,544</div>
+        <small>今年的提交總數（全隊合計，1/1–12/1）</small>
+      </div>
+    </div>
+    <div class="chart" id="chart"></div>
+    <div class="mlabels" id="mlabels"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap grid2">
+    <div>
+      <h2>凌晨兩點，是他戰力最強的時候</h2>
+      <p class="lead">每個整點的提交數。藍色是晚上 6 點到凌晨 3 點的「主戰場時段」，紅色是全年巔峰。</p>
+      <div class="clock" id="clock"></div>
+      <div class="hours"><span>0 點</span><span>6 點</span><span>12 點</span><span>18 點</span><span>23 點</span></div>
+      <div class="note">早上 7 點到 10 點加起來只有 65 筆，大概這時候都在睡覺，也可能是 Claude 在睡覺（並沒有）。</div>
+    </div>
+    <div>
+      <h2>隊員表現</h2>
+      <p class="lead">各隊員今年的提交數。另外，有 915 筆是跟 Claude 一起寫的，大約佔六成。</p>
+      <div id="team"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>BOSS 圖鑑：今年打倒（＝做出來）的傢伙們</h2>
+    <p class="lead">每一隻都是先寫程式生出來，然後再被自己的隊員打死。</p>
+    <div class="boss" id="boss"></div>
+  </div>
+</section>
+
+<section class="band ach">
+  <div class="wrap">
+    <h2>成就解鎖</h2>
+    <div class="badges" id="badges"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap foot">
+    <p>資料來源：TUDRC-GAME 專案 git 紀錄（2026/1/1–12/1，專案 7/2 才開始），以及這台電腦上的 Claude Code 對話列表和用量。claude.ai 網頁版聊天紀錄沒有算進去。「主題熱門度」是數提交訊息裡出現的關鍵字次數，只能看個大概。</p>
+    <p>由 Claude 整理，2026/12/04。</p>
+  </div>
+</section>
+
+<script>
+{
+const months=[
+  {m:"7 月",v:13,t:"開專案，寫世界觀"},
+  {m:"8 月",v:1,t:"去哪裡了？"},
+  {m:"9 月",v:18,t:"暖身中"},
+  {m:"10 月",v:479,t:"找到 Claude，開始暴走"},
+  {m:"11 月",v:1022,t:"爆表，請注意身體"},
+  {m:"12/1",v:11,t:"還在打"}
+];
+const top=Math.max(...months.map(x=>x.v));
+document.getElementById('chart').innerHTML=months.map(x=>`<div class="col${x.v===top?' max':''}"><b>${x.v.toLocaleString()}</b><div class="bar" style="height:${Math.max(1,x.v/top*82)}%"></div></div>`).join('');
+document.getElementById('mlabels').innerHTML=months.map(x=>`<div><span>${x.m}</span><i>${x.t}</i></div>`).join('');
+
+const hours=[97,128,169,131,62,53,29,12,16,16,21,36,25,32,44,34,36,58,95,66,76,82,106,120];
+const hmax=Math.max(...hours);
+document.getElementById('clock').innerHTML=hours.map((v,h)=>{
+  const cls=v===hmax?'pk':((h>=18||h<=3)?'n':'');
+  return `<div class="${cls}" style="height:${v/hmax*100}%" title="${h} 點：${v} 筆"></div>`;
+}).join('');
+
+const team=[
+  {n:"nakedwind",v:1151,s:"主角。新增約 86 萬行、刪掉約 42 萬行，刪的比很多人一輩子寫的還多。"},
+  {n:"Zk",v:351,s:"可靠的隊友，負責讓主角不要孤單。"},
+  {n:"wrkonedy",v:41,s:"偶爾出現的神秘支援。"},
+  {n:"zuzu",v:1,s:"一筆入魂。來過，留下傳說，然後離開。"},
+  {n:"Claude",v:915,s:"合寫的提交數（跟上面的數字有重疊）。不用睡覺，但會用光額度。",ai:1}
+];
+const tmax=Math.max(...team.map(x=>x.v));
+document.getElementById('team').innerHTML=team.map(x=>`<div class="row${x.ai?' ai':''}"><span class="name">${x.n}</span><div class="track"><div class="fill" style="width:${Math.max(1,x.v/tmax*100)}%"></div></div><span class="v">${x.v.toLocaleString()}</span><small>${x.s}</small></div>`).join('');
+
+const boss=[
+  {z:"Z62",n:"順順宮主",d:"把核心藏在大宮帽裡，還會蓋杯子洗牌。夜市老闆等級的心機。"},
+  {z:"Z62",n:"珍珠大童",d:"落地會撞牆震動。11 月特別加強過，震得更有誠意。"},
+  {z:"F307",n:"絲瓜女王",d:"把核心吊在藤蔓上，要開槍打下來。怕火，像所有蔬菜一樣。"},
+  {z:"F307",n:"金蕉大王",d:"舉杖敲地施法，丟香蕉皮雨。手下很有紀律，比開發者的作息還有紀律。"},
+  {z:"R89",n:"葫蘆猴王",d:"牆要撞 4 下才現身，撞破時跳出來泰山壓頂。出場比打架還久。"},
+  {z:"B56",n:"人面蝶后",d:"大面積撒粉、不趨光。體型 2.16 倍，算過的。"},
+  {z:"G11",n:"虱目魚王",d:"從水池登場，會吐油桶爆炸。同一個卡住的問題分出了 4 個對話來查。"},
+  {z:"O666",n:"花蓮老鼠王",d:"暴怒時打兩個人、抓兩個人。死的時候還要求鏡頭固定，很注重形象。"},
+  {z:"W118",n:"魚頭王",d:"上岸噴水砲，被雷電麻痺 3 秒。數值是預設，等試玩後再說。"},
+  {z:"?",n:"鳥頭人",d:"菁英 BOSS 設計中。目前的戰績是：存在於一個對話裡。"}
+];
+document.getElementById('boss').innerHTML=boss.map(b=>`<div class="card"><span class="zone">${b.z}</span><h3>${b.n}</h3><p>${b.d}</p></div>`).join('');
+
+const medal=(c,t)=>`<svg class="medal" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 2h10l4 18H24z" fill="var(--blue)"/><path d="M34 2h10l-4 18H30z" fill="var(--red)"/><circle cx="32" cy="40" r="22" fill="${c}"/><circle cx="32" cy="40" r="16" fill="none" stroke="var(--bg)" stroke-width="2" opacity=".6"/><text x="32" y="47" text-anchor="middle" font-family="Huninn,sans-serif" font-size="20" fill="var(--bg)">${t}</text></svg>`;
+const badges=[
+  {c:"var(--red)",t:"95",h:"單日最拚",v:"11/22 一天 95 筆",d:"隔天 11/23 又 92 筆。這兩天的鍵盤值得被頒獎。"},
+  {c:"var(--ink)",t:"2",h:"夜行性生物",v:"凌晨 2 點 169 筆",d:"全年最多提交的整點。0 到 3 點加起來有 525 筆。"},
+  {c:"var(--blue)",t:"4",h:"分身術",v:"同一個問題分出 4 個對話",d:"虱目魚王卡住了，於是派出四個 Claude 同時去查。牠最後還是被修好了。"},
+  {c:"var(--red)",t:"86萬",h:"行數大富翁",v:"新增約 86 萬行",d:"同時刪掉約 42 萬行。寫完就刪，刪完再寫，人生就是這樣。"},
+  {c:"var(--ink)",t:"4",h:"空房間收藏家",v:"4 個空的對話群組",d:"「武器／戰鬥」、「劇情／對話」、「編輯器」、「雜項小修」整齊乾淨，一個對話都沒有。"},
+  {c:"var(--blue)",t:"72%",h:"額度邊緣人",v:"5 小時額度已用 72%",d:"Pro 方案，每週額度也用了一半。Claude 表示：我還可以，但你要睡了。"},
+  {c:"var(--red)",t:"238",h:"編輯器狂熱者",v:"「編輯器」出現 238 次",d:"提交訊息裡出現最多的詞。遊戲和編輯器數值永遠一致，是這個專案的信仰。"},
+  {c:"var(--ink)",t:"56x",h:"暴走模式",v:"9 月 18 筆 → 11 月 1,022 筆",d:"兩個月成長 56 倍。如果是股票，大家應該都想買。"}
+];
+document.getElementById('badges').innerHTML=badges.map(b=>`<div class="badge">${medal(b.c,b.t)}<div><h3>${b.h}</h3><p class="val">${b.v}</p><p>${b.d}</p></div></div>`).join('');
+}
+</script>
+</body>
+</html>

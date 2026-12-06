@@ -10,7 +10,7 @@
 //  ・區域控制獎勵（data/rewards.js）要徹底控制才給：只打破核心不給，留下來清光才給（js/missions.js）。
 //  ・兩個結算畫面都會寫用了多少時間：核心全破的時間（G.battle.coreClearTime）、徹底控制的時間（G.battle.fullControlTime）。
 // ============================================================
-const CORE_CLEAR = { keyItem: 'anomaly-key', spiritShard: 'spirit-shard', fullColor: '#7ee0a8', resultDelay: 3, newbieTitle: '✅ Y區入口已控制' };   // resultDelay：最後一個核心碎掉後幾秒才跳結算（先看碎裂表演）；newbieTitle：新手區結算的標題
+const CORE_CLEAR = { keyItem: 'anomaly-key', spiritShard: 'spirit-shard', spiritKey: 'spirit-key', fullColor: '#7ee0a8', resultDelay: 3, newbieTitle: '✅ Y區入口已控制' };   // resultDelay：最後一個核心碎掉後幾秒才跳結算（先看碎裂表演）；newbieTitle：新手區結算的標題
 
 const CORE_KEY_DROP = { wait: 3, image: 'images/碎片鑰匙/異質鑰匙小.png', w: 16, h: 36, shardW: 22, shardH: 22 };   // wait：掉在地上幾秒後自動收進背包；shardW／shardH：精神的碎片在地上的大小
 const coreKeyGroundImg = new Image(); coreKeyGroundImg.src = CORE_KEY_DROP.image;
@@ -31,16 +31,16 @@ function pushCoreDrop(id, core) {
   const a = Math.random() * Math.PI * 2, sp = 25 + Math.random() * 25;
   (G.coreKeyDrops = G.coreKeyDrops || []).push({ id, x: core.x, y: core.y + 4, z: 50, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .6, vz: 170, t: 0, spin: Math.random() * 6 });
 }
-// 不用掉鑰匙的時候（異質碎片在 js/game.js 給 MRT_OPEN_CORE_REWARD）：精神的鑰匙還沒拼好就多掉一片精神的碎片
+// 不用掉鑰匙的時候（異質碎片在 js/game.js 給 MRT_OPEN_CORE_REWARD）：還沒有精神的鑰匙就直接掉精神的鑰匙
+// （以前是掉精神的碎片、3 片拼成鑰匙；2026-12-06 起直接掉鑰匙）
 function coreRewardDrop(core) {
-  if (spiritShardWanted()) pushCoreDrop(CORE_CLEAR.spiritShard, core);
+  if (spiritShardWanted()) pushCoreDrop(CORE_CLEAR.spiritKey, core);
 }
-// 精神的鑰匙還沒拼好、手上的碎片（加上地上還沒收的）也還不夠拼：才掉精神的碎片
+// 還沒有精神的鑰匙、地上也沒有一把還沒收的：才掉
 function spiritShardWanted() {
-  const id = CORE_CLEAR.spiritShard, mk = MEMORY_KEYS.find(m => m.shard === id);
-  if (!mk || !itemById(id) || supplyInventory.get(mk.key) > 0) return false;
-  const onGround = (G.coreKeyDrops || []).filter(d => d.id === id).length;
-  return (supplyInventory.get(id) || 0) + onGround < mk.need;
+  const id = CORE_CLEAR.spiritKey;
+  if (!itemById(id) || supplyInventory.get(id) > 0) return false;
+  return !(G.coreKeyDrops || []).some(d => d.id === id);
 }
 // 每幀（game.js 的 update 呼叫）：拋物線落地、彈一下；時間到就收進背包
 function updateCoreKeyDrops(dt) {
@@ -75,12 +75,12 @@ function collectCoreKey(d) {
   G.effects.push({ text: itemById(id).name, iconImage: CORE_KEY_DROP.image, x: d.x, y: d.y - 40, life: 3, life0: 3, color: '#d69bff', vy: -22 });   // 飄字前面放異質鑰匙小圖
   if (typeof updateHUD === 'function') updateHUD();
 }
-// 精神的碎片：收進背包、顯示幾片／幾片，集滿就拼成鑰匙（js/gifts.js 的 checkMemoryKeys）
+// 精神的鑰匙（舊存檔地上還留著的精神碎片也走這裡）：收進背包
 function collectCoreShard(d) {
-  const id = d.id, it = itemById(id), mk = MEMORY_KEYS.find(m => m.shard === id);
+  const id = d.id, it = itemById(id);
   if (!supplyGain(id, 1)) { systemNotice('背包已滿，沒辦法收下「' + it.name + '」', true); return; }
-  const have = supplyInventory.get(id) || 0;
-  systemNotice(`獲得「${it.name}」（${Math.min(have, mk.need)}／${mk.need}）`);
+  systemNotice(`🔑 獲得「${it.name}」！`);
+  if (typeof showKeyToast === 'function' && /-key$/.test(id)) showKeyToast(it);
   if (typeof SFX !== 'undefined') SFX.play('crystalGet', .7, 'core-spirit-shard');
   G.effects.push({ text: it.name, x: d.x, y: d.y - 40, life: 3, life0: 3, color: '#8fb8ff', vy: -22 });
   if (typeof checkMemoryKeys === 'function') setTimeout(checkMemoryKeys, 600);
@@ -92,7 +92,7 @@ function drawCoreKeyDrops(ctx) {
   const now = performance.now() / 1000;
   for (const d of list) {
     const img = coreDropImg(d.id); if (!img.complete || !img.naturalWidth) continue;
-    const isKey = d.id === CORE_CLEAR.keyItem, w = isKey ? CORE_KEY_DROP.w : CORE_KEY_DROP.shardW, h = isKey ? CORE_KEY_DROP.h : CORE_KEY_DROP.shardH;
+    const isKey = d.id === CORE_CLEAR.keyItem || /-key$/.test(d.id), w = isKey ? CORE_KEY_DROP.w : CORE_KEY_DROP.shardW, h = isKey ? CORE_KEY_DROP.h : CORE_KEY_DROP.shardH;
     const bob = d.z === 0 ? Math.sin(now * 3 + d.spin) * 1.5 : 0, x = d.x, y = d.y - d.z + bob;
     const blink = d.t > CORE_KEY_DROP.wait - .6 ? .75 + .25 * Math.sin(now * 30) : 1;   // 快被收走前閃一下
     ctx.save();
@@ -115,6 +115,7 @@ const coreClearTimeText = sec => typeof battleTimeText === 'function' ? battleTi
 // 每幀檢查（game.js 的 update 呼叫；取代原本「核心全破＋異質體清光才勝利」）
 function checkCoreClear(dt = 0) {
   if (MAP_SAFE || !G.cores.length || !G.cores.every(c => c.dead)) return;
+  if (typeof finalStageHoldsClear === 'function' && finalStageHoldsClear()) return;   // 最終關卡的波次還沒結束：核心全破也不算過關（js/final-stage.js）
   if (!G.coreClearShown && typeof ratKingHoldsClear === 'function' && ratKingHoldsClear()) return;   // 花蓮老鼠王還沒被列車撞飛：先別結算（js/rat-king.js）
   if (!G.coreClearShown) {           // 核心剛全部打破：等一下（看碎裂表演）再結算
     G.coreClearWait = (G.coreClearWait || 0) + dt;
@@ -124,12 +125,12 @@ function checkCoreClear(dt = 0) {
     if (G.coreClearWait < CORE_CLEAR.resultDelay) return;
     G.coreClearShown = true;
     if (G.battle) G.battle.coreClearTime = G.battle.time;   // 記下核心全破時用了多久（結算畫面顯示）
-    if (G.enemies.length === 0 && !(typeof burrowLurkerCount === 'function' ? burrowLurkerCount() : 0)) markFullControl(true);
+    if (G.enemies.length === 0 && !hiddenEnemiesLeft()) markFullControl(true);
     win();                            // 記勝利、任務完成、結算畫面（js/game.js、js/missions.js）
     addCoreClearChoices();
     return;
   }
-  if (!G.fullControl && !G.over && G.enemies.length === 0 && !(typeof burrowLurkerCount === 'function' ? burrowLurkerCount() : 0)) markFullControl(false);   // 留下來把異質體清光了
+  if (!G.fullControl && !G.over && G.enemies.length === 0 && !hiddenEnemiesLeft()) markFullControl(false);   // 留下來把異質體清光了
   if (G.fullControl && !G.fullControlShown && !G.over) {   // 留下來清光了：等一下（先看橫幅）再跳徹底控制的結算畫面
     G.fullControlWait = (G.fullControlWait || 0) + dt;
     if (G.fullControlWait >= CORE_CLEAR.resultDelay) showFullControlResult();
@@ -158,10 +159,19 @@ function markFullControl(quiet) {
   systemNotice('✓ ' + coreClearMapName() + ' 已徹底控制');
   if (typeof sfx === 'function') sfx('win');
 }
+// 躲起來、還沒現身的異質體：地底的老鼠（js/burrowing-mouse.js）＋還沒打開的順順宮帽（裡面藏著夯吉寶，js/hangi-bao.js）
+// 勝利條件（js/game.js）、徹底控制、還剩幾隻都要算進去
+function hiddenEnemiesLeft() {
+  return (typeof burrowLurkerCount === 'function' ? burrowLurkerCount() : 0) + (typeof hangiCapLurkerCount === 'function' ? hangiCapLurkerCount() : 0);
+}
+// 這張地圖還剩幾隻異質體（活著的怪物＋躲起來的）：結算畫面、右下角小地圖（帶異質探測器時，js/tpad-map.js）共用這一個算法
+function fieldEnemiesLeft() {
+  return G.enemies.filter(e => !e.dead && e.hp > 0).length + hiddenEnemiesLeft();
+}
 // 結算畫面：統計最上面寫剩幾隻異質體；「返回應變中心」旁邊多一個「留下來繼續探索」
 function addCoreClearChoices() {
   const box = document.getElementById('ov-text'), ok = document.getElementById('ov-btn'); if (!box || !ok) return;
-  const left = G.enemies.filter(e => !e.dead && e.hp > 0).length + (typeof burrowLurkerCount === 'function' ? burrowLurkerCount() : 0);
+  const left = fieldEnemiesLeft();
   const note = document.createElement('p'); note.className = 'core-clear-note' + (G.fullControl ? ' full' : '');
   const b = G.battle || {}, t = sec => '<b>' + coreClearTimeText(sec) + '</b>';
   const times = b.coreClearTime != null && b.fullControlTime != null && Math.floor(b.fullControlTime) > Math.floor(b.coreClearTime)

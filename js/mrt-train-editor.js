@@ -74,7 +74,7 @@ const MrtTrainEditor = (() => {
       ${doorBox('farDoor', '對面車門（mrt-train-door-2，車廂內部那層）')}
       ${NUM_FIELDS.map(([title, list]) => `<fieldset class="mrt-box"><legend>${title}</legend><div class="mrt-grid">` +
         list.map(([k, n, unit, step]) => `<label title="${unit}">${n}<span class="mrt-unit">${unit}</span><input type="number" step="${step}" data-num="${k}"></label>`).join('') + `</div></fieldset>`).join('')}
-      <fieldset class="mrt-box"><legend>小型怪物（列車只載勾了的怪物；沒勾的＝大型，不會走進停著的車廂、也不會穿過車廂）</legend>
+      <fieldset class="mrt-box"><legend>小型怪物（列車只載勾了的怪物；沒勾的＝大型，不會走進停著的車廂、也不會穿過車廂；菁英體、BOSS、怪物編輯器勾了「大體型」的不管有沒有勾都算大型）</legend>
         <p class="help" style="margin-top:0">大體型的怪物（例如巨型史萊姆）不管有沒有勾都算大型。</p>
         <div id="mrtSmall" class="mrt-grid"></div></fieldset>
       <fieldset class="mrt-box"><legend>互通的捷運站（搭上車會照順序輪流開到其他站）</legend>

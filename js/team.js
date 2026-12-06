@@ -344,6 +344,17 @@ function commandFieldMember(type, destination) {
   if (typeof sentryStatus === 'function') sentryStatus(member, destination === 'player' ? '前往部隊長身邊巡邏' : '返回基地巡邏');
   closeFieldCommandMenu();
 }
+// 嚮導頭像選單的「給急救包」「給杏仁水」：從背包給他（一次最多 CAMP_SUPPLY.ask.take 個，js/camp-supply.js 的 giveGuideFromBag）。
+// 嚮導用完跑來跟溫特要時就按這個；身上帶滿、背包沒有就不能按。基地裡不顯示
+function guideGiveButtons(member) {
+  if (MAP_SAFE || typeof giveGuideFromBag !== 'function') return '';
+  const kit = guideKit(member), asking = member.askTrip && member.askTrip.asked ? guideAskWants(member) : [];
+  return CAMP_SUPPLY.guideItems.map(k => {
+    const bag = supplyInventory.get(k) || 0, on = kit[k] || 0, n = Math.min(bag, CAMP_SUPPLY.ask.take, CAMP_SUPPLY.carry - on);
+    return '<button type="button" class="field-command-option' + (asking.includes(k) ? ' active' : '') + '" data-guide-give="' + k + '"' + (n <= 0 ? ' disabled' : '') + '>' + (asking.includes(k) ? '❗' : '') + '給' + itemById(k).name +
+      '<small>背包 ' + bag + '・他 ' + on + '/' + CAMP_SUPPLY.carry + '</small></button>';   // ❗＝他正在跟你要
+  }).join('');
+}
 function openFieldCommandMenu(type, avatar) {
   const member = G && G.towers && G.towers.find(t => t.type === type), spec = TYPES[type];
   if (!member || !spec || !fieldCommandMenu) return;
@@ -355,10 +366,12 @@ function openFieldCommandMenu(type, avatar) {
     (unavailable ? '<p>' + (member.hp <= 0 ? '目前無法行動' : '暴走中，無法接受指令') + '</p>' :
     '<button type="button" class="field-command-option" data-destination="base">返回基地巡邏</button>' +
     '<button type="button" class="field-command-option' + (escorting ? ' active' : '') + '" data-destination="escort">跟隨護衛部隊長' + (escorting ? '<small>護衛中</small>' : '') + '</button>' +
+    (spec.guide ? guideGiveButtons(member) : '') +
     (spec.guide && !guideSPPractice() ? '<button type="button" class="field-command-option" data-guide-drink' + ((supplyInventory.get('almond-water') || 0) <= 0 || guideSP(member) >= guideSPMax(member.type) || member.soothingT > 0 || member.sleepT > 0 || member.frozenT > 0 || member.eatenBy ? ' disabled' : '') + '>喝杏仁水<small>背包 ' + (supplyInventory.get('almond-water') || 0) + ' 瓶・恢復 ' + supplyById('almond-water').restore + ' SP</small></button>' : ''));
   fieldCommandMenu.querySelector('.field-command-close').addEventListener('click', () => { if (typeof sfx === 'function') sfx('switch'); closeFieldCommandMenu(); });
   fieldCommandMenu.querySelectorAll('[data-destination]').forEach(button => button.addEventListener('click', () => commandFieldMember(type, button.dataset.destination)));
   fieldCommandMenu.querySelector('[data-guide-drink]')?.addEventListener('click', () => { drinkGuideAlmond(member, true); closeFieldCommandMenu(); });
+  fieldCommandMenu.querySelectorAll('[data-guide-give]').forEach(button => button.addEventListener('click', () => { giveGuideFromBag(member, button.dataset.guideGive); closeFieldCommandMenu(); }));
   fieldCommandMenu.dataset.type = type;
   const wrapRect = document.getElementById('wrap').getBoundingClientRect(), avatarRect = avatar.getBoundingClientRect();
   fieldCommandMenu.style.left = Math.round(avatarRect.right - wrapRect.left + 7) + 'px';

@@ -42,7 +42,7 @@ const ACHIEVEMENT_DATA = {
     { "id": "downed_amber_1", "group": "隱藏成就", "name": "你這個爛砲兵", "stat": "downedBy:amber", "goal": 1, "secret": true, "desc": "被暴走的安柏打死" },
     { "id": "sit_30min", "group": "隱藏成就", "name": "偷懶大師", "stat": "longestSit", "goal": 30, "secret": true, "desc": "在應變中心內，坐在同一張椅子上發呆超過 30 分鐘", "note": "全地圖的椅子都算數" },
     { "id": "flawless_win", "group": "隱藏成就", "name": "無傷防衛線", "stat": "flawlessWins", "goal": 1, "secret": true, "desc": "在戰鬥中，基地沒有承受任何傷害" },
-    { "id": "control_no_medkit", "group": "隱藏成就", "name": "皮粗肉厚", "stat": "controlNoMedkit", "goal": 1, "secret": true, "desc": "在不使用醫療包的狀態下成功控制區域" },
+    { "id": "control_no_medkit", "group": "隱藏成就", "name": "皮粗肉厚", "stat": "controlNoMedkit", "goal": 1, "secret": true, "desc": "在不使用急救包的狀態下成功控制區域" },
     { "id": "fast_win", "group": "隱藏成就", "name": "速戰速決", "stat": "fastWins", "goal": 1, "secret": true, "desc": "在 10 分鐘內完成戰鬥", "note": "作戰時間 10 分鐘內守住營地，或徹底控制區域。" },
     { "id": "stairs_50", "group": "隱藏成就", "name": "雙腿抽筋", "stat": "stairFloors", "goal": 50, "secret": true, "desc": "累計爬樓梯達到 50 層", "note": "每走一次樓梯算 1 層，上樓下樓都算。" },
     { "id": "elevator_streak_30", "group": "隱藏成就", "name": "沙發馬鈴薯", "stat": "elevatorStreak", "goal": 30, "secret": true, "desc": "連續只搭電梯穿越樓層 30 次" },

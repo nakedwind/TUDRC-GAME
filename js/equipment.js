@@ -13,7 +13,7 @@ const WS_KEEP_WEAPON = 'pistol';   // 溫特一開始就持有的手槍：不能
 // gearTypeOf：從一件的代號看出它是哪一種裝備（舊版沒有 #，代號就是裝備 id）
 const gearTypeOf = key => String(key || '').split('#')[0];
 const gearIsInst = key => String(key || '').includes('#');
-const equipState = { inst: {}, instSeq: 0, owned: {}, equipped: { head: null, body: null, legs1: null, acc1: null, acc2: null, acc3: null }, weapons: { pistol: 1, flare: 1, incendiary: 0, tranq: 0 }, loadout: { main: 'pistol', sub: null }, gunAmmo: {}, bullets: null, battery: 100, scrapped: {}, bag: { items: 1, ammo: 1 }, builds: {}, buildLv: {}, buildQuick: null };   // builds：開發工坊開發好的建築；buildQuick：下方建築快捷欄 { n 幾格, ids 每格放哪個 }（js/build.js）   // scrapped：開發工坊分解掉的武器（一開始就有的也不會再補回來）
+const equipState = { inst: {}, instSeq: 0, owned: {}, equipped: { head: null, body: null, legs1: null, acc1: null, acc2: null, acc3: null }, weapons: { pistol: 1, flare: 1, incendiary: 0, tranq: 0 }, loadout: { main: 'pistol', sub: null }, gunAmmo: {}, bullets: null, battery: 100, scrapped: {}, gearGone: {}, bag: { items: 1, ammo: 1 }, builds: {}, buildLv: {}, buildQuick: null };   // builds：開發工坊開發好的建築；buildQuick：下方建築快捷欄 { n 幾格, ids 每格放哪個 }（js/build.js）   // scrapped：開發工坊分解掉的武器（一開始就有的也不會再補回來）   // gearGone：新版裝備連最後一件都分解掉的種類（不會再自動補 1 件，再製作一件就恢復）
 const EQUIP_TO_ITEM = ['thermos', 'firstaid', 'adrenaline', 'charm'];   // 以前是裝備、現在改成道具：舊存檔有的話換成 1 個道具
 let equipLegacyItems = [];
 // 開發工坊編輯器刪掉的裝備／武器：對玩家來說就是永久從遊戲消失——存檔裡拿到的也清掉（之後就算在編輯器復原，也要重新取得）。
@@ -47,6 +47,7 @@ try {
   for (const k of ['acc1', 'acc2', 'acc3']) { const key = equipState.equipped[k], d = EQUIPMENT.find(e => e.id === gearTypeOf(key)); if (d && d.kind === 'legs') { if (!equipState.equipped.legs1) equipState.equipped.legs1 = key; equipState.equipped[k] = null; } }
   for (const slot of EQUIP_SLOTS) { const id = equipState.equipped[slot.id], d = id && EQUIPMENT.find(e => e.id === gearTypeOf(id)); if (d && !slot.kinds.includes(d.kind)) equipState.equipped[slot.id] = null; }
   if (s.scrapped && typeof s.scrapped === 'object') for (const k of Object.keys(s.scrapped)) if (WEAPON_UPGRADES[k] && k !== WS_KEEP_WEAPON) equipState.scrapped[k] = true;
+  if (s.gearGone && typeof s.gearGone === 'object') for (const k of Object.keys(s.gearGone)) if (s.gearGone[k] && EQUIPMENT.some(e => e.id === k)) equipState.gearGone[k] = true;   // 連最後一件都分解掉的裝備種類
   if (s.weapons) for (const k of Object.keys(equipState.weapons)) if (Number.isFinite(s.weapons[k])) equipState.weapons[k] = Math.max(WEAPON_UPGRADES[k].field || equipState.scrapped[k] ? 0 : 1, Math.min(WEAPON_UPGRADES[k].levels.length, s.weapons[k] | 0));   // 後室撿的槍：0＝還沒拿到
   if (s.gunAmmo) for (const [k, a] of Object.entries(s.gunAmmo)) if (WEAPON_UPGRADES[k] && a) equipState.gunAmmo[k] = { mag: Math.max(0, a.mag | 0), reserve: Math.max(0, a.reserve | 0) };
   if (Number.isFinite(s.battery)) equipState.battery = Math.max(0, Math.min(100, s.battery));
@@ -133,10 +134,20 @@ function braceletBoost(who) {
   const key = ((squadGearState.equip || {})[who] || []).find(k => k && gearTypeOf(k) === 'bracelet'); if (!key) return 0;
   const d = equipDef(key), v = d && d.levels[gearKeyLv(key) - 1]; return (v && v.boost) || 0;
 }
+// 隊員身上某一種裝備的這一級數值（沒穿＝null）。who＝隊員 id，type＝裝備 id（新版裝備才有隊員穿的）
+function squadEquipLv(who, type) {
+  if (!who || typeof GEAR_SYSTEM === 'undefined' || GEAR_SYSTEM !== 2 || typeof squadGearState === 'undefined') return null;
+  const key = ((squadGearState.equip || {})[who] || []).find(k => k && gearTypeOf(k) === type); if (!key) return null;
+  const d = equipDef(key); return (d && d.levels[gearKeyLv(key) - 1]) || null;
+}
+// 防毒面具（隊員戴）：這位隊員受到腐蝕池、酸液、毒液池的傷害倍率（溫特自己的看 equipAcidMul）
+const squadAcidMul = t => { const v = t && squadEquipLv(t.type, 'mask'); return v && v.filter ? 1 - v.filter : 1; };
 // 疏導降負荷的倍率：嚮導（疏導的人）和哨兵（被疏導的人）身上的共感手環相加（溫特疏導、嚮導光環、嚮導技能都用這個）
 const equipSootheMul = (guide, sentry) => 1 + braceletBoost(guide) + braceletBoost(sentry);
 // 戰術手套：溫特的攻擊力（手槍、特殊子彈；艾德林帶隊時不算溫特的裝備）
 const equipAtkMul = () => { if (leaderSpec()) return 1; const v = equipLv('gloves'); return v && v.atk ? 1 + v.atk : 1; };
+// 戰術瞄準鏡：溫特的手槍射程多幾格（js/game.js 的 playerGun；艾德林帶隊時不算溫特的裝備）
+const equipRangeAdd = () => { if (leaderSpec()) return 0; const v = equipLv('scope'); return (v && v.winterRange) || 0; };
 // 急救腰包：溫特每秒回復的 HP（js/game.js 的 updatePlayer）
 const equipHpRegen = () => { if (leaderSpec()) return 0; const v = equipLv('pouch'); return (v && v.hpRegen) || 0; };
 const equipSpeedMul = () => { const ls = leaderSpec(); if (ls) { const base = (CHARACTERS[PLAYER_CHARACTER].combat || {}).walkSpeed || ls.walkSpeed || 1; return (ls.walkSpeed || base) / base * adrenalineSpeedMul() * (typeof foodSpeedMul === 'function' ? foodSpeedMul() : 1); } const v = equipLv('sneakers'), b = equipVest(); return (v ? 1 + v.speed : 1) * (b && b.speed ? 1 + b.speed : 1) * adrenalineSpeedMul() * (typeof foodSpeedMul === 'function' ? foodSpeedMul() : 1); };   // 輕量跑鞋、輕型／重型防護背心、腎上腺素（道具）、香蕉／烤香蕉、鬧肚子（js/food.js）
@@ -156,6 +167,7 @@ function helmetBatterySeconds() {
 // 無線電：疏導距離（js/game.js）、急救距離（下面的 firstAid）、指派時隊員跑更快（js/sentry.js）；跟慣性導航記錄器一起帶：地圖上看得到隊員（js/tpad-map.js）
 const equipTalkReach = () => { const v = equipLv('radio'); return v && !MAP_SAFE ? 1 + v.reach : 1; };
 const equipAidReach = () => FIRST_AID.reach * CELL * equipTalkReach();   // 急救要站多近（px）
+const aidArea = () => FIRST_AID.area * equipTalkReach();   // 急救包範圍補血幾格（無線電的「距離 +%」也讓範圍變大）
 const equipRushMul = () => { const v = equipLv('radio'); return v && v.rush ? 1 + v.rush : 1; };
 // 照明（js/lighting.js 的 getLights 呼叫，只有戰鬥區域）：
 //   照明頭盔＝溫特身邊一小圈光；高亮度手電筒（有電時）＝朝滑鼠方向的扇形光，照得遠
@@ -199,7 +211,9 @@ function squadEquipLights() {
   return L;
 }
 // 這一幀所有「平滑畫法」的裝備燈：溫特的頭燈、手電筒＋隊員的頭盔光（隊員的光從這一幀的光源清單 lightsCache 拿，不重找一次）
-const allEquipLights = () => equipLight().concat(typeof lightsCache !== 'undefined' ? lightsCache.filter(l => l.squad) : []);
+// storyBeam＝回憶劇情裡角色拿的手電筒（js/story-kai.js 的 flashlightSources）：holder＝拿手電筒的人站在哪（光暈、身體遮罩照這個人畫，不是溫特）
+const allEquipLights = () => equipLight().concat(typeof lightsCache !== 'undefined' ? lightsCache.filter(l => l.squad || l.storyBeam) : []);
+const beamHolder = l => l.holder || (G && G.player);   // 這道光束是誰拿著的（沒寫＝溫特）
 // 手電筒光束的外觀：dy＝起點在溫特腳底往上／下幾像素（手的高度）；r0＝起點離手多遠（圓弧，不是尖角）；
 // body＝溫特身體的範圍（橢圓：中心往上 cy、半寬 rx、半高 ry；soft＝柔邊往外延伸幾倍），暖黃色那層在這裡慢慢淡掉，不會壓在溫特身上
 // color＝光的顏色（偏暖黃）、alpha＝暖黃色那層多濃、reveal＝把黑幕掀開多少（1＝全亮）
@@ -240,9 +254,8 @@ function flashBeamTexture(R, half, r0) {
 // js/lighting.js 的 drawDarkness 拿它把黑幕挖開；回傳 null＝頭燈、手電筒都沒有
 const beamLayer = { cv: document.createElement('canvas'), mask: document.createElement('canvas') };
 function flashlightBeamLayer(mask) {
-  const lights = allEquipLights(), l = lights.find(x => x.cone && !x.squad), helmets = lights.filter(x => x.helmet);
-  if (!l && !helmets.length) return null;
-  const p = G.player;
+  const lights = allEquipLights(), cones = lights.filter(x => x.cone && !x.squad), helmets = lights.filter(x => x.helmet);
+  if (!cones.length && !helmets.length) return null;
   const x0 = Math.floor(cam.x) - 2, y0 = Math.floor(cam.y) - 2, W = Math.ceil(viewW()) + 4, H = Math.ceil(viewH()) + 4;
   const cv2 = beamLayer.cv; if (cv2.width !== W || cv2.height !== H) { cv2.width = W; cv2.height = H; }
   const c2 = cv2.getContext('2d');
@@ -255,7 +268,7 @@ function flashlightBeamLayer(mask) {
     g.addColorStop(0, col(b)); g.addColorStop(HELMET_LIGHT.core, col(.92 * b)); g.addColorStop(.75, col(.35 * b)); g.addColorStop(1, col(0));
     c2.fillStyle = g; c2.beginPath(); c2.arc(helmet.x, helmet.y, hr, 0, Math.PI * 2); c2.fill();
   }
-  if (l) drawFlashlightShape(c2, l, p, col);
+  for (const l of cones) { const p = beamHolder(l); if (p) drawFlashlightShape(c2, l, p, col); }   // 遊戲裡只有溫特一道；回憶劇情可能好幾個人一起拿
   // 牆後面不亮：照得到的格子（一格一像素）平滑放大後，只留重疊的部分
   const m = beamLayer.mask; if (m.width !== COLS || m.height !== ROWS) { m.width = COLS; m.height = ROWS; }
   const mc = m.getContext('2d'), mi = mc.createImageData(COLS, ROWS);
@@ -288,7 +301,8 @@ function equipLightAt(x, y) {
       const t = Math.hypot(x - l.x, y - l.y) / (l.r * HELMET_LIGHT.size);
       k = Math.max(k, (l.bright ?? 1) * (t >= 1 ? 0 : t <= HELMET_LIGHT.core ? 1 : 1 - (t - HELMET_LIGHT.core) / (1 - HELMET_LIGHT.core)));
     } else if (l.cone) {
-      const p = G.player, hx = p.x, hy = p.y + FLASH_BEAM.body.cy;
+      const p = beamHolder(l); if (!p) continue;
+      const hx = p.x, hy = p.y + FLASH_BEAM.body.cy;
       const ht = Math.hypot((x - hx) / FLASH_BEAM.halo, (y - hy) / (FLASH_BEAM.halo * FLASH_BEAM.haloTall));
       if (ht < 1) k = Math.max(k, .85 * (1 - ht));
       const R = l.r * .95, dx = x - l.x, dy = y - l.y, dist = Math.hypot(dx, dy); if (dist > R) continue;
@@ -303,17 +317,23 @@ function equipLightAt(x, y) {
 const beamTint = document.createElement('canvas');
 function drawFlashlightBeam(ctx, beam) {
   if (!beam) return;
-  const p = G.player, b = FLASH_BEAM.body, W = beam.cv.width, H = beam.cv.height;
+  const b = FLASH_BEAM.body, W = beam.cv.width, H = beam.cv.height;
   if (beamTint.width !== W || beamTint.height !== H) { beamTint.width = W; beamTint.height = H; }
   const t = beamTint.getContext('2d');
   t.setTransform(1, 0, 0, 1, 0, 0); t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, W, H);
   t.drawImage(beam.cv, 0, 0);
   // 身體：橢圓形的柔邊遮罩（中間全挖、往外慢慢恢復），用圓形漸層再壓扁成橢圓
+  // 遊戲裡是溫特；回憶劇情裡是每個拿手電筒的人（js/story-kai.js）
+  const bodies = (G && G.player ? [G.player] : []).concat(allEquipLights().filter(l => l.storyBeam && l.holder).map(l => l.holder));
   t.globalCompositeOperation = 'destination-out';
-  t.translate(p.x - beam.x, p.y + b.cy - beam.y); t.scale(1, b.ry / b.rx);
-  const R = b.rx * b.soft, g = t.createRadialGradient(0, 0, 0, 0, 0, R);
-  g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.45, 'rgba(0,0,0,.9)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-  t.fillStyle = g; t.beginPath(); t.arc(0, 0, R, 0, Math.PI * 2); t.fill();
+  const R = b.rx * b.soft;
+  for (const p of bodies) {
+    t.setTransform(1, 0, 0, 1, 0, 0);
+    t.translate(p.x - beam.x, p.y + b.cy - beam.y); t.scale(1, b.ry / b.rx);
+    const g = t.createRadialGradient(0, 0, 0, 0, 0, R);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.45, 'rgba(0,0,0,.9)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    t.fillStyle = g; t.beginPath(); t.arc(0, 0, R, 0, Math.PI * 2); t.fill();
+  }
   ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = FLASH_BEAM.alpha;
   ctx.drawImage(beamTint, beam.x, beam.y);
   ctx.restore();
@@ -372,18 +392,21 @@ function useEyeDrops() {
 //   修到一半按移動鍵＝中斷，不消耗（js/channel-actions.js）。
 // ・R 平常是手動裝填彈匣（js/game.js）；有「R 修理」提示時 R 改成修理。
 // ・地雷不算；地圖上本來就有的障礙物、礦石、被打壞（HP 歸零）的也不修。數值都在 data/equipment.js 的 TOOLBOX。
+// ・營地 HP 已經滿了還用工具箱＝「加固」：營地的 HP 上限和 HP 一起 +TOOLBOX.baseAdd，最多加到 TOOLBOX.baseMax（提示字變成「R 加固營地」）。
 const toolboxRepairable = o => (o.isBase || (o.playerBuilt && !o.trap)) && o.hp > 0 && o.maxhp > 0 && o.hp < o.maxhp;
+const toolboxReinforcable = o => o.isBase && o.hp > 0 && o.maxhp > 0 && o.hp >= o.maxhp && TOOLBOX.baseAdd > 0 && o.maxhp < (TOOLBOX.baseMax || 0);
+const toolboxCanUse = o => toolboxRepairable(o) || toolboxReinforcable(o);
 const toolboxRect = o => ({ x: o.artX ?? OX + o.c * CELL, y: o.artY ?? OY + o.r * CELL, w: (o.w || 1) * CELL, h: (o.h || 1) * CELL });   // artX／artY：基地本體照圖的位置（微調過也對齊）
 // 溫特到建築最近的那一點有多遠（px）：大建築站在任何一邊都算得到
 function toolboxDist(o, p) {
   const r = toolboxRect(o), dx = Math.max(r.x - p.x, 0, p.x - (r.x + r.w)), dy = Math.max(r.y - p.y, 0, p.y - (r.y + r.h));
   return Math.hypot(dx, dy);
 }
-// 溫特身邊 TOOLBOX.radius 格內、受損的建築（近的排前面）
+// 溫特身邊 TOOLBOX.radius 格內、受損的建築＋可以加固的營地（近的排前面）
 function toolboxTargets() {
   const p = G && G.player; if (!p) return [];
   const reach = TOOLBOX.radius * CELL;
-  return G.obstacles.filter(toolboxRepairable).map(o => ({ o, d: toolboxDist(o, p) })).filter(x => x.d <= reach).sort((a, b) => a.d - b.d).map(x => x.o);
+  return G.obstacles.filter(toolboxCanUse).map(o => ({ o, d: toolboxDist(o, p) })).filter(x => x.d <= reach).sort((a, b) => a.d - b.d).map(x => x.o);
 }
 let toolboxChannel = null;
 // 現在可以按 R 修理嗎：回傳要修的建築清單（不行就回傳 null）
@@ -401,7 +424,7 @@ function useToolbox() {
   if (itemCount('toolbox') <= 0) { sfx('error'); say('沒有工具箱了'); return; }
   if (MAP_SAFE) { sfx('error'); say('戰鬥中才能用'); return; }
   if (toolboxChannel) return;
-  if (!toolboxTargets().length) { sfx('error'); say('附近 ' + TOOLBOX.radius + ' 格內沒有損壞的建築'); return; }
+  if (!toolboxTargets().length) { sfx('error'); say('附近 ' + TOOLBOX.radius + ' 格內沒有損壞的建築（營地 HP 上限最多加固到 ' + TOOLBOX.baseMax + '）'); return; }
   startToolboxRepair();
 }
 function startToolboxRepair() {
@@ -416,14 +439,24 @@ function finishToolboxRepair() {
   const list = toolboxTargets();   // 修好那一刻還在範圍內、還沒修好的
   if (!list.length || itemCount('toolbox') <= 0) return;
   consumeItem('toolbox');
+  let fixed = 0, reinforced = null;
   for (const o of list) {
-    const add = Math.min(o.maxhp - o.hp, Math.round(o.maxhp * TOOLBOX.repair));
-    o.hp += add;
     const cx = (o.artX ?? OX + o.c * CELL) + (o.w || 1) * CELL / 2, cy = (o.artY ?? OY + o.r * CELL) + (o.h || 1) * CELL / 2;
-    flash('🔧 +' + add, cx, cy - (o.h || 1) * CELL / 2 - 10, '#7ee0c0', 1.6);
+    if (toolboxReinforcable(o)) {   // 營地滿血：加固，HP 上限和 HP 一起加
+      const add = Math.min(TOOLBOX.baseAdd, TOOLBOX.baseMax - o.maxhp);
+      o.maxhp += add; o.hp += add; reinforced = o;
+      flash('🔧 營地 HP 上限 +' + add + '（' + o.maxhp + ' / ' + TOOLBOX.baseMax + '）', cx, cy - (o.h || 1) * CELL / 2 - 10, '#ffd27a', 2);
+    } else {
+      const full = Math.round(o.maxhp * TOOLBOX.repair), add = Math.min(o.maxhp - o.hp, full);
+      o.hp += add; fixed++;
+      // 營地只扣一點點血：用不完的修理量有 TOOLBOX.overflow 成變成加固（上限和 HP 一起加，不超過 baseAdd、baseMax）
+      const extra = o.isBase ? Math.max(0, Math.min(Math.round((full - add) * (TOOLBOX.overflow || 0)), TOOLBOX.baseAdd || 0, (TOOLBOX.baseMax || 0) - o.maxhp)) : 0;
+      if (extra > 0) { o.maxhp += extra; o.hp += extra; reinforced = o; }
+      flash('🔧 +' + (add + extra) + (extra > 0 ? '（HP 上限 +' + extra + '）' : ''), cx, cy - (o.h || 1) * CELL / 2 - 10, extra > 0 ? '#ffd27a' : '#7ee0c0', extra > 0 ? 2 : 1.6);
+    }
     G.effects.push({ ring: true, x: cx, y: cy, r: 8, r2: Math.max(o.w || 1, o.h || 1) * CELL * .7, life: .5, life0: .5, color: '#7ee0c0' });
   }
-  flash('🔧 修好了 ' + list.length + ' 個建築', G.player.x, G.player.y - 54, '#7ee0c0'); sfx('soothe');
+  flash(fixed ? '🔧 修好了 ' + fixed + ' 個建築' + (reinforced ? '，營地加固了' : '') : '🔧 營地加固了', G.player.x, G.player.y - 54, '#7ee0c0'); sfx('soothe');
   if (typeof updateHUD === 'function') updateHUD();
 }
 // 提示（js/render.js 的互動提示呼叫）：要修的建築外面畫綠色虛線框，最近那個上方出現「R 修理」
@@ -434,7 +467,7 @@ function drawRepairPrompt() {
   for (const o of list) { const r = toolboxRect(o); ctx.strokeRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2); }
   ctx.setLineDash([]);
   const r = toolboxRect(list[0]), top = Math.min(r.y, list[0].artY ?? r.y);
-  const label = list.length > 1 ? '修理（' + list.length + ' 個）' : '修理', key = 'R', boxH = 20;
+  const label = list.every(toolboxReinforcable) ? '加固營地' : list.length > 1 ? '修理（' + list.length + ' 個）' : '修理', key = 'R', boxH = 20;   // 全部都是滿血的營地：加固
   ctx.textBaseline = 'alphabetic'; ctx.font = 'bold 10px sans-serif';
   const kw = ctx.measureText(key).width + 8 + 4;
   ctx.font = 'bold 13px sans-serif';
@@ -451,32 +484,63 @@ function drawRepairPrompt() {
   ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#e6ebf2'; ctx.textAlign = 'left'; ctx.fillText(label, left + kw, y + 15);
   ctx.restore();
 }
-// ---- 急救包（道具，H）：先點左上角的隊員頭像，選要治療誰（倒地的也行） ----
-// ・不能用在溫特自己身上：溫特補血請用醫療包。
-// ・按 H 或點下方的「急救包」按鈕 → 進入「選隊員」：滑鼠停在哪位隊員的頭像上，那位就會發光＋出現箭頭（樣式在 css/style.css）。
-//   急救包按鈕上方也會出現一排隊員小頭像，點那裡也可以選。
-// ・大家都沒有受傷：提示「沒有人受傷」，不能用。
-// ・點頭像＝治療那位隊員（要站在他旁邊 FIRST_AID.reach 格內）；滿血、太遠時，溫特頭上會浮出「沒有受傷」「距離太遠了」。
-// ・再按一次 H／急救包按鈕、按 Esc、按右鍵或點地圖＝取消。
+// ---- 急救包（道具，快捷鍵 1／背包「使用」）：11-29 跟醫療包合併，改成範圍補血 ----
+// ・用了之後溫特站著不動 FIRST_AID.time 秒（頭上進度條），跑完時「溫特身邊 FIRST_AID.area 格內（戴無線電再乘上它的距離加成，aidArea）」受傷的人每人補 FIRST_AID.heal HP，溫特自己也算。
+// ・不用選隊員：附近（含自己）有人受傷就能用；都沒受傷：提示「附近沒有人受傷」，不會用掉。
+// ・走到受傷的隊員旁邊按 F 也一樣是範圍補血。
+// ・一次只用掉一個急救包，補到幾個人都一樣。
+// ・異質急救包（anomaly-firstaid）：救回倒下的隊員（一次一位，要站在他旁邊 FIRST_AID.reach 格內，HP 變 FIRST_AID.reviveHp）。
+//   在背包按「使用」／快捷鍵：救最近的那位倒下的隊員；或走到倒下的隊員旁邊按 F。
+// ・以前「按 H 選隊員頭像」的選擇模式已經不會再打開（firstAid.picking 一直是 false），相關畫面程式先留著。
 const firstAid = { channel: null, picking: false, hover: null };
-// 急救包（firstaid）只能幫還站著的隊員補血；異質急救包（anomaly-firstaid）才能救回倒下的隊員（HP 變 FIRST_AID.reviveHp）
 const aidKits = () => itemCount('firstaid') + itemCount('anomaly-firstaid');
 const aidKitFor = t => (t.hp <= 0 ? 'anomaly-firstaid' : 'firstaid');   // 這位隊員要用哪一種急救包
 const aidUsableOn = t => !!t && (t.hp <= 0 ? itemCount('anomaly-firstaid') > 0 : t.hp < t.maxhp && itemCount('firstaid') > 0);
-function useFirstAid() {
+const aidHurt = o => o.hp > 0 && o.hp < o.maxhp && !(typeof hospitalResting === 'function' && hospitalResting(o));   // 需要補血的人（住院中的不算）
+// 現在用急救包會補到誰（溫特自己＋身邊 FIRST_AID.area 格內受傷的隊員）
+const aidAreaTargets = () => !G || !G.player ? [] : typeof careTargets === 'function' ? careTargets(null, aidHurt, true, aidArea()) : (aidHurt(G.player) ? [G.player] : []);
+// 背包「使用」、快捷鍵：kit＝用哪一種（沒寫＝一般急救包）
+function useFirstAid(kit) {
   if (!G?.player || G.player.hp <= 0 || firstAid.channel) return;
-  if (firstAid.picking) { cancelFirstAidPick(); return; }   // 再按一次＝取消
-  if (aidKits() <= 0) { sfx('error'); flash('沒有急救包了', G.player.x, G.player.y - 54, '#c9d3dc'); return; }
-  if (MAP_SAFE) { sfx('error'); flash('戰鬥中才能用', G.player.x, G.player.y - 54, '#c9d3dc'); return; }
-  if (!(G.towers || []).length) { sfx('error'); flash('沒人需要治療', G.player.x, G.player.y - 54, '#c9d3dc'); return; }
-  if (!G.towers.some(aidUsableOn)) {
-    const downedOnly = G.towers.some(t => t.hp <= 0) && !G.towers.some(t => t.hp > 0 && t.hp < t.maxhp);
-    sfx('aidCannot'); flash(downedOnly ? '需要異質急救包' : itemCount('firstaid') <= 0 && G.towers.some(t => t.hp > 0 && t.hp < t.maxhp) ? '沒有急救包了' : '沒有人受傷', G.player.x, G.player.y - 54, '#c9d3dc'); return;
+  if (kit === 'anomaly-firstaid') { reviveNearest(); return; }
+  startAreaFirstAid();
+}
+// 範圍補血：開始站著包紮
+function startAreaFirstAid() {
+  const p = G && G.player;
+  if (!p || p.hp <= 0 || firstAid.channel) return false;
+  if (typeof playerChannel !== 'undefined' && playerChannel) return false;   // 正在做別的事
+  if (itemCount('firstaid') <= 0) { sfx('error'); flash('沒有急救包了', p.x, p.y - 54, '#c9d3dc'); return false; }
+  if (!aidAreaTargets().length) { showFirstAidTip('附近沒有人受傷'); return false; }
+  const v = FIRST_AID;
+  firstAid.channel = startChannel({ kind: 'firstaid', total: v.time * careStyle().time, target: p, heal: Math.round(v.heal * careStyle().amount), kit: 'firstaid', label: '急救中', color: '#79dbad',
+    onTick: dt => { if (typeof spawnSootheMotes === 'function') spawnSootheMotes([p], [121, 219, 173], dt, firstAid); },   // 包紮期間：溫特身邊飄綠色小光點
+    onDone: finishAreaFirstAid, onCancel: () => { firstAid.channel = null; if (SFX.fadeOut) SFX.fadeOut('first-aid-start', .3); } });
+  if (firstAid.channel) SFX.play('aidStart', 1, 'first-aid-start');   // 開始急救：「補血」音效；急救完成時播「疏導」
+  return !!firstAid.channel;
+}
+function finishAreaFirstAid() {
+  const c = firstAid.channel; firstAid.channel = null; if (!c || !G || !G.player) return;
+  const list = aidAreaTargets();
+  if (!list.length) { showFirstAidTip('附近沒有人受傷'); return; }   // 包紮完大家都已經滿血了：不用掉
+  if (itemCount('firstaid') <= 0) return;
+  consumeItem('firstaid');
+  if (typeof achieveOnSupply === 'function') achieveOnSupply({ id: 'firstaid' });   // 成就：一場戰鬥用了幾個急救包
+  for (const o of list) {
+    const before = o.hp; o.hp = Math.min(o.maxhp, o.hp + c.heal);
+    if (o.hp - before >= 1) flash('+' + Math.round(o.hp - before) + ' HP', o.x, o.y - 50, '#79dbad', 1.6);
+    for (let i = 0; i < 5; i++) G.effects.push({ ember: true, x: o.x + (Math.random() - .5) * 26, y: o.y - 10, vx: 0, vy: -40 - Math.random() * 30, r: 2, life: .7, life0: .7, color: '#9ff0c0' });
   }
-  firstAid.picking = true; firstAid.hover = null;
-  sfx('menu');
-  flash('⛑️ 選擇隊員', G.player.x, G.player.y - 54, '#9ff0c0', 1.8);
-  refreshFirstAidPick();
+  if (typeof spawnSootheCast === 'function') spawnSootheCast(G.player, [121, 219, 173], Math.max(careStyle().area || 0, aidArea()) * CELL);   // 腳下的綠色光圈：看得出補到多大範圍
+  sfx('soothe'); if (typeof updateHUD === 'function') updateHUD();
+}
+// 異質急救包：救最近的那位倒下的隊員
+function reviveNearest() {
+  const p = G.player;
+  if (itemCount('anomaly-firstaid') <= 0) { sfx('error'); flash('沒有異質急救包了', p.x, p.y - 54, '#c9d3dc'); return; }
+  const down = (G.towers || []).filter(t => t.hp <= 0).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+  if (!down) { showFirstAidTip('沒有倒下的隊員'); return; }
+  firstAidOn(down);
 }
 function cancelFirstAidPick() {
   if (!firstAid.picking) return;
@@ -488,31 +552,30 @@ function refreshFirstAidPick() {   // 下方按鈕、左上角隊員欄跟著更
   if (typeof applySquadCollapse === 'function') applySquadCollapse();   // 隊員欄收起來時：選隊員的期間先展開
   if (typeof renderFieldSquadHud === 'function') renderFieldSquadHud();
 }
-function showFirstAidTip(text) {   // 溫特頭上浮出的提示（往上飄、慢慢淡掉；跟「選擇要治療的隊員」同樣的樣子）
+function showFirstAidTip(text) {   // 溫特頭上浮出的提示（往上飄、慢慢淡掉）
   sfx('error');
   flash('⛑️ ' + text, G.player.x, G.player.y - 54, '#9ff0c0', 1.4);
 }
-// 在「選隊員」時點了某位隊員的頭像
+// 在「選隊員」時點了某位隊員的頭像（舊的選擇模式，現在不會打開）
 function firstAidPickMember(type) {
   const t = (G.towers || []).find(m => m.type === type);
   if (t) firstAidOn(t);
 }
-// 對這位隊員用急救包（選隊員頭像、或靠近按 F 都會走這裡）
+// 走到某位隊員旁邊按 F：還站著＝範圍補血；倒下了＝用異質急救包救他
 function firstAidOn(t) {
   const p = G && G.player;
   if (!p || !t || p.hp <= 0 || firstAid.channel) return;
+  if (t.hp > 0) { startAreaFirstAid(); return; }
+  if (itemCount('anomaly-firstaid') <= 0) { showFirstAidTip('要用異質急救包才能救回來'); return; }   // 倒下的隊員：一般急救包救不回來
   if (MAP_SAFE) { sfx('error'); flash('戰鬥中才能用', p.x, p.y - 54, '#c9d3dc'); return; }
-  if (t.hp <= 0 && itemCount('anomaly-firstaid') <= 0) { showFirstAidTip('要用異質急救包才能救回來'); return; }   // 倒下的隊員：一般急救包救不回來
-  if (t.hp > 0 && t.hp >= t.maxhp) { showFirstAidTip('沒有受傷'); return; }   // 滿血不能用
-  if (t.hp > 0 && itemCount('firstaid') <= 0) { cancelFirstAidPick(); sfx('error'); flash('沒有急救包了', p.x, p.y - 54, '#c9d3dc'); return; }
   if (Math.hypot(t.x - p.x, t.y - p.y) > equipAidReach()) { showFirstAidTip('距離太遠了'); return; }   // 要走到隊員旁邊
   cancelFirstAidPick();
   const v = FIRST_AID;
   if (typeof playerChannel !== 'undefined' && playerChannel) return;   // 正在做別的事
-  // 站著不動處理傷口：進度條跑完才治好（js/channel-actions.js；溫特和隊員都不能動）
-  firstAid.channel = startChannel({ kind: 'firstaid', total: v.time * careStyle().time, target: t, heal: Math.round(v.heal * careStyle().amount), kit: aidKitFor(t), label: t.hp <= 0 ? '救援中' : '急救中', color: '#79dbad',   // 秒數、補血量：溫特快又多、艾德林慢又少但範圍（data/balance.js 的 CARE_STYLE）
+  // 站著不動處理傷口：進度條跑完才救回來（js/channel-actions.js；溫特和隊員都不能動）
+  firstAid.channel = startChannel({ kind: 'firstaid', total: v.time * careStyle().time, target: t, kit: 'anomaly-firstaid', label: '救援中', color: '#79dbad',
     onDone: finishFirstAid, onCancel: () => { firstAid.channel = null; if (SFX.fadeOut) SFX.fadeOut('first-aid-start', .3); } });
-  if (firstAid.channel) SFX.play('aidStart', 1, 'first-aid-start');   // 開始急救：「補血」音效；急救完成時播「疏導」
+  if (firstAid.channel) SFX.play('aidStart', 1, 'first-aid-start');
 }
 // 選隊員時：按 Esc 取消（先攔下來，才不會同時打開別的選單）
 window.addEventListener('keydown', e => {
@@ -520,19 +583,15 @@ window.addEventListener('keydown', e => {
 }, true);
 // 選隊員時：點地圖（或在地圖上按右鍵）＝取消
 cv.addEventListener('pointerdown', () => { if (firstAid.picking) cancelFirstAidPick(); });
-function finishFirstAid() {
+function finishFirstAid() {   // 異質急救包救人跑完
   const c = firstAid.channel; firstAid.channel = null; if (!c || !G) return;
-  const t = c.target, isPlayer = t === G.player, wasDown = !isPlayer && t.hp <= 0, kit = wasDown ? 'anomaly-firstaid' : 'firstaid';
-  if (c.kit && c.kit !== kit) { showFirstAidTip('隊員倒下了，急救包救不回來'); return; }   // 急救到一半隊員倒下：一般急救包不能用
-  if (itemCount(kit) <= 0) return;
-  consumeItem(kit);
-  if (wasDown) { t.hp = Math.max(1, Math.round(t.maxhp * FIRST_AID.reviveHp)); flash('✚ 救回來了！HP ' + t.hp, t.x, t.y - 50, '#79dbad', 1.8); }   // 異質急救包：HP 變 30%
-  else for (const o of typeof careTargets === 'function' ? careTargets(t, o => o.hp < o.maxhp, true) : [t]) {   // 艾德林：身邊受傷的人（含自己）一起補，只用一個急救包
-    const before = o.hp; o.hp = Math.min(o.maxhp, o.hp + c.heal);
-    if (o === t || o.hp - before >= 1) flash('+' + Math.round(o.hp - before || c.heal), o.x, o.y - 50, '#79dbad', 1.6);
-  }
-  if (!isPlayer && wasDown && typeof sentryStatus === 'function') sentryStatus(t, '獲救了！', '#79dbad');
-  if (!isPlayer && wasDown && typeof addStat === 'function') addStat('revives');   // 成就：把倒下的隊員救回來
+  const t = c.target;
+  if (!t || t.hp > 0) return;   // 救到一半自己站起來了（例如被別人救了）：不用掉
+  if (itemCount('anomaly-firstaid') <= 0) return;
+  consumeItem('anomaly-firstaid');
+  t.hp = Math.max(1, Math.round(t.maxhp * FIRST_AID.reviveHp)); flash('✚ 救回來了！HP ' + t.hp, t.x, t.y - 50, '#79dbad', 1.8);   // HP 變 30%
+  if (typeof sentryStatus === 'function') sentryStatus(t, '獲救了！', '#79dbad');
+  if (typeof addStat === 'function') addStat('revives');   // 成就：把倒下的隊員救回來
   for (let i = 0; i < 8; i++) G.effects.push({ ember: true, x: t.x + (Math.random() - .5) * 26, y: t.y - 10, vx: 0, vy: -40 - Math.random() * 30, r: 2, life: .7, life0: .7, color: '#9ff0c0' });
   sfx('soothe'); if (typeof updateHUD === 'function') updateHUD();
 }
@@ -541,8 +600,11 @@ function drawRadioMarks(ctx) {
   const v = equipLv('detector'); if (!v || !v.range || MAP_SAFE || !G || !G.player) return;
   const p = G.player, R = v.range * CELL, pulse = .55 + .3 * Math.sin(performance.now() / 220);
   ctx.save();
-  for (const e of G.enemies) {
-    if (e.dead || e.hp <= 0 || enemyVisible(e) || Math.hypot(e.x - p.x, e.y - p.y) > R) continue;
+  // 黑暗中的怪物，和還關著的順順宮帽（底下躲著夯吉寶，算在「異質體還剩幾隻」裡，js/hangi-bao.js）
+  const caps = typeof hangiCapsClosed === 'function' ? hangiCapsClosed().filter(cap => !isVisible(cap.x, cap.y)) : [];
+  for (const e of [...G.enemies, ...caps]) {
+    if (!caps.includes(e) && (e.dead || e.hp <= 0 || enemyVisible(e))) continue;
+    if (Math.hypot(e.x - p.x, e.y - p.y) > R) continue;
     ctx.globalAlpha = pulse; ctx.strokeStyle = '#ff5a5a'; ctx.lineWidth = 1.5;
     const s = 11; ctx.beginPath();   // 紅色準星框
     for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { ctx.moveTo(e.x + dx * s, e.y + dy * s - dy * 5); ctx.lineTo(e.x + dx * s, e.y + dy * s); ctx.lineTo(e.x + dx * s - dx * 5, e.y + dy * s); }
@@ -818,6 +880,8 @@ function ensureWorkshop() {
     const ci = e.target.closest('[data-ws-cart-inc]'); if (ci) { const id = ci.dataset.wsCartInc; wsAmmoCartSet(id, (wsAmmoCart[id] || 0) + 1); sfx('blip'); renderWorkshop(); return; }
     if (e.target.closest('[data-ws-cart-clear]')) { Object.keys(wsAmmoCart).forEach(k => delete wsAmmoCart[k]); sfx('switch'); renderWorkshop(); return; }
     if (e.target.closest('[data-ws-cart-checkout]')) { wsAmmoCheckout(); renderWorkshop(); return; }
+    const ac = e.target.closest('[data-ws-ammo]');   // 點子彈商品卡（不是按鈕）：下方說明欄顯示這顆子彈
+    if (ac) { const k = 'b:' + ac.dataset.wsAmmo; if (wsPick !== k) { wsPick = k; sfx('menu'); renderWorkshop(); } return; }
     const b = e.target.closest('[data-ws]'); if (!b) return;
     const [kind, id] = b.dataset.ws.split(':');
     workshopBuy(kind, id);
@@ -1072,7 +1136,7 @@ function renderWorkshop(keepScroll = true) {   // keepScroll：升級、開發�
   const spare = spareKeys
     .map(key => { const d = equipDef(key), lv = gearKeyLv(key); return '<span class="wss-item' + tier(lv) + (wsScrapSel === key ? ' sel' : '') + '" data-scrap="' + key + '" title="' + d.name + ' Lv' + lv + '">' + equipIcon(d) + '<em>Lv' + lv + '</em></span>'; }).join('');
   // 補充彈藥頁：跟商店一樣的排版（左邊商品卡、右邊購物車），沒有下方說明欄（說明在滑鼠移上去的提示）
-  const ammoShop = page === 'ammo' ? workshopAmmoShopHtml({ items: wsAmmoShopItems(ammoList), cash: Math.floor(G.money || 0) }) : null;
+  const ammoShop = page === 'ammo' ? workshopAmmoShopHtml({ items: wsAmmoShopItems(ammoList), cash: Math.floor(G.money || 0), sel: wsPick && wsPick.startsWith('b:') ? wsPick.slice(2) : null }) : null;   // sel：點選的子彈，下方說明欄顯示它
   const side = ammoShop ? ammoShop.cart : page === 'build' ? '' : '<aside class="workshop-side"><h3>目前裝備</h3><div class="equip-doll">' + art + '<div class="doll-slots">' + dollSlots + '</div></div>' +
     '<h3>背包裡的裝備</h3>' + (spare ? '<div class="wss-grid">' + spare + '</div>' : '<p class="wss-empty">無</p>') +
     wsScrapBox() + '</aside>';   // 最下面：選到東西＝「分解裝備」，沒選＝換裝備的提示
@@ -1082,7 +1146,7 @@ function renderWorkshop(keepScroll = true) {   // keepScroll：升級、開發�
     '<header class="workshop-head">' + workshopHeadHtml() +   // 標題列的文字（開發工坊編輯器可以改：js/workshop-config.js）
     '<button type="button" class="workshop-close" aria-label="關閉（Esc）">×</button></header>' +   // 擁有的碎片數：畫面右下方本來就有，這裡不重複顯示
     '<div class="workshop-main"><div class="workshop-body">' + tabs +
-    (ammoShop ? '<div class="ws-scroll ws-ammo-scroll">' + (ammoList.length ? '<div class="supply-shop-list ws-ammo-list">' + ammoShop.list + '</div>' : '<p class="ws-empty">' + empty + '</p>') + '</div>' :
+    (ammoShop ? '<div class="ws-scroll ws-ammo-scroll">' + (ammoList.length ? '<div class="supply-shop-list ws-ammo-list">' + ammoShop.list + '</div>' : '<p class="ws-empty">' + empty + '</p>') + '</div>' + (ammoList.length ? ammoShop.info : '') :
     '<div class="ws-scroll">' + (list.length ? section('武器・彈匣・背包', [...weaponList, ...magList, ...bagList]) + section('子彈', ammoList) + workshopBuildGroups(buildEntryList, x => x.lv > 0).map(([t, xs]) => section(t, xs)).join('') + WORKSHOP_GEAR_GROUPS.map(([k, title]) => section(title, gearList.filter(e => workshopGearGroup(e.def.kind) === k))).join('') + section('隊員裝備', sgearList) : '<p class="ws-empty">' + empty + '</p>') + '</div>' +
     '<div class="ws-info' + (e ? '' : ' empty') + '">' + info + '</div>') + '</div>' + side + '</div></section>';
   if (scroll) SCROLLERS.forEach((q, i) => { const el = workshopEl.querySelector(q); if (el) el.scrollTop = scroll[i]; });

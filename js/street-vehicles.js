@@ -53,13 +53,16 @@ function setupStreetVehicles() {
   }
 }
 
-const vehicleBlockedAt = (x, y) => { const [c, r] = cellAt(x, y); return !inGrid(c, r) || onFloorDo(spawnFloorAt(c, r), () => solidBlocksPoint(x, y) || !!barrierAt(c, r)); };   // 車在地面上跑：照那一格的樓層（js/pathfinding.js）
+// 車在地面上跑：照車子自己那層的牆算（2 樓的車衝到陸橋邊就停，不會衝下去；js/pathfinding.js）
+const vehicleBlockedAt = (x, y, v) => { const [c, r] = cellAt(x, y); return !inGrid(c, r) || onFloorDo(v && v.floor ? v.floor : spawnFloorAt(c, r), () => solidBlocksPoint(x, y) || !!barrierAt(c, r)); };
+// 跟車子在同一層樓的人才撞得到、才會讓車發動（2 樓的車撞不到底下 1 樓的人，反過來也一樣）
+const vehicleSameFloor = (v, o) => !hasFloors || actorFloor(o) === (v.floor || 1);
 // 往車頭方向看：能衝到哪裡（回傳車身中心的停止 x）；前面沒地方衝就回傳 null
 function vehicleLaneStop(v) {
   const S = STREET_VEHICLES, step = CELL / 4;
   let d = S.front, out = false;
   for (; d < 40 * CELL; d += step) {
-    const blocked = vehicleBlockedAt(v.x + v.dir * d, v.y);
+    const blocked = vehicleBlockedAt(v.x + v.dir * d, v.y, v);
     if (!blocked) out = true;
     else if (out) break;
     else if (d > S.startOutCells * CELL + S.front) return null;   // 整段都是牆：這台車出不去
@@ -74,7 +77,7 @@ function vehicleEnemyOk(e) {
 const vehicleMateOk = t => t.hp > 0 && !t.eatenBy && !t.grabbed && !t.grabFall && !t.sitting;
 function vehicleLaneHasSomeone(v, stopX) {
   const S = STREET_VEHICLES, reach = Math.min(S.triggerCells * CELL, Math.abs(stopX - v.x) + S.front);
-  const inLane = o => { const dx = (o.x - v.x) * v.dir; return dx > 0 && dx <= reach && Math.abs(o.y - v.y) <= S.laneHalf; };
+  const inLane = o => { const dx = (o.x - v.x) * v.dir; return dx > 0 && dx <= reach && Math.abs(o.y - v.y) <= S.laneHalf && vehicleSameFloor(v, o); };
   const p = G.player;
   if (p && p.hp > 0 && !p.sitting && inLane(p)) return true;
   return G.towers.some(t => vehicleMateOk(t) && inLane(t)) || G.enemies.some(e => vehicleEnemyOk(e) && inLane(e));
@@ -103,7 +106,7 @@ function vehicleCrashDone(v) {
 }
 // 撞到玩家蓋的建築：扣血（地圖原本的障礙物、營地基地不受傷）
 function vehicleCrashBuilding(v, x, y) {
-  const [c, r] = cellAt(x, y), o = inGrid(c, r) && barrierAt(c, r);
+  const [c, r] = cellAt(x, y), o = inGrid(c, r) && onFloorDo(v.floor || 1, () => barrierAt(c, r));   // 只撞自己那層的建築
   if (!o || o.mapSource || o.isBase) return;
   o.lastHitBy = 'monster'; o.hp -= STREET_VEHICLES.buildingDamage; o.hitT = HIT_DUR;   // 油桶類只會漏油、不會爆炸（js/oil-barrels.js）
   if (o.hp <= 0) destroyObstacleNow(o);
@@ -148,7 +151,7 @@ function vehicleHitMate(v, t) {
   flash('-' + Math.round(dmg), t.x, t.y - 30, '#ff8f8f');
   if (!(t.rootT > 0)) { knockActor(t, dir.x, dir.y, C.knock, C.knockTime); vehicleToss(v, t, dir); }
   t.navPath = null; t.navGoal = null;
-  if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+  if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, v.kind === 'bike' ? '被腳踏車撞倒' : '被機車撞倒'); }
   else if (typeof mateHurtSay === 'function') mateHurtSay(t, 'hurt');
 }
 function vehicleHitEnemy(v, e) {
@@ -168,7 +171,7 @@ function vehicleHitEnemy(v, e) {
 }
 function vehicleHitSomeone(v) {
   const S = STREET_VEHICLES;
-  const touch = o => { const dx = (o.x - v.x) * v.dir; return dx >= -S.backReach && dx <= S.front + 8 && Math.abs(o.y - v.y) <= S.laneHalf && !v.hit.has(o); };
+  const touch = o => { const dx = (o.x - v.x) * v.dir; return dx >= -S.backReach && dx <= S.front + 8 && Math.abs(o.y - v.y) <= S.laneHalf && !v.hit.has(o) && vehicleSameFloor(v, o); };
   const p = G.player;
   if (p && p.hp > 0 && !p.sitting && touch(p)) { v.hit.add(p); vehicleHitPlayer(v, p); }
   for (const t of G.towers) if (vehicleMateOk(t) && touch(t)) { v.hit.add(t); vehicleHitMate(v, t); }
@@ -199,7 +202,7 @@ function updateStreetVehicles(dt) {
       let move = v.spd * dt;
       while (move > 0 && v.state === 'dash') {
         const s = Math.min(6, move); move -= s;
-        const fx = v.x + v.dir * (S.front + s), blocked = vehicleBlockedAt(fx, v.y);
+        const fx = v.x + v.dir * (S.front + s), blocked = vehicleBlockedAt(fx, v.y, v);
         if (!blocked) v.outOfStart = true;
         if (blocked && v.outOfStart) { vehicleCrash(v); break; }
         v.x += v.dir * s;

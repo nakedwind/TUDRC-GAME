@@ -46,6 +46,58 @@ function bossSettings(useBrowserDraft = false) {
   }
   return validBossSettings(null);
 }
+// ---- 菁英體（怪物編輯器「⭐ 菁英體」；數值在 data/monsters.js 的 ELITE_SETTINGS_DEFAULT；遊戲裡怎麼用見 js/elite-mob.js）----
+// all＝共用倍率，each[怪物id]＝那種怪物自己要改的項目（沒寫的照共用）；each[id].off＝true＝這種怪物不做菁英體
+// 史萊姆的菁英體＝巨型史萊姆（js/elite-mob.js），倍率欄位不用，只看 chance、off
+const ELITE_STORAGE_KEY = 'tudrc_elite_settings_v1';   // 編輯器的暫存（預覽遊戲也讀這份）
+// 有哪些倍率（編輯器表格照這個順序排；step 是按上下鍵一次加減多少；pct＝編輯器用百分比顯示）
+const ELITE_FIELDS = [
+  { key: 'chance', name: '隨機出現機率', desc: '核心召喚的怪物直接變成菁英體的機率（0＝不會隨機出現；營地突襲的隊長不受影響）', step: .01, max: 1, pct: true, def: .03 },
+  { key: 'scale', name: '體型', desc: '畫出來放大幾倍', step: .05, min: .5, def: 1.5 },
+  { key: 'slow', name: '動作變慢', desc: '走路變慢、攻擊間隔變長幾倍（1＝跟一般一樣）', step: .05, min: .2, def: 1.3 },
+  { key: 'atk', name: '攻擊力', desc: '打溫特、隊員、建築的傷害倍率', step: .05, def: 1.5 },
+  { key: 'hp', name: '血量', desc: '血量倍率', step: .1, min: .1, def: 2.5 },
+  { key: 'reward', name: '掉落獎勵', desc: '打倒後的經費、結晶碎片倍率', step: .1, def: 2 },
+];
+function validEliteField(f, v) {
+  let n = Number(v);
+  if (!Number.isFinite(n) || v === null || v === '') return null;
+  n = Math.max(f.min || 0, n); if (f.max != null) n = Math.min(f.max, n);
+  return Math.round(n * 1000) / 1000;
+}
+function validEliteSettings(raw) {
+  const base = typeof ELITE_SETTINGS_DEFAULT !== 'undefined' ? ELITE_SETTINGS_DEFAULT : {};
+  const src = raw && typeof raw === 'object' ? raw : base;
+  const all = {}, each = {};
+  for (const f of ELITE_FIELDS) {
+    const v = validEliteField(f, (src.all || {})[f.key]) ?? validEliteField(f, (base.all || {})[f.key]);
+    all[f.key] = v ?? f.def;
+  }
+  for (const [id, own] of Object.entries(src.each || {})) {
+    if (!own || typeof own !== 'object') continue;
+    const row = {};
+    for (const f of ELITE_FIELDS) { const v = validEliteField(f, own[f.key]); if (v != null) row[f.key] = v; }
+    if (own.off === true) row.off = true;   // 這種怪物不做菁英體
+    if (Object.keys(row).length) each[id] = row;
+  }
+  return { all, each };
+}
+function eliteSettings(useBrowserDraft = false) {
+  if (useBrowserDraft) {
+    try { const saved = typeof DraftSync !== 'undefined' ? DraftSync.load(ELITE_STORAGE_KEY, (typeof ELITE_SETTINGS_DEFAULT !== 'undefined' ? ELITE_SETTINGS_DEFAULT : undefined), { label: '菁英體' }) : JSON.parse(localStorage.getItem(ELITE_STORAGE_KEY) || 'null'); if (saved) return validEliteSettings(saved); } catch (_) {}
+  }
+  return validEliteSettings(null);
+}
+// 某一種怪物的菁英倍率（共用＋個別覆寫合在一起）；cfg 不給就用遊戲現在讀到的那份
+let eliteCache = null;
+function eliteFor(id, cfg) {
+  if (!cfg) {
+    if (!eliteCache) eliteCache = eliteSettings(typeof location !== 'undefined' && /[?&](preview|previewMonsters)=1(&|$)/.test(location.search));
+    cfg = eliteCache;
+  }
+  return { ...cfg.all, ...(cfg.each[id] || {}) };
+}
+
 // ---- 三段難度（怪物編輯器「🎚️ 難度」；數值在 data/monsters.js 的 DIFFICULTY_SETTINGS_DEFAULT）----
 // 玩家開新遊戲時選哪一段，存在存檔 DIFFICULTY_CHOICE_KEY（js/new-game.js 的進度清單裡，每個存檔欄位各自記）。
 // 沒選過（舊存檔、第一次玩直接按開始）＝普通。
@@ -123,7 +175,7 @@ const BOSS_DAMAGE_PATHS = {
 };
 // 哪些怪物算 BOSS（跟 js/sfx.js 的 isBossVoice 同一份名單；抓人的老鼠手不算）
 const isDifficultyBoss = e => !!e && !e.ratKingHand && !!(e.elite || e.capKing || e.pearlBoss || e.mothBoss || e.loofahQueen
-  || e.bananaEmperor || e.gourdKing || e.ratKing || e.poolBoss || e.fishKing || e.behavior === 'milkfishKing');
+  || e.bananaEmperor || e.gourdKing || e.ratKing || e.poolBoss || e.fishKing || e.finalBoss || e.behavior === 'milkfishKing');   // finalBoss：最終 BOSS（js/final-fight.js）
 // 怪物出生時（createMonster）血量、攻擊力乘的是「怪物」倍率；BOSS 出場後第一次經過這裡，換成「BOSS」倍率（js/game.js 每一幀呼叫）
 function applyEnemyDifficulty(e) {
   if (!e || e.difficultyDone) return;

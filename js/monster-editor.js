@@ -10,12 +10,14 @@ function status(text, error = false) {
 let slimeCfg = slimeSettings(true);
 let bossCfg = bossSettings(true);   // BOSS 數值（data/monsters.js 的 BOSS_SETTINGS_DEFAULT）
 let difficultyCfg = difficultySettings(true);   // 三段難度（data/monsters.js 的 DIFFICULTY_SETTINGS_DEFAULT）
+let eliteCfg = eliteSettings(true);   // 菁英體（data/monsters.js 的 ELITE_SETTINGS_DEFAULT）
 function saveMonsters() {
   try {
     localStorage.setItem(MONSTER_STORAGE_KEY, JSON.stringify(monsters));
     localStorage.setItem(SLIME_SETTINGS_STORAGE_KEY, JSON.stringify(slimeCfg));
     localStorage.setItem(BOSS_SETTINGS_STORAGE_KEY, JSON.stringify(bossCfg));
     localStorage.setItem(DIFFICULTY_STORAGE_KEY, JSON.stringify(difficultyCfg));
+    localStorage.setItem(ELITE_STORAGE_KEY, JSON.stringify(eliteCfg));
     status('已自動儲存到這台瀏覽器。');
   } catch (_) { status('儲存失敗：瀏覽器暫存空間不足。', true); }
 }
@@ -164,7 +166,11 @@ function exportText() {
     + '\n/* BOSS 數值（由怪物編輯器匯出）：每隻 BOSS 程式檔裡設定的數字，遊戲開場時用這裡的蓋過去（js/monster-data.js 的 applyBossSettings）。 */\n'
     + 'const BOSS_SETTINGS_DEFAULT = ' + JSON.stringify(validBossSettings(bossCfg), null, 2) + ';\n'
     + '\n/* 三段難度（由怪物編輯器「🎚️ 難度」匯出）：每一段難度的倍率，1＝原本的數字。開新遊戲時選哪一段，存在玩家的存檔裡（js/monster-data.js 的 difficultyValue）。 */\n'
-    + 'const DIFFICULTY_SETTINGS_DEFAULT = ' + JSON.stringify(validDifficultySettings(difficultyCfg), null, 2) + ';\n';
+    + 'const DIFFICULTY_SETTINGS_DEFAULT = ' + JSON.stringify(validDifficultySettings(difficultyCfg), null, 2) + ';\n'
+    + '\n/* 菁英體（由怪物編輯器「⭐ 菁英體」匯出）：一般怪物的加強版（不是 BOSS），體型更大、更慢、更痛、更耐打。\n'
+    + '   all＝所有怪物共用的倍率；each＝個別怪物要改的（只寫要改的那幾項，沒寫的照 all）。\n'
+    + '   chance＝核心召喚的一般怪物直接變菁英體的機率（0～1）；營地被定時突襲時，小隊裡一定有一隻菁英體當隊長（js/elite-mob.js）。 */\n'
+    + 'const ELITE_SETTINGS_DEFAULT = ' + JSON.stringify(validEliteSettings(eliteCfg), null, 2) + ';\n';
 }
 
 // ================= 史萊姆種類 =================
@@ -251,8 +257,8 @@ document.getElementById('previewGame').addEventListener('click', () => {
 });
 document.getElementById('resetMonsters').addEventListener('click', () => {
   if (!confirm('丟棄這台瀏覽器裡尚未匯出的怪物設定，重新載入 data/monsters.js？')) return;
-  localStorage.removeItem(MONSTER_STORAGE_KEY); localStorage.removeItem(SLIME_SETTINGS_STORAGE_KEY); localStorage.removeItem(BOSS_SETTINGS_STORAGE_KEY); localStorage.removeItem(DIFFICULTY_STORAGE_KEY);
-  monsters = monsterCatalog(false); selectedId = monsters[0].id; slimeCfg = slimeSettings(false); bossCfg = bossSettings(false); difficultyCfg = difficultySettings(false);
+  localStorage.removeItem(MONSTER_STORAGE_KEY); localStorage.removeItem(SLIME_SETTINGS_STORAGE_KEY); localStorage.removeItem(BOSS_SETTINGS_STORAGE_KEY); localStorage.removeItem(DIFFICULTY_STORAGE_KEY); localStorage.removeItem(ELITE_STORAGE_KEY);
+  monsters = monsterCatalog(false); selectedId = monsters[0].id; slimeCfg = slimeSettings(false); bossCfg = bossSettings(false); difficultyCfg = difficultySettings(false); eliteCfg = eliteSettings(false);
   render(); renderSlimeTable(); renderBossPanel(); renderDifficultyTable(); status('已從檔案重新載入。');
 });
 // 與遊戲共用素材、出土選圖、手部前搖；只繪圖，不寫入遊戲存檔。
@@ -311,6 +317,7 @@ const BOSS_KEY_ZH = {
   height: '高度', life: '持續', damage: '傷害', dmg: '傷害', mul: '倍率', max: '最多', min: '最少', near: '最近', far: '最遠',
   playerDamage: '打溫特', sentryDamage: '打隊員', monsterDamage: '打怪物', chance: '機率', knockback: '擊退', dist: '距離', up: '往上',
   keepDistance: '保持距離', enrageAt: '暴怒血量', stunResist: '暈眩抗性', coreShield: '核心護盾',
+  amp: '上下幅度', phase: '時間差', sway: '左右晃', pulse: '閃爍速度', alpha: '深淺', hover: '離地高度', bob: '飄動幅度', bobSpeed: '飄動速度', motes: '光點數量', moteSpeed: '光點速度',
 };
 let bossSel = BOSS_LIST[0].key;
 const bossPick = (root, key, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), root[key]);
@@ -324,6 +331,7 @@ function bossSet(key, path, v) {
 function bossThumb(b) {   // 列表的圖：基準怪物的圖換成 BOSS 專用資料夾（找不到就用原圖）
   const m = monsters.find(x => x.id === b.base), src = m ? m.sprite : '';
   const img = new Image(); img.alt = '';
+  if (b.thumb) { img.src = b.thumb; return img; }   // 沒有基準怪物、自己帶小圖的 BOSS（最終BOSS）
   if (!src) { img.className = 'no-art'; return img; }   // 沒有基準怪物（Smiler、異質核心、掉食物）：留空位
   img.onerror = () => { img.onerror = null; img.src = src; };
   img.src = b.artDir && src ? b.artDir + src.split('/').pop() : src;
@@ -441,7 +449,39 @@ function renderBossPanel() {
   const cb = document.getElementById('bossCinemaBtns');   // 有出場演出的 BOSS：標題旁邊放播放鈕；共用那頁放三顆
   if (cb) cb.replaceChildren(...(b.key === 'BOSS_CINEMA' ? Object.keys(CINEMA_BOSSES).map(k => cinemaButton(k, '▶ ' + CINEMA_BOSSES[k])) : b.key === 'GOURD_KING' ? [cinemaButton('gourd')] : b.key === 'RAT_KING' ? [cinemaButton('rat')] : b.key === 'MOTH_BOSS' ? [cinemaButton('moth')] : []));
   document.getElementById('bossDesc').textContent = b.desc.replace(/^=+\s*|\s*=+$/gm, '');
-  renderBossList(); renderBossFields();
+  renderBossList(); renderBossFields(); renderFinalBossPreview(b);
+}
+// 最終BOSS：標題下面放一個即時預覽，用 js/final-boss.js 跟遊戲同一套畫法；改格子裡的數字馬上看得到（還沒存到專案也行）
+let finalBossPreviewOn = false;
+function fbPutNumbers(dst, src) {   // 把編輯器現在的數字蓋進 FINAL_BOSS（只蓋數字）
+  for (const [k, v] of Object.entries(src || {})) {
+    if (typeof v === 'number' && typeof dst[k] === 'number') dst[k] = v;
+    else if (v && typeof v === 'object' && dst[k] && typeof dst[k] === 'object') fbPutNumbers(dst[k], v);
+  }
+}
+function renderFinalBossPreview(b) {
+  let box = document.getElementById('finalBossPreview');
+  if (b.key !== 'FINAL_BOSS' || typeof drawFinalBossFull !== 'function') { if (box) box.remove(); finalBossPreviewOn = false; return; }
+  if (!box) {
+    box = document.createElement('div'); box.id = 'finalBossPreview'; box.style.cssText = 'margin:0 0 10px';
+    box.innerHTML = '<label style="font-size:13px;color:#aebccc"><input type="checkbox" id="fbDark"> 加黑幕（像遊戲裡暗的地方）</label><br><canvas width="520" height="460" style="background:#2a2630;border-radius:8px;image-rendering:pixelated;max-width:100%"></canvas>';
+    document.getElementById('bossDescBox').after(box);
+  }
+  if (finalBossPreviewOn) return;
+  finalBossPreviewOn = true;
+  const cv = box.querySelector('canvas'), ctx = cv.getContext('2d');
+  const frame = () => {
+    if (!finalBossPreviewOn || !document.getElementById('finalBossPreview')) { finalBossPreviewOn = false; return; }
+    fbPutNumbers(FINAL_BOSS, bossCfg.FINAL_BOSS);
+    const t = performance.now() / 1000;
+    for (let x = 0; x < cv.width; x += 40) for (let y = 0; y < cv.height; y += 40) { ctx.fillStyle = ((x + y) / 40) % 2 ? '#3a3540' : '#35303b'; ctx.fillRect(x, y, 40, 40); }   // 地板格子：一格 40 像素，跟遊戲一樣，看得出大小
+    const gx = cv.width / 2, gy = cv.height - 40;
+    drawFinalBossShadow(ctx, gx, gy, t); drawFinalBossArt(ctx, gx, gy, t);
+    if (document.getElementById('fbDark').checked) { ctx.fillStyle = 'rgba(0,0,0,.82)'; ctx.fillRect(0, 0, cv.width, cv.height); }
+    drawFinalBossGlowAt(ctx, gx, gy, t);
+    requestAnimationFrame(frame);
+  };
+  frame();
 }
 document.getElementById('bossSearch').addEventListener('input', renderBossFields);
 document.getElementById('bossReset').addEventListener('click', () => {
@@ -495,8 +535,106 @@ document.getElementById('difficultyReset').addEventListener('click', () => {
 });
 renderDifficultyTable();
 
+// ================= ⭐ 菁英體 =================
+// 第一列＝共用倍率；下面一種怪物一列（空白＝照共用）。欄位清單在 js/monster-data.js 的 ELITE_FIELDS（遊戲也讀同一份）
+const eliteFile = () => validEliteSettings(null);   // 檔案裡的數字（黃框比對用）
+const eliteShow = (f, v) => v == null ? '' : f.pct ? String(Math.round(v * 1000) / 10) : String(v);   // 機率用百分比顯示
+const eliteRead = (f, text) => text === '' ? null : f.pct ? Number(text) / 100 : Number(text);
+// 做一個數字格子（百分比欄位的上下限、每次加減也換成百分比）
+function eliteInput(f, label) {
+  const input = document.createElement('input');
+  input.type = 'number'; input.step = f.pct ? f.step * 100 : f.step; input.min = f.pct ? 0 : (f.min || 0);
+  if (f.max != null) input.max = f.pct ? f.max * 100 : f.max;
+  input.setAttribute('aria-label', label);
+  return input;
+}
+function renderEliteTable() {
+  const headRow = document.querySelector('#eliteTable thead tr');
+  headRow.replaceChildren(Object.assign(document.createElement('th'), { textContent: '怪物' }));
+  const offTh = document.createElement('th');   // 勾掉＝這種怪物不做菁英體（隨機出現、突襲隊長都不會）
+  offTh.append('可以當菁英', Object.assign(document.createElement('small'), { textContent: '勾掉＝這種怪物不會變成菁英體' }));
+  headRow.append(offTh);
+  for (const f of ELITE_FIELDS) {
+    const th = document.createElement('th');
+    th.append(f.name + (f.pct ? '（%）' : '（倍）'), Object.assign(document.createElement('small'), { textContent: f.desc }));
+    headRow.append(th);
+  }
+  headRow.append(document.createElement('th'));
+  const body = document.querySelector('#eliteTable tbody');
+  body.replaceChildren();
+  const file = eliteFile();
+  // 共用那一列
+  const allRow = document.createElement('tr'); allRow.className = 'all';
+  const allWho = document.createElement('td'); allWho.className = 'who';
+  allWho.append(Object.assign(document.createElement('strong'), { textContent: '⭐ 全部怪物（共用）' }));
+  allRow.append(allWho, document.createElement('td'));
+  for (const f of ELITE_FIELDS) {
+    const td = document.createElement('td'), input = eliteInput(f, '共用 ' + f.name);
+    input.value = eliteShow(f, eliteCfg.all[f.key]);
+    input.classList.toggle('changed', eliteCfg.all[f.key] !== file.all[f.key]);
+    input.addEventListener('change', () => {
+      const v = eliteRead(f, input.value);
+      eliteCfg.all[f.key] = v == null || !Number.isFinite(v) ? file.all[f.key] : v;
+      eliteCfg = validEliteSettings(eliteCfg); saveMonsters(); renderEliteTable();
+    });
+    td.append(input); allRow.append(td);
+  }
+  allRow.append(document.createElement('td'));
+  body.append(allRow);
+  // 每種怪物一列（虱目魚王是 BOSS，不會變菁英，不列出來）
+  for (const m of monsters) {
+    if (m.behavior === 'milkfishKing') continue;
+    const tr = document.createElement('tr'), who = document.createElement('td');
+    who.className = 'who';
+    who.append(Object.assign(document.createElement('img'), { src: m.sprite, alt: '' }), Object.assign(document.createElement('span'), { textContent: m.name }));
+    tr.append(who);
+    const own = eliteCfg.each[m.id] || {}, fileOwn = file.each[m.id] || {};
+    const offTd = document.createElement('td'), offBox = document.createElement('input');
+    offBox.type = 'checkbox'; offBox.checked = !own.off; offBox.setAttribute('aria-label', m.name + ' 可以當菁英');
+    if (!!own.off !== !!fileOwn.off) offTd.style.background = '#2a2414';   // 跟檔案不一樣：底色變黃
+    offBox.addEventListener('change', () => {
+      const row = { ...(eliteCfg.each[m.id] || {}) };
+      if (offBox.checked) delete row.off; else row.off = true;
+      eliteCfg.each[m.id] = row;
+      eliteCfg = validEliteSettings(eliteCfg); saveMonsters(); renderEliteTable();
+    });
+    offTd.append(offBox); tr.append(offTd);
+    if (own.off) tr.style.opacity = '.45';   // 不做菁英的那一列變淡
+    const slime = m.id === 'slime';   // 史萊姆的菁英體＝巨型史萊姆：倍率格子不用（數值在「🟢 史萊姆種類」）
+    for (const f of ELITE_FIELDS) {
+      const td = document.createElement('td'), input = eliteInput(f, m.name + ' ' + f.name);
+      if (slime && f.key !== 'chance') { td.append(Object.assign(document.createElement('small'), { textContent: f.key === 'scale' ? '用巨型史萊姆' : '—', title: '史萊姆的菁英體＝巨型史萊姆，數值在「🟢 史萊姆種類」分頁' })); tr.append(td); continue; }
+      input.value = eliteShow(f, own[f.key]);
+      input.placeholder = eliteShow(f, eliteCfg.all[f.key]);   // 空白時淡淡顯示共用的數字
+      input.classList.toggle('changed', own[f.key] !== fileOwn[f.key]);
+      input.addEventListener('change', () => {
+        const v = eliteRead(f, input.value), row = { ...(eliteCfg.each[m.id] || {}) };
+        if (v == null || !Number.isFinite(v)) delete row[f.key]; else row[f.key] = v;
+        eliteCfg.each[m.id] = row;
+        eliteCfg = validEliteSettings(eliteCfg); saveMonsters(); renderEliteTable();
+      });
+      td.append(input); tr.append(td);
+    }
+    const tdBtn = document.createElement('td'), btn = document.createElement('button');
+    btn.type = 'button'; btn.textContent = '▶ 測試';
+    btn.addEventListener('click', () => {
+      saveMonsters();
+      const query = new URLSearchParams({ previewMonsters: '1', monsterPreview: '1', monsterId: m.id, elite: '1', difficulty: difficultyPreviewId() });
+      window.open('塔防原型.html?' + query, 'single_monster_preview');
+      status('已開啟「' + m.name + '」菁英體測試場：左邊一般、右邊菁英' + (own.off ? '（這種已勾掉「可以當菁英」，右邊不會出現）' : '') + '。');
+    });
+    tdBtn.append(btn); tr.append(tdBtn);
+    body.append(tr);
+  }
+}
+document.getElementById('eliteReset').addEventListener('click', () => {
+  if (!confirm('菁英體表格恢復成 data/monsters.js 檔案裡的數字？')) return;
+  eliteCfg = validEliteSettings(null); saveMonsters(); renderEliteTable(); status('菁英體已恢復檔案的數字。');
+});
+renderEliteTable();
+
 // ================= 分頁 =================
-// 🐾 怪物／🟢 史萊姆種類／👑 BOSS／🧩 特殊數值／🎚️ 難度；記住上次看哪一頁（只記在這台瀏覽器）
+// 🐾 怪物／🟢 史萊姆種類／👑 BOSS／🧩 特殊數值／🎚️ 難度／⭐ 菁英體；記住上次看哪一頁（只記在這台瀏覽器）
 const EDITOR_TAB_KEY = 'tudrc_monster_editor_tab_v1';
 function showEditorTab(tab) {
   if (!document.querySelector('.tabs [data-tab="' + tab + '"]')) tab = 'monsters';

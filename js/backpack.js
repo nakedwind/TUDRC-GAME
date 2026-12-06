@@ -36,6 +36,10 @@ function carryRoom(x, inventory = supplyInventory) {
 }
 // 直接寫入也遵守容量；減少數量不受限制。讀檔另走原生 set，保留舊存檔物品。
 supplyInventory.set = function (id, n) {
+  if (id === 'medkit') {   // 醫療包已經跟急救包合併：不管從哪裡拿到醫療包，都變成急救包（多拿幾個醫療包＝多幾個急救包）
+    const add = (Number.isFinite(n) ? Math.floor(n) : 0) - (this.get('medkit') || 0);
+    id = 'firstaid'; n = (this.get('firstaid') || 0) + Math.max(0, add);
+  }
   const old = this.get(id) || 0;
   n = Number.isFinite(n) ? Math.max(0, Math.floor(n)) : old;
   return Map.prototype.set.call(this, id, n > old ? old + Math.min(n - old, carryRoom(id, this)) : n);
@@ -272,13 +276,13 @@ function renderGearDetail(g) {
     <div class="bag-actions">${gearButtons(g)}<p class="bag-note gear-hint">升級找諾亞</p>${g.weapon || g.worn ? '' : armorScrapHTML(d.id)}</div>`;
 }
 // ---- 防具箱的「分解」：跟諾亞的開發工坊同一套規則、退回一樣多（js/gear-v2.js 的 wsScrapInfo、gearScrapNow）----
-// 穿在身上的要先卸下、每種的最後一件不能分解（說明欄寫原因）。按「分解」會跳出確認視窗，裡面寫會返還什麼，按視窗裡的「分解」才真的分解
+// 穿在身上的要先卸下（說明欄寫原因；最後一件也可以分解）。按「分解」會跳出確認視窗，裡面寫會返還什麼，按視窗裡的「分解」才真的分解
 // 確認視窗跟扭蛋機、衣櫃的分解確認用同一個樣子（css/style.css 的 .gc-confirm）
 // 只有防具視窗（防具箱）才有，一般背包沒有；溫特的防具、隊員的裝備都可以
 function armorScrapHTML(key) {
   if (!campArmorOpen || typeof gearScrapNow !== 'function' || typeof wsScrapInfo !== 'function') return '';
   const info = wsScrapInfo(key); if (!info || !info.gear) return '';
-  if (info.keep) return `<p class="bag-note scrap-hint">${info.keepWhy}</p>`;   // 為什麼不能分解（穿著、最後一件）
+  if (info.keep) return `<p class="bag-note scrap-hint">${info.keepWhy}</p>`;   // 為什麼不能分解（穿著）
   return `<div class="bag-scrap-box"><button type="button" class="bag-scrap" data-armor-scrap="${key}">分解</button></div>`;
 }
 // 確認視窗開著時按 Esc：只關確認視窗（js/game.js 的 Esc 會先問這個）
@@ -345,7 +349,7 @@ function renderBackpackDetail() {
   const kind = item.use && SUPPLY_KIND[item.use];
   const full = kind && supplyNeed(item.use) <= 0;
   const usable = !!kind || !!item.act || typeof item.use === 'function';
-  const actKey = { firstaid: 'H' }[item.act];   // 腎上腺素沒有固定按鍵了：放進快捷欄就用那一格的鍵（js/quick-slots.js）
+  const actKey = {}[item.act];   // 急救包（H 已停用）、腎上腺素都沒有固定按鍵了：放進快捷欄就用那一格的鍵（js/quick-slots.js）
   backpackDetail.innerHTML = `
     <div class="bag-detail-image"><img src="${item.image}" alt=""></div>
     <div class="bag-item-heading"><h3>${item.name}</h3>
@@ -378,7 +382,7 @@ function useBackpackItem(id) {
   const bl = bulletEntryById(id);   // 子彈：連點兩下＝裝進彈匣／從彈匣拿下
   if (bl) { if (bl.free) return; const slot = magState().load.slice(0, magSlotCount()).indexOf(bl.bullet); if (slot >= 0) unloadMagazineSlot(slot); else loadBulletToMagazine(bl.bullet); return; }
   const item = itemById(id); if (!item) return;
-  if (item.act === 'firstaid') { if (typeof useFirstAid === 'function') { closeBackpack(); useFirstAid(); } }   // 急救包、腎上腺素：關掉背包再用（js/equipment.js）
+  if (item.act === 'firstaid') { if (typeof useFirstAid === 'function') { closeBackpack(); useFirstAid(item.id); } }   // 急救包、腎上腺素：關掉背包再用（js/equipment.js）
   else if (item.act === 'adrenaline') { if (typeof useAdrenaline === 'function') { closeBackpack(); useAdrenaline(); } }
   else if (item.act === 'eyedrops') { if (typeof useEyeDrops === 'function') { closeBackpack(); useEyeDrops(); } }   // 眼藥水：黑幕變淡（js/equipment.js）
   else if (item.act === 'food') { if (typeof useFood === 'function') useFood(id); }   // 怪物掉的食物：馬上吃（js/food.js）
@@ -568,9 +572,15 @@ function renderSquadArmorPanel() {
 const sqItemLv = g => typeof squadGearLv === 'function' ? squadGearLv(g.sgear.id) : 0;
 function renderSquadArmorGrid(items) {
   const name = (TYPES[armorWho]?.name || armorWho) + (TYPES[armorWho]?.guide ? '嚮導' : '哨兵');
-  let html = `<p class="bag-weapon-hint bag-gear-group">隊員裝備 <small>點一下再按「穿上」，或直接拖到左邊${name}的格子</small></p>`;
-  html += items.map(g => `<button type="button" class="bag-cell squadgear${sqItemLv(g) ? equipTier(sqItemLv(g)) : ''}${g.id === backpackSel ? ' sel' : ''}" data-bag-item="${g.id}" draggable="true" data-drag-sgear="${g.sgear.id}" aria-label="${g.name}${sqItemLv(g) ? ' Lv' + sqItemLv(g) : ' ×' + g.count}" aria-pressed="${g.id === backpackSel}">
-      <img src="${g.image}" alt=""><b>${sqItemLv(g) ? 'Lv' + sqItemLv(g) : g.count}</b><span class="bag-cell-name">${g.name}</span></button>`).join('');
+  const cell = g => `<button type="button" class="bag-cell squadgear${sqItemLv(g) ? equipTier(sqItemLv(g)) : ''}${g.id === backpackSel ? ' sel' : ''}" data-bag-item="${g.id}" draggable="true" data-drag-sgear="${g.sgear.id}" aria-label="${g.name}${sqItemLv(g) ? ' Lv' + sqItemLv(g) : ' ×' + g.count}" aria-pressed="${g.id === backpackSel}">
+      <img src="${g.image}" alt=""><b>${sqItemLv(g) ? 'Lv' + sqItemLv(g) : g.count}</b><span class="bag-cell-name">${g.name}</span></button>`;
+  let html = `<p class="bag-weapon-hint">點一下再按「穿上」，或直接拖到左邊${name}的格子</p>`;
+  // 跟部隊長的防具分頁一樣依部位分段（頭部、上身、下身、隨身物品）；舊版隊員裝備沒有部位，全部放「隊員裝備」一段
+  const kindOf = g => GEAR_KIND_NAME[g.sgear.kind] ? g.sgear.kind : '';
+  for (const [kind, title] of [...Object.entries(GEAR_KIND_NAME), ['', '隊員裝備']]) {
+    const group = items.filter(g => kindOf(g) === kind);
+    if (group.length) html += `<p class="bag-weapon-hint bag-gear-group">${title} <small>${group.length} 件${kind === 'legs' ? '・隊員穿在隨身物品格' : ''}</small></p>` + group.map(cell).join('');
+  }
   if (!items.length) html += '<p class="bag-weapon-hint">背包裡沒有隊員裝備 <small>可以找諾亞的開發工坊製作</small></p>';
   backpackGrid.classList.add('no-anim');
   backpackGrid.innerHTML = html;

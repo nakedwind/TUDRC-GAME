@@ -306,7 +306,7 @@ function fkGrudgeStep(K) {
   if (!K.enraged && core.maxhp && hp <= core.maxhp * Gd.enrageAt) {   // 核心剩一半：暴怒
     K.enraged = true;
     if (typeof coreBanner === 'function') coreBanner(FISH_KING.name + '暴怒了', '水砲、水柱衝天變得更頻繁！', '#ff6a4a');
-    if (typeof bossSfxAt === 'function') bossSfxAt('fishHurt', K.e.x, K.e.y, 1.4, 'fish-king-enrage');
+    if (typeof bossSfxAt === 'function') bossSfxAtK('FISH_KING', 'fishHurt', K.e.x, K.e.y, 1.4, 'fish-king-enrage');
     fkRumble(K.e.x, K.e.y, FISH_KING.impact.waterShake, FISH_KING.impact.waterSecs);
   }
 }
@@ -824,7 +824,7 @@ function fkHurt(a, dmg, why) {
   const d = Math.max(1, Math.round(dmg * (1 - (typeof sentryDefense === 'function' ? sentryDefense(a) : 0))));
   a.hp = Math.max(0, a.hp - d); a.hitT = Math.max(a.hitT || 0, .25);
   flashDmg('-' + d, a.x, a.y - 40, '#ff6b6b');
-  if (a.hp <= 0) { a.target = null; if (typeof sentryStatus === 'function') sentryStatus(a, '失去戰鬥能力', '#ff5b6e', true); }
+  if (a.hp <= 0) { a.target = null; if (typeof sentryStatus === 'function') sentryStatus(a, '失去戰鬥能力', '#ff5b6e', true, why); }
 }
 
 // ---- 水柱衝天 ----
@@ -909,7 +909,7 @@ function fkStrand(K) {
   e.knockT = 0; e.moving = false;
   flash('擱淺了！', e.x, e.y - (e.drawHeight || 190) - 10, '#c9bfff', 1.4);
   if (typeof bossImpact === 'function') bossImpact(e.x, e.y, 5, .04);
-  if (typeof sfxAt === 'function') bossSfxAt('fishHurt', e.x, e.y, 1, 'fish-king-strand');
+  if (typeof sfxAt === 'function') bossSfxAtK('FISH_KING', 'fishHurt', e.x, e.y, 1, 'fish-king-strand');
 }
 function fkStrandStep(K, dt) {
   const e = K.e, P = FISH_KING;
@@ -1007,7 +1007,7 @@ function fkParalyze(K, force) {
   fkFace(e, 'back');
   e.tremble = true; e.moving = false; e.knockT = 0;
   flash('麻痺！', e.x, e.y - (e.drawHeight || 190) - 10, '#fff27a', 1.2);
-  if (typeof sfxAt === 'function') bossSfxAt('fishHurt', e.x, e.y, 1, 'fish-king-paralyzed');
+  if (typeof sfxAt === 'function') bossSfxAtK('FISH_KING', 'fishHurt', e.x, e.y, 1, 'fish-king-paralyzed');
   fkParaSparks(K, 5);
 }
 function fkParaSparks(K, n) {   // 身上竄來竄去的小電花
@@ -1167,7 +1167,7 @@ function fkShockStart(K, pre) {
   if (K.peek) { e.fkRise = e.fkRise ?? 1; K.peek = null; }
   e.tremble = true; e.moving = false; e.knockT = 0;
   flash('觸電！', e.x, e.y - (e.drawHeight || 190) - (e.slimeLift || 0) - 10, '#bfe9ff', 1);
-  if (typeof sfxAt === 'function') bossSfxAt('fishHurt', e.x, e.y, 1, 'fish-king-shocked');
+  if (typeof sfxAt === 'function') bossSfxAtK('FISH_KING', 'fishHurt', e.x, e.y, 1, 'fish-king-shocked');
 }
 function fkShockStep(K, dt) {
   const e = K.e, S = FISH_KING.shocked, Sh = K.shock;

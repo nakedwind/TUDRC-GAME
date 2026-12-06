@@ -24,6 +24,7 @@ const BULLET_FIELD_INFO = {
   near:     { label: '全傷害距離', unit: '格', tip: '這個距離以內每顆都是全傷害，越遠越弱' },
   farMul:   { label: '射程盡頭剩幾成', unit: '倍', tip: '打到射程最遠處時，每顆只剩幾倍傷害（0～1）', max: 1 },
   stun:     { label: '暈眩時間', unit: '秒', tip: '暈幾秒（隊員照這個數字）', foe: true },
+  allyStun: { label: '隊員暈眩時間', unit: '秒', tip: '範圍內的隊員被閃到暈幾秒（不乘倍率）' },
   chain:    { label: '最多再跳幾隻', unit: '隻', tip: '電流從打中的那隻跳到附近幾隻', int: true },
   chainR:   { label: '跳躍距離', unit: '格', tip: '電流最遠跳幾格' },
   heal:     { label: '補血量', unit: 'HP', tip: '打中誰就補誰（怪物也會補）' },
@@ -42,7 +43,7 @@ const BULLET_FIELD_OVERRIDE = {
   shock: { stun: { label: '麻痺時間', tip: '觸電後麻痺幾秒（不怕電的怪物不會麻痺）' }, dmg: { tip: '打中的那隻扣多少；跳出去的扣 7 成' } },
   split: { dmg: { label: '每顆傷害' } },
   sticky: { r: { label: '黏膠半徑' } },
-  flash: { r: { label: '閃光半徑' }, stun: { label: '暈眩時間', big: true }, range: { tip: '最遠丟幾格' } },
+  flash: { r: { label: '閃光半徑' }, stun: { label: '怪物暈眩時間', tip: '範圍內的怪物暈幾秒（隊員看下面的「隊員暈眩時間」）', big: true }, range: { tip: '最遠丟幾格' } },
   incendiary: { r: { label: '火海半徑' }, range: { tip: '最遠丟幾格（拋物線，會飛過怪物頭上）' } },
 };
 const fieldInfo = (id, k) => Object.assign({ label: k, unit: '', tip: '' }, BULLET_FIELD_INFO[k], (BULLET_FIELD_OVERRIDE[id] || {})[k]);
@@ -57,7 +58,7 @@ function bulletSummary(id, b, foe) {
     case 'tranq': return '睡 ' + fmt(b.sleep * foe) + ' 秒' + half + (b.mist > 0 ? '，附近 ' + fmt(b.mist) + ' 格一起睡' : '');
     case 'paint': return '標記怪物，讓隊員優先集火';
     case 'split': return '貼臉全中最多 ' + fmt(b.pellets * b.dmg * foe) + '；射程盡頭每顆 ' + fmt(b.dmg * foe * b.farMul);
-    case 'flash': return '半徑 ' + fmt(b.r) + ' 格內暈 ' + fmt(b.stun * foe) + ' 秒' + half;
+    case 'flash': return '半徑 ' + fmt(b.r) + ' 格內怪物暈 ' + fmt(b.stun * foe) + ' 秒' + half + '；隊員暈 ' + fmt(Number.isFinite(b.allyStun) ? b.allyStun : b.stun) + ' 秒';
     case 'shock': return '主目標 ' + fmt(Math.round(b.dmg * foe)) + '，跳出去的每隻 ' + fmt(Math.round(b.dmg * foe * .7)) + '（最多 ' + b.chain + ' 隻），麻痺 ' + fmt(b.stun * foe) + ' 秒';
     case 'heal': return '補 ' + fmt(b.heal) + ' HP（怪物不乘倍率）';
     case 'sticky': return '怪物剩 ' + fmt(b.slow / foe * 100) + '% 速度、隊員剩 ' + fmt(b.slow * 100) + '%，留 ' + fmt(b.stick) + ' 秒';

@@ -30,9 +30,14 @@ const SITUATIONS = [
   { group: '送禮與委託', key: 'giftAfter', label: '收到禮物後會說的台詞', item: true, when: '<b>備用台詞</b>：收到禮物時，如果上面對應的反應（最愛、喜歡、普通、不喜歡、服裝）<b>沒有填台詞</b>，才改說這句（隨機）。有填就不會說，一次送禮只說一句。沒填就不說。' },
   { group: '送禮與委託', key: 'giftRefuse', label: '拒收禮物', item: true, when: '送他<b>不收</b>的東西時（data/gifts.js 喜好裡的 refuse，例如塔納不收熊熊頭套），他說這句拒絕，東西留在你身上、不算送禮次數。沒填就只顯示「不收」的系統訊息。' },
   { group: '送禮與委託', key: 'requestAsk', label: '委託：想吃東西', item: true, when: '回到基地時他想吃某樣東西（頭上冒圖示），找他說話時<b>先說這一句</b>。沒填就不說（禮物選單裡還是會標「想吃！」）。' },
-  { group: '送禮與委託', key: 'requestReward', label: '委託：完成時交給你東西', when: '照他想吃的送了之後，把回憶碎片（或異質碎片）交給溫特時說的話（隨機一句）。' },
+  { group: '送禮與委託', key: 'requestKey', label: '委託：交給你回憶鑰匙', when: '<b>第一次</b>照他想吃的送了之後，把那段回憶的鑰匙交給溫特時說的話（隨機一句）。只有會給鑰匙的人才用得到（希奧妮、雷德、諾亞、阿瓦倫、路德、柯林、亞許、艾德林）；沒填就用「委託：完成時交給你東西」那句。' },
+  { group: '送禮與委託', key: 'requestReward', label: '委託：完成時交給你東西', when: '照他想吃的送了之後，交給溫特異質碎片時說的話（隨機一句）。會給鑰匙的人：第一次說「委託：交給你回憶鑰匙」那句，鑰匙拿過之後才說這句。' },
   { group: '戰鬥中', key: 'battle', label: '出勤時的頭上泡泡', when: '戰鬥地圖中，每隔 <b>11～22 秒</b>隨機冒出一句。' },
   { group: '戰鬥中', key: 'lowSp', label: '嚮導 SP 偏低・頭暈', when: '嚮導 SP 低於 <b>40</b> 時說一句；恢復到 45 以上後可再次觸發。' },
+  { group: '戰鬥中', key: 'askFirstAid', label: '嚮導：跟部隊長要急救包', when: '嚮導身上的<b>急救包用完</b>、部隊長背包裡有，而且物資箱沒有（或部隊長比較近）時，走到部隊長旁邊說一句；等著的時候每 <b>9 秒</b>再說一次（js/camp-supply.js 的 CAMP_SUPPLY.ask）。<b>克莉思不說這句</b>，她直接拿（見下面）。' },
+  { group: '戰鬥中', key: 'askAlmond', label: '嚮導：跟部隊長要杏仁水', when: '同上，要的是<b>杏仁水</b>（SP 少到可以喝一瓶時才會來要）。' },
+  { group: '戰鬥中', key: 'askThanks', label: '嚮導：部隊長給了補給', when: '嚮導跑來要東西、部隊長點他的頭像按「給急救包」「給杏仁水」給他時說一句。' },
+  { group: '戰鬥中', key: 'grabBag', label: '嚮導：直接從部隊長背包拿東西', when: '<b>只有克莉思會這樣做</b>（CAMP_SUPPLY.grabbers）：急救包或杏仁水用完時，走到部隊長旁邊直接從背包拿走，同時說這句。其他嚮導填了也不會用。' },
   { group: '戰鬥中', key: 'ultimate', label: '放大招時喊的話', when: '大招冷卻好、<b>放大招的瞬間</b>。' },
   { group: '戰鬥中', key: 'bitten', label: '在黑暗中被咬', when: '待在暗處被 Smiler 咬到、還站得住時。' },
   { group: '戰鬥中', key: 'fogThick', label: '霧變濃了', when: '森林的霧<b>變濃</b>時，站在霧裡的其中一位隊友說一句（霧會隨機變濃、變淡；變濃時隊友看不遠、命中率下降、走路變慢）。' },
@@ -101,7 +106,7 @@ const RAGE_FIELDS = [
 // 可以收禮的角色（data/gifts.js 的 GIFT_PREFS）都有「送禮與委託」這幾格
 // 被怪物攻擊時的台詞（js/mate-hurt-talk.js）：出勤隊員都有這幾格
 const MATE_HURT_SITUATIONS = ['hurt', 'lowHp', 'down', 'swallowed', 'rooted', 'slammed', 'rammed', 'vineGrab', 'vineLand', 'confusedAttack', 'confusedHit', 'drown', 'poolFall', 'poolStruggle'];   // drown：池核溺水（js/pool-tide.js）；poolFall：失足掉進深水、poolStruggle：被噴進深水（js/pool-fall.js）
-const GIFT_SITUATIONS = ['giftLove', 'giftLike', 'giftNormal', 'giftDislike', 'giftCostume', 'giftAfter', 'giftRefuse', 'requestAsk', 'requestReward'];
+const GIFT_SITUATIONS = ['giftLove', 'giftLike', 'giftNormal', 'giftDislike', 'giftCostume', 'giftAfter', 'giftRefuse', 'requestAsk', 'requestKey', 'requestReward'];
 const SOOTHERS = { winter: '溫特', eldrin: '艾德林', chris: '克莉思' };
 const KIND_LABEL = { sentinel: '哨兵', guide: '嚮導', support: '非戰鬥人員', player: '玩家' };
 const DEFAULT_ID = '__default';
@@ -117,7 +122,7 @@ try {
 if (usingDraft && typeof DIALOGUES !== 'undefined') {
   for (const [id, entry] of Object.entries(DIALOGUES.characters || {})) {
     if (!draft.characters[id]) continue;
-    for (const [key, lines] of Object.entries(entry)) if ((key.startsWith('brief_') || key.startsWith('bounty_') || key.startsWith('zoneReward_') || key === 'lowSp' || GIFT_SITUATIONS.includes(key) || MATE_HURT_SITUATIONS.includes(key) || PLAYER_SITUATIONS.includes(key)) && !(key in draft.characters[id])) draft.characters[id][key] = clone(lines);
+    for (const [key, lines] of Object.entries(entry)) if ((key.startsWith('brief_') || key.startsWith('bounty_') || key.startsWith('zoneReward_') || ['lowSp', 'askFirstAid', 'askAlmond', 'askThanks', 'grabBag'].includes(key) || GIFT_SITUATIONS.includes(key) || MATE_HURT_SITUATIONS.includes(key) || PLAYER_SITUATIONS.includes(key)) && !(key in draft.characters[id])) draft.characters[id][key] = clone(lines);
   }
 }
 // 通訊員還沒有某個任務的報告格時，補一個空的，編輯器才會顯示（data/missions.js 的 MISSION_BASE.briefer）
@@ -149,9 +154,9 @@ if (typeof CHARACTERS !== 'undefined') {   // 原本有的照原本的順序（�
 // 補上的格子沒寫台詞的話，匯出時會拿掉（autoAdded），檔案不會多一堆空資料。
 const COMBAT_SITUATIONS = {
   sentinel: ['battle', 'ultimate', 'bitten', ...MATE_HURT_SITUATIONS, 'friendlyHit', 'taintWarn', 'berserk', 'relief', 'soothed'],
-  guide: ['battle', 'bitten', ...MATE_HURT_SITUATIONS, 'friendlyHit', 'lowSp'],
+  guide: ['battle', 'bitten', ...MATE_HURT_SITUATIONS, 'friendlyHit', 'lowSp', 'askFirstAid', 'askAlmond', 'askThanks'],
 };
-const NO_ULTIMATE = ['tino'];   // 沒有大招的哨兵（大招在 js/game.js 的 ULTIMATES），不補「放大招時喊的話」
+const NO_ULTIMATE = ['tino'];   // 沒有大招的哨兵（大招數值在 data/characters.js 的 combat.ultimate），不補「放大招時喊的話」
 const autoAdded = new Set();
 // 哨兵的「狂戰士人格」：還沒有的補一組關著的（勾「啟用」、寫台詞才會在遊戲裡出現；沒動過的匯出時拿掉）
 const emptyRage = () => ({ enabled: false, at: 60, talkGap: .5, bubble: { bg: '#3a1012', bd: '#ff4d4d', tx: '#ffd0d0' },

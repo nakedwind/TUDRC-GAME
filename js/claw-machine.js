@@ -73,7 +73,7 @@ function clawMachineState(spot) {
     clawPersist();
   }
   const m = box[key];
-  m.stock = m.stock.filter(clawPrizeDef);   // 設定拿掉的獎品就不留在機台裡
+  m.stock = m.stock.map(id => id === 'medkit' ? 'firstaid' : id).filter(clawPrizeDef);   // 舊機台裡的醫療包變成急救包（11-29 合併）；設定拿掉的獎品就不留在機台裡
   return m;
 }
 // 重新部署戰場時（js/combat-progress.js 的 resetMapLoot）：這張地圖的夾娃娃機全部忘掉，
@@ -576,6 +576,7 @@ setInterval(clawMusicTick, 100);
 function clawClaimHeld() {
   const held = clawSave.held; if (!held) return false;
   let got = 0, left = 0;
+  if (held.medkit) { held.firstaid = (held.firstaid || 0) + held.medkit; delete held.medkit; }   // 寄放的醫療包：變成急救包
   for (const id of Object.keys(held)) {
     const n = supplyGain(id, held[id], true);
     if (n > 0) { got += n; cw.pending.push({ id, qty: n }); }

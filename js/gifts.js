@@ -2,8 +2,8 @@
 //  送禮與好感度
 //  ・在基地裡和角色對話時，按「🎁 送禮」（或 G）打開禮物選單，選背包裡的零食飲料送出。
 //  ・每個人每次回到基地最多收 GIFTS_PER_VISIT（data/gifts.js）次禮物（出勤一次之後才能再送）。
-//  ・今日想吃委託：回到基地時有幾個人想吃某樣東西（頭上冒圖示），照著送好感度加倍，還會給回憶碎片或異質碎片。
-//  ・回憶碎片集滿 3 個會自動拼成鑰匙（data/items.js 的 MEMORY_KEYS）。
+//  ・今日想吃委託：回到基地時有幾個人想吃某樣東西（頭上冒圖示），照著送好感度加倍，還會直接給那段回憶的鑰匙（已經有了就給異質碎片）。
+//  ・以前是給回憶碎片、3 片拼成鑰匙；舊存檔手上的碎片會自動換成鑰匙（checkMemoryKeys）。
 //  ・喜好、點數、等級在 data/gifts.js；收禮、委託時說的話在「對話編輯器」的「送禮與委託」（data/dialogues.js），沒寫就不說。好感度會存檔（js/save.js）。
 //  ・服裝（扭蛋轉到的配件、skin）也能送：送出後收進對方的衣櫃，要穿＝對話裡按「👗 推薦穿搭」（js/costumes.js 的 costumeGive；規則在 data/costumes.js 的 COSTUME_GIFT）。
 // ============================================================
@@ -152,8 +152,8 @@ function giveGift(itemId) {
   if (giftRefuses(id, itemId)) { refuseGift(actor, id, itemId, item.name); return; }
   const rewardShard = giftRequests[id] === itemId && REQUEST_SHARDS[id];
   const rewardKey = rewardShard && MEMORY_KEYS.find(m => m.shard === rewardShard);
-  if (rewardKey && !(supplyInventory.get(rewardKey.key) > 0) && !bagCanApply([[itemId, -1], [rewardShard, 1]])) {
-    sfx('error'); systemNotice('背包空間不足，請先留出一格領取委託碎片', true); return;
+  if (rewardKey && !(supplyInventory.get(rewardKey.key) > 0) && !bagCanApply([[itemId, -1], [rewardKey.key, 1]])) {
+    sfx('error'); systemNotice('背包空間不足，請先留出一格領取回憶鑰匙', true); return;
   }
   // 東西從背包拿走
   if (count <= 1) supplyInventory.delete(itemId); else supplyInventory.set(itemId, count - 1);
@@ -170,7 +170,7 @@ function giveGift(itemId) {
   // 對話框換成收到禮物的反應
   const said = giftLine(id, GIFT_LINE_KEY[reaction], item.name) || giftAfterLine(id, item.name);   // 只說一句：先用這個反應的台詞，沒有才用備用台詞；都沒寫就只顯示系統訊息
   const lines = [said || { speaker: '系統', text: `${profile.name}收下了「${item.name}」。` }];
-  const reward = wanted ? fulfillRequest(id) : null;   // 委託完成：回憶碎片或異質碎片
+  const reward = wanted ? fulfillRequest(id) : null;   // 委託完成：回憶鑰匙或異質碎片
   if (reward) { if (reward.line) lines.push(reward.line); lines.push({ speaker: '系統', text: reward.text }); }
   if (after.lv > before.lv) lines.push({ speaker: '系統', text: `和${profile.name}的好感度提升到「${after.name}」了！` });
   dialogueState.lines = lines; dialogueState.index = 0; dialogueState.giftReply = true;
@@ -213,6 +213,7 @@ function giveCostumeGift(costumeId) {
 // ---- 今日想吃委託 ----
 const giftItemList = () => allItems().filter(item => item.kind === 'snack' || item.kind === 'drink');
 function generateRequests() {
+  checkMemoryKeys();   // 舊存檔的回憶碎片換成鑰匙
   for (const k of Object.keys(giftRequests)) delete giftRequests[k];
   const here = [...(G.npcs || []), ...(G.towers || [])].map(giftableId);   // 這層樓的人
   const elsewhere = typeof npcLocationTable === 'function' ? Object.keys(npcLocationTable()).filter(id => npcLocation(id)) : [];   // 其他樓層的人（例：B1 訓練室的塔納、柯林）
@@ -227,32 +228,36 @@ function generateRequests() {
   }
 }
 function fulfillRequest(id) {
-  const lineFor = pickDialogueLine(id, 'requestReward');   // 對話編輯器「委託：完成時交給你東西」；沒寫就不說
+  const lineFor = pickDialogueLine(id, 'requestReward');   // 對話編輯器「委託：完成時交給你東西」（給異質碎片時說）；沒寫就不說
   const shard = REQUEST_SHARDS[id], mk = shard && MEMORY_KEYS.find(m => m.shard === shard);
-  if (mk && !(supplyInventory.get(mk.key) > 0)) {   // 給回憶碎片（鑰匙還沒拼好的話）
-    if (!supplyGain(shard, 1)) return { text: '背包已滿，這次委託保留，整理背包後可以再完成。' };
+  if (mk && !(supplyInventory.get(mk.key) > 0)) {   // 直接給那段回憶的鑰匙（還沒有的話）
+    if (!supplyGain(mk.key, 1)) return { text: '背包已滿，這次委託保留，整理背包後可以再完成。' };
     delete giftRequests[id];
-    const it = itemById(shard), have = supplyInventory.get(shard);
-    systemNotice(`獲得「${it.name}」（${Math.min(have, mk.need)}／${mk.need}）`);
-    SFX.play('crystalGet', .7, 'request-shard');
-    setTimeout(checkMemoryKeys, 600);
-    return { line: lineFor, text: `獲得了「${it.name}」！（${Math.min(have, mk.need)}／${mk.need}）` };
+    if (supplyInventory.get(shard) > 0) supplyInventory.delete(shard);   // 舊存檔留下的同一種碎片用不到了
+    const key = itemById(mk.key);
+    systemNotice(`🔑 獲得「${key.name}」！`);
+    SFX.play('favorUp', .8, 'key-made');
+    if (typeof showKeyToast === 'function') showKeyToast(key);
+    const keyLine = pickDialogueLine(id, 'requestKey') || lineFor;   // 對話編輯器「委託：交給你回憶鑰匙」；沒寫就用「完成時交給你東西」那句
+    return { line: keyLine, text: `獲得了「${key.name}」！可以打開某扇記憶之門。` };
   }
   delete giftRequests[id];
   earnCrystals(REQUEST_RULES.crystals);   // 其他人：給異質碎片
   if (typeof showPickupToast === 'function') showPickupToast(REQUEST_RULES.crystals);
   return { line: lineFor, text: `獲得了 ${REQUEST_RULES.crystals} 個異質碎片！` };
 }
-// 回憶碎片集滿就拼成鑰匙
+// 舊存檔：手上有回憶碎片（以前要拼鑰匙用的）就直接換成那把鑰匙；已經有鑰匙的，碎片直接收掉
+// （開遊戲、每次回到基地都檢查一次，見下面的 load 和 generateRequests）
 function checkMemoryKeys() {
   for (const mk of MEMORY_KEYS) {
     const have = supplyInventory.get(mk.shard) || 0;
-    if (have < mk.need || supplyInventory.get(mk.key) > 0) continue;
-    if (!bagCanApply([[mk.shard, -mk.need], [mk.key, 1]])) continue;
-    if (have - mk.need <= 0) supplyInventory.delete(mk.shard); else supplyInventory.set(mk.shard, have - mk.need);
+    if (have <= 0) continue;
+    if (supplyInventory.get(mk.key) > 0) { supplyInventory.delete(mk.shard); continue; }
+    if (!bagCanApply([[mk.shard, -have], [mk.key, 1]])) continue;
+    supplyInventory.delete(mk.shard);
     supplyInventory.set(mk.key, 1);
     const shard = itemById(mk.shard), key = itemById(mk.key);
-    systemNotice(`🔑 ${shard.name}集滿了，拼成了「${key.name}」！`);
+    systemNotice(`🔑 「${shard.name}」換成了「${key.name}」！`);
     SFX.play('favorUp', .8, 'key-made');
     if (typeof showKeyToast === 'function') showKeyToast(key);
   }
@@ -320,3 +325,6 @@ window.addEventListener('keydown', e => {
   }
   if (k === 'g' && !e.repeat && dialogueState && !document.getElementById('dialogueGift').classList.contains('hidden')) { e.preventDefault(); e.stopImmediatePropagation(); openGiftPicker(); }
 });
+
+// 開遊戲讀完存檔後：舊存檔的回憶碎片換成鑰匙
+window.addEventListener('load', () => setTimeout(() => { try { if (typeof supplyInventory !== 'undefined') checkMemoryKeys(); } catch (e) {} }, 1500));

@@ -95,7 +95,7 @@ function setText(t, value) {
 const openGroups = new Set(['面板區域']);
 document.querySelector('.tabs').addEventListener('click', e => {
   const b = e.target.closest('[data-tab]'); if (!b) return;
-  leftTab = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b)); renderLeft();
+  leftTab = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b)); renderLeft(); renderProps();   // 右邊跟著換（技能內容分頁時排版的欄位會收起來）
 });
 function renderLeft() {
   const box = $q('leftBody'), scroll = box.scrollTop;
@@ -121,15 +121,72 @@ $q('leftBody').addEventListener('toggle', e => { const d = e.target; if (d.datas
 
 // 技能內容：選隊員、選格子，下面改名稱、說明、效果、圖示、價格、數值
 const MOD_PATHS = () => Object.entries(typeof STAT_MOD_NAMES !== 'undefined' ? STAT_MOD_NAMES : {});
-function modsHtml(mods, prefix) {
+// 每一行：要改哪個數值（整行）／怎麼改＋數字／白話結果（例：雷德 每秒減少的負荷 0.3 → 學這格 0.8 → 全部點滿 0.8）
+// member：技能內容分頁才有，用來算「學了之後變多少」；裝備沒有隊員，就只顯示白話的效果
+function modsHtml(mods, prefix, member) {
   return '<div class="mods">' + (mods || []).map((m, i) => {
     const known = MOD_PATHS().some(([p]) => p === m.path);
-    return '<div class="mod" data-mod="' + i + '"><select data-' + prefix + '-mod="path">' + MOD_PATHS().map(([p, v]) => '<option value="' + p + '"' + (p === m.path ? ' selected' : '') + '>' + esc(v.name) + '</option>').join('') +
-      (known ? '' : '<option value="' + esc(m.path) + '" selected>' + esc(m.path) + '</option>') + '</select>' +
-      '<select data-' + prefix + '-mod="op"><option value="mul"' + (m.mul != null ? ' selected' : '') + '>乘</option><option value="add"' + (m.mul == null ? ' selected' : '') + '>加</option></select>' +
-      '<input type="number" step="0.01" data-' + prefix + '-mod="val" value="' + (m.mul != null ? m.mul : m.add != null ? m.add : 0) + '"><button type="button" class="danger" data-' + prefix + '-mod-del title="拿掉">×</button></div>';
+    return '<div class="mod" data-mod="' + i + '"><select class="mod-path" data-' + prefix + '-mod="path">' + MOD_PATHS().map(([p, v]) => '<option value="' + p + '"' + (p === m.path ? ' selected' : '') + '>' + esc(v.name) + '</option>').join('') +
+      (known ? '' : '<option value="' + esc(m.path) + '" selected>' + esc(m.path) + '（沒有中文名稱）</option>') + '</select>' +
+      '<button type="button" class="danger" data-' + prefix + '-mod-del title="拿掉這一行">×</button>' +
+      '<select data-' + prefix + '-mod="op"><option value="mul"' + (m.mul != null ? ' selected' : '') + '>按比例（×）</option><option value="add"' + (m.mul == null ? ' selected' : '') + '>直接加（＋）</option></select>' +
+      '<input type="number" step="0.01" data-' + prefix + '-mod="val" value="' + (m.mul != null ? m.mul : m.add != null ? m.add : 0) + '">' +
+      '<div class="mod-res" data-mod-res></div></div>';
   }).join('') + '<button type="button" class="small" data-' + prefix + '-mod-add>＋ 加一個數值效果</button></div>' +
-  '<div class="orig">「乘」1.1＝+10%、0.8＝−20%；「加」直接加上去（防禦、命中、大招這幾個用小數：0.05＝+5%）</div>';
+  '<div class="orig">「按比例」：1.15＝+15%、0.8＝−20%。「直接加」：直接加上去，負數＝減少（防禦、命中、大招用小數：0.05＝+5%）。</div>';
+}
+// ---- 數值效果的白話結果：用隊員的基礎數值（data/characters.js，跟遊戲同一份）＋技能的 mods 算，算法跟 js/skills.js 的 applyModList 一樣 ----
+function nodeOf(member, id) {   // 這位隊員的某一格技能（存過的優先，沒有就用遊戲那邊算出來的）
+  const s = savedNode(member, id); if (s) return s;
+  const inf = Object.values(info).find(i => i.skill && i.skill.member === member && i.skill.id === id);
+  return inf ? inf.skill.node : null;
+}
+function baseStatOf(member, path) {   // 沒學技能時的數值；隊員資料沒有這欄＝0（大招傷害、大招冷卻這些本來就從 0 開始加）
+  let o = ((typeof CHARACTERS !== 'undefined' && CHARACTERS[member]) || {}).combat;
+  for (const k of path.split('.')) o = o && typeof o === 'object' ? o[k] : undefined;
+  return typeof o === 'number' ? o : 0;
+}
+function applyPath(v, mods, path) {   // 只算同一個數值的 mods（照順序：乘就乘、加就加）
+  for (const m of mods || []) if (m && m.path === path) v = m.mul != null ? v * Number(m.mul) : v + (Number(m.add) || 0);
+  if (path === 'defense') v = Math.min(.75, v); if (path === 'accuracy') v = Math.min(1, v);   // 跟遊戲一樣：防禦最多 75%、命中最多 100%
+  return v;
+}
+function statText(path, v) {   // 數值 → 給人看的字（百分比的用 %，其他留兩位小數＋單位）
+  const inf = STAT_MOD_NAMES[path] || {};
+  return (inf.pct ? Math.round(v * 100) + '%' : (Math.round(v * 100) / 100) + (inf.unit || '')).trim();
+}
+function modResultHtml(member, nodeId, m) {
+  const fx = modsText([m]) || '（沒有效果）';
+  if (!member) return '＝ ' + esc(fx);
+  const own = (nodeOf(member, nodeId) || {}).mods || [];
+  const base = baseStatOf(member, m.path), after = applyPath(base, own, m.path);
+  let full = base;
+  for (const n of memberNodes(member)) full = applyPath(full, ((nodeOf(member, n.id) || {}).mods) || [], m.path);
+  return '＝ ' + esc(fx) + '<br>' + esc(memberOf(member).name || member) + '：沒學 <b>' + esc(statText(m.path, base)) + '</b> → 學這格 <b>' + esc(statText(m.path, after)) +
+    '</b> → 全部點滿 <b class="full">' + esc(statText(m.path, full)) + '</b>';
+}
+// 手寫的「技能效果」文字裡有沒有寫到每一個數字（沒寫到＝數值改過、文字沒跟著改，玩家看到的會跟實際不一樣）
+function modNumbers(m) {
+  const inf = STAT_MOD_NAMES[m.path] || {};
+  if (m.mul != null) return String(Math.abs(Math.round((Number(m.mul) - 1) * 100)));
+  const v = Number(m.add) || 0;
+  return String(inf.pct ? Math.abs(Math.round(v * 100)) : Math.abs(Math.round(v * 100) / 100));
+}
+function effectMismatch(text, mods) {
+  const nums = (String(text).match(/\d+(?:\.\d+)?/g) || []);
+  return (mods || []).filter(m => m && m.path && !nums.includes(modNumbers(m)));
+}
+function fillModInfo() {   // 技能內容分頁：每一行數值的結果、技能效果文字的提醒（改數字時即時更新，不用整個重畫）
+  const box = $q('leftBody'), node = currentNode(); if (!node || leftTab !== 'skills') return;
+  box.querySelectorAll('.mod').forEach(row => { const m = (node.mods || [])[Number(row.dataset.mod)], res = row.querySelector('[data-mod-res]'); if (m && res) res.innerHTML = modResultHtml(skillMember, skillNode, m); });
+  const hint = $q('skEffHint'); if (!hint) return;
+  const auto = node.active ? guideActiveTexts(node.active).effect : modsText(node.mods);
+  if (!node.effect) { hint.className = 'eff-hint'; hint.innerHTML = '✓ 空白＝自動照數值顯示：「' + esc(auto || '（沒有數值效果）') + '」，改數值會自動跟著變。'; return; }
+  const bad = node.active ? [] : effectMismatch(node.effect, node.mods);
+  hint.className = 'eff-hint' + (bad.length ? ' warn' : '');
+  hint.innerHTML = bad.length
+    ? '⚠ 這段字是手寫的，跟下面的數值對不上（' + esc(modsText(bad)) + ' 沒寫到）。玩家看到的會是手寫的字。<button type="button" class="small" id="skEffAuto">改成自動照數值顯示</button>'
+    : '這段字是手寫的：之後改了下面的數值，這裡要自己跟著改。<button type="button" class="small" id="skEffAuto">改成自動照數值顯示</button>';
 }
 function readMods(container, prefix) {
   return [...container.querySelectorAll('.mod')].map(row => {
@@ -147,12 +204,28 @@ function currentNode() {   // 編輯中的那一格：存過的優先，沒有�
 const memberOf = id => members.find(m => m.id === id) || {};
 const memberNodes = id => memberOf(id).nodes || nodes;   // 這位隊員的技能樹有哪幾格（嚮導只有 8 格）
 const nodeKey = id => (memberOf(skillMember).guide ? 'gnode:' : 'node:') + id;   // 嚮導的技能格在畫面上是 gnode:
+// ---- 技能內容分頁：選了隊員就在上面顯示他的基礎數值（只能看；要改到角色資料頁，存在 data/characters.js，跟遊戲讀同一份）----
+const BASE_STAT_LABELS = [   // [欄位, 名稱, 單位]；隊員資料裡沒有的欄位不顯示
+  ['hp', '生命 HP', ''], ['dmg', '每次傷害', ''], ['rate', '每秒攻擊', '次'], ['range', '射程', '格'], ['aggroRange', '主動索敵', '格'],
+  ['accuracy', '命中率', '%'], ['defense', '減傷', '%'], ['walkSpeed', '移動速度', 'px/秒'], ['splash', '範圍半徑', '格'],
+  ['taint', '每次攻擊加負荷', ''], ['taintRegen', '每秒減負荷', ''], ['hpRegen', '每秒回 HP', ''], ['taunt', '嘲諷範圍', '格'],
+  ['sense', '感知範圍', '格'], ['stun', '暈眩時間', '秒'], ['confuse', '混亂時間', '秒'], ['knockback', '擊退距離', '格'],
+];
+function baseStatsHtml(id) {
+  const c = typeof CHARACTERS !== 'undefined' && CHARACTERS[id], combat = c && c.combat;
+  if (!combat) return '';
+  const val = (k, unit) => { const v = combat[k]; return unit === '%' ? Math.round(v * 100) + '%' : (Math.round(v * 100) / 100) + (unit ? ' ' + unit : ''); };
+  const cells = BASE_STAT_LABELS.filter(([k]) => typeof combat[k] === 'number').map(([k, name, unit]) => '<div><small>' + name + '</small><b>' + esc(val(k, unit)) + '</b></div>').join('');
+  return '<div class="sec base-stats"><div class="sec-head">基礎數值（沒學技能時）<span class="sp"></span>' +
+    '<a class="small-link" href="角色資料頁.html?char=' + encodeURIComponent(id) + '" target="_blank" rel="noopener">到角色資料頁修改 ↗</a></div>' +
+    '<div class="base-grid">' + cells + '</div><div class="orig">只能看；要改請到角色資料頁，存檔後回來重新整理這頁就會更新。技能「實際改的數值」是加在這些數字上面的。</div></div>';
+}
 function skillsHtml() {
   if (!members.length) return '<p class="empty">等遊戲畫面載入…</p>';
   if (!skillMember) skillMember = members[0].id;
   if (skillNode && !memberNodes(skillMember).some(n => n.id === skillNode)) skillNode = null;   // 換到嚮導：拿掉的格子不能選
-  let h = '<label class="field">隊員<select id="skMember">' + members.map(m => '<option value="' + m.id + '"' + (m.id === skillMember ? ' selected' : '') + '>' + esc(m.name) + (state.skills.members[m.id] ? '（改過）' : '') + '</option>').join('') + '</select></label>' +
-    '<div class="nodes">' + memberNodes(skillMember).map(n => '<button type="button" data-node="' + n.id + '" class="' + (n.id === skillNode ? 'on ' : '') + (savedNode(skillMember, n.id) ? 'saved' : '') + '">' + esc(n.tag) + '<br><small>' + n.id + '</small></button>').join('') + '</div>';
+  let h = '<label class="field">隊員<select id="skMember">' + members.map(m => '<option value="' + m.id + '"' + (m.id === skillMember ? ' selected' : '') + '>' + esc(m.name) + (state.skills.members[m.id] ? '（改過）' : '') + '</option>').join('') + '</select></label>' + baseStatsHtml(skillMember) +
+    '<div class="nodes">' + memberNodes(skillMember).map(n => '<button type="button" data-node="' + n.id + '" class="' + (n.id === skillNode ? 'on ' : '') + (savedNode(skillMember, n.id) ? 'saved' : '') + '"><b>' + esc((nodeOf(skillMember, n.id) || {}).name || n.tag) + '</b><br><small>' + esc(n.tag) + '</small></button>').join('') + '</div>';   // 技能格直接寫技能名字，下面小字是種類
   const node = currentNode();
   if (!skillNode) return h + '<p class="note" style="margin-top:10px">選一格技能來改內容（中間的畫面會跟著顯示）。綠字＝改過。</p>';
   if (!node) return h + '<p class="note" style="margin-top:10px">讀取中…</p>';
@@ -160,11 +233,12 @@ function skillsHtml() {
     '<label class="field">名稱<input type="text" data-sk="name"></label>' +
     '<label class="field">技能描述（滑鼠停在技能圖示上時顯示）<textarea data-sk="desc" rows="3"></textarea></label>' +
     '<label class="field">技能效果（顯示的數值文字；空白＝依下面的數值自動產生）<input type="text" data-sk="effect"></label>' +
+    '<div class="eff-hint" id="skEffHint"></div>' +   // 自動產生的字長怎樣、手寫的字跟數值對不對得上（fillModInfo 填）
     '<label class="field">技能效果 2（第二段亮綠色字；空白＝不顯示）<textarea data-sk="effect2" rows="2"></textarea></label>' +
     '<label class="field">補充說明（技能本身的詳細說明，顯示在下方技能說明欄；空白＝不顯示）<textarea data-sk="note" rows="2"></textarea></label>' +
     '<div class="two"><label class="field">圖示（emoji 或圖片路徑）<input type="text" data-sk="icon" placeholder="空白＝預設圖示"></label>' +
     '<label class="field">價格（異質碎片）<input type="number" min="0" step="1" data-sk="cost"' + (skillNode === 'trait-1' ? ' disabled title="Lv1 一開始就會"' : '') + '></label></div>' +
-    '<div class="field">實際改的數值' + modsHtml(node.mods, 'sk') + '</div>' +
+    '<div class="field">實際改的數值（學了這格，數值怎麼變）' + modsHtml(node.mods, 'sk', skillMember) + '</div>' +
     (hasSkillSay(skillMember, skillNode) ? '<label class="field">' + skillSayLabel + '<textarea data-sk-say rows="2"></textarea></label>' : '') +
     (node.active ? activeHtml(node.active) : '') + '</div>';
   return h;
@@ -255,6 +329,7 @@ function fillContentFields() {
     const auto = node.active ? guideActiveTexts(node.active) : null;   // 嚮導會自己發動的技能：空白時自動產生的字
     const eff = box.querySelector('[data-sk="effect"]'); if (eff) eff.placeholder = (auto ? auto.effect : modsText(node.mods)) || '（沒有數值效果）';
     const note = box.querySelector('[data-sk="note"]'); if (note) note.placeholder = auto ? auto.note : '';
+    fillModInfo();
   } else if (leftTab === 'gear') {
     const g = state.gear.find(x => x.id === gearSel); if (!g) return;
     for (const f of ['name', 'icon', 'price', 'image', 'desc', 'effect']) { const el = box.querySelector('[data-gf="' + f + '"]'); if (el && document.activeElement !== el) el.value = g[f] != null ? g[f] : ''; }
@@ -281,6 +356,7 @@ $q('leftBody').addEventListener('click', e => {
   const n = t.closest('[data-node]');
   if (n) { skillNode = n.dataset.node; toGame({ type: 'member', member: skillMember, node: skillNode }); select(nodeKey(skillNode)); renderLeft(); return; }
   if (t.id === 'skReset') { remember(); const m = state.skills.members[skillMember]; if (m) { delete m[skillNode]; if (!Object.keys(m).length) delete state.skills.members[skillMember]; } saveDraft(); sendState(); renderLeft(); setStatus('這格技能恢復預設（還沒存到專案）'); return; }
+  if (t.id === 'skEffAuto') { updateSkill(nd => { nd.effect = ''; }); renderLeft(); syncRightSkill(); setStatus('技能效果改成自動照數值顯示（還沒存到專案）'); return; }
   if (t.matches('[data-sk-mod-add]')) { updateSkill(nd => { nd.mods = (nd.mods || []).concat([{ path: 'dmg', mul: 1.1 }]); }); renderLeft(); return; }
   if (t.matches('[data-sk-mod-del]')) { const i = Number(t.closest('.mod').dataset.mod); updateSkill(nd => { nd.mods.splice(i, 1); }); renderLeft(); return; }
   const g2 = t.closest('[data-gear2]'); if (g2) { gear2Sel = g2.dataset.gear2; renderLeft(); return; }   // 新版裝備：只是看內容
@@ -300,7 +376,7 @@ $q('leftBody').addEventListener('click', e => {
 $q('leftBody').addEventListener('input', e => {
   const t = e.target;
   if (t.hasAttribute('data-sk-say')) { updateSkill(nd => setSkillSay(nd, t.value), 'sksay:' + skillMember + skillNode); syncRightSkill(); return; }
-  if (t.dataset.sk) { const f = t.dataset.sk; updateSkill(nd => { nd[f] = f === 'cost' ? Math.max(0, Math.round(+t.value || 0)) : t.value; }, 'sk:' + skillMember + skillNode + f); syncRightSkill(); return; }
+  if (t.dataset.sk) { const f = t.dataset.sk; updateSkill(nd => { nd[f] = f === 'cost' ? Math.max(0, Math.round(+t.value || 0)) : t.value; }, 'sk:' + skillMember + skillNode + f); syncRightSkill(); if (f === 'effect') fillModInfo(); return; }
   if (t.matches('[data-sk-mod]')) { const box = t.closest('.mods'); updateSkill(nd => { nd.mods = readMods(box, 'sk'); }, 'skmod:' + skillMember + skillNode); fillContentFields(); return; }
   if (t.dataset.act) {   // 嚮導自動發動的技能：改數字
     const box = t.closest('.sec'); updateSkill(nd => { nd.active = readActive(box); }, 'skact:' + skillMember + skillNode + t.dataset.act);
@@ -322,11 +398,11 @@ function renderProps(rebuild = true) {
   const box = $q('props');
   if (!selKey) { box.innerHTML = '<p class="empty">先在左邊清單或中間的畫面上選一個東西</p>'; return; }
   const inf = info[selKey] || {}, t = inf.text, sk = SKILL_TEXT_KEY.test(selKey) && inf.skill;
-  const sig = selKey + '|' + (t ? t.k : '-') + '|' + (sk ? sk.member + sk.id : '-') + '|' + (inf.gearText ? inf.gearText.kind + ':' + inf.gearText.id : '-');   // 換了技能、換了顯示的裝備：右邊重畫
+  const sig = selKey + '|' + (t ? t.k : '-') + '|' + (sk ? sk.member + sk.id : '-') + '|' + (inf.gearText ? inf.gearText.kind + ':' + inf.gearText.id : '-') + '|' + leftTab;   // 換了技能、換了顯示的裝備：右邊重畫
   if (rebuild || box.dataset.sig !== sig) {
     box.dataset.sig = sig;
-    let html = '<div class="sel-name">' + esc(labelOf(selKey)) + '</div><div class="sel-sub" id="selSub"></div>' +
-      '<div class="sec"><div class="sec-head">位置（往右／往下為正，px）<span class="sp"></span><button type="button" class="small" data-reset="pos">↺ 恢復預設</button></div>' +
+    let html = '<div class="sel-name">' + esc(labelOf(selKey)) + '</div><div class="sel-sub" id="selSub"></div>';
+    let lay = '<div class="sec"><div class="sec-head">位置（往右／往下為正，px）<span class="sp"></span><button type="button" class="small" data-reset="pos">↺ 恢復預設</button></div>' +
       '<div class="two">' + num('x', 'X') + num('y', 'Y') + '</div>' +
       '<div class="btns"><button type="button" class="small" data-move="ArrowLeft" title="往左 1px（Shift＝10px）">←</button><button type="button" class="small" data-move="ArrowUp" title="往上 1px（Shift＝10px）">↑</button>' +
       '<button type="button" class="small" data-move="ArrowDown" title="往下 1px（Shift＝10px）">↓</button><button type="button" class="small" data-move="ArrowRight" title="往右 1px（Shift＝10px）">→</button><span class="orig" style="margin:0">微調 1px（按住 Shift＝10px）</span></div>' +
@@ -339,6 +415,10 @@ function renderProps(rebuild = true) {
           '<div class="one">' + num('size', isBox(selKey) ? '寬＝高（長寬一起，1px 一格）' : '寬（高度照圖片比例，1px 一格）') + '</div></div>'
         : '<div class="sec"><div class="sec-head">大小（px，空白＝原本）<span class="sp"></span><button type="button" class="small" data-reset="size">↺ 恢復預設</button></div>' +
           '<div class="two">' + num('w', '寬') + num('h', '高') + '</div></div>');
+    // 在「技能內容」分頁選技能格：位置、大小（排版用）先收起來，免得跟改技能數值搞混；要排版再點開
+    if (leftTab === 'skills' && (sk || inf.skill || /^g?node:/.test(selKey))) html += '<div class="sec"><div class="note">改技能的名字、說明、數值：用左邊「技能內容」。</div></div>' +
+      '<details class="fold"><summary>📐 這格在畫面上的位置、大小（排版才需要）</summary>' + lay + '</details>';
+    else html += lay;
     if (isText(selKey)) html +=
       '<div class="sec"><div class="sec-head">文字大小與對齊<span class="sp"></span><button type="button" class="small" data-reset="font">↺ 恢復預設</button></div>' +
       '<div class="two">' + num('font', '字級（px，空白＝原本）') + '<label>對齊<span class="btns" style="margin:0">' +

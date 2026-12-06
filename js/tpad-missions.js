@@ -104,11 +104,11 @@ function sideQuestDetail(q) {
 
 // ---- 回憶 ----
 function memoryList(mems) {
-  return '<h2 class="aa-title">回憶</h2><p class="aa-sub">集滿回憶碎片就能拼成鑰匙</p>' +
+  return '<h2 class="aa-title">回憶</h2><p class="aa-sub">完成「今日想吃」委託就會拿到回憶鑰匙</p>' +
     (mems.length ? '<div class="aa-list">' + mems.map(m => { const face = charFace(m.owner);
-      return mappRow(m.id, face ? '<span class="ma-face"><img src="' + face + '" alt=""></span>' : mappIco('key', 'gray'), mappEsc(m.name), m.hasKey ? '鑰匙已拼好' : '碎片 ' + m.have + ' / ' + m.mk.need,
+      return mappRow(m.id, face ? '<span class="ma-face"><img src="' + face + '" alt=""></span>' : mappIco('key', 'gray'), mappEsc(m.name), m.hasKey ? '已拿到鑰匙' : '還沒拿到鑰匙',
         m.hasKey ? '<em class="ma-pill green">🔑 鑰匙</em>' : ''); }).join('') + '</div>'
-      : mappNote('拿到回憶碎片後，這裡會出現那個人的回憶。'));
+      : mappNote('拿到回憶鑰匙後，這裡會出現那個人的回憶。'));
 }
 function memoryDetail(mem) {
   if (!mem) return mappBack('回憶') + mappNote('找不到這段回憶。');

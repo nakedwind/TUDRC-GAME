@@ -8,7 +8,7 @@ const WORLD_PICKUPS = {
   adrenaline: { item: 'adrenaline', name: '腎上腺素' },
   doorKey: { item: 'backroom-door-key', name: '後室門鑰匙' },
   pen: { item: 'graffiti', name: '塗鴉筆' },
-  medkit: { item: 'medkit', name: '醫療包' },
+  medkit: { item: 'firstaid', name: '急救包' },   // 地圖上舊的「醫療包」拾取點：11-29 合併後撿到急救包
   firstaid: { item: 'firstaid', name: '急救包' },
   anomalyFirstaid: { item: 'anomaly-firstaid', name: '異質急救包' },
 };
@@ -16,7 +16,7 @@ const WORLD_PICKUPS = {
 // 擺在深水裡時畫成小圖、浮在水面上載浮載沉（不是藏起來只剩亮點）；水被抽乾就躺在地上。撿的方式跟拾取亮點一樣（靠近按空白鍵）
 const WATER_PICKUP_TILES = {
   tile_interactive_water_pickup_almond: 'almond',
-  tile_interactive_water_pickup_medkit: 'medkit',
+  tile_interactive_water_pickup_medkit: 'firstaid',   // 水上的醫療包：撿到急救包
   tile_interactive_water_pickup_firstaid: 'firstaid',
   tile_interactive_water_pickup_anomaly_firstaid: 'anomalyFirstaid',
   tile_interactive_water_pickup_locker_key: 'key',
@@ -97,6 +97,7 @@ function storagePropNearPlayer(filter){
   let nearest=null,distance=72;
   for(const prop of storagePropEntries()){
     if(filter&&!filter(prop))continue;
+    if(prop.open&&(prop.kind==='closed'||prop.kind==='open'))continue;   // 已經打開的置物箱裡面空了，不再跳「查看置物箱」的互動提示
     if(typeof poolPlatformPropBlocked==='function'&&poolPlatformPropBlocked(prop))continue;   // 深水裡平台上的發電機：要先上岸（js/pool-platform.js）
     const power=prop.kind==='power';   // 電源開關：判定範圍半徑 50、往下移 30 像素
     const d=Math.hypot(prop.x-p.x,prop.y+(power?30:0)-p.y);
@@ -195,7 +196,6 @@ function rollRandomContainerLoot(x,y,where,ammoChance,ammoCount){   // ammoCount
     ()=>typeof tryEquipDrop==='function'&&tryEquipDrop('anomaly-firstaid',x,y),   // 異質急救包
     ()=>typeof tryEquipDrop==='function'&&tryEquipDrop('toolbox',x,y),   // 工具箱
     ()=>typeof tryEquipDrop==='function'&&tryEquipDrop('almond-water',x,y),   // 杏仁水
-    ()=>typeof tryEquipDrop==='function'&&tryEquipDrop('medkit',x,y),   // 醫療包
     ()=>typeof tryEquipDrop==='function'&&tryEquipDrop('firstaid',x,y),   // 急救包
     ()=>typeof tryEquipDrop==='function'&&tryEquipDrop('eye-drops',x,y),   // 眼藥水
     ()=>typeof tryEquipDrop==='function'&&tryEquipDrop('battery',x,y),   // 電池
@@ -221,6 +221,7 @@ function tryLockerFoodFind(x,y){
 // loot：地圖編輯器指定的內容物；沒指定＝隨機，開得出來的都是「物品」分類，那一類格子滿了就算滿
 const lockerLootIsBullet=loot=>loot?.kind==='bullet'||loot?.kind==='weapon';
 function lockerBagFull(loot){
+  if(loot&&loot.kind==='item'&&loot.id==='medkit')loot={...loot,id:'firstaid'};   // 醫療包 11-29 合併成急救包
   if(!loot)return bagUsedSlots(supplyInventory,'consumable')>=bagCapacity('consumable');
   if(loot.kind==='item')return carryRoom(loot.id)<=0;
   if(lockerLootIsBullet(loot))return typeof bulletRoom==='function'&&bulletRoom(loot.id)<=0;
@@ -235,6 +236,7 @@ function showLockerBagFull(loot,where){
 }
 // where：飄字裡說在哪裡找到的（彈藥箱也用這裡，js/flare.js）
 function grantLockerLoot(loot,where='置物櫃'){
+  if(loot&&loot.kind==='item'&&loot.id==='medkit')loot={...loot,id:'firstaid'};   // 地圖上以前設成醫療包的置物櫃：給急救包
   if(loot.kind==='empty')return;
   if(loot.kind==='item'){
     const item=itemById(loot.id);if(!item)return;
@@ -305,6 +307,14 @@ function dynamoState(){
     else dynamoOnSet=new Set();
   }
   return dynamoOnSet;
+}
+// 暫停戰場／存檔欄位（js/combat-progress.js）：記下這張地圖開著哪幾台，接續作戰時原樣放回去（不然一進地圖又全部是關的）
+function dynamoSnapshot(){return MAP&&dynamoInteractiveMap(MAP)?[...dynamoState()]:null;}
+function dynamoRestore(list){
+  if(!Array.isArray(list)||!MAP||!dynamoInteractiveMap(MAP))return;
+  dynamoMap=MAP;
+  if(dynamoStationMap(MAP)){const s=dynamoKeep.get(MAP.id)||new Set();list.forEach(t=>s.add(t));dynamoKeep.set(MAP.id,s);dynamoOnSet=s;dynamoSaveKeep();}   // 捷運站本來就永遠開著：只補上，不關掉
+  else dynamoOnSet=new Set(list);
 }
 function dynamoForget(){dynamoMap=null;}   // 回應變中心（js/mrt-train.js 的 mrtAwayOnBegin）：捷運站的發電機不再關回去，只重新認一次現在的地圖
 const dynamoIsOn=token=>dynamoState().has(token);

@@ -34,11 +34,21 @@ const hbRand = ([a, b]) => a + Math.random() * (b - a);
 const hbCfg = e => e.boomerangCfg || validBoomerangCfg(null);
 
 // ---- 順順宮帽：放置 ----
+// 帽子能放的地方：有畫地板、而且從營地走得到（門不管開關都算走得過去）——跟生怪同一套判定（js/anomalous-core.js）。
+// 以前只看「不是牆」，會放到地圖外面沒畫東西的黑色空地、或封死的角落：看不到也走不過去，「異質體還剩 N 隻」卻一直算著它
+function hangiCapArea() {
+  const floor = typeof mapFloorCells === 'function' ? mapFloorCells() : null;
+  const reach = typeof spawnReachCells === 'function' ? spawnReachCells() : null;
+  const ok = (c, r) => { const k = c + ',' + r; return (!floor || floor.has(k)) && (!reach || reach.has(k)); };
+  ok.cells = reach ? [...reach].map(k => k.split(',').map(Number)).filter(([c, r]) => ok(c, r)) : null;   // 可以挑的格子（隨機抽的時候只從這裡抽）
+  return ok;
+}
 function hangiCapSpot(minFromPlayer) {
-  const p = G.player;
+  const p = G.player, okArea = hangiCapArea(), pool = okArea.cells;
   for (let tries = 0; tries < 120; tries++) {
-    const c = Math.floor(Math.random() * COLS), r = Math.floor(Math.random() * ROWS);
+    const [c, r] = pool && pool.length ? pool[Math.floor(Math.random() * pool.length)] : [Math.floor(Math.random() * COLS), Math.floor(Math.random() * ROWS)];
     if (!inGrid(c, r) || spawnWallAt(c, r) || isEntrance(c, r) || G.grid[c + ',' + r]) continue;   // spawnWallAt：照那一格的樓層（js/pathfinding.js）
+    if (!okArea(c, r)) continue;                                    // 沒畫地板、走不到的地方不放
     if (cellNearLight(c, r, CELL)) continue;                        // 要在黑暗裡（離光源至少一格）
     if (typeof mrtTrackCell === 'function' && mrtTrackCell(c, r)) continue;   // 不能在捷運軌道上、列車車廂裡（js/mrt-train.js）
     let nearWall = false;                                           // 周圍 wallGap 格內不能有牆（不要貼著牆）
@@ -47,7 +57,13 @@ function hangiCapSpot(minFromPlayer) {
         if (!inGrid(c + dc, r + dr) || wallAt(spawnFloorAt(c, r), c + dc, r + dr) || G.grid[(c + dc) + ',' + (r + dr)]) { nearWall = true; break; }
     if (nearWall) continue;
     const [x, y] = center(c, r);
-    if (onFloorDo(spawnFloorAt(c, r), () => enemyBlocked(x, y))) continue;
+    const floor = spawnFloorAt(c, r);
+    if (onFloorDo(floor, () => enemyBlocked(x, y))) continue;
+    // 溫特整個身體站得下的地方才放：紅格／橘框的像素微調、薄牆、側面手扶梯的外殼、深水……身體範圍內都不能碰到（js/game.js 的 playerBlocked）
+    if (typeof playerBlocked === 'function' && playerBlocked(x, y, { x, y, floor })) continue;
+    // 不放在樓梯、手扶梯上（會把上下樓的路堵死）
+    if (typeof rampCells !== 'undefined' && rampCells.has(c + ',' + r)) continue;
+    if (typeof escalatorSideBody === 'function' && escalatorSideBody(x, y)) continue;
     if (p && Math.hypot(p.x - x, p.y - y) < minFromPlayer * CELL) continue;
     if (G.hangiCaps.some(cap => Math.hypot(cap.x - x, cap.y - y) < 4 * CELL)) continue;   // 帽子之間不要擠在一起
     if ([...G.enemies, ...G.towers].some(o => Math.hypot(o.x - x, o.y - y) < CELL * 1.2)) continue;   // 不要壓在怪物、隊員身上
@@ -64,6 +80,18 @@ function placeHangiCap(minFromPlayer) {
 }
 // 這一格是不是關著的順順宮帽（怪物移動、找路用；js/enemy-ai.js）
 function hangiCapAt(c, r) { const o = G.grid && G.grid[c + ',' + r]; return !!(o && o.kind === 'hangiCap'); }
+// 還沒打開的順順宮帽算幾隻異質體：帽子裡藏著夯吉寶，所以跟怪物一樣要算進去
+// （徹底控制、勝利條件、結算畫面「還剩幾隻」、小地圖的異質體數量都用這個，js/core-clear.js 的 hiddenEnemiesLeft）
+// 一頂帽子算 1 隻；順順宮主的大宮帽不算（那邊有自己的核心和大夯吉寶，js/elite-cap-king.js）
+// 還關著、底下躲著夯吉寶的帽子（異質探測器要標出來：戰場上的紅框 js/equipment.js、小地圖／T-Pad 地圖的紅點 js/tpad-map.js）
+function hangiCapsClosed() {
+  const caps = typeof G !== 'undefined' && G && liveHangiCaps();
+  return caps ? caps.filter(cap => !cap.boss && cap.state === 'closed') : [];
+}
+function hangiCapLurkerCount() {
+  const caps = typeof G !== 'undefined' && G && liveHangiCaps();
+  return caps ? caps.filter(cap => !cap.boss && cap.state === 'closed').length : 0;
+}
 
 // ---- 每幀更新（game.js 的 update 呼叫）----
 // 帽子跟夯吉寶綁在一起：這張地圖真的會生成夯吉寶（地圖編輯器「這張地圖的異質體」有勾、怪物資料裡也有）才有帽子。
@@ -84,6 +112,16 @@ function clearHangiCaps() {
 }
 function updateHangi(dt) {
   if (!hangiCapsAllowed()) { if (G.hangiCaps && G.hangiCaps.some(cap => !cap.boss)) clearHangiCaps(); updateCapShots(dt); return; }
+  // 以前（修正前）放到走不到的地方的帽子：接續保留的戰場時收掉（不然一直算在「還剩幾隻」裡，永遠沒辦法徹底控制）
+  if (G.hangiCaps && !G.hangiCapsChecked) {
+    G.hangiCapsChecked = true;
+    const okArea = hangiCapArea();
+    for (const cap of G.hangiCaps.filter(cap => !cap.boss && cap.state === 'closed' && !okArea(cap.c, cap.r))) {
+      const key = cap.c + ',' + cap.r;
+      if (G.grid[key] && G.grid[key].cap === cap) delete G.grid[key];
+      G.hangiCaps = G.hangiCaps.filter(o => o !== cap);
+    }
+  }
   if (!G.hangiSeeded) {   // 開場：等亮光算好（約半秒）再把帽子藏進黑暗（順順宮主的大宮帽可能已經先放進 G.hangiCaps）
     G.hangiSeedT = (G.hangiSeedT || 0) + dt;
     if (G.hangiSeedT < 0.5) return;
@@ -99,7 +137,9 @@ function updateHangi(dt) {
   }
   G.hangiCaps = G.hangiCaps.filter(cap => cap.boss || cap.state === 'closed' || cap.t < HANGI_CAP.openStay);
   G.hangiRespawnT -= dt;
-  if (G.hangiRespawnT <= 0) {
+  // 異質核心全部打破之後就不再冒新帽子（帽子算怪物，一直冒出來就永遠清不完、沒辦法徹底控制）
+  const coresCleared = G.cores && G.cores.length && G.cores.every(c => c.dead);
+  if (G.hangiRespawnT <= 0 && !coresCleared) {
     G.hangiRespawnT = hbRand(HANGI_CAP.respawnEvery);
     if (G.hangiCaps.filter(cap => !cap.boss && cap.state === 'closed').length < HANGI_CAP.max) placeHangiCap(HANGI_CAP.minDistFromPlayer);
   }

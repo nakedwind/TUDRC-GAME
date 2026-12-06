@@ -54,6 +54,12 @@ const CHARACTERS = {
         "duration": 5,
         "damage": 5
       },
+      "ultimate": {
+        "cd": 8,
+        "dmgMul": 2.6,
+        "splash": 2.2,
+        "scale": 1.9
+      },
       "trait": "單體攻擊。被動「餘燼烙印」：使目標燒傷 5 秒，每秒受到一次傷害。大招「烈焰新星」：每 8 秒放出一次大範圍爆炎（傷害 2.6 倍，範圍 2.2 格）。"
     },
     "intro": "自信的火焰天才。擅長遠程火力，需留意負荷累積。",
@@ -87,6 +93,12 @@ const CHARACTERS = {
         "load": 2
       },
       "stun": 2,
+      "ultimate": {
+        "cd": 9,
+        "dmgMul": 2.6,
+        "splash": 2.4,
+        "scale": 1.9
+      },
       "trait": "範圍攻擊。被動「靜電麻痺」：在小片區域降下雷電，使異質體顫抖並停止 2 秒。大招「天雷落」：每 9 秒降下一次大片落雷（傷害 2.6 倍，範圍 2.4 格）。"
     },
     "intro": "認真守規矩的實習哨兵。雷擊能波及多個目標，但命中較不穩定。",
@@ -109,10 +121,10 @@ const CHARACTERS = {
       "splash": 1,
       "color": "#ff5b6e",
       "accuracy": 0.9,
-      "taintRegen": 0.5,
+      "taintRegen": 0.3,
       "walkSpeed": 85,
       "hp": 240,
-      "defense": 0.45,
+      "defense": 0.4,
       "ratings": {
         "combat": 2,
         "defense": 5,
@@ -120,8 +132,17 @@ const CHARACTERS = {
         "load": 1
       },
       "taunt": 3.2,
-      "hpRegen": 4,
-      "trait": "範圍攻擊。被動「鐵壁守護」：吸引異質體仇恨，並持續恢復生命與精神負荷。大招「盾擊衝鋒」：每 10 秒用盾牌衝撞周圍 2.8 格（傷害 2.2 倍），擊退 1.6 格，自己恢復 40 HP、降低 40 精神負荷。"
+      "hpRegen": 2,
+      "ultimate": {
+        "cd": 10,
+        "dmgMul": 2.2,
+        "radius": 2.8,
+        "kind": "bash",
+        "knockback": 1.6,
+        "healHp": 25,
+        "healTaint": 5
+      },
+      "trait": "範圍攻擊。被動「鐵壁守護」：吸引異質體仇恨，並持續恢復生命與精神負荷。大招「盾擊衝鋒」：每 10 秒用盾牌衝撞周圍 2.8 格（傷害 2.2 倍），擊退 1.6 格，自己恢復 25 HP、降低 5 精神負荷。"
     },
     "intro": "熱情可靠的小隊長。近距離迎敵，負荷會自行恢復。",
     "captainImpression": "看起來不太聰明的傢伙，從好幾年前就喜歡跑來找我打招呼，上任部隊長之後更是常常跟在我身後跑，真不知道有什麼意圖。\n但除了問我要不要吃東西就是講一些無聊的事情，完全看不懂這傢伙想幹嘛。\n防禦力和再生能力都很強，時常衝到最前線擋下一切，有點過度自我犧牲的傾向，需要提醒他適可而止。\n",
@@ -159,6 +180,12 @@ const CHARACTERS = {
       },
       "noAggro": true,
       "confuse": 3,
+      "ultimate": {
+        "cd": 10,
+        "dmgMul": 2.3,
+        "splash": 2.8,
+        "scale": 2
+      },
       "trait": "範圍攻擊，不主動吸引仇恨。被動「蝕心毒霧」：腐蝕使異質體混亂 3 秒並攻擊同類。大招「腐蝕綻放」：每 10 秒放出一次大範圍腐蝕（傷害 2.3 倍，範圍 2.8 格）。"
     },
     "intro": "沉默而戒備的特殊個體。攻擊力強，格外依賴艾德林。",
@@ -181,7 +208,7 @@ const CHARACTERS = {
       "aggroRange": 14,
       "dmg": 24,
       "rate": 0.5,
-      "taint": 5,
+      "taint": 3,
       "splash": 1,
       "color": "#56973b",
       "accuracy": 0.9,
@@ -200,7 +227,15 @@ const CHARACTERS = {
       "stun": 1,
       "rageDmg": 1,
       "noRetreat": true,
-      "trait": "範圍攻擊；吸引異質體仇恨，擊退 1 格並使其停止 1 秒。被動「狂怒之血」：汙染值越高攻擊力越高（汙染 100 時為 2 倍），瀕臨暴走也不會自動撤退。大招「崩地重擊」：每 11 秒重擊周圍 3 格（傷害 3 倍），擊退 0.8 格並暈眩 2.5 秒。"
+      "ultimate": {
+        "cd": 11,
+        "dmgMul": 3,
+        "radius": 3,
+        "kind": "smash",
+        "knockback": 0.8,
+        "stun": 2.5
+      },
+      "trait": "範圍攻擊；吸引異質體仇恨。汙染值越高攻擊力越高，瀕臨暴走也不會自動撤退。"
     },
     "intro": "擁有怪力的哨兵。擅長近戰重擊，害怕女生。",
     "captainImpression": "路德擁有強大的力量，不過卻很容易汙染值過高而失控，失控時的個性似乎會變得不太一樣。\n平時倒是對克莉思客客氣氣的，有克莉思在應該就不用擔心路徳的狀態。"
@@ -221,7 +256,7 @@ const CHARACTERS = {
       "taint": 0,
       "splash": 0,
       "color": "#6ab973",
-      "accuracy": 0.9,
+      "accuracy": 0.8,
       "taintRegen": 0,
       "walkSpeed": 80,
       "hp": 150,
@@ -254,9 +289,9 @@ const CHARACTERS = {
       "rank": "A",
       "role": "戰鬥嚮導",
       "ability": "屏障",
-      "range": 6,
+      "range": 10,
       "aggroRange": 8,
-      "dmg": 15,
+      "dmg": 20,
       "rate": 1,
       "taint": 0,
       "splash": 0,
@@ -448,6 +483,19 @@ const CHARACTERS = {
         "defense": 4,
         "hp": 3,
         "load": 2
+      },
+      "ultimate": {
+        "cd": 8,
+        "stabs": [
+          0.25,
+          0.42,
+          0.59
+        ],
+        "stabDmg": 20,
+        "duration": 1,
+        "breakMul": 1.1,
+        "breakT": 3,
+        "taint": 3
       },
       "trait": "單體攻擊；長劍快攻，吸引附近異質體的仇恨。"
     },

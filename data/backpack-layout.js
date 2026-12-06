@@ -4,6 +4,56 @@
    沒寫在這裡的就照原本的樣子。套用的程式在 js/backpack-layout.js。 */
 const BACKPACK_LAYOUT = {
   "elements": {
+    "item:banana": {
+      "x": 3,
+      "y": 4,
+      "size": 60
+    },
+    "item:grilled-banana": {
+      "x": 3,
+      "size": 80
+    },
+    "item:burning-key": {
+      "size": 46
+    },
+    "item:pure-key": {
+      "size": 46
+    },
+    "item:warm-key": {
+      "size": 46
+    },
+    "item:black-key": {
+      "size": 46
+    },
+    "item:power-key": {
+      "size": 46
+    },
+    "item:devotion-key": {
+      "size": 46
+    },
+    "item:quiet-key": {
+      "size": 46
+    },
+    "item:spirit-key": {
+      "size": 46
+    },
+    "item:regret-key": {
+      "size": 46
+    },
+    "item:storage-locker-key": {
+      "size": 60
+    },
+    "item:anomaly-key": {
+      "size": 24
+    },
+    "item:graffiti": {
+      "x": -4,
+      "y": 3
+    },
+    "tab:key": {
+      "x": -8,
+      "y": -4
+    },
     "text.hint": {
       "align": "center"
     },
@@ -31,10 +81,8 @@ const BACKPACK_LAYOUT = {
       "font": 15,
       "align": "left"
     },
-    "item:storage-locker-key": {
-      "size": 60
-    },
     "item:tea": {
+      "y": -3,
       "size": 65
     },
     "item:sarsaparilla": {
@@ -68,6 +116,7 @@ const BACKPACK_LAYOUT = {
       "size": 65
     },
     "item:oyster-omelet": {
+      "y": -3,
       "size": 65
     },
     "item:milk-tea": {
@@ -91,44 +140,11 @@ const BACKPACK_LAYOUT = {
     "item:devotion-shard": {
       "size": 45
     },
-    "item:burning-key": {
-      "size": 40
-    },
-    "item:pure-key": {
-      "size": 40
-    },
-    "item:warm-key": {
-      "size": 40
-    },
-    "item:black-key": {
-      "size": 40
-    },
-    "item:power-key": {
-      "size": 40
-    },
-    "item:devotion-key": {
-      "size": 40
-    },
-    "item:quiet-key": {
-      "size": 40
-    },
-    "item:spirit-key": {
-      "size": 40
-    },
-    "item:regret-key": {
-      "size": 40
-    },
     "item:adrenaline": {
       "size": 15
     },
-    "item:graffiti": {
-      "size": 30
-    },
     "item:charm": {
       "size": 50
-    },
-    "item:medkit": {
-      "size": 65
     },
     "item:firstaid": {
       "size": 60
@@ -196,13 +212,16 @@ const BACKPACK_LAYOUT = {
       "y": -15,
       "align": "center"
     },
-    "item:banana": {
-      "size": 65
-    },
     "btn.dropQty": {
       "y": -15,
       "w": 69,
       "font": 13
+    },
+    "item:little-noodles": {
+      "y": -3
+    },
+    "item:corn-snack": {
+      "y": 3
     }
   },
   "texts": {

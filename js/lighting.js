@@ -280,6 +280,7 @@ function flashStrength(f) { return Math.pow(Math.max(0, f.life / f.life0), 1.6) 
 function visualLights() {
   if (!G) return [];
   return [...(G.lightFlashes || []), ...(typeof coreGlowLights === 'function' ? coreGlowLights() : []),
+          ...(typeof finalFightLights === 'function' ? finalFightLights() : []),   // 最終 BOSS 身上的紫光（js/final-fight.js）
           ...(typeof oreGlowLights === 'function' ? oreGlowLights() : []),   // 礦物的紫光（js/ore.js）
           ...(typeof milkfishKingLights === 'function' ? milkfishKingLights() : []),   // 虱目魚王登場時水面的藍光（js/milkfish-king.js）
           ...(typeof coreKeyLights === 'function' ? coreKeyLights() : []),   // 地上異質鑰匙的紫光（js/core-clear.js）
@@ -311,19 +312,59 @@ function visualLightAt(x, y) {
 }
 // 怪物（或任何目標）看不看得到：身上任何一個地方在畫面上夠亮就看得到（腳底、身體中間、頭、左右兩側）
 const SEE_MIN = .08;   // 畫面亮度超過這個就算看得到（0～1；越小越容易看到）
-function bodyVisible(box, x, y) {
+function bodyVisible(box, x, y, min = SEE_MIN) {   // min：亮度門檻（溫特開槍用比較寬鬆的 LIGHT.shotSeeMin）
   if (!LIGHT.enabled) return true;
   const pts = [[x, y], [box.cx, box.cy], [box.cx, box.y0 + 4], [box.x0 + 4, box.cy], [box.x1 - 4, box.cy]];
-  return pts.some(([px, py]) => isVisible(px, py) || visualLightAt(px, py) > SEE_MIN);
+  return pts.some(([px, py]) => isVisible(px, py) || visualLightAt(px, py) > min);
 }
-const enemyVisible = e => !(typeof inHiddenArea === 'function' && inHiddenArea(e.x, e.y)) && bodyVisible(targetBodyBox(e), e.x, e.y);
+// 溫特開槍時，這個點夠不夠亮、打不打得到。比「隊員看不看得到」寬鬆：
+// 畫面上有一點點亮（LIGHT.shotSeeMin）、或離亮格 LIGHT.shotDarkCells 格以內，都算打得到（光圈邊緣稍暗的地方不會打不到）
+function shotLit(x, y) {
+  if (!LIGHT.enabled || isVisible(x, y) || visualLightAt(x, y) > (LIGHT.shotSeeMin ?? SEE_MIN)) return true;
+  const n = LIGHT.shotDarkCells || 0;
+  if (n <= 0) return false;
+  const [c, r] = cellAt(x, y);
+  return cellNearLight(c, r, n * CELL);
+}
+// 溫特開槍時，怪物、核心打不打得到：身上任何一點夠亮（寬鬆門檻），或腳底、身體中間在亮格附近
+function bodyShotLit(box, x, y) {
+  return bodyVisible(box, x, y, LIGHT.shotSeeMin ?? SEE_MIN) || shotLit(x, y) || shotLit(box.cx, box.cy);
+}
+const enemyVisible = e => !!(e && (e.finalBoss || e.finalPillar)) || !(typeof inHiddenArea === 'function' && inHiddenArea(e.x, e.y)) && bodyVisible(targetBodyBox(e), e.x, e.y);
 const BASE_ART_LAMPS = [
   { file: /Poolcore_field-base\.png$/i, lamps: [[.094, .2], [.904, .2], [.094, .767], [.904, .767]] },   // 池核基地：四角的燈頭
 ];
+// 一盞燈的燈頭光暈和亮芯（ctx 要先設成 'lighter' 疊加）。遊戲的黑幕、回憶劇情沒開黑幕時亮起來的壁燈（js/story-walk.js）都用這一份
+function drawLampHalo(ctx, l, now) {
+  const sx = (l.visualX ?? l.x), sy = (l.visualY ?? l.y);
+  if (sx < cam.x - 80 || sy < cam.y - 80 || sx > cam.x + viewW() + 80 || sy > cam.y + viewH() + 80) return;
+  const pulse = 1 + 0.045 * Math.sin(now * 1.8 + l.phase), pal = l.cool ? LIGHT_COOL : LIGHT_WARM;   // 藍白光的燈用藍白色
+  const haloR = 42 * pulse;
+  const halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, haloR);
+  halo.addColorStop(0, lightRgba(pal.halo[0], .25));
+  halo.addColorStop(0.2, lightRgba(pal.halo[1], .19));
+  halo.addColorStop(0.58, lightRgba(pal.halo[2], .08));
+  halo.addColorStop(1, lightRgba(pal.halo[3], 0));
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(sx, sy, haloR, 0, Math.PI * 2); ctx.fill();
+  if (l.lantern) {   // 吊燈：周圍再染一圈淡淡的橘黃色，讓照到的地方看起來是暖色的燈光
+    const warmR = l.r * .85 * pulse, wg = ctx.createRadialGradient(sx, sy, 0, sx, sy, warmR);
+    wg.addColorStop(0, 'rgba(255,170,70,.22)'); wg.addColorStop(.45, 'rgba(255,150,55,.10)'); wg.addColorStop(1, 'rgba(255,130,40,0)');
+    ctx.fillStyle = wg; ctx.beginPath(); ctx.arc(sx, sy, warmR, 0, Math.PI * 2); ctx.fill();
+  }
+
+  for (const lampX of (l.single ? [sx] : [sx - 9, sx + 9])) {
+    const coreR = 5.5 * pulse;
+    const core = ctx.createRadialGradient(lampX, sy, 0, lampX, sy, coreR);
+    core.addColorStop(0, lightRgba(pal.core[0], .82));
+    core.addColorStop(0.32, lightRgba(pal.core[1], .58));
+    core.addColorStop(1, lightRgba(pal.core[2], 0));
+    ctx.fillStyle = core; ctx.beginPath(); ctx.arc(lampX, sy, coreR, 0, Math.PI * 2); ctx.fill();
+  }
+}
 // 會亮的燈具素材：放在地圖上就發出溫暖的燈光（不用另外設定「發光」）。lamps＝燈泡在圖上的位置（寬、高的比例），r＝照亮半徑 px
 // 吊燈這種不畫往上的光束（lantern），只有燈旁邊的暖色光暈和亮芯
 const MAP_LAMP_TILES = [
-  { file: /\/森林(藍)?\/bg_forest_light(_blue)?\.png$/i, lamps: [[.24, .68]], r: 170, lantern: true },   // 森林的木柱吊燈（藍色版也會亮）
+  { file: /\/森林(藍)?\/bg_forest_light(_blue)?\.png$/i, lamps: [[.24, .68]], r: 210, lantern: true },   // 森林的木柱吊燈（藍色版也會亮）
 ];
 // 地圖上「會發光的圖」（臨時基地的圖、燈具素材）：換地圖（或地圖的物件數量變了）才重新找一次，
 // 不用每一幀把地圖上上千個物件都比對一遍（捷運站物件很多，以前每幀掃兩遍會卡）
@@ -427,6 +468,8 @@ function getLights() {
     spec.lamps.forEach(([fx, fy], i) => { const x = x0 + w * (s.fx ? 1 - fx : fx), y = y0 + h * (s.fy ? 1 - fy : fy); L.push({ floor: f2, x, y, visualX: x, visualY: y, r: spec.r, warm: true, single: true, lantern: !!spec.lantern, phase: s.c * 7 + s.r * 13 + i }); });
   }
   if (typeof flareLightSources === 'function') L.push(...flareLightSources());   // 燃燒中的照明彈（js/flare.js）
+  if (typeof oilFireLightSources === 'function') L.push(...oilFireLightSources());   // 燒著的火海：燃燒彈、油桶、油汙（js/oil-barrels.js）
+  if (typeof finalOreLightSources === 'function') L.push(...finalOreLightSources());   // 蛇王落石掉下來的黃色溫暖礦、燒著的橘色礦（js/final-ores.js）
   const nFix = L.length;
   if (typeof poweredLightSources === 'function') L.push(...poweredLightSources());
   if (typeof flickerLightSources === 'function') L.push(...flickerLightSources());
@@ -583,33 +626,7 @@ function drawDarknessLayers() {
   // 燈頭附近的柔光與左右兩顆亮芯；控制半徑，避免白光蓋住燈具圖片。
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  for (const l of lightsCache) {
-    if (!l.warm) continue;
-    const sx = (l.visualX ?? l.x), sy = (l.visualY ?? l.y);
-    if (sx < cam.x - 80 || sy < cam.y - 80 || sx > cam.x + viewW() + 80 || sy > cam.y + viewH() + 80) continue;
-    const pulse = 1 + 0.045 * Math.sin(now * 1.8 + l.phase), pal = l.cool ? LIGHT_COOL : LIGHT_WARM;   // 藍白光的燈用藍白色
-    const haloR = 42 * pulse;
-    const halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, haloR);
-    halo.addColorStop(0, lightRgba(pal.halo[0], .25));
-    halo.addColorStop(0.2, lightRgba(pal.halo[1], .19));
-    halo.addColorStop(0.58, lightRgba(pal.halo[2], .08));
-    halo.addColorStop(1, lightRgba(pal.halo[3], 0));
-    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(sx, sy, haloR, 0, Math.PI * 2); ctx.fill();
-    if (l.lantern) {   // 吊燈：周圍再染一圈淡淡的橘黃色，讓照到的地方看起來是暖色的燈光
-      const warmR = l.r * .85 * pulse, wg = ctx.createRadialGradient(sx, sy, 0, sx, sy, warmR);
-      wg.addColorStop(0, 'rgba(255,170,70,.22)'); wg.addColorStop(.45, 'rgba(255,150,55,.10)'); wg.addColorStop(1, 'rgba(255,130,40,0)');
-      ctx.fillStyle = wg; ctx.beginPath(); ctx.arc(sx, sy, warmR, 0, Math.PI * 2); ctx.fill();
-    }
-
-    for (const lampX of (l.single ? [sx] : [sx - 9, sx + 9])) {
-      const coreR = 5.5 * pulse;
-      const core = ctx.createRadialGradient(lampX, sy, 0, lampX, sy, coreR);
-      core.addColorStop(0, lightRgba(pal.core[0], .82));
-      core.addColorStop(0.32, lightRgba(pal.core[1], .58));
-      core.addColorStop(1, lightRgba(pal.core[2], 0));
-      ctx.fillStyle = core; ctx.beginPath(); ctx.arc(lampX, sy, coreR, 0, Math.PI * 2); ctx.fill();
-    }
-  }
+  for (const l of lightsCache) if (l.warm) drawLampHalo(ctx, l, now);
   ctx.restore();
 
   // 攻擊閃光的色光（火焰偏橘、雷擊偏藍白…），疊在黑幕上面

@@ -6,16 +6,16 @@
    ・圖片放在 images/道具/ */
 const SUPPLIES = [
   // ---- 補給 ----
-  { id:'medkit', name:'醫療包', kind:'medical', use:'hp', restore:35, price:30, file:'醫療包.png', desc:'應變中心配發的急救包。' },
+  // 醫療包（medkit）11-29 已經跟急救包合併、拿掉了：舊存檔、地圖上擺的、物資箱裡的醫療包都會自動變成急救包（js/save.js 的 OLD_ITEM_IDS）
   { id:'almond-water', name:'杏仁水', kind:'medical', use:'sp', restore:30, price:25, file:'杏仁水.png', desc:'溫溫的杏仁水，喝了心情會平靜下來。' },
   // 工具箱：基地的便利商店買得到，後室的置物櫃、彈藥箱也撿得到（機率在 data/equipment.js 的 ITEM_DROPS）；修理效果在 data/equipment.js 的 TOOLBOX
-  { id:'toolbox', name:'工具箱', kind:'medical', act:'toolbox', price:50, image:'images/裝備/toolbox.png', effect:'🔧 附近建築 HP +30%', desc:'裝滿扳手、螺絲和膠帶的工具箱。走到受損的建築旁邊按 R 修理，身邊 1.5 格內的營地和你蓋的建築，各修好 30% 的 HP。被打壞（HP 歸零）的修不回來，地雷不算。用掉一個。' },
+  { id:'toolbox', name:'工具箱', kind:'medical', act:'toolbox', price:50, image:'images/裝備/toolbox.png', effect:'🔧 附近建築 HP +30%', desc:'裝滿扳手、螺絲和膠帶的工具箱。走到受損的建築旁邊按 R 修理，身邊 1.5 格內的營地和你蓋的建築，各修好 30% 的 HP。營地 HP 已經滿了的話改成加固：營地 HP 上限 +300，最多到 5000。被打壞（HP 歸零）的修不回來，地雷不算。用掉一個。' },
   // ---- 後室道具（special：基地的商店不賣，只在後室的店買得到、或在後室撿到）----
-  //   act：在背包按「使用」或快捷鍵時做什麼（firstaid 急救包 H、adrenaline 腎上腺素）；note：背包裡的使用說明
+  //   act：在背包按「使用」或快捷鍵時做什麼（firstaid 急救包、adrenaline 腎上腺素）；note：背包裡的使用說明
   { id:'thermos', name:'杏仁水保溫杯', kind:'medical', use:'sp', restore:70, price:55, special:true, image:'images/裝備/almond-water-thermos.png', desc:'一整杯溫熱的杏仁水，能恢復大量 SP。' },
   // 急救包：後室的店和基地的便利商店都買得到（所以沒有 special）
-  { id:'firstaid', name:'急救包', kind:'medical', act:'firstaid', price:60, image:'images/裝備/first-aid-kit.png', effect:'⛑️ 隊友 HP +30', desc:'幫受傷的隊員補 30 HP。走到隊員旁邊按 F；也可以按 H 再點隊員頭像。救不回已經倒下的隊員（要用異質急救包）。不能用在自己身上（溫特補血請用醫療包）。用掉一個。' },
-  { id:'anomaly-firstaid', name:'異質急救包', kind:'medical', act:'firstaid', price:150, special:true, image:'images/裝備/first-aid-kit02.png', effect:'✚ 救回倒下的隊友', desc:'能把已經失去戰鬥能力的隊員救回來，救回來時 HP 是 30%。走到倒下的隊員旁邊按 F。只能在置物櫃裡找到。用掉一個。' },
+  { id:'firstaid', name:'急救包', kind:'medical', act:'firstaid', price:50, image:'images/裝備/first-aid-kit.png', effect:'⛑️ 範圍 HP +25', desc:'站著包紮 2.5 秒，溫特身邊 2.5 格內受傷的人（溫特自己也算）每人補 25 HP。按快捷鍵或在背包按「使用」；走到受傷的隊員旁邊按 F 也可以。救不回已經倒下的隊員（要用異質急救包）。一次用掉一個。' },
+  { id:'anomaly-firstaid', name:'異質急救包', kind:'medical', act:'firstaid', price:150, special:true, image:'images/裝備/first-aid-kit02.png', effect:'✚ 救回倒下的隊友', desc:'能把已經失去戰鬥能力的隊員救回來，救回來時 HP 是 30%。走到倒下的隊員旁邊按 F，或在背包按「使用」救最近的那位。只能在置物櫃裡找到。用掉一個。' },
   { id:'adrenaline', name:'腎上腺素', kind:'medical', act:'adrenaline', price:80, special:true, image:'images/裝備/adrenaline-injector.png', effect:'💉 加速', desc:'注射後一段時間內跑得更快，藥效退了會短暫變慢。用掉一個。' },
   { id:'graffiti', name:'塗鴉筆', kind:'medical', act:'graffiti', price:15, special:true, image:'images/塗鴉筆/pen-black.png', effect:'🖍️ 畫記號', desc:'在牆上、地板或物品上畫一個記號（可以選紅、藍、黑），會一直留在那裡。畫一個用掉一支。' },
   { id:'charm', name:'順順宮平安符', kind:'medical', price:100, special:true, image:'images/裝備/lucky-charm.png', effect:'🧧 擋一次咬', note:'帶在身上就有效：被 Smiler 咬的時候自動用掉，擋下那一次。', desc:'順順宮求來的平安符。在黑暗中被 Smiler 咬的時候，會替你擋下一次（擋完就用掉了）。' },
@@ -47,32 +47,33 @@ const SUPPLIES = [
   { id:'roasted-egg', name:'烤雞蛋', kind:'medical', act:'food', price:20, special:true, image:'images/森林/egg_roasted.png', groundSize:16,
     food:{ hp:15, sp:8, buff:{ kind:'guard', val:.10, dur:30 } }, effect:'❤ HP +15　✦ SP +8　🛡️ 減傷 10%', desc:'用火烤得香噴噴的雞蛋，剝開還冒著熱氣。吃下去恢復 HP 和 SP，30 秒內受到的傷害減少 10%。' },
   // ---- 零食 ----
-  { id:'little-noodles', name:'小學麵', kind:'snack', price:18, buff:{ atk:.03 }, file:'小學麵.png' },
-  { id:'cadina', name:'卡迪這', kind:'snack', price:25, buff:{ atk:.04 }, file:'卡迪這.png' },
-  { id:'corn-snack', name:'可喜果', kind:'snack', price:22, buff:{ spd:.04 }, file:'可喜果.png' },
-  { id:'kuai-kuai', name:'好乖', kind:'snack', price:20, buff:{ calm:.04 }, file:'乖乖.png' },
-  { id:'oyster-omelet', name:'阿子煎', kind:'snack', price:30, buff:{ hp:.05 }, file:'阿子煎.png' },
-  { id:'fish-snack', name:'南海鱈魚香絲', kind:'snack', price:28, buff:{ def:.03 }, file:'南海鱈魚香絲.png' },
-  { id:'cream-puff', name:'美美小泡芙', kind:'snack', price:25, buff:{ hp:.04 }, file:'美美小泡芙.png' },
-  { id:'spicy-snack', name:'真有味', kind:'snack', price:34, buff:{ atk:.05 }, file:'真有味.png' },
-  { id:'shrimp-snack', name:'蝦未生', kind:'snack', price:28, buff:{ spd:.05 }, file:'蝦未生.png' },
-  { id:'cola', name:'口客', kind:'snack', price:20, buff:{ spd:.03 }, file:'口客.png' },
+  { id:'little-noodles', name:'小學麵', kind:'snack', price:18, buff:{ atk:.06 }, file:'小學麵.png' },
+  { id:'cadina', name:'卡迪這', kind:'snack', price:25, buff:{ atk:.08 }, file:'卡迪這.png' },
+  { id:'corn-snack', name:'可喜果', kind:'snack', price:22, buff:{ spd:.08 }, file:'可喜果.png' },
+  { id:'kuai-kuai', name:'好乖', kind:'snack', price:20, buff:{ calm:.08 }, file:'乖乖.png' },
+  { id:'oyster-omelet', name:'阿子煎', kind:'snack', price:30, buff:{ hp:.1 }, file:'阿子煎.png' },
+  { id:'fish-snack', name:'南海鱈魚香絲', kind:'snack', price:28, buff:{ def:.06 }, file:'南海鱈魚香絲.png' },
+  { id:'cream-puff', name:'美美小泡芙', kind:'snack', price:25, buff:{ hp:.08 }, file:'美美小泡芙.png' },
+  { id:'spicy-snack', name:'真有味', kind:'snack', price:34, buff:{ atk:.1 }, file:'真有味.png' },
+  { id:'shrimp-snack', name:'蝦未生', kind:'snack', price:28, buff:{ spd:.1 }, file:'蝦未生.png' },
+  { id:'cola', name:'口客', kind:'snack', price:20, buff:{ spd:.06 }, file:'口客.png' },
   // ---- 飲料 ----
-  { id:'water', name:'少喝水', kind:'drink', price:16, buff:{ calm:.03 }, file:'少喝水.png' },
-  { id:'papaya-milk', name:'木瓜牛奶', kind:'drink', price:30, buff:{ hp:.05 }, file:'木瓜牛奶.png' },
-  { id:'tea', name:'玉茶元', kind:'drink', price:24, buff:{ calm:.05 }, file:'玉茶元.png' },
-  { id:'sarsaparilla', name:'白松沙士', kind:'drink', price:26, buff:{ spd:.04 }, file:'白松沙士.png' },
-  { id:'tea-collection', name:'吃冰室茶集', kind:'drink', price:34, buff:{ calm:.08 }, file:'吃冰室茶集.png' },
-  { id:'asparagus-juice', name:'聿聿蘆筍汁', kind:'drink', price:40, buff:{ def:.05 }, file:'聿聿蘆筍汁.png' },
-  { id:'vegetable-juice', name:'波蜜果菜汁', kind:'drink', price:38, buff:{ hp:.08 }, file:'波蜜果菜汁.png' },
-  { id:'pure-tea', name:'純喫茶', kind:'drink', price:30, buff:{ calm:.06 }, file:'純喫茶.png' },
-  { id:'milk-tea', name:'MY香奶茶', kind:'drink', price:32, buff:{ atk:.05 }, file:'麥香奶茶.png' },
-  { id:'tomato-soda', name:'番茄西打', kind:'drink', price:36, buff:{ atk:.06 }, file:'番茄西打.png' },
+  { id:'water', name:'少喝水', kind:'drink', price:16, buff:{ calm:.06 }, file:'少喝水.png' },
+  { id:'papaya-milk', name:'木瓜牛奶', kind:'drink', price:30, buff:{ hp:.1 }, file:'木瓜牛奶.png' },
+  { id:'tea', name:'玉茶元', kind:'drink', price:24, buff:{ calm:.1 }, file:'玉茶元.png' },
+  { id:'sarsaparilla', name:'白松沙士', kind:'drink', price:26, buff:{ spd:.08 }, file:'白松沙士.png' },
+  { id:'tea-collection', name:'吃冰室茶集', kind:'drink', price:34, buff:{ calm:.16 }, file:'吃冰室茶集.png' },
+  { id:'asparagus-juice', name:'聿聿蘆筍汁', kind:'drink', price:40, buff:{ def:.1 }, file:'聿聿蘆筍汁.png' },
+  { id:'vegetable-juice', name:'波蜜果菜汁', kind:'drink', price:38, buff:{ hp:.16 }, file:'波蜜果菜汁.png' },
+  { id:'pure-tea', name:'純喫茶', kind:'drink', price:30, buff:{ calm:.12 }, file:'純喫茶.png' },
+  { id:'milk-tea', name:'MY香奶茶', kind:'drink', price:32, buff:{ atk:.1 }, file:'麥香奶茶.png' },
+  { id:'tomato-soda', name:'番茄西打', kind:'drink', price:36, buff:{ atk:.12 }, file:'番茄西打.png' },
 ].map(item => ({ ...item, image: item.image || 'images/道具/' + item.file }));
 
 // ---- 出勤補給（js/sortie-supply.js）----
-// stack：同一種效果疊加時，效果最強的算 100%、第 2 個算 60%、第 3 個算 30%（鼓勵帶不同種類，不會一種效果疊到破表）
-const SORTIE_RULES = { slots: 3, loveMul: 1.5, stack: [1, .6, .3] };   // 每人帶幾格；帶到他「最愛」的東西效果 ×1.5
+// 12-04 改成每人只能帶 1 樣（slots: 1），所以上面零食飲料的 buff 都加倍了（以前 3 格可以疊）
+// stack：如果之後又開放多格，同一種效果疊加時第 2 個以後打折用的（現在只有 1 格，用不到）
+const SORTIE_RULES = { slots: 1, loveMul: 1.5, stack: [1, .6, .3] };   // 每人帶幾格；帶到他「最愛」的東西效果 ×1.5
 const SORTIE_BUFF_KINDS = {
   atk:  { name: '攻擊',     icon: '⚔️' },
   spd:  { name: '攻速',     icon: '⚡' },

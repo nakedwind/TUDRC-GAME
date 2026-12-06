@@ -34,7 +34,7 @@ function enemyAttackObstacle(e, o, dt) {
   const ox = OX + (o.c + (o.w || 1) / 2) * CELL + obstacleOff(o)[0], oy = OY + (o.r + (o.h || 1) / 2) * CELL + obstacleOff(o)[1];   // 微調過位置的地圖物件：打在圖上
   monsterSwingCue(e, e.atkCd, ox, oy);
   if (e.atkCd > 0) return;
-  e.atkCd = BARRIER.breakInterval;
+  e.atkCd = BARRIER.breakInterval * (e.eliteSlow || 1);   // 菁英體攻擊比較慢（js/elite-mob.js）
   monsterSwingHit(e, ox, oy);
   o.lastHitBy = 'monster';   // 油桶被怪物打壞只會漏油、不會爆炸
   o.hp -= e.buildingDamage ?? BARRIER.breakDmg;
@@ -90,7 +90,7 @@ function sweepAttack(e, target, dt) {
     if (t.hp <= 0 || !inArc(t) || (t !== target && !enemyNoticesSentry(e, t))) continue;   // 沒惹牠的阿瓦倫不會被順便打到
     e.atkCd = 0; enemyAttackSentry(e, t, 0);
   }
-  e.atkCd = 1; e.playerTouchCd = 1;   // 一般攻擊的冷卻也重設，不會同一下打兩次
+  e.atkCd = e.playerTouchCd = e.eliteSlow || 1;   // 一般攻擊的冷卻也重設（菁英體比較久，js/elite-mob.js），不會同一下打兩次
 }
 // 柯林的被動「劍舞架勢」（data/characters.js 的 combat.parry）：怪物打柯林有 self 的機率打空；
 // 溫特在他 guardRange 格內時，怪物打溫特有 guard 的機率打空（柯林暴走時不保護溫特）
@@ -107,7 +107,7 @@ function enemyAttackSentry(e, target, dt) {
   e.atkCd = (e.atkCd || 0) - dt;
   if (target) monsterSwingCue(e, e.atkCd, target.x, target.y);
   if (e.atkCd > 0 || !target || target.hp <= 0) return;
-  e.atkCd = 1;
+  e.atkCd = e.eliteSlow || 1;   // 1 秒打一下；菁英體比較慢（js/elite-mob.js）
   monsterSwingHit(e, target.x, target.y);
   if (parryMiss(target, false)) return;   // 柯林的劍舞架勢：打空
   if (typeof hurtGraceBlocked === 'function' && hurtGraceBlocked(target)) return;   // 剛被打過：短暫無敵（js/combat-feel.js）
@@ -121,7 +121,7 @@ function enemyAttackSentry(e, target, dt) {
   const [cc, cr] = cellAt(nx, ny);
   if (typeof sentryCellWalkable === 'function' && sentryCellWalkable(cc, cr)) { target.x = nx; target.y = ny; target.navPath = null; target.navGoal = null; }
   flash('-' + Math.round(damage), target.x, target.y - 30, '#ff8f8f');
-  if (target.hp <= 0) { target.target = null; sentryStatus(target, '失去戰鬥能力', '#ff5b6e', true); }
+  if (target.hp <= 0) { target.target = null; sentryStatus(target, '失去戰鬥能力', '#ff5b6e', true, '被' + monsterNameOf(e) + '攻擊'); }
 }
 function enemyAttackPlayer(e, dt) {
   const p = G.player;
@@ -130,7 +130,7 @@ function enemyAttackPlayer(e, dt) {
   if (!sameFloor(e, p)) return;   // 保險：不管哪一種攻擊，不同樓層（陸橋上／下）的都打不到溫特
   monsterSwingCue(e, e.playerTouchCd || 0, p.x, p.y);
   if ((e.playerTouchCd || 0) > 0) return;
-  e.playerTouchCd = 1;
+  e.playerTouchCd = e.eliteSlow || 1;   // 1 秒打一下；菁英體比較慢（js/elite-mob.js）
   monsterSwingHit(e, p.x, p.y);
   if (parryMiss(p, true)) return;   // 溫特在柯林身邊：有機會打空
   if (typeof hurtGraceBlocked === 'function' && hurtGraceBlocked(p)) return;   // 剛被打過：短暫無敵（js/combat-feel.js）
@@ -230,13 +230,13 @@ function enemyBlocked(x, y, actor = null) {
   if (br) for (const [sx, sy] of [[-br, -br], [br, -br], [-br, br], [br, br]]) if (enemyWallPoint(x + sx, y + sy) || edgeWallBlocksPoint(x + sx, y + sy)) return true;
   if (typeof deepWaterBlocksCell === 'function' && !(actor && (actor.behavior === 'moth' || (typeof deepWaterAtPoint === 'function' && deepWaterAtPoint(actor.x, actor.y)))) && deepWaterBlocksCell(c, r)) return true;   // 深水區：地面怪物進不去，會飛的人面蝶照樣飛（js/swim-ring.js）
   if (typeof escalatorSideBlocks === 'function' && !(actor && actor.behavior === 'moth') && escalatorSideBlocks(x, y + ESCALATOR.enemyFootDy)) return true;   // 側面手扶梯的扶手、外殼（js/escalators.js）
-  // 大體型（葫蘆猴、BOSS…）：整座側面手扶梯都不能踩上去（已經站在上面的可以走下來，js/escalators.js 的 escalatorSideBody）
-  if (actor && actor.wide && typeof escalatorSideBody === 'function' && escalatorSideBody(x, y + ESCALATOR.enemyFootDy) && !escalatorSideBody(actor.x, actor.y + ESCALATOR.enemyFootDy)) return true;
+  // 大型怪物（葫蘆猴、菁英體、BOSS…）：側面、正面的手扶梯都不能踩上去（已經站在上面的可以走下來，js/escalators.js 的 escalatorBigBody）
+  if (actor && actor.wide && typeof escalatorBigBody === 'function' && escalatorBigBody(x, y + ESCALATOR.enemyFootDy) && !escalatorBigBody(actor.x, actor.y + ESCALATOR.enemyFootDy)) return true;
   return !!(actor && actor.wide && !enemyWideAt(c, r) && enemyWideAt(...cellAt(actor.x, actor.y)));   // 大體型：從寬的地方擠不進一格的窄道（已經在窄道裡就可以走出來）
 }
 // ---- 大體型（怪物編輯器的「大體型」、巨型史萊姆）：只有一格寬的通道（門口、窄走廊）擠不過去 ----
 // 能走的格子＝空地，而且旁邊湊得出一塊 2×2 的空地。建築算空地（可以拆掉），牆、順順宮帽不算。
-function enemyWideOpen(c, r) { return inGrid(c, r) && !enemyWallCell(c, r) && !(typeof hangiCapAt === 'function' && hangiCapAt(c, r)) && !(typeof escalatorBigBlockedCell === 'function' && escalatorBigBlockedCell(c, r)); }   // 側面手扶梯的格子：大體型不走（js/escalators.js）
+function enemyWideOpen(c, r) { return inGrid(c, r) && !enemyWallCell(c, r) && !(typeof hangiCapAt === 'function' && hangiCapAt(c, r)) && !(typeof escalatorBigBlockedCell === 'function' && escalatorBigBlockedCell(c, r)); }   // 手扶梯（側面、正面）的格子：大型怪物不走（js/escalators.js）
 function enemyWideAt(c, r) {
   if (!enemyWideOpen(c, r)) return false;
   for (const [dc, dr] of [[-1, -1], [0, -1], [-1, 0], [0, 0]])
@@ -496,7 +496,27 @@ function enemyNavigate(e, goalC, goalR, moveDt, routeKey, canBreakBuildings) {
   moveEnemyToward(e, { x: tx, y: ty }, moveDt);
   return {};
 }
-// ---- 往基地走（地圖設定 MAP.seekBase）----
+// ---- 這張地圖有幾成怪物會「沒目標時去打基地」（地圖編輯器「👾 去打基地的怪物比例」，存在 MAP.seekBaseChance）----
+// 0＝都不會（照原本在暗處遊蕩）、100＝全部都會。舊的地圖資料只有打勾 seekBase:true，當成 100。
+function mapSeekBaseChance() {
+  if (typeof MAP === 'undefined' || !MAP) return 0;
+  const p = Number(MAP.seekBaseChance);
+  if (Number.isFinite(p)) return Math.max(0, Math.min(100, p));
+  return MAP.seekBase ? 100 : 0;
+}
+// 這張地圖會不會有怪物去打基地（有比例、或開了定時突襲）：算路線時關著的手動門要當成走得過去（js/pathfinding.js）
+function mapSeekBaseOn() { return mapSeekBaseChance() > 0 || (typeof campRaidEvery === 'function' && campRaidEvery() > 0); }
+// 這隻怪物沒目標時會不會去打基地：被定時突襲派去的一定會；其他的每隻第一次問時照比例抽一次，抽到就一直是
+function enemyWantsBase(e) {
+  if (!e) return false;
+  if (e.raider) return true;   // 定時突襲（js/camp-raid.js）
+  const p = mapSeekBaseChance();
+  if (p >= 100) return true;
+  if (p <= 0) return false;
+  if (e.seekBaseRoll === undefined) e.seekBaseRoll = Math.random() * 100 < p;
+  return e.seekBaseRoll;
+}
+// ---- 往基地走（地圖設定 MAP.seekBaseChance、定時突襲）----
 // 流場（js/pathfinding.js 的 computeFlow）告訴怪物「每一格離基地幾步」，但它只看格子正中間能不能站；
 // 怪物身體有寬度，被微調過的牆擠窄的地方，正中間站不下、往旁邊挪一點才過得去，有的地方大隻的根本過不去。
 // 所以：在附近（最多 SEEK_LOOK 格）找「身體站得下」的格子，挑離基地最近的那格，走它的第一步；到了新的格子再重算。
@@ -751,12 +771,14 @@ function stepEnemy(e, dt) {
   if (e.dummy) { updateEnemyEffects(e, dt); return; }   // 訓練室的沙包：不會動、不會打人（js/practice.js）
   updateEnemyEffects(e, dt);
   if (e.hp <= 0) return;
+  if (e.finalBoss || e.finalPillar) { e.moving = false; e.knockT = 0; e.target = null; return; }   // 最終 BOSS：不走路、不被擊退，出招由 js/final-fight.js 管
   if (e.trackJump && typeof stepTrackJump === 'function' && stepTrackJump(e, dt)) return;   // 跳進跳出捷運軌道、被列車撞飛在空中（js/mrt-track.js）：不受擊退、硬直影響
   if (e.ratKing) { stepRatKing(e, dt); return; }   // 花蓮老鼠王：卡在鐵軌上、手由 updateRatKing 出（js/rat-king.js）
   if (e.ratKingHand) { e.moving = false; e.target = null; e.knockT = 0; return; }   // 老鼠王抓人的手：不動，打掉就放人
   if (updateEnemyFeel(e, dt)) return;   // 擊退滑行、重擊硬直、自爆引信
   if (e.aqua && typeof stepAquaMonster === 'function' && stepAquaMonster(e, dt)) return;   // 生在深水裡的怪物：在水裡游泳、攻擊（js/water-monsters.js；被推上岸就照陸地的行為）
   if (e.mrtExit && typeof mrtStepExit === 'function' && mrtStepExit(e, dt)) return;
+  if (typeof crackEnemyStep === 'function' && crackEnemyStep(e, dt)) return;   // 要追的人在地板裂縫另一邊：跳過去追（js/crack-jump.js）
   if (typeof trackEnemyStep === 'function' && trackEnemyStep(e, dt)) return;   // 跳進、跳出捷運軌道追人（js/mrt-track.js）   // 剛從捷運下車：先直直走到月台上（js/mrt-train.js）
   if (e.fishKing) { stepFishKing(e, dt); return; }   // 魚頭王：游泳、潛水、擱淺都由 js/fish-king.js 自己管（擊退照樣會推動牠，被推上岸就擱淺）
   if (e.poolBoss) { stepPoolBoss(e, dt); return; }   // 池核的巨大比基尼小丑魚：游泳、潛水、擱淺都由 js/pool-boss.js 自己管
@@ -893,8 +915,8 @@ function stepEnemy(e, dt) {
     return;
   }
 
-  // 地圖勾了「怪物沒目標時去打基地」（池核）：沿著流場往基地走，路上關著的手動門推開、擋路的建築打掉
-  if (typeof MAP !== 'undefined' && MAP && MAP.seekBase && enemySeekBase(e, moveDt, dt)) return;
+  // 這隻怪物會去打基地（地圖設的比例抽中了、或被定時突襲派去）：沿著流場往基地走，路上關著的手動門推開、擋路的建築打掉
+  if (enemyWantsBase(e) && enemySeekBase(e, moveDt, dt)) return;
   // 沒有感知到目標時不再直衝營地，而是在附近黑暗處走走停停。
   e.wanderWait = Math.max(0, (e.wanderWait || 0) - dt);
   if (!e.wanderCell && e.wanderWait <= 0) e.wanderCell = chooseDarkWanderCell(e);

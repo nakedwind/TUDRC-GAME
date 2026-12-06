@@ -291,7 +291,7 @@ function lqStomp(e) {
   if (!G.vines) G.vines = [];
   let made = 0;
   // 瞄準我方：離她最近的幾個人站的地方
-  const people = [G.player, ...G.towers].filter(a => a && a.hp > 0 && !a.vineCap && lqDist(a, e) <= Q.loseRange * CELL)
+  const people = [G.player, ...G.towers].filter(a => a && a.hp > 0 && !a.vineCap && lqDist(a, e) <= Q.loseRange * CELL && hasLineOfSight(e.x, e.y, a.x, a.y))   // 看得到的人才瞄準（不會穿牆垂到隔壁房間）
     .sort((a, b) => lqDist(a, e) - lqDist(b, e)).slice(0, V.aimed);
   for (const a of people) {
     const ang = Math.random() * Math.PI * 2, j = Math.random() * V.aimJitter * CELL;
@@ -353,7 +353,7 @@ function lqStompFx(e) {
   }
   if (list.length > 200) list.splice(0, list.length - 200);
   // 小碎石：先在地上出現影子，影子越來越深，砸下來（不擋路）
-  const foes = [G.player, ...G.towers].filter(a => a && a.hp > 0 && lqDist(a, e) <= S.leafRange * CELL);
+  const foes = [G.player, ...G.towers].filter(a => a && a.hp > 0 && lqDist(a, e) <= S.leafRange * CELL && hasLineOfSight(e.x, e.y, a.x, a.y));   // 看得到的人才瞄準（牆另一邊的人不會被砸）
   const rocks = (G.lqRocks = G.lqRocks || []);
   for (let i = 0; i < S.rocks; i++) {
     let x, y;
@@ -362,7 +362,7 @@ function lqStompFx(e) {
       if (aim) { x = aim.x + (Math.random() * 2 - 1) * 16; y = aim.y + (Math.random() * 2 - 1) * 10; }
       else { const a = Math.random() * Math.PI * 2, d = (1 + Math.random() * (S.leafRange - 1)) * CELL; x = e.x + Math.cos(a) * d; y = e.y + Math.sin(a) * d * .7; }
       const [c, r] = cellAt(x, y);
-      if (inGrid(c, r) && !isWall(c, r)) break;
+      if (inGrid(c, r) && !isWall(c, r) && hasLineOfSight(e.x, e.y, x, y)) break;   // 只落在她看得到的地方（不會掉到牆另一邊）
       x = null;
     }
     if (x == null) continue;
@@ -375,7 +375,7 @@ function lqUpdateRocks(dt) {
   const list = G.lqRocks, S = LOOFAH_QUEEN.stomp;
   if (!list || !list.length) return;
   for (const k of list) {
-    k.t += dt;
+    k.t += dt * (typeof timeScaleAt === 'function' ? timeScaleAt(k.x, k.y) : 1);   // 時間泥沼（js/final-fight.js）裡的碎石慢慢掉
     if (k.landed) { k.rest -= dt; continue; }
     if (k.t < S.rockFall) continue;
     k.landed = true;
@@ -393,7 +393,7 @@ function lqUpdateRocks(dt) {
       const dmg = S.rockDamage * (1 - (typeof sentryDefense === 'function' ? sentryDefense(t) : 0));
       t.hp = Math.max(0, t.hp - dmg); t.hitT = Math.max(t.hitT || 0, .2);
       flash('-' + Math.round(dmg), t.x, t.y - 30, '#ff8f8f');
-      if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+      if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '被落石砸中'); }
     }
   }
   G.lqRocks = list.filter(k => !k.landed || k.rest > 0);
@@ -753,7 +753,7 @@ function loofahCoreShotTarget(aim) {
   for (const rec of G.loofahQueens || []) {
     const core = rec.core;
     if (!core || core.dead || rec.state !== 'hang') continue;
-    const len = CORE.h * .8, cy = core.y - rec.h;
+    const len = CORE.h, cy = core.y - rec.h;   // 吊著的核心照原本大小畫（以前縮成 0.8 倍）
     if (Math.abs(aim.x - core.x) > 26 || aim.y < cy - len / 2 - 70 || aim.y > cy + len / 2) continue;
     if (Math.hypot(core.x - p.x, core.y - p.y) > playerGun().range * CELL || !hasLineOfSight(p.x, p.y, core.x, core.y)) continue;
     return rec;
@@ -764,7 +764,7 @@ function loofahCoreShotTarget(aim) {
 // （一般子彈、分裂彈、雷電彈都用這一個；fromX＝子彈從哪一邊打過來，決定往哪邊晃）
 function loofahCoreVineHit(rec, fromX) {
   const core = rec.core; if (!core || core.dead || rec.state !== 'hang') return;
-  const hx = core.x, hy = core.y - rec.h - CORE.h * .8 * .5 - 10;
+  const hx = core.x, hy = core.y - rec.h - CORE.h * .5 - 10;
   for (let i = 0; i < 4; i++) G.effects.push({ particle: true, kind: 'spark', x: hx, y: hy, vx: (Math.random() - .5) * 90, vy: -(10 + Math.random() * 40), r: 1.5 + Math.random(), life: .35, life0: .35, color: i % 2 ? '#7a8432' : '#a6ae52' });
   if (typeof sfxAt === 'function') sfxAt('knock2', hx, hy, .3, 'loofah-core-vine-hit');
   rec.hits = (rec.hits || 0) + 1; rec.kick = fromX < core.x ? 8 : -8;   // 被打中：晃一下
@@ -779,7 +779,7 @@ function loofahHangRec(core) {
   return null;
 }
 function shootLoofahCoreVine(p, rec, aim, aimAng) {
-  const core = rec.core, hx = core.x, hy = core.y - rec.h - CORE.h * .8 * .5 - 10;   // 子彈打在核心上面那一段藤蔓
+  const core = rec.core, hx = core.x, hy = core.y - rec.h - CORE.h * .5 - 10;   // 子彈打在核心上面那一段藤蔓
   const m = gunMuzzleAt(p, aimAng), mx = m.x, my = m.y;
   G.effects.push({ muzzle: true, x: mx, y: my, ang: aimAng, life: .07, life0: .07 });
   addLightFlash('muzzle', mx, my);
@@ -801,7 +801,7 @@ function lqCoreLandSpot(core, rec) {
 }
 // 核心最多能吊多高：從地上往上找，碰到牆、地圖外面就停（核心整顆都要在房間裡看得到）
 function lqHangRoom(core, want) {
-  const floor = typeof mapFloorCells === 'function' ? mapFloorCells() : null, top = CORE.h * .8 * .5 + 8;
+  const floor = typeof mapFloorCells === 'function' ? mapFloorCells() : null, top = CORE.h * .5 + 8;
   for (let h = 0; h <= want; h += 8) {
     const [c, r] = cellAt(core.x, core.y - h - top);
     if (!inGrid(c, r) || isWall(c, r) || (floor && !floor.has(c + ',' + r))) return Math.max(24, h - 8);
@@ -815,7 +815,7 @@ function loofahQueenDown(e) {
   if (G.lqGround) G.lqGround = G.lqGround.filter(g => g.state !== 'gone');
   if (rec && rec.state === 'move' && rec.mv) { if (rec.mv.phase !== 'down') { rec.core.x = rec.mv.to.x; rec.core.y = rec.mv.to.y; } rec.mv.phase = 'down'; rec.mv.t = 0; }   // 正在換位置時她倒下：直接放到新位置吊著（之後一樣開槍打下來）
   for (const v of G.vines || []) if (v.lqTemp && v.lqOwner === e && (v.state === 'hang' || v.state === 'descend')) { v.state = 'retract'; v.regrowAfter = 1e9; }
-  if (typeof sfxAt === 'function') bossSfxAt('loofahDeath', e.x, e.y, 2.2, 'monster-death');   // 先大聲播；game.js 接著播的那聲會被去重吃掉
+  if (typeof sfxAt === 'function') bossSfxAtK('LOOFAH_QUEEN', 'loofahDeath', e.x, e.y, 2.2, 'monster-death');   // 先大聲播；game.js 接著播的那聲會被去重吃掉
   systemNotice(e.eliteName + '倒下了！', true);
   if (typeof coreBanner === 'function') coreBanner(e.eliteName + '倒下了', '', '#d9f5b8');   // 不提示要用火燒
   if (typeof bossImpact === 'function') bossImpact(e.x, e.y, 4, .04);   // 斷氣時只輕震；大震動留到巨物倒下碰到地面那一刻（js/bird-head.js 的 GIANT_FALL）
@@ -927,10 +927,11 @@ function loofahQueenSortables(list) {
     list.push({ y: core.y + 14, draw: () => drawLoofahQueenCore(ctx, rec) });
   }
 }
+const LQ_CORE_WRAP_SCALE = 1.4;   // 纏在吊著的核心上那圈藤畫多大（1＝跟纏住隊員一樣大）
 function drawLoofahQueenCore(ctx, rec) {
   const core = rec.core, now = performance.now() / 1000;
   const sway = rec.state === 'falling' ? 0 : Math.sin(now * 1.1 + core.seed) * 4 + (rec.kick || 0) * Math.sin(now * 30);   // kick：被子彈打中晃一下
-  const len = CORE.h * .8, w = CORE.w * .8, cx = core.x + sway, cy = core.y - rec.h;   // 核心中心
+  const len = CORE.h, w = CORE.w, cx = core.x + sway, cy = core.y - rec.h;   // 核心中心；照核心原本的大小畫（以前縮成 0.8 倍，看起來變小顆）
   if (!isVisible(core.x, cy) && !isVisible(core.x, core.y)) return;
   // 地上的影子
   ctx.save();
@@ -965,7 +966,10 @@ function drawLoofahQueenCore(ctx, rec) {
   // 纏在核心上的藤（絲瓜小姐纏人的畫法）
   if ((rec.state === 'hang' || (rec.state === 'move' && rec.mv && (rec.mv.phase !== 'grab' || rec.mv.t >= LOOFAH_QUEEN.core.move.grab * .8))) && typeof drawWrap === 'function') {
     ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    drawWrap(ctx, { x: cx, y: cy - 4, rootT: 1, struggleT: 0 }, 1, now, core.seed);
+    // 纏人的藤本來是照隊員的身材畫的，纏在大顆核心上太小：以纏的位置為中心放大 LQ_CORE_WRAP_SCALE 倍
+    const wx = cx, wy = cy - 4;
+    ctx.translate(wx, wy); ctx.scale(LQ_CORE_WRAP_SCALE, LQ_CORE_WRAP_SCALE); ctx.translate(-wx, -wy);
+    drawWrap(ctx, { x: wx, y: wy, rootT: 1, struggleT: 0 }, 1, now, core.seed);
     ctx.restore();
   }
 }

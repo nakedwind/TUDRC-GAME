@@ -35,6 +35,7 @@ let grabRightAt = 0;       // 右鍵在遊戲畫面上按下的時間（游標�
 let grabMouse = null;      // 滑鼠最後的位置（螢幕座標）
 let grabEatMenuUntil = 0;  // 剛放開抓取：這段時間內的右鍵選單不要開（冷卻）
 let grabDroppedHeld = false;   // 撞到東西掉下來了，但右鍵還按著：放開時才開始算冷卻
+let grabQuietMenu = false;     // 這次放開右鍵是「放下抓著的東西」：接著來的右鍵選單吃掉就好，不用說原因
 const grabFalling = [];    // 正在掉下來的人
 
 // 滑鼠底下可以抓的人：隊友（哪裡都可以）、NPC（只有基地裡）
@@ -292,6 +293,7 @@ cv.addEventListener('mousedown', e => {
 window.addEventListener('mousemove', e => { grabMouse = { x: e.clientX, y: e.clientY }; });
 window.addEventListener('mouseup', e => {
   if (e.button !== 2) return;
+  grabQuietMenu = !!grab || !!grabB || grabDroppedHeld;
   grabRightAt = 0; grabPress = null;
   if (grab) dropGrab();
   if (grabB) dropGrabBuilding();
@@ -303,7 +305,8 @@ cv.addEventListener('contextmenu', e => {
   if (!grab && !grabB && !grabDroppedHeld && performance.now() > grabEatMenuUntil) return;
   e.preventDefault(); e.stopImmediatePropagation();
   if (typeof rcMark === 'function') rcMark();   // 算遊戲處理過了（js/game.js 的右鍵原因提示）
-  if (!grab && !grabB && !grabDroppedHeld && typeof rcWhy === 'function') {   // 抓著東西放開的那一下不說；冷卻中又按：說原因
+  const quiet = grab || grabB || grabDroppedHeld || grabQuietMenu; grabQuietMenu = false;
+  if (!quiet && typeof rcWhy === 'function') {   // 抓著東西放開的那一下不說；冷卻中又按：說原因
     const p = clientToWorld(e.clientX, e.clientY);
     rcWhy('剛放下隊員／建築，等 ' + GRAB.menuCooldown + ' 秒再按', p.x, p.y);
   }

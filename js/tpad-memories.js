@@ -1,7 +1,7 @@
 /* ===== T-Pad 裡的「回憶」App（js/tpad.js 會把它畫在平板螢幕裡）=====
    ・每一把回憶鑰匙（data/items.js 的 MEMORY_KEYS）＝一個人的回憶；地圖上每一扇設定了劇情的記憶之門＝一段可以看的回憶。
    ・解開過的記憶之門（js/memory-doors.js 記在存檔）＝可以觀看：點進去按「▶ 播放」就直接播（看完回到原本的地方）。
-   ・還沒解開的不暴露劇情名稱，只顯示是誰的回憶、碎片收集進度、鑰匙拼好了沒、門在哪張地圖。
+   ・還沒解開的不暴露劇情名稱，只顯示是誰的回憶、拿到鑰匙了沒、門在哪張地圖（2026-12-06 起不用拼碎片：完成委託直接給鑰匙）。
    ・2F應變中心電腦桌面上的禮物（js/pc-spider.js 的 PC_GIFTS，例如給Zukaa的禮物＝塔納的生日）：打開過就列在這裡可以重看；
      沒打開的顯示「禮物還沒打開」和怎麼打開（不暴露劇情名稱）。
    版面沿用任務 App 的 .aa／.ma（css/style.css），回憶的配色在 css/memory-doors.css。
@@ -57,11 +57,11 @@ const mmFace = (e, big) => {
 };
 function mmSub(e) {
   if (e.state === 'open') return mappEsc(e.data.subtitle || '');
-  if (e.state === 'key') return e.noDoor ? '鑰匙已拼好・記憶之門還沒開放' : '到「' + mappEsc(e.mapName) + '」找記憶之門';
+  if (e.state === 'key') return e.noDoor ? '已拿到鑰匙・記憶之門還沒開放' : '到「' + mappEsc(e.mapName) + '」找記憶之門';
   if (e.state === 'shards') return '回憶碎片 ' + e.have + ' / ' + e.mk.need;
   if (e.state === 'closed') return '這段回憶還沒有開放';
   if (e.state === 'gift') return '2F應變中心的電腦上有一份「' + mappEsc(e.gift.name) + '」';
-  return '還沒找到回憶碎片';
+  return '還沒拿到回憶鑰匙';
 }
 
 function renderMemoryApp(el) {
@@ -110,12 +110,12 @@ function mmDetail(e) {
       '<button type="button" class="mm-play" data-mm-play="' + mappEsc(e.scene) + '">▶ 播放這段回憶</button>' +
       mappNote('看完會回到現在的位置。記憶之門在「' + mappEsc(e.mapName) + '」。');
   }
-  const shards = '<div class="side-shards">' + Array.from({ length: e.mk.need }, (_, i) => '<img src="' + shard.image + '" alt="" class="' + (i < e.have ? 'got' : '') + '">').join('') + '</div>';
-  const keyLine = '<div class="mm-key' + (e.hasKey ? ' got' : '') + '"><img src="' + key.image + '" alt=""><span>' + mappEsc(key.name) + (e.hasKey ? '（已拼好）' : '') + '</span></div>';
+  const shards = '';   // 以前顯示碎片收集進度；現在不用拼碎片了
+  const keyLine = '<div class="mm-key' + (e.hasKey ? ' got' : '') + '"><img src="' + key.image + '" alt=""><span>' + mappEsc(key.name) + (e.hasKey ? '（已拿到）' : '') + '</span></div>';
   const how = e.state === 'closed' ? '這段回憶還沒有開放，之後的更新會加入。'
-    : e.state === 'key' && e.noDoor ? '鑰匙已經拼好了。這段回憶的記憶之門還沒開放，之後的更新會加入。'
-    : e.state === 'key' ? '鑰匙已經拼好了。到「' + mappEsc(e.mapName) + '」找到被鎖鏈鎖住的記憶之門，帶著鑰匙按 Space 就能打開。'
-    : '集滿 ' + e.mk.need + ' 片「' + mappEsc(shard.name) + '」就能拼成鑰匙。目前 ' + e.have + ' / ' + e.mk.need + '。<br><small>回憶碎片可以從「今日想吃」委託拿到。</small>';
+    : e.state === 'key' && e.noDoor ? '已經拿到鑰匙了。這段回憶的記憶之門還沒開放，之後的更新會加入。'
+    : e.state === 'key' ? '已經拿到鑰匙了。到「' + mappEsc(e.mapName) + '」找到被鎖鏈鎖住的記憶之門，帶著鑰匙按 Space 就能打開。'
+    : '還沒拿到「' + mappEsc(key.name) + '」。<br><small>' + (e.owner === 'winter' ? '這張地圖的捷運入口都解封後，打破異質核心會掉出來。' : '完成' + mappEsc(charName(e.owner) || '那個人') + '的「今日想吃」委託，就會把鑰匙交給你。') + '</small>';
   return mappBack('回憶') + hero + '<div class="ma-card">' + shards + keyLine + '<p>' + how + '</p></div>';
 }
 function playMemoryFromTPad(id) {

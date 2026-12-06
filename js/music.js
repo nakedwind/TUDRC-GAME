@@ -26,7 +26,9 @@ const MUSIC = (() => {
   // 回憶劇情有自己的 BGM（js/story-scene.js）：這裡停下來，不要兩首疊在一起
   // 劇情地圖（地圖屬性 story）：時間暫停，背景音樂也停
   // 夾娃娃機有自己的音樂（js/claw-machine.js）：開著的時候這裡也停下來
-  const wanted = () => window.STORY_MODE || (typeof clawOpen !== 'undefined' && clawOpen) || (typeof MAP_STORY !== 'undefined' && MAP_STORY) ? 'story' : (typeof MAP_SAFE !== 'undefined' && MAP_SAFE) ? 'safe' : 'battle';
+  // 例外：劇情設定勾了「播戰鬥地圖的音樂和白噪音」（battleAudio，例如艾德林回憶01）＝照戰鬥地圖放 battleMusic
+  const storyBattle = () => typeof StoryScene !== 'undefined' && StoryScene.battleAudio && StoryScene.battleAudio();
+  const wanted = () => storyBattle() && !(typeof clawOpen !== 'undefined' && clawOpen) ? 'battle' : window.STORY_MODE || (typeof clawOpen !== 'undefined' && clawOpen) || (typeof MAP_STORY !== 'undefined' && MAP_STORY) ? 'story' : (typeof MAP_SAFE !== 'undefined' && MAP_SAFE) ? 'safe' : 'battle';
   const muted = () => typeof SFX !== 'undefined' && !SFX.enabled;
   const target = () => muted() ? 0 : Math.min(1, volume * MAX * (SOUNDS[mode] ? SFX.gainOf(SOUNDS[mode]) ?? 1 : 1));
 
@@ -76,6 +78,7 @@ const MUSIC = (() => {
 
   return {
     enabled: ENABLED,
+    unlock,   // 回憶劇情會先攔下點擊和按鍵（js/story-scene.js），由那邊替這裡喚醒
     get volume() { return volume; },
     set volume(v) { volume = Math.max(0, Math.min(1, v)); if (audio) { clearInterval(audio._fade); audio.volume = target(); } },
     refresh() { if (audio) { clearInterval(audio._fade); audio.volume = target(); } },   // 靜音切換後呼叫

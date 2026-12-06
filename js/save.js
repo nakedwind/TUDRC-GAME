@@ -23,7 +23,7 @@ applySettings();
 let lastSavedAt = 0, lastSavedSnapshot = '';
 // 改名或合併掉的物品：舊存檔讀進來時換成新的 id（數量加在一起）
 // ・塗鴉筆：以前分紅、藍、黑三支，現在只有一支，畫的時候再選顏色（js/graffiti.js）
-const OLD_ITEM_IDS = { 'graffiti-red': 'graffiti', 'graffiti-blue': 'graffiti', 'graffiti-black': 'graffiti' };
+const OLD_ITEM_IDS = { 'graffiti-red': 'graffiti', 'graffiti-blue': 'graffiti', 'graffiti-black': 'graffiti', medkit: 'firstaid' };   // medkit：醫療包 11-29 跟急救包合併，一個換一個
 function migrateOldItems(list) {
   const out = new Map();
   for (const e of Array.isArray(list) ? list : []) {

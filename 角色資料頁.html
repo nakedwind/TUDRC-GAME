@@ -64,7 +64,7 @@
     <div><h1>🪪 角色資料頁</h1><p>查看並調整溫特與目前可出勤戰鬥人員的數值。</p></div>
     <nav class="nav"><a class="back" href="塔防原型.html">← 回遊戲</a><a class="back" href="怪物編輯器.html">怪物編輯器</a></nav>
   </header>
-  <div class="notice"><strong>編輯方式：</strong>修改會先自動保存在這台瀏覽器；遊戲不會讀取尚未匯出的草稿。確認後按「下載 characters.js」，用下載的檔案取代 <code>data/characters.js</code>，重新開啟遊戲才會正式生效。角色 ID 會保留；台詞請改用「對話編輯器」。</div>
+  <div class="notice"><strong>編輯方式：</strong>修改會先自動保存在這台瀏覽器（草稿）。確認後按「💾 存到專案」（或 Ctrl+S），就會直接寫進遊戲的 <code>data/characters.js</code>，重新整理遊戲就生效。角色 ID 會保留；台詞請改用「對話編輯器」。</div>
   <main class="layout">
     <aside class="panel sidebar">
       <div class="sidebar-head"><h2>戰鬥人員</h2><span id="count" class="count"></span></div>
@@ -76,20 +76,20 @@
       <div id="summary" class="summary"></div>
       <div id="fields"></div>
       <div class="foot">
-        <div class="actions"><button id="download" class="primary">⬇ 下載 characters.js</button><button id="showExport">查看匯出內容</button><button id="reset" class="danger">從目前檔案重新載入</button></div>
-        <small>下載檔案後請放進遊戲資料夾的 <code>data/</code>，並重新整理遊戲。想同步到另一台電腦，還需要將檔案提交至 Git。</small>
+        <div class="actions"><button id="download">⬇ 下載 characters.js</button><button id="showExport">查看匯出內容</button><button id="reset" class="danger">從目前檔案重新載入</button></div>
+        <small>「💾 存到專案」第一次會請你選遊戲資料夾，之後一鍵存好（舊檔會備份到 <code>backups/編輯器存檔/</code>）。用其他瀏覽器、不能直接存的話，再用「下載」手動取代 <code>data/characters.js</code>。想同步到另一台電腦，還需要 commit／推。</small>
         <div id="status" role="status" aria-live="polite"></div>
         <textarea id="exportOut" readonly aria-label="角色資料匯出內容"></textarea>
       </div>
     </section>
   </main>
   <script src="data/asset-moves.js?v=init-20261106"></script><script src="js/asset-moves.js?v=init-20261106"></script>   <!-- 素材搬家：瀏覽器暫存裡的舊路徑換成新路徑（必須最先載入） -->
-  <script src="data/characters.js?v=colynparry-20261023"></script>
-  <script src="js/draft-sync.js?v=orderfix-20261111"></script>   <!-- 編輯器暫存和專案檔自動合併（多人協作不掉資料） -->
-  <script src="js/sfx.js?v=missingsfx2-20261127"></script><script src="js/ui-feedback.js"></script>
-  <script src="js/character-editor.js?v=colynparry-20261023"></script>
-  <script src="js/project-save.js?v=savecheck-20261111"></script>   <!-- 一鍵存到專案 -->
+  <script src="data/characters.js?v=redult5-20261203"></script>
+  <script src="js/draft-sync.js?v=listpick-20261203"></script>   <!-- 編輯器暫存和專案檔自動合併（多人協作不掉資料） -->
+  <script src="js/sfx.js?v=recedit2-20261206"></script><script src="js/ui-feedback.js"></script>
+  <script src="js/character-editor.js?v=basestats-20261203"></script>
+  <script src="js/project-save.js?v=savefix-20261204"></script>   <!-- 一鍵存到專案 -->
   <script>ProjectSave.attach({ after: ['download'], files: [{ path: 'data/characters.js', label: '角色', text: () => exportSource() }], status: (m, e) => setCharacterStatus(m, e) });</script>
-  <script src="js/editor-nav.js?v=rewards-20261126"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
+  <script src="js/editor-nav.js?v=inspect-20261201"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
 </body>
 </html>

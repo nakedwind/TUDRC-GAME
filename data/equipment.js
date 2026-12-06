@@ -49,12 +49,14 @@ const EQUIPMENT = [
     ownedDesc: '照亮周圍並減輕黑暗恐懼，要耗電池（比手電筒省電）。',
     stat: lv => '照明半徑 ' + (lv.light / 40).toFixed(1) + ' 格・黑暗恐懼 −' + Math.round(lv.fear * 100) + '%',
     levels: [{ light: 70, fear: .08 }, { light: 85, fear: .12 }, { light: 100, fear: .16 }, { light: 115, fear: .2 }, { light: 130, fear: .24 }] },
-  { id: 'mask', name: '防毒面具', kind: 'head', icon: '😷', image: 'images/裝備/gas-mask.png', source: 'develop', cost: [60, 120, 200, 290, 390],
+  // 防毒面具（12-06 改成全隊可穿）：隊員戴效果一樣，減少他踩到腐蝕池、酸液、毒液池的傷害（js/equipment.js 的 squadAcidMul）
+  { id: 'mask', name: '防毒面具', kind: 'head', who: 'all', icon: '😷', image: 'images/裝備/gas-mask.png', source: 'develop', cost: [60, 120, 200, 290, 390],
     ownedDesc: '減少腐蝕池與酸液傷害。',
     stat: lv => '腐蝕、酸液的傷害 −' + Math.round(lv.filter * 100) + '%', levels: [{ filter: .4 }, { filter: .6 }, { filter: .8 }, { filter: .85 }, { filter: .9 }] },
   { id: 'helmet', name: '防護頭盔', kind: 'head', who: 'all', icon: '🪖', image: 'images/裝備/protective-helmet.png', source: 'develop', cost: [60, 120, 200, 290, 390],
     ownedDesc: '減少受到的傷害。可與防護背心疊加。',
     stat: lv => '受到的傷害 −' + Math.round(lv.guard * 100) + '%', levels: [{ guard: .08 }, { guard: .12 }, { guard: .16 }, { guard: .2 }, { guard: .24 }] },
+  // 降噪耳機（12-06 先停用）：用開發工坊編輯器的「刪除」拿掉了（data/workshop.js 的 removed）；要恢復就在編輯器按「復原」
   { id: 'earmuffs', name: '降噪耳機', kind: 'head', icon: '🎧', image: 'images/裝備/noise-cancelling-earmuffs.png', source: 'develop', cost: [50, 100, 180, 270, 370],
     ownedDesc: '減輕低理智時的視覺與聲音干擾。',
     stat: lv => '理智下降的影響 −' + Math.round(lv.calm * 100) + '%', levels: [{ calm: .3 }, { calm: .5 }, { calm: .7 }, { calm: .78 }, { calm: .85 }] },
@@ -84,32 +86,34 @@ const EQUIPMENT = [
     stat: lv => '腐蝕池、酸液傷害 −' + Math.round(lv.corrode * 100) + '%', levels: [{ corrode: .4 }, { corrode: .6 }, { corrode: .8 }, { corrode: .85 }, { corrode: .9 }] },
   { id: 'radio', name: '無線電', kind: 'acc', icon: '📻', image: 'images/裝備/handheld-radio.png', source: 'develop', cost: [60, 120, 200, 290, 390],
     ownedDesc: '指派隊員時，隊員跑得更快；疏導、急救可以站遠一點。同時帶著慣性導航記錄器：地圖上看得到隊員在哪。',
-    stat: lv => '指派時隊員移動 +' + Math.round(lv.rush * 100) + '%・疏導、急救距離 +' + Math.round(lv.reach * 100) + '%',
+    stat: lv => '指派時隊員移動 +' + Math.round(lv.rush * 100) + '%・疏導、急救距離 +' + Math.round(lv.reach * 100) + '%・急救包範圍 +' + Math.round(lv.reach * 100) + '%',
     levels: [{ reach: .15, rush: .2 }, { reach: .3, rush: .25 }, { reach: .4, rush: .3 }, { reach: .5, rush: .4 }, { reach: .7, rush: .5 }] },
   { id: 'detector', name: '異質探測器', kind: 'acc', icon: '📡', image: 'images/裝備/anomaly-detector.png', source: 'field', where: '只能在戰鬥區域取得：打碎異質核心時有機會拿到', cost: [0, 120, 200, 290, 390],
-    ownedDesc: '看得見附近暗處的怪物、異質核心、異質礦。',
-    stat: lv => '暗處偵測範圍 ' + lv.range + ' 格（怪物、異質核心、異質礦）', levels: [{ range: 6 }, { range: 8 }, { range: 10 }, { range: 12 }, { range: 14 }] },
+    ownedDesc: '看得見附近暗處的怪物（包括底下躲著夯吉寶的順順宮帽）、異質核心、異質礦。和慣性導航記錄器一起帶，右下小地圖和 T-Pad 地圖上看得到附近怪物的位置，T-Pad 地圖還會顯示這一區還剩幾隻異質體。',
+    // range＝戰場上標出暗處怪物、核心、礦的範圍（格）；mapRange＝帶著慣性導航記錄器時，小地圖、T-Pad 地圖上標出怪物的範圍（格，以溫特為中心的半徑；js/tpad-map.js 的 tmapFoesNear）
+    stat: lv => '暗處偵測範圍 ' + lv.range + ' 格（怪物、異質核心、異質礦）・地圖偵測怪物 ' + lv.mapRange + ' 格（要帶慣性導航記錄器）',
+    levels: [{ range: 6, mapRange: 30 }, { range: 8, mapRange: 35 }, { range: 10, mapRange: 40 }, { range: 12, mapRange: 45 }, { range: 14, mapRange: 50 }] },
   // 戰鬥區域沒有訊號：靠計步和方向感應記錄走過的路，T-Pad「地圖」才看得到（js/tpad-map.js）；range＝溫特周圍幾格內會被記下來
   { id: 'navrecorder', name: '慣性導航記錄器', kind: 'acc', icon: '🧭', image: 'images/裝備/inertial-navigation-recorder-concept-v2.png', source: 'develop', cost: [60, 120, 200, 290, 390],
     ownedDesc: '不靠訊號，自動記錄走過的路線並畫成地圖。裝備後在戰鬥區域也能打開 T-Pad 的「地圖」；把整張地圖走過一遍，就能得到完整的地圖。',
     stat: lv => '記錄範圍 ' + lv.range + ' 格', levels: [{ range: 3 }, { range: 4 }, { range: 5 }, { range: 6 }, { range: 7 }] },
-  // ---- 下面三件是新版（GEAR_SYSTEM＝2）才有的：原本的隊員裝備（data/squad-gear.js）；瞄準鏡只有隊員能穿，手套、急救腰包溫特也能穿（11-23）----
+  // ---- 下面三件是新版（GEAR_SYSTEM＝2）才有的：原本的隊員裝備（data/squad-gear.js）；手套、急救腰包溫特也能穿（11-23）、瞄準鏡也能（12-06）----
   //   舊版的「輕量防護背心」併進上面的輕型防護背心、「機動戰術靴」併進輕量跑鞋（舊存檔會自動換過去，見 GEAR_V1_SQUAD_MAP）
   //   atk：攻擊力加成（0.1＝+10%）、accuracy：命中率加成（0.1＝+10%）、atkRange：射程加幾格、hpRegen：每秒回復 HP
   { id: 'gloves', name: '戰術手套', kind: 'acc', who: 'all', v2only: true, icon: '🧤', image: 'images/裝備/隊員裝備/gloves.png', source: 'develop', cost: [60, 120, 200, 290, 390],
     ownedDesc: '加了護甲片的手套，出手更有力。',
     stat: lv => '攻擊力 +' + Math.round(lv.atk * 100) + '%', levels: [{ atk: .1 }, { atk: .13 }, { atk: .16 }, { atk: .2 }, { atk: .25 }] },
-  { id: 'scope', name: '戰術瞄準鏡', kind: 'head', who: 'squad', v2only: true, icon: '🔭', image: 'images/裝備/隊員裝備/scope.png', source: 'develop', cost: [60, 120, 200, 290, 390],
+  // 戰術瞄準鏡（12-06 改成全隊可穿）：隊員戴＝命中率＋射程（accuracy、atkRange）；溫特戴＝手槍射程加 winterRange 格（js/equipment.js 的 equipRangeAdd）
+  { id: 'scope', name: '戰術瞄準鏡', kind: 'head', who: 'all', v2only: true, icon: '🔭', image: 'images/裝備/隊員裝備/scope.png', source: 'develop', cost: [60, 120, 200, 290, 390],
     ownedDesc: '戴在頭上的瞄準鏡，看得更遠、更準。',
-    stat: lv => '命中率 +' + Math.round(lv.accuracy * 100) + '%・射程 +' + lv.atkRange + ' 格',
-    levels: [{ accuracy: .1, atkRange: .5 }, { accuracy: .12, atkRange: .6 }, { accuracy: .15, atkRange: .75 }, { accuracy: .18, atkRange: .9 }, { accuracy: .2, atkRange: 1 }] },
+    stat: lv => '隊員：命中率 +' + Math.round(lv.accuracy * 100) + '%・射程 +' + lv.atkRange + ' 格・部隊長：手槍射程 +' + lv.winterRange + ' 格',
+    levels: [{ accuracy: .1, atkRange: .5, winterRange: 1 }, { accuracy: .12, atkRange: .6, winterRange: 1.25 }, { accuracy: .15, atkRange: .75, winterRange: 1.5 }, { accuracy: .18, atkRange: .9, winterRange: 1.75 }, { accuracy: .2, atkRange: 1, winterRange: 2 }] },
   { id: 'pouch', name: '急救腰包', kind: 'acc', who: 'all', v2only: true, icon: '🩹', image: 'images/裝備/隊員裝備/pouch.png', source: 'develop', cost: [60, 120, 200, 290, 390],
     ownedDesc: '隨身的急救用品，受傷時可以自己處理。',
     stat: lv => '每秒回復 HP +' + lv.hpRegen, levels: [{ hpRegen: .2 }, { hpRegen: .3 }, { hpRegen: .4 }, { hpRegen: .5 }, { hpRegen: .6 }] },
 ];
 // 舊版（GEAR_SYSTEM＝1）沒有上面三件新版才有的裝備：從清單拿掉
-if (GEAR_SYSTEM !== 2) for (let i = EQUIPMENT.length - 1; i >= 0; i--) if (EQUIPMENT[i].v2only) EQUIPMENT.splice(i, 1);
-// ---- 新版裝備（GEAR_SYSTEM＝2）用到的設定 ----
+if (GEAR_SYSTEM !== 2) for (let i = EQUIPMENT.length - 1; i >= 0; i--) if (EQUIPMENT[i].v2only) EQUIPMENT.splice(i, 1);// ---- 新版裝備（GEAR_SYSTEM＝2）用到的設定 ----
 // 誰能穿（who）顯示的字
 const GEAR_WHO_NAME = { winter: '部隊長專用', all: '全隊可穿', squad: '隊員專用' };
 // 隊員穿上時：裝備每一級的數值換成隊員的哪個數值（js/skills.js 的 applySkills 套上去）。
@@ -130,18 +134,23 @@ const GEAR_V1_SQUAD_MAP = { 'sg-vest': 'vest_light', 'sg-gloves': 'gloves', 'sg-
 // 戰鬥區域掉落的機率（裝備：還沒拿到的時候；拿到之後就不會再掉）
 const EQUIP_DROPS = { detector: .5 };
 // 後室道具掉落的機率（data/supplies.js 的道具，可以重複拿）：平安符＝順順宮帽、保溫杯＝置物櫃、腎上腺素＝置物櫃（打怪不會掉）、異質急救包＝置物櫃
-const ITEM_DROPS = { charm: .35, thermos: .4, adrenaline: .2, 'anomaly-firstaid': .15, toolbox: .25, 'almond-water': .35, medkit: .3, firstaid: .2, 'eye-drops': .1, battery: .3 };   // charm＝順順宮帽掉的；其他：置物櫃、沒指定內容物的彈藥箱都會抽（一次只開出一樣：先抽子彈，沒中才從這些打亂抽一樣，js/storage-lockers.js）
+const ITEM_DROPS = { charm: .35, thermos: .4, adrenaline: .2, 'anomaly-firstaid': .15, toolbox: .25, 'almond-water': .35, firstaid: .35, 'eye-drops': .1, battery: .3 };   // charm＝順順宮帽掉的；其他：置物櫃、沒指定內容物的彈藥箱都會抽（一次只開出一樣：先抽子彈，沒中才從這些打亂抽一樣，js/storage-lockers.js）
 // 置物箱（沒指定內容物的）也有機會開到烤熟的食物：chance＝在「沒抽到子彈之後」被抽中的機率（跟上面 ITEM_DROPS 一起打亂抽，一次只給一樣），抽中就從 items 隨機挑一種；彈藥箱不會開到（js/storage-lockers.js）
 const LOCKER_FOOD = { chance: .3, items: ['grilled-banana', 'grilled-milkfish-belly', 'grilled-fish-slice', 'grilled-loofah', 'roasted-egg'] };
 // 工具箱（道具）：走到受損的建築旁邊按 R（或快捷欄、背包使用）。radius＝溫特身邊幾格內的建築才修得到；
 // time＝要站著修幾秒；repair＝範圍內每個受損的建築（營地、溫特蓋的）各修好最大 HP 的幾成；修一次用掉一個
-const TOOLBOX = { repair: .3, radius: 1.5, time: 1.5 };
+// baseAdd／baseMax：營地 HP 已經滿了還用工具箱＝「加固」，HP 上限和 HP 一起 +baseAdd，最多加到 baseMax（js/equipment.js 的 toolboxReinforcable）
+// overflow：營地只扣了一點點血時，修理用不完的量有幾成會變成加固（HP 上限和 HP 一起加，一次最多 baseAdd、總共最多到 baseMax）
+//   例：營地 2000 HP、一次修 600，只扣了 100 → 補滿 100，剩下 500 × 0.5 ＝ 上限再 +250
+const TOOLBOX = { repair: .3, radius: 1.5, time: 1.5, baseAdd: 300, baseMax: 5000, overflow: .5 };
 // 腎上腺素（道具；快捷欄或背包使用）：speed 跑速加成、dur 持續秒數、side 藥效退了變慢幾秒、slow 變慢多少
 const ADRENALINE = { speed: .45, dur: 8, side: 2, slow: .3 };
 // 眼藥水（道具）：dur 秒內黑幕的濃度改成 darkness（原本 data/balance.js 的 LIGHT.darkness＝1 全黑）；只改看起來多黑，照不照得到光（微笑者咬不咬）不變
 const EYE_DROPS = { dur: 180, darkness: .85 };
-// 急救包（道具，按 H）：heal 治療量、time 處理傷口要站著幾秒、reach 幾格內的隊員
-const FIRST_AID = { heal: 30, time: 2.5, reach: 1.8, reviveHp: .3 };   // time：急救要幾秒（進度條跑完才算成功）   // reviveHp：異質急救包救回倒下的隊員時，HP 變成幾成
+// 急救包（道具，快捷鍵 1）：11-29 跟醫療包合併、改成範圍補血
+//   heal：範圍內每個人補多少 HP（溫特自己也算）　area：以溫特為中心幾格內（戴無線電再乘上它的距離加成，js/equipment.js 的 aidArea）　time：要站著不動幾秒
+//   reach：異質急救包救倒下的隊員要站多近（格）　guideHeal：跟隊的嚮導用急救包補血，每人補多少（維持原本的 30）
+const FIRST_AID = { heal: 25, area: 2.5, time: 2.5, reach: 1.8, reviveHp: .3, guideHeal: 30 };   // time：急救要幾秒（進度條跑完才算成功）   // reviveHp：異質急救包救回倒下的隊員時，HP 變成幾成
 
 // 武器升級（找諾亞）：Lv1 是原本的樣子；cost：[升到 Lv2, 升到 Lv3, 升到 Lv4, 升到 Lv5]
 // 測試用：true＝所有槍都解鎖，每次開遊戲彈藥補滿（測完改成 false）
@@ -194,7 +203,7 @@ const BULLET_SET = 20;
 const BULLET_FOE_MUL = BULLET_TUNING.foeMul;   // 數字在 data/bullet-tuning.js（🔫 彈藥編輯器）
 // 諾亞的開發工坊「彈藥」頁：子彈一發多少經費（$）。可以自己選要買幾發。
 // 只能在後室（戰鬥區域）找到的子彈（source: 'field'）不賣；開發工坊編輯器可以改價錢（data/workshop.js 的 items['b:子彈id'].price）
-const BULLET_PRICE = { flare: 5, tranq: 15, paint: 10, split: 15, knock: 12, confuse: 15, default: 10 };
+const BULLET_PRICE = { flare: 5, tranq: 15, paint: 10, split: 20, knock: 12, confuse: 15, default: 10 };
 // 子彈的名字、圖、顏色、說明、一組幾發、怎麼拿到；數值另外放在 data/bullet-tuning.js（見下面）
 const BULLETS = {
   pistol:     { name: '一般子彈', icon: '•', image: 'images/weapon/bullet/Ordinarybullets.png', color: '#ffe79a' },
@@ -213,7 +222,7 @@ const BULLETS = {
   shock:      { name: '雷電彈', icon: '⚡', image: 'images/weapon/bullet/ElectronBomb.png', color: '#8fd8ff', max: BULLET_SET, source: 'field',
     desc: '打中的怪物觸電受傷、短暫麻痺，電流再跳到附近幾隻怪物。旁邊有隊員也會被電到。' },
   heal:       { name: '治療彈', icon: '💚', image: 'images/weapon/bullet/TreatmentBullet.png', color: '#7ee0a0', max: BULLET_SET, source: 'field',
-    desc: '打中誰就補誰的 HP：瞄準隊員可以幫他補血；打歪打到怪物，也會幫怪物補血。' },
+    desc: '打中誰就補誰的 HP：瞄準線上有隊員就優先補隊員，被怪物圍住也補得到；線上只有怪物，就會幫怪物補血。' },
   sticky:     { name: '黏著彈', icon: '🟢', image: 'images/weapon/bullet/StickyBullet.png', color: '#7ed957', max: BULLET_SET, source: 'field',
     desc: '打出去落地噴出一灘黏膠（打中怪物就黏在牠腳下），黏膠會留在地上 30 秒。踩進去的怪物會變很慢；溫特和隊員踩到也一樣會被黏住，小心打的位置。飛在空中、鑽在地底的怪物不受影響。' },
   knock:      { name: '擊退彈', icon: '💨', image: 'images/weapon/bullet/KnockbackBullet.png', color: '#6f9bff', max: BULLET_SET, source: 'develop', cost: 130,

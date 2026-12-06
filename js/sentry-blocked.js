@@ -45,11 +45,19 @@ function sentryBlockReason(t, x, y, { dark = true, floor = null, where = '那裡
   if (!t || !G) return null;
   const own = sentryStatusBlock(t); if (own) return own;
   if (!t.swimRing && typeof deepWaterAtPoint === 'function' && deepWaterAtPoint(x, y)) return where + '在深水區，沒有救生圈不能下水';
-  const find = () => buildSentryPath(t, x, y, dark, floor);
+  // 這裡每次都要真的重找：找路有「同一段路找不到，2 秒內直接回答找不到」的記錄（js/sentry.js 的 sentryPathFailed），
+  // 以前下面「拿掉建築／火海／門再找一次」都吃到那份記錄、根本沒重找，原因一律變成最後那句「沒有路能過去」。
+  // 先把記錄拿開、查完再放回去（查原因時的試找不留記錄，不影響平常走路）
+  const keepFails = t._pathFails; t._pathFails = null;
+  try { return sentryBlockReasonNow(t, x, y, dark, floor, where); } finally { t._pathFails = keepFails; }
+}
+function sentryBlockReasonNow(t, x, y, dark, floor, where) {
+  const find = () => { t._pathFails = null; return buildSentryPath(t, x, y, dark, floor); };   // 每次試找前都清掉：上一次試找失敗會記一筆，不清的話下一次試找又直接回答找不到
   if (find() !== null) return null;   // 找得到路
   if (typeof trackSentryCanCross === 'function' && trackSentryCanCross(t, x, y)) return null;   // 隔著捷運軌道：可以跳進軌道穿過去（js/mrt-track.js）
+  if (typeof crackSentryCanCross === 'function' && crackSentryCanCross(t, x, y)) return null;   // 隔著地板裂縫：可以跳過去（js/crack-jump.js）
   if (!dark && typeof personnelInLight === 'function' && !personnelInLight(x, y)) return where + '太暗了，隊員不敢過去';
-  if (withoutBuildings(find) !== null) return '路被建築（路障、防禦設施等）擋住了';
+  if (withoutBuildings(find) !== null) return '路被建築、礦石或障礙物擋住了';   // G.grid：玩家蓋的建築，還有地圖上的礦石、可破壞障礙物
   if (withoutHazards(find) !== null) return '路上有火海或酸液，等它消失才過得去';
   if (withDoorsOpen(find) !== null) return '中間的門關著，打開門才過得去';
   if (typeof hasFloors !== 'undefined' && hasFloors && floor && typeof actorFloor === 'function' && actorFloor(t) !== floor) return where + '在 ' + floor + ' 樓，找不到上下樓的路';

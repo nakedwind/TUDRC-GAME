@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>最終BOSS預覽</title>
+<style>
+  body { margin: 0; background: #14101a; color: #ddd; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; }
+  h1 { font-size: 18px; margin: 14px 0 6px; }
+  p { margin: 4px 0 10px; font-size: 13px; color: #aaa; }
+  canvas { background: #2a2630; image-rendering: pixelated; }
+  label { font-size: 13px; margin: 0 8px; }
+</style>
+</head>
+<body>
+<h1>最終 BOSS 預覽（雙蛇核心）</h1>
+<p>跟遊戲用同一支 js/final-boss.js 畫的，數字在怪物編輯器「👑 BOSS」→ 最終BOSS 調；兩條蛇和核心各自飄。勾「加黑幕」看暗處的樣子（只剩核心的光）。</p>
+<div>
+  <label><input type="checkbox" id="dark"> 加黑幕（像遊戲裡暗的地方）</label>
+  <label><input type="checkbox" id="ref"> 旁邊放原本的組合圖對照</label>
+</div>
+<div style="margin:6px 0">
+  張嘴威嚇（出招時的表情）：
+  <button onclick="finalBossThreat('dark', 1.5)">深色蛇</button>
+  <button onclick="finalBossThreat('light', 1.5)">淺色蛇</button>
+  <button onclick="finalBossThreat('both', 1.5)">兩條一起</button>
+  <span style="font-size:12px;color:#999">（眨眼、眼睛看不同方向會自己發生）</span>
+</div>
+<canvas id="cv" width="760" height="520"></canvas>
+<!-- 數字讀 data/monsters.js（怪物編輯器「👑 BOSS」→ 最終BOSS 改的那份） -->
+<script src="data/asset-moves.js?v=init-20261106"></script><script src="js/asset-moves.js?v=init-20261106"></script>
+<script src="data/monsters.js?v=ffore1-20261206"></script>
+<script src="js/draft-sync.js?v=listpick-20261203"></script>
+<script src="js/monster-data.js?v=elite2-20261201"></script>
+<script src="js/final-boss.js?v=big12-20261202"></script>
+<script>
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const refImg = new Image(); refImg.src = FINAL_BOSS.dir + 'BOSS.png';
+  // 用怪物編輯器還沒存到專案的數字（瀏覽器暫存）；沒有暫存就是 data/monsters.js 的數字
+  (function put(dst, src) { for (const [k, v] of Object.entries(src || {})) { if (typeof v === 'number' && typeof dst[k] === 'number') dst[k] = v; else if (v && typeof v === 'object' && dst[k] && typeof dst[k] === 'object') put(dst[k], v); } })(FINAL_BOSS, bossSettings(true).FINAL_BOSS);
+  function frame() {
+    const t = performance.now() / 1000;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    // 地板格子（40 像素一格，跟遊戲一樣）
+    for (let x = 0; x < cv.width; x += 40) for (let y = 0; y < cv.height; y += 40) {
+      ctx.fillStyle = ((x + y) / 40) % 2 ? '#3a3540' : '#35303b'; ctx.fillRect(x, y, 40, 40);
+    }
+    const gx = document.getElementById('ref').checked ? 260 : cv.width / 2, gy = 470;
+    drawFinalBossShadow(ctx, gx, gy, t);
+    drawFinalBossArt(ctx, gx, gy, t);
+    if (document.getElementById('dark').checked) { ctx.fillStyle = 'rgba(0,0,0,.82)'; ctx.fillRect(0, 0, cv.width, cv.height); }
+    drawFinalBossGlowAt(ctx, gx, gy, t);
+    if (document.getElementById('ref').checked && refImg.complete) {
+      ctx.imageSmoothingEnabled = false; ctx.drawImage(refImg, 440, 60);
+      ctx.fillStyle = '#ccc'; ctx.font = '13px sans-serif'; ctx.fillText('原本的組合圖', 540, 50);
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+</script>
+</body>
+</html>

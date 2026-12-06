@@ -133,8 +133,33 @@ function mrtMakeStaticTrain(cars, head, variant, top, bottom) {
 // 跟真的列車一樣分三層排前後（part）：'back'＝對面的門＋車廂內部（排在車廂上緣，車裡的人畫在它上面）、
 //   'front'＝外殼＋外側的門，門口那幾欄除外（排在車廂底邊往下 frontSortDy）、'frontDoor'＝只畫門口那幾欄（排在底邊往下 doorSortDy）
 // 這樣遮擋線就在門口：站在車裡、門口的人不會被整張圖蓋掉
+// 兩條軌道靠得很近、上下兩台列車的圖疊在一起時（例如 G11 中間那兩排）：
+// 上面那台的外殼排在它底邊往下，會比下面那台的「車廂內部」（排在下面那台的上緣）晚畫，
+// 下面那台開門時，門洞裡就會看到上面那台的外殼（像被挖空）。
+// 所以畫上面那台的外殼（'front'、'frontDoor'）時，把「排在它前面、跟它疊在一起的列車」車身範圍剪掉：
+// 那塊本來就會被前面那台的車身整個蓋住，剪掉後門洞裡看到的就是前面那台自己的車廂內部。
+// self＝正在畫的列車（真的列車或只是圖片的列車），top／bottom＝它的上下緣
+function mrtClipOutFrontTrains(ctx, self, top, bottom) {
+  const rects = [], floor = self.stamp ? (typeof stampDrawFloor === 'function' ? stampDrawFloor(self.stamp) : 1) : mrtTrainFloor(self);
+  const add = (o, oTop, oBottom, x0, x1, oFloor) => {
+    if (o === self || oFloor !== floor || oTop <= top || oTop >= bottom || oBottom <= bottom || x1 <= x0) return;   // 不在它前面、沒疊到、不同樓層：不管
+    rects.push([x0, oTop, x1 - x0, oBottom - oTop]);
+  };
+  for (const tr of (typeof G !== 'undefined' && G && G.mrtTrains) || []) {
+    if (tr.state === 'away') continue;
+    const shift = tr.off * tr.dir;
+    for (const car of tr.cars) add(tr, tr.top, tr.bottom, Math.max(tr.clipL, car.x + shift), Math.min(tr.clipR, car.x + car.w + shift), mrtTrainFloor(tr));   // 開進隧道的部分不算
+  }
+  for (const st of mrtStaticTrains) for (const car of st.cars) add(st, st.top, st.bottom, car.x, car.x + car.w, typeof stampDrawFloor === 'function' ? stampDrawFloor(st.stamp) : 1);
+  if (!rects.length) return;
+  ctx.beginPath(); ctx.rect(-1e5, -1e5, 2e5, 2e5);
+  for (const [x, y, w, h] of rects) ctx.rect(x, y, w, h);
+  ctx.clip('evenodd');
+}
 function drawMrtStaticTrain(ctx, st, part) {
   const T = MRT_TRAIN, V = st.variant || {}, inside = mrtTrainImg(T.inside), outer = mrtTrainImg(V.outerDoor || T.outerDoor.file), far = mrtTrainImg(V.farDoor || T.farDoor.file);
+  ctx.save();
+  if (part !== 'back') mrtClipOutFrontTrains(ctx, st, st.top, st.bottom);   // 前面疊著別的列車：那塊不畫外殼（見 mrtClipOutFrontTrains）
   for (const car of st.cars) {
     const shell = tileImage(car.tile); if (!shell) continue;
     ctx.save();
@@ -156,6 +181,7 @@ function drawMrtStaticTrain(ctx, st, part) {
     }
     ctx.restore();
   }
+  ctx.restore();
 }
 // 接續戰場時：存檔裡的列車如果現在被勾成「只是圖片」，把它從列車名單拿掉（它加的牆、拿掉的格子都還原），改成圖片
 function mrtStaticFromSave() {
@@ -974,10 +1000,12 @@ function mrtTrainSound(tr, key) {
 
 // ---- 載怪物的列車（地圖編輯器勾「會載怪物」的車廂）----
 // 每班要開進站時抽一次：monsterChance 的機率載 monsterMin～monsterMax 隻；門開好時怪物出現在車門口、自己走下車
-// 載著溫特進站的那班不載（不然溫特一下車就被包圍）；安全區不載
+// 載著溫特進站的那班不載（不然溫特一下車就被包圍）；安全區不載；這張地圖的異質核心都被打破了也不載
+// 這張地圖的異質核心是不是都打破了（沒有核心的地圖不算）
+const mrtCoresCleared = () => !!(typeof G !== 'undefined' && G && G.cores && G.cores.length && G.cores.every(c => c.dead));
 function mrtRollMonsters(tr) {
   const T = MRT_TRAIN;
-  if (!tr.monsterCar || MAP_SAFE || mrtPlayerAboard(tr) || Math.random() >= (T.monsterChance ?? .3)) return 0;
+  if (!tr.monsterCar || MAP_SAFE || mrtCoresCleared() || mrtPlayerAboard(tr) || Math.random() >= (T.monsterChance ?? .3)) return 0;
   const lo = Math.max(0, Math.round(T.monsterMin ?? 2)), hi = Math.max(lo, Math.round(T.monsterMax ?? 4));
   return lo + Math.floor(Math.random() * (hi - lo + 1));
 }
@@ -1005,7 +1033,7 @@ function mrtCreateSmallMonster(x, y) {
   return spec.id === 'slime' ? createMonster(spec, x, y, 'normal') : null;
 }
 function mrtSpawnMonsters(tr, n) {
-  if (!n || typeof createMonster !== 'function' || typeof chooseMonster !== 'function' || typeof ACTIVE_MONSTERS === 'undefined') return;
+  if (!n || mrtCoresCleared() || typeof createMonster !== 'function' || typeof chooseMonster !== 'function' || typeof ACTIVE_MONSTERS === 'undefined') return;
   // 出生點：每一扇車門的正中間，怪物才不會卡在門框上。
   //   下方車門＝最下面一排連在一起的門口格 D（往下走出去）；兩側都開的班次再加上方車門＝最上面一排的對面通道格 F（往上走出去）
   //   只挑門外是月台的門（門外是牆、地圖邊緣的不挑）：例如 B56 下面那班車貼著地圖下緣，怪物只會從上方車門出來
@@ -1016,7 +1044,9 @@ function mrtSpawnMonsters(tr, n) {
     else if (x.t === 'F' && tr.bothDoors && x.r === tr.topRow) doorCells[-1].push([x.c, x.r]);
     else inside.push([x.c, x.r]);
   }
-  const outsideFree = (c, rr) => inGrid(c, rr) && !floorSet.has(c + ',' + rr) && !onFloorDo(f, () => isWall(c, rr));   // 車外這格是不是月台（照列車那一層的牆）
+  // 車外這格是不是月台（照列車那一層的牆）；門跟車外中間畫了「📏 邊緣碰撞」（例如 G11 車門正對著高台的牆）也不算，怪物才不會從走不出去的門下車
+  const outsideFree = (c, rr) => inGrid(c, rr) && !floorSet.has(c + ',' + rr) && !onFloorDo(f, () => isWall(c, rr))
+    && !(typeof edgeBetween === 'function' && onFloorDo(f, () => edgeBetween(c, rr - Math.sign(rr - (tr.topRow + tr.bottomRow) / 2), c, rr)));
   const doors = [];
   for (const dir of [1, -1]) {
     const has = new Set(doorCells[dir].map(d => d.join(',')));
@@ -1193,18 +1223,21 @@ function mrtTrainSortables(list) {
 // 地圖上擺的物件（例如月台邊的閘門讀卡機、圍欄）底部剛好落在列車底邊附近時：
 // 車殼排在底邊往下 frontSortDy、車門那幾欄排在底邊往下 doorSortDy，物件夾在兩者中間就會「車門處在前面、其他地方被車殼蓋住」，看起來破圖。
 // 這種物件一律排到整個車殼前面（js/maploader.js 的 collectMapOccluders 會問這裡）。
+// 物件在物件編輯器設了「排序深度」，排序位置被往上提到車殼底邊上面，但圖的底部其實站在列車前面的月台上
+// （例如 G11 最上面那排月台柵欄門）：不處理的話整個車殼會蓋在它上面、兩張圖混在一起，所以也排到車殼前面。
+const mrtStandsBelow = (it, y, top, bottom) => y >= top && OY + it.y1 > bottom;
 function mrtMapItemSortY(it, y) {
   if (!G || !G.mrtTrains || it.part || it.floor === 2) return y;   // 2 樓的東西、上下拆開的柱子不管
   for (const tr of G.mrtTrains) {
     if (tr.state === 'away') continue;
     const lo = tr.bottom + Math.min(MRT_TRAIN.doorSortDy, MRT_TRAIN.frontSortDy), hi = tr.bottom + Math.max(MRT_TRAIN.doorSortDy, MRT_TRAIN.frontSortDy);
-    if (y < lo || y > hi) continue;
+    if (y > hi || (y < lo && !mrtStandsBelow(it, y, tr.top, tr.bottom))) continue;
     if (OX + it.x1 <= tr.clipL || OX + it.x0 >= tr.clipR || OY + it.y0 >= tr.bottom) continue;   // 不在軌道範圍、或整個在列車下面
     return hi + 0.5;
   }
   for (const st of mrtStaticTrains) {   // 只是圖片的列車也一樣（左右看整張圖的範圍）
     const lo = st.bottom + Math.min(MRT_TRAIN.doorSortDy, MRT_TRAIN.frontSortDy), hi = st.bottom + Math.max(MRT_TRAIN.doorSortDy, MRT_TRAIN.frontSortDy);
-    if (y < lo || y > hi) continue;
+    if (y > hi || (y < lo && !mrtStandsBelow(it, y, st.top, st.bottom))) continue;
     const L = Math.min(...st.cars.map(c => c.x)), R = Math.max(...st.cars.map(c => c.x + c.w));
     if (OX + it.x1 <= L || OX + it.x0 >= R || OY + it.y0 >= st.bottom) continue;
     return hi + 0.5;
@@ -1223,6 +1256,7 @@ function drawMrtTrain(ctx, tr, part) {
   const shift = tr.off * tr.dir, open = mrtDoorEase(tr.door);
   ctx.save();
   ctx.beginPath(); ctx.rect(tr.clipL, tr.top - 2 * CELL, tr.clipR - tr.clipL, tr.bottom - tr.top + 4 * CELL); ctx.clip();
+  if (part && part !== 'back') mrtClipOutFrontTrains(ctx, tr, tr.top, tr.bottom);   // 前面疊著別的列車：那塊不畫外殼，免得從它開著的門看到這台的外殼（見 mrtClipOutFrontTrains）
   const v = typeof mapDrawFull !== 'undefined' && !mapDrawFull && typeof mapDrawRect !== 'undefined' ? mapDrawRect : null;
   for (const car of v ? mrtTrainCars(tr, v) : tr.cars) {   // 只畫畫面看得到的車廂
     const shell = tileImage(car.tile); if (!shell) continue;

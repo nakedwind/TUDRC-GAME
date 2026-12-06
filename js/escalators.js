@@ -18,7 +18,7 @@
    ・底下實心的格子（擋子彈、怪物繞路用）：物件編輯器（data/prop-collisions.js 的「手扶梯（側面）」）
    ・上下翻轉、旋轉、調過大小角度的側面手扶梯：只是一張圖（不動、不擋、不帶人）
    ===== 陷阱手扶梯（正面的，地圖編輯器選手扶梯後勾「陷阱手扶梯」＝stamp.escTrap）=====
-   ・溫特或隊員搭往上的那條，快到頂（離頂端 trap.near 格內）時：手扶梯先卡住、抖一下（trap.warn 秒），
+   ・溫特或隊員搭往上的那條，快到頂（離頂端 trap.near 格內）時：手扶梯先卡住、整個畫面震動（trap.warn 秒；手扶梯的圖本身不抖），
      接著兩條階梯一起高速往下捲（trap.speed），站在上面的人全部被送到最下面，再往外甩出 trap.push 像素、暈一下（trap.daze 秒）。
    ・往下衝的時候溫特不能自己走（game.js 看 a.escRush）。人都下來之後手扶梯恢復正常，可以再被騙一次。
    ・數值在下面 ESCALATOR.trap */
@@ -32,8 +32,8 @@ const ESCALATOR = {
   riderTall: 72, // 乘客從腳往上大約多高（像素）：身體碰到手扶梯上半段就改畫在 2 樓地板之上（escalatorRiderHigh）
   enemyFootDy: 10,
   // 陷阱手扶梯（stamp.escTrap）：near＝離頂端幾格觸發、warn＝卡住抖動幾秒、speed＝往下衝的速度（像素／秒，比溫特走路 230 快）、
-  // push＝衝到底後再往外甩幾像素、daze＝落地暈幾秒、shake＝畫面搖晃、cooldown＝恢復後幾秒內不會再觸發；音效是音效編輯器裡的名稱
-  trap: { near: 1.6, warn: .45, speed: 520, push: 60, daze: .8, shake: 6, cooldown: 1.5, warnSound: 'knock2', rushSound: 'gourdDrag' },
+  // push＝衝到底後再往外甩幾像素、daze＝落地暈幾秒、shake＝畫面搖晃（卡住的那段時間一直搖 shake×warnShake，往下衝的瞬間再搖一下 shake）、cooldown＝恢復後幾秒內不會再觸發；音效是音效編輯器裡的名稱
+  trap: { near: 1.6, warn: .45, speed: 520, push: 60, daze: .8, shake: 6, warnShake: .6, cooldown: 1.5, warnSound: 'knock2', rushSound: 'gourdDrag' },
   tiles: {
     tile_mrt_escalator_front: { y: 27, h: 100, lanes: [{ x: 39, w: 43, dir: 1 }, { x: 118, w: 43, dir: -1 }] },
     tile_mrt_escalator_front_high: { y: 26, h: 270, lanes: [{ x: 39, w: 43, dir: 1 }, { x: 118, w: 43, dir: -1 }] },
@@ -79,8 +79,7 @@ function drawEscalatorAnimation(ctx, s, img, x, y, w, h) {
   if (escalatorSideSpec(s.id)) return drawSideEscalator(ctx, s, img, x, y, w, h);
   const spec = escalatorSpec(s.id);
   if (!spec || s.still || !img.naturalWidth) return false;   // still：地圖編輯器關掉的手扶梯，當一般圖片畫
-  const trap = escTrapActive(s) ? escTrapState(s) : null;   // 陷阱手扶梯觸發中：卡住抖動、或兩條一起往下捲
-  if (trap && trap.phase === 'warn') { x += (Math.random() * 2 - 1) * 2.5; y += (Math.random() * 2 - 1) * 1.5; }
+  const trap = escTrapActive(s) ? escTrapState(s) : null;   // 陷阱手扶梯觸發中：卡住（畫面震動，圖不動）、或兩條一起往下捲
   ctx.drawImage(img, x, y, w, h);
   const kx = w / img.naturalWidth, ky = h / img.naturalHeight, P = ESCALATOR.period;
   const p = Math.floor((trap ? trap.roll : escalatorPhase) / ky) % P;   // 捲了幾個原始像素（取整數，像素圖才不會糊）
@@ -102,7 +101,7 @@ function drawEscalatorAnimation(ctx, s, img, x, y, w, h) {
 // 階梯每動 1 像素這個值就變，補畫才會跟著重做；不會動的、不是手扶梯的回傳空字串
 function escalatorAnimSig(s) {
   if (s.still || !(escalatorSpec(s.id) || escalatorSideUsable(s))) return '';
-  if (escTrapActive(s)) { const st = escTrapState(s); return 't' + Math.floor(st.roll) + (st.phase === 'warn' ? Math.random() : ''); }   // 陷阱觸發中：自己捲；抖動時每幀重畫
+  if (escTrapActive(s)) return 't' + Math.floor(escTrapState(s).roll);   // 陷阱觸發中：自己捲
   return 'e' + Math.floor(escalatorPhase);
 }
 
@@ -232,9 +231,10 @@ function updateEscalatorTraps(dt) {
       if (!near) continue;
       st.phase = 'warn'; st.t = T.warn; st.roll = escalatorPhase;
       if (typeof sfxAt === 'function') sfxAt(T.warnSound, cx, cy, 1, 'esc-trap-warn');
-      if (typeof addShake === 'function') addShake(T.shake * .6);
+      if (typeof addShake === 'function') addShake(T.shake * T.warnShake);
     } else if (st.phase === 'warn') {
       st.t -= dt;
+      if (typeof addShake === 'function') addShake(T.shake * T.warnShake);   // 卡住的時候整個畫面一直震（不是手扶梯的圖在抖）
       if (st.t <= 0) {
         st.phase = 'rush'; st.t = 0;
         if (typeof sfxAt === 'function') sfxAt(T.rushSound, cx, cy, 1, 'esc-trap-rush');
@@ -325,6 +325,14 @@ function escalatorSideAt(x, y) {
   }
   return null;
 }
+// 腳踩在側面手扶梯走道上的人：身體方框碰到手扶梯「整張圖範圍內」的紅格（地圖畫的實心格，用來擋子彈、讓怪物繞路）不算撞牆。
+// 斜坡底下那一階一階的紅格是一格一格畫的，斜坡中段常常有一格的角伸進走道下半部，人走到那裡就卡住
+// （G11：隊員走到一半停住）。走道能不能走交給上面的 escalatorSideBlocks（照像素擋扶手、外殼）。
+// x、y＝角色位置（不是腳），px、py＝要檢查的那個點；回傳 true＝這個點的紅格不用管
+function escalatorSideSolidIgnored(x, y, px, py) {
+  const L = escalatorSideAt(x, y + ESCALATOR.footDy);
+  return !!L && px >= L.x && px < L.x + L.w && py >= L.y && py < L.y + L.h;
+}
 // 這個點（腳）是不是踩進側面手扶梯不能走的地方：後面的扶手以下、整張圖的底部以上，扣掉中間那條走道
 function escalatorSideBlocks(x, y) {
   for (const L of escalatorSideLanes()) {
@@ -334,8 +342,8 @@ function escalatorSideBlocks(x, y) {
   }
   return false;
 }
-// ---- 大體型怪物（怪物編輯器勾「大體型」，例如葫蘆猴、各 BOSS）不能走側面手扶梯 ----
-// 整張手扶梯圖的範圍都算擋住（走道、扶手，連手扶梯後面跟牆之間那塊空地也算，不然大隻的站在那裡看起來還是在手扶梯上）；
+// ---- 大型怪物（e.wide：怪物編輯器勾「大體型」、巨型史萊姆、菁英體、各 BOSS）不能搭手扶梯：側面的、正面的都一樣 ----
+// 側面的：整張手扶梯圖的範圍都算擋住（走道、扶手，連手扶梯後面跟牆之間那塊空地也算，不然大隻的站在那裡看起來還是在手扶梯上）；
 // 2 樓地面的格子（手扶梯頂端接的平台）不擋。已經站在上面的（例如剛好生在上面）可以走下來
 function escalatorSideBody(x, y) {
   for (const L of escalatorSideLanes()) {
@@ -346,20 +354,54 @@ function escalatorSideBody(x, y) {
   }
   return false;
 }
-// 大體型怪物找路時不能走的格子（格子正中間落在手扶梯整座範圍裡）：js/enemy-ai.js 的 enemyWideOpen 用，換地圖、手扶梯變了才重算
-let escalatorBigCellCache = { lanes: null, cells: new Set() };
+// 正面的（直的）手扶梯：兩條階梯的範圍。不會動的（stamp.still，當樓梯用的）也算，大隻的一樣不能走上去；旋轉過的只是一張圖，不算
+let escalatorFrontBigCache = { map: null, n: -1, rects: [] };
+function escalatorFrontBigRects() {
+  if (typeof MAP === 'undefined' || !MAP) return [];
+  const n = (MAP.stamps || []).length;
+  if (escalatorFrontBigCache.map === MAP && escalatorFrontBigCache.n === n) return escalatorFrontBigCache.rects;
+  const rects = [];
+  for (const s of MAP.stamps || []) {
+    const spec = escalatorSpec(s.id); if (!spec || mapStampTurn(s)) continue;
+    const t = mapTileById(s.id), img = t && tileImage(t); if (!t) continue;
+    const w = mapTileW(t) * CELL, h = mapTileH(t) * CELL;
+    const iw = (img && img.naturalWidth) || w, ih = (img && img.naturalHeight) || h, kx = w / iw, ky = h / ih;
+    const x = OX + s.c * CELL + (s.ox || 0), y = OY + s.r * CELL + (s.oy || 0);
+    for (const lane of spec.lanes) {
+      const lx = s.fx ? x + w - (lane.x + lane.w) * kx : x + lane.x * kx;
+      const ly = s.fy ? y + h - (spec.y + spec.h) * ky : y + spec.y * ky;
+      rects.push({ x0: lx, x1: lx + lane.w * kx, y0: ly, y1: ly + spec.h * ky });
+    }
+  }
+  if (rects.every(q => q.x1 > q.x0)) escalatorFrontBigCache = { map: MAP, n, rects };   // 圖片還沒載好先不記，下一幀再算
+  return rects;
+}
+// 這一點是不是大型怪物不能踩的手扶梯（js/enemy-ai.js 的 enemyBlocked 用）
+function escalatorBigBody(x, y) {
+  if (escalatorSideBody(x, y)) return true;
+  for (const q of escalatorFrontBigRects()) {
+    if (x < q.x0 || x >= q.x1 || y < q.y0 || y >= q.y1) continue;
+    const [c, r] = cellAt(x, y);
+    if (typeof deckCells !== 'undefined' && deckCells.has(c + ',' + r)) continue;   // 2 樓地面的格子不擋
+    return true;
+  }
+  return false;
+}
+// 大型怪物找路時不能走的格子（格子正中間落在手扶梯上）：js/enemy-ai.js 的 enemyWideOpen 用，換地圖、手扶梯變了才重算
+let escalatorBigCellCache = { lanes: null, front: null, cells: new Set() };
 function escalatorBigBlockedCell(c, r) {
-  const lanes = escalatorSideLanes();
-  if (escalatorBigCellCache.lanes !== lanes) {
+  const lanes = escalatorSideLanes(), front = escalatorFrontBigRects();
+  if (escalatorBigCellCache.lanes !== lanes || escalatorBigCellCache.front !== front) {
     const cells = new Set();
-    for (const L of lanes) {
-      for (let cc = Math.floor((L.x - OX) / CELL); (cc * CELL + OX) < L.x + L.w; cc++)
-        for (let rr = Math.floor((L.y - OY) / CELL); (rr * CELL + OY) < L.y + L.h; rr++) {
+    const boxes = [...lanes.map(L => [L.x, L.y, L.x + L.w, L.y + L.h]), ...front.map(q => [q.x0, q.y0, q.x1, q.y1])];
+    for (const [x0, y0, x1, y1] of boxes) {
+      for (let cc = Math.floor((x0 - OX) / CELL); (cc * CELL + OX) < x1; cc++)
+        for (let rr = Math.floor((y0 - OY) / CELL); (rr * CELL + OY) < y1; rr++) {
           const [x, y] = center(cc, rr);
-          if (escalatorSideBody(x, y)) cells.add(cc + ',' + rr);
+          if (escalatorBigBody(x, y)) cells.add(cc + ',' + rr);
         }
     }
-    escalatorBigCellCache = { lanes, cells };
+    escalatorBigCellCache = { lanes, front, cells };
   }
   return escalatorBigCellCache.cells.has(c + ',' + r);
 }
@@ -398,7 +440,7 @@ function rideSideEscalator(a, footDy, dt, blocked) {
 // 乘客要畫在哪（js/render.js）：回傳 { floor, band, y }（js/pathfinding.js 的 drawOrder）
 function escalatorRiderKey(a, y) {
   const L = a && a.escSide;
-  if (!L || L.map !== MAP) return { floor: visualFloor(a), band: DRAW_BAND.obj, y };
+  if (!L || L.map !== MAP) return { floor: visualFloor(a), band: DRAW_BAND.obj, y: escalatorBesideSortY(a, y) };
   // 快到 2 樓：畫在 2 樓地板之上，跟 2 樓的牆、人一樣照腳底 Y 排前後。
   // （以前一律排在 2 樓的牆底下：手扶梯頂端貼著 2 樓的牆時，頭超過牆底那條線就會被牆切掉）
   // noEdgeClip：畫 2 樓時會把「平台邊緣牆的下半段」挖掉不讓東西畫上去（js/render.js、js/maploader.js 的 clipOutEdgeWallFaces），
@@ -411,6 +453,22 @@ function escalatorRiderKey(a, y) {
 // 只看腳的位置的話，站在走道後半段的人會被當成「在牆後面」，整個人被牆蓋掉
 function escalatorRiderSortY(a, L, y) {
   return Math.max(y, escalatorSideTopY(L, a.x) + L.spec.band[1] * L.k);
+}
+// 站在側面手扶梯「旁邊」（左右兩頭外面，不是在手扶梯上）的人排前後用的 Y。
+// 整張手扶梯（和前面的外殼）是照圖的最下緣排的，旁邊的人腳比那條線高，就會被整片外殼、出口的柱子蓋住
+// （G11：怪物站在手扶梯頂端出口旁邊，身體一半被手扶梯蓋掉）。
+// 腳在那一頭平台的前緣（前面扶手那條線）以下、圖的最下緣以上：算站在手扶梯旁邊，排在整座手扶梯之後（畫在前面）。
+// 接到 2 樓的手扶梯不改（那種頂端貼著 2 樓平台的牆，旁邊的規則交給樓層去排）
+const ESC_BESIDE_GAP = 30;   // 腳離手扶梯左右兩邊多遠以內算「旁邊」（像素）
+function escalatorBesideSortY(a, y) {
+  if (!a || (typeof visualFloor === 'function' && visualFloor(a) === 2)) return y;
+  for (const L of escalatorSideLanes()) {
+    const left = a.x < L.x && a.x > L.x - ESC_BESIDE_GAP, right = a.x >= L.x + L.w && a.x < L.x + L.w + ESC_BESIDE_GAP;
+    if (!left && !right || escalatorSideTo2F(L)) continue;
+    const front = escalatorSideTopY(L, left ? L.x : L.x + L.w - .01) + L.spec.band[1] * L.k;   // 那一頭平台的前緣
+    if (y > front && y < L.y + L.h) return L.sortY + 1.5 + y * 1e-4;   // 外殼排在 sortY + 1，這裡再晚一點（好幾個人站旁邊時照原本的前後）
+  }
+  return y;
 }
 // ---- 接到 2 樓的側面手扶梯：人走到上半段（靠 2 樓那頭）時，畫面上改排在 2 樓地板的圖之上 ----
 // 不然還沒踩到 2 樓出入口的格子前，人都算一樓、會被 2 樓地板的圖蓋住。

@@ -61,7 +61,7 @@ function detonateMineNow(o) {
     const hurt = LANDMINE.sentry * (1 - .4 * d / R) * (1 - def);
     t.hp = Math.max(0, t.hp - hurt);
     blastPush(t, x, y, hurt, 30);
-    if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true); }
+    if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '被地雷炸到'); }
   }
   const pl = G.player;   // 玩家
   if (pl && pl.hp > 0 && blastHits(pl)) {
