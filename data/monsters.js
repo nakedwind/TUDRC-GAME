@@ -2499,6 +2499,7 @@ const BOSS_SETTINGS_DEFAULT = {
     "pillarShake": 26,
     "quakeTime": 0.8,
     "escapeRecheck": 2,
+    "escapeStuck": 2.5,
     "holeScale": 2.6,
     "bury": [
       2,
@@ -2506,6 +2507,10 @@ const BOSS_SETTINGS_DEFAULT = {
       8.5,
       12
     ],
+    "fallTilt": 14,
+    "toppleReach": 4,
+    "toppleTime": 0.9,
+    "toppleRest": 62,
     "buryDim": 0.75
   },
   "WATER_MONSTERS": {
