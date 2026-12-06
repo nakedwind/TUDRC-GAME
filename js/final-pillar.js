@@ -434,21 +434,31 @@ function fpDrawShards(ctx, W, H, S, k) {
   }, 100);
 })();
 
-// ---- 「▶ 核心柱表演」按鈕：地圖預覽台北車站大廳時，出現在畫面下方編輯器那一排的最前面；按了就重新載入、自動播一次表演 ----
+// ---- 「▶ 跳過波次，打核心柱」按鈕（測試用）：地圖預覽台北車站大廳時，出現在畫面下方編輯器那一排的最前面 ----
+// 按了不重新載入：直接把塔防波次全部結束 → 防護罩消失 → 溫特被移到柱子旁邊，自己打核心柱，打破後接著測蛇王的階段
+// 只有還在塔防波次（防護罩還在）時才出現；按過之後按鈕就消失，想再測一次就重新整理
 (() => {
   if (typeof document === 'undefined' || !/[?&]preview=1(&|$)/.test(location.search)) return;   // 只有「▶ 預覽遊戲」打開的視窗才有
   setInterval(() => {
     const bar = document.getElementById('editors'); if (!bar) return;
     let a = document.getElementById('pillarDemoBtn');
-    const show = typeof G !== 'undefined' && G && !!G.finalPillar;
+    const F = typeof G !== 'undefined' && G && G.finalFight;
+    const show = !!(F && G.finalPillar && G.finalStage && F.phase === 'wait' && !G.finalStage.woke);
     if (!show) { if (a) a.remove(); return; }
     if (a) return;
-    const q = new URLSearchParams(location.search); q.set('pillarDemo', '1');
     a = document.createElement('a');
-    a.id = 'pillarDemoBtn'; a.href = location.pathname + '?' + q.toString();
-    a.textContent = /[?&]pillarDemo=1(&|$)/.test(location.search) ? '↻ 再播一次核心柱表演' : '▶ 播放核心柱表演';
-    a.title = '跳過波次，自動播一次：防護罩消失 → 核心柱掉血、畫面裂開 → 打破 → 蛇王出現';
+    a.id = 'pillarDemoBtn'; a.href = '#';
+    a.textContent = '▶ 跳過波次，打核心柱';
+    a.title = '直接結束全部塔防波次：防護罩消失，溫特移到核心柱旁邊，自己打破柱子後測試蛇王的階段';
     a.style.cssText = 'border-color:#a970ff;color:#e3c8ff';
+    a.onclick = ev => {
+      ev.preventDefault();
+      if (!G.running || G.over || typeof finalStageSkipWaves !== 'function') return;
+      finalStageSkipWaves();   // 塔防波次全部結束（js/final-stage.js）→ 防護罩碎掉、核心柱變成打得到
+      const P = G.finalPillar, p = G.player;
+      if (P && p) { p.x = P.cx + 120; p.y = P.cy + 60; }   // 站到柱子旁邊，馬上就能打
+      a.remove();
+    };
     bar.prepend(a);
   }, 500);
 })();
