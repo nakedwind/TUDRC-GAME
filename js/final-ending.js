@@ -19,7 +19,7 @@ const FE_CAR = {
   img: 'images/捷運車站/final-mrt-train-car-middle-bg.png?v=fend1',
   doorImg: 'images/捷運車站/final-mrt-train-door.png?v=fend1',
   w: 960, h: 200,
-  cars: 2, gap: 36,                     // 接兩節車廂，中間是 36 像素寬的連結通道（可以走過去）
+  cars: 1, gap: 36,                     // 只有一節車廂（就是車廂圖那麼大，不能走到別節）；改 2 以上會接成好幾節，中間是 gap 寬的連結通道
   benches: [11, 347, 687], benchW: 196, // 三排藍色座椅的左邊 x、寬度
   seatsPerBench: 4,                     // 一排坐幾個人（角色比座墊寬，6 格坐 4 個人剛好）
   seatY: 124,                           // 坐下時腳的位置（座墊下緣）
@@ -148,7 +148,7 @@ function feSetupActors() {
   FE.seats = [];
   for (let k = 0; k < FE_CAR.cars; k++) for (const b of FE_CAR.benches) for (let i = 0; i < FE_CAR.seatsPerBench; i++)
     FE.seats.push({ x: feCarX(k) + b + FE_CAR.benchW / FE_CAR.seatsPerBench * (i + .5), y: FE_CAR.seatY, by: null,
-      face: i < FE_CAR.seatsPerBench / 2 ? 'right' : 'left' });   // 坐下時面向哪邊：左半邊的位子朝右、右半邊朝左（像轉頭跟旁邊的人聊天）
+    });
   const me = typeof PLAYER_CHARACTER !== 'undefined' ? PLAYER_CHARACTER : 'winter';
   const actor = (id, set) => ({ id, set, x: 0, y: FE_CAR.floorTop + 6, dir: 'front', moving: false, anim: 0, blinkWait: 1 + Math.random() * 3, blinkTime: -1, seat: null, say: null, sayT: 0 });
   // 溫特一開始坐在第一節車廂中間那排
@@ -174,13 +174,12 @@ function feSetupActors() {
 function feSit(a, seat) {
   if (!seat || seat.by) return false;
   if (a.seat) a.seat.by = null;
-  seat.by = a; a.seat = seat; a.x = seat.x; a.y = seat.y; a.dir = seat.face || 'right'; a.moving = false;
-  a.sitting = { chair: true };   // 讓 pickCharacterFrame（js/game.js）換成側面坐下圖（腿彎起來那張）
+  seat.by = a; a.seat = seat; a.x = seat.x; a.y = seat.y; a.dir = 'front'; a.moving = false;   // 跟基地坐椅子一樣：正面的人直接移到椅子上（不換圖、不壓扁）
   return true;
 }
 function feStand(a) {
   if (!a.seat) return;
-  a.seat.by = null; a.seat = null; a.sitting = null; a.dir = 'front'; a.y = FE_CAR.floorTop + 6;
+  a.seat.by = null; a.seat = null; a.dir = 'front'; a.y = FE_CAR.floorTop + 6;
 }
 function feWander(m) {
   m.mode = 'walk'; m.goSeat = null;
@@ -251,7 +250,7 @@ function feInteract() {
   const seat = feNearSeat(), mate = feNearMate();
   if (seat && (!mate || Math.abs(seat.x - p.x) <= Math.abs(mate.x - p.x))) { feSit(p, seat); if (typeof sfx === 'function') sfx('blip'); return; }
   if (mate) {   // 找隊員說話：轉過來說一句
-    if (mate.mode !== 'walk') mate.dir = mate.x > p.x ? 'left' : 'right';   // 轉頭看溫特（坐著的也會轉）
+    if (!mate.seat && mate.mode !== 'walk') mate.dir = mate.x > p.x ? 'left' : 'right';   // 站著的轉頭看溫特（坐著的維持正面）
     if (mate.mode === 'walk') { mate.mode = 'stand'; mate.moving = false; mate.goSeat && (mate.goSeat.by = null); mate.goSeat = null; mate.dir = mate.x > p.x ? 'left' : 'right'; }
     mate.t = Math.max(mate.t, 3);
     if (feSay(mate) && typeof sfx === 'function') sfx('blip');
@@ -373,7 +372,7 @@ function feDrawActor(g, a) {
   const img = set && typeof pickCharacterFrame === 'function' ? pickCharacterFrame(set, a) : null;
   if (!img || !img.complete || !img.naturalWidth) return;
   const acc = (x, y, layer) => { if (typeof drawCostumeAccessories === 'function') drawCostumeAccessories(g, a.id, a, x, y, S, layer); };
-  if (a.seat) {   // 坐在椅子上：側面坐下圖照原比例畫（沒有坐下圖的角色就照站著的圖畫，不壓扁）
+  if (a.seat) {   // 坐在椅子上：正面的人照原比例畫在椅子上（跟基地坐椅子一樣）
     const x = a.x - S / 2, y = a.y - S + FE_CAR.sitDrop;
     acc(x, y, 'behind'); g.drawImage(img, x, y, S, S); acc(x, y, 'front');
     return;

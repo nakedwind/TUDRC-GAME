@@ -2488,6 +2488,7 @@ const BOSS_SETTINGS_DEFAULT = {
       8
     ],
     "pillarAim": 0.25,
+    "pillarTrainGap": 100,
     "crushW": 1.1,
     "crushUp": 1,
     "crushDown": 0.5,

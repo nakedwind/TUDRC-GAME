@@ -307,7 +307,7 @@
   <script src="data/npc-locations.js?v=floornames-20261021"></script> <!-- 2a. 基地裡每個人平時在哪張地圖、哪一區（依章節） -->
   <script src="js/dialogue-data.js?v=winterlines-20261127"></script>
   <script src="js/mate-hurt-talk.js?v=vinetalk-20261105"></script>   <!-- 隊友被怪物攻擊時頭上冒泡泡（台詞在 data/dialogues.js） -->
-  <script src="data/monsters.js?v=topple2-20261206"></script>  <!-- 2b. 怪物種類與數值 -->
+  <script src="data/monsters.js?v=trgap1-20261206"></script>  <!-- 2b. 怪物種類與數值 -->
   <script src="js/monster-data.js?v=elite2-20261201"></script>
   <!-- 3. 物件編輯器會直接改寫的資料（障礙物、裝飾、異質礦、置物箱）：每次都重新讀，編輯器存檔後重新整理遊戲就看得到，不會讀到瀏覽器記住的舊檔 -->
   <script>(() => { const v = Date.now(); for (const f of ['storage-boxes', 'ores', 'objects', 'decorations']) document.write('<script src="data/' + f + '.js?v=' + v + '"><\/script>'); })();</script>
@@ -414,7 +414,7 @@
   <script src="js/final-stage.js?v=tpehall1-20261206"></script> <!-- 9n4. 最終關卡：台北車站大廳的塔防波次（準備時間、倒數、核心倒帶長回來） -->
   <script src="js/final-fight.js?v=fcol3-20261206"></script> <!-- 9n5. 最終 BOSS 戰：登場表演、招式、地板裂開、打倒 -->
   <script src="js/final-ores.js?v=topple1-20261206"></script> <!-- 9n5b. 蛇王大叫震下落石、異質礦、補給、特殊礦 -->
-  <script src="js/final-collapse.js?v=topple3-20261206"></script> <!-- 9n5c. 最終 BOSS 倒下（變暗閉眼、核心破掉）＋大廳崩塌（落石、柱子砸洞）＋倒數搭捷運逃出去 -->
+  <script src="js/final-collapse.js?v=trgap1-20261206"></script> <!-- 9n5c. 最終 BOSS 倒下（變暗閉眼、核心破掉）＋大廳崩塌（落石、柱子砸洞）＋倒數搭捷運逃出去 -->
   <script src="js/final-pillar.js?v=tpehall1-20261206"></script> <!-- 9n5b. 最終關卡的核心柱：防護罩、打破時畫面碎掉、蛇王出現 -->
   <script src="js/vines.js?v=20261206b"></script> <!-- 9n3. 森林的垂吊藤蔓：碰到被拉上去、再丟回地面（地圖編輯器擺放） -->
   <script src="js/loofah-queen.js?v=los-20261203"></script> <!-- 9n4. 菁英絲瓜小姐「絲瓜女王」：踏地垂下藤蔓、核心吊在頭上、農田長藤蔓 -->
@@ -520,7 +520,7 @@
   <script src="js/battle-result.js?v=fulltime-20261115"></script>   <!-- 打贏後的結算畫面 -->
   <script src="js/result-screen.js?v=losecenter-20261115"></script>   <!-- 結算畫面版面：按鈕放進彈窗、一頁看完 -->
   <script src="data/ending.js?v=fedit1-20261206"></script>   <!-- 結局的設定：工作人員名單、感謝視窗、時間（🚇 結局編輯器） -->
-  <script src="js/final-ending.js?v=fend5-20261206"></script>   <!-- 結局：搭上列車後的車廂（跑工作人員名單、隊員閒聊）→ 回應變中心艾德林說話 → 成就 → 感謝視窗（必須在 game.js、missions.js 之後） -->
+  <script src="js/final-ending.js?v=fend6-20261206"></script>   <!-- 結局：搭上列車後的車廂（跑工作人員名單、隊員閒聊）→ 回應變中心艾德林說話 → 成就 → 感謝視窗（必須在 game.js、missions.js 之後） -->
   <script src="js/practice.js?v=helmetbat-20261126"></script>   <!-- B-1 訓練室：練習模式（塔納、沙包） -->
   <script src="data/party.js?v=party18-20261204"></script>   <!-- 慶功宴設定：菜單、時間、台詞 -->
   <script src="js/party.js?v=party26-20261204"></script>   <!-- 慶功宴：食堂出餐小遊戲 -->

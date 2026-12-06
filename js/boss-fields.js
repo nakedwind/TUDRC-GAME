@@ -836,6 +836,7 @@ const BOSS_FIELD_ROWS = {"ELITE_BIRD":[{"d":0,"t":"以原型鳥頭人（data/mon
 {"d":0,"t":"柱子落下前，地上的影子預告幾秒","k":[["pillarWarn","pillarWarn"]]},
 {"d":0,"t":"柱子落在溫特附近幾格內（最近～最遠）","k":[["pillarNear","pillarNear"]]},
 {"d":0,"t":"柱子有幾成直接瞄準溫特站的地方","k":[["pillarAim","pillarAim"]]},
+{"d":0,"t":"柱子底部至少離列車上緣幾像素（越大越往上）","k":[["pillarTrainGap","pillarTrainGap"]]},
 {"d":0,"t":"被柱子正面砸中＝直接死掉：柱子底部中央左右幾格內（柱子 2 格寬，1.1＝兩格再寬一點點）","k":[["crushW","crushW"]]},
 {"d":0,"t":"底部往上幾格內（站在柱子影子裡）","k":[["crushUp","crushUp"]]},
 {"d":0,"t":"底部往下幾格內","k":[["crushDown","crushDown"]]},

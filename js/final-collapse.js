@@ -39,6 +39,7 @@ const FINAL_COLLAPSE = applyBossSettings('FINAL_COLLAPSE', {
   pillarWarn: 1.6,   // 柱子落下前，地上的影子預告幾秒
   pillarNear: [2, 8],    // 柱子落在溫特附近幾格內（最近～最遠）
   pillarAim: .25,    // 柱子有幾成直接瞄準溫特站的地方
+  pillarTrainGap: 100,   // 柱子底部至少要離列車上緣幾像素（太靠近月台邊會砸到列車前面）
   crushW: 1.1,       // 被柱子正面砸中＝直接死掉：柱子底部中央左右幾格內（柱子 2 格寬，1.1＝兩格再寬一點點）
   crushUp: 1,        // 　　　　　　　　　　　　　　底部往上幾格內（站在柱子影子裡）
   crushDown: .5,     // 　　　　　　　　　　　　　　底部往下幾格內
@@ -211,6 +212,7 @@ function fcPlanPillar(at) {
     else { const ang = Math.random() * Math.PI * 2, d = fcRand(C.pillarNear[0], C.pillarNear[1]) * CELL; x = p.x + Math.cos(ang) * d; y = p.y + Math.sin(ang) * d * .8; }
     const [c, r] = cellAt(x - CELL / 2, y);
     if (!inGrid(c, r) || !inGrid(c + 1, r) || isWall(c, r) || isWall(c + 1, r) || fcOnTrainCell(x, y)) continue;
+    if (OY + (r + 1) * CELL - 4 > fcTrainTop() - (C.pillarTrainGap ?? 100)) continue;   // 太靠下面（離列車太近）：換一個地方
     if (F.fcPillars.some(q => Math.abs(q.c - c) < 3 && Math.abs(q.r - r) < 2)) continue;
     spot = { c, r };
   }
@@ -547,7 +549,14 @@ function finalEscapeRide(tr) {
 }
 function fcPlayerOnTrain(tr) {
   const p = G.player; if (!p || typeof mrtOnTrain !== 'function') return false;
-  return (tr ? [tr] : G.mrtTrains || []).some(t => t.solidKey && mrtOnTrain(t, p));
+  // 要整個走進車廂裡面才算上車：站在車門那一格就算的話，門一關那格變成牆、溫特被推回月台，門又重新打開，永遠上不了車
+  const k = cellAt(p.x, p.y).join(',');
+  return (tr ? [tr] : G.mrtTrains || []).some(t => t.solidKey && mrtOnTrain(t, p) && fcTrainInside(t).includes(k));
+}
+// 列車最上緣的 y（柱子不能掉得太靠近列車）；地圖上沒有列車＝不限制
+function fcTrainTop() {
+  const tops = (G.mrtTrains || []).map(t => t.top).filter(v => Number.isFinite(v));
+  return tops.length ? Math.min(...tops) : Infinity;
 }
 // 這一點在停著的列車車廂裡嗎（落石、柱子不掉進車廂）
 function fcOnTrainCell(x, y) {
