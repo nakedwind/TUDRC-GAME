@@ -342,8 +342,8 @@ function escalatorSideBlocks(x, y) {
   }
   return false;
 }
-// ---- 大體型怪物（怪物編輯器勾「大體型」，例如葫蘆猴、各 BOSS）不能走側面手扶梯 ----
-// 整張手扶梯圖的範圍都算擋住（走道、扶手，連手扶梯後面跟牆之間那塊空地也算，不然大隻的站在那裡看起來還是在手扶梯上）；
+// ---- 大型怪物（e.wide：怪物編輯器勾「大體型」、巨型史萊姆、菁英體、各 BOSS）不能搭手扶梯：側面的、正面的都一樣 ----
+// 側面的：整張手扶梯圖的範圍都算擋住（走道、扶手，連手扶梯後面跟牆之間那塊空地也算，不然大隻的站在那裡看起來還是在手扶梯上）；
 // 2 樓地面的格子（手扶梯頂端接的平台）不擋。已經站在上面的（例如剛好生在上面）可以走下來
 function escalatorSideBody(x, y) {
   for (const L of escalatorSideLanes()) {
@@ -354,20 +354,54 @@ function escalatorSideBody(x, y) {
   }
   return false;
 }
-// 大體型怪物找路時不能走的格子（格子正中間落在手扶梯整座範圍裡）：js/enemy-ai.js 的 enemyWideOpen 用，換地圖、手扶梯變了才重算
-let escalatorBigCellCache = { lanes: null, cells: new Set() };
+// 正面的（直的）手扶梯：兩條階梯的範圍。不會動的（stamp.still，當樓梯用的）也算，大隻的一樣不能走上去；旋轉過的只是一張圖，不算
+let escalatorFrontBigCache = { map: null, n: -1, rects: [] };
+function escalatorFrontBigRects() {
+  if (typeof MAP === 'undefined' || !MAP) return [];
+  const n = (MAP.stamps || []).length;
+  if (escalatorFrontBigCache.map === MAP && escalatorFrontBigCache.n === n) return escalatorFrontBigCache.rects;
+  const rects = [];
+  for (const s of MAP.stamps || []) {
+    const spec = escalatorSpec(s.id); if (!spec || mapStampTurn(s)) continue;
+    const t = mapTileById(s.id), img = t && tileImage(t); if (!t) continue;
+    const w = mapTileW(t) * CELL, h = mapTileH(t) * CELL;
+    const iw = (img && img.naturalWidth) || w, ih = (img && img.naturalHeight) || h, kx = w / iw, ky = h / ih;
+    const x = OX + s.c * CELL + (s.ox || 0), y = OY + s.r * CELL + (s.oy || 0);
+    for (const lane of spec.lanes) {
+      const lx = s.fx ? x + w - (lane.x + lane.w) * kx : x + lane.x * kx;
+      const ly = s.fy ? y + h - (spec.y + spec.h) * ky : y + spec.y * ky;
+      rects.push({ x0: lx, x1: lx + lane.w * kx, y0: ly, y1: ly + spec.h * ky });
+    }
+  }
+  if (rects.every(q => q.x1 > q.x0)) escalatorFrontBigCache = { map: MAP, n, rects };   // 圖片還沒載好先不記，下一幀再算
+  return rects;
+}
+// 這一點是不是大型怪物不能踩的手扶梯（js/enemy-ai.js 的 enemyBlocked 用）
+function escalatorBigBody(x, y) {
+  if (escalatorSideBody(x, y)) return true;
+  for (const q of escalatorFrontBigRects()) {
+    if (x < q.x0 || x >= q.x1 || y < q.y0 || y >= q.y1) continue;
+    const [c, r] = cellAt(x, y);
+    if (typeof deckCells !== 'undefined' && deckCells.has(c + ',' + r)) continue;   // 2 樓地面的格子不擋
+    return true;
+  }
+  return false;
+}
+// 大型怪物找路時不能走的格子（格子正中間落在手扶梯上）：js/enemy-ai.js 的 enemyWideOpen 用，換地圖、手扶梯變了才重算
+let escalatorBigCellCache = { lanes: null, front: null, cells: new Set() };
 function escalatorBigBlockedCell(c, r) {
-  const lanes = escalatorSideLanes();
-  if (escalatorBigCellCache.lanes !== lanes) {
+  const lanes = escalatorSideLanes(), front = escalatorFrontBigRects();
+  if (escalatorBigCellCache.lanes !== lanes || escalatorBigCellCache.front !== front) {
     const cells = new Set();
-    for (const L of lanes) {
-      for (let cc = Math.floor((L.x - OX) / CELL); (cc * CELL + OX) < L.x + L.w; cc++)
-        for (let rr = Math.floor((L.y - OY) / CELL); (rr * CELL + OY) < L.y + L.h; rr++) {
+    const boxes = [...lanes.map(L => [L.x, L.y, L.x + L.w, L.y + L.h]), ...front.map(q => [q.x0, q.y0, q.x1, q.y1])];
+    for (const [x0, y0, x1, y1] of boxes) {
+      for (let cc = Math.floor((x0 - OX) / CELL); (cc * CELL + OX) < x1; cc++)
+        for (let rr = Math.floor((y0 - OY) / CELL); (rr * CELL + OY) < y1; rr++) {
           const [x, y] = center(cc, rr);
-          if (escalatorSideBody(x, y)) cells.add(cc + ',' + rr);
+          if (escalatorBigBody(x, y)) cells.add(cc + ',' + rr);
         }
     }
-    escalatorBigCellCache = { lanes, cells };
+    escalatorBigCellCache = { lanes, front, cells };
   }
   return escalatorBigCellCache.cells.has(c + ',' + r);
 }

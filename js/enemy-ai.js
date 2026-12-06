@@ -230,13 +230,13 @@ function enemyBlocked(x, y, actor = null) {
   if (br) for (const [sx, sy] of [[-br, -br], [br, -br], [-br, br], [br, br]]) if (enemyWallPoint(x + sx, y + sy) || edgeWallBlocksPoint(x + sx, y + sy)) return true;
   if (typeof deepWaterBlocksCell === 'function' && !(actor && (actor.behavior === 'moth' || (typeof deepWaterAtPoint === 'function' && deepWaterAtPoint(actor.x, actor.y)))) && deepWaterBlocksCell(c, r)) return true;   // 深水區：地面怪物進不去，會飛的人面蝶照樣飛（js/swim-ring.js）
   if (typeof escalatorSideBlocks === 'function' && !(actor && actor.behavior === 'moth') && escalatorSideBlocks(x, y + ESCALATOR.enemyFootDy)) return true;   // 側面手扶梯的扶手、外殼（js/escalators.js）
-  // 大體型（葫蘆猴、BOSS…）：整座側面手扶梯都不能踩上去（已經站在上面的可以走下來，js/escalators.js 的 escalatorSideBody）
-  if (actor && actor.wide && typeof escalatorSideBody === 'function' && escalatorSideBody(x, y + ESCALATOR.enemyFootDy) && !escalatorSideBody(actor.x, actor.y + ESCALATOR.enemyFootDy)) return true;
+  // 大型怪物（葫蘆猴、菁英體、BOSS…）：側面、正面的手扶梯都不能踩上去（已經站在上面的可以走下來，js/escalators.js 的 escalatorBigBody）
+  if (actor && actor.wide && typeof escalatorBigBody === 'function' && escalatorBigBody(x, y + ESCALATOR.enemyFootDy) && !escalatorBigBody(actor.x, actor.y + ESCALATOR.enemyFootDy)) return true;
   return !!(actor && actor.wide && !enemyWideAt(c, r) && enemyWideAt(...cellAt(actor.x, actor.y)));   // 大體型：從寬的地方擠不進一格的窄道（已經在窄道裡就可以走出來）
 }
 // ---- 大體型（怪物編輯器的「大體型」、巨型史萊姆）：只有一格寬的通道（門口、窄走廊）擠不過去 ----
 // 能走的格子＝空地，而且旁邊湊得出一塊 2×2 的空地。建築算空地（可以拆掉），牆、順順宮帽不算。
-function enemyWideOpen(c, r) { return inGrid(c, r) && !enemyWallCell(c, r) && !(typeof hangiCapAt === 'function' && hangiCapAt(c, r)) && !(typeof escalatorBigBlockedCell === 'function' && escalatorBigBlockedCell(c, r)); }   // 側面手扶梯的格子：大體型不走（js/escalators.js）
+function enemyWideOpen(c, r) { return inGrid(c, r) && !enemyWallCell(c, r) && !(typeof hangiCapAt === 'function' && hangiCapAt(c, r)) && !(typeof escalatorBigBlockedCell === 'function' && escalatorBigBlockedCell(c, r)); }   // 手扶梯（側面、正面）的格子：大型怪物不走（js/escalators.js）
 function enemyWideAt(c, r) {
   if (!enemyWideOpen(c, r)) return false;
   for (const [dc, dr] of [[-1, -1], [0, -1], [-1, 0], [0, 0]])
