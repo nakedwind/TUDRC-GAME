@@ -8,9 +8,10 @@
 //       橘・熾熱：落地燒 5 秒後爆炸（留一小片火海）
 //       綠・力量：旁邊長出絲瓜藤（碰到會被抓起來），8 秒後礦和藤一起消失
 //       藍・遺憾：落地碎掉，激起浪花把附近的人推開
-//       黑・漆黑：落地碎掉，變成一攤腐蝕液，8 秒後消失（怪物不會被腐蝕）
+//       黑・漆黑：礦留在地上、旁邊冒出一攤腐蝕液，8 秒後腐蝕液消失、礦才碎掉（怪物不會被腐蝕）
 //       黃・溫暖：變成臨時光源，亮 8 秒
-//       紫・寂靜：變成時間凍結圈 4 秒，圈裡的怪物和幻影 BOSS 全部停住（我方照常動）
+//       紫・寂靜：礦留在地上、展開時間凍結圈 4 秒，圈裡的我方（溫特、隊員）全部停住（怪物、幻影照常動），時間到礦才碎掉
+//   特殊礦、異質礦碎掉時：礦的圖裂成好幾塊往外噴、落地彈一下淡掉（foShatter）
 // 數值都在 js/final-fight.js 的 FINAL_FIGHT.rockfall／FINAL_FIGHT.oreFx（怪物編輯器「🐍 最終BOSS戰」可以改）。
 // 必須在 js/final-fight.js 之後載入。
 const FO_KINDS = ['burn', 'vine', 'wave', 'acid', 'light', 'freeze'];   // 跟 oreFx.weights 的順序一樣
@@ -73,7 +74,7 @@ function foPlanRocks() {
       else if (roll < R.ore + R.item + R.special) kind = foPickSpecial();
     }
     const rec = { x, y, kind, t: -(R.roar + foRand(R.delay[0], R.delay[1])), seed: Math.random() * 9, spin: (Math.random() * 2 - 1) * 4 };
-    if (kind === 'rock') { rec.art = ROCK_ART.small[Math.floor(Math.random() * ROCK_ART.small.length)]; rec.size = R.size * foRand(.9, 1.2); }
+    if (kind === 'rock') { rec.art = ffFallRockPick(); rec.artMul = FF_FALL_ROCK_ART.mul; rec.size = R.size * foRand(.9, 1.2); }   // 大張的落石圖（js/final-fight.js 的 FF_FALL_ROCK_ART），artMul 縮回原本大小
     else if (kind === 'item') rec.item = Math.random() < R.rare ? 'anomaly-firstaid' : (Math.random() < .5 ? 'firstaid' : 'almond-water');
     list.push(rec);
   }
@@ -117,10 +118,10 @@ function foLand(k) {
     if (typeof addShake === 'function') addShake(R.landShake ?? 6);   // 每顆砸到地上再震一下
     if (typeof sfxAt === 'function') sfxAt('gourdTossLand', k.x, k.y, .5, 'ff-rock');
     foHitArea(k.x, k.y, R.radius, R.playerDamage, R.sentryDamage, R.monsterDamage, '落石');
-    if (k.kind === 'rock') { F.rubble.push({ x: k.x, y: k.y, file: k.art, sc: k.size * .75, flip: Math.random() < .5, rot: 0, life: 30, life0: 30 }); if (F.rubble.length > 160) F.rubble.shift(); }
+    if (k.kind === 'rock') { F.rubble.push({ x: k.x, y: k.y, file: k.art, sc: k.size * .75 * (k.artMul || 1), flip: Math.random() < .5, rot: 0, life: 30, life0: 30 }); if (F.rubble.length > 160) F.rubble.shift(); }
   } else if (typeof sfxAt === 'function') sfxAt('knock2', k.x, k.y, .5, 'ff-item-drop');
   if (k.kind === 'ore') {   // 異質礦：碎掉噴出碎片
-    G.effects.push({ ring: true, x: k.x, y: k.y, r: 4, r2: 46, life: .4, life0: .4, color: '#c78bff' });
+    foShatter(FO_ORE_ART, k.x, k.y, '#c78bff', k.seed);
     if (typeof addLightFlash === 'function') addLightFlash('core', k.x, k.y, .6);
     if (typeof dropShard === 'function') for (let i = 0; i < Math.max(1, Math.round(R.oreShards)); i++) dropShard(k.x, k.y - 4, 1, 0);
   } else if (k.kind === 'item') {
@@ -149,14 +150,17 @@ function foSpecialLand(k) {
   G.effects.push({ ring: true, x: k.x, y: k.y, r: 4, r2: 60, life: .45, life0: .45, color: FO_ART[k.kind].glow });
   if (k.kind === 'burn') { g.life = O.burn; }
   else if (k.kind === 'vine') { g.life = O.vineLife; foGrowVines(g); }
-  else if (k.kind === 'wave') { g.life = .7; foWave(g); }
-  else if (k.kind === 'acid') { g.life = .5; foAcid(g); }
+  else if (k.kind === 'wave') { g.life = .01; g.shattered = true; foWave(g); foShatter(FO_ART.wave.file, g.x, g.y, FO_ART.wave.glow, g.seed); }   // 落地就碎掉激起浪花
+  else if (k.kind === 'acid') { g.life = O.acidLife; foAcid(g); }   // 礦留在地上，腐蝕液消失時才碎掉
   else if (k.kind === 'light') { g.life = O.light; }
   else if (k.kind === 'freeze') { g.life = O.freeze; g.r = O.freezeR * CELL; if (typeof sfxAt === 'function') sfxAt('timeTickSlow', g.x, g.y, .6, 'fo-freeze'); }
   list.push(g);
 }
 function foGroundStep(dt) {
-  const F = G.finalFight, O = FINAL_FIGHT.oreFx, list = F.foGround; if (!list || !list.length) { foVinesStep(dt); return; }
+  const F = G.finalFight, O = FINAL_FIGHT.oreFx, list = F.foGround;
+  foShardsStep(dt);
+  foFreezeNotice();
+  if (!list || !list.length) { foVinesStep(dt); return; }
   for (const g of list) {
     g.t += dt;
     if (g.kind === 'burn') {   // 燒著：一直冒火，時間到爆炸
@@ -165,6 +169,7 @@ function foGroundStep(dt) {
       if (g.t >= g.life && !g.done) { g.done = true; foBurnBlast(g); }
     }
     if (g.t >= g.life) g.done = true;
+    if (g.done && !g.shattered) { g.shattered = true; foShatter(FO_ART[g.kind].file, g.x, g.y, FO_ART[g.kind].glow, g.seed); }   // 效果結束：礦碎掉
   }
   F.foGround = list.filter(g => !g.done);
   foVinesStep(dt);
@@ -233,11 +238,65 @@ function foAcid(g) {
   if (typeof pushCorrosionMist === 'function') for (let i = 0; i < 4; i++) pushCorrosionMist(g.x + (Math.random() * 2 - 1) * R * .4, g.y - 6, (Math.random() * 2 - 1) * 14, -10 - Math.random() * 12);
   if (typeof sfxAt === 'function') sfxAt('corrosionImpact', g.x, g.y, .6, 'fo-acid');
 }
-// 紫・寂靜：這一點在不在時間凍結圈裡（js/final-fight.js 的 timeScaleAt、幻影 BOSS 會問）
+// 紫・寂靜：這一點在不在時間凍結圈裡（js/final-fight.js 的 timeScaleAt 問：在圈裡的溫特、隊員停住；怪物、幻影照常動）
 function foFrozenAt(x, y) {
   const F = G && G.finalFight, list = F && F.foGround; if (!list || !list.length) return false;
   for (const g of list) if (g.kind === 'freeze' && !g.done && g.t > .3 && Math.hypot(x - g.x, (y - g.y) / .6) <= g.r) return true;
   return false;
+}
+// 溫特剛被凍住時跳一次字（隊員被凍住頭上也跳）
+function foFreezeNotice() {
+  for (const a of [G.player, ...(G.towers || [])]) {
+    if (!a || a.hp <= 0) continue;
+    const now = foFrozenAt(a.x, a.y);
+    if (now && !a.foFrozen && typeof flash === 'function') flash(a === G.player ? '被時間凍結了！' : '隊友被時間凍結了！', a.x, a.y - 56, '#d9b8ff', .9);
+    a.foFrozen = now;
+  }
+}
+// 礦碎掉的動畫：礦的圖切成 3×3 塊，往外噴、往上拋，落地彈一下、轉著淡掉；再加一圈光、亮晶晶的火花和玻璃碎掉的聲音
+// G.finalFight.foShards：{ file, sx, sy（這塊在原圖的哪裡，0～1）, x, y, z（離地高度）, vx, vy, vz, rot, vr, t, T }
+function foShatter(file, x, y, glow, seed = 0) {
+  const F = G.finalFight; if (!F) return;
+  const list = F.foShards || (F.foShards = []), oh = foOreH(), N = 3;
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const ox = (c - (N - 1) / 2) * oh / N * .7, z = oh - (r + .5) * oh / N;   // 這一塊原本在礦的哪裡（左右、離地多高）
+    const a = Math.atan2((Math.random() * 2 - 1) * .6, ox || (Math.random() - .5)), sp = 60 + Math.random() * 120;
+    list.push({ file, sx: c / N, sy: r / N, x: x + ox, y: y + (Math.random() * 2 - 1) * 6, z, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .5,
+      vz: 120 + Math.random() * 160 - r * 25, rot: Math.sin(seed) * .25, vr: (Math.random() * 2 - 1) * 10, t: 0, T: .9 + Math.random() * .5, bounce: 0 });
+  }
+  while (list.length > 180) list.shift();
+  const k = oh / 56;
+  G.effects.push({ ring: true, x, y: y - oh * .4, r: 6 * k, r2: 70 * k, life: .4, life0: .4, color: glow });
+  for (let i = 0; i < 12; i++) G.effects.push({ particle: true, kind: 'spark', x: x + (Math.random() * 2 - 1) * oh * .3, y: y - Math.random() * oh * .8, vx: (Math.random() * 2 - 1) * 140, vy: -40 - Math.random() * 120, r: 1.5 + Math.random() * 2, life: .5 + Math.random() * .3, life0: .8, color: glow });
+  if (typeof addLightFlash === 'function') addLightFlash('core', x, y, .5);
+  if (typeof sfxAt === 'function') { sfxAt('glassBreak', x, y, .45, 'fo-shatter'); sfxAt('oreMine', x, y, .4, 'fo-shatter2'); }
+}
+function foShardsStep(dt) {
+  const F = G.finalFight, list = F && F.foShards; if (!list || !list.length) return;
+  for (const s of list) {
+    s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; s.rot += s.vr * dt;
+    s.vz -= 700 * dt; s.z += s.vz * dt;
+    if (s.z <= 0) {   // 落地：彈一下，之後在地上滑一點就停
+      s.z = 0;
+      if (s.bounce < 1 && s.vz < -60) { s.vz = -s.vz * .35; s.bounce++; } else s.vz = 0;
+      s.vx *= .6; s.vy *= .6; s.vr *= .5;
+    }
+  }
+  F.foShards = list.filter(s => s.t < s.T);
+}
+function foDrawShards(ctx) {
+  const F = G.finalFight, list = F && F.foShards; if (!list || !list.length || typeof monsterImage !== 'function') return;
+  const oh = foOreH();
+  ctx.save(); ctx.imageSmoothingEnabled = false;
+  for (const s of list) {
+    const img = monsterImage(s.file); if (!img.complete || !img.naturalWidth) continue;
+    const iw = img.naturalWidth / 3, ih = img.naturalHeight / 3, h = oh / 3, w = iw / ih * h;
+    ctx.globalAlpha = Math.max(0, Math.min(1, (s.T - s.t) / .35));
+    ctx.save(); ctx.translate(s.x, s.y - s.z); ctx.rotate(s.rot);
+    ctx.drawImage(img, s.sx * img.naturalWidth, s.sy * img.naturalHeight, iw, ih, -w / 2, -h / 2, w, h);
+    ctx.restore();
+  }
+  ctx.restore();
 }
 // 黃・溫暖：臨時光源（js/lighting.js 的 buildLights 呼叫）
 function finalOreLightSources() {
@@ -256,7 +315,7 @@ function finalOreLightSources() {
 function finalOresSortables(list) {
   const F = G && G.finalFight; if (!F) return;
   if ((F.foRocks && F.foRocks.length) || (F.foGround && F.foGround.some(g => g.kind === 'freeze'))) list.push({ y: -1e9 + 5, draw: () => foDrawFloor(ctx) });
-  for (const g of F.foGround || []) if (g.kind !== 'wave' && g.kind !== 'acid') list.push({ y: g.y, draw: () => foDrawGroundOre(ctx, g) });
+  for (const g of F.foGround || []) if (g.kind !== 'wave') list.push({ y: g.y, draw: () => foDrawGroundOre(ctx, g) });
 }
 function foDrawFloor(ctx) {
   const F = G.finalFight, R = FINAL_FIGHT.rockfall, now = performance.now() / 1000;
@@ -312,7 +371,9 @@ function foDrawGroundOre(ctx, g) {
 }
 // 正在掉下來的東西（黑幕上面）
 function drawFinalOresFx(ctx) {
-  const F = G.finalFight, R = FINAL_FIGHT.rockfall; if (!F || !F.foRocks || !F.foRocks.length) return;
+  const F = G.finalFight, R = FINAL_FIGHT.rockfall; if (!F) return;
+  foDrawShards(ctx);   // 礦碎掉噴出來的碎塊
+  if (!F.foRocks || !F.foRocks.length) return;
   ctx.save();
   for (const k of F.foRocks) {
     if (k.t < 0) continue;
@@ -323,7 +384,7 @@ function drawFinalOresFx(ctx) {
     }
     if (k.t < R.fall * .35) continue;   // 掉下來的東西：暗處也畫（天花板掉下來的石頭、礦一定要看得到）
     const u = (k.t - R.fall * .35) / (R.fall * .65), z = R.height * (1 - u * u), rot = k.seed + k.t * k.spin;
-    if (k.kind === 'rock') { if (typeof drawRockArt === 'function') drawRockArt(ctx, k.art, k.x, k.y - z, k.size, rot); continue; }
+    if (k.kind === 'rock') { if (typeof drawRockArt === 'function') drawRockArt(ctx, k.art, k.x, k.y - z, k.size * (k.artMul || 1), rot); continue; }
     if (k.kind === 'ore') { foDrawImg(ctx, FO_ORE_ART, k.x, k.y - z, foOreH(), rot * .3); continue; }
     if (k.kind === 'item') {
       const it = typeof itemById === 'function' ? itemById(k.item) : null;

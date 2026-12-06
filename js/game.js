@@ -2427,7 +2427,7 @@ function frame(ts) {
   // 之後一直找不到路回 2 樓，每次找路都把整張地圖搜一遍，遊戲就會一頓一頓的（B56 出過）
   if (hasFloors) for (const a of [G.player, ...(G.towers || []), ...(G.npcs || [])]) if (a && a.floor == null) updateActorFloor(a);
   const cinema = typeof bossCinemaActive === 'function' && bossCinemaActive();   // BOSS 出場演出中：時間停住、溫特不能動（js/boss-cinema.js）
-  if (!menuOpen && !frozen && !cinema) { setFloorCtx(G.player); updatePlayer(sdt * (typeof timeScaleAt === 'function' ? timeScaleAt(G.player.x, G.player.y) : 1)); updateActorFloor(G.player); clearFloorCtx(); autoStairTravel(); holdPickupTick(dt); }   // 對話、商店或轉場時暫停玩家與戰場；走到樓梯盡頭自動上下樓；按住空白鍵連續拾取
+  if (!menuOpen && !frozen && !cinema) { setFloorCtx(G.player); updatePlayer(sdt * (typeof timeScaleAt === 'function' ? timeScaleAt(G.player.x, G.player.y, false, true) : 1)); updateActorFloor(G.player); clearFloorCtx(); autoStairTravel(); holdPickupTick(dt); }   // 對話、商店或轉場時暫停玩家與戰場；走到樓梯盡頭自動上下樓；按住空白鍵連續拾取
   updateFootsteps(!!menuOpen && !mapTransitioning);   // 走路腳步聲：打開選單時停掉（命中頓格很短，不停）；走樓梯、進門換地圖的過場中照樣響，跟樓梯音效一起聽起來才像在走樓梯
   updateCamera();
   if (typeof tutorialFrame === 'function') tutorialFrame(dt);   // 新手教學的動畫提示：畫面變暗、目標發光（暫停中也要跟著畫，js/tutorial.js）
@@ -2472,7 +2472,7 @@ function update(dt) {
   if (G.player) {
     G.player.hitT = Math.max(0, (G.player.hitT || 0) - dt);
     G.player.underAttackT = Math.max(0, (G.player.underAttackT || 0) - dt);
-    setFloorCtx(G.player); updatePlayerAttack(dt * (typeof timeScaleAt === 'function' ? timeScaleAt(G.player.x, G.player.y) : 1)); clearFloorCtx();   // 玩家自動開槍射擊附近可見的怪物（低傷害、吸引仇恨）；照明彈、特殊彈照溫特在幾樓判斷牆（js/pathfinding.js）
+    setFloorCtx(G.player); updatePlayerAttack(dt * (typeof timeScaleAt === 'function' ? timeScaleAt(G.player.x, G.player.y, false, true) : 1)); clearFloorCtx();   // 玩家自動開槍射擊附近可見的怪物（低傷害、吸引仇恨）；照明彈、特殊彈照溫特在幾樓判斷牆（js/pathfinding.js）
   }
   G.damageVignetteT = Math.max(0, (G.damageVignetteT || 0) - dt);
   G.cameraShakeT = Math.max(0, (G.cameraShakeT || 0) - dt);
@@ -2505,10 +2505,10 @@ function update(dt) {
     else if (t.slipDizzyT > 0 && t.hp > 0) { t.moving = false; t.navPath = null; }   // 踩香蕉皮滑去撞到東西：頭暈（js/golden-banana-king.js 倒數）
     else if (t.soothingT > 0 && t.hp > 0 && !t.berserk) t.dir = 'front';   // 疏導中：站定、面向鏡頭（原本的指令保留，施法完繼續）
     else if (!MAP_SAFE && typeof campBedStep === 'function' && campBedStep(t, dt)) {}   // 殘血：走回營地、躺行軍床休息（js/camp-beds.js）
-    else if ((!t.meleeSwing && !t.gunSwing) || t.hp <= 0 || t.berserk) { sentryFireWalker = t; updateSentry(t, dt * (typeof timeScaleAt === 'function' ? timeScaleAt(t.x, t.y) : 1)); sentryFireWalker = null; }   // 時間泥沼：走路變慢
+    else if ((!t.meleeSwing && !t.gunSwing) || t.hp <= 0 || t.berserk) { sentryFireWalker = t; updateSentry(t, dt * (typeof timeScaleAt === 'function' ? timeScaleAt(t.x, t.y, false, true) : 1)); sentryFireWalker = null; }   // 時間泥沼：走路變慢
     avoidAcidPools(t, dt);   // 走出腐蝕池、酸液（阿瓦倫只躲酸液，自己的腐蝕免疫）
     avoidOilFires(t, dt, Math.hypot(t.x - ox, t.y - oy) > .3);    // 被火海推開（js/oil-barrels.js 的火）；這幀有沒有在走
-    animateSentry(t, t.x - ox, t.y - oy, dt * (typeof timeScaleAt === 'function' ? timeScaleAt(t.x, t.y) : 1));
+    animateSentry(t, t.x - ox, t.y - oy, dt * (typeof timeScaleAt === 'function' ? timeScaleAt(t.x, t.y, false, true) : 1));
   }
   clearFloorCtx();
   // 雷德衝撞：舉盾模式下撞到怪物 → 擊退＋少量傷害（有冷卻，避免連續觸發）
@@ -2540,7 +2540,7 @@ function update(dt) {
   if (hasFloors) { for (const t of G.towers) updateActorFloor(t); for (const n of G.npcs) updateActorFloor(n); }   // 走出樓層出入口就換樓層（js/pathfinding.js）
   // 哨兵攻擊
   for (const t of G.towers) {
-    const tdt = dt * (typeof timeScaleAt === 'function' ? timeScaleAt(t.x, t.y) : 1);   // 時間泥沼（js/final-fight.js）：站在裡面的隊員攻擊變慢
+    const tdt = dt * (typeof timeScaleAt === 'function' ? timeScaleAt(t.x, t.y, false, true) : 1);   // 時間泥沼（js/final-fight.js）：站在裡面的隊員攻擊變慢
     const spec = TYPES[t.type];
     if (typeof tickSkillBuffs === 'function') tickSkillBuffs(t, tdt);   // 嚮導技能給的增益倒數（js/guide-skills.js）
     if (t.gsCast && (t.hp <= 0 || t.grabbed || t.grabFall || t.vineCap || t.vineDazeT > 0 || t.eatenBy || t.sleepT > 0 || t.dazeT > 0 || t.frozenT > 0)) cancelGuideCast(t);   // 嚮導詠唱中被打斷：技能取消

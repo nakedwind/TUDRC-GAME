@@ -20,18 +20,20 @@
 // 新增或刪掉數字欄位、改了註解之後，要跑一次 tools/build-boss-fields.py（編輯器的欄位和說明才會跟著更新）
 const FINAL_COLLAPSE = applyBossSettings('FINAL_COLLAPSE', {
   thumb: 'images/捷運車站/pillar_A.png',   // 怪物編輯器列表用的小圖
-  dimTime: 1.5,      // BOSS 打倒後幾秒內慢慢變暗（同時閉上眼睛）
+  dimTime: 3,        // BOSS 打倒後幾秒內慢慢變暗（同時閉上眼睛）
   dimLevel: .65,     // 變多暗（0～1，1＝全黑）
-  sinkAt: .8,        // 打倒後第幾秒開始往下墜
-  sinkTime: 1.8,     // 往下墜要幾秒
+  sinkAt: 1.6,       // 打倒後第幾秒開始往下墜
+  sinkTime: 3.6,     // 往下墜要幾秒
   sinkPx: 80,        // 往下墜多少像素（40＝一格）
-  coreBreakAt: 3,    // 打倒後第幾秒中間的核心破掉
-  collapseAt: 5,     // 打倒後第幾秒倒下表演結束（鏡頭滑回溫特之後才開始崩塌、開始倒數）
+  coreBreakAt: 6,    // 打倒後第幾秒中間的核心破掉
+  chargeTime: 2.8,   // 核心破掉前幾秒開始發出強光（越來越亮、越來越大，最後白光一閃才碎掉）
+  chargeSize: 170,   // 強光最亮時的半徑（像素）
+  collapseAt: 10,    // 打倒後第幾秒倒下表演結束（鏡頭滑回溫特之後才開始崩塌、開始倒數）
   camera: {          // 倒下表演的鏡頭：戰場時間停住、溫特不能動，鏡頭固定在蛇王身上，看完變暗下墜和核心破掉才滑回溫特（js/boss-cinema.js 的共用演出）
     focusUp: 4.5,    // 鏡頭對準蛇王腳下（地上的影子）往上幾格；會再加上往下墜的一半，下墜後整條蛇都在畫面中間
     zoom: 1,         // 鏡頭拉遠倍率（1＝不拉遠，.8＝看到的範圍大 25%）
-    bars: .08,       // 上下黑邊各佔畫面高度的幾成（0＝沒有黑邊）
-    holdAfter: .3,   // 表演演完後多停幾秒才滑回溫特
+    shake: 1.5,      // 表演中畫面一直微微顫抖的大小（像素；核心發強光時會越抖越大）
+    holdAfter: .6,   // 表演演完後多停幾秒才滑回溫特
   },
   time: 90,          // 崩塌開始後幾秒內要搭上捷運，時間到還沒上車＝溫特陣亡
   shake: 1.6,        // 崩塌時畫面一直震動的大小
@@ -91,11 +93,15 @@ function finalCollapseDeathCam() {
   const F = G.finalFight, C = FINAL_COLLAPSE, Cm = C.camera || {}, g = F.pos || finalBossSpotRaw() || ffBodyCenter();   // 蛇王腳下（影子的位置）
   startBossCinema({
     focus: { x: g.x, y: g.y + (C.sinkPx || 0) * .5 - CELL * (Cm.focusUp ?? 4.5) },   // 以腳下為準往上算，跟著下墜的位置一起移：蛇頭到盤起來的身體都在畫面裡
-    tick: dt => { if (F.deathT < C.collapseAt) finalCollapseDyingStep(dt); else F.deathT += dt; finalCollapseFxStep(dt); },
+    tick: dt => {
+      if (F.deathT < C.collapseAt) finalCollapseDyingStep(dt); else F.deathT += dt;
+      finalCollapseFxStep(dt);
+      if (typeof addShake === 'function') addShake((Cm.shake ?? 1.5) * (1 + 2 * fcChargeK()) * fcRand(.7, 1));   // 畫面微微顫抖（核心發強光時抖得更大）
+    },
     done: () => F.deathT >= C.collapseAt && !(F.fcCoreShards && F.fcCoreShards.some(q => q.life > .6)),   // 核心碎片也差不多落地淡掉了
-    holdAfter: Cm.holdAfter ?? .3,
-    zoom: Cm.zoom ?? 1, bars: Cm.bars ?? .08,
-    maxTime: C.collapseAt + 4,
+    holdAfter: Cm.holdAfter ?? .6,
+    zoom: Cm.zoom ?? 1, bars: 0,   // 不要上下黑邊（2026-12-07 使用者要拿掉，固定 0，編輯器草稿裡的舊數字也蓋不過來）
+    maxTime: C.collapseAt + 6,
   });
 }
 // ---- 1. 倒下：變暗、閉眼、下墜、核心破掉（js/final-fight.js 的 updateFinalFight 在 dying 階段每幀呼叫；回傳 true＝倒下演完，開始崩塌）----
@@ -104,12 +110,42 @@ function finalCollapseDyingStep(dt) {
   F.deathT += dt;
   fcCallTrains();   // BOSS 一倒下，列車就開進來停著等溫特
   if (!F.coreBroken && F.deathT >= C.coreBreakAt) fcBreakCore();
-  else if (!F.coreBroken && Math.random() < dt * 5) {   // 核心快撐不住：身上冒小光圈、輕輕震
+  else if (!F.coreBroken && fcChargeK() > 0) {   // 快碎掉了：核心發強光，照亮周圍
+    const c = ffCorePoint(), k = fcChargeK();
+    if (!F.fcCharging) { F.fcCharging = true; if (typeof sfxAt === 'function') sfxAt('corrosionImpact', c.x, c.y, .8, 'fc-charge', 'FINAL_BOSS'); }
+    if (typeof addLightFlash === 'function' && Math.random() < dt * 12) addLightFlash('core', c.x, c.y, .6 + 1.4 * k);
+    if (Math.random() < dt * 8) G.effects.push({ ring: true, x: c.x, y: c.y, r: 90 * (1 - k) + 20, r2: 6, life: .3, life0: .3, color: '#ffffff' });   // 光往核心裡面收
+  } else if (!F.coreBroken && Math.random() < dt * 5) {   // 核心快撐不住：身上冒小光圈、輕輕震
     const c = ffCorePoint();
     G.effects.push({ ring: true, x: c.x + fcRand(-20, 20), y: c.y + fcRand(-20, 20), r: 3, r2: 34, life: .35, life0: .35, color: Math.random() < .5 ? '#ffffff' : '#c78bff' });
     if (typeof addShake === 'function') addShake(2);
   }
   return F.deathT >= C.collapseAt;
+}
+// 核心發強光的進度（0＝還沒開始，1＝快碎掉、最亮）；碎掉後是 0
+function fcChargeK() {
+  const F = G && G.finalFight, C = FINAL_COLLAPSE; if (!F || F.phase !== 'dying' || F.coreBroken) return 0;
+  const t0 = C.coreBreakAt - Math.max(.1, C.chargeTime || 0);
+  return Math.max(0, Math.min(1, (F.deathT - t0) / Math.max(.1, C.chargeTime || 0)));
+}
+// 核心破掉前的強光：白紫色的光暈越來越亮、越來越大，中間一顆刺眼的白點，還有往外射的光芒（畫在黑幕上面）
+function fcDrawCoreCharge(ctx) {
+  const k = fcChargeK(); if (k <= 0) return;
+  const c = ffCorePoint(), now = performance.now() / 1000, e = k * k, R = (FINAL_COLLAPSE.chargeSize || 170) * (.35 + .65 * e) * (1 + .06 * Math.sin(now * 40));
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, R);
+  g.addColorStop(0, `rgba(255,255,255,${(.95 * e).toFixed(3)})`);
+  g.addColorStop(.25, `rgba(235,200,255,${(.75 * e).toFixed(3)})`);
+  g.addColorStop(.6, `rgba(180,110,255,${(.35 * e).toFixed(3)})`);
+  g.addColorStop(1, 'rgba(150,80,255,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c.x, c.y, R, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = Math.min(1, e * 1.2); ctx.strokeStyle = '#ffffff'; ctx.lineCap = 'round';   // 往外射的光芒，慢慢轉
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * Math.PI * 2 + now * .8, L = R * (.9 + .5 * Math.sin(now * 9 + i * 2.1));
+    ctx.lineWidth = 2 + 3 * e; ctx.beginPath(); ctx.moveTo(c.x + Math.cos(a) * R * .12, c.y + Math.sin(a) * R * .12); ctx.lineTo(c.x + Math.cos(a) * L, c.y + Math.sin(a) * L); ctx.stroke();
+  }
+  ctx.restore();
 }
 // 中間的核心破掉：只有核心（兩條蛇還在）
 function fcBreakCore() {
@@ -121,7 +157,8 @@ function fcBreakCore() {
     const a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 200, L = .6 + Math.random() * .9;
     G.effects.push({ coreMote: true, dark: Math.random() < .3, x: c.x, y: c.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 50, r: 2 + Math.random() * 3, life: L, life0: L, drag: 2 });
   }
-  if (typeof addLightFlash === 'function') addLightFlash('core', c.x, c.y, 2);
+  if (typeof addLightFlash === 'function') addLightFlash('core', c.x, c.y, 3);
+  F.fcWhite = .35;   // 碎掉的瞬間：整個畫面白光一閃（drawFinalCollapseFx 畫）
   if (typeof addShake === 'function') addShake(12);
   if (typeof sfxAt === 'function') { sfxAt('glassBreak3', c.x, c.y, 1, 'fc-core'); sfxAt('corrosionImpact', c.x, c.y, .7, 'fc-core2', 'FINAL_BOSS'); sfxAt('oreMine', c.x, c.y, .8, 'fc-core3'); }
   fcCoreShatter();
@@ -300,7 +337,7 @@ function fcPlanRock() {
     else { const ang = Math.random() * Math.PI * 2, d = fcRand(C.rockNear[0], C.rockNear[1]) * CELL; x = a.x + Math.cos(ang) * d; y = a.y + Math.sin(ang) * d * .8; }
     if (!foSpotOk(x, y) || fcOnTrainCell(x, y)) continue;   // 列車車廂裡不會掉（車頂擋著）
     (F.foRocks = F.foRocks || []).push({ x, y, kind: 'rock', t: -fcRand(.1, .5), seed: Math.random() * 9, spin: (Math.random() * 2 - 1) * 4,
-      art: ROCK_ART.small[Math.floor(Math.random() * ROCK_ART.small.length)], size: R.size * fcRand(.9, 1.25) });
+      art: ffFallRockPick(), artMul: FF_FALL_ROCK_ART.mul, size: R.size * fcRand(.9, 1.25) });   // 大張的落石圖（js/final-fight.js 的 FF_FALL_ROCK_ART）
     return;
   }
 }
@@ -728,7 +765,9 @@ function fcDrawPile(ctx, p) {
 // 黑幕上面（世界座標）：柱子的影子預告、掉下來中的柱子和砸 BOSS 的大石塊、指向列車的箭頭（js/final-fight.js 的 drawFinalFightFx 呼叫）
 function drawFinalCollapseFx(ctx) {
   const F = G && G.finalFight; if (!F) return;
+  fcDrawCoreCharge(ctx);   // 核心破掉前的強光
   fcDrawCoreShards(ctx);   // 核心碎片（倒下階段就開始飛）
+  if (F.fcWhite > 0 && typeof cam !== 'undefined') { ctx.save(); ctx.globalAlpha = Math.min(1, F.fcWhite / .35) * .85; ctx.fillStyle = '#ffffff'; ctx.fillRect(cam.x - 50, cam.y - 50, viewW() + 100, viewH() + 100); ctx.restore(); }   // 核心碎掉的白光一閃
   if (!F.fcPillars) return;
   const now = performance.now() / 1000;
   ctx.save();
@@ -805,6 +844,7 @@ function drawFinalCollapseHud(ctx, cv) {
 function finalCollapseFxStep(dt) {
   const F = G && G.finalFight; if (!F) return;
   fcCoreShardsStep(dt);   // 核心碎片（倒下階段就開始飛）
+  if (F.fcWhite > 0) F.fcWhite -= dt;   // 核心碎掉的白光一閃慢慢退掉
   if (!F.fcPillars) return;
   fcBossRocksStep(dt);
 }

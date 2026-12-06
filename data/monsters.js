@@ -2061,7 +2061,7 @@ const BOSS_SETTINGS_DEFAULT = {
     ]
   },
   "FINAL_FIGHT": {
-    "hp": 10000,
+    "hp": 18000,
     "crystals": 1000,
     "crackAt": 0.8,
     "platform": [
@@ -2093,7 +2093,7 @@ const BOSS_SETTINGS_DEFAULT = {
       "roar": 1.2,
       "count": 6,
       "r": 100,
-      "spread": 20,
+      "spread": 10,
       "grow": 0.8,
       "life": 9,
       "tick": 0.5,
@@ -2130,8 +2130,8 @@ const BOSS_SETTINGS_DEFAULT = {
       ],
       "fall": 1.25,
       "height": 940,
-      "size": 2.5,
-      "radius": 50,
+      "size": 5,
+      "radius": 100,
       "playerDamage": 16,
       "sentryDamage": 20,
       "monsterDamage": 60,
@@ -2140,7 +2140,7 @@ const BOSS_SETTINGS_DEFAULT = {
       "rare": 0.15,
       "special": 0.3,
       "oreShards": 3,
-      "oreSize": 56,
+      "oreSize": 112,
       "quake": 9,
       "landShake": 6
     },
@@ -2154,26 +2154,28 @@ const BOSS_SETTINGS_DEFAULT = {
         1
       ],
       "burn": 5,
-      "blast": 2.5,
+      "blast": 5,
       "blastEnemy": 120,
       "blastSentry": 30,
       "blastPlayer": 25,
-      "fire": 2,
+      "fire": 4,
       "fireLife": 3,
       "fireDps": 10,
       "vineLife": 8,
       "vines": 4,
-      "vineNear": 2,
-      "wave": 6,
+      "vineNear": 4,
+      "vineHold": 2,
+      "vineThrowAfter": 1.5,
+      "wave": 12,
       "wavePush": 2.5,
       "waveDamage": 5,
-      "acid": 3,
+      "acid": 6,
       "acidLife": 8,
       "acidDps": 8,
       "light": 8,
-      "lightR": 5,
+      "lightR": 10,
       "freeze": 4,
-      "freezeR": 3
+      "freezeR": 6
     },
     "intro": {
       "dark": 2.4,
@@ -2337,10 +2339,14 @@ const BOSS_SETTINGS_DEFAULT = {
       "damage": 24
     },
     "pMoth": {
-      "warn": 1,
-      "speed": 360,
-      "len": 12,
-      "every": 0.35
+      "orbit": 2.5,
+      "orbitSpeed": 0.7,
+      "hoverSpeed": 150,
+      "fly": 1.2,
+      "warn": 1.6,
+      "time": 1.2,
+      "puffs": 16,
+      "radius": 5
     },
     "pRat": {
       "warn": 0.9,
@@ -2389,7 +2395,8 @@ const BOSS_SETTINGS_DEFAULT = {
         1,
         2
       ],
-      "eggPush": 170
+      "eggPush": 170,
+      "surgePush": 0.5
     },
     "pFishK": {
       "hops": 2,
@@ -2455,18 +2462,20 @@ const BOSS_SETTINGS_DEFAULT = {
     }
   },
   "FINAL_COLLAPSE": {
-    "dimTime": 1.5,
+    "dimTime": 3,
     "dimLevel": 0.65,
-    "sinkAt": 0.8,
-    "sinkTime": 1.8,
+    "sinkAt": 1.6,
+    "sinkTime": 3.6,
     "sinkPx": 80,
-    "coreBreakAt": 3,
-    "collapseAt": 5,
+    "coreBreakAt": 6,
+    "chargeTime": 2.8,
+    "chargeSize": 170,
+    "collapseAt": 10,
     "camera": {
       "focusUp": 4.5,
       "zoom": 1,
-      "bars": 0.08,
-      "holdAfter": 0.3
+      "shake": 1.5,
+      "holdAfter": 0.6
     },
     "time": 90,
     "shake": 1.6,

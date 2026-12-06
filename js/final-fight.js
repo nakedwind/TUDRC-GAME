@@ -26,10 +26,10 @@ const FINAL_FIGHT = applyBossSettings('FINAL_FIGHT', {
   range: 20,   // 攻擊範圍（格）：離蛇王（影子的位置）超過這麼遠的人不會被當成目標（蛇王自己的招、幻影 BOSS、叫菁英都照這個）
   attackEvery: [9, 14],   // 蛇王自己（紫晶彈幕、毒液池、時間泥沼、落石）每隔幾秒出一招（最短～最長）；主要的攻擊是叫幻影 BOSS（phantom）
   volley: { warn: .9, count: 7, spread: .9, speed: 240, damage: 12, r: 12, life: 3.5, size: .6 },   // 紫晶彈幕：預告秒數、幾顆、扇形張開多寬（弧度）、飛行速度、傷害（再乘難度）、碰撞半徑、飛幾秒消失、紫晶圖放大幾倍（圖是 images/碎片鑰匙/ 的紫色碎片，每顆隨機挑一張；1＝原圖大小）
-  venom: { chance: .3, roar: 1.2, count: 6, r: 100, spread: 20, grow: .8, life: 9, tick: .5, damage: 6, mobDamage: 10 },   // 毒液池：蛇王自己出招時選這招的機率（0～1，其他時候出紫晶彈幕）、大叫幾秒後毒液才冒出來、一次幾灘（全部隨機散在蛇王附近）、每灘多大（橫向半徑像素，上下是一半多）、散在蛇王幾格內、冒出來要幾秒（這段只是預告不扣血）、毒液留幾秒、站在裡面每隔幾秒扣一次血、每次扣溫特和隊員多少（再乘難度）、每次扣怪物多少（怪物自己人也會被毒到，蛇王本人不會）
+  venom: { chance: .3, roar: 1.2, count: 6, r: 100, spread: 10, grow: .8, life: 9, tick: .5, damage: 6, mobDamage: 10 },   // 毒液池：蛇王自己出招時選這招的機率（0～1，其他時候出紫晶彈幕）、大叫幾秒後毒液才冒出來、一次幾灘（全部隨機散在蛇王附近）、每灘多大（橫向半徑像素，上下是一半多）、散在蛇王幾格內、冒出來要幾秒（這段只是預告不扣血）、毒液留幾秒、站在裡面每隔幾秒扣一次血、每次扣溫特和隊員多少（再乘難度）、每次扣怪物多少（怪物自己人也會被毒到，蛇王本人不會）
   slow: { chance: .25, roar: 1, count: 4, r: 312, spread: 4.8, grow: 1, life: 10, scale: .4, fast: .4, fastScale: 1.6, mobs: 1, trail: .12, tickSlowRate: .55, tickFade: .25 },   // 時間泥沼（藍色＝變慢、紫色＝變快）：蛇王自己出招時選這招的機率（0～1，先抽這招、沒抽到才抽毒液池和其他招）、叫完幾秒後泥沼才出現、一次幾圈（第一圈在目標腳下，其他散在附近）、每圈多大（橫向半徑像素，上下是一半多）、散在目標幾格內、浮現要幾秒（這段只是預告還不會變慢）、留幾秒、藍色泥沼裡時間變成幾倍速（.4＝剩四成速度：走路、攻擊、特效、子彈、落石都變慢）、每次出招是紫色快速泥沼的機率（0～1）、紫色泥沼裡時間變成幾倍速（1.6＝快六成：大家都變快，落石也掉得更快）、怪物也會變慢嗎（1＝會、0＝只有溫特和隊員變慢）、溫特在裡面每隔幾秒留一個殘影、溫特站在藍色泥沼裡的滴答聲放慢成幾倍速（.55＝拉慢、聲音也低一點；紫色泥沼照原速播）、走進走出時滴答聲淡入淡出幾秒（音檔、音量在音效編輯器的 timeTickSlow／timeTickFast）
-  rockfall: { chance: .45, roar: 1.2, shake: 16, count: 24, aimed: 5, near: 1.5, far: 7, delay: [.1, 2.4], fall: 1.25, height: 480, size: 2, radius: 48, playerDamage: 16, sentryDamage: 20, monsterDamage: 60, ore: .15, item: .12, rare: .15, special: .3, oreShards: 3, oreSize: 56, quake: 9, landShake: 6 },   // 落石大叫（js/final-ores.js）：蛇王自己出招時選這招的機率（0～1，最先抽）、大叫幾秒後才開始掉、畫面震多大、一次掉幾顆、其中幾顆瞄準我方站的地方、其他落在我方附近幾～幾格、每顆再晚幾秒掉（最短～最長，錯開）、影子出現到砸下來幾秒、從多高掉（像素）、石頭圖放大幾倍（葫蘆猴王的落石是 1 左右）、砸到的範圍（像素）、砸到溫特扣多少、砸到隊員扣多少、砸到怪物扣多少（不分敵我，蛇王本人不會）；沒瞄準人的那幾顆：有幾成是異質礦（落地碎掉、噴出碎片可以撿）、幾成是補給（急救包、杏仁水）、補給裡有幾成是稀有的異質急救包、幾成是特殊礦（種類和效果在下面 oreFx）、異質礦碎掉噴出幾顆碎片、異質礦和特殊礦的圖畫多高（像素）、落石掉下來的整段時間畫面一直搖多大（地震感，最大 16）、每顆砸到地上再震一下多大
-  oreFx: { weights: [1, 1, 1, 1, 1, 1], burn: 5, blast: 2.5, blastEnemy: 120, blastSentry: 30, blastPlayer: 25, fire: 2, fireLife: 3, fireDps: 10, vineLife: 8, vines: 4, vineNear: 2, wave: 6, wavePush: 2.5, waveDamage: 5, acid: 3, acidLife: 8, acidDps: 8, light: 8, lightR: 5, freeze: 4, freezeR: 3 },   // 特殊礦（碎片的圖）：抽到哪一種的比重（橘・熾熱、綠・力量、藍・遺憾、黑・漆黑、黃・溫暖、紫・寂靜）；橘：落地燒幾秒後爆炸、爆炸範圍（格）、炸怪物／隊員／溫特各扣多少、爆炸後的火海多大（格）、燒幾秒、每秒燙多少；綠：礦和絲瓜藤留幾秒、旁邊長出幾條藤、長在幾格內（碰到藤會被抓起來，跟絲瓜女王的一樣）；藍：碎掉激起浪花推多遠的人（格）、把人推開幾格、浪花打到扣多少；黑：碎掉的腐蝕液多大（半徑幾格，3＝寬 6 格）、留幾秒、站在裡面每秒扣多少（怪物不會被腐蝕）；黃：變成光源亮幾秒、照多大（格）；紫：時間凍結圈留幾秒、多大（半徑幾格），圈裡的怪物和幻影 BOSS 全部停住（我方照常）
+  rockfall: { chance: .45, roar: 1.2, shake: 16, count: 24, aimed: 5, near: 1.5, far: 7, delay: [.1, 2.4], fall: 1.25, height: 480, size: 5, radius: 100, playerDamage: 16, sentryDamage: 20, monsterDamage: 60, ore: .15, item: .12, rare: .15, special: .3, oreShards: 3, oreSize: 112, quake: 9, landShake: 6 },   // 落石大叫（js/final-ores.js）：蛇王自己出招時選這招的機率（0～1，最先抽）、大叫幾秒後才開始掉、畫面震多大、一次掉幾顆、其中幾顆瞄準我方站的地方、其他落在我方附近幾～幾格、每顆再晚幾秒掉（最短～最長，錯開）、影子出現到砸下來幾秒、從多高掉（像素）、石頭圖放大幾倍（葫蘆猴王的落石是 1 左右）、砸到的範圍（像素）、砸到溫特扣多少、砸到隊員扣多少、砸到怪物扣多少（不分敵我，蛇王本人不會）；沒瞄準人的那幾顆：有幾成是異質礦（落地碎掉、噴出碎片可以撿）、幾成是補給（急救包、杏仁水）、補給裡有幾成是稀有的異質急救包、幾成是特殊礦（種類和效果在下面 oreFx）、異質礦碎掉噴出幾顆碎片、異質礦和特殊礦的圖畫多高（像素）、落石掉下來的整段時間畫面一直搖多大（地震感，最大 16）、每顆砸到地上再震一下多大
+  oreFx: { weights: [1, 1, 1, 1, 1, 1], burn: 5, blast: 5, blastEnemy: 120, blastSentry: 30, blastPlayer: 25, fire: 4, fireLife: 3, fireDps: 10, vineLife: 8, vines: 4, vineNear: 4, vineHold: 2, vineThrowAfter: 1.5, wave: 12, wavePush: 2.5, waveDamage: 5, acid: 6, acidLife: 8, acidDps: 8, light: 8, lightR: 10, freeze: 4, freezeR: 6 },   // 特殊礦（碎片的圖）：抽到哪一種的比重（橘・熾熱、綠・力量、藍・遺憾、黑・漆黑、黃・溫暖、紫・寂靜）；橘：落地燒幾秒後爆炸、爆炸範圍（格）、炸怪物／隊員／溫特各扣多少、爆炸後的火海多大（格）、燒幾秒、每秒燙多少；綠：礦和絲瓜藤留幾秒、旁邊長出幾條藤、長在幾格內（碰到藤會被抓起來，跟絲瓜女王的一樣）、被抓到半空中最久吊幾秒、甩人的藤吊幾秒後甩出去（這兩格只管綠礦的藤，絲瓜女王本人照她自己那頁；落地後躺著暈的秒數照垂吊藤蔓）；藍：碎掉激起浪花推多遠的人（格）、把人推開幾格、浪花打到扣多少；黑：礦留在地上、旁邊的腐蝕液多大（半徑幾格，3＝寬 6 格）、留幾秒（時間到礦才碎掉）、站在裡面每秒扣多少（怪物不會被腐蝕）；黃：變成光源亮幾秒、照多大（格）；紫：時間凍結圈留幾秒（時間到礦才碎掉）、多大（半徑幾格），圈裡的我方（溫特、隊員）全部停住（怪物、幻影 BOSS 照常動）
   intro: { dark: 2.4, eyes: 1.6, back: 1.4, gather: 3, roar: 1.4 },
   pillar: { hp: 5000, crackAt: [.8, .55, .3], grayLv: [.2, .32, .45], purpleLv: [.08, .13, .18], crackShake: 18, crackFlash: .12, hitGlitch: .12, glitch: 1, shatter: 1.6, blinks: 3, blinkTime: 1.3, oreGlow: .85, oreGlowPulse: .35, oreGlowBlur: 14, oreGlowLight: 110 },   // 大廳的核心柱（js/final-pillar.js；地圖上擺了 pillar_core01 才有）：血量（再乘難度的 BOSS 血量倍率）、血剩幾成時畫面裂開第 1／2／3 階段（一到就瞬間出現裂痕 Crack01～03＋震動，核心柱也同時換圖：第 1 階段 pillar_core02、第 2 階段起 pillar_core03）、每一階段畫面變灰多少（0～1）、每一階段變紫多少（0～1）、裂開那一下畫面震多大、裂開那一下白閃幾秒、被打到時閃一下錯位的機率（再乘打掉幾成）、打破時畫面錯位幾秒、畫面碎成玻璃飛走幾秒、閃黑幾次、閃黑總共幾秒（之後蛇王出現大吼，秒數照 intro 的 roar）、柱子上露出來的紫色礦發光多亮（0＝不發光，1＝最亮）、一明一暗呼吸的幅度（0＝不閃，1＝會暗到全黑）、礦外面那圈紫光暈多大（像素）、紫光照亮周圍多遠（半徑像素，核心露越多照越遠）   // 登場表演各段秒數：熄燈、蛇眼、燈亮回來、碎片倒飛聚合、大吼
   eyeDark: [182, 81],   // 深色蛇的眼睛在原圖上的位置（像素，311×342 的圖）
@@ -48,12 +48,12 @@ const FINAL_FIGHT = applyBossSettings('FINAL_FIGHT', {
   pCap: { count: 3, spread: .38, range: 6, speed: 300, r: 30, damage: 14, size: 1 },   // 幻影順順宮主：一次丟幾頂宮帽、張開多寬（弧度）、飛出去幾格再回來、飛行速度、打中範圍（像素）、傷害（再乘難度）、帽子大小（1＝跟順順宮主丟的帽子一樣大：小宮帽 × 順順宮主的 capSpread.scale）
   pBanana: { warn: 1.4, peels: 6, bossHeal: 300, bossHealChance: .4 },   // 幻影金蕉大王（用金蕉大王原本的法術，效果照「金蕉大王」那頁；魔法陣大小也照那頁）：舉杖後幾秒敲下去生效、香蕉皮雨灑幾片、補血時幫蛇王補多少 HP（不管蛇王離多遠）、蛇王受傷時每次施法選補血的機率（0～1）
   pGourd: { rise: .5, follow: 1.4, lock: .5, fall: .35, chase: 150, radius: 80, damage: 24 },   // 幻影葫蘆猴王：跳上天幾秒、影子跟著目標跑幾秒、鎖定後停幾秒、砸下來幾秒、影子追人的速度、壓到的範圍（像素）、傷害（再乘難度）
-  pMoth: { warn: 1, speed: 360, len: 12, every: .35 },   // 幻影人面蝶后（用人面蝶后原本的鱗粉霧：吸滿會中毒、混亂、睡著）：飛行路線預告幾秒、飛行速度、飛多長（格）、每隔幾秒灑一團鱗粉
+  pMoth: { orbit: 2.5, orbitSpeed: .7, hoverSpeed: 150, fly: 1.2, warn: 1.6, time: 1.2, puffs: 16, radius: 5 },   // 幻影人面蝶后（跟人面蝶后本體一樣不衝刺：在蛇王旁邊繞圈飛，張開翅膀預告後大範圍撒鱗粉；鱗粉吸滿會中毒、混亂、睡著）：繞圈半徑（格）、繞圈多快（每秒轉幾弧度）、飛行速度（像素／秒）、出現後先飛幾秒才撒、張開翅膀預告幾秒、撒完要幾秒、撒幾團、撒粉範圍半徑（格）
   pRat: { warn: .9, stay: .7, r: 36, damage: 16, each: 2, gap: .35, fly: [2, 3.5], up: 260, wallDamage: 6 },   // 幻影花蓮老鼠王：地面隆起幾秒後拳頭衝出來、拳頭停幾秒、範圍（像素）、傷害（再乘難度）、每個目標幾拳、間隔幾秒、被揍飛幾格（最近～最遠）、往上拋多高、撞牆扣多少
   sigil: { size: 360, time: 2, spin: 0, flat: .5, alpha: .9, glow: 1 },   // 召喚時地上的時間魔法陣（images/森林/forest_time_circle.png）：寬幾像素、留幾秒、每秒轉幾圈（0＝不轉）、壓扁成幾成高（貼在地板上）、最亮時的不透明度、發光強度（0＝不發光；也會照亮附近的地板）
   waterChance: .6,   // 大廳淹水時，召喚的幻影有幾成機會是水中幻影（巨大比基尼小丑魚、魚頭王；只在淹水時出現）
   pMilk: { warn: 1.2, count: 3, r: 40, damage: 16, chain: 2, wind: .6, speed: 340, dist: 8, hitDamage: 20, knock: 2.5 },   // 幻影虱目魚王（在陸地上，跟其他陸地幻影一起輪流出現）：先連續衝撞，再吐東西。吐的東西落點紅圈幾秒後砸下來、一次吐幾個、範圍（像素）、傷害（再乘難度）；衝撞：一次連衝幾下、每下衝之前蓄力幾秒、衝的速度（像素／秒）、一下衝幾格、撞到人的傷害（再乘難度）、撞飛幾格；走路的震動照「虱目魚王」的 stepShake
-  pClown: { hops: 3, crouch: .35, air: .75, height: 170, gap: .9, radius: 110, damage: 18, eggs: [1, 2], eggPush: 170 },   // 幻影巨大比基尼小丑魚（只在水裡、不會離開原地）：原地連跳幾下、每下先蹲幾秒、在空中幾秒、跳多高（像素）、落水後停幾秒再跳、落水砸到的範圍（像素）、傷害（再乘難度）、每次落水生幾顆大顆魚卵（最少～最多；魚卵的爆炸照「巨大比基尼小丑魚」那頁的 bigEgg）、魚卵被水花沖開的速度（像素／秒）；落水的大水花溢上岸照「巨大比基尼小丑魚」那頁 surge 的 dive
+  pClown: { hops: 3, crouch: .35, air: .75, height: 170, gap: .9, radius: 110, damage: 18, eggs: [1, 2], eggPush: 170, surgePush: .5 },   // 幻影巨大比基尼小丑魚（只在水裡、不會離開原地）：原地連跳幾下、每下先蹲幾秒、在空中幾秒、跳多高（像素）、落水後停幾秒再跳、落水砸到的範圍（像素）、傷害（再乘難度）、每次落水生幾顆大顆魚卵（最少～最多；魚卵的爆炸照「巨大比基尼小丑魚」那頁的 bigEgg）、魚卵被水花沖開的速度（像素／秒）、落水的大水花推人和拉人的力道是巨大比基尼小丑魚的幾倍（.5＝一半；溢上岸的範圍照「巨大比基尼小丑魚」那頁 surge 的 dive）
   pFishK: { hops: 2, hopSecs: .9, hopHeight: 130, hopDist: [3, 6], reach: 7, shore: 2, jumpSecs: .8, jumpHeight: 160, aim: 1, beam: .8, sweep: .9, width: 40, len: 12, damage: 18, knock: 3, toWater: 70, stay: .5 },   // 幻影魚頭王：先在水裡海豚跳幾下、每下幾秒、跳多高（像素）、每下跳多遠（最少～最多格）；再跳上岸（高台）：最遠跳幾格、落腳處離水幾格內、跳上去幾秒、跳多高；扇形預警幾秒、水柱掃過去要幾秒、掃多寬（弧度）、水柱寬（像素）、最遠幾格、傷害（再乘難度）、把人沖開幾格、沖的方向最多往水池那邊偏幾度（把人沖下水）、噴完在岸上停幾秒才跳回水裡；落水的溢水大小照「魚頭王」那頁的 surge
   floodMobs: { count: 4 },   // 淹水時從水裡生出幾隻水中怪物（魚頭君、虱目魚小子、比基尼小丑魚…；退水時沒打完的消失）   // 幻影花蓮老鼠王：地面隆起幾秒後拳頭衝出來、拳頭停幾秒、範圍（像素）、傷害（再乘難度）、每個目標幾拳、一拳接一拳間隔幾秒   // 幻影絲瓜女王：出現後幾秒踏地、藤蔓預告幾秒、藤蔓範圍（像素）、傷害（再乘難度）、留幾秒才消失（地板裂開後改成垂下傳送藤蔓）
   hissEvery: [8, 15],   // 打蛇王時每隔幾秒叫一聲（最短～最長；音檔在音效編輯器的「打蛇王時偶爾叫」）
@@ -182,6 +182,7 @@ function ffStartFight() {
 function updateFinalFight(dt) {
   const F = G.finalFight; if (!F || G.over) return;
   ffEnsureFloodCells();   // 從「淹水區」圖算出會淹水的格子（圖載入好之前每幀試一次）
+  if (['dying', 'dead', 'collapse', 'escaped'].includes(F.phase)) ffDeathDrain();   // 蛇王倒下（之後的大廳崩塌、逃出去也算，js/final-collapse.js）：水直接退掉、不再淹水
   if (F.phase === 'wait' && typeof finalPillarShieldStep === 'function') finalPillarShieldStep(dt);   // 波次中：核心柱防護罩被打中的閃光（js/final-pillar.js）
   if (F.phase === 'pillar') { if (typeof finalPillarStep === 'function') finalPillarStep(dt); return; }   // 打核心柱（js/final-pillar.js）
   if (F.phase === 'shatter' && !(typeof bossCinemaActive === 'function' && bossCinemaActive())) { if (typeof fpStartFight === 'function') fpStartFight(); }   // 保險：碎掉的表演被提早收掉
@@ -419,9 +420,9 @@ function ffDrawVenoms(ctx) {
 // ---- 時間泥沼：蛇王叫一聲 → 目標腳下和附近浮現時鐘魔法陣，站在裡面的人時間變慢 ----
 // 變慢的範圍：溫特（走路、衝刺、開槍）、隊員（走路、攻擊）、怪物（走路、攻擊；設定 mobs）、
 // 一般特效和子彈（火花、碎屑、灰塵……飛進泥沼就慢下來）、蛇王的落石、幻影的落石和珍珠、毒液池
-// 別的程式要問「這一點的時間是幾倍速」就呼叫 timeScaleAt(x, y, mob)：沒有泥沼＝1
-function timeScaleAt(x, y, mob) {
-  if (mob && typeof foFrozenAt === 'function' && foFrozenAt(x, y)) return 0;   // 紫色寂靜礦的時間凍結圈：怪物完全停住（js/final-ores.js）
+// 別的程式要問「這一點的時間是幾倍速」就呼叫 timeScaleAt(x, y, mob, ally)：沒有泥沼＝1；mob＝怪物、ally＝溫特或隊員（寂靜礦凍結圈只停我方）
+function timeScaleAt(x, y, mob, ally) {
+  if (ally && typeof foFrozenAt === 'function' && foFrozenAt(x, y)) return 0;   // 紫色寂靜礦的時間凍結圈：我方（溫特、隊員；呼叫時 ally＝true）完全停住，怪物照常動（js/final-ores.js）
   const F = G && G.finalFight, rw = F && F.rw && F.rw.slowK != null ? F.rw.slowK : 1;   // 時間倒帶發動前：全場（溫特、隊員、怪物、特效）慢慢變慢
   const list = F && F.slows; if (!list || !list.length) return rw;
   const S = FINAL_FIGHT.slow; if (mob && !S.mobs) return rw;
@@ -767,6 +768,11 @@ const FF_ROCK_ART = {
   big: ['rock-big-01', 'rock-big-02', 'rock-medium-01', 'rock-medium-02'].map(n => 'images/item-obstacle/' + n + '.png'),
   small: ['rock-medium-01', 'rock-small-01', 'rock-small-02', 'rock-small-03'].map(n => 'images/item-obstacle/' + n + '.png'),
 };
+// 蛇王落石大叫（js/final-ores.js）、崩塌逃脫（js/final-collapse.js）砸人的落石：專用的大張圖（images/破損建築/snake-rock-01～03.png）
+// 原本用 24×18 的小碎石圖放大 5 倍，像素顆粒太粗；這組直接畫成大約 5 倍解析度，畫的時候乘 mul 縮回原本的大小（落石大小照舊由 rockfall.size 決定）
+// 圖是 tools/make-snake-rocks.py 產生的，要改樣子就改那支再跑一次
+const FF_FALL_ROCK_ART = { files: [1, 2, 3].map(i => 'images/破損建築/snake-rock-0' + i + '.png'), mul: .18 }   // mul：原本小碎石實際有畫的寬度 ÷ 新圖的寬度;
+const ffFallRockPick = () => FF_FALL_ROCK_ART.files[Math.floor(Math.random() * FF_FALL_ROCK_ART.files.length)];
 // 紫晶彈幕的圖：images/碎片鑰匙/ 的紫色碎片（每顆隨機挑一張）
 const FF_VOLLEY_ART = ['black', 'burning', 'power', 'pure', 'warm'].map(n => 'images/碎片鑰匙/' + n + '-shard-purple.png');
 // 畫一顆落石／地上的碎石（x, y＝石頭底部中央）
@@ -944,9 +950,10 @@ function ffCliffStep() {
   if (typeof computeFlow === 'function') computeFlow();
   for (const a of [...(G.towers || []), ...(G.npcs || [])]) { a.navPath = null; a.navGoal = null; a.navFailed = false; }
 }
-// 水滿溢出來（js/pool-surge.js）碰到裂縫懸崖：淹水時「🪨 裂開後擋路」那排暫時不是牆（划得過去），
-// 但懸崖石壁上不畫水（不然白色浪花會畫在石壁上，看起來像破圖）；水會跳過石壁，照樣溢上高台推開上面的人
-function poolSurgeBlockedCell(c, r) {
+// 水滿溢出來（js/pool-surge.js）碰到裂縫懸崖：「🪨 裂開後擋路」那排有時候算牆（例如水正在退、懸崖又變回牆），
+// 原本溢水碰到牆就整格不畫，石壁那一段會是乾的、水的邊緣被切成直角，看起來像破圖；
+// 這裡說「懸崖石壁的格子就算是牆，水也流得過去、也要畫上水」，水照樣一路溢上高台推開上面的人
+function poolSurgePassCell(c, r) {
   const F = G && G.finalFight; if (!F || !F.cracked) return false;
   return ffAddedWalls.has(c + ',' + r);
 }
@@ -1299,7 +1306,7 @@ function ffPhantomStep(dt) {
       }
     }
   }
-  for (const ph of F.phantoms) ffPhantomTick(ph, typeof foFrozenAt === 'function' && ph.x != null && foFrozenAt(ph.x, ph.y) ? 0 : dt);   // 站在紫色寂靜礦的凍結圈裡的幻影：停住（js/final-ores.js）
+  for (const ph of F.phantoms) ffPhantomTick(ph, dt);   // 幻影不受紫色寂靜礦的凍結圈影響（凍結圈只停我方）
   F.phantoms = F.phantoms.filter(ph => !ph.gone);
   ffPearlsStep(dt);
   ffRootsStep(dt);
@@ -1325,9 +1332,9 @@ function ffSummon(kind, opt = {}) {
 // 幻影要站在哪裡（照種類）：算好放進 ph.x、ph.y；找不到地方回傳 false
 function ffPhantomPlace(ph, who) {
   const kind = ph.kind;
-  if (FF_BY_BOSS.includes(kind)) { if (!ffPlaceByBoss(ph)) return false; }   // 金蕉大王、絲瓜女王：站在蛇王旁邊放大範圍的招
+  if (FF_BY_BOSS.includes(kind)) { if (!ffPlaceByBoss(ph)) return false; }   // 金蕉大王、絲瓜女王、人面蝶后：在蛇王旁邊放大範圍的招
   else if (FF_WATER_KINDS.includes(kind)) { if (!ffSummonPlace3(ph, who)) return false; }   // 水中幻影：從目標附近的深水冒出來
-  else if (['cap', 'banana', 'gourd', 'moth', 'rat'].includes(kind)) { if (!ffSummonPlace2(ph, who)) return false; }   // 第二批：各自的出現位置
+  else if (['cap', 'banana', 'gourd', 'rat'].includes(kind)) { if (!ffSummonPlace2(ph, who)) return false; }   // 第二批：各自的出現位置
   else if (kind === 'bird') {   // 從目標旁邊 dist 格外面衝過來：找一個中間沒有牆的方向
     const B = FINAL_FIGHT.pBird; let best = null;
     for (let k = 0; k < 16; k++) {
@@ -1359,7 +1366,7 @@ function ffPhantomPlace(ph, who) {
 }
 // ---- 金蕉大王、絲瓜女王：站在蛇王旁邊放招 ----
 // 金蕉大王的魔法陣（半徑 BANANA_EMPEROR.circle 格）、絲瓜女王的藤蔓本來就是大範圍的招，不用走到目標旁邊，跟在蛇王左右就好
-const FF_BY_BOSS = ['banana', 'loofah'];
+const FF_BY_BOSS = ['banana', 'loofah', 'moth'];   // 人面蝶后：在蛇王旁邊飛、大範圍撒粉（跟本體一樣，不衝向目標）
 function ffPlaceByBoss(ph) {
   const F = G.finalFight, c = F && F.pos; if (!c) return false;
   const [d0, d1] = FINAL_FIGHT.phantom.byBoss || [2.5, 4];
@@ -1425,10 +1432,6 @@ function ffPullNearBoss(ph, who) {
   const R = (FINAL_FIGHT.phantom.near || 999) * CELL, dx = ph.x - c.x, dy = ph.y - c.y, d = Math.hypot(dx, dy);
   if (d <= R) return;
   ph.x = c.x + dx / d * R; ph.y = c.y + dy / d * R;
-  if (ph.kind === 'moth' && who) {   // 人面蝶后：起點拉回來之後，重新對準目標飛過去（飛過目標再飛半段）
-    const vx = who.x - ph.x, vy = who.y - ph.y, L = Math.hypot(vx, vy) || 1, len = Math.max(FINAL_FIGHT.pMoth.len * CELL, L + FINAL_FIGHT.pMoth.len * CELL / 2);
-    ph.ex = ph.x + vx / L * len; ph.ey = ph.y + vy / L * len; ph.flip = ph.ex > ph.x;
-  }
 }
 function ffLineClear(x0, y0, x1, y1) {
   const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (CELL / 2));
@@ -1480,12 +1483,16 @@ function ffPhRestTick(ph, dt) {
   const P = FINAL_FIGHT.phantom, F = G.finalFight;
   if (FF_WATER_KINDS.includes(ph.kind) && !ffFlooded()) { ffPhVanish(ph); return; }   // 水退了：水中幻影跟著消失
   if (ph.age >= (P.stay || 0) - .5) { ffPhVanish(ph); return; }
+  if (ph.kind === 'moth') ffMothHover(ph, dt);   // 人面蝶后：休息時也一直在飛
   if (!ph.next) {   // 還沒找到下一個目標（範圍內沒人）：每 0.5 秒再找一次
     if ((ph.retry -= dt) <= 0) { ph.retry = .5; ffPhPlanNext(ph); }
     return;
   }
   const n = ph.next, S = ffPhSpec(ph.kind);
-  if (S) {   // 有原本那隻 BOSS 的資料：用一樣的走路速度走過去（走路圖在畫的時候照走過的距離換）
+  if (ph.kind === 'moth') {   // 人面蝶后：新的位置當成繞圈的中心，從現在的位置飛過去（ffMothHover）
+    if (ph.t < ph.restT) return;
+    n.cx = n.x; n.cy = n.y; n.x = ph.x; n.y = ph.y; n.orb = ph.orb; n.stepper = ph.stepper;
+  } else if (S) {   // 有原本那隻 BOSS 的資料：用一樣的走路速度走過去（走路圖在畫的時候照走過的距離換）
     const dx = n.x - ph.x, dy = n.y - ph.y, d = Math.hypot(dx, dy), step = S.speed * dt;
     if (d > step) {   // 一步一步走過去（走多久都照原本的速度，不會閃現）
       ph.x += dx / d * step; ph.y += dy / d * step; ph.walkDist = (ph.walkDist || 0) + step; ph.walking = true;
@@ -1708,15 +1715,6 @@ function ffSummonPlace2(ph, who) {
   else if (ph.kind === 'banana') away(3.5);
   else if (ph.kind === 'gourd') { ph.x = who.x; ph.y = who.y - CELL * 2; }
   else if (ph.kind === 'rat') { ph.x = who.x; ph.y = who.y; }
-  else if (ph.kind === 'moth') {   // 從目標的一邊飛到另一邊：找一條中間沒有牆的線
-    const M = FINAL_FIGHT.pMoth;
-    for (let k = 0; k < 16; k++) {
-      const a = Math.random() * Math.PI * 2, d = M.len * CELL / 2, sx = who.x - Math.cos(a) * d, sy = who.y - Math.sin(a) * d, ex = who.x + Math.cos(a) * d, ey = who.y + Math.sin(a) * d;
-      const [c0, r0] = cellAt(sx, sy), [c1, r1] = cellAt(ex, ey);
-      if (inGrid(c0, r0) && inGrid(c1, r1)) { ph.x = sx; ph.y = sy; ph.ex = ex; ph.ey = ey; ph.flip = ex > sx; return true; }
-    }
-    return false;
-  }
   return true;
 }
 function ffPhantomStart2(ph) {
@@ -1733,7 +1731,7 @@ function ffPhantomStart2(ph) {
   else if (ph.kind === 'rat') {   // 每個目標腳下隆起，一個接一個
     const R = FINAL_FIGHT.pRat; let i = 0;
     for (const w of ffTargets()) { if (F.fists.some(f => Math.hypot(f.x - w.x, f.y - w.y) < 30)) continue; for (let k = 0; k < R.each; k++) F.fists.push({ x: w.x + (Math.random() - .5) * 30, y: w.y + (Math.random() - .5) * 18, t: -(i++) * R.gap, follow: k === 0 ? w : null }); }
-  } else if (ph.kind === 'moth') { ph.x0 = ph.x; ph.y0 = ph.y; ph.dropT = 0; ph.dust = typeof mothPick === 'function' && typeof MOTH_KINDS !== 'undefined' ? mothPick(MOTH_KINDS) : 'poison'; }   // 這一趟灑哪一種鱗粉（中毒／混亂／睡眠）
+  } else if (ph.kind === 'moth') { if (ph.cx == null) { ph.cx = ph.x; ph.cy = ph.y; } ph.burst = null; ph.dust = typeof mothPick === 'function' && typeof MOTH_KINDS !== 'undefined' ? mothPick(MOTH_KINDS) : 'poison'; }   // 這一輪撒哪一種鱗粉（中毒／混亂／睡眠）
 }
 function ffPhantomTick2(ph, dt) {
   const F = G.finalFight;
@@ -1764,16 +1762,41 @@ function ffPhantomTick2(ph, dt) {
     if (!ph.landed) { ph.x = ph.sx; ph.y = ph.sy; }
     return;
   }
-  if (ph.kind === 'moth') {
-    const M = FINAL_FIGHT.pMoth;
-    if (ph.t < M.warn) return;   // 預告：飛行路線的虛線
-    if (!ph.flapped) { ph.flapped = true; phSfx(ph, 'mothFlap', 1); phSfx(ph, 'mothSpray', 1); }   // 跟人面蝶后一樣：拍翅、灑鱗粉
-    const len = Math.hypot(ph.ex - ph.x0, ph.ey - ph.y0), k = Math.min(1, (ph.t - M.warn) * M.speed / len);
-    ph.x = ph.x0 + (ph.ex - ph.x0) * k; ph.y = ph.y0 + (ph.ey - ph.y0) * k;
-    ph.dropT -= dt;
-    if (ph.dropT <= 0) { ph.dropT = M.every; if (typeof mothPuff === 'function') mothPuff(ph.x + (Math.random() - .5) * 30, ph.y + (Math.random() - .5) * 16, ph.dust, false, 0, true); }   // 跟人面蝶后一樣的鱗粉霧（js/human-face-butterfly.js：吸滿會中毒、混亂、睡著，碰到火會粉塵爆炸）
-    if (k >= 1) ffPhOut(ph);
+  if (ph.kind === 'moth') ffMothTick(ph, dt);
+}
+// ---- 幻影人面蝶后：跟本體一樣不衝刺，在蛇王旁邊繞圈飛，張開翅膀預告後大範圍撒鱗粉（js/moth-boss.js 的 mbBurst）----
+// 繞圈飛：繞著 ph.cx、ph.cy（蛇王旁邊的位置）轉，往繞圈的點慢慢飛過去（換位置時也是飛過去，不會閃現）
+function ffMothHover(ph, dt) {
+  const M = FINAL_FIGHT.pMoth;
+  if (ph.cx == null) { ph.cx = ph.x; ph.cy = ph.y; }
+  if (ph.orb == null) ph.orb = Math.random() * Math.PI * 2;
+  ph.orb += dt * M.orbitSpeed;
+  const R = M.orbit * CELL, gx = ph.cx + Math.cos(ph.orb) * R, gy = ph.cy + Math.sin(ph.orb) * R * .6;
+  const dx = gx - ph.x, dy = gy - ph.y, d = Math.hypot(dx, dy), step = M.hoverSpeed * dt;
+  if (d > step) { ph.x += dx / d * step; ph.y += dy / d * step; } else { ph.x = gx; ph.y = gy; }
+  ffPhFootstep(ph, Math.min(d, step), dt);   // 跟人面蝶后一樣：一頓一頓地拍翅膀
+}
+function ffMothTick(ph, dt) {
+  const M = FINAL_FIGHT.pMoth;
+  ffMothHover(ph, dt);
+  if (ph.t < M.fly) return;   // 先在蛇王旁邊飛一下
+  const col = typeof MOTH_COLORS !== 'undefined' && MOTH_COLORS[ph.dust];
+  if (!ph.burst) {   // 開始預告：地上一圈圈往外擴的光圈（顏色＝這次的鱗粉），翅膀張開
+    const home = { x: ph.cx, y: ph.cy }, R = M.radius * CELL;
+    const spots = typeof mbBurstSpots === 'function' ? mbBurstSpots(home, R, M.puffs) : Array.from({ length: M.puffs }, () => { const a = Math.random() * Math.PI * 2, d = R * Math.sqrt(Math.random()); return { x: home.x + Math.cos(a) * d, y: home.y + Math.sin(a) * d * .75 }; });
+    ph.burst = { t: 0, done: 0, home, R, spots, sprayed: false };
+    const ring = col ? `rgb(${col.rgb.join(',')})` : '#c98bff';
+    for (let i = 0; i < 3; i++) { const life = Math.max(.3, M.warn - i * .3); G.effects.push({ ring: true, x: home.x, y: home.y, r: R * (.15 + i * .25), r2: R, life, life0: life, color: ring }); }
+    if (typeof flash === 'function') flash('幻影人面蝶后張開翅膀…', ph.x, ph.y - 200, col ? col.glow : '#c98bff');
+    phSfx(ph, 'mothHurt', .6);   // 跟人面蝶后一樣：撒粉前叫一聲
+    return;
   }
+  const b = ph.burst; b.t += dt;
+  if (b.t < M.warn) return;
+  if (!b.sprayed) { b.sprayed = true; G.effects.push({ ring: true, x: b.home.x, y: b.home.y, r: 20, r2: b.R, life: .5, life0: .5, color: col ? col.glow : '#c98bff' }); phSfx(ph, 'mothSpray', 1); }
+  const want = Math.min(b.spots.length, Math.ceil((b.t - M.warn) / Math.max(.05, M.time) * b.spots.length));
+  for (; b.done < want; b.done++) { const q = b.spots[b.done]; if (typeof mothPuff === 'function') mothPuff(q.x, q.y, ph.dust, true, 0, true); }   // 跟人面蝶后一樣的大團鱗粉霧（js/human-face-butterfly.js：吸滿會中毒、混亂、睡著，碰到火會粉塵爆炸）
+  if (b.done >= b.spots.length && b.t >= M.warn + M.time + .5) ffPhOut(ph);   // 撒完：休息一下再來一輪（換個位置、繼續繞著飛）
 }
 // 金蕉大王：從天上灑香蕉皮（js/golden-banana-king.js 的香蕉皮：踩到會滑倒）
 function ffPeelRain(ph) {
@@ -1929,9 +1952,6 @@ function ffDrawPhantoms2(ctx) {
       if (ph.z < 590) ghost(ph.landed && ph.t - ph.landT < .25 ? art.squash : art.img, ph.x, ph.y - ph.z, art.w, art.h, flick);
       continue;
     }
-    if (ph.kind === 'moth' && ph.state === 'act' && ph.t < FINAL_FIGHT.pMoth.warn) {   // 飛行路線的虛線
-      ctx.globalAlpha = .55; ctx.strokeStyle = '#d6a8ff'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]); ctx.beginPath(); ctx.moveTo(ph.x0 ?? ph.x, ph.y0 ?? ph.y); ctx.lineTo(ph.ex, ph.ey); ctx.stroke(); ctx.setLineDash([]);
-    }
     const lift = art.hover ? art.hover + Math.sin(now * 3 + ph.seed) * 8 : 0;
     ctx.globalAlpha = .25 * a; ctx.fillStyle = '#1a0828'; ctx.beginPath(); ctx.ellipse(ph.x, ph.y + 4, art.w * .25, art.w * .07, 0, 0, Math.PI * 2); ctx.fill();
     let src = ph.kind === 'banana' && ph.state === 'act' && ph.t < FINAL_FIGHT.pBanana.warn ? art.cast : art.flap ? art.flap[Math.floor(now * 7 + ph.seed) % art.flap.length] : art.img;   // 人面蝶后：翅膀一拍一拍
@@ -2066,7 +2086,7 @@ function ffMkTick(ph, dt) {
 }
 
 // ---- 幻影巨大比基尼小丑魚：只待在水裡、不離開原地，連跳幾下 ----
-// 每次落水：大水花溢上岸（高台）把人推開（js/pool-surge.js，大小照巨大比基尼小丑魚的 surge.dive；懸崖石壁不畫水、水跳過去，見 poolSurgeBlockedCell）、
+// 每次落水：大水花溢上岸（高台）把人推開（js/pool-surge.js，大小照巨大比基尼小丑魚的 surge.dive；懸崖石壁也畫水、水流得過去，見 poolSurgePassCell）、
 // 砸到附近的人、在水面生大顆魚卵，魚卵跟著水花往外漂（漂到岸邊的人旁邊就會爆炸；js/clownfish.js 的大顆魚卵）
 function ffPbTick(ph, dt) {
   const C = FINAL_FIGHT.pClown, S = ph.pb, p = G.player; S.t += dt;
@@ -2096,7 +2116,7 @@ function ffPbLand(ph) {
   if (p && p.hp > 0 && Math.hypot(p.x - ph.x, p.y - ph.y) <= C.radius) ffHitPlayer(p, dmg, '幻影巨大比基尼小丑魚砸下來的水');
   for (const t of G.towers || []) if (t.hp > 0 && Math.hypot(t.x - ph.x, t.y - ph.y) <= C.radius) ffHitSentry(t, dmg);
   // 跟巨大比基尼小丑魚一頭栽進水裡一樣的大水花：皇冠水花＋水滿溢出來（溢上岸推人、推建築），畫面搖晃、水花聲
-  const fake = { x: ph.x, y: ph.y, drawWidth: art.w * 1.2 };
+  const fake = { x: ph.x, y: ph.y, drawWidth: art.w * 1.2, surgeMul: C.surgePush ?? 1 };   // surgeMul：溢上岸的水推人、拉人的力道倍率
   if (typeof poolBossSplash === 'function') { try { poolBossSplash(fake, 'dive'); } catch (err) { console.warn('幻影小丑魚水花失敗', err); ffSplash(ph.x, ph.y, 1.6); } }
   else ffSplash(ph.x, ph.y, 1.6);
   if (typeof nearbyImpact === 'function') nearbyImpact(ph.x, ph.y, 10, .06);
@@ -2429,6 +2449,14 @@ function ffSummonElite() {
 }
 
 // ---- 打倒 ----
+// 蛇王倒下後：還在淹水（漲水中、淹著、快要退）就直接開始退水，不跳「水位即將下降……」；退乾之後不會再漲
+function ffDeathDrain() {
+  if (!ffTideOn()) return;
+  const F = G.finalFight, s = poolTide(); if (!s) return;
+  F.floodPlanned = false; F.floodHoldT = 0;
+  if (s.phase === 'rising' || s.phase === 'high' || s.phase === 'drainSoon') { s.phase = 'draining'; s.drainFromRise = false; s.notice = null; }
+  if (s.phase === 'low') s.riseAt = Infinity;
+}
 function ffStartDeath() {
   const F = G.finalFight; if (F.phase === 'dying' || F.phase === 'dead') return;
   F.phase = 'dying'; F.deathT = 0; F.foRocks = []; F.foRoar = null; F.warns = []; F.shots = []; F.rw = null; F.gray = 0; F.clock = 0; F.phantoms = []; F.pearls = []; F.roots = []; F.hats = []; F.circles = []; F.dustz = []; F.fists = []; F.lobs = []; F.venoms = []; F.venomRoar = null; F.slows = []; F.slowRoar = null;
@@ -2639,4 +2667,4 @@ function ffDrawBigClock(ctx, x, y, R, a, now) {
   ctx.restore();
 }
 
-window.addEventListener('load', () => { if (typeof monsterImage === 'function') FF_ROCK_ART.big.concat(FF_ROCK_ART.small, FF_VOLLEY_ART).forEach(f => monsterImage(f)); });   // 先載好落石圖
+window.addEventListener('load', () => { if (typeof monsterImage === 'function') FF_ROCK_ART.big.concat(FF_ROCK_ART.small, FF_VOLLEY_ART, FF_FALL_ROCK_ART.files).forEach(f => monsterImage(f)); });   // 先載好落石圖

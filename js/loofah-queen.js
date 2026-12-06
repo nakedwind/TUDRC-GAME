@@ -513,7 +513,7 @@ function lqUpdateGroundVines(dt) {
     if (!cap.ground || (cap.phase !== 'hang' && cap.phase !== 'wrap' && cap.phase !== 'lift')) continue;
     if (cap.throwWall && cap.phase === 'hang') {   // 要甩的那一半：先吊著 throwAfter 秒，最後 windup 秒往後拉、用力晃，然後甩出去
       cap.hangT = (cap.hangT || 0) + dt;
-      const left = V.throwAfter - cap.hangT;
+      const left = (cap.throwAfter ?? V.throwAfter) - cap.hangT;
       if (left <= V.windup) {
         if (cap.tx == null) { lqThrowAim(cap); flash('要被甩出去了！', cap.actor.x, cap.actor.y - 56 - cap.h, '#ffd27a', .7); }
         cap.windK = Math.min(1, 1 - left / V.windup);
@@ -566,7 +566,10 @@ function lqGroundGrab(a, isPlayer, g) {
   if (isPlayer && a.sitting && typeof standUp === 'function') standUp();
   const v = { x: a.x, y: a.y, kind: 'hang', state: 'grab', t: 0, len: 1, seed: Math.random() * 10, twitch: 0, temp: true };   // 假的藤蔓（不放進 G.vines）
   const V = LOOFAH_QUEEN.vines.ground;
-  G.vineCaps.push({ v, actor: a, isPlayer, mode: 'hang', ground: true, holdT: V.hold, phase: 'wrap', t: 0, h: 0, throwWall: Math.random() < V.throwChance,
+  // 最終關落石綠礦長出來的藤：綁人的秒數另外用「🐍 最終BOSS戰」的 oreFx.vineHold／vineThrowAfter（不影響絲瓜女王本人）
+  const O = g && g.foOre && typeof FINAL_FIGHT !== 'undefined' ? FINAL_FIGHT.oreFx : null;
+  const hold = O && O.vineHold != null ? O.vineHold : V.hold, throwAfter = O && O.vineThrowAfter != null ? O.vineThrowAfter : V.throwAfter;
+  G.vineCaps.push({ v, actor: a, isPlayer, mode: 'hang', ground: true, holdT: hold, throwAfter, phase: 'wrap', t: 0, h: 0, throwWall: Math.random() < V.throwChance,
     x0: a.x, y0: a.y, hp: a.hp, camX: cam.x, camY: cam.y, topH: (a.y - cam.y) + 110, seed: Math.random() * 10 });
   a.vineCap = true; a.dashT = 0; a.knockT = 0; a.rootT = 0;
   if (!isPlayer) { a.navPath = null; a.navGoal = null; a.meleeSwing = null; a.gunSwing = null; }

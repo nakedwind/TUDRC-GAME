@@ -299,7 +299,11 @@ function poolBossSplash(e, kind = 'up') {
   }
   if (typeof bossImpact === 'function') bossImpact(x, y, K.shake, big ? .04 : 0);   // 畫面搖一下（離溫特越近越大，6 格外不搖）
   if (typeof sfxAt === 'function') sfxAt('poolBossSplash', x, y, big ? 1 : .6, 'pool-boss-splash-' + kind); else if (typeof sfx === 'function') sfx('poolBossSplash');
-  if (typeof poolSurgeStart === 'function') poolSurgeStart(x, y, kind);   // 水滿溢出來、推開岸上的人和東西（js/pool-surge.js）
+  // 水滿溢出來、推開岸上的人和東西（js/pool-surge.js）；e.surgeMul＝推人、拉人的力道再乘幾倍（蛇王戰的幻影小丑魚用，js/final-fight.js）
+  if (typeof poolSurgeStart === 'function') {
+    const SK = POOL_BOSS.surge && POOL_BOSS.surge[kind], m = e.surgeMul;
+    poolSurgeStart(x, y, kind, m != null && SK ? { ...SK, push: SK.push * m, pull: SK.pull * m } : undefined);
+  }
 }
 function updatePoolSplash(dt) {
   const list = G.poolSplash; if (!list || !list.length) return;
