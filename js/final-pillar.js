@@ -56,6 +56,19 @@ function finalPillarBox() {
   const P = G.finalPillar, R = P.rect;
   return { x0: R.x + R.w * .12, y0: R.y + R.h * .2, x1: R.x + R.w * .88, y1: R.y + R.h * .86, cx: P.cx, cy: P.cy };
 }
+// 隊員打核心柱時「瞄哪一點」：柱子身體上離這個隊員最近的那一點（柱子又高又寬，量到底部正中間的話，站在旁邊明明貼著柱子也算太遠）
+// 底部用柱子圖的最下緣（擋路格就在最下面那幾格，站在柱子前面打要算得到）
+function finalPillarNear(a) {
+  const P = G && G.finalPillar; if (!P) return a;
+  const b = finalPillarBox(), y1 = P.rect.y + P.rect.h - 4;
+  return { x: Math.max(b.x0, Math.min(b.x1, a.x)), y: Math.max(b.y0, Math.min(y1, a.y)) };
+}
+// 隊員要走過去的地方：最近那一點再往隊員那邊退半格（最近那一點常常在柱子的擋路格裡，直接走過去會找不到路）
+function finalPillarApproach(a) {
+  const n = finalPillarNear(a), dx = a.x - n.x, dy = a.y - n.y, d = Math.hypot(dx, dy);
+  if (d < 1) return n;
+  return { x: n.x + dx / d * CELL * .5, y: n.y + dy / d * CELL * .5 };
+}
 // 打掉了幾成（0～1）
 const fpDamageK = () => { const P = G.finalPillar; return P && P.e ? Math.max(0, Math.min(1, 1 - P.e.hp / P.e.maxhp)) : 0; };
 
