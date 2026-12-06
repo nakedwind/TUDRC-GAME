@@ -150,7 +150,7 @@ const EYE_DROPS = { dur: 180, darkness: .85 };
 // 急救包（道具，快捷鍵 1）：11-29 跟醫療包合併、改成範圍補血
 //   heal：範圍內每個人補多少 HP（溫特自己也算）　area：以溫特為中心幾格內（戴無線電再乘上它的距離加成，js/equipment.js 的 aidArea）　time：要站著不動幾秒
 //   reach：異質急救包救倒下的隊員要站多近（格）　guideHeal：跟隊的嚮導用急救包補血，每人補多少（維持原本的 30）
-const FIRST_AID = { heal: 25, area: 2.5, time: 2.5, reach: 1.8, reviveHp: .3, guideHeal: 30 };   // time：急救要幾秒（進度條跑完才算成功）   // reviveHp：異質急救包救回倒下的隊員時，HP 變成幾成
+const FIRST_AID = { heal: 25, selfHeal: 30, area: 2.5, time: 2.5, reach: 1.8, reviveHp: .3, guideHeal: 30 };   // heal：隊員每人補多少 HP；selfHeal：溫特自己補多少 HP（12-06 改 30）   // time：急救要幾秒（進度條跑完才算成功）   // reviveHp：異質急救包救回倒下的隊員時，HP 變成幾成
 
 // 武器升級（找諾亞）：Lv1 是原本的樣子；cost：[升到 Lv2, 升到 Lv3, 升到 Lv4, 升到 Lv5]
 // 測試用：true＝所有槍都解鎖，每次開遊戲彈藥補滿（測完改成 false）

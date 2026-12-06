@@ -513,7 +513,7 @@ function startAreaFirstAid() {
   if (itemCount('firstaid') <= 0) { sfx('error'); flash('沒有急救包了', p.x, p.y - 54, '#c9d3dc'); return false; }
   if (!aidAreaTargets().length) { showFirstAidTip('附近沒有人受傷'); return false; }
   const v = FIRST_AID;
-  firstAid.channel = startChannel({ kind: 'firstaid', total: v.time * careStyle().time, target: p, heal: Math.round(v.heal * careStyle().amount), kit: 'firstaid', label: '急救中', color: '#79dbad',
+  firstAid.channel = startChannel({ kind: 'firstaid', total: v.time * careStyle().time, target: p, heal: Math.round(v.heal * careStyle().amount), selfHeal: Math.round((v.selfHeal || v.heal) * careStyle().amount), kit: 'firstaid', label: '急救中', color: '#79dbad',
     onTick: dt => { if (typeof spawnSootheMotes === 'function') spawnSootheMotes([p], [121, 219, 173], dt, firstAid); },   // 包紮期間：溫特身邊飄綠色小光點
     onDone: finishAreaFirstAid, onCancel: () => { firstAid.channel = null; if (SFX.fadeOut) SFX.fadeOut('first-aid-start', .3); } });
   if (firstAid.channel) SFX.play('aidStart', 1, 'first-aid-start');   // 開始急救：「補血」音效；急救完成時播「疏導」
@@ -527,7 +527,8 @@ function finishAreaFirstAid() {
   consumeItem('firstaid');
   if (typeof achieveOnSupply === 'function') achieveOnSupply({ id: 'firstaid' });   // 成就：一場戰鬥用了幾個急救包
   for (const o of list) {
-    const before = o.hp; o.hp = Math.min(o.maxhp, o.hp + c.heal);
+    const amt = o === G.player ? c.selfHeal : c.heal;   // 溫特自己補 FIRST_AID.selfHeal、隊員補 FIRST_AID.heal
+    const before = o.hp; o.hp = Math.min(o.maxhp, o.hp + amt);
     if (o.hp - before >= 1) flash('+' + Math.round(o.hp - before) + ' HP', o.x, o.y - 50, '#79dbad', 1.6);
     for (let i = 0; i < 5; i++) G.effects.push({ ember: true, x: o.x + (Math.random() - .5) * 26, y: o.y - 10, vx: 0, vy: -40 - Math.random() * 30, r: 2, life: .7, life0: .7, color: '#9ff0c0' });
   }
