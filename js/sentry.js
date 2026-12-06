@@ -913,9 +913,10 @@ function hasAggroTarget(t) {
   const detectR = (spec.aggroRange || spec.range + 1.5) * CELL;
   for (const e of [...G.enemies, ...cores]) {
     if (e.dead || e.awake === false || e.hidden || e.carried || (typeof poolCoreSubmerged === 'function' && G.cores.includes(e) && poolCoreSubmerged(e))) continue;   // 泡在深水裡的核心也不算（js/pool-tide.js）；沉睡的核心不算目標；躲在順順宮帽裡、抱在珍珠大童身上的也不算（js/elite-cap-king.js、js/pearl-elder.js）
-    if (e.finalPillar) continue;   // 最終關卡的核心柱：隊員不主動打，不算目標（js/final-pillar.js）
+    const fpSquad = e.finalPillar && typeof finalPillarSquadOn === 'function' && finalPillarSquadOn();
+    if (e.finalPillar && !fpSquad) continue;   // 最終關卡的核心柱：溫特還沒開始打之前不算目標；打了之後大家一起打（js/final-pillar.js）
     if (typeof eliteHoldFire === 'function' && eliteHoldFire(e)) continue;   // 還在站崗的鳥頭大隊長與手下：不主動接敵（js/elite-bird-head.js）
-    if (LIGHT.enabled && !isLit(e.x, e.y) && !(e.awake && cores.includes(e)) && !(typeof poolBossSeenInDark === 'function' && poolBossSeenInDark(e))) continue;   // 醒著的核心會發光，暗處也算看得到；擱淺的巨大比基尼小丑魚也是（js/pool-boss.js）
+    if (LIGHT.enabled && !fpSquad && !isLit(e.x, e.y) && !(e.awake && cores.includes(e)) && !(typeof poolBossSeenInDark === 'function' && poolBossSeenInDark(e))) continue;   // 醒著的核心會發光，暗處也算看得到；擱淺的巨大比基尼小丑魚也是（js/pool-boss.js）
     if (!cores.includes(e) && !sameFloor(e, t)) continue;   // 陸橋上／下不同樓層的怪物打不到：不算（不然橋上的隊員會一直站在橋下怪物的正上方不走、也不跟溫特）
     if (Math.hypot(e.x - t.x, e.y - t.y) <= detectR) return true;
   }
@@ -1095,7 +1096,8 @@ function updateSentryMain(t, dt) {
   // （只看自己索敵範圍內的，遠處有醒著的核心不算）
   const darkSeeR = (ownSpec.aggroRange || ownSpec.range + 1.5) * CELL, inSee = e => Math.hypot(e.x - t.x, e.y - t.y) <= darkSeeR;
   const darkTarget = G.cores.some(c => !c.dead && c.awake && !c.hidden && inSee(c))
-    || (typeof poolBossSeenInDark === 'function' && G.poolBoss && poolBossSeenInDark(G.poolBoss.e) && inSee(G.poolBoss.e));
+    || (typeof poolBossSeenInDark === 'function' && G.poolBoss && poolBossSeenInDark(G.poolBoss.e) && inSee(G.poolBoss.e))
+    || (typeof finalPillarSquadOn === 'function' && finalPillarSquadOn() && G.finalPillar.e && inSee(G.finalPillar.e));   // 大家一起打的核心柱（js/final-pillar.js）
   const darkAway = !!(companion && !t.leftBehind && LIGHT.enabled && !MAP_SAFE && !darkTarget && !personnelCarriesLight(t) && !personnelInLight(t.x, t.y)
     && Math.hypot(companion.anchor.x - t.x, companion.anchor.y - t.y) > CELL * 2);
   if (companion && (ashore || darkAway || !hasAggroTarget(t))) {   // 有敵可打時交給接敵邏輯，護衛圈先讓位（避免圈邊抖動）
@@ -1148,7 +1150,8 @@ function updateSentryMain(t, dt) {
   const litHere = !LIGHT.enabled || isLit(t.x, t.y);
   const strandedBoss = typeof poolBossSeenInDark === 'function' && G.poolBoss && poolBossSeenInDark(G.poolBoss.e);   // 水抽乾、擱淺的巨大比基尼小丑魚：暗處也看得到（js/pool-boss.js）
   const awakeCore = strandedBoss || G.cores.some(c => !c.dead && c.awake && !c.hidden);   // 醒著的核心會發光：在暗處也看得到、會走過去打
-  if (!TYPES[t.type].noAttack && (litHere || awakeCore) && (G.enemies.length || awakeCore)) {   // 不攻擊的嚮導（塔納）：不去追怪
+  const fpSquadOn = typeof finalPillarSquadOn === 'function' && finalPillarSquadOn();   // 溫特開始打核心柱了：大家走過去一起打（柱子上的礦會發光，暗處也看得到；js/final-pillar.js）
+  if (!TYPES[t.type].noAttack && (litHere || awakeCore || fpSquadOn) && (G.enemies.length || awakeCore)) {   // 不攻擊的嚮導（塔納）：不去追怪
     const spec = TYPES[t.type];
     const fogK = typeof fogRangeMul === 'function' ? fogRangeMul(t) : 1;   // 站在霧裡：看不遠（js/fog.js）
     const atkR = spec.range * CELL * fogK;                // 射程（像素）
@@ -1160,7 +1163,8 @@ function updateSentryMain(t, dt) {
     for (const e of (t.guardSummoned ? G.enemies : [...G.enemies, ...G.cores])) {
       if (e.dead || e.awake === false || e.hidden || e.carried || (typeof poolCoreSubmerged === 'function' && G.cores.includes(e) && poolCoreSubmerged(e))) continue;   // 泡在深水裡的核心也不追（js/pool-tide.js）；沉睡的核心不去追；躲在順順宮帽裡、抱在珍珠大童身上的也不追（js/elite-cap-king.js、js/pearl-elder.js）
       if (typeof eliteHoldFire === 'function' && eliteHoldFire(e)) continue;   // 還在站崗的鳥頭大隊長與手下：不去追
-      const darkOk = typeof poolBossSeenInDark === 'function' && poolBossSeenInDark(e);   // 擱淺的巨大比基尼小丑魚：暗處也看得到、站在暗處也會去打（js/pool-boss.js）
+      if (e.finalPillar && !fpSquadOn) continue;   // 核心柱：溫特還沒開始打之前不去追
+      const darkOk = (typeof poolBossSeenInDark === 'function' && poolBossSeenInDark(e)) || (e.finalPillar && fpSquadOn);   // 擱淺的巨大比基尼小丑魚、正在打的核心柱：暗處也看得到、站在暗處也會去打（js/pool-boss.js）
       if (LIGHT.enabled && !isLit(e.x, e.y) && !(e.awake && G.cores.includes(e)) && !darkOk) continue;    // 只追亮處看得見的怪（醒著的核心例外）
       if (!litHere && !G.cores.includes(e) && !darkOk) continue;      // 自己站在暗處：只會去打醒著的核心
       if (!G.cores.includes(e) && !sameFloor(e, t)) continue;   // 不同樓層（陸橋上／下）的怪物打不到，不去追（以前會走到牠正上方一直站著）
@@ -1170,9 +1174,9 @@ function updateSentryMain(t, dt) {
     }
     if (foe) {
       t.target = null; t.waitT = 0;                       // 取消原本的閒逛
-      const stopR = G.cores.includes(foe) ? atkR + (typeof CORE_HIT_PAD !== 'undefined' ? CORE_HIT_PAD : 0) - 10 : atkR - 6;   // 打核心：站在腐蝕池外面就好
+      const stopR = G.cores.includes(foe) || foe.finalPillar ? atkR + (typeof CORE_HIT_PAD !== 'undefined' ? CORE_HIT_PAD : 0) - 10 : atkR - 6;   // 打核心：站在腐蝕池外面就好
       if (fd > stopR || !hasLineOfSight(t.x, t.y, foe.x, foe.y)) {   // 還沒進射程、或隔著牆看不到→繞路靠過去
-        if (typeof poolBossSeenInDark === 'function' && poolBossSeenInDark(foe)) t.followDark = true;   // 擱淺的巨大比基尼小丑魚：中間是暗的也照走過去（js/pool-boss.js）
+        if ((typeof poolBossSeenInDark === 'function' && poolBossSeenInDark(foe)) || foe.finalPillar) t.followDark = true;   // 擱淺的巨大比基尼小丑魚：中間是暗的也照走過去（js/pool-boss.js）
         moveSentryWithPath(t, foe.x, foe.y, (spec.walkSpeed || 80) * 1.25, dt); // 追敵時也會繞過障礙
       }
       return;                                             // 接敵中：不進入閒逛邏輯

@@ -67,6 +67,7 @@ function finalPillarStep(dt) {
   if (P.flashT > 0) P.flashT -= dt;
   const e = P.e, k = fpDamageK();
   if (e.hp < P.lastHp) {   // 被打到：小碎屑；打得越凶偶爾閃一下錯位
+    P.squad = true;   // 溫特開始打柱子了 → 隊員也一起打（js/game.js 的 pickSentryTarget、js/sentry.js 的 hasAggroTarget 會問 finalPillarSquadOn）
     for (let i = 0; i < 3; i++) {
       const a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 80;
       G.effects.push({ ember: true, spark: true, x: P.cx + (Math.random() - .5) * 30, y: P.cy + (Math.random() - .5) * 40, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .6 - 40,
@@ -87,6 +88,11 @@ function finalPillarStep(dt) {
   }
   F.gray = fpLv(C.grayLv, P.cstage);   // 畫面變灰（js/final-fight.js 的 drawFinalFightScreen 畫）
   if (e.hp <= 0 || e.dead) fpBreak();
+}
+// 隊員可以打核心柱了嗎：溫特打到柱子一下之後就是（之前隊員不主動打，免得還沒準備好就開打）
+function finalPillarSquadOn() {
+  const P = G && G.finalPillar, F = G && G.finalFight;
+  return !!(P && P.squad && P.e && !P.broken && F && F.phase === 'pillar');
 }
 const fpLv = (list, lv) => lv > 0 ? (list[Math.min(lv, list.length) - 1] || 0) : 0;   // 第 lv 階段的數值（0＝還沒裂）
 function fpGlitchStart(t, amt) { const P = G.finalPillar; if (!P) return; P.glitchAmt = P.glitchT > 0 ? Math.max(P.glitchAmt, amt) : amt; P.glitchT = Math.max(P.glitchT, t); }
@@ -257,10 +263,58 @@ function fpDrawEnergyLines(ctx, now) {
   ctx.restore();
 }
 
+// ---- 柱子上露出來的紫色礦會發光 ----
+// 做法：把柱子目前那張圖裡「偏紫色」的像素挑出來，做成一張只有礦的發光圖（每張圖只算一次、存起來），
+// 畫在黑幕上面，用「加亮」的方式疊上去，一明一暗地呼吸，外面再暈一圈紫光。
+// 柱子的圖換成 02、03（核心露出更多）時，發光的範圍也跟著變大。
+const FP_ORE_GLOW = { strength: .85, pulse: .35, blur: 14, light: 110 };   // 亮度、呼吸幅度、外暈大小、照亮周圍的半徑（像素）
+const fpOreMasks = {};
+function fpOreMask(t) {
+  if (!t) return null;
+  const hit = fpOreMasks[t.id]; if (hit !== undefined) return hit;
+  const img = typeof tileImage === 'function' ? tileImage(t) : null; if (!img || !img.naturalWidth) return null;   // 圖還沒載好：下一幀再試
+  const W = img.naturalWidth, H = img.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  let d; try { d = x.getImageData(0, 0, W, H); } catch (err) { return (fpOreMasks[t.id] = null); }
+  const a = d.data; let n = 0, sx = 0, sy = 0;
+  for (let i = 0; i < a.length; i += 4) {
+    const r = a[i], g = a[i + 1], b = a[i + 2], al = a[i + 3];
+    const purple = Math.min(b - g, (r - g) * 2) - 20;   // 越紫越大；灰色的柱子本體是 0 以下
+    if (al < 10 || purple <= 0) { a[i + 3] = 0; continue; }
+    const k = Math.min(1, purple / 60);
+    a[i] = 215; a[i + 1] = 160; a[i + 2] = 255; a[i + 3] = Math.round(al * k);   // 換成亮一點的淡紫色
+    const p = i / 4; n++; sx += p % W; sy += (p / W) | 0;
+  }
+  x.putImageData(d, 0, 0);
+  return (fpOreMasks[t.id] = n ? { c, W, H, mx: sx / n / W, my: sy / n / H } : null);   // mx、my＝礦的中心在圖上的位置（0～1），放光源用
+}
+function fpOreMaskNow() {
+  const P = G && G.finalPillar; if (!P || P.broken) return null;
+  return fpOreMask(finalPillarDisplayTile(P.s, mapTileById(P.s.id)));
+}
+function fpDrawOreGlow(ctx, now) {
+  const P = G.finalPillar, m = fpOreMaskNow(); if (!m) return;
+  const R = P.rect, G0 = FP_ORE_GLOW, k = G0.strength * (1 - G0.pulse + G0.pulse * (.5 + .5 * Math.sin(now * 2.4)));
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = k * .9; ctx.shadowColor = '#b46cff'; ctx.shadowBlur = G0.blur;   // 外暈
+  ctx.drawImage(m.c, R.x, R.y, R.w, R.h);
+  ctx.shadowBlur = 0; ctx.globalAlpha = k * .6; ctx.drawImage(m.c, R.x, R.y, R.w, R.h);   // 礦本身再亮一層
+  ctx.restore();
+}
+// 礦發出的紫光也會照亮柱子周圍（js/lighting.js 的 visualLights 收集）
+function finalPillarLights() {
+  const P = G && G.finalPillar, F = G && G.finalFight; if (!P || !F || P.broken) return [];
+  const m = fpOreMaskNow(); if (!m) return [];
+  const now = performance.now() / 1000, R = P.rect;
+  return [{ x: R.x + R.w * m.mx, y: R.y + R.h * m.my, r: FP_ORE_GLOW.light * (1 + .25 * P.stage), life: 1, life0: 1,
+    power: .55 + .1 * P.stage + .12 * Math.sin(now * 2.4), color: [190, 110, 255] }];
+}
+
 // ---- 世界裡：防護罩（js/render.js 在 drawFinalFightFx 後面呼叫）----
 function drawFinalPillarFx(ctx) {
   const P = G && G.finalPillar, F = G && G.finalFight; if (!P || !F || P.broken) return;
   const now = performance.now() / 1000, R = P.rect, cx = P.cx, cy = R.y + R.h * .55, rx = R.w * .8, ry = R.h * .56;
+  fpDrawOreGlow(ctx, now);   // 露出來的礦發光（畫在黑幕上面，暗處也看得到）
   ctx.save();
   if (F.phase === 'wait') {   // 防護罩：平常看不到，被打中才閃一下（半透明紫色的蛋殼，表面有流動的光紋）
     fpDrawEnergyLines(ctx, now);   // 還沒耗盡的核心連到柱子的能量線

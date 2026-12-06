@@ -1940,11 +1940,11 @@ function pickSentryTarget(t, R) {
   let best = null, bestScore = Infinity;
   for (const e of G.enemies) {
     if (e.dead || !sameFloor(e, t)) continue;   // 不同樓層的打不到（js/pathfinding.js）
-    if (e.finalPillar) continue;   // 最終關卡的核心柱：隊員不主動打（跟沉睡的異質核心一樣，只有溫特開槍或漆彈標記才打；js/final-pillar.js）
+    if (e.finalPillar && !(typeof finalPillarSquadOn === 'function' && finalPillarSquadOn())) continue;   // 最終關卡的核心柱：溫特還沒開始打之前隊員不主動打；溫特打了之後大家一起打（js/final-pillar.js）
     if (typeof eliteHoldFire === 'function' && eliteHoldFire(e)) continue;   // 還在站崗的鳥頭大隊長與手下：等溫特先開槍（js/elite-bird-head.js）
     if (e.fkPeek && TYPES[t.type]?.ability !== '雷電') continue;   // 魚頭王開戰前冒頭偷看：隊員不打（只有安柏的雷電會電牠，js/fish-king.js）
     const distance = Math.hypot(e.x - t.x, e.y - t.y);
-    if (distance > R) continue;
+    if (distance > R + (e.finalPillar ? CORE_HIT_PAD : 0)) continue;   // 核心柱很大：跟異質核心一樣可以多搆遠一點
     if (!hasLineOfSight(t.x, t.y, e.x, e.y)) continue;   // 隔著牆看不到就不能打
     const urgent = (e.attackingObstacle && e.attackingObstacle.isBase) || (p && p.underAttackT > 0 && p.lastAttacker === e);
     const score = (urgent ? distance - 100000 : distance) + (typeof ratKingTargetBias === 'function' ? ratKingTargetBias(e) : 0);   // 花蓮老鼠王：先清小怪、先救被抓的人（js/rat-king.js）

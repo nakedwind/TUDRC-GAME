@@ -282,6 +282,7 @@ function visualLights() {
   return [...(G.lightFlashes || []), ...(typeof coreGlowLights === 'function' ? coreGlowLights() : []),
           ...(typeof finalFightLights === 'function' ? finalFightLights() : []),   // 最終 BOSS 身上的紫光（js/final-fight.js）
           ...(typeof oreGlowLights === 'function' ? oreGlowLights() : []),   // 礦物的紫光（js/ore.js）
+          ...(typeof finalPillarLights === 'function' ? finalPillarLights() : []),   // 核心柱上露出來的礦的紫光（js/final-pillar.js）
           ...(typeof milkfishKingLights === 'function' ? milkfishKingLights() : []),   // 虱目魚王登場時水面的藍光（js/milkfish-king.js）
           ...(typeof coreKeyLights === 'function' ? coreKeyLights() : []),   // 地上異質鑰匙的紫光（js/core-clear.js）
           ...(typeof fogTreeLights === 'function' ? fogTreeLights() : []), ...(typeof leafPileLights === 'function' ? leafPileLights() : [])];   // 霧樹的紫光、著火的橘光（js/fog.js）
