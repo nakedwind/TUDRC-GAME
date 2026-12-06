@@ -509,3 +509,65 @@ function finalCollapseFxStep(dt) {
   const F = G && G.finalFight; if (!F || !F.fcPillars) return;
   fcBossRocksStep(dt);
 }
+
+// ---- 測試用：直接跳到「最終 BOSS 已經打倒」----
+// 在台北車站大廳（測試模式、或地圖編輯器的 ▶ 預覽遊戲）按畫面下方的「💀 測試：BOSS 已打倒」，
+// 或網址加 bossDown=1（例如「塔防原型.html?preview=1&bossDown=1」）：
+// 跳過波次 → 核心柱直接破 → 蛇王直接倒下（演出全部跳過）→ 接著照正式流程：變暗閉眼、核心破掉 → 大廳崩塌 → 90 秒搭列車 → 結局車廂。
+// 另一顆「🚇 測試：直接看結局」按鈕：連逃跑都跳過，直接進列車車廂跑名單（js/final-ending.js）。
+const FC_DEMO = { on: false, noCine: false };
+function finalBossDownDemo() {
+  const F = typeof G !== 'undefined' && G && G.finalFight; if (!F || !G.running || G.over) return false;
+  if (['dying', 'collapse', 'escaped', 'dead'].includes(F.phase)) return false;   // 已經倒了
+  FC_DEMO.on = true; FC_DEMO.noCine = !!window.NO_BOSS_CINEMA;
+  window.NO_BOSS_CINEMA = true;   // 這段期間的出場演出都跳過，直接開打
+  if (typeof resetBossCinema === 'function') resetBossCinema();   // 正在演的也收掉
+  const P = G.finalPillar, p = G.player;
+  if (p && P) { p.x = P.cx + 120; p.y = P.cy + 60; }   // 站在 BOSS 旁邊（跟真的打倒時差不多的位置）
+  return true;
+}
+function finalEndingDemo() {
+  const F = typeof G !== 'undefined' && G && G.finalFight; if (!F || !G.running || G.over || typeof win !== 'function') return false;
+  FC_DEMO.on = false; if (typeof resetBossCinema === 'function') resetBossCinema();
+  F.phase = 'escaped';   // 當作已經搭上列車逃出去了：win 之後 js/final-ending.js 就會接著演車廂
+  win();
+  return true;
+}
+// 每 0.1 秒推一步，直到 BOSS 倒下
+setInterval(() => {
+  if (!FC_DEMO.on) return;
+  const F = typeof G !== 'undefined' && G && G.finalFight;
+  const stop = () => { FC_DEMO.on = false; window.NO_BOSS_CINEMA = FC_DEMO.noCine; };
+  if (!F || G.over) { stop(); return; }
+  if (G.player) G.player.hp = G.player.maxhp;   // 還沒倒下前不會被打死
+  if (typeof resetBossCinema === 'function' && typeof bossCinemaActive === 'function' && bossCinemaActive()) resetBossCinema();
+  if (F.phase === 'wait') { if (typeof finalStageSkipWaves === 'function' && G.finalStage) finalStageSkipWaves(); else if (typeof finalFightWake === 'function') finalFightWake(); }
+  else if (F.phase === 'pillar') { const P = G.finalPillar; if (P && P.e) P.e.hp = 0; }   // 核心柱直接破（下一幀 finalPillarStep 會接著處理）
+  else if (F.phase === 'fight' && F.boss) F.boss.hp = 0;   // 蛇王直接倒下（下一幀 updateFinalFight 會進入倒下演出）
+  else if (['dying', 'collapse', 'escaped', 'dead'].includes(F.phase)) stop();
+}, 100);
+// 畫面下方編輯器那一排的按鈕：只有測試模式、▶ 預覽遊戲，而且在最終關卡時才出現
+(() => {
+  if (typeof document === 'undefined') return;
+  if (/[?&]bossDown=1(&|$)/.test(location.search)) {   // 網址指定：一進地圖就跳
+    const t = setInterval(() => { const F = typeof G !== 'undefined' && G && G.finalFight; if (F && G.running && G.player) { clearInterval(t); setTimeout(finalBossDownDemo, 1500); } }, 300);
+  }
+  setInterval(() => {
+    const bar = document.getElementById('editors'); if (!bar) return;
+    const F = typeof G !== 'undefined' && G && G.finalFight;
+    const show = !!F && (window.TEST_MODE || /[?&]preview=1(&|$)/.test(location.search));
+    for (const [id, label, tip, fn, color] of [
+      ['fcEndingDemoBtn', '🚇 測試：直接看結局', '跳過逃跑，直接進列車車廂跑工作人員名單（之後回應變中心、艾德林說話、成就、感謝視窗）', finalEndingDemo, '#7fd8a8'],
+      ['fcBossDownBtn', '💀 測試：BOSS 已打倒', '跳過波次和戰鬥，蛇王直接倒下：接著看大廳崩塌、90 秒內搭上列車逃出去', finalBossDownDemo, '#ff9a7a'],
+    ]) {
+      let a = document.getElementById(id);
+      if (!show) { if (a) a.remove(); continue; }
+      if (a) continue;
+      a = document.createElement('a');
+      a.id = id; a.href = '#'; a.textContent = label; a.title = tip;
+      a.style.cssText = 'border-color:' + color + ';color:' + color;
+      a.addEventListener('click', ev => { ev.preventDefault(); a.blur(); if (!fn()) { if (typeof systemNotice === 'function') systemNotice('現在不能用（BOSS 已經倒下，或不在戰鬥中）'); } });
+      bar.prepend(a);
+    }
+  }, 500);
+})();
