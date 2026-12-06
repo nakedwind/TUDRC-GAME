@@ -1136,7 +1136,9 @@ function updateMrtTrainsNow(dt) {
       tr.door = 1 - Math.max(0, tr.t) / T.doorTime;
       if (tr.t <= 0) { tr.door = 1; tr.state = 'dwell'; tr.t = T.dwell; tr.monsterOut = !!tr.monsterLoad; }
     } else if (tr.state === 'dwell') {
-      if (tr.fixed) tr.t = T.dwell;   // 通道列車：門一直開著，不會關門開走
+      const esc = typeof finalEscapeHold === 'function' ? finalEscapeHold(tr) : 0;   // 最終 BOSS 倒下、大廳崩塌：門開著等溫特，上車就馬上關門（js/final-collapse.js）
+      if (tr.fixed || esc === 1) tr.t = T.dwell;   // 通道列車：門一直開著，不會關門開走
+      else if (esc === 2) { tr.state = 'closing'; tr.t = T.doorTime; mrtTrainSound(tr, 'close'); }
       else if (tr.t <= 0) { tr.state = 'departWarn'; tr.t = T.departWarnTime; mrtTrainSound(tr, 'departWarn'); }
     } else if (tr.state === 'departWarn') {
       if (tr.t <= 0) { tr.state = 'warn'; tr.t = T.warnTime; mrtTrainSound(tr, 'warn'); }
@@ -1144,7 +1146,7 @@ function updateMrtTrainsNow(dt) {
       if (tr.t <= 0) { tr.state = 'closing'; tr.t = T.doorTime; mrtTrainSound(tr, 'close'); }
     } else if (tr.state === 'closing') {
       tr.door = Math.max(0, tr.t) / T.doorTime;
-      if (tr.t <= 0) { tr.door = 0; tr.state = 'closed'; tr.t = T.afterClose; }
+      if (tr.t <= 0) { tr.door = 0; tr.state = 'closed'; tr.t = typeof finalEscapeHold === 'function' && finalEscapeHold(tr) === 2 ? Math.min(1, T.afterClose) : T.afterClose; }   // 大廳崩塌時溫特上車：關好門 1 秒就開（js/final-collapse.js）
     } else if (tr.state === 'closed') {
       if (tr.t <= 0 && !mrtPowered()) {   // 沒電開不走：停在月台；溫特在車上就重新開門讓他下車
         if (mrtOnTrain(tr, G.player)) { tr.state = 'opening'; tr.t = T.doorTime; mrtTrainSound(tr, 'open'); }
@@ -1175,6 +1177,7 @@ function updateMrtTrainsNow(dt) {
       if (aboard && mrtRiding) tr.fadeT = (tr.fadeT || 0) + dt;
       if (tr.off >= tr.outDist || (aboard && tr.fadeT > .6)) {   // 載著溫特：畫面黑了就直接算進隧道
         tr.chimed = false;
+        if (aboard && typeof finalEscapeRide === 'function' && finalEscapeRide(tr)) return;   // 大廳崩塌時搭上車：逃出去了，結算（js/final-collapse.js）
         const dest = aboard ? mrtNextDest(tr) : null;   // 照時間牌上寫的那站開
         tr.nextDest = null;   // 這班開走了：下一班重新抽
         if (dest) { mrtRideToStation(tr, dest); return; }   // 互通的捷運站：開到另一站（換地圖，這一幀後面的列車不用再更新）

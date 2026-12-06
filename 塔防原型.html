@@ -306,7 +306,7 @@
   <script src="data/npc-locations.js?v=floornames-20261021"></script> <!-- 2a. 基地裡每個人平時在哪張地圖、哪一區（依章節） -->
   <script src="js/dialogue-data.js?v=winterlines-20261127"></script>
   <script src="js/mate-hurt-talk.js?v=vinetalk-20261105"></script>   <!-- 隊友被怪物攻擊時頭上冒泡泡（台詞在 data/dialogues.js） -->
-  <script src="data/monsters.js?v=tpehall1-20261206"></script>  <!-- 2b. 怪物種類與數值 -->
+  <script src="data/monsters.js?v=fcol2-20261206"></script>  <!-- 2b. 怪物種類與數值 -->
   <script src="js/monster-data.js?v=elite2-20261201"></script>
   <!-- 3. 物件編輯器會直接改寫的資料（障礙物、裝飾、異質礦、置物箱）：每次都重新讀，編輯器存檔後重新整理遊戲就看得到，不會讀到瀏覽器記住的舊檔 -->
   <script>(() => { const v = Date.now(); for (const f of ['storage-boxes', 'ores', 'objects', 'decorations']) document.write('<script src="data/' + f + '.js?v=' + v + '"><\/script>'); })();</script>
@@ -409,10 +409,11 @@
   <script src="js/oil-barrels.js?v=firelight-20261204"></script> <!-- 9h. 油桶／油箱：爆炸、漏油、燃燒 -->
   <script src="js/flicker-light.js?v=calmlight-20261203"></script> <!-- 9n. 不穩定的日光燈：閃爍、跳電、嗡嗡聲、火花 -->
   <script src="js/fog.js?v=fogglow-20261126"></script> <!-- 9n2. 起霧：遠處白茫茫、飄動的霧團（地圖編輯器設定） -->
-  <script src="js/final-boss.js?v=big12-20261202"></script> <!-- 9n3. 最終 BOSS：台北車站大廳中心飄著的雙蛇核心（目前只有外觀） -->
+  <script src="js/final-boss.js?v=fcol1-20261206"></script> <!-- 9n3. 最終 BOSS：台北車站大廳中心飄著的雙蛇核心（目前只有外觀） -->
   <script src="js/final-stage.js?v=tpehall1-20261206"></script> <!-- 9n4. 最終關卡：台北車站大廳的塔防波次（準備時間、倒數、核心倒帶長回來） -->
-  <script src="js/final-fight.js?v=tpehall1-20261206"></script> <!-- 9n5. 最終 BOSS 戰：登場表演、招式、地板裂開、打倒 -->
+  <script src="js/final-fight.js?v=fcol3-20261206"></script> <!-- 9n5. 最終 BOSS 戰：登場表演、招式、地板裂開、打倒 -->
   <script src="js/final-ores.js?v=ffore1-20261206"></script> <!-- 9n5b. 蛇王大叫震下落石、異質礦、補給、特殊礦 -->
+  <script src="js/final-collapse.js?v=fcol2-20261206"></script> <!-- 9n5c. 最終 BOSS 倒下（變暗閉眼、核心破掉）＋大廳崩塌（落石、柱子砸洞）＋倒數搭捷運逃出去 -->
   <script src="js/final-pillar.js?v=tpehall1-20261206"></script> <!-- 9n5b. 最終關卡的核心柱：防護罩、打破時畫面碎掉、蛇王出現 -->
   <script src="js/vines.js?v=20261206b"></script> <!-- 9n3. 森林的垂吊藤蔓：碰到被拉上去、再丟回地面（地圖編輯器擺放） -->
   <script src="js/loofah-queen.js?v=los-20261203"></script> <!-- 9n4. 菁英絲瓜小姐「絲瓜女王」：踏地垂下藤蔓、核心吊在頭上、農田長藤蔓 -->
@@ -478,7 +479,7 @@
 
   <script src="js/mrt-locks.js?v=winterlines-20261127"></script>   <!-- 捷運閘門（好遊卡）、封鎖的入口（異質鑰匙） -->
   <script src="data/mrt-train.js?v=stackdoor-20261203"></script>   <!-- 捷運列車的設定（物件編輯器匯出） -->
-  <script src="js/mrt-train.js?v=stackdoor-20261203"></script>   <!-- 捷運列車：到站開門、關門離站 -->
+  <script src="js/mrt-train.js?v=fcol2-20261206"></script>   <!-- 捷運列車：到站開門、關門離站 -->
   <script src="js/mrt-track.js?v=blog-20261201"></script>   <!-- 捷運軌道：跳下、跳上、隊友和怪物跟著跳、列車撞人（地圖編輯器 🛤️ 軌道 筆刷） -->
   <script src="js/crack-jump.js?v=crackjump2-20261206"></script>   <!-- 最終 BOSS 戰的地板裂縫：跳上、跳下（溫特、隊友、怪物） -->
   <script src="js/mrt-time-board.js?v=misc-20261125"></script>   <!-- 捷運時間牌：指示看板顯示下一班幾秒到、開往哪站 -->

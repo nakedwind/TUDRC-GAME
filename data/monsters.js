@@ -2459,6 +2459,48 @@ const BOSS_SETTINGS_DEFAULT = {
       "hold": 0.7
     }
   },
+  "FINAL_COLLAPSE": {
+    "dimTime": 1.2,
+    "dimLevel": 0.55,
+    "sinkAt": 0.8,
+    "sinkTime": 1.6,
+    "sinkPx": 34,
+    "coreBreakAt": 2.8,
+    "collapseAt": 4.2,
+    "time": 90,
+    "shake": 1.6,
+    "dustEvery": 0.1,
+    "bigEvery": 0.7,
+    "rockEvery": 1.2,
+    "rockAim": 0.4,
+    "rockNear": [
+      1,
+      7
+    ],
+    "pillarFirst": 2.5,
+    "pillarEvery": [
+      5,
+      9
+    ],
+    "pillarWarn": 1.6,
+    "pillarNear": [
+      2,
+      8
+    ],
+    "pillarAim": 0.25,
+    "pillarRadius": 1.6,
+    "pillarDamage": 45,
+    "pillarSentryDamage": 80,
+    "pillarShake": 14,
+    "holeScale": 2.6,
+    "bury": [
+      2,
+      5,
+      8.5,
+      12
+    ],
+    "buryDim": 0.75
+  },
   "WATER_MONSTERS": {
     "spawnChance": 0.4,
     "spawnMin": 5,

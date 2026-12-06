@@ -201,11 +201,11 @@ function updateFinalFight(dt) {
     if (F.hissT <= 0) { const [lo, hi] = FINAL_FIGHT.hissEvery; F.hissT = lo + Math.random() * Math.max(0, hi - lo); ffSfx('snakeHiss', .8, '', 'FINAL_BOSS'); }   // 偶爾叫一聲
     if (F.rw) { /* 倒帶預告中：不出招 */ } else F.atkT -= dt;
     if (F.atkT <= 0) { ffAttack(); const [lo, hi] = FINAL_FIGHT.attackEvery; F.atkT = lo + Math.random() * Math.max(0, hi - lo); }
-  } else if (F.phase === 'dying') {
-    F.deathT += dt;
-    if (Math.random() < dt * 8) { const c = ffBodyCenter(); G.effects.push({ ring: true, x: c.x + (Math.random() * 2 - 1) * 80, y: c.y + (Math.random() * 2 - 1) * 90, r: 4, r2: 50, life: .4, life0: .4, color: Math.random() < .5 ? '#ffffff' : '#c78bff' }); if (typeof addShake === 'function') addShake(4); }
-    if (F.deathT >= FINAL_FIGHT.death) { F.phase = 'dead'; ffDeathBurst(); }
-  }
+  } else if (F.phase === 'dying') {   // 打倒：變暗、閉眼、下沉、只有核心破掉（js/final-collapse.js），演完開始崩塌
+    if (typeof finalCollapseDyingStep !== 'function') { F.deathT += dt; if (F.deathT >= FINAL_FIGHT.death) { F.phase = 'dead'; ffDeathBurst(); } }
+    else if (finalCollapseDyingStep(dt)) finalCollapseStart();
+  } else if (F.phase === 'collapse' && typeof finalCollapseStep === 'function') finalCollapseStep(dt);   // 大廳崩塌、倒數搭捷運（js/final-collapse.js）
+  if (typeof finalCollapseFxStep === 'function') finalCollapseFxStep(dt);
   ffVinesStep(dt); ffRwOutStep(dt);
   if (!G.ratKing && typeof updateRkThrows === 'function') { updateRkThrows(dt); if (typeof rkMuteHitFx === 'function') rkMuteHitFx(); }   // 被幻影老鼠王揍飛的人（js/rat-king.js）
   ffShotsStep(dt); ffSlamsStep(dt); ffFallsStep(dt); ffVenomStep(dt); ffSlowStep(dt);
@@ -2446,7 +2446,7 @@ function ffDeathBurst() {
 
 // ---- 給其他程式問的 ----
 // 擋住結算：BOSS 還沒打倒前，核心全破也不算過關（js/final-stage.js 的 finalStageHoldsClear 一起看）
-function finalFightHoldsClear() { const F = G && G.finalFight; return !!F && F.phase !== 'dead'; }
+function finalFightHoldsClear() { const F = G && G.finalFight; return !!F && F.phase !== 'dead' && F.phase !== 'escaped'; }   // escaped＝崩塌時搭上捷運逃出去了（js/final-collapse.js）
 // 本體畫在哪（影子的位置）；打倒後消失
 function finalFightPos() { const F = G && G.finalFight; if (!F) return undefined; if (F.phase === 'dead') return null; if (typeof finalPillarHidesBoss === 'function' && finalPillarHidesBoss()) return null;   // 還沒出現（js/final-pillar.js）
   return F.pos || undefined; }
@@ -2463,7 +2463,8 @@ function finalBossBox(e) {
 }
 // 蛇王身上的紫光（js/lighting.js 的 visualLights）：大廳很暗，讓玩家看得到牠
 function finalFightLights() {
-  const F = G && G.finalFight; if (!F || !F.pos || F.phase === 'dead' || F.phase === 'wait' || (typeof finalPillarHidesBoss === 'function' && finalPillarHidesBoss())) return [];
+  const F = G && G.finalFight; if (F && F.pos && F.coreBroken) { const c = ffBodyCenter(); return [{ x: c.x, y: c.y, r: 260, life: 1, life0: 1, power: .5, color: [160, 150, 180] }]; }   // 核心破掉後：只留一點灰光，看得到變暗的 BOSS 被埋（js/final-collapse.js）
+  if (!F || !F.pos || F.phase === 'dead' || F.phase === 'wait' || (typeof finalPillarHidesBoss === 'function' && finalPillarHidesBoss())) return [];
   const c = ffBodyCenter();
   const out = [{ x: c.x, y: c.y, r: 260, life: 1, life0: 1, power: .55, color: [190, 120, 255] }];
   const S = FINAL_FIGHT.sigil;   // 召喚魔法陣也會照亮附近（大廳很暗）
@@ -2480,7 +2481,8 @@ function finalFightSortables(list) {
   if (F.venoms && F.venoms.length) list.push({ y: -1e9 + 3, draw: () => ffDrawVenoms(ctx) });
   if (F.slows && F.slows.length) list.push({ y: -1e9 + 3.5, draw: () => ffDrawSlows(ctx) });   // 時間泥沼（貼在地板上）
   if (F.sigils && F.sigils.length) list.push({ y: -1e9 + 4, draw: () => ffDrawSigils(ctx) });   // 召喚魔法陣（貼在地板上）   // 毒液池（貼在地板上，人物踩在上面）
-  if (typeof finalOresSortables === 'function') finalOresSortables(list);   // 落石影子、落地的特殊礦（js/final-ores.js）
+  if (typeof finalOresSortables === 'function') finalOresSortables(list);
+  if (typeof finalCollapseSortables === 'function') finalCollapseSortables(list);   // 崩塌：破洞、裝飾柱、埋住 BOSS 的碎石（js/final-collapse.js）   // 落石影子、落地的特殊礦（js/final-ores.js）
   if (F.rubble.length) list.push({ y: -1e9 + 1, draw: () => {
     for (const r of F.rubble) {
       if (r.file) ffDrawRock(ctx, r, r.x, r.y + 4, r.sc, Math.min(1, r.life / 3));
@@ -2493,7 +2495,8 @@ function drawFinalFightFx(ctx) {
   const now = performance.now() / 1000;
   ctx.save();
   ffDrawPhantoms(ctx); ffDrawPhantoms2(ctx); ffDrawPhantoms3(ctx);
-  if (typeof drawFinalOresFx === 'function') drawFinalOresFx(ctx);   // 正在掉下來的落石、礦、補給（js/final-ores.js）   // 幻影 BOSS 和它們的招式（第三組＝水中幻影）
+  if (typeof drawFinalOresFx === 'function') drawFinalOresFx(ctx);
+  if (typeof drawFinalCollapseFx === 'function') drawFinalCollapseFx(ctx);   // 崩塌：柱子影子、掉下來的柱子、指向列車的箭頭（js/final-collapse.js）   // 正在掉下來的落石、礦、補給（js/final-ores.js）   // 幻影 BOSS 和它們的招式（第三組＝水中幻影）
   // 蛇尾砸地的紅圈
   for (const s of F.slams) {
     const k = Math.min(1, s.t / s.warn), R = FINAL_FIGHT.slam.radius;
@@ -2569,7 +2572,8 @@ function drawFinalFightScreen(ctx, cv) {
     ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = 1; const v = Math.round(255 * (1 - F.gray * .25)); ctx.fillStyle = `rgb(${v},${v},${v})`; ctx.fillRect(0, 0, gw, gh);
     ctx.restore();
   }
-  if (typeof drawFinalPillarScreen === 'function') drawFinalPillarScreen(ctx, cv);   // 核心柱：變紫、裂痕、錯位、碎掉、閃黑、血條（js/final-pillar.js）
+  if (typeof drawFinalPillarScreen === 'function') drawFinalPillarScreen(ctx, cv);
+  if (typeof drawFinalCollapseHud === 'function') drawFinalCollapseHud(ctx, cv);   // 崩塌倒數（js/final-collapse.js）   // 核心柱：變紫、裂痕、錯位、碎掉、閃黑、血條（js/final-pillar.js）
   if (F.rwNotice) {   // 時間倒帶完：小橫幅（js/pool-tide.js 的 drawSmallBanner），顯示 FF_RW_NOTICE.stay 秒後淡出
     const t = (performance.now() - F.rwNotice.at) / 1000, out = t > FF_RW_NOTICE.stay ? t - FF_RW_NOTICE.stay : 0;
     if (out > .35) F.rwNotice = null;

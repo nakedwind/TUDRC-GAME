@@ -126,13 +126,15 @@ function drawFinalBossGlowAt(ctx, x, groundY, t) {
 }
 
 // 本體：六張圖照順序疊上去，每組各自飄
-function drawFinalBossArt(ctx, x, groundY, t, hit = 0) {   // hit：被打中時閃白（0～1）
-  const s = FINAL_BOSS.scale, body = finalBossBodyPos(x, groundY, t), w = 311 * s, h = 342 * s;
+function drawFinalBossArt(ctx, x, groundY, t, hit = 0, look = null) {   // hit：被打中時閃白（0～1）；look：打倒後的樣子（js/final-collapse.js 的 finalBossLook）
+  const s = FINAL_BOSS.scale, body = finalBossBodyPos(x, groundY + (look ? look.sink : 0), t), w = 311 * s, h = 342 * s;
   ctx.save();
   ctx.imageSmoothingEnabled = false;   // 像素圖不要糊掉
+  if (look && look.dim > 0) ctx.filter = `brightness(${(1 - look.dim).toFixed(3)}) saturate(${(1 - look.dim * .6).toFixed(3)})`;   // 打倒後變暗
   FINAL_BOSS.layers.forEach((l, i) => {
     let im = finalBossImgs[i];
-    if (l.face) { const f = fbFaceFile(l.face, t), alt = f && fbFaceImgs[f]; if (fbReady(alt)) im = alt; }   // 換表情（圖還沒載好就先用原本的）
+    if (look && look.coreGone && l.group === 'core') return;   // 中間的核心破掉了：不畫
+    if (l.face) { const f = look && look.closed ? FINAL_BOSS.faces[l.face].blink : fbFaceFile(l.face, t), alt = f && fbFaceImgs[f]; if (fbReady(alt)) im = alt; }   // 換表情（打倒後一直閉眼；圖還沒載好就先用原本的）
     if (!fbReady(im)) return;
     const off = fbGroupOffset(l.group, t);
     const dx = Math.round(body.x - w / 2 + off.x), dy = Math.round(body.y - h / 2 + off.y);
@@ -169,14 +171,15 @@ function finalBossSortables(list) {
   const p = finalBossSpot(); if (!p) return;
   const t = performance.now() / 1000;
   const F = G && G.finalFight, e = F && F.boss, hit = e && e.hitT > 0 ? Math.min(1, e.hitT / .14) : 0;
-  const fade = F && F.phase === 'dying' && typeof FINAL_FIGHT !== 'undefined' ? Math.max(0, 1 - F.deathT / FINAL_FIGHT.death) : 1;   // 打倒：慢慢消失
-  list.push({ y: p.y, draw: () => { ctx.save(); ctx.globalAlpha *= fade; drawFinalBossShadow(ctx, p.x, p.y, t); drawFinalBossArt(ctx, p.x, p.y, t, hit); ctx.restore(); } });
+  const look = typeof finalBossLook === 'function' ? finalBossLook() : null;   // 打倒後：變暗、閉眼、下沉、核心破掉、被埋（js/final-collapse.js）
+  const fade = !look && F && F.phase === 'dying' && typeof FINAL_FIGHT !== 'undefined' ? Math.max(0, 1 - F.deathT / FINAL_FIGHT.death) : 1;   // 沒有 final-collapse.js 時：照舊慢慢消失
+  list.push({ y: p.y, draw: () => { ctx.save(); ctx.globalAlpha *= fade; drawFinalBossShadow(ctx, p.x, p.y, t); drawFinalBossArt(ctx, p.x, p.y, t, look ? 0 : hit, look); ctx.restore(); } });
 }
 
 // js/render.js：黑幕上面再畫核心的光，暗處也看得到牠
 function drawFinalBossGlow(ctx) {
   const p = finalBossSpot(); if (!p) return;
-  const F = G && G.finalFight, dark = F ? Math.max(F.dark || 0, F.phase === 'dying' ? Math.min(1, F.deathT / 1.5) : 0) : 0;   // 登場熄燈、打倒時：紫光跟著暗掉
+  const F = G && G.finalFight, dark = F ? Math.max(F.dark || 0, F.phase === 'dying' ? Math.min(1, F.deathT / 1.5) : F.phase === 'collapse' || F.phase === 'escaped' ? 1 : 0) : 0;   // 登場熄燈、打倒時：紫光跟著暗掉（崩塌時一直是暗的）
   if (dark >= .98) return;
   ctx.save(); ctx.globalAlpha *= 1 - dark;
   drawFinalBossGlowAt(ctx, p.x, p.y, performance.now() / 1000);
