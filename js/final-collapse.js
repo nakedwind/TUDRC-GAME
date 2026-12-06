@@ -52,11 +52,13 @@ const FINAL_COLLAPSE = applyBossSettings('FINAL_COLLAPSE', {
   escapeRecheck: 2,  // 隊員逃去列車：每隔幾秒重新確認一次（被打斷、列車剛到站時重新出發）
   escapeStuck: 2.5,  // 隊員逃去列車：被擋住幾秒走不動，就換車廂裡另一格重新出發
   holeScale: 2.6,    // 柱子砸出的破洞放大幾倍（破洞圖原本 114×89 像素）
-  bury: [2, 5, 8.5, 12],   // 崩塌開始後第幾秒有東西砸向 BOSS（柱子、大石塊輪流），砸完就被埋住
+  bury: [2, 5, 8.5, 12],   // 崩塌開始後第幾秒有大石塊從天花板砸在 BOSS 身上
+  bossPillarAt: [1.5, 3.5, 6, 9],   // 崩塌開始後第幾秒，BOSS 旁邊的 4 根柱子依序掉下來、倒在牠身上（位置在 js/final-collapse.js 的 FC_BOSS_PILLARS）
   fallTilt: 14,      // 柱子從天花板掉下來時斜幾度（每根隨機左斜或右斜）
-  toppleReach: 4,    // 砸向 BOSS 的柱子：落在離 BOSS 中心左右幾格的地方，接著往 BOSS 倒下去壓在牠身上
-  toppleTime: .9,    // 　　　　　　　　　落地後花幾秒倒下（越倒越快）
-  toppleRest: 62,    // 　　　　　　　　　倒下後停住的角度（90＝完全躺平；小一點＝斜靠在 BOSS 身上）
+  toppleChance: .5,  // 其他地方掉下來的柱子有幾成會倒下（倒下的柱子躺在地上擋路，8×2 格；會堵死去列車的路就只當裝飾）
+  toppleTime: .9,    // 柱子落地後花幾秒倒下（越倒越快）
+  holeSlow: .5,      // 走進柱子砸出的破洞裡，走路速度變成幾倍（溫特、隊員、怪物都一樣）
+  holeSlowSize: .7,  // 破洞減速的範圍佔破洞圖的多大（1＝整張圖那麼大）
   buryDim: .75,      // BOSS 被埋住後多暗（0～1）
 });
 
@@ -104,7 +106,7 @@ function fcBreakCore() {
 function finalBossLook() {
   const F = G && G.finalFight; if (!F || !['dying', 'collapse', 'escaped'].includes(F.phase)) return null;
   const C = FINAL_COLLAPSE, t = F.phase === 'dying' ? F.deathT : 999;
-  const bury = Math.min(1, (F.fcBuried || 0) / Math.max(1, (C.bury || []).length));
+  const bury = Math.min(1, (F.fcBuried || 0) / Math.max(1, (C.bury || []).length + (C.bossPillarAt || []).length));
   const sinkK = Math.max(0, Math.min(1, (t - C.sinkAt) / Math.max(.05, C.sinkTime)));
   return {
     dim: Math.max(C.dimLevel * Math.min(1, t / Math.max(.05, C.dimTime)), C.buryDim * bury),
@@ -119,7 +121,7 @@ function finalBossLook() {
 function finalCollapseStart() {
   const F = G.finalFight, C = FINAL_COLLAPSE;
   F.phase = 'collapse';
-  F.fc = { t: 0, left: C.time, dustT: 0, bigT: 0, rockT: .6, pillarT: C.pillarFirst, buryNext: 0, warned: false };
+  F.fc = { t: 0, left: C.time, dustT: 0, bigT: 0, rockT: .6, pillarT: C.pillarFirst, buryNext: 0, bossPillarNext: 0, warned: false };
   F.fcPillars = []; F.fcHoles = []; F.fcDeco = []; F.fcPiles = []; F.fcFallen = []; F.fcBuried = 0;
   // 剩下的怪物：被震倒（不用再打，專心逃）
   for (const e of G.enemies || []) {
@@ -155,7 +157,9 @@ function finalCollapseStep(dt) {
   if (S.pillarT <= 0) { const [lo, hi] = C.pillarEvery; S.pillarT = fcRand(lo, Math.max(lo, hi)); fcPlanPillar(); }
   // 砸向 BOSS
   const bury = C.bury || [];
-  if (S.buryNext < bury.length && S.t >= bury[S.buryNext]) { fcBuryBoss(S.buryNext); S.buryNext++; }
+  if (S.buryNext < bury.length && S.t >= bury[S.buryNext]) { fcBossRock(S.buryNext); S.buryNext++; }
+  const bp = C.bossPillarAt || [];
+  if (S.bossPillarNext < Math.min(bp.length, FC_BOSS_PILLARS.length) && S.t >= bp[S.bossPillarNext]) { fcBossPillar(S.bossPillarNext); S.bossPillarNext++; }
   fcPillarsStep(dt);
   fcCallTrains();
   // 時間快到了：提示
@@ -212,10 +216,25 @@ function fcPlanPillar(at) {
   }
   if (!spot) return;
   const x = at && at.x != null ? at.x : OX + (spot.c + 1) * CELL, y = at && at.y != null ? at.y : OY + (spot.r + 1) * CELL - 4;
-  const topple = at && at.topple || 0;   // 會倒下的柱子：-1＝往左倒、1＝往右倒
-  const deg = Math.PI / 180, air = (topple || (Math.random() < .5 ? -1 : 1)) * (C.fallTilt || 0) * deg * fcRand(.7, 1.2);   // 掉下來時斜一邊（會倒的柱子斜向要倒的那邊）
-  F.fcPillars.push({ c: spot.c, r: spot.r, x, y, t: 0, warn: at && at.warn != null ? at.warn : C.pillarWarn, deco: !!(at && at.deco), tilt: fcRand(-.06, .06), air, topple, boss: !!(at && at.boss) });
+  // 會不會倒下：BOSS 旁邊的柱子由 at.rest 指定倒下的角度；其他地方的柱子 toppleChance 的機率往左或往右倒平（那邊要有 8 格空地）
+  let rest = at && at.rest != null ? at.rest : null;
+  if (rest == null && !at && Math.random() < C.toppleChance) {
+    const dirs = (Math.random() < .5 ? [1, -1] : [-1, 1]).filter(d => fcLyingCells(spot.c, spot.r, d).every(([cc, rr]) => fcCellFree(cc, rr)));
+    if (dirs.length) rest = dirs[0] * Math.PI / 2;
+  }
+  const deg = Math.PI / 180, side = rest ? Math.sign(rest) : (Math.random() < .5 ? -1 : 1);
+  const air = side * Math.min((C.fallTilt || 0) * deg * fcRand(.7, 1.2), rest ? Math.abs(rest) * .5 : 9);   // 掉下來時斜一邊（會倒的柱子斜向要倒的那邊）
+  F.fcPillars.push({ c: spot.c, r: spot.r, x, y, t: 0, warn: at && at.warn != null ? at.warn : C.pillarWarn, deco: !!(at && at.deco), tilt: fcRand(-.06, .06), air,
+    topple: rest ? side : 0, rest, sortAdd: at && at.sortAdd || 0, boss: !!(at && at.boss) });
 }
+// 倒平的柱子會蓋住的格子：底部那排（r）和下面一排（r+1），從底部往倒下的方向 8 格
+//   底部中央在 c 和 c+1 的交界：往右倒＝c+1～c+8，往左倒＝c-7～c
+function fcLyingCells(c, r, dir) {
+  const out = [];
+  for (let i = 0; i < 8; i++) { const cc = dir > 0 ? c + 1 + i : c - i; out.push([cc, r], [cc, r + 1]); }
+  return out;
+}
+const fcCellFree = (c, r) => inGrid(c, r) && !isWall(c, r) && !G.grid[c + ',' + r] && !fcOnTrainCell(OX + (c + .5) * CELL, OY + (r + .5) * CELL);
 function fcPillarsStep(dt) {
   const F = G.finalFight;
   for (const q of F.fcPillars) {
@@ -225,7 +244,7 @@ function fcPillarsStep(dt) {
   F.fcPillars = F.fcPillars.filter(q => !q.landed || (!q.topple && q.t < q.warn + .5));   // 會倒的柱子落地後交給 fcFallen（下面）
   fcFallenStep(dt);
 }
-// 倒下中的柱子：以底部為軸，從斜斜的角度越倒越快，倒到 toppleRest 度砸在 BOSS 身上，再輕輕彈一下
+// 倒下中的柱子：以底部為軸，從斜斜的角度越倒越快，倒到停住的角度砸下去，再輕輕彈一下
 function fcFallenStep(dt) {
   const F = G.finalFight, C = FINAL_COLLAPSE;
   for (const f of F.fcFallen || []) {
@@ -242,16 +261,85 @@ function fcFallenStep(dt) {
     }
   }
 }
-// 倒下的柱子砸到 BOSS：多埋一層、沿著柱子揚起粉塵、碎石從頂端噴出來
+// 倒下的柱子砸到地上（或 BOSS 身上）：沿著柱子揚起粉塵、碎石從頂端噴出來
+//   BOSS 的柱子＝多埋一層；其他地方的柱子＝躺在那裡的人被壓死、旁邊的人被震飛，躺著的地方變成擋路的障礙物
 function fcFallenImpact(f) {
   const C = FINAL_COLLAPSE, L = 8 * CELL, dx = Math.sin(f.ang), dy = -Math.cos(f.ang);
   const tx = f.x + dx * L * .85, ty = f.y + dy * L * .85;
-  fcBossHit();
+  if (f.boss) fcBossHit();
+  else {
+    fcLyingHits(f);
+    if (!f.deco && fcPlaceLying(f)) f.blocking = true;
+  }
   if (typeof addShake === 'function') addShake(C.pillarShake * .7);
   const S = G.finalFight.fc; if (S) S.quakeT = Math.max(S.quakeT || 0, C.quakeTime * .7);
   if (typeof sfxAt === 'function') { sfxAt('pillarRockBreak', tx, ty, 1, 'fc-topple'); sfxAt('pillarRockFall', f.x, f.y, .7, 'fc-topple2'); }
   if (typeof rockBurstFx === 'function') rockBurstFx(tx, ty, { rocks: 14, speed: [50, 170], up: [90, 220], dust: 8, dustRise: 3, size: 1.2, spread: 40 });
-  if (typeof ffDust === 'function') for (let i = 0; i <= 6; i++) { const k = i / 6; ffDust(f.x + dx * L * k + fcRand(-20, 20), f.y + dy * L * k + fcRand(-10, 20), fcRand(40, 70), fcRand(-25, 25), -fcRand(10, 30), .55, fcRand(1.8, 2.8)); }   // 落地後留一下（落地那一下的壓扁表演）再交給障礙物／裝飾畫
+  if (typeof ffDust === 'function') for (let i = 0; i <= 6; i++) { const k = i / 6; ffDust(f.x + dx * L * k + fcRand(-20, 20), f.y + dy * L * k + fcRand(-10, 20), fcRand(40, 70), fcRand(-25, 25), -fcRand(10, 30), .55, fcRand(1.8, 2.8)); }
+}
+// 倒平的柱子會壓到的範圍（世界座標的長方形）：從底部往倒下的方向 8 格長、上下各 1 格
+function fcLyingRect(f) {
+  const dir = Math.sign(f.rest), x0 = f.x, x1 = f.x + dir * 8 * CELL;
+  return { x: Math.min(x0, x1), y: f.y - CELL, w: 8 * CELL, h: 2 * CELL };
+}
+// 倒平的柱子砸到人：躺下去的地方的人直接壓死；旁邊的人被震飛
+function fcLyingHits(f) {
+  const C = FINAL_COLLAPSE, p = G.player, R = fcLyingRect(f), mid = { x: R.x + R.w / 2, y: f.y };
+  for (const a of [p, ...(G.towers || [])]) {
+    if (!a || a.hp <= 0 || a.mrtRide || a.trackJump || finalEscapeSafe(a)) continue;
+    const isP = a === p;
+    if (a.x >= R.x - 8 && a.x <= R.x + R.w + 8 && a.y >= R.y - 4 && a.y <= R.y + R.h + 4) {
+      a.hp = 0;
+      if (typeof flashDmg === 'function') flashDmg('壓死', a.x, a.y - 46, '#ff6b6b');
+      if (typeof rockBurstFx === 'function') rockBurstFx(a.x, a.y, { rocks: 8, speed: [40, 120], up: [80, 160], dust: 4, size: .9 });
+      if (isP) { if (typeof lose === 'function') lose('player', '被倒下的柱子壓到'); }
+      else { a.target = null; if (typeof sentryStatus === 'function') sentryStatus(a, '失去戰鬥能力', '#ff5b6e', true, '被倒下的柱子壓到'); }
+      continue;
+    }
+    const ddx = a.x - Math.max(R.x, Math.min(R.x + R.w, a.x)), ddy = (a.y - f.y) * 1.4, d = Math.hypot(ddx, ddy), FR = C.flingRadius * CELL * .7;
+    if (d > FR) continue;
+    const k = 1 - d / FR, ang = Math.atan2(a.y - mid.y, ddx || (a.x - mid.x) * .2 || (Math.random() - .5));
+    if (typeof knockActor === 'function') knockActor(a, Math.cos(ang), Math.sin(ang), C.flingDist * CELL * (.35 + .65 * k), C.flingTime);
+    a.gourdToss = { t: 0, h: C.flingHeight * (.4 + .6 * k), dur: C.flingTime, bounce: .18, spin: 30 * k, side: Math.cos(ang) >= 0 ? 1 : -1, bounced: false };
+    if (C.flingDamage > 0) { if (isP) ffHitPlayer(a, C.flingDamage, '柱子的震波'); else ffHitSentry(a, C.flingDamage); }
+  }
+}
+// 倒平的柱子變成擋路的障礙物（8×2 格，看不見，畫面由 fcFallen 畫）；有東西擋著、或會堵死去列車的路 → false（只當裝飾）
+function fcPlaceLying(f) {
+  const cells = fcLyingCells(f.c, f.r, Math.sign(f.rest)).filter(([c, r]) => fcCellFree(c, r));
+  if (cells.length < 8) return false;   // 大半被擋住：就不擋路了
+  const p = G.player;
+  if (p && fcCanReachTrain(p)) {   // 本來走得到列車：放了以後還要走得到
+    for (const [c, r] of cells) G.grid[c + ',' + r] = true;
+    const ok = fcCanReachTrain(p);
+    for (const [c, r] of cells) delete G.grid[c + ',' + r];
+    if (!ok) return false;
+  }
+  for (const [c, r] of cells) {
+    const o = { kind: 'obstacle', type: 'fcPillarLying', c, r, w: 1, h: 1, hp: 1e9, maxhp: 1e9, noDemolish: true, fcPillar: true, noDraw: true };
+    G.obstacles.push(o); G.grid[c + ',' + r] = o;
+  }
+  // 被壓在下面沒死的（剛好在邊上）：推到旁邊空的格子
+  for (const a of [G.player, ...(G.towers || [])]) {
+    if (!a || a.hp <= 0 || a.mrtRide) continue;
+    const [ac, ar] = cellAt(a.x, a.y);
+    if (!cells.some(([c, r]) => c === ac && r === ar)) continue;
+    for (const dr of [2, -1, 3, -2]) { const rr = f.r + dr; if (inGrid(ac, rr) && !isWall(ac, rr) && !G.grid[ac + ',' + rr]) { a.y = OY + (rr + .5) * CELL; break; } }
+  }
+  for (const t of G.towers || []) { t.navPath = null; t.navGoal = null; t.navTimer = 0; }
+  if (typeof computeFlow === 'function') computeFlow();
+  return true;
+}
+// 破洞減速（js/build.js 的 slowFactorAt 問這裡）：站在柱子砸出的破洞裡，走路變慢
+function fcHoleSlowAt(x, y) {
+  const F = typeof G !== 'undefined' && G && G.finalFight, C = FINAL_COLLAPSE;
+  if (!F || !F.fcHoles || !F.fcHoles.length || !(C.holeSlow < 1)) return 1;
+  const im = fcImg(FC_HOLE_ART), iw = fcReady(im) ? im.naturalWidth : 114, ih = fcReady(im) ? im.naturalHeight : 89;
+  for (const h of F.fcHoles) {
+    const rx = iw * h.sc * .5 * C.holeSlowSize, ry = ih * h.sc * .5 * C.holeSlowSize;
+    if (((x - h.x) / rx) ** 2 + ((y - h.y) / ry) ** 2 <= 1) return Math.max(.05, C.holeSlow);
+  }
+  return 1;
 }
 // 柱子落地：震動、傷害、破洞；擋得了路就變成障礙物，會堵死去列車的路就只當裝飾
 function fcPillarLand(q) {
@@ -263,9 +351,9 @@ function fcPillarLand(q) {
   if (typeof ffDust === 'function') for (let i = 0; i < 6; i++) ffDust(q.x + fcRand(-70, 70), q.y + fcRand(-30, 20), fcRand(40, 70), fcRand(-30, 30), -fcRand(10, 30), .55, fcRand(1.8, 2.8));
   G.effects.push({ ring: true, x: q.x, y: q.y, r: 10, r2: C.flingRadius * CELL, life: .5, life0: .5, color: '#b9a37c' });
   F.fcHoles.push({ x: q.x, y: q.y + 6, sc: C.holeScale, rot: fcRand(-.15, .15), flip: Math.random() < .5 });
-  if (q.topple) {   // 會倒的柱子：底部插在地上，接著往 BOSS 倒下去（fcFallenStep）
-    const rest = q.topple * Math.max(10, Math.min(90, C.toppleRest)) * Math.PI / 180;
-    (F.fcFallen = F.fcFallen || []).push({ x: q.x, y: q.y, a0: q.air, ang: q.air, rest, t: 0, down: false });
+  if (q.topple) {   // 會倒的柱子：底部插在地上（底下的人照樣壓死、旁邊震飛），接著倒下去（fcFallenStep）
+    if (!q.boss) fcPillarHits(q);
+    (F.fcFallen = F.fcFallen || []).push({ x: q.x, y: q.y, c: q.c, r: q.r, a0: q.air, ang: q.air, rest: q.rest, t: 0, down: false, boss: q.boss, deco: q.deco, sortAdd: q.sortAdd });
     return;
   }
   if (q.boss) { fcBossHit(); }
@@ -324,26 +412,38 @@ function fcPlacePillar(q) {
   return true;
 }
 
-// ---- 砸向 BOSS：柱子、大石塊輪流，慢慢埋住 ----
-function fcBuryBoss(i) {
+// ---- 砸向 BOSS：4 根柱子倒在牠身上、大石塊從天花板砸下來，慢慢埋住 ----
+// BOSS 旁邊 4 根柱子的位置（2026-12-06 nakedwind 在截圖上畫的）：
+//   dx、dy＝柱子底部離 BOSS 腳下（F.pos）幾像素（40＝一格）；ang＝倒下後停住的角度（0＝直立，正＝往右倒、負＝往左倒，90＝躺平）；
+//   sort＝前後順序（越大畫在越前面）。照 bossPillarAt 的秒數依序掉下來。
+const FC_BOSS_PILLARS = [
+  { dx: -234, dy: -50, ang: 63, sort: 42 },    // 左下 → 斜斜往右上壓在 BOSS 身上
+  { dx: 241, dy: 62, ang: -58, sort: 44 },     // 右下 → 往左上倒
+  { dx: -393, dy: -156, ang: 77, sort: 40 },   // 最左邊 → 幾乎躺平，往右壓到 BOSS
+  { dx: 238, dy: -87, ang: -29, sort: 41 },    // 右邊 → 只斜一點，靠在 BOSS 身上
+];
+function fcBossPillar(i) {
+  const F = G.finalFight, b = F.pos, P = FC_BOSS_PILLARS[i]; if (!b || !P) return;
+  const x = b.x + P.dx, y = b.y + P.dy, [c, r] = cellAt(x - CELL / 2, y);
+  fcPlanPillar({ c, r, x, y, deco: true, boss: true, warn: 1, rest: P.ang * Math.PI / 180, sortAdd: P.sort });
+}
+function fcBossRock(i) {
   const F = G.finalFight, b = F.pos; if (!b) return;
   const side = i % 2 ? 1 : -1;
-  if (i % 2 === 0) {   // 柱子：落在 BOSS 左邊或右邊（輪流），落地後往 BOSS 倒下去，斜斜地壓在牠身上
-    const from = Math.floor(i / 2) % 2 ? 1 : -1, x = b.x + from * FINAL_COLLAPSE.toppleReach * CELL, y = b.y + CELL * fcRand(-.3, .5);
-    const [c, r] = cellAt(x - CELL / 2, y);
-    fcPlanPillar({ c, r, x, y, deco: true, boss: true, warn: 1, topple: -from });
-  } else {             // 大石塊：從天花板砸在 BOSS 身上
-    if (typeof ffDust === 'function') ffDust(b.x, b.y - 260, 60, 0, 60, .5, 2.2);
-    F.fcBossRocks = F.fcBossRocks || [];
-    F.fcBossRocks.push({ x: b.x + side * fcRand(10, 60), y: b.y + fcRand(-6, 10), z: 520, vz: 0, file: FF_ROCK_ART.big[Math.floor(Math.random() * 2)], sc: .9 + Math.random() * .3, rot: fcRand(-.3, .3) });
-  }
+  if (typeof ffDust === 'function') ffDust(b.x, b.y - 260, 60, 0, 60, .5, 2.2);
+  F.fcBossRocks = F.fcBossRocks || [];
+  F.fcBossRocks.push({ x: b.x + side * fcRand(10, 60), y: b.y + fcRand(-6, 10), z: 520, vz: 0, file: FF_ROCK_ART.big[Math.floor(Math.random() * 2)], sc: .9 + Math.random() * .3, rot: fcRand(-.3, .3) });
 }
 // 有東西砸中 BOSS：多埋一層、堆一堆碎石在牠前面
 function fcBossHit() {
   const F = G.finalFight, b = F.pos; if (!b) return;
   F.fcBuried = (F.fcBuried || 0) + 1;
   const n = F.fcBuried;
-  for (let k = 0; k < 2; k++) F.fcPiles.push({ x: b.x + fcRand(-90, 90), y: b.y + fcRand(-4, 18), file: FC_PILE_ART[Math.floor(Math.random() * FC_PILE_ART.length)], sc: 1.3 + n * .25 + Math.random() * .4, flip: Math.random() < .5 });
+  for (let k = 0; k < 2; k++) F.fcPiles.push({ x: b.x + fcRand(-90, 90), y: b.y + fcRand(-4, 18), file: FC_PILE_ART[Math.floor(Math.random() * FC_PILE_ART.length)], sc: 1.3 + Math.min(n, 6) * .2 + Math.random() * .4, flip: Math.random() < .5 });
+  if (n === 5 || n === 7) {   // 埋到一半以上：BOSS 身體上方再堆一大堆土石（排在 BOSS 前面，蓋住上半身）
+    F.fcPiles.push({ x: b.x + fcRand(-40, 40), y: b.y - (n === 5 ? 150 : 110), sortY: b.y + 60, file: FC_PILE_ART[0], sc: n === 5 ? 2.3 : 1.8, flip: Math.random() < .5 });
+    F.fcPiles.push({ x: b.x + fcRand(-120, 120), y: b.y - fcRand(80, 130), sortY: b.y + 58, file: FC_PILE_ART[1 + Math.floor(Math.random() * 2)], sc: 1.5, flip: Math.random() < .5 });
+  }
   if (typeof rockBurstFx === 'function') rockBurstFx(b.x, b.y - 40, { rocks: 14, speed: [50, 170], up: [100, 220], dust: 10, dustRise: 3, size: 1.2, spread: 60 });
   if (typeof ffDust === 'function') for (let i = 0; i < 5; i++) ffDust(b.x + fcRand(-120, 120), b.y - fcRand(0, 120), fcRand(50, 80), fcRand(-20, 20), -fcRand(10, 30), .6, 2.6);
   if (typeof addShake === 'function') addShake(10);
@@ -484,8 +584,8 @@ function finalCollapseSortables(list) {
   if (F.fcHoles.length) list.push({ y: -1e9 + 1.5, draw: () => { for (const h of F.fcHoles) fcDrawHole(ctx, h); } });
   for (const d of F.fcDeco) list.push({ y: d.y, draw: () => fcDrawPillar(ctx, d.x, d.y, d.tilt, 1) });
   const by = F.pos ? F.pos.y + 40 : 0;
-  for (const f of F.fcFallen || []) list.push({ y: Math.max(f.y, by), draw: () => fcDrawPillar(ctx, f.x, f.y, f.ang, 1) });   // 倒下的柱子：蓋在 BOSS 前面
-  for (const p of F.fcPiles) list.push({ y: p.y + 30, draw: () => fcDrawPile(ctx, p) });   // 排在 BOSS 前面（BOSS 照影子的位置排）
+  for (const f of F.fcFallen || []) list.push({ y: f.boss ? by - 40 + (f.sortAdd || 40) : f.y + (Math.abs(f.ang) > .8 ? CELL : 0), draw: () => fcDrawPillar(ctx, f.x, f.y, f.ang, 1) });   // BOSS 的柱子蓋在 BOSS 前面；倒平的柱子照躺著的下緣排
+  for (const p of F.fcPiles) list.push({ y: p.sortY != null ? p.sortY : p.y + 30, draw: () => fcDrawPile(ctx, p) });   // 排在 BOSS 前面（BOSS 照影子的位置排）
 }
 function fcDrawHole(ctx, h) {
   const hole = fcImg(FC_HOLE_ART), cr = fcImg(FC_CRATER_ART);
@@ -527,6 +627,7 @@ function drawFinalCollapseFx(ctx) {
         ctx.globalAlpha = bl; ctx.strokeStyle = '#ff6a4a'; ctx.lineWidth = 2; ctx.strokeRect(q.x - C.crushW * CELL, q.y - C.crushUp * CELL, C.crushW * 2 * CELL, (C.crushUp + C.crushDown) * CELL);
         ctx.globalAlpha = .18 + .2 * k; ctx.setLineDash([8, 8]); ctx.beginPath(); ctx.ellipse(q.x, q.y, C.flingRadius * CELL, C.flingRadius * CELL / 1.4, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
       }
+      if (q.topple && !q.boss) fcDrawLyingWarn(ctx, { x: q.x, y: q.y, rest: q.rest }, .5 + .5 * k, now);   // 會倒下：倒下去的地方也會壓死人
       const u = Math.max(0, (q.t - q.warn * .45) / (q.warn * .55));   // 後半段才看得到柱子從上面掉下來
       if (u > 0) { ctx.globalAlpha = 1; fcDrawPillar(ctx, q.x, q.y - 700 * (1 - u * u), q.air != null ? q.air : q.tilt, 1); }   // 斜斜地掉下來
     } else if (!q.topple) {   // 剛落地：壓扁一下再彈回來；斜斜的角度很快插正
@@ -534,6 +635,7 @@ function drawFinalCollapseFx(ctx) {
       ctx.globalAlpha = 1; fcDrawPillar(ctx, q.x, q.y, (q.air != null ? q.air : q.tilt) * (1 - k2) + q.tilt * k2, sq);
     }
   }
+  for (const f of F.fcFallen || []) if (!f.boss && !f.down) fcDrawLyingWarn(ctx, f, 1, now);   // 正在倒：紅色範圍閃得更兇
   for (const r of F.fcBossRocks || []) {
     ctx.globalAlpha = .4; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(r.x, r.y, 40, 14, 0, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = 1; if (typeof ffDrawRock === 'function') ffDrawRock(ctx, r, r.x, r.y - r.z, r.sc);
@@ -549,6 +651,14 @@ function drawFinalCollapseFx(ctx) {
       ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(-6, -8); ctx.lineTo(-2, 0); ctx.lineTo(-6, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
   }
+  ctx.restore();
+}
+// 倒下去會壓到的範圍：紅色閃爍的長方形（跟柱子本身的紅框一樣的意思：站在裡面會被壓死）
+function fcDrawLyingWarn(ctx, f, k, now) {
+  const R = fcLyingRect(f), bl = .35 + .4 * Math.abs(Math.sin(now * 10));
+  ctx.save();
+  ctx.globalAlpha = (.1 + .22 * k) * bl * 1.6; ctx.fillStyle = '#ff3a2a'; ctx.fillRect(R.x, R.y, R.w, R.h);
+  ctx.globalAlpha = bl * k; ctx.strokeStyle = '#ff6a4a'; ctx.lineWidth = 2; ctx.setLineDash([10, 6]); ctx.strokeRect(R.x, R.y, R.w, R.h); ctx.setLineDash([]);
   ctx.restore();
 }
 function fcNearestTrain(p) {

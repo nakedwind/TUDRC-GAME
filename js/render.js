@@ -10,7 +10,7 @@
 const HIT_DUR = 0.3;   // 建築被攻擊時「閃紅＋震動」持續秒數
 const ORE_GUN_FLASH = { ms: 120, alpha: .65 };   // 手槍打異質礦的閃白：持續毫秒、最亮多少
 function drawObstacle(o) {
-  if (o.mrtHidden) return;   // 跟著捷運開進隧道的建築（js/mrt-train.js）
+  if (o.mrtHidden || o.noDraw) return;   // 跟著捷運開進隧道的建築（js/mrt-train.js）；noDraw＝看不見的擋路格（例如大廳崩塌倒平的柱子，畫面另外畫，js/final-collapse.js）
   if (o.mapSource && typeof secretAlpha === 'function' && (typeof o.mapSource === 'object' ? secretAlpha(o.mapSource)
     : secretAlpha(null, ...String(o.mapSource).split(':'))) <= 0) return;   // 隱藏區圖層上的礦石等：炸開前不畫（js/breakable-walls.js）
   const w = (o.w || 1) * CELL, h = (o.h || 1) * CELL;

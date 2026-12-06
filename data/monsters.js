@@ -2507,10 +2507,17 @@ const BOSS_SETTINGS_DEFAULT = {
       8.5,
       12
     ],
+    "bossPillarAt": [
+      1.5,
+      3.5,
+      6,
+      9
+    ],
     "fallTilt": 14,
-    "toppleReach": 4,
+    "toppleChance": 0.5,
     "toppleTime": 0.9,
-    "toppleRest": 62,
+    "holeSlow": 0.5,
+    "holeSlowSize": 0.7,
     "buryDim": 0.75
   },
   "WATER_MONSTERS": {

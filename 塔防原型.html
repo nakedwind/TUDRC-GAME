@@ -307,7 +307,7 @@
   <script src="data/npc-locations.js?v=floornames-20261021"></script> <!-- 2a. 基地裡每個人平時在哪張地圖、哪一區（依章節） -->
   <script src="js/dialogue-data.js?v=winterlines-20261127"></script>
   <script src="js/mate-hurt-talk.js?v=vinetalk-20261105"></script>   <!-- 隊友被怪物攻擊時頭上冒泡泡（台詞在 data/dialogues.js） -->
-  <script src="data/monsters.js?v=topple1-20261206"></script>  <!-- 2b. 怪物種類與數值 -->
+  <script src="data/monsters.js?v=topple2-20261206"></script>  <!-- 2b. 怪物種類與數值 -->
   <script src="js/monster-data.js?v=elite2-20261201"></script>
   <!-- 3. 物件編輯器會直接改寫的資料（障礙物、裝飾、異質礦、置物箱）：每次都重新讀，編輯器存檔後重新整理遊戲就看得到，不會讀到瀏覽器記住的舊檔 -->
   <script>(() => { const v = Date.now(); for (const f of ['storage-boxes', 'ores', 'objects', 'decorations']) document.write('<script src="data/' + f + '.js?v=' + v + '"><\/script>'); })();</script>
@@ -348,7 +348,7 @@
   <script src="js/breakable-walls.js?v=boulderblast-20261122"></script>   <!-- 可以炸開的牆（裂痕 → 破洞） -->
   <script src="js/lighting.js?v=ffore1-20261206"></script>     <!-- 7. 黑暗與光源系統 -->
   <script src="js/iron-gate.js?v=pullmerge2-20261115"></script>
-  <script src="js/build.js?v=norotate-20261201"></script>        <!-- 8. 建築系統（放置/選單/動畫） -->
+  <script src="js/build.js?v=topple2-20261206"></script>        <!-- 8. 建築系統（放置/選單/動畫） -->
   <script src="js/team.js?v=guideask2-20261204"></script>         <!-- 8b. 出勤隊伍（編隊面板／登場名單） -->
   <script src="js/sentry.js?v=fcol4-20261206"></script>       <!-- 9. 哨兵系統（巡邏AI/選單） -->
   <script src="js/sentry-blocked.js?v=crackjump-20261206"></script>   <!-- 9-1. 隊員去不了時說出原因（被建築擋住、門關著、在另一層…） -->
@@ -392,7 +392,7 @@
   <script src="js/human-face-butterfly.js?v=20261206b"></script> <!-- 9f10. 人面蝶：在空中慢慢飛、撒三色鱗粉（毒／混亂／睡眠）、粉塵爆炸、趨光 -->
   <script src="js/moth-boss.js?v=bigmob-20261206"></script> <!-- 9f10b. 菁英人面蝶「人面蝶后」：抱著核心在 B56 四個區域之間飛、築巢、大面積撒粉 -->
   <script src="js/milkfish-kid.js?v=blog-20261201"></script> <!-- 9f7. 虱目魚小子：吃隊友（卡在魚嘴）、吃一格的物品 -->
-  <script src="js/render.js?v=rwwalk-20261206"></script> <!-- 9g. 繪圖：各種角色物件的畫法與每幀繪製 -->
+  <script src="js/render.js?v=topple2-20261206"></script> <!-- 9g. 繪圖：各種角色物件的畫法與每幀繪製 -->
   <script src="js/crisp-scale.js?v=crisp-20261026"></script> <!-- 9g2. 平滑放大：先整數倍放大再平滑縮回，減少 1.5 倍的鋸齒（F9 切換） -->
   <script src="js/attack-fx.js?v=eldrin02f-20261204"></script> <!-- 9e. 攻擊特效：打擊感、火焰／雷電／揮砍／腐蝕／槍擊 -->
   <script src="js/blast-fx-v2.js?v=v2-20261105"></script> <!-- 9e2. 爆炸特效 V2：pixelfx 風格的煙霧、火星（BLAST_FX_VERSION 切換 1／2） -->
@@ -414,7 +414,7 @@
   <script src="js/final-stage.js?v=tpehall1-20261206"></script> <!-- 9n4. 最終關卡：台北車站大廳的塔防波次（準備時間、倒數、核心倒帶長回來） -->
   <script src="js/final-fight.js?v=fcol3-20261206"></script> <!-- 9n5. 最終 BOSS 戰：登場表演、招式、地板裂開、打倒 -->
   <script src="js/final-ores.js?v=topple1-20261206"></script> <!-- 9n5b. 蛇王大叫震下落石、異質礦、補給、特殊礦 -->
-  <script src="js/final-collapse.js?v=topple1-20261206"></script> <!-- 9n5c. 最終 BOSS 倒下（變暗閉眼、核心破掉）＋大廳崩塌（落石、柱子砸洞）＋倒數搭捷運逃出去 -->
+  <script src="js/final-collapse.js?v=topple3-20261206"></script> <!-- 9n5c. 最終 BOSS 倒下（變暗閉眼、核心破掉）＋大廳崩塌（落石、柱子砸洞）＋倒數搭捷運逃出去 -->
   <script src="js/final-pillar.js?v=tpehall1-20261206"></script> <!-- 9n5b. 最終關卡的核心柱：防護罩、打破時畫面碎掉、蛇王出現 -->
   <script src="js/vines.js?v=20261206b"></script> <!-- 9n3. 森林的垂吊藤蔓：碰到被拉上去、再丟回地面（地圖編輯器擺放） -->
   <script src="js/loofah-queen.js?v=los-20261203"></script> <!-- 9n4. 菁英絲瓜小姐「絲瓜女王」：踏地垂下藤蔓、核心吊在頭上、農田長藤蔓 -->
