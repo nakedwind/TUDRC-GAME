@@ -29,7 +29,7 @@ const DRINK_SHOP = { kinds: ['drink'], reach: 1.2, match: id => String(id).start
 const BACKROOM_SHOP = {
   reach: 1.2, match: id => id === 'tile_cvs_checkout_counter_backroom',
   stock: [{ id: 'almond-water' }, { id: 'thermos' }, { id: 'firstaid' }, { id: 'adrenaline' }, { id: 'eye-drops' }, { id: 'battery', price: 20 }, { id: 'graffiti' }, { id: 'toolbox' }],
-  sellRate: .5, crystalSellPrice: 5, sellPrice: { battery: 10 },
+  sellRate: .5, crystalSellPrice: 5, crystalSellPack: 20, sellPrice: { battery: 10 },   // crystalSellPack：異質碎片「賣一組」一次賣幾個
 };
 const BACKROOM_ONLY = ['almond-water'];   // 只有在後室（戰鬥地圖）裡的店買得到；基地的便利商店、飲料店、販賣機不賣
 // 後室（戰鬥地圖）裡的販賣機、飲料店（60BLUE）賣什麼；基地裡的照舊只賣飲料
@@ -224,7 +224,10 @@ function renderBackroomTabs() {
     '<button type="button" role="tab" data-backroom-tab="sell" class="' + (backroomTab === 'sell' ? 'active' : '') + '">💰 賣出 <em>' + sellable + '</em></button>';
 }
 // 賣出清單：背包裡能賣的東西，一次賣一個；特殊子彈另外多一顆「賣一組」（一組＝data/equipment.js 的 max，目前 20 發；不到一組就把剩下的全賣）
-const sellPackOf = item => item.bullet ? Math.min(bulletCount(item.bullet), Math.max(1, BULLETS[item.bullet].max | 0 || 1)) : 0;
+// 異質碎片也有「賣一組」：一組＝BACKROOM_SHOP.crystalSellPack（20 個），不到一組就把剩下的全賣
+const sellPackOf = item => item.bullet ? Math.min(bulletCount(item.bullet), Math.max(1, BULLETS[item.bullet].max | 0 || 1))
+  : item.id === CRYSTAL_SELL_ITEM.id ? Math.min(training.crystals | 0, BACKROOM_SHOP.crystalSellPack) : 0;
+const sellUnitOf = item => item.bullet ? '發' : '個';   // 按鈕上寫「賣 20 發」還是「賣 20 個」
 function renderSellList() {
   const rows = [...supplyInventory.entries()].map(([id, n]) => ({ item: typeof itemById === 'function' ? itemById(id) : null, n }))
     .filter(r => r.item && r.n > 0 && sellPriceOf(r.item) > 0);
@@ -236,17 +239,18 @@ function renderSellList() {
       <span class="shop-effect">賣一個 $${sellPriceOf(item)}</span>
       ${sellPackOf(item) > 1 ? `<div class="sell-btns">` : ''}
       <button class="shop-buy sell-btn" type="button" data-sell-item="${item.id}" aria-label="賣掉一個 ${item.name}，$${sellPriceOf(item)}"><span>賣出</span><b>+$${sellPriceOf(item)}</b></button>
-      ${sellPackOf(item) > 1 ? `<button class="shop-buy sell-btn sell-pack" type="button" data-sell-item="${item.id}" data-sell-count="${sellPackOf(item)}" aria-label="一次賣掉 ${sellPackOf(item)} 發 ${item.name}，$${sellPriceOf(item) * sellPackOf(item)}"><span>賣 ${sellPackOf(item)} 發</span><b>+$${sellPriceOf(item) * sellPackOf(item)}</b></button></div>` : ''}
+      ${sellPackOf(item) > 1 ? `<button class="shop-buy sell-btn sell-pack" type="button" data-sell-item="${item.id}" data-sell-count="${sellPackOf(item)}" aria-label="一次賣掉 ${sellPackOf(item)} ${sellUnitOf(item)} ${item.name}，$${sellPriceOf(item) * sellPackOf(item)}"><span>賣 ${sellPackOf(item)} ${sellUnitOf(item)}</span><b>+$${sellPriceOf(item) * sellPackOf(item)}</b></button></div>` : ''}
     </article>`).join('') : '<p class="supply-empty" style="grid-column:1/-1">背包裡沒有可以賣的東西（重要物品、回憶碎片、一般子彈不能賣）</p>';
 }
-function sellItem(id, count = 1) {   // count：一次賣幾發（只有特殊子彈的「賣一組」會大於 1）
+function sellItem(id, count = 1) {   // count：一次賣幾個（只有特殊子彈、異質碎片的「賣一組」會大於 1）
   if(id===CRYSTAL_SELL_ITEM.id){
     if(!G||!shopCanSell()||!backroomMode||training.crystals<1){sfx('error');return;}
-    const price=BACKROOM_SHOP.crystalSellPrice;
-    training.crystals-=1;G.money+=price;saveTraining();
+    const n=Math.max(1,Math.min(count|0||1,training.crystals));   // 最多賣到身上剩的個數
+    const price=BACKROOM_SHOP.crystalSellPrice*n;
+    training.crystals-=n;G.money+=price;saveTraining();
     if(G.battle&&!MAP_SAFE)G.battle.sold=(G.battle.sold||0)+price;
     SFX.play('shopCheckout',.5,'shop-sell');updateHUD();renderSupplyShop();
-    supplyShopList.querySelector('[data-sell-item="anomalous-crystals"]')?.focus();
+    supplyShopList.querySelector(`[data-sell-item="anomalous-crystals"]${count>1?'[data-sell-count]':':not([data-sell-count])'}`)?.focus();
     return;
   }
   if (String(id).startsWith(SELL_BULLET)) {   // 賣特殊子彈：一發，或一組
