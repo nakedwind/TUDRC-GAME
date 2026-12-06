@@ -1743,12 +1743,57 @@ function npcPointerPosition(e) {
     y: (e.clientY - rect.top) * cv.height / rect.height / VIEW_SCALE + cam.y,
   };
 }
+// ---- 右鍵沒開召喚選單時，在游標旁邊跳字說原因 ----
+// 以前右鍵點了沒反應不知道為什麼；現在每個「不開選單」的地方都會說一聲（戰鬥地圖才說，基地裡不吵）
+let rcDownAt = 0, rcHandledAt = 0;   // 右鍵按下的時間、右鍵被遊戲處理過的時間（用來抓「被別的畫面攔下來」）
+function rcMark() { rcHandledAt = performance.now(); }
+function rcWhy(text, x, y) {   // x、y：世界座標；沒給就用溫特頭上
+  rcMark();
+  if (!G || MAP_SAFE || !MAP_FIELD) return;
+  if (x == null && G.player) { x = G.player.x; y = G.player.y - 40; }
+  if (x == null) return;
+  sfx('error'); flash('不能召喚：' + text, x, y - 10, '#ffb27a', 1.4);
+}
+// 點到的格子為什麼算牆（給 rcWhy 用）
+function rcWallReason(c, r) {
+  const k = c + ',' + r;
+  if (typeof trackCells !== 'undefined' && trackCells.has(k)) return '捷運軌道';
+  if (typeof floor1Auto !== 'undefined' && floor1Auto.has(k)) return '2 樓下面（1 樓是牆）';
+  if (typeof tileBoxCoversCellFast === 'function' && tileBoxCoversCellFast(c, r)) return '物件的碰撞框（地圖編輯器的橘框）';
+  if (mapWalls.has(k)) return '牆（地圖編輯器的紅格）';
+  return '牆';
+}
+function rcBlockerName(o) {
+  if (!o) return '障礙物';
+  if (o.kind === 'hangiCap') return '帽子';
+  if (o.isBase) return '營地';
+  const b = o.type && typeof buildableById === 'function' && buildableById(o.type);
+  return (b && b.name) || '障礙物';
+}
 // 右鍵＝開選單；左鍵＝確認/放建築/拆除，點空地則開槍（按住連射，朝游標方向）
 cv.addEventListener('contextmenu', e => {
   e.preventDefault();
+  rcMark();
   // 正在放建築（或拆除模式）：右鍵＝取消，不開選單
   if (G && G.selType && (G.selType.startsWith('build:') || G.selType === 'demolish')) { closeBuildMenu(); sfx('switch'); return; }
   if (!npcDrag) handleMapClick(e, false);
+});
+// 右鍵按下去之後，遊戲都沒處理到（被教學、劇情、其他視窗在前面攔下來）：也說一聲
+// pointerdown／pointerup 沒有被那些畫面擋，用它們來當「真的有按右鍵」的證據
+cv.addEventListener('pointerdown', e => { if (e.button === 2) rcDownAt = performance.now(); }, true);
+window.addEventListener('pointerup', e => {
+  if (e.button !== 2 || !rcDownAt) return;
+  const down = rcDownAt; rcDownAt = 0;
+  setTimeout(() => {   // 等瀏覽器把 contextmenu 送完（Windows 是放開才送）
+    if (rcHandledAt >= down || !G || !G.running || G.over || MAP_SAFE || !MAP_FIELD) return;
+    const who = typeof tutLesson !== 'undefined' && tutLesson ? '新手教學進行中'
+      : typeof tutStory !== 'undefined' && tutStory ? '開場演出中'
+      : typeof memoryChoice !== 'undefined' && memoryChoice ? '回憶選擇視窗開著'
+      : typeof StoryScene !== 'undefined' && StoryScene.active && StoryScene.active() ? '劇情演出中'
+      : '被其他畫面攔下來了';
+    const p = typeof clientToWorld === 'function' ? clientToWorld(e.clientX, e.clientY) : null;
+    rcWhy(who, p && p.x, p && p.y);
+  }, 80);
 });
 cv.addEventListener('mousemove', e => { aimClient = { x: e.clientX, y: e.clientY }; });
 // 隊員頭上的「急救」「疏導」只是按鍵提示（F 急救、C 疏導），滑鼠點不到（js/render.js 的 drawTowerPrompts）
@@ -1798,14 +1843,14 @@ window.addEventListener('keydown', e => {
 // 回傳 true＝左鍵點在空地（交給射擊）；其餘情況自行處理並回傳 false。
 // 左鍵：確認（指派/放建築/拆除）；右鍵：開召喚選單。營地／哨兵／建築選單左右鍵都可開。
 function handleMapClick(e, isLeft) {
-  if (npcArrangeMode) return false;
+  if (npcArrangeMode) { if (!isLeft) rcWhy('隊員擺位模式中'); return false; }
   const rect = cv.getBoundingClientRect();
   const x = (e.clientX - rect.left) * (cv.width / rect.width) / VIEW_SCALE + cam.x;   // 去掉縮放、加上鏡頭＝世界座標
   const y = (e.clientY - rect.top) * (cv.height / rect.height) / VIEW_SCALE + cam.y;
   const [c, r] = cellAt(x, y);
-  if (!G.running || dialogueState) return false;
+  if (!G.running || dialogueState) { if (!isLeft) rcWhy(dialogueState ? '對話中' : '戰鬥沒有在進行', x, y); return false; }
   // 點在地圖外面（例如高個子怪物、異質核心的頭超出地圖上緣）：左鍵照樣朝游標開槍
-  if (!inGrid(c, r)) return isLeft && !MAP_SAFE && !assigning && !G.selType;
+  if (!inGrid(c, r)) { if (!isLeft) rcWhy('地圖外面', x, y); return isLeft && !MAP_SAFE && !assigning && !G.selType; }
 
   // ── 左鍵確認類動作 ──
   if (isLeft && assigning) {   // 指派巡邏點
@@ -1849,7 +1894,11 @@ function handleMapClick(e, isLeft) {
   }
   // 點到牆、出入口、地圖上的物件：右鍵不開選單；左鍵照樣開槍
   // （高個子怪物、異質核心站在牆邊時，頭會畫在牆那一格上面，以前點頭會被當成點到牆而不開槍）
-  if (buildAt(c, r) || isWall(c, r) || isEntrance(c, r)) { closeGroundMenu(); return isLeft; }
+  if (buildAt(c, r) || isWall(c, r) || isEntrance(c, r)) {
+    closeGroundMenu();
+    if (!isLeft) rcWhy(buildAt(c, r) ? '有' + rcBlockerName(buildAt(c, r)) + '擋著' : isEntrance(c, r) ? '出入口' : rcWallReason(c, r), x, y);   // 右鍵：說是哪一種東西擋著
+    return isLeft;
+  }
 
   // ── 空地：右鍵開召喚選單；左鍵交給射擊 ──
   if (isLeft) return true;

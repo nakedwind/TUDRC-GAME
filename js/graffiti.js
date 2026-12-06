@@ -333,6 +333,7 @@ cv.addEventListener('mousedown', e => {
 cv.addEventListener('contextmenu', e => {
   if (!graffitiPlace) return;
   e.preventDefault(); e.stopImmediatePropagation(); cancelGraffitiPlace();
+  if (typeof rcMark === 'function') rcMark();   // 右鍵＝取消塗鴉，不是被擋（js/game.js 的右鍵原因提示）
 }, true);
 window.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
