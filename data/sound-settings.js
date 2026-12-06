@@ -5,7 +5,7 @@ const SOUND_SETTINGS = {
     "aidStart": 1.7,
     "bananaHeal": 1.4,
     "baseMusic": 0.5,
-    "battleMusic": 3,
+    "battleMusic": 2,
     "berserk": 1.2,
     "bigBoom": 1.2,
     "birdDeath": 1.35,
