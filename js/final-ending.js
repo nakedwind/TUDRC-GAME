@@ -27,6 +27,7 @@ const FE_CAR = {
   doorX: -3, doorY: 15,                 // 車門圖要往左上移多少才對準門洞（車門圖四周有透明邊）
   floorTop: 140, floorBot: 190,         // 站著時腳可以踩的範圍（灰色地板）
   charSize: 64,                         // 角色畫多大（車廂圖的像素）
+  sitDrop: 4,                           // 坐著的人往下畫幾像素（讓屁股貼在座墊上）
   viewH: .78,                           // 車廂高度佔畫面高度的比例
 };
 const FE = { on: false };
@@ -83,9 +84,9 @@ function feBuildDom() {
   const box = FE.box = document.createElement('div');
   box.id = 'feOverlay';
   box.innerHTML = '<div class="fe-stage"><canvas></canvas>'
-    + '<button class="fe-skip" type="button">跳過 ⏭</button>'
     + '<div class="fe-hint">WASD／方向鍵 走動　Shift 跑　Space 坐下／站起來、和隊員說話</div></div>'
-    + '<div class="fe-credits"><div class="fe-roll"></div></div>';
+    + '<div class="fe-credits"><div class="fe-roll"></div></div>'
+    + '<button class="fe-skip" type="button">跳過 ⏭</button>';
   wrap.appendChild(box);
   FE.cv = box.querySelector('canvas'); FE.g = FE.cv.getContext('2d');
   FE.roll = box.querySelector('.fe-roll'); FE.panel = box.querySelector('.fe-credits');
@@ -112,18 +113,21 @@ function feStyle() {
   if (document.getElementById('feStyle')) return;
   const st = document.createElement('style'); st.id = 'feStyle';
   st.textContent = `
-#feOverlay { position:absolute; inset:0; z-index:29; display:flex; background:#000; border-radius:18px; overflow:hidden; }
-#feOverlay .fe-stage { position:relative; flex:1 1 64%; min-width:0; }
+#feOverlay { position:absolute; inset:0; z-index:29; background:#000; border-radius:18px; overflow:hidden; }
+/* 車廂畫布：往右延伸到名單底下，被名單左邊的漸層慢慢蓋黑（不是一塊銳利的黑塊） */
+#feOverlay .fe-stage { position:absolute; left:0; top:0; bottom:0; right:22%; }
 #feOverlay canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
-#feOverlay .fe-credits { position:relative; flex:0 0 36%; background:#000; overflow:hidden; border-left:1px solid #111; }
-#feOverlay .fe-roll { position:absolute; left:0; right:0; top:0; text-align:center; color:#e8e4d8; font-family:"Microsoft JhengHei", sans-serif; will-change:transform; }
+/* 名單：左邊約三分之一是透明→黑的漸層（蓋在車廂右端上面），字放在右邊全黑的地方 */
+#feOverlay .fe-credits { position:absolute; right:0; top:0; bottom:0; width:40%; z-index:1; pointer-events:none; overflow:hidden;
+  background:linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,.55) 14%, rgba(0,0,0,.9) 26%, #000 34%); }
+#feOverlay .fe-roll { position:absolute; left:30%; right:0; top:0; text-align:center; color:#e8e4d8; font-family:"Microsoft JhengHei", sans-serif; will-change:transform; }
 #feOverlay .fe-title { font-size:26px; font-weight:bold; letter-spacing:2px; margin:10px 0; color:#ffe7a8; }
 #feOverlay .fe-sub { font-size:14px; color:#9aa3ad; margin-bottom:8px; letter-spacing:1px; }
 #feOverlay .fe-gap { height:90px; }
 #feOverlay .fe-block { margin:0 0 46px; }
 #feOverlay .fe-role { font-size:13px; color:#8fd3ff; letter-spacing:3px; margin-bottom:10px; }
 #feOverlay .fe-name { font-size:19px; line-height:1.7; }
-#feOverlay .fe-skip { position:absolute; top:14px; right:14px; z-index:2; padding:7px 14px; border-radius:999px; border:1px solid rgba(255,255,255,.35);
+#feOverlay .fe-skip { position:absolute; top:14px; right:14px; z-index:3; padding:7px 14px; border-radius:999px; border:1px solid rgba(255,255,255,.35);
   background:rgba(10,14,20,.72); color:#fff; font:bold 14px "Microsoft JhengHei", sans-serif; cursor:pointer; }
 #feOverlay .fe-skip:hover { background:rgba(40,60,80,.9); }
 #feOverlay .fe-hint { position:absolute; left:0; right:0; bottom:12px; text-align:center; color:rgba(255,255,255,.6); font:13px "Microsoft JhengHei", sans-serif; pointer-events:none; }
@@ -143,7 +147,8 @@ function feSetupActors() {
   const cfg = feCfg();
   FE.seats = [];
   for (let k = 0; k < FE_CAR.cars; k++) for (const b of FE_CAR.benches) for (let i = 0; i < FE_CAR.seatsPerBench; i++)
-    FE.seats.push({ x: feCarX(k) + b + FE_CAR.benchW / FE_CAR.seatsPerBench * (i + .5), y: FE_CAR.seatY, by: null });
+    FE.seats.push({ x: feCarX(k) + b + FE_CAR.benchW / FE_CAR.seatsPerBench * (i + .5), y: FE_CAR.seatY, by: null,
+      face: i < FE_CAR.seatsPerBench / 2 ? 'right' : 'left' });   // 坐下時面向哪邊：左半邊的位子朝右、右半邊朝左（像轉頭跟旁邊的人聊天）
   const me = typeof PLAYER_CHARACTER !== 'undefined' ? PLAYER_CHARACTER : 'winter';
   const actor = (id, set) => ({ id, set, x: 0, y: FE_CAR.floorTop + 6, dir: 'front', moving: false, anim: 0, blinkWait: 1 + Math.random() * 3, blinkTime: -1, seat: null, say: null, sayT: 0 });
   // 溫特一開始坐在第一節車廂中間那排
@@ -169,12 +174,13 @@ function feSetupActors() {
 function feSit(a, seat) {
   if (!seat || seat.by) return false;
   if (a.seat) a.seat.by = null;
-  seat.by = a; a.seat = seat; a.x = seat.x; a.y = seat.y; a.dir = 'front'; a.moving = false;
+  seat.by = a; a.seat = seat; a.x = seat.x; a.y = seat.y; a.dir = seat.face || 'right'; a.moving = false;
+  a.sitting = { chair: true };   // 讓 pickCharacterFrame（js/game.js）換成側面坐下圖（腿彎起來那張）
   return true;
 }
 function feStand(a) {
   if (!a.seat) return;
-  a.seat.by = null; a.seat = null; a.y = FE_CAR.floorTop + 6;
+  a.seat.by = null; a.seat = null; a.sitting = null; a.dir = 'front'; a.y = FE_CAR.floorTop + 6;
 }
 function feWander(m) {
   m.mode = 'walk'; m.goSeat = null;
@@ -245,7 +251,7 @@ function feInteract() {
   const seat = feNearSeat(), mate = feNearMate();
   if (seat && (!mate || Math.abs(seat.x - p.x) <= Math.abs(mate.x - p.x))) { feSit(p, seat); if (typeof sfx === 'function') sfx('blip'); return; }
   if (mate) {   // 找隊員說話：轉過來說一句
-    if (!mate.seat && mate.mode !== 'walk') mate.dir = mate.x > p.x ? 'left' : 'right';
+    if (mate.mode !== 'walk') mate.dir = mate.x > p.x ? 'left' : 'right';   // 轉頭看溫特（坐著的也會轉）
     if (mate.mode === 'walk') { mate.mode = 'stand'; mate.moving = false; mate.goSeat && (mate.goSeat.by = null); mate.goSeat = null; mate.dir = mate.x > p.x ? 'left' : 'right'; }
     mate.t = Math.max(mate.t, 3);
     if (feSay(mate) && typeof sfx === 'function') sfx('blip');
@@ -367,13 +373,9 @@ function feDrawActor(g, a) {
   const img = set && typeof pickCharacterFrame === 'function' ? pickCharacterFrame(set, a) : null;
   if (!img || !img.complete || !img.naturalWidth) return;
   const acc = (x, y, layer) => { if (typeof drawCostumeAccessories === 'function') drawCostumeAccessories(g, a.id, a, x, y, S, layer); };
-  if (a.seat) {   // 坐在椅子上（正面）：上半身照畫，腿壓扁一半，看起來像坐著、腿垂在座墊前
-    const iw = img.naturalWidth, ih = img.naturalHeight, cut = ih * 40 / 64, upH = S * 40 / 64, legH = S * 24 / 64 * .5;
-    const x = a.x - S / 2, y0 = a.y - legH - upH;
-    acc(x, y0, 'behind');
-    g.drawImage(img, 0, 0, iw, cut, x, y0, S, upH);
-    g.drawImage(img, 0, cut, iw, ih - cut, x, y0 + upH, S, legH);
-    acc(x, y0, 'front');
+  if (a.seat) {   // 坐在椅子上：側面坐下圖照原比例畫（沒有坐下圖的角色就照站著的圖畫，不壓扁）
+    const x = a.x - S / 2, y = a.y - S + FE_CAR.sitDrop;
+    acc(x, y, 'behind'); g.drawImage(img, x, y, S, S); acc(x, y, 'front');
     return;
   }
   g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(a.x, a.y, 15, 4, 0, 0, Math.PI * 2); g.fill();
@@ -389,7 +391,7 @@ function feDrawBubbles(g, dpr) {
     if (keep) ctx = g;   // drawSpeechBubble（js/render.js）畫在 ctx 上：暫時換成車廂這張畫布
     for (const m of FE.mates) {
       if (!m.say || typeof drawSpeechBubble !== 'function') continue;
-      const headY = m.seat ? -(FE_CAR.charSize * 40 / 64 + FE_CAR.charSize * 12 / 64) + 2 : -FE_CAR.charSize + 6;
+      const headY = -FE_CAR.charSize + 6 + (m.seat ? FE_CAR.sitDrop + 2 : 0);
       const [x, y] = toScreen(m, headY);
       g.globalAlpha = Math.min(1, m.sayT * 3);
       drawSpeechBubble(x, y, m.say, typeof BUBBLE_COLORS !== 'undefined' ? BUBBLE_COLORS[m.type] : null);
