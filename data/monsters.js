@@ -2041,14 +2041,10 @@ const BOSS_SETTINGS_DEFAULT = {
   },
   "FINAL_STAGE": {
     "prepTime": 45,
-    "duration": 900,
-    "breakCut": 30,
-    "regrow": [
-      60,
-      90
-    ],
-    "regrowHp": 1.25,
-    "regrowAnim": 1.6,
+    "waveTime": 120,
+    "waveGap": 8,
+    "litHpMul": 4,
+    "litReward": 3,
     "sizeMul": 1.2,
     "atkMul": 1.3,
     "spawnStart": 0.5,
@@ -2120,6 +2116,62 @@ const BOSS_SETTINGS_DEFAULT = {
       "trail": 0.12,
       "tickSlowRate": 0.55,
       "tickFade": 0.25
+    },
+    "rockfall": {
+      "chance": 0.2,
+      "roar": 1.2,
+      "shake": 16,
+      "count": 14,
+      "aimed": 4,
+      "near": 1.5,
+      "far": 7,
+      "delay": [
+        0.1,
+        1.8
+      ],
+      "fall": 1.25,
+      "height": 480,
+      "size": 1.4,
+      "radius": 40,
+      "playerDamage": 16,
+      "sentryDamage": 20,
+      "monsterDamage": 60,
+      "ore": 0.15,
+      "item": 0.12,
+      "rare": 0.15,
+      "special": 0.3,
+      "oreShards": 3
+    },
+    "oreFx": {
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "burn": 5,
+      "blast": 2.5,
+      "blastEnemy": 120,
+      "blastSentry": 30,
+      "blastPlayer": 25,
+      "fire": 2,
+      "fireLife": 3,
+      "fireDps": 10,
+      "vineLife": 8,
+      "vines": 4,
+      "vineNear": 2,
+      "wave": 6,
+      "wavePush": 2.5,
+      "waveDamage": 5,
+      "acid": 3,
+      "acidLife": 8,
+      "acidDps": 8,
+      "light": 8,
+      "lightR": 5,
+      "freeze": 4,
+      "freezeR": 3
     },
     "intro": {
       "dark": 2.4,
@@ -2239,7 +2291,10 @@ const BOSS_SETTINGS_DEFAULT = {
       "byBoss": [
         2.5,
         4
-      ]
+      ],
+      "walkEvery": 40,
+      "walkShake": 4,
+      "waterSee": 0.4
     },
     "pBird": {
       "aim": 1.3,
@@ -2319,23 +2374,49 @@ const BOSS_SETTINGS_DEFAULT = {
       "warn": 1.2,
       "count": 3,
       "r": 40,
-      "damage": 16
+      "damage": 16,
+      "chain": 2,
+      "wind": 0.6,
+      "speed": 340,
+      "dist": 8,
+      "hitDamage": 20,
+      "knock": 2.5
     },
     "pClown": {
-      "dive": 0.6,
-      "warn": 1.2,
-      "fly": 0.55,
-      "radius": 85,
-      "damage": 22
+      "hops": 3,
+      "crouch": 0.35,
+      "air": 0.75,
+      "height": 170,
+      "gap": 0.3,
+      "radius": 110,
+      "damage": 18,
+      "eggs": [
+        1,
+        2
+      ],
+      "eggPush": 170
     },
     "pFishK": {
+      "hops": 2,
+      "hopSecs": 0.9,
+      "hopHeight": 130,
+      "hopDist": [
+        3,
+        6
+      ],
+      "reach": 7,
+      "shore": 2,
+      "jumpSecs": 0.8,
+      "jumpHeight": 160,
       "aim": 1,
       "beam": 0.8,
       "sweep": 0.9,
       "width": 40,
       "len": 12,
       "damage": 18,
-      "knock": 3
+      "knock": 3,
+      "toWater": 70,
+      "stay": 0.5
     },
     "floodMobs": {
       "count": 4

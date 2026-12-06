@@ -657,7 +657,7 @@ function updateAcidSpit(dt) {
       for (const t of G.towers) {
         if (t.hp <= 0 || !fieldHits(pool.floor, t) || !inPool(t)) continue;
         const def = sentryDefense(t);
-        t.hp = Math.max(0, t.hp - P.sentryDps * am * (1 - def) * dt);
+        t.hp = Math.max(0, t.hp - P.sentryDps * am * (1 - def) * dt * (typeof squadAcidMul === 'function' ? squadAcidMul(t) : 1));   // 隊員戴防毒面具也減傷（js/equipment.js）
         t.hitT = Math.max(t.hitT || 0, .12); t.hitColor = '#d4e04a';
         if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '踩進吐酸史萊姆的酸液'); }
       }

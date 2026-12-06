@@ -702,7 +702,7 @@ function bigPearlShotTarget(p, aim, aimAng, bestD, bestOnBody) {
   let pick = null;
   for (const bp of G.bigPearls || []) {
     const d = Math.hypot(bp.x - p.x, bp.y - p.y) || 1;
-    if (d > PLAYER_ATK.range * CELL) continue;
+    if (d > playerGun().range * CELL) continue;
     const body = bigPearlBody(bp);
     if (!isLit(bp.x, bp.y) && !isLit(body.x, body.y) && d > CELL * 3) continue;
     const ex = bp.x - (bp.x - p.x) / d * (bp.r + 4), ey = bp.y - (bp.y - p.y) / d * (bp.r + 4);   // 看靠溫特這一側的邊（不然線會被這顆自己擋住）

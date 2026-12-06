@@ -95,6 +95,7 @@ function fpGlitchStart(t, amt) { const P = G.finalPillar; if (!P) return; P.glit
 function fpBreak() {
   const P = G.finalPillar, F = G.finalFight; if (!P || P.broken) return;
   P.broken = true;
+  fpClearWalls();   // 柱子不見了：擋路格也拿掉
   if (P.e) { P.e.dead = true; P.e.hp = 0; G.enemies = G.enemies.filter(x => x !== P.e); }
   F.phase = 'shatter'; P.cstage = fpCfg().crackAt.length; F.gray = fpLv(fpCfg().grayLv, P.cstage);
   P.sh = { t: 0, snap: null, shards: null, roared: false, blinkSfx: 0 };
@@ -161,12 +162,116 @@ function finalPillarHidesBoss() {
   return F.phase === 'pillar' || (F.phase === 'shatter' && !G.finalPillar.appeared);
 }
 
+// ---- 塔防波次中的防護罩：平常看不到，溫特開槍打中才閃一下；打得到但不扣血、不跳傷害數字 ----
+const FP_SHIELD_FLASH = .6;          // 被打中後防護罩亮幾秒
+const FP_SHIELD_TIP = '受其他異質核心保護';
+const FP_SHIELD_TIP_GAP = 1.2;       // 提示字最快幾秒冒一次（連射時才不會疊一堆）
+// 防護罩現在有沒有開著：波次中（還沒到打柱子的階段）
+function finalPillarShielded() {
+  const P = G && G.finalPillar, F = G && G.finalFight;
+  return !!(P && F && !P.broken && F.phase === 'wait');
+}
+// 防護罩的範圍（跟畫出來的蛋殼一樣大）
+function fpShieldEllipse() {
+  const R = G.finalPillar.rect;
+  return { cx: G.finalPillar.cx, cy: R.y + R.h * .55, rx: R.w * .8, ry: R.h * .56 };
+}
+// 溫特開槍：能不能打到防護罩（js/game.js 的 updatePlayerGun 問這裡，跟打大珍珠一樣的做法）
+// 回傳 { x, y 子彈停在哪, fpShieldRef, d 距離, onBody 游標是不是點在柱子上 }；打不到回傳 null
+function finalPillarShieldShotTarget(p, aim, aimAng, range, bestD, bestOnBody) {
+  if (!finalPillarShielded() || !p) return null;
+  const box = finalPillarBox(), S = fpShieldEllipse();
+  const d = Math.hypot(box.cx - p.x, box.cy - p.y);
+  if (d > range) return null;
+  const onBody = aim.x >= box.x0 && aim.x <= box.x1 && aim.y >= box.y0 && aim.y <= box.y1;
+  let da = Math.abs(Math.atan2(box.cy - p.y, box.cx - p.x) - aimAng); if (da > Math.PI) da = 2 * Math.PI - da;
+  const better = onBody ? (!bestOnBody || d < bestD) : (!bestOnBody && da <= playerGun().cone && d < bestD);
+  if (!better) return null;
+  if (![[box.cx, box.cy], [box.cx, box.y0 + 10], [box.x0 + 6, box.cy], [box.x1 - 6, box.cy]].some(([x, y]) => hasLineOfSight(p.x, p.y, x, y))) return null;   // 整根被牆擋住
+  // 子彈停在防護罩表面（蛋殼上朝溫特那一側）；溫特站在防護罩裡面的話就打在柱子上
+  const dx = p.x - S.cx, dy = p.y - S.cy, n = Math.hypot(dx / S.rx, dy / S.ry);
+  const hit = n > 1 ? { x: S.cx + dx / n, y: S.cy + dy / n } : { x: Math.max(box.x0, Math.min(box.x1, aim.x)), y: Math.max(box.y0, Math.min(box.y1, aim.y)) };
+  return { x: hit.x, y: hit.y, fpShieldRef: true, d, onBody };
+}
+// 打中防護罩：閃一下、冒光點、提示「受其他異質核心保護」（不扣血、不跳數字）
+function finalPillarShieldHit(x, y) {
+  const P = G.finalPillar; if (!P) return;
+  P.shieldFlashT = FP_SHIELD_FLASH; P.shieldHit = { x, y };
+  for (let i = 0; i < 6; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 70;
+    G.effects.push({ ember: true, spark: true, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .6 - 30, r: 1.2 + Math.random() * 1.3, life: .3 + Math.random() * .2, life0: .5, color: i % 2 ? '#c47dff' : '#f2e6ff' });
+  }
+  const now = performance.now() / 1000;
+  if (!(now - (P.shieldTipAt || -99) < FP_SHIELD_TIP_GAP)) {
+    P.shieldTipAt = now;
+    const left = typeof fsLeftCores === 'function' && G.finalStage ? fsLeftCores() : 0;   // 還沒耗盡的核心（js/final-stage.js）
+    if (typeof flash === 'function') flash(FP_SHIELD_TIP + (left ? '（還有 ' + left + ' 顆）' : ''), P.cx, P.rect.y + P.rect.h * .3, '#e3c8ff', 1.2);
+  }
+  if (typeof sfxAt === 'function') sfxAt('glassKnock', x, y, .5, 'fp-shield-hit');   // 先借敲玻璃的聲音
+}
+// 每幀：防護罩閃光倒數（js/final-fight.js 的 updateFinalFight 在波次中呼叫）
+function finalPillarShieldStep(dt) { const P = G && G.finalPillar; if (P && P.shieldFlashT > 0) P.shieldFlashT -= dt; }
+// 柱子的擋路格（物件編輯器設的自帶碰撞格，data/prop-collisions.js）：看得穿、子彈打得過去，
+// 不然站在柱子下面那一側就打不到柱子（js/maploader.js 的 lineOfSightRaw 問這裡；算光照時照舊擋光）
+function finalPillarSeeThroughCell(c, r) {
+  const P = G && G.finalPillar; if (!P || P.broken) return false;
+  if (!P.cells) P.cells = new Set(typeof propCellsOfStamp === 'function' ? propCellsOfStamp(P.s, P.s.id) : []);
+  return P.cells.has(c + ',' + r);
+}
+// 柱子打破：擋路格拿掉（地圖編輯器自己畫的紅格不動），怪物、隊員重新找路
+function fpClearWalls() {
+  const P = G.finalPillar; if (!P || typeof propCellsOfStamp !== 'function') return;
+  const drawn = new Set((MAP && MAP.solid) || []);
+  for (const k of propCellsOfStamp(P.s, P.s.id)) if (!drawn.has(k)) {
+    mapWalls.delete(k);
+    if (typeof mapSolidOffsets !== 'undefined' && typeof propAddedOffsets !== 'undefined' && propAddedOffsets.has(k)) delete mapSolidOffsets[k];
+  }
+  if (typeof computeFlow === 'function') computeFlow();
+  for (const a of [...(G.towers || []), ...(G.npcs || [])]) { a.navPath = null; a.navGoal = null; a.navFailed = false; }
+  for (const e of G.enemies || []) if (typeof resetEnemyNavigation === 'function') resetEnemyNavigation(e);
+}
+
+// 能量線：每顆還沒耗盡的異質核心都有一條淡紫色的線連到柱子（防護罩靠它們撐，js/final-stage.js）
+// 亮著（這一波）的那顆比較亮、有光點流向柱子；柱子被打中、防護罩閃一下時，線也跟著亮
+function fpDrawEnergyLines(ctx, now) {
+  const P = G.finalPillar; if (!P || !G.finalStage || !G.cores) return;
+  const fl = Math.max(0, P.shieldFlashT || 0) / FP_SHIELD_FLASH, tx = P.cx, ty = P.rect.y + P.rect.h * .5;
+  ctx.save(); ctx.lineCap = 'round';
+  for (const c of G.cores) {
+    if (c.dead || c.fsState === 'done') continue;
+    const lit = c.fsState === 'lit', lift = typeof coreLift === 'function' ? coreLift(c) : 0;
+    const sx = c.x, sy = c.y - 40 - lift, mx = (sx + tx) / 2, my = Math.min(sy, ty) - 60;   // 往上拱一點的弧線
+    const base = lit ? .32 + .12 * Math.sin(now * 4 + c.seed) : .13;
+    ctx.globalAlpha = Math.min(1, base + .55 * fl);
+    ctx.strokeStyle = lit ? '#d69bff' : '#a77bff'; ctx.lineWidth = lit ? 2.2 : 1.4; ctx.shadowColor = '#b57bff'; ctx.shadowBlur = lit ? 10 : 6;
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(mx, my, tx, ty); ctx.stroke();
+    if (lit) {   // 光點沿著線流向柱子
+      ctx.shadowBlur = 8; ctx.fillStyle = '#f2e6ff';
+      for (let i = 0; i < 4; i++) {
+        const u = (now * .35 + i / 4 + c.seed) % 1, a = 1 - u;
+        const x = a * a * sx + 2 * a * u * mx + u * u * tx, y = a * a * sy + 2 * a * u * my + u * u * ty;
+        ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+  ctx.restore();
+}
+
 // ---- 世界裡：防護罩（js/render.js 在 drawFinalFightFx 後面呼叫）----
 function drawFinalPillarFx(ctx) {
   const P = G && G.finalPillar, F = G && G.finalFight; if (!P || !F || P.broken) return;
   const now = performance.now() / 1000, R = P.rect, cx = P.cx, cy = R.y + R.h * .55, rx = R.w * .8, ry = R.h * .56;
   ctx.save();
-  if (F.phase === 'wait') {   // 防護罩：半透明紫色的蛋殼，表面有流動的光紋
+  if (F.phase === 'wait') {   // 防護罩：平常看不到，被打中才閃一下（半透明紫色的蛋殼，表面有流動的光紋）
+    fpDrawEnergyLines(ctx, now);   // 還沒耗盡的核心連到柱子的能量線
+    const fl = P.shieldFlashT || 0; if (fl <= 0) { ctx.restore(); return; }
+    const age = FP_SHIELD_FLASH - fl, vis = Math.min(1, age / .06) * Math.min(1, fl / (FP_SHIELD_FLASH * .7));   // 一打到馬上亮、再慢慢淡掉
+    ctx.globalAlpha = vis;
+    if (P.shieldHit) {   // 打中的那一點：一圈亮光往外擴散
+      const k = Math.min(1, age / .35);
+      ctx.save(); ctx.globalAlpha = vis * (1 - k); ctx.strokeStyle = '#f4ecff'; ctx.lineWidth = 2.5; ctx.shadowColor = '#c08bff'; ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.ellipse(P.shieldHit.x, P.shieldHit.y, 4 + 26 * k, 3 + 18 * k, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
     const pulse = .5 + .5 * Math.sin(now * 2.2);
     const g = ctx.createRadialGradient(cx, cy, Math.min(rx, ry) * .3, cx, cy, Math.max(rx, ry));
     g.addColorStop(0, 'rgba(150,90,255,0)'); g.addColorStop(.8, `rgba(160,100,255,${.1 + .05 * pulse})`); g.addColorStop(1, `rgba(210,170,255,${.28 + .1 * pulse})`);
@@ -321,7 +426,7 @@ function fpDrawShards(ctx, W, H, S, k) {
     const P = typeof G !== 'undefined' && G && G.finalPillar, F = G && G.finalFight; if (!P || !F || !G.running || G.over) return;
     const p = G.player; if (p) p.hp = p.maxhp;
     if (!placed && p) { placed = true; p.x = P.cx + 120; p.y = P.cy + 60; }   // 站在柱子旁邊，鏡頭才看得到
-    if (F.phase === 'wait' && G.finalStage && (pre += .1) > 3) { G.finalStage.started = true; G.finalStage.left = Math.min(G.finalStage.left, .01); }
+    if (F.phase === 'wait' && G.finalStage && (pre += .1) > 3 && typeof finalStageSkipWaves === 'function') finalStageSkipWaves();   // 跳過全部波次
     if (F.phase === 'pillar' && P.e && P.e.hp > 0) {
       wait += .1; if (wait < 2) return;   // 先看 2 秒防護罩碎掉
       P.e.hp = Math.max(0, P.e.hp - P.e.maxhp / 80); P.e.hitT = .1;   // 大約 8 秒掉完

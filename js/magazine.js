@@ -54,7 +54,7 @@ function magSyncEmpty(notify) {
   }
   return out.length > 0 || back.length > 0;
 }
-const bulletSourceTag = b => b.source === 'develop' ? '開發' : b.source === 'field' ? '後室' : b.source === 'supply' ? '補給' : '';
+const bulletSourceTag = b => bulletSourceName(b.source);   // 字在 js/workshop-config.js（開發工坊編輯器也用）
 
 // ---- 出勤（基地 → 戰鬥，js/sortie-supply.js 的 onSortieNewGame 呼叫）：營地的彈藥箱放子彈 ----
 function onMagazineSortie() {
@@ -98,7 +98,8 @@ function ammoShopEntries() {
   });
 }
 // 給 workshopAmmoShopHtml 的商品清單
-const wsAmmoShopItems = list => list.map(e => ({ id: e.bullet, name: e.name, image: e.image, price: e.price, have: e.have, room: e.room, set: e.set, n: e.n, desc: e.about }));
+const wsAmmoShopItems = list => list.map(e => ({ id: e.bullet, name: e.name, image: e.image, price: e.price, have: e.have, room: e.room, set: e.set, n: e.n, desc: e.about,
+  source: e.def.source, infoImg: typeof workshopInfoImgStyle === 'function' ? workshopInfoImgStyle(e.def) : '', part: p => typeof workshopInfoPartAttr === 'function' ? workshopInfoPartAttr(e.key, p) : '' }));   // 下方說明欄用：來源標籤、圖片位置、五塊的位置（開發工坊編輯器調的）
 const wsAmmoCartTotal = () => Object.entries(wsAmmoCart).reduce((sum, [id, n]) => sum + (BULLETS[id] ? bulletPrice(id) * n : 0), 0);
 // 購物車裡這種改成 n 發（不超過放得下的、錢買得起的）
 function wsAmmoCartSet(id, n) {

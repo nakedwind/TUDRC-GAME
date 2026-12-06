@@ -1092,14 +1092,16 @@ function renderPreview() {
     '<button type="button" role="tab" data-pv-tab="' + id + '" class="' + (pvTab === id ? 'active' : '') + '">' + label + ' <em>' + count(id) + '</em></button>').join('') + '</div>';
   const empty = PV_EMPTY[pvTab] || '';
   // 補充彈藥頁：跟遊戲一樣的商店排版（js/workshop-config.js 的 workshopAmmoShopHtml）。預覽：身上 0 發、彈藥包每種放得下 3 組、經費 $99999，購物車可以試按（不會影響遊戲）
-  const ammoShop = pvTab === 'ammo' ? workshopAmmoShopHtml({ cash: PV_AMMO_CASH, items: bullets.map(k => { const id = k.slice(2), set = ammoVal(k, 'max');
-    return { id, key: k, name: ammoVal(k, 'name'), image: ammoVal(k, 'image'), price: ammoVal(k, 'price'), have: 0, room: set * 3, set, n: pvAmmoCart[id] || 0, desc: ammoVal(k, 'desc') }; }) }) : null;
+  const ammoShop = pvTab === 'ammo' ? workshopAmmoShopHtml({ cash: PV_AMMO_CASH, sel: bullets.includes(selKey) ? selKey.slice(2) : null, items: bullets.map(k => { const id = k.slice(2), set = ammoVal(k, 'max');
+    const io = workshopInfoImgVars(iconOffOf(k, 'ix'), iconOffOf(k, 'iy'), iconOffOf(k, 'is'));   // 下方說明欄：跟遊戲同一套畫面（js/workshop-config.js）
+    return { id, key: k, name: ammoVal(k, 'name'), image: ammoVal(k, 'image'), price: ammoVal(k, 'price'), have: 0, room: set * 3, set, n: pvAmmoCart[id] || 0, desc: ammoVal(k, 'desc'),
+      source: ammoBase(k).source, infoImg: io ? ' style="' + io + '"' : '', part: p => workshopInfoPartAttr(k, p, cfg) }; }) }) : null;
   const side = ammoShop ? ammoShop.cart : pvTab === 'build' ? '' : pvSideHtml();   // 彈藥、建築頁沒有右邊的紙娃娃（跟遊戲一樣）   // 右側：目前裝備、背包裡的裝備、分解（預覽用，不會影響遊戲）
   stage.innerHTML = '<div id="workshop"><section class="workshop-card" data-ws-page="' + pvTab + '" role="dialog" aria-label="開發工坊預覽">' +   // 每一頁頂部各自的顏色（跟遊戲一樣）
     '<header class="workshop-head">' + workshopHeadHtml(cfg) +
     '<button type="button" class="workshop-close" aria-label="關閉">×</button></header>' +
     '<div class="workshop-main"><div class="workshop-body">' + tabs +
-    (ammoShop ? '<div class="ws-scroll ws-ammo-scroll">' + (bullets.length ? '<div class="supply-shop-list ws-ammo-list">' + ammoShop.list + '</div>' : '<p class="ws-empty">' + empty + '</p>') + '</div>' :
+    (ammoShop ? '<div class="ws-scroll ws-ammo-scroll">' + (bullets.length ? '<div class="supply-shop-list ws-ammo-list">' + ammoShop.list + '</div>' : '<p class="ws-empty">' + empty + '</p>') + '</div>' + (bullets.length ? ammoShop.info : '') :
     '<div class="ws-scroll">' + (list.length ? section('武器・彈匣・背包', weapons.concat(mags, bags)) + section('子彈', bullets) + workshopBuildGroups(builds, k => pvOwned(k)).map(([t, ks]) => section(t, ks)).join('') + WORKSHOP_GEAR_GROUPS.map(([g, title]) => section(title, gear.filter(k => gearKind(k) === g))).join('') + section('隊員裝備', sgear) : '<p class="ws-empty">' + empty + '</p>') + '</div>' +
     '<div class="ws-info' + (pick ? '' : ' empty') + '">' + (pick ? (isExtra(pick) ? extraPreviewInfo(pick) : isAmmo(pick) ? ammoPreviewInfo(pick) : previewInfo(pick)) : '<div class="bag-detail-empty"><span>🔧</span><p>' + empty + '</p></div>') + '</div>') + '</div>' +
     side + '</div></section></div>';

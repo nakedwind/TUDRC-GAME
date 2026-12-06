@@ -778,6 +778,7 @@ function stepEnemy(e, dt) {
   if (updateEnemyFeel(e, dt)) return;   // 擊退滑行、重擊硬直、自爆引信
   if (e.aqua && typeof stepAquaMonster === 'function' && stepAquaMonster(e, dt)) return;   // 生在深水裡的怪物：在水裡游泳、攻擊（js/water-monsters.js；被推上岸就照陸地的行為）
   if (e.mrtExit && typeof mrtStepExit === 'function' && mrtStepExit(e, dt)) return;
+  if (typeof crackEnemyStep === 'function' && crackEnemyStep(e, dt)) return;   // 要追的人在地板裂縫另一邊：跳過去追（js/crack-jump.js）
   if (typeof trackEnemyStep === 'function' && trackEnemyStep(e, dt)) return;   // 跳進、跳出捷運軌道追人（js/mrt-track.js）   // 剛從捷運下車：先直直走到月台上（js/mrt-train.js）
   if (e.fishKing) { stepFishKing(e, dt); return; }   // 魚頭王：游泳、潛水、擱淺都由 js/fish-king.js 自己管（擊退照樣會推動牠，被推上岸就擱淺）
   if (e.poolBoss) { stepPoolBoss(e, dt); return; }   // 池核的巨大比基尼小丑魚：游泳、潛水、擱淺都由 js/pool-boss.js 自己管

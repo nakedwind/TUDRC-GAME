@@ -372,6 +372,8 @@ function gearSquadNote(d) {
   if (w === 'winter') return '（部隊長專用）';
   if ((d.levels[0] || {}).boost != null) return '（嚮導、哨兵都能戴，兩邊都戴效果疊加）';   // 共感手環（js/equipment.js 的 equipSootheMul）
   if (d.id === 'lamphelmet') { const k = typeof squadLampMul === 'function' ? squadLampMul() : { range: 1, bright: 1 }; return '（隊員戴了身邊也會亮，可以走進暗處、看見光圈裡的怪物；照明半徑 ' + Math.round(k.range * 100) + '%、亮度 ' + Math.round(k.bright * 100) + '%；溫特、隊員戴都要耗電，隊員的電池要丟在地上給他們撿）'; }   // js/equipment.js 的 squadEquipLights、js/sentry.js 的 personnelCarriesLight
+  if ((d.levels[0] || {}).filter != null) return '（隊員也能戴，效果相同）';   // 防毒面具：隊員的減傷在 js/equipment.js 的 squadAcidMul
+  if ((d.levels[0] || {}).winterRange != null) return '（隊員、部隊長都能戴，效果不同）';   // 戰術瞄準鏡：隊員加命中、射程；溫特加手槍射程
   const keys = Object.keys(d.levels[0] || {}).filter(k => GEAR_SQUAD_MODS[k]);
   return keys.length ? (w === 'squad' ? '（隊員專用）' : '（隊員也能穿，效果相同）') : '（隊員穿了沒有效果）';
 }

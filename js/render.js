@@ -379,13 +379,14 @@ function monsterWalkFrame(e) {
     if (Math.abs(mdx) > Math.abs(mdy) * .9) { e.animSide = true; e.faceRight = mdx > 0; }
     else if (Math.abs(mdy) > Math.abs(mdx) * 1.1) e.animSide = false;
   }
+  if (e.rwPose) { e.faceRight = e.rwPose.faceRight; e.animSide = e.rwPose.animSide; if (e.rwPose.showBack != null) e.showBack = e.rwPose.showBack; }   // 最終 BOSS 的時間倒帶：照那一刻的面向，倒著移動像倒退走（js/final-fight.js）
   const walking = (e.walkUntil || 0) > now && !(e.stunT > 0);
   const step = Math.floor((e.walkDist || 0) / (e.ch && e.ch.state === 'charge' ? 20 : e.walkStride || 10));   // 衝刺時步伐大一點；walkStride：體型大的怪物步伐也大（大夯吉寶，js/elite-cap-king.js）
   const lazy = !e.ch || e.ch.state === 'idle' || e.ch.state === 'wander';   // 沒在追人的時候
   if (f.walkBack && e.behavior === 'charger') {   // 鳥頭人：往畫面上方走露出背面；守衛（faceBack）背對玩家看著核心
     if (e.faceBack) e.showBack = true;
     else if (!walking) e.showBack = false;   // 停下來就轉回正面（發呆轉眼睛、蓄力瞪人）
-    else if (moved > .15 && moved < 20 && !(e.knockT > 0)) e.showBack = mdy < -Math.abs(mdx) * .3 ? true : mdy > Math.abs(mdx) * .3 ? false : e.showBack;
+    else if (!e.rwPose && moved > .15 && moved < 20 && !(e.knockT > 0)) e.showBack = mdy < -Math.abs(mdx) * .3 ? true : mdy > Math.abs(mdx) * .3 ? false : e.showBack;
     // 背面站姿圖比正面窄：照原圖比例畫（natural），不要被撐寬
     if (e.showBack) return { file: walking && !e.faceBack ? f.walkBack[step % f.walkBack.length] : f.back, flip: !!e.faceRight === (f.backFacing === 'left'), natural: true };
   }
@@ -1252,6 +1253,7 @@ function draw() {
     else if (typeof ladderNearPlayer === 'function' && ladderNearPlayer()) { const l = ladderNearPlayer(); drawInteractPrompt(l.x, l.topY - 6, LADDER.prompt); }   // 坐救生圈到梯子底下：「爬梯子」（js/swim-ring.js）
     else if (typeof poolPlatformNearPlayer === 'function' && poolPlatformNearPlayer()) { const q = poolPlatformNearPlayer(); drawInteractPrompt(q.x, q.y - 6, POOL_PLATFORM.prompt); }   // 坐救生圈到抽水機平台旁邊：「上岸」（js/pool-platform.js）
     else if (typeof trackJumpSpot === 'function' && trackJumpSpot()) drawInteractPrompt(G.player.x, G.player.y - 40, trackJumpSpot().label);   // 捷運軌道邊：【跳下】【跳上】（js/mrt-track.js）
+    else if (typeof crackJumpSpot === 'function' && crackJumpSpot()) drawInteractPrompt(G.player.x, G.player.y - 40, crackJumpSpot().label);   // 地板裂縫邊：【跳下】【跳上】（js/crack-jump.js）
     else if (typeof poolPlatformJumpSpot === 'function' && poolPlatformJumpSpot()) { const q = poolPlatformJumpSpot(); drawInteractPrompt(q.x, q.y - CELL / 2, POOL_PLATFORM.jump.prompt); }   // 站在抽乾的平台邊上：跳下去（js/pool-platform.js）
     else if (typeof swimRingShoreSpot === 'function' && swimRingShoreSpot()) { const q = swimRingShoreSpot(); drawInteractPrompt(q.x, q.y - CELL / 2, SWIM_RING.shorePrompt); }   // 坐救生圈划到深水區邊上：收起泳圈（js/swim-ring.js）
     else if (typeof poolPlatformLeaveSpot === 'function' && poolPlatformLeaveSpot()) { const q = poolPlatformLeaveSpot(); drawInteractPrompt(q.x, q.y - CELL / 2, POOL_PLATFORM.leavePrompt); }

@@ -733,7 +733,9 @@ const WORKSHOP_CONFIG = {
     }
   },
   "added": [],
-  "removed": [],
+  "removed": [
+    "earmuffs"
+  ],
   "style": {
     "infoBtnY": -37,
     "infoBtnH": 55,

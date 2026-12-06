@@ -134,10 +134,20 @@ function braceletBoost(who) {
   const key = ((squadGearState.equip || {})[who] || []).find(k => k && gearTypeOf(k) === 'bracelet'); if (!key) return 0;
   const d = equipDef(key), v = d && d.levels[gearKeyLv(key) - 1]; return (v && v.boost) || 0;
 }
+// 隊員身上某一種裝備的這一級數值（沒穿＝null）。who＝隊員 id，type＝裝備 id（新版裝備才有隊員穿的）
+function squadEquipLv(who, type) {
+  if (!who || typeof GEAR_SYSTEM === 'undefined' || GEAR_SYSTEM !== 2 || typeof squadGearState === 'undefined') return null;
+  const key = ((squadGearState.equip || {})[who] || []).find(k => k && gearTypeOf(k) === type); if (!key) return null;
+  const d = equipDef(key); return (d && d.levels[gearKeyLv(key) - 1]) || null;
+}
+// 防毒面具（隊員戴）：這位隊員受到腐蝕池、酸液、毒液池的傷害倍率（溫特自己的看 equipAcidMul）
+const squadAcidMul = t => { const v = t && squadEquipLv(t.type, 'mask'); return v && v.filter ? 1 - v.filter : 1; };
 // 疏導降負荷的倍率：嚮導（疏導的人）和哨兵（被疏導的人）身上的共感手環相加（溫特疏導、嚮導光環、嚮導技能都用這個）
 const equipSootheMul = (guide, sentry) => 1 + braceletBoost(guide) + braceletBoost(sentry);
 // 戰術手套：溫特的攻擊力（手槍、特殊子彈；艾德林帶隊時不算溫特的裝備）
 const equipAtkMul = () => { if (leaderSpec()) return 1; const v = equipLv('gloves'); return v && v.atk ? 1 + v.atk : 1; };
+// 戰術瞄準鏡：溫特的手槍射程多幾格（js/game.js 的 playerGun；艾德林帶隊時不算溫特的裝備）
+const equipRangeAdd = () => { if (leaderSpec()) return 0; const v = equipLv('scope'); return (v && v.winterRange) || 0; };
 // 急救腰包：溫特每秒回復的 HP（js/game.js 的 updatePlayer）
 const equipHpRegen = () => { if (leaderSpec()) return 0; const v = equipLv('pouch'); return (v && v.hpRegen) || 0; };
 const equipSpeedMul = () => { const ls = leaderSpec(); if (ls) { const base = (CHARACTERS[PLAYER_CHARACTER].combat || {}).walkSpeed || ls.walkSpeed || 1; return (ls.walkSpeed || base) / base * adrenalineSpeedMul() * (typeof foodSpeedMul === 'function' ? foodSpeedMul() : 1); } const v = equipLv('sneakers'), b = equipVest(); return (v ? 1 + v.speed : 1) * (b && b.speed ? 1 + b.speed : 1) * adrenalineSpeedMul() * (typeof foodSpeedMul === 'function' ? foodSpeedMul() : 1); };   // 輕量跑鞋、輕型／重型防護背心、腎上腺素（道具）、香蕉／烤香蕉、鬧肚子（js/food.js）
@@ -437,9 +447,12 @@ function finishToolboxRepair() {
       o.maxhp += add; o.hp += add; reinforced = o;
       flash('🔧 營地 HP 上限 +' + add + '（' + o.maxhp + ' / ' + TOOLBOX.baseMax + '）', cx, cy - (o.h || 1) * CELL / 2 - 10, '#ffd27a', 2);
     } else {
-      const add = Math.min(o.maxhp - o.hp, Math.round(o.maxhp * TOOLBOX.repair));
+      const full = Math.round(o.maxhp * TOOLBOX.repair), add = Math.min(o.maxhp - o.hp, full);
       o.hp += add; fixed++;
-      flash('🔧 +' + add, cx, cy - (o.h || 1) * CELL / 2 - 10, '#7ee0c0', 1.6);
+      // 營地只扣一點點血：用不完的修理量有 TOOLBOX.overflow 成變成加固（上限和 HP 一起加，不超過 baseAdd、baseMax）
+      const extra = o.isBase ? Math.max(0, Math.min(Math.round((full - add) * (TOOLBOX.overflow || 0)), TOOLBOX.baseAdd || 0, (TOOLBOX.baseMax || 0) - o.maxhp)) : 0;
+      if (extra > 0) { o.maxhp += extra; o.hp += extra; reinforced = o; }
+      flash('🔧 +' + (add + extra) + (extra > 0 ? '（HP 上限 +' + extra + '）' : ''), cx, cy - (o.h || 1) * CELL / 2 - 10, extra > 0 ? '#ffd27a' : '#7ee0c0', extra > 0 ? 2 : 1.6);
     }
     G.effects.push({ ring: true, x: cx, y: cy, r: 8, r2: Math.max(o.w || 1, o.h || 1) * CELL * .7, life: .5, life0: .5, color: '#7ee0c0' });
   }
@@ -867,6 +880,8 @@ function ensureWorkshop() {
     const ci = e.target.closest('[data-ws-cart-inc]'); if (ci) { const id = ci.dataset.wsCartInc; wsAmmoCartSet(id, (wsAmmoCart[id] || 0) + 1); sfx('blip'); renderWorkshop(); return; }
     if (e.target.closest('[data-ws-cart-clear]')) { Object.keys(wsAmmoCart).forEach(k => delete wsAmmoCart[k]); sfx('switch'); renderWorkshop(); return; }
     if (e.target.closest('[data-ws-cart-checkout]')) { wsAmmoCheckout(); renderWorkshop(); return; }
+    const ac = e.target.closest('[data-ws-ammo]');   // 點子彈商品卡（不是按鈕）：下方說明欄顯示這顆子彈
+    if (ac) { const k = 'b:' + ac.dataset.wsAmmo; if (wsPick !== k) { wsPick = k; sfx('menu'); renderWorkshop(); } return; }
     const b = e.target.closest('[data-ws]'); if (!b) return;
     const [kind, id] = b.dataset.ws.split(':');
     workshopBuy(kind, id);
@@ -1121,7 +1136,7 @@ function renderWorkshop(keepScroll = true) {   // keepScroll：升級、開發�
   const spare = spareKeys
     .map(key => { const d = equipDef(key), lv = gearKeyLv(key); return '<span class="wss-item' + tier(lv) + (wsScrapSel === key ? ' sel' : '') + '" data-scrap="' + key + '" title="' + d.name + ' Lv' + lv + '">' + equipIcon(d) + '<em>Lv' + lv + '</em></span>'; }).join('');
   // 補充彈藥頁：跟商店一樣的排版（左邊商品卡、右邊購物車），沒有下方說明欄（說明在滑鼠移上去的提示）
-  const ammoShop = page === 'ammo' ? workshopAmmoShopHtml({ items: wsAmmoShopItems(ammoList), cash: Math.floor(G.money || 0) }) : null;
+  const ammoShop = page === 'ammo' ? workshopAmmoShopHtml({ items: wsAmmoShopItems(ammoList), cash: Math.floor(G.money || 0), sel: wsPick && wsPick.startsWith('b:') ? wsPick.slice(2) : null }) : null;   // sel：點選的子彈，下方說明欄顯示它
   const side = ammoShop ? ammoShop.cart : page === 'build' ? '' : '<aside class="workshop-side"><h3>目前裝備</h3><div class="equip-doll">' + art + '<div class="doll-slots">' + dollSlots + '</div></div>' +
     '<h3>背包裡的裝備</h3>' + (spare ? '<div class="wss-grid">' + spare + '</div>' : '<p class="wss-empty">無</p>') +
     wsScrapBox() + '</aside>';   // 最下面：選到東西＝「分解裝備」，沒選＝換裝備的提示
@@ -1131,7 +1146,7 @@ function renderWorkshop(keepScroll = true) {   // keepScroll：升級、開發�
     '<header class="workshop-head">' + workshopHeadHtml() +   // 標題列的文字（開發工坊編輯器可以改：js/workshop-config.js）
     '<button type="button" class="workshop-close" aria-label="關閉（Esc）">×</button></header>' +   // 擁有的碎片數：畫面右下方本來就有，這裡不重複顯示
     '<div class="workshop-main"><div class="workshop-body">' + tabs +
-    (ammoShop ? '<div class="ws-scroll ws-ammo-scroll">' + (ammoList.length ? '<div class="supply-shop-list ws-ammo-list">' + ammoShop.list + '</div>' : '<p class="ws-empty">' + empty + '</p>') + '</div>' :
+    (ammoShop ? '<div class="ws-scroll ws-ammo-scroll">' + (ammoList.length ? '<div class="supply-shop-list ws-ammo-list">' + ammoShop.list + '</div>' : '<p class="ws-empty">' + empty + '</p>') + '</div>' + (ammoList.length ? ammoShop.info : '') :
     '<div class="ws-scroll">' + (list.length ? section('武器・彈匣・背包', [...weaponList, ...magList, ...bagList]) + section('子彈', ammoList) + workshopBuildGroups(buildEntryList, x => x.lv > 0).map(([t, xs]) => section(t, xs)).join('') + WORKSHOP_GEAR_GROUPS.map(([k, title]) => section(title, gearList.filter(e => workshopGearGroup(e.def.kind) === k))).join('') + section('隊員裝備', sgearList) : '<p class="ws-empty">' + empty + '</p>') + '</div>' +
     '<div class="ws-info' + (e ? '' : ' empty') + '">' + info + '</div>') + '</div>' + side + '</div></section>';
   if (scroll) SCROLLERS.forEach((q, i) => { const el = workshopEl.querySelector(q); if (el) el.scrollTop = scroll[i]; });

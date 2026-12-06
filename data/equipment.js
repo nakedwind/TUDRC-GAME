@@ -49,12 +49,14 @@ const EQUIPMENT = [
     ownedDesc: '照亮周圍並減輕黑暗恐懼，要耗電池（比手電筒省電）。',
     stat: lv => '照明半徑 ' + (lv.light / 40).toFixed(1) + ' 格・黑暗恐懼 −' + Math.round(lv.fear * 100) + '%',
     levels: [{ light: 70, fear: .08 }, { light: 85, fear: .12 }, { light: 100, fear: .16 }, { light: 115, fear: .2 }, { light: 130, fear: .24 }] },
-  { id: 'mask', name: '防毒面具', kind: 'head', icon: '😷', image: 'images/裝備/gas-mask.png', source: 'develop', cost: [60, 120, 200, 290, 390],
+  // 防毒面具（12-06 改成全隊可穿）：隊員戴效果一樣，減少他踩到腐蝕池、酸液、毒液池的傷害（js/equipment.js 的 squadAcidMul）
+  { id: 'mask', name: '防毒面具', kind: 'head', who: 'all', icon: '😷', image: 'images/裝備/gas-mask.png', source: 'develop', cost: [60, 120, 200, 290, 390],
     ownedDesc: '減少腐蝕池與酸液傷害。',
     stat: lv => '腐蝕、酸液的傷害 −' + Math.round(lv.filter * 100) + '%', levels: [{ filter: .4 }, { filter: .6 }, { filter: .8 }, { filter: .85 }, { filter: .9 }] },
   { id: 'helmet', name: '防護頭盔', kind: 'head', who: 'all', icon: '🪖', image: 'images/裝備/protective-helmet.png', source: 'develop', cost: [60, 120, 200, 290, 390],
     ownedDesc: '減少受到的傷害。可與防護背心疊加。',
     stat: lv => '受到的傷害 −' + Math.round(lv.guard * 100) + '%', levels: [{ guard: .08 }, { guard: .12 }, { guard: .16 }, { guard: .2 }, { guard: .24 }] },
+  // 降噪耳機（12-06 先停用）：用開發工坊編輯器的「刪除」拿掉了（data/workshop.js 的 removed）；要恢復就在編輯器按「復原」
   { id: 'earmuffs', name: '降噪耳機', kind: 'head', icon: '🎧', image: 'images/裝備/noise-cancelling-earmuffs.png', source: 'develop', cost: [50, 100, 180, 270, 370],
     ownedDesc: '減輕低理智時的視覺與聲音干擾。',
     stat: lv => '理智下降的影響 −' + Math.round(lv.calm * 100) + '%', levels: [{ calm: .3 }, { calm: .5 }, { calm: .7 }, { calm: .78 }, { calm: .85 }] },
@@ -95,23 +97,23 @@ const EQUIPMENT = [
   { id: 'navrecorder', name: '慣性導航記錄器', kind: 'acc', icon: '🧭', image: 'images/裝備/inertial-navigation-recorder-concept-v2.png', source: 'develop', cost: [60, 120, 200, 290, 390],
     ownedDesc: '不靠訊號，自動記錄走過的路線並畫成地圖。裝備後在戰鬥區域也能打開 T-Pad 的「地圖」；把整張地圖走過一遍，就能得到完整的地圖。',
     stat: lv => '記錄範圍 ' + lv.range + ' 格', levels: [{ range: 3 }, { range: 4 }, { range: 5 }, { range: 6 }, { range: 7 }] },
-  // ---- 下面三件是新版（GEAR_SYSTEM＝2）才有的：原本的隊員裝備（data/squad-gear.js）；瞄準鏡只有隊員能穿，手套、急救腰包溫特也能穿（11-23）----
+  // ---- 下面三件是新版（GEAR_SYSTEM＝2）才有的：原本的隊員裝備（data/squad-gear.js）；手套、急救腰包溫特也能穿（11-23）、瞄準鏡也能（12-06）----
   //   舊版的「輕量防護背心」併進上面的輕型防護背心、「機動戰術靴」併進輕量跑鞋（舊存檔會自動換過去，見 GEAR_V1_SQUAD_MAP）
   //   atk：攻擊力加成（0.1＝+10%）、accuracy：命中率加成（0.1＝+10%）、atkRange：射程加幾格、hpRegen：每秒回復 HP
   { id: 'gloves', name: '戰術手套', kind: 'acc', who: 'all', v2only: true, icon: '🧤', image: 'images/裝備/隊員裝備/gloves.png', source: 'develop', cost: [60, 120, 200, 290, 390],
     ownedDesc: '加了護甲片的手套，出手更有力。',
     stat: lv => '攻擊力 +' + Math.round(lv.atk * 100) + '%', levels: [{ atk: .1 }, { atk: .13 }, { atk: .16 }, { atk: .2 }, { atk: .25 }] },
-  { id: 'scope', name: '戰術瞄準鏡', kind: 'head', who: 'squad', v2only: true, icon: '🔭', image: 'images/裝備/隊員裝備/scope.png', source: 'develop', cost: [60, 120, 200, 290, 390],
+  // 戰術瞄準鏡（12-06 改成全隊可穿）：隊員戴＝命中率＋射程（accuracy、atkRange）；溫特戴＝手槍射程加 winterRange 格（js/equipment.js 的 equipRangeAdd）
+  { id: 'scope', name: '戰術瞄準鏡', kind: 'head', who: 'all', v2only: true, icon: '🔭', image: 'images/裝備/隊員裝備/scope.png', source: 'develop', cost: [60, 120, 200, 290, 390],
     ownedDesc: '戴在頭上的瞄準鏡，看得更遠、更準。',
-    stat: lv => '命中率 +' + Math.round(lv.accuracy * 100) + '%・射程 +' + lv.atkRange + ' 格',
-    levels: [{ accuracy: .1, atkRange: .5 }, { accuracy: .12, atkRange: .6 }, { accuracy: .15, atkRange: .75 }, { accuracy: .18, atkRange: .9 }, { accuracy: .2, atkRange: 1 }] },
+    stat: lv => '隊員：命中率 +' + Math.round(lv.accuracy * 100) + '%・射程 +' + lv.atkRange + ' 格・部隊長：手槍射程 +' + lv.winterRange + ' 格',
+    levels: [{ accuracy: .1, atkRange: .5, winterRange: 1 }, { accuracy: .12, atkRange: .6, winterRange: 1.25 }, { accuracy: .15, atkRange: .75, winterRange: 1.5 }, { accuracy: .18, atkRange: .9, winterRange: 1.75 }, { accuracy: .2, atkRange: 1, winterRange: 2 }] },
   { id: 'pouch', name: '急救腰包', kind: 'acc', who: 'all', v2only: true, icon: '🩹', image: 'images/裝備/隊員裝備/pouch.png', source: 'develop', cost: [60, 120, 200, 290, 390],
     ownedDesc: '隨身的急救用品，受傷時可以自己處理。',
     stat: lv => '每秒回復 HP +' + lv.hpRegen, levels: [{ hpRegen: .2 }, { hpRegen: .3 }, { hpRegen: .4 }, { hpRegen: .5 }, { hpRegen: .6 }] },
 ];
 // 舊版（GEAR_SYSTEM＝1）沒有上面三件新版才有的裝備：從清單拿掉
-if (GEAR_SYSTEM !== 2) for (let i = EQUIPMENT.length - 1; i >= 0; i--) if (EQUIPMENT[i].v2only) EQUIPMENT.splice(i, 1);
-// ---- 新版裝備（GEAR_SYSTEM＝2）用到的設定 ----
+if (GEAR_SYSTEM !== 2) for (let i = EQUIPMENT.length - 1; i >= 0; i--) if (EQUIPMENT[i].v2only) EQUIPMENT.splice(i, 1);// ---- 新版裝備（GEAR_SYSTEM＝2）用到的設定 ----
 // 誰能穿（who）顯示的字
 const GEAR_WHO_NAME = { winter: '部隊長專用', all: '全隊可穿', squad: '隊員專用' };
 // 隊員穿上時：裝備每一級的數值換成隊員的哪個數值（js/skills.js 的 applySkills 套上去）。
@@ -138,7 +140,9 @@ const LOCKER_FOOD = { chance: .3, items: ['grilled-banana', 'grilled-milkfish-be
 // 工具箱（道具）：走到受損的建築旁邊按 R（或快捷欄、背包使用）。radius＝溫特身邊幾格內的建築才修得到；
 // time＝要站著修幾秒；repair＝範圍內每個受損的建築（營地、溫特蓋的）各修好最大 HP 的幾成；修一次用掉一個
 // baseAdd／baseMax：營地 HP 已經滿了還用工具箱＝「加固」，HP 上限和 HP 一起 +baseAdd，最多加到 baseMax（js/equipment.js 的 toolboxReinforcable）
-const TOOLBOX = { repair: .3, radius: 1.5, time: 1.5, baseAdd: 300, baseMax: 5000 };
+// overflow：營地只扣了一點點血時，修理用不完的量有幾成會變成加固（HP 上限和 HP 一起加，一次最多 baseAdd、總共最多到 baseMax）
+//   例：營地 2000 HP、一次修 600，只扣了 100 → 補滿 100，剩下 500 × 0.5 ＝ 上限再 +250
+const TOOLBOX = { repair: .3, radius: 1.5, time: 1.5, baseAdd: 300, baseMax: 5000, overflow: .5 };
 // 腎上腺素（道具；快捷欄或背包使用）：speed 跑速加成、dur 持續秒數、side 藥效退了變慢幾秒、slow 變慢多少
 const ADRENALINE = { speed: .45, dur: 8, side: 2, slow: .3 };
 // 眼藥水（道具）：dur 秒內黑幕的濃度改成 darkness（原本 data/balance.js 的 LIGHT.darkness＝1 全黑）；只改看起來多黑，照不照得到光（微笑者咬不咬）不變

@@ -271,7 +271,7 @@ function loofahStruggle(p, dir) {
 function rootedTeammateAt(x, y) {   // 滑鼠點到哪位被纏住的隊員（身體範圍：腳底往上約一個人高）
   return G.towers.find(t => t.rootT > 0 && t.hp > 0 && !t.eatenBy && !t.grabbed && Math.abs(x - t.x) <= 20 && y >= t.y - 44 && y <= t.y + 18) || null;
 }
-const helpInRange = t => Math.hypot(t.x - G.player.x, t.y - G.player.y) <= PLAYER_ATK.range * CELL;   // 手槍射程（PLAYER_ATK 在 js/game.js）
+const helpInRange = t => Math.hypot(t.x - G.player.x, t.y - G.player.y) <= playerGun().range * CELL;   // 手槍射程（PLAYER_ATK 在 js/game.js）
 // 看得到隊員：跟溫特開槍打怪物同一套——身上任何一個地方在畫面上夠亮、而且視線沒有被牆整個擋住（腳底、腰、胸口、左右兩側）
 const mateBodyBox = t => ({ x0: t.x - 14, y0: t.y - 40, x1: t.x + 14, y1: t.y + 14, cx: t.x, cy: t.y - 13 });
 function helpSeen(t) {

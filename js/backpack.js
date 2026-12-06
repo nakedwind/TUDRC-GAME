@@ -572,9 +572,15 @@ function renderSquadArmorPanel() {
 const sqItemLv = g => typeof squadGearLv === 'function' ? squadGearLv(g.sgear.id) : 0;
 function renderSquadArmorGrid(items) {
   const name = (TYPES[armorWho]?.name || armorWho) + (TYPES[armorWho]?.guide ? '嚮導' : '哨兵');
-  let html = `<p class="bag-weapon-hint bag-gear-group">隊員裝備 <small>點一下再按「穿上」，或直接拖到左邊${name}的格子</small></p>`;
-  html += items.map(g => `<button type="button" class="bag-cell squadgear${sqItemLv(g) ? equipTier(sqItemLv(g)) : ''}${g.id === backpackSel ? ' sel' : ''}" data-bag-item="${g.id}" draggable="true" data-drag-sgear="${g.sgear.id}" aria-label="${g.name}${sqItemLv(g) ? ' Lv' + sqItemLv(g) : ' ×' + g.count}" aria-pressed="${g.id === backpackSel}">
-      <img src="${g.image}" alt=""><b>${sqItemLv(g) ? 'Lv' + sqItemLv(g) : g.count}</b><span class="bag-cell-name">${g.name}</span></button>`).join('');
+  const cell = g => `<button type="button" class="bag-cell squadgear${sqItemLv(g) ? equipTier(sqItemLv(g)) : ''}${g.id === backpackSel ? ' sel' : ''}" data-bag-item="${g.id}" draggable="true" data-drag-sgear="${g.sgear.id}" aria-label="${g.name}${sqItemLv(g) ? ' Lv' + sqItemLv(g) : ' ×' + g.count}" aria-pressed="${g.id === backpackSel}">
+      <img src="${g.image}" alt=""><b>${sqItemLv(g) ? 'Lv' + sqItemLv(g) : g.count}</b><span class="bag-cell-name">${g.name}</span></button>`;
+  let html = `<p class="bag-weapon-hint">點一下再按「穿上」，或直接拖到左邊${name}的格子</p>`;
+  // 跟部隊長的防具分頁一樣依部位分段（頭部、上身、下身、隨身物品）；舊版隊員裝備沒有部位，全部放「隊員裝備」一段
+  const kindOf = g => GEAR_KIND_NAME[g.sgear.kind] ? g.sgear.kind : '';
+  for (const [kind, title] of [...Object.entries(GEAR_KIND_NAME), ['', '隊員裝備']]) {
+    const group = items.filter(g => kindOf(g) === kind);
+    if (group.length) html += `<p class="bag-weapon-hint bag-gear-group">${title} <small>${group.length} 件${kind === 'legs' ? '・隊員穿在隨身物品格' : ''}</small></p>` + group.map(cell).join('');
+  }
   if (!items.length) html += '<p class="bag-weapon-hint">背包裡沒有隊員裝備 <small>可以找諾亞的開發工坊製作</small></p>';
   backpackGrid.classList.add('no-anim');
   backpackGrid.innerHTML = html;

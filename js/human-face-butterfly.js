@@ -647,7 +647,7 @@ function mothPlayerMisses(p) { return !!(p && p === G.player && p.mothConfuseT >
 // 手槍打偏：子彈往旁邊亂飛，回傳落點
 function mothWildShot(p, aimAng) {
   if (!mothPlayerMisses(p)) return null;
-  const ang = aimAng + (Math.random() < .5 ? -1 : 1) * mothRand(.35, .9), R = PLAYER_ATK.range * CELL * mothRand(.4, 1);
+  const ang = aimAng + (Math.random() < .5 ? -1 : 1) * mothRand(.35, .9), R = playerGun().range * CELL * mothRand(.4, 1);
   flashDmg('MISS', p.x + Math.cos(aimAng) * 60, p.y + Math.sin(aimAng) * 60 - 20, '#c98bff');
   return { x: p.x + Math.cos(ang) * R, y: p.y + Math.sin(ang) * R };
 }

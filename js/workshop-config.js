@@ -304,7 +304,7 @@ const WORKSHOP_VALUE_INFO = {
   mapRange: { label: '地圖偵測怪物的半徑（小地圖、T-Pad 地圖）', unit: '格' },
   // 新版裝備（GEAR_SYSTEM＝2）原本是隊員裝備的那幾件
   atk: { label: '攻擊力加成', unit: '%', scale: 100 }, accuracy: { label: '命中率加成', unit: '%', scale: 100 },
-  atkRange: { label: '射程加成', unit: '格' }, hpRegen: { label: '每秒回復 HP', unit: '' },
+  atkRange: { label: '射程加成', unit: '格' }, winterRange: { label: '部隊長手槍射程加成', unit: '格' }, hpRegen: { label: '每秒回復 HP', unit: '' },
 };
 const WORKSHOP_BASE = {};   // 還沒套用設定檔前的原始資料（編輯器的「恢復原本」用）
 function workshopItemDefs() {   // key → 那件裝備／武器的資料
@@ -559,15 +559,24 @@ function workshopAmmoAddCount(it, cashLeft) {
   const afford = it.price > 0 ? Math.floor(cashLeft / it.price) : Infinity;
   return Math.max(0, Math.min(it.set, it.room - (it.n || 0), afford));
 }
+// 子彈從哪裡來的標籤（開發工坊下方說明欄、背包的子彈說明都用這一份；js/magazine.js 的 bulletSourceTag）
+const bulletSourceName = s => s === 'develop' ? '開發' : s === 'field' ? '後室' : s === 'supply' ? '補給' : '';
+//   o.sel：點選中的子彈 id（沒給＝第一顆）→ 回傳的 info＝下方說明欄（大圖｜名稱、標籤、說明、價錢｜加入購物車按鈕），排版跟其他頁的說明欄一樣
+//   每顆子彈另外可以給：source 來源（develop／field／supply）、infoImg 說明欄圖片的樣式屬性、part(p) 五塊各自的位置屬性（開發工坊編輯器調的）
 function workshopAmmoShopHtml(o) {
   const q = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const total = workshopAmmoCartTotal(o.items), left = o.cash - total;   // left：扣掉購物車後還能花的錢
-  const list = o.items.map(it => {
+  const sel = o.items.find(it => it.id === o.sel) || o.items[0];
+  // 「加入購物車」按鈕：商品卡和下方說明欄用同一顆
+  const buyBtn = it => {
     const n = it.n || 0, full = it.room - n <= 0, add = workshopAmmoAddCount(it, left), short = it.price * Math.min(it.set, it.room - n) - left;
-    const btn = full ? '<button class="shop-buy maxed" type="button" disabled>彈藥包滿了</button>'
+    return full ? '<button class="shop-buy maxed" type="button" disabled>彈藥包滿了</button>'
       : add <= 0 ? '<button class="shop-buy" type="button" disabled>還差 $' + Math.max(1, short) + '</button>'
       : '<button class="shop-buy" type="button" data-ws-cart-add="' + it.id + '" aria-label="把 ' + q(it.name) + ' ' + add + ' 發加入購物車，$' + add * it.price + '"><span>' + (add === it.set ? '加入一組' : '加入 ' + add + ' 發') + '</span><b>$' + add * it.price + '</b></button>';
-    return '<article class="shop-item ammo ws-ammo-card' + (full ? ' maxed' : '') + '" data-ws-ammo="' + it.id + '"' + (it.key ? ' data-key="' + q(it.key) + '"' : '') + (it.desc ? ' title="' + q(it.desc) + '"' : '') + '>' +
+  };
+  const list = o.items.map(it => {
+    const n = it.n || 0, full = it.room - n <= 0, btn = buyBtn(it), on = it === sel;
+    return '<article class="shop-item ammo ws-ammo-card' + (full ? ' maxed' : '') + (on ? ' sel' : '') + '" data-ws-ammo="' + it.id + '"' + (it.key ? ' data-key="' + q(it.key) + '"' : '') + ' aria-selected="' + on + '">' +
       (full ? '<span class="shop-full-tag">彈藥包滿了</span>' : '') + (n ? '<span class="shop-owned" title="購物車裡有 ' + n + ' 發">🛒' + n + '</span>' : '') +
       '<div class="shop-item-image"><img src="' + q(it.image) + '" alt=""><strong title="' + q(it.name) + '">' + q(it.name) + '</strong></div>' +
       '<span class="shop-effect">一組 ' + it.set + ' 發<small>身上 ' + it.have + ' 發</small></span>' + btn + '</article>';
@@ -583,7 +592,17 @@ function workshopAmmoShopHtml(o) {
     '<div class="cart-list">' + (rows || '<span class="supply-empty">購物車是空的<br>按商品的「加入一組」</span>') + '</div>' +
     '<footer class="cart-foot"><div class="cart-total"><span>合計</span><b>$' + total + '</b></div><div class="cart-remain">結帳後剩 $' + (o.cash - total) + '</div>' +
     '<button type="button" class="cart-checkout" data-ws-cart-checkout' + (!inCart.length || over ? ' disabled' : '') + '>' + (over ? '還差 $' + (total - o.cash) : '結帳') + '</button></footer></aside>';
-  return { list, cart };
+  // 下方說明欄：點商品卡選到的那顆子彈
+  let info = '';
+  if (sel) {
+    const part = p => (sel.part ? sel.part(p) : ''), src = bulletSourceName(sel.source), n = sel.n || 0;
+    const tags = '<span class="bag-tag effect">子彈</span>' + (src ? '<span class="bag-tag">' + src + '</span>' : '') + (n ? '<span class="bag-tag worn">購物車 ' + n + ' 發</span>' : '');
+    const stats = '<div class="bag-gear-stat"><small>價錢</small><b>一發 $' + sel.price + '・一組 ' + sel.set + ' 發 $' + sel.price * sel.set + '</b></div>' +
+      '<div class="bag-gear-stat next"><small>持有</small><b>身上 ' + sel.have + ' 發・彈藥包還放得下 ' + Math.max(0, sel.room - n) + ' 發</b></div>';
+    info = '<div class="bag-detail-image"' + (sel.infoImg || '') + '><img src="' + q(sel.image) + '" alt=""></div><div class="ws-info-text"><div class="bag-gear-heading"><h3' + part('name') + '>' + q(sel.name) + '</h3><div class="bag-tags"' + part('tag') + '>' + tags + '</div></div>' +
+      (sel.desc ? '<p class="bag-desc"' + part('desc') + '>' + q(sel.desc) + '</p>' : '') + '<div class="ws-info-stats"' + part('stats') + '>' + stats + '</div></div><div class="bag-actions ws-ammo-buy"' + part('btn') + '>' + buyBtn(sel) + '</div>';
+  }
+  return { list, cart, info: '<div class="ws-info ws-ammo-info' + (sel ? '' : ' empty') + '">' + info + '</div>' };
 }
 // 隊員裝備在開發工坊的說明＝裝備說明＋後面接的提示。提示可以在開發工坊編輯器改（items['sg:裝備id'].aboutTail，空白＝不接）；{n}＝目前有幾件
 const WORKSHOP_SG_TAIL = '做好放進背包，在 T-Pad「Y102隊員」→ 裝備頁給隊員穿。（目前有 {n} 件）';

@@ -55,6 +55,7 @@ function sentryBlockReasonNow(t, x, y, dark, floor, where) {
   const find = () => { t._pathFails = null; return buildSentryPath(t, x, y, dark, floor); };   // 每次試找前都清掉：上一次試找失敗會記一筆，不清的話下一次試找又直接回答找不到
   if (find() !== null) return null;   // 找得到路
   if (typeof trackSentryCanCross === 'function' && trackSentryCanCross(t, x, y)) return null;   // 隔著捷運軌道：可以跳進軌道穿過去（js/mrt-track.js）
+  if (typeof crackSentryCanCross === 'function' && crackSentryCanCross(t, x, y)) return null;   // 隔著地板裂縫：可以跳過去（js/crack-jump.js）
   if (!dark && typeof personnelInLight === 'function' && !personnelInLight(x, y)) return where + '太暗了，隊員不敢過去';
   if (withoutBuildings(find) !== null) return '路被建築、礦石或障礙物擋住了';   // G.grid：玩家蓋的建築，還有地圖上的礦石、可破壞障礙物
   if (withoutHazards(find) !== null) return '路上有火海或酸液，等它消失才過得去';

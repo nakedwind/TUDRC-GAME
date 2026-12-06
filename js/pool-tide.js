@@ -345,13 +345,13 @@ function poolIsValve(stamp) {
   return !!(l && String(l.name || '').includes('抽水閥'));
 }
 
-// ---- 水漲回深水：玩家放在深水區裡的燈（js/build.js 的 emitsLight）熄滅、消失 ----
+// ---- 水漲回深水：玩家放在深水區裡的燈（js/build.js 的 emitsLight）熄滅、消失（探照燈除外）----
 // 燈只能放在淺水池：深水區要等水抽乾才放得下去（深水時不能蓋，js/build.js 的放置判定），水一漲回來就被淹掉
 function poolDouseLights() {
   if (typeof emitsLight !== 'function' || typeof removeBarrier !== 'function') return;
   let n = 0;
   for (const o of [...(G.obstacles || [])]) {
-    if (o.hp <= 0 || !emitsLight({ id: o.type })) continue;
+    if (o.hp <= 0 || !emitsLight({ id: o.type }) || o.type === 'searchlight') continue;   // 探照燈不怕水：水漲上來也不會熄滅、消失
     let wet = false;
     for (let dc = 0; dc < (o.w || 1) && !wet; dc++) for (let dr = 0; dr < (o.h || 1) && !wet; dr++) wet = poolPointInDeepZone(...center(o.c + dc, o.r + dr));
     if (!wet) continue;
