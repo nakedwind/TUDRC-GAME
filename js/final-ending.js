@@ -267,7 +267,7 @@ function fePlayerStep(dt) {
   const dx = (K.right ? 1 : 0) - (K.left ? 1 : 0), dy = (K.down ? 1 : 0) - (K.up ? 1 : 0);
   if (!dx && !dy) { p.moving = false; return; }
   if (p.seat) feStand(p);
-  const cfg = feCfg(), sp = (K.shift ? cfg.runSpeed ?? 120 : cfg.walkSpeed ?? 70) * dt, len = Math.hypot(dx, dy);
+  const cfg = feCfg(), sp = (K.shift ? cfg.runSpeed ?? 170 : cfg.walkSpeed ?? 110) * dt, len = Math.hypot(dx, dy);
   p.x = Math.max(10, Math.min(feWorldW() - 10, p.x + dx / len * sp));
   p.y = Math.max(FE_CAR.floorTop, Math.min(FE_CAR.floorBot, p.y + dy / len * sp * .8));
   p.dir = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'back' : 'front');
@@ -305,10 +305,22 @@ function feLoop(now) {
   }
   for (const a of [FE.p, ...FE.mates]) if (typeof updateBlink === 'function') updateBlink(a, dt);
   feShakeStep(dt);
+  feFootStep();
   feDraw();
   feCreditsStep();
   if (FE.t >= FE.endAt) feFinish();
   FE.raf = requestAnimationFrame(feLoop);
+}
+// ---- 溫特走路的腳步聲：跟遊戲一樣循環播（安全場景那個 footsteps02），停下來、坐下就停；按住 Shift 跑步時播快一點 ----
+// 音量跟著設定裡的音效音量＋音效編輯器「footsteps」的倍率（跟 js/game.js 的 updateFootsteps 一樣）
+function feFootStep() {
+  const p = FE.p, walking = !!(p && p.moving && !p.seat && !FE.finishing);
+  if (!FE.foot) { if (!walking) return; FE.foot = new Audio('Sound effects/環境/腳步/footsteps02.mp3'); FE.foot.loop = true; }
+  const a = FE.foot;
+  if (typeof SFX !== 'undefined') { a.volume = Math.min(1, 0.5 * SFX.volume / 0.35 * (SFX.gainOf ? SFX.gainOf('footsteps') : 1)); a.muted = !SFX.enabled; }
+  a.playbackRate = FE.keys && FE.keys.shift ? 1.35 : 1;
+  if (walking) { if (a.paused) a.play().catch(() => {}); }
+  else if (!a.paused) a.pause();
 }
 // ---- 列車晃動：一直輕輕左右上下晃，偶爾經過鐵軌接縫「喀噔」上下震一下（連震兩下） ----
 // 數值在 data/ending.js 的 shake（🚇 結局編輯器「時間與數值」）：沒寫就用這裡的預設
@@ -496,6 +508,7 @@ function feFinish() {
 function feClose() {
   FE.on = false;
   cancelAnimationFrame(FE.raf);
+  if (FE.foot) { FE.foot.pause(); FE.foot = null; }   // 腳步聲停掉
   if (FE.box) FE.box.remove();
   FE.box = null; FE.keys = {};
 }
