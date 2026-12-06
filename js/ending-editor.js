@@ -24,6 +24,7 @@ const NUM_FIELDS = [
   ['fadeIn', '淡入幾秒', '進入車廂時從黑畫面淡入幾秒', 0, 10, .1],
   ['sayTime', '泡泡停幾秒', '隊員一句泡泡停留幾秒', 1, 15, .1],
   ['sitRatio', '一開始坐著的比例', '0～1：一開始大約多少比例的隊員坐著（其他人站著、走來走去）', 0, 1, .05],
+  ['sleepChance', '坐著睡著的機率', '0～1：隊員坐下時有多少機率打瞌睡（閉眼、頭上飄 ZZZ；溫特按 Space 可以叫醒）', 0, 1, .05],
   ['walkSpeed', '溫特走路速度', '車廂圖的像素／秒', 10, 400, 5],
   ['runSpeed', '按住 Shift 跑步速度', '車廂圖的像素／秒', 10, 600, 5],
   ['musicVolume', '結局音樂音量倍率', '再乘上設定裡的音樂音量（音樂檔在音效編輯器的 endingMusic）', 0, 2, .05],
@@ -37,7 +38,8 @@ const THANKS_NUM = [
 function cleanEnding(d) {
   const src = d && typeof d === 'object' ? d : {}, f = FILE_ENDING;
   const out = {};
-  for (const [k, , , lo, hi] of NUM_FIELDS) out[k] = Math.min(hi, Math.max(lo, numOr(src[k], numOr(f[k], lo))));
+  const DEF = { sleepChance: .3 };   // 檔案裡還沒有這格時的預設（跟遊戲 js/final-ending.js 的預設一樣）
+  for (const [k, , , lo, hi] of NUM_FIELDS) out[k] = Math.min(hi, Math.max(lo, numOr(src[k], numOr(f[k], DEF[k] ?? lo))));
   const gap = Array.isArray(src.chatGap) ? src.chatGap : (f.chatGap || [3.5, 7]);
   const g0 = Math.max(.5, numOr(gap[0], 3.5)), g1 = Math.max(g0, numOr(gap[1], 7));
   out.chatGap = [g0, g1];
@@ -221,6 +223,7 @@ function exportSource() {
     '  chatGap: [' + d.chatGap.join(', ') + '],       // 隊員多久有人冒一次泡泡（秒，隨機）',
     '  sayTime: ' + d.sayTime + ',            // 一句泡泡停留幾秒',
     '  sitRatio: ' + d.sitRatio + ',          // 一開始大約有多少比例的隊員坐著（其他人站著、走來走去）',
+    '  sleepChance: ' + d.sleepChance + ',       // 隊員坐下時打瞌睡的機率（閉眼、頭上飄 ZZZ；溫特按 Space 叫醒）',
     '  walkSpeed: ' + d.walkSpeed + ',           // 溫特走路速度（車廂圖的像素／秒）',
     '  runSpeed: ' + d.runSpeed + ',           // 按住 Shift 跑步的速度',
     '  musicVolume: ' + d.musicVolume + ',        // 結局音樂的音量倍率（再乘上設定裡的音樂音量）',

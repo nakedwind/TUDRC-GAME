@@ -163,7 +163,7 @@ function feSetupActors() {
   FE.mates.forEach((m, i) => {
     if (i < nSit) {   // 坐著：挑溫特附近的空位（隔一個位子，不會全部擠在一起）
       const s = near.filter(x => !x.by)[Math.min(near.filter(x => !x.by).length - 1, Math.floor(Math.random() * 4))];
-      if (s) { feSit(m, s); m.mode = 'sit'; m.t = feRand(8, 18); return; }
+      if (s) { feSit(m, s); m.mode = 'sit'; m.t = feRand(8, 18); feDoze(m); return; }
     }
     m.x = Math.max(20, Math.min(feWorldW() - 20, p.x + feRand(-260, 420)));
     m.y = feRand(FE_CAR.floorTop + 4, FE_CAR.floorBot - 4);
@@ -179,7 +179,7 @@ function feSit(a, seat) {
 }
 function feStand(a) {
   if (!a.seat) return;
-  a.seat.by = null; a.seat = null; a.dir = 'front'; a.y = FE_CAR.floorTop + 6;
+  a.seat.by = null; a.seat = null; a.dir = 'front'; a.sleep = false; a.y = FE_CAR.floorTop + 6;
 }
 function feWander(m) {
   m.mode = 'walk'; m.goSeat = null;
@@ -192,7 +192,7 @@ function feMateStep(m, dt) {
     const dx = m.tx - m.x, dy = m.ty - m.y, d = Math.hypot(dx, dy);
     if (d < 2) {
       m.moving = false;
-      if (m.goSeat) { const s = m.goSeat; m.goSeat = null; s.by = null; if (feSit(m, s)) { m.mode = 'sit'; m.t = feRand(10, 22); return; } }
+      if (m.goSeat) { const s = m.goSeat; m.goSeat = null; s.by = null; if (feSit(m, s)) { m.mode = 'sit'; m.t = feRand(10, 22); feDoze(m, .5); return; } }
       m.mode = 'stand'; m.t = feRand(4, 10); m.dir = 'front'; return;
     }
     const sp = 32 * dt, k = Math.min(1, sp / d);
@@ -202,7 +202,8 @@ function feMateStep(m, dt) {
   }
   if (m.t > 0 || m.sayT > 0) return;   // 說話中先別走開
   if (m.mode === 'sit') {
-    if (Math.random() < .35) { feStand(m); m.mode = 'stand'; feWander(m); } else m.t = feRand(8, 16);
+    if (m.sleep) { if (Math.random() < .15) m.sleep = false; m.t = feRand(10, 20); return; }   // 睡著的人：大多繼續睡，偶爾自己醒來
+    if (Math.random() < .35) { feStand(m); m.mode = 'stand'; feWander(m); } else { m.t = feRand(8, 16); feDoze(m, .4); }
     return;
   }
   const r = Math.random(), free = FE.seats.filter(s => !s.by).sort((a, b) => Math.abs(a.x - m.x) - Math.abs(b.x - m.x))[0];
@@ -210,6 +211,10 @@ function feMateStep(m, dt) {
     m.mode = 'walk'; free.by = m; m.goSeat = free; m.tx = free.x; m.ty = FE_CAR.floorTop + 2;
   } else if (r < .75) feWander(m);
   else { m.t = feRand(3, 7); m.dir = ['front', 'left', 'right'][Math.floor(Math.random() * 3)]; }
+}
+// 坐著的隊員打瞌睡：照 data/ending.js 的 sleepChance（🚇 結局編輯器）的機率睡著，閉上眼睛、頭上飄 ZZZ；mul＝機率再打幾折
+function feDoze(m, mul = 1) {
+  if (m.seat && Math.random() < (feCfg().sleepChance ?? .3) * mul) { m.sleep = true; m.say = null; m.sayT = 0; }
 }
 // 隊員說一句（台詞輪流抽，全部說過一輪才會重複）
 function feSay(m) {
@@ -228,7 +233,7 @@ function feChatStep(dt) {
   if (FE.chatT > 0) return;
   const gap = feCfg().chatGap || [3.5, 7];
   FE.chatT = feRand(gap[0], gap[1]);
-  const idle = FE.mates.filter(m => !(m.sayT > 0)).sort(() => Math.random() - .5);
+  const idle = FE.mates.filter(m => !(m.sayT > 0) && !m.sleep).sort(() => Math.random() - .5);   // 睡著的不說話
   for (const m of idle) if (feSay(m)) break;
 }
 
@@ -253,6 +258,7 @@ function feInteract() {
     if (!mate.seat && mate.mode !== 'walk') mate.dir = mate.x > p.x ? 'left' : 'right';   // 站著的轉頭看溫特（坐著的維持正面）
     if (mate.mode === 'walk') { mate.mode = 'stand'; mate.moving = false; mate.goSeat && (mate.goSeat.by = null); mate.goSeat = null; mate.dir = mate.x > p.x ? 'left' : 'right'; }
     mate.t = Math.max(mate.t, 3);
+    if (mate.sleep) mate.sleep = false;   // 睡著的被溫特叫醒，醒來說一句
     if (feSay(mate) && typeof sfx === 'function') sfx('blip');
   }
 }
@@ -395,7 +401,8 @@ function feDrawGangway(g, x) {
 }
 function feDrawActor(g, a) {
   const set = a.set, S = FE_CAR.charSize;
-  const img = set && typeof pickCharacterFrame === 'function' ? pickCharacterFrame(set, a) : null;
+  const shut = a.sleep && set && set.blink && set.blink[2];   // 睡著：正面閉眼那張（跟躺床睡覺一樣，js/game.js 的 pickCharacterFrame）
+  const img = shut && shut.complete && shut.naturalWidth ? shut : set && typeof pickCharacterFrame === 'function' ? pickCharacterFrame(set, a) : null;
   if (!img || !img.complete || !img.naturalWidth) return;
   const acc = (x, y, layer) => { if (typeof drawCostumeAccessories === 'function') drawCostumeAccessories(g, a.id, a, x, y, S, layer); };
   if (a.seat) {   // 坐在椅子上：正面的人照原比例畫在椅子上（跟基地坐椅子一樣）
@@ -422,10 +429,22 @@ function feDrawBubbles(g, dpr) {
       drawSpeechBubble(x, y, m.say, typeof BUBBLE_COLORS !== 'undefined' ? BUBBLE_COLORS[m.type] : null);
       g.globalAlpha = 1;
     }
+    // 睡著的隊員頭上飄 ZZZ（跟躺床睡覺同一套：js/bed-zzz.js 的 drawZzzAt）
+    if (typeof drawZzzAt === 'function') {
+      g.save();
+      g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
+      g.lineWidth = 3; g.strokeStyle = BED_ZZZ.edge; g.fillStyle = BED_ZZZ.fill;
+      for (const m of FE.mates) if (m.sleep) {
+        const [x, y] = toScreen(m, -FE_CAR.charSize * .62 + FE_CAR.sitDrop);
+        const z = FE.view.s / k * 1.1;   // Z 跟著車廂人物一起放大（人和 Z 的比例跟遊戲裡躺床差不多）
+        g.save(); g.translate(x + 14 * z, y); g.scale(z, z); drawZzzAt(g, 0, 0, FE.t); g.restore();
+      }
+      g.restore(); g.globalAlpha = 1;
+    }
     // 溫特頭上的提示：靠近空位「Space 坐下」、靠近隊員「Space 說話」
     if (!FE.finishing && FE.t > 1) {
       const p = FE.p, seat = !p.seat && feNearSeat(), mate = !p.seat && !seat && feNearMate();
-      const label = p.seat ? null : seat ? 'Space 坐下' : mate ? 'Space 說話' : null;
+      const label = p.seat ? null : seat ? 'Space 坐下' : mate ? (mate.sleep ? 'Space 叫醒' : 'Space 說話') : null;
       if (label) {
         const [x, y] = toScreen(p, 9);   // 放在腳下，不會跟頭上的泡泡疊在一起
         g.font = 'bold 13px "Microsoft JhengHei", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
