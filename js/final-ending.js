@@ -67,7 +67,7 @@ function finalEndingStart() {
   if (typeof hideOverlay === 'function') hideOverlay();
   if (typeof exitResultMode === 'function') exitResultMode();
   const cfg = feCfg();
-  Object.assign(FE, { on: true, t: 0, finishing: false, keys: {}, chatT: 2.5, camX: null, last: performance.now() });
+  Object.assign(FE, { on: true, t: 0, finishing: false, keys: {}, chatT: 2.5, camX: null, bumps: [], bumpWait: null, last: performance.now() });
   feBuildDom();
   feSetupActors();
   FE.raf = requestAnimationFrame(feLoop);
@@ -298,10 +298,35 @@ function feLoop(now) {
     feChatStep(dt);
   }
   for (const a of [FE.p, ...FE.mates]) if (typeof updateBlink === 'function') updateBlink(a, dt);
+  feShakeStep(dt);
   feDraw();
   feCreditsStep();
   if (FE.t >= FE.endAt) feFinish();
   FE.raf = requestAnimationFrame(feLoop);
+}
+// ---- 列車晃動：一直輕輕左右上下晃，偶爾經過鐵軌接縫「喀噔」上下震一下（連震兩下） ----
+// 數值在 data/ending.js 的 shake（🚇 結局編輯器「時間與數值」）：沒寫就用這裡的預設
+const FE_SHAKE_DEFAULT = { sway: 1.2, bump: 3.5, bumpEvery: [2.5, 6] };
+const feShakeCfg = () => Object.assign({}, FE_SHAKE_DEFAULT, feCfg().shake || {});
+function feShakeStep(dt) {
+  const C = feShakeCfg(), ev = C.bumpEvery || FE_SHAKE_DEFAULT.bumpEvery;
+  if (FE.bumpWait == null) FE.bumpWait = feRand(ev[0], ev[1]);
+  FE.bumpWait -= dt;
+  if (FE.bumpWait <= 0) {   // 經過接縫：前輪、後輪各震一下
+    const k = feRand(.7, 1.25);
+    FE.bumps.push({ t: 0, a: C.bump * k }, { t: -.2, a: C.bump * k * .7 });
+    FE.bumpWait = feRand(ev[0], ev[1]);
+  }
+  for (const b of FE.bumps) b.t += dt;
+  FE.bumps = FE.bumps.filter(b => b.t < .6);
+}
+// 現在畫面要偏移多少（車廂圖的像素）：x＝左右、y＝上下
+function feShakeOffset() {
+  const C = feShakeCfg(), t = FE.t, w = C.sway;
+  let x = (Math.sin(t * 1.3) * .6 + Math.sin(t * 3.7 + 1) * .25) * w;   // 車身左右慢慢晃
+  let y = (Math.sin(t * 2.1) * .5 + Math.sin(t * 5.3) * .2 + Math.sin(t * 11.7) * .08) * w;   // 上下輕微起伏＋細碎的震
+  for (const b of FE.bumps || []) if (b.t > 0) y += -b.a * Math.exp(-b.t * 9) * Math.sin(b.t * 38);   // 喀噔：往上彈一下再很快停下來
+  return { x, y };
 }
 function feCreditsStep() {
   const cfg = feCfg(), ph = FE.panel.clientHeight, rh = FE.roll.offsetHeight;
@@ -319,9 +344,10 @@ function feDraw() {
   // 鏡頭跟著溫特左右移動（到車廂兩端就停）
   const want = Math.max(0, Math.min(WW * s - W, FE.p.x * s - W / 2));
   FE.camX = FE.camX == null ? want : FE.camX + (want - FE.camX) * Math.min(1, .12);
-  const camX = WW * s < W ? (WW * s - W) / 2 : FE.camX;
-  const sway = Math.sin(FE.t * 2.1) * .6 + Math.sin(FE.t * 5.3) * .25;   // 列車行駛的輕微晃動
-  const top = (H - FE_CAR.h * s) / 2 + sway * s;
+  let camX = WW * s < W ? (WW * s - W) / 2 : FE.camX;
+  const sh = feShakeOffset();   // 列車行駛的晃動（見 feShakeOffset）
+  const top = (H - FE_CAR.h * s) / 2 + sh.y * s;
+  camX -= sh.x * s;
   FE.view = { s, camX, top };
   g.setTransform(s, 0, 0, s, -camX, top);
   g.imageSmoothingEnabled = false;

@@ -41,6 +41,10 @@ function cleanEnding(d) {
   const gap = Array.isArray(src.chatGap) ? src.chatGap : (f.chatGap || [3.5, 7]);
   const g0 = Math.max(.5, numOr(gap[0], 3.5)), g1 = Math.max(g0, numOr(gap[1], 7));
   out.chatGap = [g0, g1];
+  // 列車晃動（遊戲 js/final-ending.js 的 FE_SHAKE_DEFAULT 是沒寫時的預設，兩邊要一樣）
+  const sh = src.shake || f.shake || {}, sd = { sway: 1.2, bump: 3.5, bumpEvery: [2.5, 6] };
+  const be = Array.isArray(sh.bumpEvery) ? sh.bumpEvery : sd.bumpEvery, b0 = Math.max(.3, numOr(be[0], 2.5));
+  out.shake = { sway: Math.min(10, Math.max(0, numOr(sh.sway, sd.sway))), bump: Math.min(20, Math.max(0, numOr(sh.bump, sd.bump))), bumpEvery: [b0, Math.max(b0, numOr(be[1], 6))] };
   out.credits = (Array.isArray(src.credits) ? src.credits : (f.credits || [])).map(it => {
     const k = kindOf(it || {});
     if (k === 'gap') return { gap: true };
@@ -86,6 +90,11 @@ function renderTiming() {
   const body = $('timeRows'); body.innerHTML = '';
   for (const [k, label, tip, lo, hi, step] of NUM_FIELDS) body.append(numRow(label, tip, () => data[k], v => { data[k] = v; }, lo, hi, step));
   body.append(numRow('隊員最快幾秒冒一次泡泡', '隨機間隔的下限（秒）', () => data.chatGap[0], v => { data.chatGap[0] = v; if (data.chatGap[1] < v) data.chatGap[1] = v; }, .5, 60, .5));
+  data.shake = data.shake || cleanEnding(data).shake;
+  body.append(numRow('列車晃動幅度', '一直輕輕左右上下晃的大小（車廂圖的像素；0＝不晃）', () => data.shake.sway, v => { data.shake.sway = v; }, 0, 10, .1));
+  body.append(numRow('鐵軌接縫震動大小', '偶爾「喀噔」上下震一下的大小（車廂圖的像素；0＝不震）', () => data.shake.bump, v => { data.shake.bump = v; }, 0, 20, .1));
+  body.append(numRow('接縫震動最快幾秒一次', '隨機間隔的下限（秒）', () => data.shake.bumpEvery[0], v => { data.shake.bumpEvery[0] = v; if (data.shake.bumpEvery[1] < v) data.shake.bumpEvery[1] = v; }, .3, 60, .1));
+  body.append(numRow('接縫震動最慢幾秒一次', '隨機間隔的上限（秒）', () => data.shake.bumpEvery[1], v => { data.shake.bumpEvery[1] = Math.max(v, data.shake.bumpEvery[0]); }, .3, 60, .1));
   body.append(numRow('隊員最慢幾秒冒一次泡泡', '隨機間隔的上限（秒）', () => data.chatGap[1], v => { data.chatGap[1] = Math.max(v, data.chatGap[0]); }, .5, 60, .5));
 }
 
@@ -158,7 +167,7 @@ function setupPreview() {
   const box = $('feOverlay');
   box.innerHTML = '<div class="fe-stage"><img class="pv-car" alt=""></div><div class="fe-credits"><div class="fe-roll"></div></div>';
   box.querySelector('.pv-car').src = FE_CAR.img;
-  FE.roll = box.querySelector('.fe-roll'); FE.panel = box.querySelector('.fe-credits'); FE.t = 0;
+  FE.roll = box.querySelector('.fe-roll'); FE.panel = box.querySelector('.fe-credits'); FE.t = 0; FE.bumps = []; FE.bumpWait = null;
   applyPreview();
   const scrub = $('pvScrub');
   scrub.oninput = () => { stopPlay(); FE.t = Number(scrub.value) / 1000 * ((data.fadeIn || 0) * .5 + data.creditsTime); feCreditsStep(); pvTime(); };
@@ -171,10 +180,18 @@ function setupPreview() {
 function playStep(now) {
   const dt = Math.min(.1, (now - playLast) / 1000); playLast = now;
   FE.t += dt * ($('pvFast').classList.contains('on') ? 8 : 1);
+  pvShake(dt);
   const end = (data.fadeIn || 0) * .5 + data.creditsTime;
   if (FE.t >= end) { FE.t = end; feCreditsStep(); pvTime(); stopPlay(); return; }
   feCreditsStep(); pvTime();
   playT = requestAnimationFrame(playStep);
+}
+// 預覽背景的車廂跟著晃（用遊戲同一套 feShakeStep／feShakeOffset；車廂圖高度是 78% 畫面＝200 像素）
+function pvShake(dt) {
+  const img = document.querySelector('#feOverlay .pv-car'); if (!img || typeof feShakeStep !== 'function') return;
+  feShakeStep(dt);
+  const o = feShakeOffset(), k = img.clientHeight / 200;
+  img.style.transform = 'translate(' + (o.x * k).toFixed(2) + 'px,' + (o.y * k).toFixed(2) + 'px)';
 }
 function stopPlay() { if (playT) cancelAnimationFrame(playT); playT = null; $('pvPlay').textContent = '▶ 播放名單'; }
 function pvTime() {
@@ -207,6 +224,7 @@ function exportSource() {
     '  walkSpeed: ' + d.walkSpeed + ',           // 溫特走路速度（車廂圖的像素／秒）',
     '  runSpeed: ' + d.runSpeed + ',           // 按住 Shift 跑步的速度',
     '  musicVolume: ' + d.musicVolume + ',        // 結局音樂的音量倍率（再乘上設定裡的音樂音量）',
+    '  shake: { sway: ' + d.shake.sway + ', bump: ' + d.shake.bump + ', bumpEvery: [' + d.shake.bumpEvery.join(', ') + '] },   // 列車晃動：sway＝一直輕輕晃的大小、bump＝鐵軌接縫喀噔震一下的大小（車廂圖的像素）、bumpEvery＝幾秒震一次（隨機）',
     '  // 工作人員名單（由上往下）：title＝大標題；sub＝小字；role＝職稱、names＝名字（可以好幾個）；gap＝空一段；cast: true＝自動列出所有登場角色',
     '  credits: [',
     ...d.credits.map(it => '    ' + credit(it) + ','),
