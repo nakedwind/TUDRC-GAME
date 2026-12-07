@@ -64,7 +64,7 @@ function mateHurtTick(dt) {
     if (hp > 0) mh.downSaid = false;
     if (hp / max >= C.lowHpRearm) mh.lowSaid = false;
     if (hp >= last || t.berserk) continue;   // 沒掉血
-    if (hp <= 0) { if (!mh.downSaid) { mh.downSaid = true; mateHurtSay(t, 'down'); } continue; }
+    if (hp <= 0) { if (G.battle) G.battle.downed = true;   /* 這一場有人倒下（支線「無人倒下獲勝」看這個，js/quests.js） */ if (!mh.downSaid) { mh.downSaid = true; mateHurtSay(t, 'down'); } continue; }
     if (t.eatenBy) continue;   // 在魚肚子裡被消化：不另外喊痛
     if (hp / max < C.lowHpAt && !mh.lowSaid) { mh.lowSaid = true; if (mateHurtSay(t, 'lowHp')) continue; }
     if ((mh.next.hurt || 0) > mateHurtClock) continue;   // 剛說過（或剛抽過）
