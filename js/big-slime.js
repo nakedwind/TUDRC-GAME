@@ -1,31 +1,37 @@
 /* ===== 大史萊姆（Y25 地下街的 BOSS）=====
-   - 待機：一隻巨大的史萊姆，肚子裡包著一顆異質核心（看得到核心在裡面慢慢飄），待在原地不會移動、推不動。
+   - 位置：包住這張地圖上「沒有 BOSS 守」的那顆異質核心（地下街有兩顆核心，鳥頭大隊長守一顆，另一顆位置每次隨機；牠就生在另一顆那裡）。
+   - 待機：一隻紫黑色的巨大史萊姆（專用圖 BIG_SLIME.art，用 tools/draw-big-slime.py 畫的），核心照原本的大小包在半透明的身體裡，
+     待在原地不會移動、推不動。核心在肚子裡時打不到、炸不到（carried），只能先打身體。
    - 觸發：溫特走到 wakeRange 格內（看得到）、或打中牠 → BOSS 戰開始（畫面上方 BOSS 血條＋中BOSS 音樂），核心跟著甦醒。
-   - 分階段縮小：身體的血量分成 stages 個階段。每掉一個階段，身體「噗」一下縮小，往四周噴出 split.count 隻小史萊姆。
+   - 分階段縮小：身體有 stages 種大小，血量照比例切開。每掉一段，身體「噗」一下縮小，往四周噴出 split.count 隻小史萊姆。
      （是用血量門檻切階段，不是每打一下就分裂，才不會一次冒出一大堆怪）
-   - 核心露出：縮到最後一個階段（身體的血打光）時，核心從頭頂冒出來。這時候身體不會再扣血，打在牠身上的傷害全部改打核心。
-     核心打破＝大史萊姆倒下，場上牠分裂出來的小史萊姆一起爆掉。
-   - 核心在肚子裡時：打不到、炸不到（carried），只能先把身體打小。
+   - 太小了包不住核心（身體的血打光）：分裂成兩隻史萊姆（half）往左右彈開、會到處追人，核心掉在原地，這時候才打得到。
+     分裂那一刻就算打倒 BOSS（特別獎金、圖鑑照算）。核心打破時，牠分裂出來的小史萊姆和兩隻分身一起爆掉。
    - 攻擊（不會移動，但不是沙包）：
        壓扁震地：有人靠近到 slam.reach 格內 → 壓扁蓄力（地上出現紅圈）→ 彈起來，紅圈裡的人受傷、被彈開。身體越小，紅圈越小。
        吐酸球：每隔幾秒朝遠處的人吐一團酸液（跟吐酸史萊姆同一套，落地留一灘會傷人的酸液）。身體越小吐得越快。
    - 碰到身體會被輕輕彈開（touch）。
-   出現在哪張地圖、生在哪一格：BIG_SLIME.maps（地圖 id → 欄、列）；牠自己帶一顆核心，地圖上原本的核心照樣留著（全部打破才過關）。
-   數值都在下面的 BIG_SLIME。必須在 combat-feel.js、anomalous-core.js 之後、game.js 之前載入。
+   出現在哪張地圖：BIG_SLIME.maps。數值都在下面的 BIG_SLIME。必須在 combat-feel.js、anomalous-core.js 之後、game.js 之前載入。
 */
 // 數字以 data/monsters.js 的 BOSS_SETTINGS_DEFAULT 為準（怪物編輯器「👑 BOSS 數值」）；這裡的數字只在那邊沒有這一格時才用。
 // 新增或刪掉數字欄位、改了註解之後，要跑一次 tools/build-boss-fields.py（編輯器的欄位和說明才會跟著更新）
 const BIG_SLIME = applyBossSettings('BIG_SLIME', {
   name: '大史萊姆',
-  maps: { map_mvtnqrs7: { c: 58, r: 60 } },   // 出現在哪幾張地圖、生在哪一格（Y25區-地下街：中間手扶梯下方的廣場）
+  maps: { map_mvtnqrs7: true },   // 出現在哪幾張地圖（Y25區-地下街）：生在那張地圖上沒有 BOSS 守的核心那裡
+  art: 'images/monster/big-slime/big_slime.png',   // 專用的圖（紫黑色；tools/draw-big-slime.py 畫的）
   hp: 3000, rewardMul: 6, crystalMul: 6,   // 以史萊姆（data/monsters.js）的數值為基準；hp：身體的血量（再乘整體難度）
-  scale: 4,                      // 一開始的體型（一般史萊姆的幾倍大）
-  hue: 40,                       // 顏色（換色角度，0＝原本的顏色）
-  stages: 5,                     // 身體分成幾個階段（最後一個階段＝核心露出來）
-  minSize: .42,                  // 最後一個階段的大小（一開始的幾倍）；中間的階段平均分配
+  width: 190,                    // 一開始的寬度（像素；一格＝40）
+  stages: 3,                     // 身體有幾種大小（血量照比例切開；最小那種再被打光就分裂成兩隻、核心掉出來）
+  minSize: .88,                  // 最小那種的大小（一開始的幾倍）；中間的平均分配。核心照原本大小畫，太小會包不住
   wakeRange: 6,                  // 溫特走到幾格內（看得到）就觸發 BOSS 戰
   coreHp: 1000,                  // 牠包著的核心血量（地圖難度 1；難度越高照比例加）
-  coreMul: 1,                    // 核心露出來之後，打在牠身上的傷害有幾倍算到核心上
+  half: {                        // 太小時分裂成的兩隻史萊姆（會到處追人）
+    size: .6,                    // 大小（一開始的幾倍）
+    hp: 400,                     // 血量（再乘整體難度）
+    speedMul: .8,                // 速度（一般史萊姆的幾倍）
+    dmgMul: 1.5,                 // 攻擊力（一般史萊姆的幾倍）
+    speed: 220,                  // 分裂時往左右彈開的速度（像素／秒）
+  },
   split: {                       // 每掉一個階段噴出來的小史萊姆
     count: 3,                    // 一次幾隻
     speed: 160,                  // 噴出去的速度（像素／秒）
@@ -53,53 +59,56 @@ const BIG_SLIME = applyBossSettings('BIG_SLIME', {
   shake: { wake: 7, slam: 9, split: 6, down: 11 },   // 畫面震動（貼身時；越遠越小）：甦醒、震地、分裂、倒下
 });
 
-const bigSlimeSpot = () => typeof MAP !== 'undefined' && MAP ? BIG_SLIME.maps[MAP.id] || null : null;
+// 黏液的顏色（紫）
+const BIG_SLIME_GOO = '#9b5cd6';
+const bigSlimeOnMap = () => typeof MAP !== 'undefined' && MAP && !!BIG_SLIME.maps[MAP.id];
 const bigSlimes = () => (G && G.enemies ? G.enemies.filter(e => e.bigSlime && !e.dead && e.hp > 0) : []);
 const bsDist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const bigSlimeStageCount = () => Math.max(1, Math.round(BIG_SLIME.stages));
 // 第幾個階段的大小（0＝最大；最後一個＝minSize）
 function bigSlimeStageSize(stage) {
-  const P = BIG_SLIME, n = Math.max(2, Math.round(P.stages));
-  return 1 - (1 - P.minSize) * Math.min(1, stage / (n - 1));
+  const n = bigSlimeStageCount();
+  return n <= 1 ? 1 : 1 - (1 - BIG_SLIME.minSize) * Math.min(1, stage / (n - 1));
 }
 // 身體的半徑（像素）：碰撞、震地範圍用
 const bigSlimeBodyR = e => (e.drawWidth || 42) * .4;
 // 現在這個階段越小，數值越接近「小」的那個（0＝最大、1＝最小）
-const bigSlimeSmallK = e => Math.min(1, e.bs.stage / Math.max(1, Math.round(BIG_SLIME.stages) - 1));
+const bigSlimeSmallK = e => Math.min(1, e.bs.stage / Math.max(1, bigSlimeStageCount() - 1));
 
-// ---- 開場：生在地圖指定的格子，肚子裡包著自己的核心（game.js 在 seedCores 之後呼叫）----
+// ---- 開場：生在沒有 BOSS 守的核心那裡，把核心包進肚子裡（game.js 在 seedCores、各 BOSS 之後呼叫）----
 function seedBigSlime() {
-  const spot = bigSlimeSpot();
-  if (!spot || MAP_SAFE || (typeof practiceOn === 'function' && practiceOn())) return;
+  G.bigSlimeRec = null;
+  if (!bigSlimeOnMap() || MAP_SAFE || (typeof practiceOn === 'function' && practiceOn())) return;
   const base = ACTIVE_MONSTERS.find(m => m.id === 'slime');
-  if (!base || !inGrid(spot.c, spot.r) || isWall(spot.c, spot.r)) return;
-  const [x, y] = center(spot.c, spot.r);
-  const P = BIG_SLIME;
-  // 核心：大史萊姆自己帶一顆（地圖上原本的核心照樣留在原位，要另外打破）
-  const difficulty = Math.max(1, Math.min(5, Number(MAP.difficulty) || 1));
-  const hp = Math.round(P.coreHp * difficulty);
-  const core = { x, y, hp, maxhp: hp, lastHp: hp, dead: false, awake: false, phase: 0, awakeT: 0,
-    timer: 2 + Math.random() * 2.4, reward: CORE.reward * difficulty, moteT: 0, hitT: 0, seed: Math.random() * 10 };
+  if (!base) return;
+  const guarded = new Set(typeof bossCoreGuards === 'function' ? bossCoreGuards().flatMap(g => g.cores) : []);   // 已經有 BOSS 守的（鳥頭大隊長…）
+  const core = (G.cores || []).find(c => !c.dead && !c.carried && !c.hidden && !guarded.has(c));
+  if (!core) return;
+  const P = BIG_SLIME, x = core.x, y = core.y;
+  core.hp = core.maxhp = core.lastHp = Math.round(P.coreHp * core.maxhp / CORE.hp);   // 照地圖難度的比例（seedCores 給的是 CORE.hp × 難度）
   core.carried = true;   // carried：打不到、炸不到、阿瓦倫靠近也不會醒（js/game.js、js/anomalous-core.js）
-  G.cores.push(core);
   const e = createMonster(base, x, y, 'normal');
   e.bigSlime = true; e.eliteName = P.name;
-  e.tint = P.hue || null; e.sizeMul = P.scale;
+  e.sprite = P.art; e.tint = null; monsterImage(P.art);
   e.hp = e.maxhp = Math.max(2, Math.round(e.maxhp / base.hp * P.hp));   // createMonster 給的是史萊姆血量 × 整體難度：換成大史萊姆的血量，難度照樣乘
   e.reward = Math.round((e.reward || 0) * P.rewardMul); e.crystals = Math.round((e.crystals ?? 3) * P.crystalMul);
   e.speed = 0;
-  e.knockMul = 0; e.staggerTime = 0; e.unpushable = true; e.wide = true; e.noStun = false;   // 推不動、不會被重擊打斷
+  e.knockMul = 0; e.staggerTime = 0; e.unpushable = true; e.wide = true;   // 推不動、不會被重擊打斷
   e.deathSound = 'monsterDown';
-  e.hideBar = true;   // 頭上的小血條不畫（畫面上方有 BOSS 血條；核心露出來時才不會被擋住）
-  e.baseW = base.width || 42; e.baseH = base.height || 33;
-  e.bs = { stage: 0, scale: 1, t: 0, home: { x, y }, core, kids: [], hp0: e.hp, expose: 0,
+  e.hideBar = true;   // 頭上的小血條不畫（畫面上方有 BOSS 血條）
+  e.bs = { stage: 0, scale: 1, t: 0, home: { x, y }, core, hp0: e.hp,
     slamCd: 1.5, slamT: 0, spitCd: 2, spitT: 0, spitGoal: null, recoverT: 0, touchCd: new Map() };
+  G.bigSlimeRec = { core, kids: [] };   // 牠分裂出來的史萊姆：核心破掉時一起爆掉（BOSS 本體分裂後就不在了，所以另外記）
   bigSlimeApplySize(e, 1);
   G.enemies.push(e);
 }
 // 照現在的大小設定圖的寬高、影子
+// 圖的長寬比：照專用圖（28×22，原本史萊姆圖改色）；圖還沒載好時先用這個比例
+const BIG_SLIME_ASPECT = 22 / 28;
 function bigSlimeApplySize(e, scale) {
-  const s = BIG_SLIME.scale * scale;
-  e.drawWidth = e.baseW * s; e.drawHeight = e.baseH * s; e.sizeMul = s;
+  const img = monsterImage(BIG_SLIME.art), aspect = img && img.naturalWidth ? img.naturalHeight / img.naturalWidth : BIG_SLIME_ASPECT;
+  e.drawWidth = BIG_SLIME.width * scale; e.drawHeight = e.drawWidth * aspect;
+  e.sizeMul = e.drawWidth / 42;   // 影子跟著大小（一般史萊姆寬 42）
 }
 
 // ---- 觸發 BOSS 戰 ----
@@ -109,10 +118,10 @@ function bigSlimeWake(e) {
   e.alertT = ENEMY_ALERT_TIME;
   const core = e.bs.core;   // 核心跟著甦醒：異質體狂暴化、核心音樂（還是打不到）
   if (core && !core.dead && !core.awake) { wakeCore(core); core.lastHp = core.hp; bigSlimeCorePool(core); }
-  if (typeof coreBanner === 'function') coreBanner(BIG_SLIME.name + '醒過來了', '', '#cfe4ff');
+  if (typeof coreBanner === 'function') coreBanner(BIG_SLIME.name + '醒過來了', '', '#e0c4ff');
   systemNotice(BIG_SLIME.name + '醒過來了！', true);
   const top = e.y - e.drawHeight * .6;
-  for (let i = 0; i < 3; i++) G.effects.push({ ring: true, x: e.x, y: top, r: 8 + i * 6, r2: 100 + i * 36, life: .45 + i * .15, life0: .45 + i * .15, color: i ? '#d6e9ff' : '#ffffff' });
+  for (let i = 0; i < 3; i++) G.effects.push({ ring: true, x: e.x, y: top, r: 8 + i * 6, r2: 100 + i * 36, life: .45 + i * .15, life0: .45 + i * .15, color: i ? '#e6d0ff' : '#ffffff' });
   bossImpact(e.x, e.y, BIG_SLIME.shake.wake, .05);
   if (typeof sfxAt === 'function') { sfxAt('knock2', e.x, e.y, 1.2, 'big-slime-wake'); bossSfxAtK('BIG_SLIME', 'monsterDown', e.x, e.y, 1.4, 'big-slime-wake2'); }
 }
@@ -124,52 +133,38 @@ function bigSlimeCorePool(core) {
 
 // ---- 受傷：每幀檢查這幀少了多少血（game.js 在結算死亡前呼叫）----
 function bigSlimeArmor() {
+  const rec = G.bigSlimeRec;   // 核心破了：牠分裂出來的史萊姆一起爆掉
+  if (rec && rec.core.dead && rec.kids.length) {
+    for (const k of rec.kids) if (!k.dead && k.hp > 0) { k.hp = 0; k.hitT = .16; }
+    rec.kids = [];
+  }
   for (const e of G.enemies || []) {
     if (!e.bigSlime || e.dead) continue;
-    const bs = e.bs, P = BIG_SLIME, n = Math.max(2, Math.round(P.stages));
+    const bs = e.bs, n = bigSlimeStageCount();
     if (e.hp > bs.hp0) { bs.hp0 = e.hp; continue; }   // 被補血：照樣記下來
     const lost = bs.hp0 - e.hp;
+    bs.hp0 = e.hp;
     if (lost <= 0) continue;
     if (!e.eliteAwake) bigSlimeWake(e);
-    const core = bs.core;
-    if (bs.stage >= n - 1) {   // 核心已經露出來：身體不再扣血，傷害全部改打核心
-      e.hp = bs.hp0;
-      if (core && !core.dead) bigSlimeHitCore(e, lost * P.coreMul);
-      continue;
-    }
-    // 身體的血打光：留 1 滴血，多出來的傷害打到核心
-    let spill = 0;
-    if (e.hp < 1) { spill = 1 - e.hp; e.hp = 1; }
-    bs.hp0 = e.hp;
-    // 照剩下的血量算現在是第幾個階段（血打光＝最後一個階段）
-    const ratio = Math.max(0, (e.hp - 1) / Math.max(1, e.maxhp - 1));
-    const want = e.hp <= 1 ? n - 1 : Math.min(n - 2, Math.floor((1 - ratio) * (n - 1)));
+    if (e.hp <= 0) continue;   // 血打光：交給 game.js 結算死亡 → bigSlimeDown 分裂成兩隻、核心掉出來
+    // 照剩下的血量算現在是第幾個階段
+    const want = Math.min(n - 1, Math.floor((1 - e.hp / e.maxhp) * n));
     while (bs.stage < want) bigSlimeShrink(e);
-    if (spill > 0 && bs.stage >= n - 1 && core && !core.dead) bigSlimeHitCore(e, spill * P.coreMul);
   }
 }
-// 打到露出來的核心；打破就讓大史萊姆倒下
-function bigSlimeHitCore(e, dmg) {
-  const core = e.bs.core;
-  core.hp = Math.max(0, core.hp - dmg);
-  core.lastHp = core.hp; core.hitT = .16;   // lastHp 一起改：carried 的核心不會把血補回去（js/anomalous-core.js 的 updateCores）
-  if (core.hp <= 0) {   // 核心打破：放到頭頂露出來的位置，交給 game.js 照一般核心的流程碎掉；大史萊姆跟著倒下
-    core.carried = false;
-    core.x = e.x; core.y = e.y;
-    e.hp = 0;
-  }
-}
+// 分裂出來的史萊姆記下來（核心破掉時一起爆掉）
+function bigSlimeAddKid(k) { if (G.bigSlimeRec) G.bigSlimeRec.kids.push(k); }
 // ---- 縮小一個階段：噴出小史萊姆 ----
 function bigSlimeShrink(e) {
-  const bs = e.bs, P = BIG_SLIME, n = Math.max(2, Math.round(P.stages));
+  const bs = e.bs, P = BIG_SLIME;
   bs.stage++;
-  const last = bs.stage >= n - 1;
   bs.slamT = 0; bs.spitT = 0; bs.spitGoal = null; e.spitWindT = 0; e.spitGoal = null;   // 縮小時打斷蓄力
   bs.recoverT = .35;
-  // 小史萊姆：往四周噴出去（最後一個階段一樣會噴）
-  bs.kids = bs.kids.filter(k => !k.dead && k.hp > 0);
+  // 小史萊姆：往四周噴出去
+  const rec = G.bigSlimeRec;
+  if (rec) rec.kids = rec.kids.filter(k => !k.dead && k.hp > 0);
   const spec = ACTIVE_MONSTERS.find(m => m.id === 'slime');
-  const room = Math.max(0, Math.round(P.split.max) - bs.kids.length);
+  const room = Math.max(0, Math.round(P.split.max) - (rec ? rec.kids.filter(k => !k.bsHalf).length : 0));
   const count = Math.min(room, Math.round(P.split.count));
   const r = bigSlimeBodyR(e) * .6, a0 = Math.random() * Math.PI * 2;
   for (let i = 0; i < count && spec; i++) {
@@ -180,16 +175,15 @@ function bigSlimeShrink(e) {
     mini.knockT = .35; mini.knockVX = Math.cos(a) * P.split.speed; mini.knockVY = Math.sin(a) * P.split.speed * .6;
     mini.slimeClock = 0; mini.hitSquashT = .16; mini.slimeLift = 0;
     mini.bsParent = e;
-    G.enemies.push(mini); bs.kids.push(mini);
+    G.enemies.push(mini); bigSlimeAddKid(mini);
   }
   // 表演：黏液噴出、圈圈、震一下
-  const goo = '#8fc4ff';
+  const goo = BIG_SLIME_GOO;
   if (typeof spawnGoo === 'function') spawnGoo(e.x, e.y - e.drawHeight * .4, goo, 16, 1.6);
   G.effects.push({ ring: true, x: e.x, y: e.y + 6, r: 10, r2: bigSlimeBodyR(e) * 1.8, life: .35, life0: .35, color: goo });
   bossImpact(e.x, e.y, P.shake.split, .05);
-  flash(last ? '核心露出來了！' : '分裂！', e.x, e.y - e.drawHeight - 10, last ? '#e3b8ff' : goo, last ? 1.6 : undefined);
+  flash('分裂！', e.x, e.y - e.drawHeight - 10, goo);
   if (typeof sfxAt === 'function') { sfxAt('corrosionImpact', e.x, e.y, .8, 'big-slime-split'); bossSfxAtK('BIG_SLIME', 'monsterDown', e.x, e.y, .9, 'big-slime-split2'); }
-  if (last && typeof coreBanner === 'function') coreBanner('核心露出來了', '', '#e3b8ff');
 }
 
 // ---- 每幀（enemy-ai.js 的 stepEnemy 呼叫）：不會移動，只管表情、蓄力和出招 ----
@@ -203,8 +197,6 @@ function stepBigSlime(e, dt) {
   const want = bigSlimeStageSize(bs.stage);
   bs.scale += (want - bs.scale) * Math.min(1, dt * 5);
   bigSlimeApplySize(e, bs.scale);
-  const n = Math.max(2, Math.round(P.stages));
-  bs.expose += ((bs.stage >= n - 1 ? 1 : 0) - bs.expose) * Math.min(1, dt * 3);   // 核心從頭頂冒出來的動畫
   const core = bs.core;
   if (core && !core.dead && core.carried) { core.x = e.x; core.y = e.y; }
   e.slimeLift = 0;
@@ -292,9 +284,9 @@ function bigSlimeSlam(e) {
     if (o !== G.player) { o.navPath = null; o.navGoal = null; }
   }
   const R = bigSlimeSlamR(e);
-  G.effects.push({ ring: true, x: e.x, y: e.y + 8, r: bigSlimeBodyR(e), r2: R, life: .35, life0: .35, color: '#9fd0ff' });
+  G.effects.push({ ring: true, x: e.x, y: e.y + 8, r: bigSlimeBodyR(e), r2: R, life: .35, life0: .35, color: '#c58cff' });
   G.effects.push({ ring: true, x: e.x, y: e.y + 8, r: bigSlimeBodyR(e) * .6, r2: R * .8, life: .25, life0: .25, color: '#ffffff' });
-  if (typeof spawnGoo === 'function') spawnGoo(e.x, e.y - 6, '#8fc4ff', 10, 1.4);
+  if (typeof spawnGoo === 'function') spawnGoo(e.x, e.y - 6, BIG_SLIME_GOO, 10, 1.4);
   bossImpact(e.x, e.y, P.shake.slam, .06);
   if (typeof sfxAt === 'function') { sfxAt('gourdSlam', e.x, e.y, .8, 'big-slime-slam'); sfxAt('knock2', e.x, e.y, 1, 'big-slime-slam2'); }
 }
@@ -337,17 +329,45 @@ function bigSlimeHitSentry(t, dmg, cause) {
   if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, cause); }
 }
 
-// ---- 倒下（combat-feel.js 的 onEnemyDeath 呼叫）：分裂出來的小史萊姆一起爆掉 ----
+// ---- 倒下（combat-feel.js 的 onEnemyDeath 呼叫）：太小包不住核心 → 分裂成兩隻、核心掉在原地 ----
 function bigSlimeDown(e) {
-  const bs = e.bs;
-  for (const k of bs.kids) if (!k.dead && k.hp > 0) { k.hp = 0; k.hitT = .16; }
-  bs.kids = [];
-  if (typeof spawnGoo === 'function') spawnGoo(e.x, e.y - e.drawHeight * .4, '#8fc4ff', 30, 2.2);
-  if (typeof addSlimeSplat === 'function') addSlimeSplat(e.x, e.y, '#8fc4ff', e.drawWidth * .6);
-  G.effects.push({ ring: true, x: e.x, y: e.y + 6, r: 10, r2: e.drawWidth * 1.4, life: .5, life0: .5, color: '#d6e9ff' });
-  systemNotice(e.eliteName + '倒下了！', true);
-  if (typeof coreBanner === 'function') coreBanner(e.eliteName + '倒下了', '', '#cfe4ff');
-  bossImpact(e.x, e.y, BIG_SLIME.shake.down, .08);
+  const P = BIG_SLIME, H = P.half, core = e.bs.core;
+  // 核心掉出來：打得到了，地上鋪回腐蝕痕跡
+  if (core && !core.dead) {
+    core.carried = false; core.x = e.x; core.y = e.y; core.lastHp = core.hp; core.hitT = .2;
+    if (core.awake && core.pool) {
+      core.pool.x = core.x; core.pool.y = core.y + 8; core.pool.t = 999;
+      G.acidPools = (G.acidPools || []).filter(p => p !== core.pool); G.acidPools.push(core.pool);
+      if (typeof keepCoreScorch === 'function') keepCoreScorch(core);
+    }
+    G.effects.push({ ring: true, x: core.x, y: core.y, r: 8, r2: 90, life: .45, life0: .45, color: '#b56bff' });
+    if (typeof pushCorrosionMist === 'function') for (let i = 0; i < 6; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 8 + Math.random() * 16;
+      pushCorrosionMist(core.x + Math.cos(a) * 12, core.y + 4 + Math.sin(a) * 8, Math.cos(a) * sp, Math.sin(a) * sp);
+    }
+  }
+  // 分裂成兩隻：往左右彈開，之後照一般史萊姆到處追人
+  const base = ACTIVE_MONSTERS.find(m => m.id === 'slime');
+  for (const side of base ? [-1, 1] : []) {
+    let x = e.x + side * e.drawWidth * .2, y = e.y;
+    if (enemyBlocked(x, y)) { x = e.x; y = e.y; }
+    const h = createMonster(base, x, y, 'normal');
+    h.bsHalf = true; h.sprite = P.art; h.tint = null;
+    h.drawWidth = P.width * H.size; h.drawHeight = h.drawWidth * BIG_SLIME_ASPECT; h.sizeMul = h.drawWidth / 42;
+    h.hp = h.maxhp = Math.max(1, Math.round(h.maxhp / base.hp * H.hp));
+    h.speed = base.speed * H.speedMul;
+    for (const k of ['playerDamage', 'sentryDamage', 'buildingDamage']) if (h[k] != null) h[k] = Math.round(h[k] * H.dmgMul);
+    h.wide = true; h.alertT = ENEMY_ALERT_TIME;
+    h.knockT = .4; h.knockVX = side * H.speed; h.knockVY = (Math.random() * 2 - 1) * 40; h.hitSquashT = .16; h.slimeClock = 0;
+    G.enemies.push(h); bigSlimeAddKid(h);
+  }
+  if (typeof spawnGoo === 'function') spawnGoo(e.x, e.y - e.drawHeight * .4, BIG_SLIME_GOO, 30, 2.2);
+  if (typeof addSlimeSplat === 'function') addSlimeSplat(e.x, e.y, BIG_SLIME_GOO, e.drawWidth * .6);
+  G.effects.push({ ring: true, x: e.x, y: e.y + 6, r: 10, r2: e.drawWidth * 1.4, life: .5, life0: .5, color: '#e6d0ff' });
+  flash('分裂成兩隻！核心掉出來了！', e.x, e.y - e.drawHeight - 10, '#e3b8ff', 1.8);
+  systemNotice(e.eliteName + '分裂了！核心掉出來了', true);
+  if (typeof coreBanner === 'function') coreBanner('核心掉出來了', '', '#e3b8ff');
+  bossImpact(e.x, e.y, P.shake.down, .08);
 }
 
 // ---- 畫面上方的 BOSS 血條（core-frenzy.js 的 drawCoreBossUI 呼叫）：身體＋肚子裡的核心 ----
@@ -355,37 +375,30 @@ function bigSlimeBars() {
   const out = [];
   for (const e of bigSlimes()) {
     if (!e.eliteAwake) continue;
-    out.push({ label: e.eliteName, ratio: Math.max(0, (e.hp - 1) / Math.max(1, e.maxhp - 1)), hit: e.hitT > 0, colors: ['#3f74d6', '#c4dcff'], frame: '#8fc4ff', text: '#e2eeff' });
-    const core = e.bs.core, open = e.bs.stage >= Math.max(2, Math.round(BIG_SLIME.stages)) - 1;
-    if (core && !core.dead) out.push({ label: open ? '異質核心（露出來了）' : '異質核心（在' + e.eliteName + '肚子裡）', ratio: core.hp / core.maxhp, hit: core.hitT > 0, colors: ['#7b3cff', '#c78bff'], frame: '#a970ff', text: '#e3b8ff' });
+    out.push({ label: e.eliteName, ratio: Math.max(0, e.hp / e.maxhp), hit: e.hitT > 0, colors: ['#3a1658', '#a46ad8'], frame: '#9b5cd6', text: '#ecdcff' });
+    const core = e.bs.core;
+    if (core && !core.dead && core.carried) out.push({ label: '異質核心（在' + e.eliteName + '肚子裡）', ratio: core.hp / core.maxhp, hit: core.hitT > 0, colors: ['#7b3cff', '#c78bff'], frame: '#a970ff', text: '#e3b8ff' });
   }
   return out;
 }
 // 中BOSS 音樂：BOSS 戰中（js/boss-music.js）
-const bigSlimeHunting = () => bigSlimes().some(e => e.eliteAwake);
+const bigSlimeHunting = () => bigSlimes().some(e => e.eliteAwake) || !!(G.bigSlimeRec && G.bigSlimeRec.kids.some(k => k.bsHalf && !k.dead && k.hp > 0));   // 分裂成兩隻之後，兩隻都還在也算
 
 // ---- 畫面 ----
-// 核心：在肚子裡時半透明地飄（看得到但打不到）；最後一個階段從頭頂冒出來（render.js 畫完身體後呼叫，dx～dh＝身體實際畫的位置）
+// 核心：照原本的大小包在身體裡（render.js 在畫身體「之前」呼叫，身體是半透明的果凍，蓋在核心上面；dx～dh＝身體這一幀畫的位置）
 function drawBigSlimeCore(ctx, e, dx, dy, dw, dh) {
   const core = e.bs && e.bs.core;
-  if (!core || core.dead || !coreImg.complete || !coreImg.naturalWidth) return;
-  const k = e.bs.expose, now = performance.now() / 1000;
-  const len = Math.min(CORE.h, dh * .5 + (Math.max(dh * .8, CORE.h * .62) - dh * .5) * k), w = CORE.w * len / CORE.h;   // 露出來時放大一點，比較好瞄準
-  const inY = dy + dh * .68 + Math.sin(now * 1.3 + core.seed) * dh * .05;   // 肚子裡：在身體中間偏下慢慢上下飄
-  const outY = dy - len * .15;                                            // 露出來：大半截冒出頭頂
-  const cx = dx + dw / 2 + Math.sin(now * .9 + core.seed) * dw * .04 * (1 - k), cy = inY + (outY - inY) * k;
+  if (!core || core.dead || !core.carried || !coreImg.complete || !coreImg.naturalWidth) return;
+  const now = performance.now() / 1000, w = CORE.w, h = CORE.h;
+  const cx = dx + dw / 2, bottom = dy + dh - dh * .06 + Math.sin(now * 1.3 + core.seed) * 3;   // 坐在肚子底部，慢慢上下飄
   ctx.save();
   ctx.imageSmoothingEnabled = false;
-  ctx.globalAlpha = .45 + .55 * k;   // 在肚子裡：透過果凍看到的樣子
-  ctx.drawImage(coreImg, cx - w / 2, cy - len / 2, w, len);
+  ctx.drawImage(coreImg, cx - w / 2, bottom - h, w, h);
   const glow = flashSprite(coreImg, '#c99bff');   // 核心微微發紫光，一明一暗
   if (glow) {
-    ctx.globalAlpha = (.1 + .12 * (.5 + .5 * Math.sin(now * 3 + core.seed))) * (.5 + .5 * k);
-    ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(glow, cx - w / 2, cy - len / 2, w, len);
-    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = .12 + .14 * (.5 + .5 * Math.sin(now * 3 + core.seed));
+    ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(glow, cx - w / 2, bottom - h, w, h);
   }
-  ctx.globalAlpha = 1;
-  if (core.hitT > 0 && k > .5) drawHitFlash(coreImg, Math.min(1, core.hitT / .16), '#d69bff', cx - w / 2, cy - len / 2, w, len);
   ctx.restore();
 }
 // 地面：震地蓄力的紅圈（combat-feel.js 的 drawCombatFeelGround 呼叫）

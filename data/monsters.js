@@ -1187,13 +1187,18 @@ const BOSS_SETTINGS_DEFAULT = {
     "hp": 3000,
     "rewardMul": 6,
     "crystalMul": 6,
-    "scale": 4,
-    "hue": 40,
-    "stages": 5,
-    "minSize": 0.42,
+    "width": 190,
+    "stages": 3,
+    "minSize": 0.88,
     "wakeRange": 6,
     "coreHp": 1000,
-    "coreMul": 1,
+    "half": {
+      "size": 0.6,
+      "hp": 400,
+      "speedMul": 0.8,
+      "dmgMul": 1.5,
+      "speed": 220
+    },
     "split": {
       "count": 3,
       "speed": 160,

@@ -307,7 +307,7 @@
   <script src="data/npc-locations.js?v=floornames-20261021"></script> <!-- 2a. 基地裡每個人平時在哪張地圖、哪一區（依章節） -->
   <script src="js/dialogue-data.js?v=winterlines-20261127"></script>
   <script src="js/mate-hurt-talk.js?v=issuer1-20261207"></script>   <!-- 隊友被怪物攻擊時頭上冒泡泡（台詞在 data/dialogues.js） -->
-  <script src="data/monsters.js?v=seekbase1-20261207"></script>  <!-- 2b. 怪物種類與數值 -->
+  <script src="data/monsters.js?v=20261207slime2"></script>  <!-- 2b. 怪物種類與數值 -->
   <script src="js/monster-data.js?v=bigslime-20261207"></script>
   <!-- 3. 物件編輯器會直接改寫的資料（障礙物、裝飾、異質礦、置物箱）：每次都重新讀，編輯器存檔後重新整理遊戲就看得到，不會讀到瀏覽器記住的舊檔 -->
   <script>(() => { const v = Date.now(); for (const f of ['storage-boxes', 'ores', 'objects', 'decorations']) document.write('<script src="data/' + f + '.js?v=' + v + '"><\/script>'); })();</script>
@@ -361,7 +361,7 @@
   <script src="js/skills.js?v=say-20261106"></script>   <!-- 技能樹：12 格、花碎片學技能 -->
   <script src="js/anomalous-core.js?v=seekbase1-20261207"></script> <!-- 異質核心：沉睡／甦醒／兩階段召喚／碎裂 -->
   <script src="js/core-frenzy.js?v=bigslime-20261207"></script>   <!-- 核心甦醒：異質體狂暴化、燈光變紅、BOSS 血條 -->
-  <script src="js/combat-feel.js?v=bigslime-20261207"></script> <!-- 9b. 戰鬥表演：史萊姆變體、受擊回饋、死亡表演 -->
+  <script src="js/combat-feel.js?v=20261207slime2"></script> <!-- 9b. 戰鬥表演：史萊姆變體、受擊回饋、死亡表演 -->
   <script src="data/achievements.js?v=fend1-20261206"></script>   <!-- 9d. 成就的內容（分類、名稱、條件、文字；用「🏆 成就編輯器」編輯） -->
   <script src="js/achievement-config.js?v=fend1-20261206"></script>   <!-- 成就的設定（跟成就編輯器共用） -->
   <script src="js/achievements.js?v=firstaid-area-20261129"></script> <!-- 9d. 成就系統：累計戰績、右下角彈出通知 -->
@@ -373,7 +373,7 @@
   <script src="js/bird-head.js?v=seekbase1-20261207"></script> <!-- 9f2. 鳥頭人：發呆、散步、衝撞、倒下 -->
   <script src="js/elite-bird-head.js?v=bigslime-20261207"></script> <!-- 9f2b. 菁英鳥頭人「鳥頭大隊長」：守核心、大叫、穿透衝撞、3 隻手下 -->
   <script src="js/pearl-kid.js?v=seekbase1-20261207"></script> <!-- 9f3. 珍珠小童：飄浮、噴珍珠、生氣狀態 -->
-  <script src="js/big-slime.js?v=bigslime-20261207c"></script> <!-- 9f3c. Y25 BOSS「大史萊姆」：包著核心待在原地，打一階段縮小分裂，最後核心從頭頂冒出來 -->
+  <script src="js/big-slime.js?v=20261207slime2"></script> <!-- 9f3c. Y25 BOSS「大史萊姆」：紫黑色，包著原尺寸核心待在原地，打一階段縮小分裂，血打光分裂成兩隻、核心掉出來 -->
   <script src="js/pearl-elder.js?v=20261206b"></script> <!-- 9f3b. 菁英珍珠小童「珍珠大童」：抱著核心閒晃、閉殼降珍珠、大珍珠掩體可推動撞擊 -->
   <script src="js/hangi-bao.js?v=seekbase1-20261207"></script> <!-- 9f4. 順順宮帽＆夯吉寶：黑暗中的帽子、迴力鏢帽子 -->
   <script src="js/elite-cap-king.js?v=bigmob-20261206"></script> <!-- 9f4a. 菁英 BOSS「順順宮主」：核心躲在大宮帽裡、大夯吉寶、蓋杯子洗牌 -->
@@ -393,7 +393,7 @@
   <script src="js/human-face-butterfly.js?v=seekbase1-20261207"></script> <!-- 9f10. 人面蝶：在空中慢慢飛、撒三色鱗粉（毒／混亂／睡眠）、粉塵爆炸、趨光 -->
   <script src="js/moth-boss.js?v=bigmob-20261206"></script> <!-- 9f10b. 菁英人面蝶「人面蝶后」：抱著核心在 B56 四個區域之間飛、築巢、大面積撒粉 -->
   <script src="js/milkfish-kid.js?v=blog-20261201"></script> <!-- 9f7. 虱目魚小子：吃隊友（卡在魚嘴）、吃一格的物品 -->
-  <script src="js/render.js?v=bigslime-20261207"></script> <!-- 9g. 繪圖：各種角色物件的畫法與每幀繪製 -->
+  <script src="js/render.js?v=20261207slime2"></script> <!-- 9g. 繪圖：各種角色物件的畫法與每幀繪製 -->
   <script src="js/crisp-scale.js?v=crisp-20261026"></script> <!-- 9g2. 平滑放大：先整數倍放大再平滑縮回，減少 1.5 倍的鋸齒（F9 切換） -->
   <script src="js/attack-fx.js?v=eldrin02f-20261204"></script> <!-- 9e. 攻擊特效：打擊感、火焰／雷電／揮砍／腐蝕／槍擊 -->
   <script src="js/blast-fx-v2.js?v=v2-20261105"></script> <!-- 9e2. 爆炸特效 V2：pixelfx 風格的煙霧、火星（BLAST_FX_VERSION 切換 1／2） -->
@@ -505,7 +505,7 @@
   <script src="data/posters.js?v=inspect-20261201"></script>   <!-- 可以查看的海報：說明文字（用「🔍 查看編輯器」改） -->
   <script src="js/posters.js?v=inspect-20261201"></script>   <!-- 查看海報 -->
   <script>document.write('<script src="data/bestiary.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 怪物圖鑑：版面、文字、每隻怪物的介紹（怪物圖鑑編輯器）；每次都讀最新的 -->
-  <script src="js/bestiary-config.js?v=bigslime-20261207"></script>   <!-- 怪物圖鑑的畫面（跟怪物圖鑑編輯器共用） -->
+  <script src="js/bestiary-config.js?v=20261207slime2"></script>   <!-- 怪物圖鑑的畫面（跟怪物圖鑑編輯器共用） -->
   <script src="js/bestiary.js?v=bigslime-20261207"></script>   <!-- 怪物圖鑑：2F應變中心的電腦、消滅次數 -->
   <script src="js/pc-desktop.js?v=gift15-20261117"></script>   <!-- 2F應變中心的電腦桌面：換基地音樂、踩地雷、新接龍、連環新接龍、五子棋、貪食蛇、俄羅斯方塊、彈珠檯、給JJ的禮物、遊戲紀錄、怪物圖鑑（必須在 bestiary.js 之後） -->
   <script src="js/pc-freecell.js?v=notext-20261109"></script>   <!-- 2F應變中心電腦的新接龍（FreeCell） -->
