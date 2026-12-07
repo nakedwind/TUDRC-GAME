@@ -23,7 +23,7 @@ function updateCoreFrenzy(dt) {
   if (!G || !G.enemies) return;
   const on = coreFrenzyActive();
   for (const e of G.enemies) {
-    if (e.elite || e.capKing || e.pearlBoss || e.bananaEmperor || e.gourdKing || e.mothBoss || e.ratKing || e.ratKingHand || e.behavior === 'milkfishKing') continue;   // 菁英怪用自己的數值，不套狂暴加成（js/elite-bird-head.js、js/elite-cap-king.js、js/pearl-elder.js；金蕉大王要一直慢慢走，js/banana-emperor.js）
+    if (e.elite || e.capKing || e.pearlBoss || e.bigSlime || e.bananaEmperor || e.gourdKing || e.mothBoss || e.ratKing || e.ratKingHand || e.behavior === 'milkfishKing') continue;   // 菁英怪用自己的數值，不套狂暴加成（js/elite-bird-head.js、js/elite-cap-king.js、js/pearl-elder.js；金蕉大王要一直慢慢走，js/banana-emperor.js）
     if (e.coreGiveUpT > 0) e.coreGiveUpT -= dt;
     if (on && !e.frenzy && e.hp > 0) {
       e.frenzy = { speed: e.speed, sentryDamage: e.sentryDamage, playerDamage: e.playerDamage };
@@ -100,6 +100,8 @@ function drawCoreBossUI(ctx, cv) {
   if (capBars.length) rows.push(capBars);
   const pearlBars = typeof pearlBossBars === 'function' ? pearlBossBars() : [];
   if (pearlBars.length) rows.push(pearlBars);
+  const bigSlimeBarList = typeof bigSlimeBars === 'function' ? bigSlimeBars() : [];   // 大史萊姆和肚子裡的核心（js/big-slime.js）
+  if (bigSlimeBarList.length) rows.push(bigSlimeBarList);
   const mothBars = typeof mothBossBars === 'function' ? mothBossBars() : [];   // 人面蝶后和牠抱著的核心（js/moth-boss.js）
   if (mothBars.length) rows.push(mothBars);
   const poolBars = typeof poolBossBars === 'function' ? poolBossBars() : [];   // 池核的巨大比基尼小丑魚（js/pool-boss.js）

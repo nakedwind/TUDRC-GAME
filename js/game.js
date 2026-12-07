@@ -1383,6 +1383,7 @@ function newGame() {
   if (typeof seedMothBoss === 'function') seedMothBoss();   // 抱著核心換區飛的人面蝶后（js/moth-boss.js）
   if (typeof seedMilkfishKing === 'function') seedMilkfishKing();   // 守在核心旁的虱目魚王（js/milkfish-king.js）
   if (typeof seedPearlElder === 'function') seedPearlElder();   // 抱著自己的核心閒晃的珍珠大童（js/pearl-elder.js）
+  if (typeof seedBigSlime === 'function') seedBigSlime();   // Y25 地下街：肚子裡包著核心、待在原地的大史萊姆（js/big-slime.js）
   if (typeof seedPoolBoss === 'function') seedPoolBoss();   // 池核：守在深水區核心旁的巨大比基尼小丑魚（js/pool-boss.js）
   if (typeof seedFishKing === 'function') seedFishKing();   // W118區 地下水池右上角的魚頭王（js/fish-king.js）
   if (typeof seedLoofahQueen === 'function') seedLoofahQueen();
@@ -2805,6 +2806,7 @@ function update(dt) {
   }
   if (typeof fishHeadArmor === 'function') fishHeadArmor();
   if (typeof mothBossArmor === 'function') mothBossArmor();   // 人面蝶后：飛行中難打、停在燈上好打、同一區打不死（js/moth-boss.js）
+  if (typeof bigSlimeArmor === 'function') bigSlimeArmor();   // 大史萊姆：掉一階段就縮小分裂、身體打光後傷害改打露出來的核心（js/big-slime.js）
   if (typeof pearlShellArmor === 'function') pearlShellArmor();   // 珍珠小童：被打就閉殼、閉著防禦變高（js/pearl-kid.js）   // 魚頭君：正面減傷、斜後加傷（js/fish-head.js）
   // 柯林大招的破甲：破甲期間受到的傷害（所有人、所有來源）×ULTIMATES.colyn.breakMul；在死亡判定前統一算
   for (const e of G.enemies) {
@@ -2994,7 +2996,7 @@ function loseOverlay(reason, cause) {
   showOverlay(title, causeLine + text, typeof missionLoseButton === 'function' ? missionLoseButton() : '重新部署');   // 有應變中心可回時，大按鈕＝撤退回應變中心（js/missions.js）
 }
 // 怪物的中文名稱（怪物編輯器裡的名字）
-function monsterNameOf(e) { if (e && (e.ratKing || e.capKing || e.pearlBoss || e.poolBoss || e.fishKing || e.loofahQueen || e.bananaEmperor || e.gourdKing || e.mothBoss || e.finalBoss) && e.eliteName) return e.eliteName;   /* 大夯吉寶（js/elite-cap-king.js）、珍珠大童（js/pearl-elder.js）：擊殺統計、死因顯示自己的名字 */ const spec = e && ACTIVE_MONSTERS.find(m => m.id === e.type); return (spec && spec.name) || '異質體'; }
+function monsterNameOf(e) { if (e && (e.ratKing || e.capKing || e.pearlBoss || e.bigSlime || e.poolBoss || e.fishKing || e.loofahQueen || e.bananaEmperor || e.gourdKing || e.mothBoss || e.finalBoss) && e.eliteName) return e.eliteName;   /* 大夯吉寶（js/elite-cap-king.js）、珍珠大童（js/pearl-elder.js）：擊殺統計、死因顯示自己的名字 */ const spec = e && ACTIVE_MONSTERS.find(m => m.id === e.type); return (spec && spec.name) || '異質體'; }
 
 function prepareMonsterPreview() {
   if (!MONSTER_PREVIEW_ID) return;

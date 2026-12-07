@@ -224,9 +224,9 @@ function trackSentryCanCross(t, x, y) {
 }
 
 // ---- 怪物：追進軌道、跳出軌道 ----
-const trackIsBoss = e => !!(e && (e.eliteName || e.milkfishKing || e.ratKing || e.poolBoss || e.gourdKing || e.bananaEmperor || e.pearlBoss || e.loofahQueen || e.mothBoss || e.elite));
+const trackIsBoss = e => !!(e && (e.eliteName || e.milkfishKing || e.ratKing || e.poolBoss || e.gourdKing || e.bananaEmperor || e.pearlBoss || e.bigSlime || e.loofahQueen || e.mothBoss || e.elite));
 // 自己有特殊走法的 BOSS：不跳進軌道（只是被列車撞不倒）
-const trackBossCustom = e => !!(e && (e.milkfishKing || e.ratKing || e.poolBoss || e.gourdKing || e.bananaEmperor || e.pearlBoss || e.loofahQueen || e.mothBoss || e.elite || e.behavior === 'burrow' || e.behavior === 'milkfishKing'));
+const trackBossCustom = e => !!(e && (e.milkfishKing || e.ratKing || e.poolBoss || e.gourdKing || e.bananaEmperor || e.pearlBoss || e.bigSlime || e.loofahQueen || e.mothBoss || e.elite || e.behavior === 'burrow' || e.behavior === 'milkfishKing'));
 const trackFlying = e => !!(e && (e.behavior === 'moth' || e.flying || (e.slimeLift || 0) > 4));
 // 列車快來了嗎：有車在 bossWarn 秒內到站、或正在進站／開走／載著溫特在隧道裡
 // 給 (x, y)＝只看會經過那個點的列車（那一條軌道上的車）。不給＝整張地圖任何一班（BOSS 用）

@@ -486,6 +486,7 @@ function drawEnemy(e) {
     const fuseFlash = fuseP > 0 ? (Math.sin(fuseP * fuseP * 60) > 0 ? .85 : .15) : 0;
     if (e.hitT > 0) drawHitFlash(sprite, Math.min(1, e.hitT / .16), e.hitColor, dx, dy, dw, dh);   // 先閃白，再轉屬性色
     if (e.mothBoss && typeof drawMothBossCore === 'function') drawMothBossCore(ctx, e, dx, dy, dw, dh);   // 人面蝶后抱著的核心（js/moth-boss.js）
+    if (e.bigSlime && typeof drawBigSlimeCore === 'function') drawBigSlimeCore(ctx, e, dx, dy, dw, dh);   // 大史萊姆肚子裡（或頭頂露出來）的核心（js/big-slime.js）
     if (e.pearlBoss && typeof drawPearlBossCore === 'function') drawPearlBossCore(ctx, e, dx, dy, dw, dh);   // 珍珠大童抱著的核心（js/pearl-elder.js）
     if (e.mf && e.mf.prey && typeof drawMilkfishPrey === 'function') drawMilkfishPrey(ctx, e, dx, dy, dw, dh, baseSprite);
     if (e.mk && typeof drawMilkfishKingBody === 'function') drawMilkfishKingBody(ctx, e, dx, dy, dw, dh, baseSprite);   // 虱目魚王：肚子裡的核心發光、嘴裡的隊友、王冠（js/milkfish-king.js）   // 虱目魚小子嘴裡的隊友：用這一幀實際畫的位置，被打壓扁、晃動時才會黏在嘴上（js/milkfish-kid.js）

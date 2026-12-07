@@ -10,6 +10,7 @@ const REWARDS_DATA = {
     { "id": "bird", "name": "鳥頭大隊長", "flag": "elite", "money": 2500, "crystals": 0 },
     { "id": "capKing", "name": "順順宮主", "flag": "capKingLord", "money": 3000, "crystals": 0 },
     { "id": "pearl", "name": "珍珠大童", "flag": "pearlBoss", "money": 3000, "crystals": 0 },
+    { "id": "bigSlime", "name": "大史萊姆", "flag": "bigSlime", "money": 2000, "crystals": 0 },
     { "id": "loofahQueen", "name": "絲瓜女王", "flag": "loofahQueen", "money": 4000, "crystals": 0 },
     { "id": "bananaEmperor", "name": "金蕉皇帝", "flag": "bananaEmperor", "money": 4000, "crystals": 0 },
     { "id": "gourdKing", "name": "葫蘆猴王", "flag": "gourdKing", "money": 4000, "crystals": 0 },

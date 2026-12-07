@@ -22,6 +22,7 @@ BOSSES = [
     ('BANANA_EMPEROR', 'js/banana-emperor.js', '金蕉大王', 'golden_banana_king'),
     ('LOOFAH_QUEEN', 'js/loofah-queen.js', '絲瓜女王', 'loofah_lady'),
     ('PEARL_ELDER', 'js/pearl-elder.js', '珍珠大童', 'pearl_kid'),
+    ('BIG_SLIME', 'js/big-slime.js', '大史萊姆', 'slime'),
     ('GOURD_KING', 'js/gourd-king.js', '葫蘆猴王', 'gourd_monkey'),
     ('MOTH_BOSS', 'js/moth-boss.js', '人面蝶后', 'human_face_butterfly'),
     ('RAT_KING', 'js/rat-king.js', '花蓮老鼠王', 'burrowing_mouse'),

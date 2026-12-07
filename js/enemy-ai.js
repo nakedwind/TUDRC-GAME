@@ -775,6 +775,7 @@ function stepEnemy(e, dt) {
   if (e.trackJump && typeof stepTrackJump === 'function' && stepTrackJump(e, dt)) return;   // 跳進跳出捷運軌道、被列車撞飛在空中（js/mrt-track.js）：不受擊退、硬直影響
   if (e.ratKing) { stepRatKing(e, dt); return; }   // 花蓮老鼠王：卡在鐵軌上、手由 updateRatKing 出（js/rat-king.js）
   if (e.ratKingHand) { e.moving = false; e.target = null; e.knockT = 0; return; }   // 老鼠王抓人的手：不動，打掉就放人
+  if (e.bigSlime) { stepBigSlime(e, dt); return; }   // 大史萊姆：待在原地不動、不被擊退，自己管震地、吐酸（js/big-slime.js）
   if (updateEnemyFeel(e, dt)) return;   // 擊退滑行、重擊硬直、自爆引信
   if (e.aqua && typeof stepAquaMonster === 'function' && stepAquaMonster(e, dt)) return;   // 生在深水裡的怪物：在水裡游泳、攻擊（js/water-monsters.js；被推上岸就照陸地的行為）
   if (e.mrtExit && typeof mrtStepExit === 'function' && mrtStepExit(e, dt)) return;

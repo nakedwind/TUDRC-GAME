@@ -281,7 +281,7 @@
   <script src="js/asset-gate.js?v=bird-20261207"></script>   <!-- 0. 載入畫面：圖片還沒下載完先擋住（必須最先載入） -->
   <script src="js/config.js?v=cleanwaves-20261017"></script>       <!-- 1. 格線與座標設定 -->
   <script src="data/sound-settings.js?v=bgm06-20261206"></script> <!-- 1a. 音量、替換與自訂音效 -->
-  <script src="js/sfx.js?v=pff1-20261207"></script>                    <!-- 1b. 音效（支援分類子資料夾、多檔疊加與隨機組） -->
+  <script src="js/sfx.js?v=bigslime-20261207"></script>                    <!-- 1b. 音效（支援分類子資料夾、多檔疊加與隨機組） -->
   <script src="js/preview-mute.js?v=pmute-20261026"></script>   <!-- 編輯器「▶ 預覽遊戲」視窗可以關掉背景音（只影響預覽） -->
   <script src="js/music.js?v=fend1-20261206"></script>        <!-- 1c. 背景音樂 -->
   <script src="js/ui-feedback.js?v=tpad-20261022"></script> <!-- 共用按鈕與切換回饋 -->
@@ -301,14 +301,14 @@
   <script src="js/workshop-config.js?v=20261206b"></script>   <!-- 把上面的設定套用到裝備資料 -->
   <script src="data/quests.js?v=call1-20261207"></script>   <!-- 支線任務：角色委託 -->
   <script src="data/missions.js?v=fight-20261201"></script>   <!-- 任務：Y 區區域、作戰桌位置、通訊員台詞 -->
-  <script src="data/rewards.js?v=partyfull-20261204"></script>   <!-- 獎勵：BOSS 特別獎金、區域控制獎勵、全區控制獎勵（🏅 獎勵編輯器） -->
+  <script src="data/rewards.js?v=bigslime-20261207"></script>   <!-- 獎勵：BOSS 特別獎金、區域控制獎勵、全區控制獎勵（🏅 獎勵編輯器） -->
   <script src="data/dialogues.js?v=captain1-20261207"></script>  <!-- 所有台詞（對話編輯器） -->
   <script src="data/balance.js?v=wintercare-20261207"></script>    <!-- 2. 遊戲數值（最常調整） -->
   <script src="data/npc-locations.js?v=floornames-20261021"></script> <!-- 2a. 基地裡每個人平時在哪張地圖、哪一區（依章節） -->
   <script src="js/dialogue-data.js?v=winterlines-20261127"></script>
   <script src="js/mate-hurt-talk.js?v=issuer1-20261207"></script>   <!-- 隊友被怪物攻擊時頭上冒泡泡（台詞在 data/dialogues.js） -->
-  <script src="data/monsters.js?v=deathlong1-20261207"></script>  <!-- 2b. 怪物種類與數值 -->
-  <script src="js/monster-data.js?v=elite2-20261201"></script>
+  <script src="data/monsters.js?v=bigslime-20261207"></script>  <!-- 2b. 怪物種類與數值 -->
+  <script src="js/monster-data.js?v=bigslime-20261207"></script>
   <!-- 3. 物件編輯器會直接改寫的資料（障礙物、裝飾、異質礦、置物箱）：每次都重新讀，編輯器存檔後重新整理遊戲就看得到，不會讀到瀏覽器記住的舊檔 -->
   <script>(() => { const v = Date.now(); for (const f of ['storage-boxes', 'ores', 'objects', 'decorations']) document.write('<script src="data/' + f + '.js?v=' + v + '"><\/script>'); })();</script>
   <script>document.write('<script src="data/tiles.js?t=' + Date.now() + '"><\/script>');</script>      <!-- 4. 素材庫（兩個編輯器共用；編輯器存的資料，每次都讀最新的，新加的素材才不會被瀏覽器舊檔擋住） -->
@@ -360,19 +360,20 @@
   <script src="data/guide-skills.js?v=range5-20261122"></script>   <!-- 嚮導技能樹：技能內容與數值（必須在 js/skills.js 之前） -->
   <script src="js/skills.js?v=say-20261106"></script>   <!-- 技能樹：12 格、花碎片學技能 -->
   <script src="js/anomalous-core.js?v=fsloot-20261206"></script> <!-- 異質核心：沉睡／甦醒／兩階段召喚／碎裂 -->
-  <script src="js/core-frenzy.js?v=tpehall1-20261206"></script>   <!-- 核心甦醒：異質體狂暴化、燈光變紅、BOSS 血條 -->
-  <script src="js/combat-feel.js?v=20261206b"></script> <!-- 9b. 戰鬥表演：史萊姆變體、受擊回饋、死亡表演 -->
+  <script src="js/core-frenzy.js?v=bigslime-20261207"></script>   <!-- 核心甦醒：異質體狂暴化、燈光變紅、BOSS 血條 -->
+  <script src="js/combat-feel.js?v=bigslime-20261207"></script> <!-- 9b. 戰鬥表演：史萊姆變體、受擊回饋、死亡表演 -->
   <script src="data/achievements.js?v=fend1-20261206"></script>   <!-- 9d. 成就的內容（分類、名稱、條件、文字；用「🏆 成就編輯器」編輯） -->
   <script src="js/achievement-config.js?v=fend1-20261206"></script>   <!-- 成就的設定（跟成就編輯器共用） -->
   <script src="js/achievements.js?v=firstaid-area-20261129"></script> <!-- 9d. 成就系統：累計戰績、右下角彈出通知 -->
   <script src="js/berserk-fx.js?v=merge4-20261115"></script> <!-- 9c. 暴走表演：瀕臨暴走黑霧、暴走瞬間、疏導吹散 -->
   <script src="js/burrowing-mouse.js?v=bosslag-20261125"></script> <!-- 花蓮版權老鼠：出土與地底手 -->
-  <script src="js/enemy-ai.js?v=crackjump-20261206"></script> <!-- 9f. 怪物 AI：尋路、感知、攻擊、史萊姆跳躍 -->
+  <script src="js/enemy-ai.js?v=bigslime-20261207"></script> <!-- 9f. 怪物 AI：尋路、感知、攻擊、史萊姆跳躍 -->
   <script src="js/elite-mob.js?v=bigmob-20261206"></script> <!-- 9f1. 菁英體：一般怪物的加強版（更大、更慢、更痛、更耐打）；營地突襲的隊長 -->
   <script src="js/camp-raid.js?v=coreclear-20261204"></script> <!-- 9f2. 定時突襲營地：每隔幾分鐘派幾隻怪物衝營地（每張地圖在地圖編輯器設） -->
   <script src="js/bird-head.js?v=fishking-20261125"></script> <!-- 9f2. 鳥頭人：發呆、散步、衝撞、倒下 -->
-  <script src="js/elite-bird-head.js?v=bigmob-20261206"></script> <!-- 9f2b. 菁英鳥頭人「鳥頭大隊長」：守核心、大叫、穿透衝撞、3 隻手下 -->
+  <script src="js/elite-bird-head.js?v=bigslime-20261207"></script> <!-- 9f2b. 菁英鳥頭人「鳥頭大隊長」：守核心、大叫、穿透衝撞、3 隻手下 -->
   <script src="js/pearl-kid.js?v=placefloor-20261115"></script> <!-- 9f3. 珍珠小童：飄浮、噴珍珠、生氣狀態 -->
+  <script src="js/big-slime.js?v=bigslime-20261207c"></script> <!-- 9f3c. Y25 BOSS「大史萊姆」：包著核心待在原地，打一階段縮小分裂，最後核心從頭頂冒出來 -->
   <script src="js/pearl-elder.js?v=20261206b"></script> <!-- 9f3b. 菁英珍珠小童「珍珠大童」：抱著核心閒晃、閉殼降珍珠、大珍珠掩體可推動撞擊 -->
   <script src="js/hangi-bao.js?v=detcap-20261204"></script> <!-- 9f4. 順順宮帽＆夯吉寶：黑暗中的帽子、迴力鏢帽子 -->
   <script src="js/elite-cap-king.js?v=bigmob-20261206"></script> <!-- 9f4a. 菁英 BOSS「順順宮主」：核心躲在大宮帽裡、大夯吉寶、蓋杯子洗牌 -->
@@ -392,7 +393,7 @@
   <script src="js/human-face-butterfly.js?v=20261206b"></script> <!-- 9f10. 人面蝶：在空中慢慢飛、撒三色鱗粉（毒／混亂／睡眠）、粉塵爆炸、趨光 -->
   <script src="js/moth-boss.js?v=bigmob-20261206"></script> <!-- 9f10b. 菁英人面蝶「人面蝶后」：抱著核心在 B56 四個區域之間飛、築巢、大面積撒粉 -->
   <script src="js/milkfish-kid.js?v=blog-20261201"></script> <!-- 9f7. 虱目魚小子：吃隊友（卡在魚嘴）、吃一格的物品 -->
-  <script src="js/render.js?v=topple2-20261206"></script> <!-- 9g. 繪圖：各種角色物件的畫法與每幀繪製 -->
+  <script src="js/render.js?v=bigslime-20261207"></script> <!-- 9g. 繪圖：各種角色物件的畫法與每幀繪製 -->
   <script src="js/crisp-scale.js?v=crisp-20261026"></script> <!-- 9g2. 平滑放大：先整數倍放大再平滑縮回，減少 1.5 倍的鋸齒（F9 切換） -->
   <script src="js/attack-fx.js?v=eldrin02f-20261204"></script> <!-- 9e. 攻擊特效：打擊感、火焰／雷電／揮砍／腐蝕／槍擊 -->
   <script src="js/blast-fx-v2.js?v=v2-20261105"></script> <!-- 9e2. 爆炸特效 V2：pixelfx 風格的煙霧、火星（BLAST_FX_VERSION 切換 1／2） -->
@@ -459,7 +460,7 @@
   <script src="js/missions.js?v=call1-20261207"></script> <!-- 9l3. 任務流程：作戰桌、返回應變中心、通訊員報告 -->
   <script src="js/quests.js?v=call1-20261207"></script> <!-- 9l4. 支線任務：委託、回憶任務（作戰桌的支線分頁） -->
   <script src="js/save.js?v=firstaid-area-20261129"></script> <!-- 9k. 存檔、設定選單 -->
-  <script src="js/boss-music.js?v=fend1-20261206"></script> <!-- 9k1. BOSS 音樂：鳥頭大隊長追玩家、異質核心甦醒時淡入，結束淡出 -->
+  <script src="js/boss-music.js?v=bigslime-20261207"></script> <!-- 9k1. BOSS 音樂：鳥頭大隊長追玩家、異質核心甦醒時淡入，結束淡出 -->
   <script src="js/ambience.js?v=fend1-20261206"></script> <!-- 9k2. 環境背景音：Y 區地圖循環播放白噪音、忽大忽小 -->
   <script src="js/map-ambient.js?v=deeptest-20261126"></script> <!-- 9k3. 地圖專屬環境背景音：池核的滴水聲 -->
   <script src="js/dynamo-sound.js?v=20261116dyn1"></script> <!-- 發電機運轉聲：靠近開著的發電機才聽得到 -->
@@ -467,7 +468,7 @@
   <script src="js/flare.js?v=refillempty2-20261207"></script> <!-- 溫特的武器切換（滾輪／1、2）、照明彈槍、彈藥箱 -->
   <script src="js/equipment.js?v=wintercare-20261207"></script> <!-- 部隊長裝備：背包裝備欄、諾亞的開發工坊、頭燈、探測器 -->
   <script src="js/gear-v2.js?v=20261206b"></script>   <!-- 新版裝備（data/equipment.js 的 GEAR_SYSTEM＝2）：溫特和隊員共用、研發等級＋製作；舊版時什麼都不做（必須在 equipment、squad-gear、backpack、save 之後） -->
-  <script src="js/special-guns.js?v=fpspecial-20261207"></script> <!-- 後室撿到的槍：燃燒彈槍、麻醉槍 -->
+  <script src="js/special-guns.js?v=bigslime-20261207"></script> <!-- 後室撿到的槍：燃燒彈槍、麻醉槍 -->
   <script src="js/magazine.js?v=maghud-20261127"></script> <!-- 彈匣：出勤前選這次帶哪幾種特殊子彈 -->
   <script src="js/combat-progress.js?v=rkfree-20261204"></script>
   <script src="js/camp-interactions.js?v=perf1-20261119"></script>
@@ -481,7 +482,7 @@
   <script src="js/mrt-locks.js?v=winterlines-20261127"></script>   <!-- 捷運閘門（好遊卡）、封鎖的入口（異質鑰匙） -->
   <script src="data/mrt-train.js?v=stackdoor-20261203"></script>   <!-- 捷運列車的設定（物件編輯器匯出） -->
   <script src="js/mrt-train.js?v=fcol2-20261206"></script>   <!-- 捷運列車：到站開門、關門離站 -->
-  <script src="js/mrt-track.js?v=blog-20261201"></script>   <!-- 捷運軌道：跳下、跳上、隊友和怪物跟著跳、列車撞人（地圖編輯器 🛤️ 軌道 筆刷） -->
+  <script src="js/mrt-track.js?v=bigslime-20261207"></script>   <!-- 捷運軌道：跳下、跳上、隊友和怪物跟著跳、列車撞人（地圖編輯器 🛤️ 軌道 筆刷） -->
   <script src="js/crack-jump.js?v=bigland-20261207"></script>   <!-- 最終 BOSS 戰的地板裂縫：跳上、跳下（溫特、隊友、怪物） -->
   <script src="js/mrt-time-board.js?v=misc-20261125"></script>   <!-- 捷運時間牌：指示看板顯示下一班幾秒到、開往哪站 -->
   <script src="js/under-map.js?v=bosslag-20261125"></script>   <!-- 地圖底下透出另一張地圖：壓暗、模糊後畫在黑色的地方 -->
@@ -490,7 +491,7 @@
   <script src="js/ui-layout.js?v=fundcard2-20261115"></script>   <!-- 套用上面的 UI 版面 -->
   <script src="js/save-restore.js?v=restore2-20261114"></script>   <!-- 設定→存檔：匯出／匯入存檔、找回進度 -->
   <script src="js/boss-core-link.js?v=corelink4-20261129"></script>   <!-- BOSS 守護的核心：BOSS 活著打不破、核心護盾、核心血越低 BOSS 越脆（在各 BOSS 之後、game.js 之前） -->
-  <script src="js/game.js?v=oreshat-20261207"></script>         <!-- 10. 遊戲主邏輯（啟動遊戲，必須最後） -->
+  <script src="js/game.js?v=bigslime-20261207"></script>         <!-- 10. 遊戲主邏輯（啟動遊戲，必須最後） -->
   <script src="js/leader-skills.js?v=firstaid-area-20261129"></script>   <!-- 艾德林帶隊：範圍補血疏導、隊長的補給（兵分兩路） -->
   <script src="js/dialogue-click.js?v=dlgclick-20261028"></script>   <!-- 對話框：點畫面任何地方都能換下一句 -->
   <script src="js/core-clear.js?v=ffore1-20261206"></script>   <!-- 核心全破：異質鑰匙、結算、留下來清場、徹底控制 -->
@@ -504,8 +505,8 @@
   <script src="data/posters.js?v=inspect-20261201"></script>   <!-- 可以查看的海報：說明文字（用「🔍 查看編輯器」改） -->
   <script src="js/posters.js?v=inspect-20261201"></script>   <!-- 查看海報 -->
   <script>document.write('<script src="data/bestiary.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 怪物圖鑑：版面、文字、每隻怪物的介紹（怪物圖鑑編輯器）；每次都讀最新的 -->
-  <script src="js/bestiary-config.js?v=fishking-20261125"></script>   <!-- 怪物圖鑑的畫面（跟怪物圖鑑編輯器共用） -->
-  <script src="js/bestiary.js?v=fishking-20261125"></script>   <!-- 怪物圖鑑：2F應變中心的電腦、消滅次數 -->
+  <script src="js/bestiary-config.js?v=bigslime-20261207"></script>   <!-- 怪物圖鑑的畫面（跟怪物圖鑑編輯器共用） -->
+  <script src="js/bestiary.js?v=bigslime-20261207"></script>   <!-- 怪物圖鑑：2F應變中心的電腦、消滅次數 -->
   <script src="js/pc-desktop.js?v=gift15-20261117"></script>   <!-- 2F應變中心的電腦桌面：換基地音樂、踩地雷、新接龍、連環新接龍、五子棋、貪食蛇、俄羅斯方塊、彈珠檯、給JJ的禮物、遊戲紀錄、怪物圖鑑（必須在 bestiary.js 之後） -->
   <script src="js/pc-freecell.js?v=notext-20261109"></script>   <!-- 2F應變中心電腦的新接龍（FreeCell） -->
   <script src="data/pc-spider-deals.js?v=solvable-20261109"></script>   <!-- 連環新接龍：確定解得開的牌局編號（tools/spider-deals.js 產生） -->

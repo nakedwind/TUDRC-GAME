@@ -1183,6 +1183,48 @@ const BOSS_SETTINGS_DEFAULT = {
       "shakeRange": 12
     }
   },
+  "BIG_SLIME": {
+    "hp": 3000,
+    "rewardMul": 6,
+    "crystalMul": 6,
+    "scale": 4,
+    "hue": 40,
+    "stages": 5,
+    "minSize": 0.42,
+    "wakeRange": 6,
+    "coreHp": 1000,
+    "coreMul": 1,
+    "split": {
+      "count": 3,
+      "speed": 160,
+      "max": 12
+    },
+    "slam": {
+      "reach": 2,
+      "windup": 1,
+      "cooldown": 3,
+      "dmg": 18,
+      "knock": 1.6
+    },
+    "spit": {
+      "range": 9,
+      "minRange": 2,
+      "windup": 0.8,
+      "cdBig": 5,
+      "cdSmall": 2.5
+    },
+    "touch": {
+      "dmg": 6,
+      "knock": 1,
+      "cooldown": 0.8
+    },
+    "shake": {
+      "wake": 7,
+      "slam": 9,
+      "split": 6,
+      "down": 11
+    }
+  },
   "GOURD_KING": {
     "scale": 2,
     "hp": 3600,

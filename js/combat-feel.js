@@ -370,6 +370,7 @@ function onEnemyDeath(e) {
   if (e.behavior === 'charger') { pushFallCorpse(e); return; }   // 鳥頭大隊長（elite）：巨物倒下（js/bird-head.js 的 isGiantFallBoss 決定哪些 BOSS 用巨物倒下）   // 鳥頭人：倒下變黑（js/bird-head.js），不爆黏液（腎上腺素改成只在後室商店、置物櫃、地上的拾取亮點拿得到）
   if (e.mothBoss && typeof mothBossDown === 'function') mothBossDown(e);   // 人面蝶后：抱著的核心掉在原地（js/moth-boss.js）
   if (e.behavior === 'moth' && typeof mothDeathBurst === 'function') { mothDeathBurst(e); return; }   // 人面蝶：炸出一大團鱗粉，從空中掉下來化成灰（js/human-face-butterfly.js）
+  if (e.bigSlime && typeof bigSlimeDown === 'function') bigSlimeDown(e);   // 大史萊姆：分裂出來的小史萊姆一起爆掉（js/big-slime.js）
   if (e.pearlBoss && typeof pearlBossDown === 'function') pearlBossDown(e);   // 珍珠大童：核心掉在原地、大珍珠碎掉（js/pearl-elder.js）
   if (e.loofahQueen && typeof loofahQueenDown === 'function') loofahQueenDown(e);   // 絲瓜女王：核心留在半空中，要用火燒斷藤蔓（js/loofah-queen.js）
   if (e.bananaEmperor && typeof bananaEmperorDown === 'function') bananaEmperorDown(e);
@@ -505,6 +506,7 @@ function updateCombatFeel(dt) {
 // 地面層（角色腳下）：黏液痕跡＋自爆範圍警示
 function drawCombatFeelGround(ctx) {
   drawAcidGround(ctx);   // 吐酸：酸液池、落點警示
+  if (typeof drawBigSlimeGround === 'function') drawBigSlimeGround(ctx);   // 大史萊姆震地蓄力的紅圈（js/big-slime.js）
   // （倒下的鳥頭人、珍珠小童的屍體改由 render.js 依位置排序畫，見 drawCorpseSorted）
   if (G.slimeSplats) for (const s of G.slimeSplats) {
     if (fxSkip(s.floor)) continue;   // 另一層的黏液這一輪不畫

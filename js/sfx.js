@@ -714,7 +714,7 @@ function bossSfxAtK(key, name, x, y, baseGain = 0.4, sourceId = '') { sfxAt(name
 // 每隻 BOSS 的嗓音代號和名字（音效編輯器的下拉選單讀這份）
 const BOSS_VOICE_NAMES = {
   ELITE_BIRD: '鳥頭大隊長', CAP_KING: '順順宮主／大夯吉寶', BANANA_EMPEROR: '金蕉大王', LOOFAH_QUEEN: '絲瓜女王',
-  PEARL_ELDER: '珍珠大童', GOURD_KING: '葫蘆猴王', MOTH_BOSS: '人面蝶后', RAT_KING: '花蓮老鼠王',
+  PEARL_ELDER: '珍珠大童', BIG_SLIME: '大史萊姆', GOURD_KING: '葫蘆猴王', MOTH_BOSS: '人面蝶后', RAT_KING: '花蓮老鼠王',
   POOL_BOSS: '巨大比基尼小丑魚', FISH_KING: '魚頭王', MILKFISH_KING: '虱目魚王', FINAL_BOSS: '迴圈雙蛇（最終 BOSS）',
 };
 // 每隻 BOSS 在遊戲裡會用「BOSS 嗓音」播的音效（音效編輯器「👑 BOSS 嗓音」的試聽清單照這個列）。
@@ -725,6 +725,7 @@ const BOSS_VOICE_SAMPLES = {
   BANANA_EMPEROR: [['bananaHurt', '被打'], ['bananaDeath', '死掉']],
   LOOFAH_QUEEN: [['loofahHurt', '被打'], ['loofahDeath', '死掉']],
   PEARL_ELDER: [['pearlHurt', '被打、甦醒、衝撞'], ['pearlElderDeath', '死掉']],
+  BIG_SLIME: [['monsterDown', '甦醒、分裂、死掉']],
   GOURD_KING: [['gourdLandCry', '衝出來吼、壓頂落地叫'], ['gourdDeath', '死掉']],
   MOTH_BOSS: [['mothHurt', '被打、尖叫、俯衝'], ['mothDeath', '死掉']],
   RAT_KING: [['mouseHurt', '被打、暈倒、手被打、卡在鐵軌'], ['mouseDeath', '死掉']],
@@ -737,11 +738,11 @@ const BOSS_VOICE_SAMPLES = {
 function bossVoiceKey(e) {
   if (!e || e.ratKingHand) return false;
   return e.finalBoss ? 'FINAL_BOSS' : e.elite ? 'ELITE_BIRD' : e.capKing ? 'CAP_KING' : e.bananaEmperor ? 'BANANA_EMPEROR' : e.loofahQueen ? 'LOOFAH_QUEEN'
-    : e.pearlBoss ? 'PEARL_ELDER' : e.gourdKing ? 'GOURD_KING' : e.mothBoss ? 'MOTH_BOSS' : e.ratKing ? 'RAT_KING' : e.poolBoss ? 'POOL_BOSS'
+    : e.pearlBoss ? 'PEARL_ELDER' : e.bigSlime ? 'BIG_SLIME' : e.gourdKing ? 'GOURD_KING' : e.mothBoss ? 'MOTH_BOSS' : e.ratKing ? 'RAT_KING' : e.poolBoss ? 'POOL_BOSS'
     : e.fishKing ? 'FISH_KING' : e.behavior === 'milkfishKing' ? 'MILKFISH_KING' : false;
 }
 // 這隻怪物是不是 BOSS（各 BOSS 檔案給怪物加的記號；老鼠王抓人的手不算）：被打、死掉的通用音效照這個決定要不要用 BOSS 的嗓音（js/game.js）
-const isBossVoice = e => !!e && !e.ratKingHand && !!(e.elite || e.capKing || e.pearlBoss || e.mothBoss || e.loofahQueen
+const isBossVoice = e => !!e && !e.ratKingHand && !!(e.elite || e.capKing || e.pearlBoss || e.bigSlime || e.mothBoss || e.loofahQueen
   || e.bananaEmperor || e.gourdKing || e.ratKing || e.poolBoss || e.fishKing || e.finalBoss || e.behavior === 'milkfishKing');   // finalBoss：最終 BOSS
 
 // 靜音：在設定裡的「🔇 靜音」勾選（M 鍵改成打開 T-Pad 地圖，見 js/tpad-map.js）
