@@ -18,12 +18,12 @@
 const FE_CAR = {
   img: 'images/捷運車站/final-mrt-train-car-middle-bg.png?v=fend1',
   doorImg: 'images/捷運車站/final-mrt-train-door.png?v=fend1',
-  w: 960, h: 200,
+  w: 672, h: 200,                       // 車廂畫多長：車廂圖原本 960 寬，只取左邊 672（7 成，剛好兩排座椅＋兩個車門），不壓扁
   cars: 1, gap: 36,                     // 只有一節車廂（就是車廂圖那麼大，不能走到別節）；改 2 以上會接成好幾節，中間是 gap 寬的連結通道
-  benches: [11, 347, 687], benchW: 196, // 三排藍色座椅的左邊 x、寬度
+  benches: [11, 347], benchW: 196,      // 藍色座椅的左邊 x、寬度（圖上第三排 687 在 w 外面，不用）
   seatsPerBench: 4,                     // 一排坐幾個人（角色比座墊寬，6 格坐 4 個人剛好）
   seatY: 124,                           // 坐下時腳的位置（座墊下緣）
-  doors: [221, 557, 897],               // 車門洞（圖上透明的地方）左邊 x；最右邊那個被車廂邊切掉一半
+  doors: [221, 557],                    // 車門洞（圖上透明的地方）左邊 x（圖上第三個 897 在 w 外面，不用）
   doorX: -3, doorY: 15,                 // 車門圖要往左上移多少才對準門洞（車門圖四周有透明邊）
   floorTop: 140, floorBot: 190,         // 站著時腳可以踩的範圍（灰色地板）
   charSize: 64,                         // 角色畫多大（車廂圖的像素）
@@ -419,7 +419,7 @@ function feDrawCar(g, ox) {
   g.save(); g.beginPath(); g.rect(ox, 0, C.w, C.h); g.clip();
   if (door && door.complete && door.naturalWidth) for (const dx of C.doors) g.drawImage(door, ox + dx + C.doorX, C.doorY);
   g.restore();
-  if (car && car.complete && car.naturalWidth) g.drawImage(car, ox, 0, C.w, C.h);
+  if (car && car.complete && car.naturalWidth) g.drawImage(car, 0, 0, C.w, C.h, ox, 0, C.w, C.h);   // 只取車廂圖左邊 w 那一段
   else { g.fillStyle = '#acb19e'; g.fillRect(ox, 0, C.w, C.h); }
 }
 // 兩節車廂中間的連結通道：上面天花板、中間黑色蛇腹、下面地板接起來

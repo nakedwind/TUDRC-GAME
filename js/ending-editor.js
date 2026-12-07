@@ -169,7 +169,8 @@ function setupPreview() {
   feStyle();
   const box = $('feOverlay');
   box.innerHTML = '<div class="fe-stage"><img class="pv-car" alt=""></div><div class="fe-credits"><div class="fe-roll"></div></div>';
-  box.querySelector('.pv-car').src = FE_CAR.img;
+  const car = box.querySelector('.pv-car'); car.src = FE_CAR.img;
+  Object.assign(car.style, { aspectRatio: FE_CAR.w + ' / ' + FE_CAR.h, objectFit: 'cover', objectPosition: 'left' });   // 跟遊戲一樣只取車廂圖左邊 FE_CAR.w 那一段（js/final-ending.js）
   FE.roll = box.querySelector('.fe-roll'); FE.panel = box.querySelector('.fe-credits'); FE.t = 0; FE.bumps = []; FE.bumpWait = null;
   applyPreview();
   const scrub = $('pvScrub');
