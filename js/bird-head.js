@@ -158,7 +158,7 @@ function chargerChargeMove(e, dt) {
   while (move > 0) {
     const s = Math.min(4, move); move -= s;
     const nx = e.x + e.ch.dir.x * s, ny = e.y + e.ch.dir.y * s;
-    if (enemyBlocked(nx, ny)) {
+    if (enemyBlocked(nx, ny, e)) {   // 連身體寬度一起算：身體先碰到牆就算撞到（只看中心點的話會被拉回原位、永遠撞不到牆，沒有暈眩）
       const [c, r] = cellAt(nx, ny), blocker = inGrid(c, r) && enemyBarrierAt(c, r);
       if (blocker) { e.atkCd = 0; enemyAttackObstacle(e, blocker, dt); }   // 撞上建築：撞一下
       G.effects.push({ ring: true, x: e.x, y: e.y + 6, r: 4, r2: 20, life: .22, life0: .22, color: '#c9c2b0' });

@@ -344,6 +344,11 @@ function eliteBirdChargeStep(e, dt) {
     }
     const blocker = enemyBarrierAt(c, r);
     if (blocker) eliteBirdSmash(e, blocker);   // 建築：直接撞爛，繼續衝
+    else if (enemyBlocked(nx, ny, e)) {   // 身體先碰到牆（身體有寬度、大體型擠不進窄道）：也算撞牆。不然會被一直拉回原位、永遠撞不到牆而沒有暈眩
+      eliteBirdDaze(e);
+      eliteBirdFootsteps(e, Math.hypot(e.x - x0, e.y - y0), true);
+      return;
+    }
     e.x = nx; e.y = ny;
     eliteBirdCheckHits(e);
   }
