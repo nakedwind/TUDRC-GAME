@@ -61,9 +61,9 @@ const SIDE_QUESTS = [
   },
   {
     "id": "containment-watch", "name": "收容觀察", "from": "管理局", "after": "y1",
-    "brief": ["{call}管理局來了指令……他們要評估「觀察對象」不在場時，部隊的作戰能力。", "這 {count} 場出擊不要帶阿瓦倫。……他們到現在還是只叫他「觀察對象」。"],
-    "done": ["{call}管理局收到報告了。只回了一句「數據已記錄」。", "……獎勵倒是撥下來了。"],
-    "goal": { "type": "winWithout", "member": "avaren", "count": 2, "text": "不帶阿瓦倫出擊並獲勝" },
+    "brief": ["{call}管理局來了指令……他們要評估「觀察對象」在實戰中有沒有實際作用。", "請帶阿瓦倫出擊，打贏 {count} 場。……他們到現在還是只叫他「觀察對象」。"],
+    "done": ["{call}管理局收到報告了。只回了一句「觀察對象具備作戰價值」。", "……阿瓦倫明明一直都很努力。獎勵倒是撥下來了。"],
+    "goal": { "type": "winWith", "member": "avaren", "count": 2, "text": "帶阿瓦倫出擊並獲勝" },
     "reward": { "money": 2500, "crystals": 0, "items": { "anomaly-firstaid": 1 } }
   },
   {
