@@ -776,6 +776,7 @@ function renderObj() {
       ac.sprite && equipField(ac, 'face', '臉上戴的配件'),
       chk(ac, 'popper', '手上拿著拉炮（演出「拉炮」時拉下去）'),
       chk(ac, 'horn', '嘴上咬著生日吹笛（演出「吹生日吹笛」時吹一下；背對鏡頭看不到）'),
+      ac.sprite && field('受傷外觀（換成檔名後面加 -○○ 的正面／半閉眼／閉眼圖，例如 redB_0000_Front-Bandaging.png）', choose(ac, 'look', [['', '一般'], ['Bandaging', '包紮（雷德）'], ['hurt', '受傷（小阿瓦倫）']], { optional: true })),
       ac.sprite && field('一開始就被綁著（面向前面時看得到；演出「綁繩子」可以中途綁／鬆綁）', choose(ac, 'tied', [['', '沒有綁'], ['true', '繩子'], ['strap', '束縛帶（醫療用）']], { optional: true, parse: v => v === 'true' ? true : v })),
       field('位置', choose(posMode, 'mode', [['', '站著（自己選格子）'], ...beds], { parse: v => { if (v) { ac.bed = v.split(',').map(Number); delete ac.at; } else { delete ac.bed; ac.at = ac.at || [r1(curMap().cols / 2), r1(curMap().rows / 2)]; } return v; } })),
       !ac.bed && field('站的格子', xy(ac, 'at', '選' + (ac.name || '角色') + '站的位置')),

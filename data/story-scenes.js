@@ -212,7 +212,7 @@ const STORY_SCENES = {
     "cameras": { "病房": [9.1, 5.3, 1.8], "床邊": [8.4, 5.4, 2.4] },
     "portraits": { "雷德": "red_B", "艾德林": "eldrin_B" },
     "actors": [
-      { "id": "red", "sprite": "red_B", "name": "雷德", "bed": [7, 4], "wounded": true },
+      { "id": "red", "sprite": "red_B", "name": "雷德", "bed": [7, 4], "look": "Bandaging" },
       { "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "bed": [6, 5], "dir": "right", "speed": 40 }
     ],
     "wounded": [{ "bed": [2, 4] }, { "bed": [12, 4] }],
@@ -221,7 +221,7 @@ const STORY_SCENES = {
       { "speaker": "", "text": "中心附設醫院的病房裡，點滴一滴一滴落下。\n艾德林坐在病床旁的長椅上，已經守了一整個下午。", "wait": 0.4 },
       { "speaker": "艾德林", "text": "……還是沒醒啊。", "face": { "eldrin": "red" }, "wait": 0.3 },
       { "speaker": "", "text": "雷德的眼皮動了動。", "wait": 0.6 },
-      { "speaker": "雷德", "text": "……唔……\n這裡是……", "eyes": { "red": "open" }, "move": { "eldrin": [7, 5.9] }, "face": { "eldrin": "red" }, "wait": 1.2 },
+      { "speaker": "雷德", "text": "……唔……\n這裡是……", "eyes": { "red": "half" }, "move": { "eldrin": [7, 5.9] }, "face": { "eldrin": "red" }, "wait": 1.2 },
       { "speaker": "艾德林", "text": "雷德！你醒了？\n這裡是中心的醫院。你已經昏睡三天了。", "camera": "床邊", "hop": { "eldrin": true }, "wait": 0.3 },
       { "speaker": "雷德", "text": "三天……？\n……哈哈……\n我還以為……這次真的要死了……", "wait": 0.3 },
       { "speaker": "雷德", "text": "艾德林，我跟你說喔……\n我好像……看到天使了。", "wait": 0.4 },
@@ -237,7 +237,7 @@ const STORY_SCENES = {
       { "speaker": "雷德", "text": "……原來，天使有名字啊。\n溫特……溫特嚮導……", "wait": 0.6 },
       { "speaker": "雷德", "text": "我得去跟他道謝才行！\n他還跟我說……我的隊友已經沒事了。", "wait": 0.3 },
       { "speaker": "艾德林", "text": "…………", "wait": 0.6 },
-      { "speaker": "雷德", "text": "對了，耶魯呢？\n那傢伙應該也在這間醫院吧？我去看看他！", "shout": { "red": true }, "wait": 0.3 },
+      { "speaker": "雷德", "text": "對了，耶魯呢？\n那傢伙應該也在這間醫院吧？我去看看他！", "eyes": { "red": "open" }, "shout": { "red": true }, "wait": 0.3 },
       { "speaker": "", "text": "雷德撐著床沿，想要坐起身。", "wait": 0.3 },
       { "speaker": "艾德林", "text": "等、等一下！雷德，你先躺好……！", "hop": { "eldrin": true }, "wait": 0.3 },
       { "speaker": "雷德", "text": "怎麼了啦？我已經沒事了，你看——", "wait": 0.3 },
@@ -2646,7 +2646,7 @@ const STORY_SCENES = {
       { "id": "noah", "sprite": "noah_B", "name": "諾亞", "at": [14.1, 15.8], "dir": "left", "speed": 120, "hidden": true },
       { "id": "staff1", "sprite": "mob_B", "name": "工作人員", "at": [18, 13.6], "dir": "right", "speed": 70, "hidden": true },
       { "id": "staff2", "sprite": "mob_A", "name": "工作人員", "at": [16.9, 13.6], "dir": "right", "speed": 70, "hidden": true },
-      { "id": "kid", "sprite": "avarensmall_B", "name": "阿瓦倫", "bed": [15, 6], "at": [15, 6], "hidden": true, "tied": "strap" }
+      { "id": "kid", "sprite": "avarensmall_B", "name": "阿瓦倫", "bed": [15, 6], "at": [15, 6], "hidden": true, "tied": "strap", "look": "hurt" }
     ],
     "beats": [
       {
@@ -2818,6 +2818,7 @@ const STORY_SCENES = {
         "bed": [15, 6],
         "at": [15, 6],
         "tied": "strap",
+        "look": "hurt",
         "miasma": "aura",
         "miasmaLevel": 0,
         "miasmaAmount": 0.5,

@@ -62,6 +62,18 @@ const StoryScene = (() => {
     }
     return (spriteCache[name] = set);
   }
+  // 受傷外觀（角色欄位 look，例如 "Bandaging"＝雷德包紮、"hurt"＝小阿瓦倫受傷）：
+  // 照檔名規則換掉正面、半閉眼、閉眼三張圖——正面 0000_Front-○○.png、半閉 0013_closeeyes02-○○.png、閉眼 0012_closeeyes03-○○.png。
+  // 沒有正面那張（例如小阿瓦倫只有閉眼和半閉）就用原本的正面圖。眨眼時用半閉那張，不會閃回沒受傷的臉。
+  function lookSprites(name, look) {
+    const key = name + '|' + look;
+    if (spriteCache[key]) return spriteCache[key];
+    const base = sprites(name), swap = (im, from) => im && image(im.src.replace(from + '.png', from + '-' + look + '.png'));
+    const half = swap(base.blink?.[1], 'closeeyes02'), closed = swap(base.blink?.[2], 'closeeyes03'), open = swap(base.front[0], 'Front');
+    const set = { ...base, blink: [half, half, closed], front: [open, ...base.front.slice(1)] };
+    open.onerror = () => { set.front[0] = base.front[0]; };
+    return (spriteCache[key] = set);
+  }
   function imageSet(src) {   // 只有一張圖的路人（例如家屬的背影）：每個方向、走路、眨眼都用同一張
     if (spriteCache[src]) return spriteCache[src];
     const im = image(src), one = [im, im, im];
@@ -159,7 +171,7 @@ const StoryScene = (() => {
   function makeActor(a, seats) {
     const seat = a.bed && seats.find(s => s.key.endsWith('@' + a.bed.join(',')));
     if (a.bed && !seat) throw new Error('劇情床位不存在：' + (a.name || a.id) + '（' + a.bed + '）');
-    return { ...a, set: a.image ? imageSet(a.image) : sprites(a.sprite), sitting: seat || null, bag: a.image ? BAGS[a.image] || null : null, swA: 0, swV: 0,
+    return { ...a, set: a.image ? imageSet(a.image) : a.look ? lookSprites(a.sprite, a.look) : sprites(a.sprite), sitting: seat || null, bag: a.image ? BAGS[a.image] || null : null, swA: 0, swV: 0,
       // seatDx／seatDy：坐在椅子、床上的人往右／往下微調幾像素（負＝往左／往上）
       x: seat ? seat.x + (Number(a.seatDx) || 0) : a.at[0] * CELL, y: seat ? seat.y + (Number(a.seatDy) || 0) : a.at[1] * CELL, alpha: 1,
       dir: a.dir || seat?.dir || 'front', anim: 0, moving: false, blinkTime: -1, blinkWait: 2 + Math.random() * 4, eyesClosed: !!seat?.bed,   // bed 也可以是椅子：坐椅子的人眼睛睜開
