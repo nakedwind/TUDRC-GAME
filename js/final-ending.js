@@ -44,8 +44,22 @@ if (typeof win === 'function') {
   const feBaseWin = win;
   win = function (...args) {
     const r = feBaseWin.apply(this, args);
-    if (typeof G !== 'undefined' && G && G.finalFight && G.finalFight.phase === 'escaped' && !FE.on) finalEndingStart();
+    // 搭上列車、畫面黑掉之後：先照一般關卡跳結算畫面（黑幕還在後面），大按鈕改成「繼續」，按了才演車廂
+    if (typeof G !== 'undefined' && G && G.finalFight && G.finalFight.phase === 'escaped' && !FE.on) {
+      FE.pendingEnd = true;
+      if (typeof ovBtn !== 'undefined' && ovBtn) ovBtn.textContent = '繼續';
+      // 列車開走的黑幕（#mapTransition，z-index 30）比結算畫面（#overlay，20）高：先把結算畫面抬到黑幕上面，背景就是全黑
+      if (typeof overlay !== 'undefined' && overlay) overlay.style.zIndex = '31';
+    }
     return r;
+  };
+}
+// 結算畫面按「繼續」：接結局車廂（不直接回應變中心；車廂演完才回去，js/missions.js 的 onOverlayButton）
+if (typeof onOverlayButton === 'function') {
+  const feBaseBtn = onOverlayButton;
+  onOverlayButton = function (...args) {
+    if (FE.pendingEnd && !FE.on) { FE.pendingEnd = false; if (typeof sfx === 'function') sfx('button'); finalEndingStart(); return true; }
+    return feBaseBtn.apply(this, args);
   };
 }
 // 回到應變中心時艾德林先說結局的台詞，再接原本要報告的獎金、任務（js/missions.js 的 missionDialogueLines）
@@ -62,14 +76,21 @@ if (typeof missionDialogueLines === 'function') {
 const feReturnLines = () => (typeof dialogueLines === 'function' && dialogueLines((typeof MISSION_BASE !== 'undefined' && MISSION_BASE.briefer) || 'eldrin', 'endingReturn')) || [];
 
 // ---- 開始：搭建車廂畫面 ----
-function finalEndingStart() {
+// 看過結局（T-Pad 的「回憶」可以重看）：記在這台瀏覽器，順便記下那次車廂裡有哪些隊員，重看時照一樣的人
+const FE_SEEN_STORE = 'tudrc_ending_seen_v1';
+function finalEndingSeen() { try { return JSON.parse(localStorage.getItem(FE_SEEN_STORE) || 'null'); } catch (_) { return null; } }
+// replay＝從 T-Pad 回憶重看：演完（或按跳過）就收起來、回到原本的地方，不回應變中心、不跳成就和感謝視窗
+function finalEndingStart(opts = {}) {
   if (FE.on) return;
   if (typeof hideOverlay === 'function') hideOverlay();
   if (typeof exitResultMode === 'function') exitResultMode();
-  const cfg = feCfg();
-  Object.assign(FE, { on: true, t: 0, finishing: false, keys: {}, chatT: 2.5, camX: null, bumps: [], bumpWait: null, last: performance.now() });
+  if (typeof overlay !== 'undefined' && overlay) overlay.style.zIndex = '';   // 結算畫面的高度改回來
+  const cfg = feCfg(), replay = !!opts.replay, seen = finalEndingSeen();
+  Object.assign(FE, { on: true, replay, t: 0, finishing: false, keys: {}, chatT: 2.5, camX: null, bumps: [], bumpWait: null, last: performance.now() });
+  if (replay) { FE.wasPaused = typeof paused !== 'undefined' && paused; if (typeof paused !== 'undefined') paused = true; }   // 重看時後面的遊戲先停住
   feBuildDom();
-  feSetupActors();
+  feSetupActors(replay && seen && Array.isArray(seen.mates) ? seen.mates : null);
+  if (!replay) try { localStorage.setItem(FE_SEEN_STORE, JSON.stringify({ at: Date.now(), mates: FE.mates.map(m => m.type) })); } catch (_) {}
   FE.raf = requestAnimationFrame(feLoop);
   feMusicStart();
   // 列車開走時的黑幕收起來（下面已經是一開始全黑、慢慢淡入的車廂）
@@ -143,7 +164,7 @@ function feStyle() {
 }
 
 // ---- 角色：溫特＋這次出勤的隊員 ----
-function feSetupActors() {
+function feSetupActors(mateTypes) {   // mateTypes：重看時照上次車廂裡的隊員（沒有就用這場最後在場上的）
   const cfg = feCfg();
   FE.seats = [];
   for (let k = 0; k < FE_CAR.cars; k++) for (const b of FE_CAR.benches) for (let i = 0; i < FE_CAR.seatsPerBench; i++)
@@ -155,7 +176,7 @@ function feSetupActors() {
   const p = FE.p = actor(me, typeof playerSprites !== 'undefined' ? playerSprites : null);
   feSit(p, FE.seats[FE_CAR.seatsPerBench + 1]);
   // 隊員：這場最後在場上的哨兵、嚮導（倒下的也一起，回程路上醒過來了）
-  const types = [...new Set((G.towers || []).map(t => t.type))].filter(type => type !== me && typeof sentrySprites !== 'undefined' && sentrySprites[type]
+  const types = [...new Set(mateTypes || (G.towers || []).map(t => t.type))].filter(type => type !== me && typeof sentrySprites !== 'undefined' && sentrySprites[type]
     && typeof CHARACTERS !== 'undefined' && CHARACTERS[type] && ['sentinel', 'guide'].includes(CHARACTERS[type].kind));
   FE.mates = types.map(type => Object.assign(actor(type, sentrySprites[type]), { type, mode: 'stand', t: feRand(2, 8), deck: [] }));
   const nSit = Math.round(FE.mates.length * (cfg.sitRatio ?? .55));
@@ -504,6 +525,12 @@ function feFinish() {
   FE.finishing = true;
   const music = FE.music; FE.music = null;
   feMusicFade(music, 0, 1.4, () => music && music.pause());
+  if (FE.replay) {   // 從 T-Pad 回憶重看：收起來、遊戲接著動
+    feClose();
+    if (typeof paused !== 'undefined') paused = !!FE.wasPaused;
+    if (typeof systemNotice === 'function') systemNotice('……回到了現實');
+    return;
+  }
   const base = typeof MISSION_BASE !== 'undefined' ? MISSION_BASE.map : null;
   if (!base || typeof missionTravel !== 'function' || mapIndexOf(base) < 0) { feClose(); return; }   // 沒有應變中心可回（測試頁）：直接收起來
   if (typeof mapTransitioning !== 'undefined' && mapTransitioning) { setTimeout(() => { FE.finishing = false; feFinish(); }, 300); return; }
