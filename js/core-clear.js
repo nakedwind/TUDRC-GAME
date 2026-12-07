@@ -181,6 +181,7 @@ function addCoreClearChoices() {
     : '還有 <b>' + left + '</b> 隻異質體在這一區。留下來清光，就能<b>徹底控制</b>這一區' + (typeof missionOfMap === 'function' && missionOfMap(MAP && MAP.id) ? '，領到控制獎勵。' : '。') + times;
   box.prepend(note);
   document.getElementById('coreStay')?.remove();
+  if (G.finalFight) return;   // 台北車站大廳（最終關卡）：大廳崩塌、搭列車逃出來了，不能留下來，只有「繼續」（js/final-fight.js）
   const stay = document.createElement('button'); stay.type = 'button'; stay.id = 'coreStay'; stay.className = 'core-stay'; stay.textContent = '留下來繼續探索';
   ok.after(stay);
   if (typeof isNewbieMap === 'function' && isNewbieMap()) {   // 新手區：自己的標題，只留「繼續探索」（沒有「再玩一次」）

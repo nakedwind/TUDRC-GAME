@@ -367,7 +367,9 @@ function showPickupToast(amount) {
   if(pickupToast&&now-pickupToast.at<1800&&box?.contains(pickupToast.el)){
     total+=pickupToast.total;pickupToast.el.remove();
   }
-  const el=showItemPickupNotice({name:'異質碎片',image:'images/碎片鑰匙/anomalous-shard.png'},total);
+  // 提示框顯示合併後的總數，但結算畫面的「本次取得」只加這次撿到的（以前把合併後的總數一直重複加，數字會暴增）
+  if(typeof battleGot==='function')battleGot('異質碎片','images/碎片鑰匙/anomalous-shard.png',amount);
+  const el=showItemPickupNotice({name:'異質碎片',image:'images/碎片鑰匙/anomalous-shard.png'},total,false);
   pickupToast={el,total,at:now};
   // 第一次撿到：跳出說明視窗（js/item-intro.js）
   if(typeof itemIntro==='function')itemIntro({key:'item:anomalous-shard',kindLabel:'素材',name:'異質碎片',image:'images/碎片鑰匙/anomalous-shard.png',tag:'◆ 養成素材',
