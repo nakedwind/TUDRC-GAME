@@ -23,6 +23,7 @@ const BIG_SLIME = applyBossSettings('BIG_SLIME', {
   width: 152,                    // 一開始的寬度（像素；一格＝40）
   stages: 4,                     // 身體有幾種大小（血量照比例切開；最小那種再被打光就分裂成兩隻、核心掉出來）
   minSize: .72,                  // 最小那種的大小（一開始的幾倍）；中間的平均分配。核心照原本大小畫，身體越小核心越從頭頂露出來
+  bossMusic: 0,                  // 1＝打牠時播 BOSS 戰鬥音樂；0＝不播（核心醒來的音樂照常）
   wakeRange: 6,                  // 溫特走到幾格內（看得到）就觸發 BOSS 戰
   coreHp: 1000,                  // 牠包著的核心血量（地圖難度 1；難度越高照比例加）
   half: {                        // 太小時分裂成的兩隻史萊姆（會到處追人）
@@ -34,7 +35,8 @@ const BIG_SLIME = applyBossSettings('BIG_SLIME', {
   },
   split: {                       // 每掉一個階段噴出來的小史萊姆
     count: 3,                    // 一次幾隻
-    speed: 160,                  // 噴出去的速度（像素／秒）
+    size: 1,                     // 大小（一般史萊姆的幾倍；血量、攻擊照一般史萊姆）
+    speed: 220,                  // 噴出去的速度（像素／秒）
     max: 12,                     // 場上牠分裂出來的小史萊姆最多同時幾隻（超過就不再噴）
   },
   slam: {                        // 壓扁震地：有人靠近就用
@@ -154,6 +156,8 @@ function bigSlimeArmor() {
     while (bs.stage < want) bigSlimeShrink(e);
   }
 }
+// 打牠時要不要播 BOSS 戰鬥音樂（js/boss-music.js 看這個）
+const bigSlimeMusicOn = () => !!BIG_SLIME.bossMusic;
 // 分裂出來的史萊姆記下來（核心破掉時一起爆掉）
 function bigSlimeAddKid(k) { if (G.bigSlimeRec) G.bigSlimeRec.kids.push(k); }
 // ---- 縮小一個階段：噴出小史萊姆 ----
@@ -173,7 +177,8 @@ function bigSlimeShrink(e) {
     const a = a0 + i * Math.PI * 2 / count + (Math.random() * 2 - 1) * .3;
     let x = e.x + Math.cos(a) * r, y = e.y + Math.sin(a) * r * .6;
     if (enemyBlocked(x, y)) { x = e.x; y = e.y; }
-    const mini = createMonster(spec, x, y, 'mini');
+    const mini = createMonster(spec, x, y, 'normal');   // 一般史萊姆的血量和大小（太小在暗處看不到、一下就被打掉）
+    const ks = Math.max(.3, P.split.size || 1); mini.drawWidth *= ks; if (mini.drawHeight) mini.drawHeight *= ks; mini.sizeMul = (mini.sizeMul || 1) * ks;
     mini.knockT = .35; mini.knockVX = Math.cos(a) * P.split.speed; mini.knockVY = Math.sin(a) * P.split.speed * .6;
     mini.slimeClock = 0; mini.hitSquashT = .16; mini.slimeLift = 0;
     mini.bsParent = e;

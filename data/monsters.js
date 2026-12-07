@@ -1190,6 +1190,7 @@ const BOSS_SETTINGS_DEFAULT = {
     "width": 152,
     "stages": 4,
     "minSize": 0.72,
+    "bossMusic": 0,
     "wakeRange": 6,
     "coreHp": 1000,
     "half": {
@@ -1201,7 +1202,8 @@ const BOSS_SETTINGS_DEFAULT = {
     },
     "split": {
       "count": 3,
-      "speed": 160,
+      "size": 1,
+      "speed": 220,
       "max": 12
     },
     "slam": {
