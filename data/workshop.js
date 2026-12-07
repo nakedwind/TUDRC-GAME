@@ -446,7 +446,7 @@ const WORKSHOP_CONFIG = {
           "reload": 0.4
         },
         {
-          "reload": 0.3
+          "reload": 0.4
         }
       ],
       "cost": [
