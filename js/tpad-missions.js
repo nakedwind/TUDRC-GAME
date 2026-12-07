@@ -1,7 +1,7 @@
 /* ===== T-Pad 裡的「任務」App（js/tpad.js 會把它畫在平板螢幕裡）=====
-   ・左邊：目前任務小卡＋分類（主線／角色委託／回憶）。
+   ・左邊：目前任務小卡＋分類（主線／應變中心支線／回憶）。
    ・右邊：清單；點一項＝推進到那一項的詳細頁（左上「‹ 返回」回清單），像 iPad 的設定 App。
-   ・T-Pad 只能「看」：出擊、承接委託、領取獎勵還是要到應變中心的作戰桌（js/missions.js、js/quests.js）。
+   ・T-Pad 只能「看」：出擊、退回支線指令要到應變中心的作戰桌；支線由通訊員派發、回報（js/missions.js、js/quests.js）。
    必須在 js/missions.js、js/quests.js 之後載入。
 */
 let mappTab = 'main', mappSel = null;   // mappSel：正在看的那一項（null＝清單）
@@ -16,21 +16,20 @@ const MAPP_SVG = {
 const mappIco = (name, cls) => '<span class="ma-ico ' + cls + '"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + MAPP_SVG[name] + '</svg></span>';
 const mappEsc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const MAPP_MAIN_ICON = { cleared: ['check', 'green'], available: ['flag', 'orange'], locked: ['lock', 'gray'], soon: ['radar', 'blue'] };
-const MAPP_SIDE_CLS = { available: 'blue', active: 'orange', ready: 'green', done: 'gray' };
+const MAPP_SIDE_CLS = { waiting: 'blue', active: 'orange', ready: 'green', done: 'gray' };
 
 function renderMissionApp(el) {
   const mems = typeof memoryQuests === 'function' ? memoryQuests() : [];
-  const quests = typeof SIDE_QUESTS !== 'undefined' ? SIDE_QUESTS : [];
   const ready = typeof readyCount === 'function' ? readyCount() : 0;
   const cleared = MISSIONS.filter(missionCleared).length;
   const hud = (typeof missionHudText === 'function' && missionHudText()) || (document.getElementById('missionText')?.textContent || '');
-  const tabs = [['main', '主線', cleared + '/' + MISSIONS.length, ''], ['side', '角色委託', '', ready ? ready : ''], ['memory', '回憶', mems.length ? String(mems.length) : '', '']];
+  const tabs = [['main', '主線', cleared + '/' + MISSIONS.length, ''], ['side', '支線', '', ready ? ready : ''], ['memory', '回憶', mems.length ? String(mems.length) : '', '']];
   const side = '<nav class="aa-side ma-side"><div class="ma-now"><small>目前任務</small><b>' + mappEsc(hud.replace(/^目前任務：/, '') || '—') + '</b></div>' +
     tabs.map(([k, label, count, badge]) => '<button type="button" class="aa-tab' + (k === mappTab ? ' on' : '') + '" data-mapp-tab="' + k + '"><span>' + label + '</span>' +
       (badge ? '<i class="ma-badge">' + badge + '</i>' : '<em>' + count + '</em>') + '</button>').join('') + '</nav>';
   let main;
   if (mappTab === 'main') main = mappSel ? mainDetail(missionById(mappSel)) : mainList(cleared);
-  else if (mappTab === 'side') main = mappSel ? sideQuestDetail(questById(mappSel)) : sideQuestList(quests);
+  else if (mappTab === 'side') main = mappSel ? sideQuestDetail(questById(mappSel)) : sideQuestList();
   else main = mappSel ? memoryDetail(mems.find(m => m.id === mappSel)) : memoryList(mems);
   el.innerHTML = '<div class="aa ma">' + side + '<main class="aa-main' + (mappSel ? ' ma-push' : '') + '">' + main + '</main></div>';
   el.querySelector('.ma').addEventListener('click', e => {
@@ -75,31 +74,26 @@ function mainDetail(m) {
     mappNote(m.metroOnly && s !== 'locked' ? '🚇 這一區只能' + metroRideHint() : s === 'available' || s === 'cleared' ? '📍 出擊請到應變中心的作戰桌' : s === 'soon' ? '情報收集中，地圖還沒準備好。' : '');
 }
 
-// ---- 角色委託 ----
-function sideQuestList(quests) {
-  const order = { ready: 0, active: 1, available: 2, done: 3 };
-  const list = [...quests].sort((a, b) => order[questStatus(a)] - order[questStatus(b)]);
-  return '<h2 class="aa-title">角色委託</h2><p class="aa-sub">進行中 ' + activeCount() + ' / ' + SIDE_QUEST_RULES.maxActive + '・承接和領取獎勵要到作戰桌</p>' +
+// ---- 應變中心支線 ----
+function sideQuestList() {
+  const list = typeof shownQuests === 'function' ? shownQuests() : [];
+  return '<h2 class="aa-title">應變中心支線</h2><p class="aa-sub">進行中 ' + activeCount() + ' / ' + questMax() + '・回應變中心時由' + mappEsc(questBrieferName()) + '派發、回報</p>' +
     (list.length ? '<div class="aa-list">' + list.map(q => {
-      const s = questStatus(q), p = questState.active[q.id] ?? 0, face = charFace(q.giver);
-      return mappRow(q.id, face ? '<span class="ma-face"><img src="' + face + '" alt=""></span>' : mappIco('flag', 'gray'), mappEsc(q.name), mappEsc(charName(q.giver)) + '的委託',
+      const s = questStatus(q), p = questState.active[q.id] ?? 0;
+      return mappRow(q.id, mappIco('flag', MAPP_SIDE_CLS[s]), mappEsc(q.name), mappEsc(q.from || '應變中心') + '的指令',
         '<em class="ma-pill ' + MAPP_SIDE_CLS[s] + '">' + (s === 'active' ? p + ' / ' + q.goal.count : STATUS_LABEL[s]) + '</em>');
-    }).join('') + '</div>' : mappNote('目前沒有委託。'));
+    }).join('') + '</div>' : mappNote('還沒有支線指令。回到應變中心時，' + mappEsc(questBrieferName()) + '會報告應變中心派下來的任務。'));
 }
 function sideQuestDetail(q) {
-  if (!q) return mappBack('角色委託') + mappNote('找不到這個委託。');
-  const s = questStatus(q), p = Math.min(q.goal.count, questState.active[q.id] ?? (s === 'done' ? q.goal.count : 0)), face = charFace(q.giver);
-  const r = q.reward || {}, rewards = [
-    r.crystals ? '◆ 異質碎片 ×' + r.crystals : '',
-    ...Object.entries(r.items || {}).map(([id, n]) => { const it = itemById(id); return it ? '<img src="' + it.image + '" alt="">' + mappEsc(it.name) + ' ×' + n : ''; }),
-    r.favor ? '💗 ' + mappEsc(charName(q.giver)) + '好感度 +' + r.favor : '',
-  ].filter(Boolean);
-  return mappBack('角色委託') +
-    '<div class="ma-hero">' + (face ? '<span class="ma-face big"><img src="' + face + '" alt=""></span>' : '') + '<div><em class="ma-pill ' + MAPP_SIDE_CLS[s] + '">' + mappEsc(charName(q.giver)) + '的委託・' + STATUS_LABEL[s] + '</em><h2 class="aa-title">' + mappEsc(q.name) + '</h2></div></div>' +
-    '<div class="ma-card ma-quote">「' + mappEsc(s === 'done' || s === 'ready' ? q.thanks || q.ask : q.ask) + '」</div>' +
+  if (!q) return mappBack('應變中心支線') + mappNote('找不到這個指令。');
+  const s = questStatus(q), p = Math.min(q.goal.count, questState.active[q.id] ?? (s === 'done' ? q.goal.count : 0));
+  const rewards = questRewardTags(q, mappEsc);
+  return mappBack('應變中心支線') +
+    '<div class="ma-hero">' + mappIco('flag', MAPP_SIDE_CLS[s] + ' big') + '<div><em class="ma-pill ' + MAPP_SIDE_CLS[s] + '">' + mappEsc(q.from || '應變中心') + '・' + STATUS_LABEL[s] + '</em><h2 class="aa-title">' + mappEsc(q.name) + '</h2></div></div>' +
+    '<div class="ma-card ma-quote">「' + mappEsc(questQuote(q)) + '」</div>' +
     '<h3 class="aa-sec">目標</h3><div class="ma-card ma-goal"><span>' + mappEsc(q.goal.text || '目標') + '</span><b>' + p + ' / ' + q.goal.count + '</b><i class="aa-bar"><u style="width:' + (p / q.goal.count * 100).toFixed(1) + '%"></u></i></div>' +
     (rewards.length ? '<h3 class="aa-sec">獎勵</h3><div class="ma-card ma-rewards">' + rewards.map(x => '<em>' + x + '</em>').join('') + '</div>' : '') +
-    mappNote(s === 'available' ? '📍 到作戰桌承接這個委託' : s === 'ready' ? '✔ 完成了！回作戰桌領取獎勵' : s === 'active' ? '出擊時會自動計算進度' : '已經完成這個委託');
+    mappNote(s === 'ready' ? '✔ 完成了！回應變中心向' + mappEsc(questBrieferName()) + '回報，直接發獎勵' : s === 'active' ? '出擊時會自動計算進度；不想做可以到作戰桌退回' : '已經完成這個指令');
 }
 
 // ---- 回憶 ----

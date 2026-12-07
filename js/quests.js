@@ -1,29 +1,44 @@
 // ============================================================
-//  支線任務（作戰桌的「支線」分頁）
-//  ・角色委託（data/quests.js）：承接 → 出擊時自動算進度 → 回作戰桌領取獎勵。
+//  支線任務：應變中心派發的指令（清單在 data/quests.js，「🏅 獎勵編輯器」的「📋 應變中心支線」改）
+//  ・派發：回到應變中心時，有空的欄位（最多 SIDE_QUEST_RULES.maxActive 個）就由通訊員走過來報告新指令。
+//    照清單順序派；after 那一區控制了才派；退回的指令排到最後，其他都派過了才會再派。
+//  ・進度：出擊時自動算（questEvent）。
+//  ・完成：回到應變中心，通訊員報告完成、直接發獎勵（js/missions.js 的 missionDialogueLines 呼叫 questReportLines）。
+//  ・作戰桌的「支線」分頁、T-Pad 只能看，進行中的可以「退回指令」。
 //  ・回憶任務：拿到某人的第一片回憶碎片後出現「○○的回憶」，顯示碎片進度；集滿拼成鑰匙後提示前往記憶之門。
 //  ・進度存在瀏覽器（localStorage）。
 // ============================================================
 const QUEST_STORE = 'tudrc_quests_v1';
-const questState = { active: {}, done: [], memSeen: [] };   // active：委託 id → 目前進度；done：領過獎勵的；memSeen：出現過的回憶任務（碎片 id）
+// active：指令 id → 目前進度；done：完成回報過的；returned：退回過、還沒重新派的；cooling：這次回基地才退回的（出擊一次之後才會再派）；memSeen：出現過的回憶任務（碎片 id）
+const questState = { active: {}, done: [], returned: [], cooling: [], memSeen: [] };
 try {
   const saved = JSON.parse(localStorage.getItem(QUEST_STORE) || '{}');
   if (saved.active && typeof saved.active === 'object') for (const [id, n] of Object.entries(saved.active)) if (Number.isFinite(n)) questState.active[id] = n;
-  for (const k of ['done', 'memSeen']) if (Array.isArray(saved[k])) questState[k] = saved[k].filter(x => typeof x === 'string');
+  for (const k of ['done', 'returned', 'cooling', 'memSeen']) if (Array.isArray(saved[k])) questState[k] = saved[k].filter(x => typeof x === 'string');
 } catch (_) {}
 function saveQuests() { try { localStorage.setItem(QUEST_STORE, JSON.stringify(questState)); } catch (_) {} }
 
-const questById = id => SIDE_QUESTS.find(q => q.id === id) || null;
+const questList = () => typeof SIDE_QUESTS !== 'undefined' ? SIDE_QUESTS : [];
+const questMax = () => Math.max(1, Number(typeof SIDE_QUEST_RULES !== 'undefined' && SIDE_QUEST_RULES.maxActive) || 3);
+const questById = id => questList().find(q => q.id === id) || null;
 const charName = id => (CHARACTERS[id] && CHARACTERS[id].name) || id;
 const charFace = id => CHARACTERS[id] && CHARACTERS[id].sprite ? memberPortraitPath({ sprite: CHARACTERS[id].sprite }) : '';
-// 委託的狀態：available 可承接、active 進行中、ready 可領獎、done 已完成
+// 指令的狀態：waiting 還沒派、active 進行中、ready 完成待回報、done 已回報
 function questStatus(q) {
   if (questState.done.includes(q.id)) return 'done';
-  if (!(q.id in questState.active)) return 'available';
+  if (!(q.id in questState.active)) return 'waiting';
   return questState.active[q.id] >= q.goal.count ? 'ready' : 'active';
 }
-const activeCount = () => Object.keys(questState.active).length;
-const readyCount = () => SIDE_QUESTS.filter(q => questStatus(q) === 'ready').length;
+const activeCount = () => Object.keys(questState.active).filter(id => questById(id)).length;   // 清單裡已經刪掉的舊指令不佔欄位
+const readyCount = () => questList().filter(q => questStatus(q) === 'ready').length;
+// 這個指令開放派發了沒：after 那一區（data/missions.js 的區域 id）控制了；測試模式全部開放
+const questUnlocked = q => !q.after || !!window.TEST_MODE || (typeof missionById === 'function' && typeof missionCleared === 'function' && missionById(q.after) ? missionCleared(missionById(q.after)) : true);
+// 接下來要派的指令（照清單順序；退回過的排最後）
+function questsToDispatch() {
+  const room = questMax() - activeCount(); if (room <= 0) return [];
+  const can = questList().filter(q => questStatus(q) === 'waiting' && questUnlocked(q) && !questState.cooling.includes(q.id));
+  return [...can.filter(q => !questState.returned.includes(q.id)), ...can.filter(q => questState.returned.includes(q.id))].slice(0, room);
+}
 
 // ---- 回憶任務：碎片 → 角色（data/gifts.js 的 REQUEST_SHARDS 反過來查；精神的碎片是溫特自己）----
 function memoryOwner(shard) {
@@ -45,7 +60,7 @@ function memoryQuests() {
 function questEvent(type, data = {}) {
   if (typeof MAP_SAFE !== 'undefined' && MAP_SAFE) return;
   let changed = false;
-  for (const q of SIDE_QUESTS) {
+  for (const q of questList()) {
     if (questStatus(q) !== 'active') continue;
     const g = q.goal;
     const hit = type === 'kill' ? g.type === 'kill' && (!g.monster || g.monster === data.monster)
@@ -55,68 +70,125 @@ function questEvent(type, data = {}) {
     questState.active[q.id] = Math.min(g.count, questState.active[q.id] + 1);
     changed = true;
     if (questState.active[q.id] >= g.count) {
-      systemNotice('✔ 支線完成：「' + q.name + '」——回作戰桌領取獎勵');
+      systemNotice('✔ 支線完成：「' + q.name + '」——回應變中心向' + questBrieferName() + '回報');
       if (typeof SFX !== 'undefined') SFX.play('achievement', .7, 'quest-done');
     } else systemNotice('支線「' + q.name + '」' + questState.active[q.id] + ' / ' + g.count);
   }
   if (changed) saveQuests();
 }
+const questBrieferName = () => typeof brieferName === 'function' ? brieferName() : '通訊員';
 
-// ---- 承接、放棄、領獎 ----
-// 作戰桌開著時：提示直接出現在作戰桌的標題列上（最上層、不會被作戰桌擋住或糊掉，js/missions.js 的 showBoardToast）；沒開就照常出現在右上角
-const questNotice = (msg, err = false, stack = false) => (typeof missionBoardOpen !== 'undefined' && missionBoardOpen && typeof showBoardToast === 'function') ? showBoardToast(msg, err, stack) : systemNotice(msg, err);
-function acceptQuest(q) {
-  if (questStatus(q) !== 'available') return false;
-  if (activeCount() >= SIDE_QUEST_RULES.maxActive) { sfx('error'); questNotice('進行中的委託已經有 ' + SIDE_QUEST_RULES.maxActive + ' 個了', true); return false; }
-  questState.active[q.id] = 0; saveQuests(); sfx('button');
-  questNotice('承接委託：「' + q.name + '」');
-  return true;
+// 進戰鬥地圖時（js/game.js 的 begin 呼叫 markMissionMapReached）：剛退回的指令可以重新派了
+if (typeof markMissionMapReached === 'function') {
+  const questMapReached = markMissionMapReached;
+  markMissionMapReached = function (mapId) {
+    if (!MAP_SAFE && questState.cooling.length) { questState.cooling = []; saveQuests(); }
+    return questMapReached.apply(this, arguments);
+  };
 }
-function abandonQuest(q) { if (!(q.id in questState.active)) return; delete questState.active[q.id]; saveQuests(); sfx('switch'); questNotice('放棄委託：「' + q.name + '」'); }
-function claimQuest(q) {
-  if (questStatus(q) !== 'ready') return false;
-  delete questState.active[q.id]; questState.done.push(q.id); saveQuests();
+
+// ---- 回到應變中心：通訊員報告（js/missions.js 呼叫）----
+// 有東西要報告：完成待回報的、或有空欄位而且有指令可以派。基地裡才報告（劇情地圖不算）
+const questReportReady = () => typeof MAP_SAFE !== 'undefined' && MAP_SAFE && !(typeof MAP_STORY !== 'undefined' && MAP_STORY)
+  && (readyCount() > 0 || questsToDispatch().length > 0);
+// 台詞裡的代換：{call}＝稱呼部隊長（溫特報告時是「艾德林，」）、{name}＝任務名稱、{count}＝目標數量
+function questFill(q, s) {
+  const call = typeof brieferId === 'function' && brieferId() === 'winter' ? '艾德林，' : '部隊長，';
+  return String(s).replace(/\{call\}/g, call).replace(/\{name\}/g, q.name).replace(/\{count\}/g, q.goal.count);
+}
+const questLinesOf = (q, key, fallback) => {
+  const lines = (Array.isArray(q[key]) ? q[key] : []).filter(s => typeof s === 'string' && s.trim());
+  return (lines.length ? lines : [fallback]).map(s => questFill(q, s));
+};
+const questRewardText = q => {
+  const r = q.reward || {};
+  return [r.money > 0 ? '經費 $' + r.money.toLocaleString() : '', r.crystals > 0 ? '異質碎片 ×' + r.crystals : '',
+    ...Object.entries(r.items || {}).map(([id, n]) => { const it = itemById(id); return it && n > 0 ? it.name + ' ×' + n : ''; })].filter(Boolean).join('、');
+};
+// 發獎勵：經費存進錢包、碎片、物品（拿不下的會跳提示）；回傳拿到了什麼
+function payQuestReward(q) {
   const r = q.reward || {}, got = [];
-  if (r.crystals) { earnCrystals(r.crystals); if (typeof showPickupToast === 'function') showPickupToast(r.crystals); got.push('異質碎片 ×' + r.crystals); }
+  const money = Math.max(0, Math.floor(Number(r.money) || 0)), crystals = Math.max(0, Math.floor(Number(r.crystals) || 0));
+  if (money > 0 && typeof G !== 'undefined' && G) { G.money = (G.money || 0) + money; if (typeof walletSet === 'function') walletSet(G.money); got.push('經費 +$' + money.toLocaleString()); }
+  if (crystals > 0) { earnCrystals(crystals); got.push('異質碎片 ×' + crystals); }
   for (const [id, n] of Object.entries(r.items || {})) {
-    const it = itemById(id); if (!it) continue;
-    const g = supplyGain(id, n); if (g) got.push(it.name + ' ×' + g);   // 持有上限：拿不下的會跳提示
+    const it = itemById(id); if (!it || !(n > 0)) continue;
+    const g = supplyGain(id, n); if (g) got.push(it.name + ' ×' + g);
   }
-  if (r.items && typeof checkMemoryKeys === 'function') setTimeout(checkMemoryKeys, 600);   // 獎勵裡有（舊的）回憶碎片時，換成鑰匙
-  if (r.favor && q.giver) {
-    const before = favorInfo(q.giver);
-    favorPoints[q.giver] = Math.max(0, (favorPoints[q.giver] || 0) + r.favor); got.push(charName(q.giver) + '好感度 +' + r.favor);
-    const after = favorInfo(q.giver);
-    if (after.lv > before.lv) { SFX.play('favorUp', .8, 'favor-up'); questNotice('💗 ' + charName(q.giver) + '：好感度「' + after.name + '」'); }
+  if (r.items && typeof checkMemoryKeys === 'function') setTimeout(checkMemoryKeys, 600);   // 獎勵裡有回憶碎片時，換成鑰匙
+  return got;
+}
+// 通訊員開口報告：先報告完成的（馬上發獎勵），再派新的指令；回傳要說的台詞
+function questReportLines() {
+  const lines = [], got = [];
+  for (const q of questList().filter(q => questStatus(q) === 'ready')) {
+    delete questState.active[q.id]; questState.done.push(q.id);
+    got.push(...payQuestReward(q));
+    const reward = questRewardText(q);
+    lines.push(...questLinesOf(q, 'done', '{call}支線「{name}」完成了，應變中心撥下獎勵' + (reward ? '：' + reward : '') + '。'));
   }
-  SFX.play('crystalGet', .7, 'quest-claim');
-  questNotice('領取獎勵：' + got.join('、'), false, true);   // 跟前面的好感度升級疊在一起顯示
-  if (typeof updateHUD === 'function') updateHUD();
-  return true;
+  const fresh = questsToDispatch();
+  for (const q of fresh) {
+    questState.active[q.id] = 0;
+    questState.returned = questState.returned.filter(id => id !== q.id);
+    lines.push(...questLinesOf(q, 'brief', '{call}應變中心派了新的支線：「{name}」——' + (q.goal.text || '目標') + ' {count}。'));
+  }
+  saveQuests();
+  if (got.length) { if (typeof SFX !== 'undefined') SFX.play('crystalGet', .7, 'quest-claim'); systemNotice('📋 支線獎勵：' + got.join('、')); if (typeof updateHUD === 'function') updateHUD(); }
+  if (fresh.length) systemNotice('📋 新的支線指令：' + fresh.map(q => '「' + q.name + '」').join('、'));
+  return lines;
+}
+
+// ---- 退回指令：作戰桌、T-Pad 都看得到，只有作戰桌能按 ----
+const questNotice = (msg, err = false, stack = false) => (typeof missionBoardOpen !== 'undefined' && missionBoardOpen && typeof showBoardToast === 'function') ? showBoardToast(msg, err, stack) : systemNotice(msg, err);
+function returnQuest(q) {
+  if (questStatus(q) !== 'active') return;
+  delete questState.active[q.id];
+  if (!questState.returned.includes(q.id)) questState.returned.push(q.id);
+  if (!questState.cooling.includes(q.id)) questState.cooling.push(q.id);   // 出擊一次之後才會再派（不然馬上又派回來）
+  saveQuests(); sfx('switch');
+  questNotice('退回指令：「' + q.name + '」——出擊回來後會改派別的');
 }
 
 // ---- 作戰桌「支線」分頁（js/missions.js 的 renderMissionBoard 呼叫）----
 let sideSel = null;
-const STATUS_LABEL = { available: '可承接', active: '進行中', ready: '可領取', done: '已完成' };
+const STATUS_LABEL = { waiting: '待派發', active: '進行中', ready: '完成・待回報', done: '已完成' };
+const questIcon = '<span class="side-face-empty side-face-icon">📋</span>';
 function sideRow(id, face, title, right, cls) {
   return '<button type="button" class="side-row ' + cls + (sideSel === id ? ' sel' : '') + '" data-side="' + id + '">' +
-    (face ? '<img src="' + face + '" alt="">' : '<span class="side-face-empty"></span>') + '<b>' + title + '</b><span>' + right + '</span></button>';
+    (face ? '<img src="' + face + '" alt="">' : questIcon) + '<b>' + title + '</b><span>' + right + '</span></button>';
+}
+// 看得到的指令：派發過的（進行中、待回報、已完成）；還沒派的不顯示
+function shownQuests() {
+  const order = { ready: 0, active: 1, done: 2 };
+  return questList().filter(q => questStatus(q) !== 'waiting').sort((a, b) => order[questStatus(a)] - order[questStatus(b)]);
 }
 function renderSideBoard() {
   const mems = memoryQuests();
-  const order = { ready: 0, active: 1, available: 2, done: 3 };
-  const quests = [...SIDE_QUESTS].sort((a, b) => order[questStatus(a)] - order[questStatus(b)]);
+  const quests = shownQuests();
   const all = [...quests.map(q => q.id), ...mems.map(m => m.id)];
   if (!all.includes(sideSel)) sideSel = all[0] || null;
   const list =
-    '<h4>角色委託 <small>進行中 ' + activeCount() + ' / ' + SIDE_QUEST_RULES.maxActive + '</small></h4>' +
-    quests.map(q => { const s = questStatus(q), p = questState.active[q.id] ?? 0;
-      return sideRow(q.id, charFace(q.giver), q.name, s === 'active' ? p + ' / ' + q.goal.count : STATUS_LABEL[s], s); }).join('') +
+    '<h4>應變中心指令 <small>進行中 ' + activeCount() + ' / ' + questMax() + '</small></h4>' +
+    (quests.length ? quests.map(q => { const s = questStatus(q), p = questState.active[q.id] ?? 0;
+      return sideRow(q.id, '', q.name, s === 'active' ? p + ' / ' + q.goal.count : STATUS_LABEL[s], s); }).join('')
+      : '<p class="side-empty">還沒有支線指令。回到應變中心時，' + questBrieferName() + '會報告應變中心派下來的任務。</p>') +
     '<h4>回憶</h4>' +
     (mems.length ? mems.map(m => sideRow(m.id, charFace(m.owner), m.name, m.hasKey ? '🔑 鑰匙' : '碎片 ' + m.have + ' / ' + m.mk.need, m.hasKey ? 'ready' : 'active')).join('')
       : '<p class="side-empty">拿到回憶碎片後，這裡會出現那個人的回憶。</p>');
   return '<div class="side-list">' + list + '</div><aside class="mission-detail side-detail">' + sideDetail(mems) + '</aside>';
 }
+// 獎勵的小標籤（作戰桌、T-Pad 共用）
+function questRewardTags(q, esc = s => s) {
+  const r = q.reward || {};
+  return [
+    r.money > 0 ? '💰 經費 $' + r.money.toLocaleString() : '',
+    r.crystals > 0 ? '◆ 異質碎片 ×' + r.crystals : '',
+    ...Object.entries(r.items || {}).map(([id, n]) => { const it = itemById(id); return it && n > 0 ? '<img src="' + it.image + '" alt="">' + esc(it.name) + ' ×' + n : ''; }),
+  ].filter(Boolean);
+}
+// 詳細頁的引言：進行中顯示派發時的話，完成後顯示回報時的話
+const questQuote = q => { const s = questStatus(q); return questLinesOf(q, s === 'done' ? 'done' : 'brief', s === 'done' ? '{call}支線「{name}」完成了。' : '{call}應變中心派了新的支線：「{name}」。').join(' '); };
 function sideDetail(mems) {
   const mem = mems.find(m => m.id === sideSel);
   if (mem) {
@@ -129,32 +201,22 @@ function sideDetail(mems) {
         : '集滿 ' + mem.mk.need + ' 片「' + it.name + '」就能拼成鑰匙。<br>目前 ' + mem.have + ' / ' + mem.mk.need + '。<br><small>回憶碎片可以從「今日想吃」委託拿到。</small>') + '</p></div>';
   }
   const q = questById(sideSel);
-  if (!q) return '<div class="mission-detail-main"><p>沒有委託。</p></div>';
+  if (!q) return '<div class="mission-detail-main"><p>還沒有支線指令。</p></div>';
   const s = questStatus(q), p = Math.min(q.goal.count, questState.active[q.id] ?? (s === 'done' ? q.goal.count : 0));
-  const r = q.reward || {}, rewards = [
-    r.crystals ? '◆ 異質碎片 ×' + r.crystals : '',
-    ...Object.entries(r.items || {}).map(([id, n]) => { const it = itemById(id); return it ? '<img src="' + it.image + '" alt="">' + it.name + ' ×' + n : ''; }),
-    r.favor ? '💗 ' + charName(q.giver) + '好感度 +' + r.favor : '',
-  ].filter(Boolean);
-  // side-btn：承接、領獎、放棄、已完成都一樣大（css/style.css 的 .side-btn）
-  // 完成之後：大按鈕是「已完成」，上面多一顆小的「全部拿取」領獎勵（領完變成「已收下」）
-  const btn = s === 'available' ? '<button type="button" class="mission-go side-btn side-accept">承接委託</button>'
-    : s === 'ready' ? '<div class="side-btns"><button type="button" class="mission-go side-claim side-claim-small">全部拿取</button><button type="button" class="mission-go side-btn" disabled>已完成</button></div>'
-    : s === 'active' ? '<button type="button" class="mission-team side-btn side-abandon">放棄委託</button>'
-    : '<div class="side-btns"><button type="button" class="mission-go side-claim-small" disabled>已收下</button><button type="button" class="mission-go side-btn" disabled>已完成</button></div>';
+  const rewards = questRewardTags(q);
+  const btn = s === 'active' ? '<button type="button" class="mission-team side-btn side-return">退回指令</button>'
+    : '<button type="button" class="mission-go side-btn" disabled>' + (s === 'ready' ? '回報' + questBrieferName() + '領獎勵' : '已完成') + '</button>';
   return '<div class="mission-detail-main">' +
-    '<div class="side-giver">' + (charFace(q.giver) ? '<img src="' + charFace(q.giver) + '" alt="">' : '') + '<div><em class="mission-status ' + (s === 'ready' || s === 'available' ? 'available' : s === 'done' ? 'cleared' : '') + '">' + charName(q.giver) + '的委託・' + STATUS_LABEL[s] + '</em><h3>' + q.name + '</h3></div></div>' +
-    '<blockquote class="side-ask">「' + (s === 'done' || s === 'ready' ? q.thanks || q.ask : q.ask) + '」</blockquote>' +
+    '<div class="side-giver"><span class="side-face-icon big">📋</span><div><em class="mission-status ' + (s === 'ready' ? 'available' : s === 'done' ? 'cleared' : '') + '">' + (q.from || '應變中心') + '・' + STATUS_LABEL[s] + '</em><h3>' + q.name + '</h3></div></div>' +
+    '<blockquote class="side-ask">「' + questQuote(q) + '」</blockquote>' +
     '<div class="side-goal"><span>' + (q.goal.text || '目標') + '</span><b>' + p + ' / ' + q.goal.count + '</b><i><u style="width:' + (p / q.goal.count * 100) + '%"></u></i></div>' +
-    '<div class="side-rewards"><span>獎勵</span>' + rewards.map(x => '<em>' + x + '</em>').join('') + '</div></div>' + btn;
+    (rewards.length ? '<div class="side-rewards"><span>獎勵</span>' + rewards.map(x => '<em>' + x + '</em>').join('') + '</div>' : '') + '</div>' + btn;
 }
 // 點「支線」分頁裡的東西（js/missions.js 的面板點擊呼叫）；回傳 true＝這裡處理掉了
 function handleSideBoardClick(e) {
   const row = e.target.closest('[data-side]');
   if (row) { sideSel = row.dataset.side; sfx('blip'); renderMissionBoard(); return true; }
   const q = questById(sideSel);
-  if (e.target.closest('.side-accept') && q) { acceptQuest(q); renderMissionBoard(); return true; }
-  if (e.target.closest('.side-claim') && q) { if (claimQuest(q)) renderMissionBoard(); return true; }
-  if (e.target.closest('.side-abandon') && q) { abandonQuest(q); renderMissionBoard(); return true; }
+  if (e.target.closest('.side-return') && q) { returnQuest(q); renderMissionBoard(); return true; }
   return false;
 }

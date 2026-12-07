@@ -1662,6 +1662,8 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 .side-row:hover { border-color: rgba(255,212,121,.35); background: rgba(52,60,70,.7); }
 .side-row.sel { border-color: #ffd479; box-shadow: 0 0 0 1px rgba(255,212,121,.35); }
 .side-row img, .side-face-empty { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; object-position: 50% 15%; background: radial-gradient(circle at 50% 45%, rgba(255,255,255,.09), rgba(7,10,14,.5) 70%); image-rendering: pixelated; }
+.side-face-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; font-size: 18px; background: radial-gradient(circle at 50% 45%, rgba(255,212,121,.16), rgba(7,10,14,.5) 70%); }   /* 應變中心指令的小圖示（沒有委託人頭像） */
+.side-face-icon.big { flex: none; width: 56px; height: 56px; border-radius: 10px; font-size: 28px; }
 .side-row b { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .side-row span { font-size: 12px; font-weight: 700; color: #9aa6b2; }
 .side-row.ready span { color: #ffd479; } .side-row.active span { color: #8cc7ff; } .side-row.done { opacity: .55; } .side-row.done span { color: #79dbad; }
