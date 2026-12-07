@@ -20,9 +20,9 @@ const BIG_SLIME = applyBossSettings('BIG_SLIME', {
   maps: { map_mvtnqrs7: true },   // 出現在哪幾張地圖（Y25區-地下街）：生在那張地圖上沒有 BOSS 守的核心那裡
   art: 'images/monster/big-slime/big_slime.png',   // 專用的圖（紫黑色；tools/draw-big-slime.py 畫的）
   hp: 3000, rewardMul: 6, crystalMul: 6,   // 以史萊姆（data/monsters.js）的數值為基準；hp：身體的血量（再乘整體難度）
-  width: 190,                    // 一開始的寬度（像素；一格＝40）
-  stages: 3,                     // 身體有幾種大小（血量照比例切開；最小那種再被打光就分裂成兩隻、核心掉出來）
-  minSize: .88,                  // 最小那種的大小（一開始的幾倍）；中間的平均分配。核心照原本大小畫，太小會包不住
+  width: 152,                    // 一開始的寬度（像素；一格＝40）
+  stages: 4,                     // 身體有幾種大小（血量照比例切開；最小那種再被打光就分裂成兩隻、核心掉出來）
+  minSize: .72,                  // 最小那種的大小（一開始的幾倍）；中間的平均分配。核心照原本大小畫，身體越小核心越從頭頂露出來
   wakeRange: 6,                  // 溫特走到幾格內（看得到）就觸發 BOSS 戰
   coreHp: 1000,                  // 牠包著的核心血量（地圖難度 1；難度越高照比例加）
   half: {                        // 太小時分裂成的兩隻史萊姆（會到處追人）
@@ -40,6 +40,8 @@ const BIG_SLIME = applyBossSettings('BIG_SLIME', {
   slam: {                        // 壓扁震地：有人靠近就用
     reach: 2,                    // 離身體邊緣幾格內的人會觸發、會被打到
     windup: 1,                   // 壓扁蓄力幾秒（地上出現紅圈）
+    jumpTime: .5,                // 蓄力完跳起來、在空中幾秒（落地才震）
+    jumpHeight: 70,              // 跳多高（像素）
     cooldown: 3,                 // 震完之後幾秒才會再震
     dmg: 18,                     // 打到溫特的傷害（隊員一樣，再扣防禦）
     knock: 1.6,                  // 把人彈開幾格
@@ -97,7 +99,7 @@ function seedBigSlime() {
   e.deathSound = 'monsterDown';
   e.hideBar = true;   // 頭上的小血條不畫（畫面上方有 BOSS 血條）
   e.bs = { stage: 0, scale: 1, t: 0, home: { x, y }, core, hp0: e.hp,
-    slamCd: 1.5, slamT: 0, spitCd: 2, spitT: 0, spitGoal: null, recoverT: 0, touchCd: new Map() };
+    slamCd: 1.5, slamT: 0, jumpT: 0, spitCd: 2, spitT: 0, spitGoal: null, recoverT: 0, touchCd: new Map() };
   G.bigSlimeRec = { core, kids: [] };   // 牠分裂出來的史萊姆：核心破掉時一起爆掉（BOSS 本體分裂後就不在了，所以另外記）
   bigSlimeApplySize(e, 1);
   G.enemies.push(e);
@@ -158,7 +160,7 @@ function bigSlimeAddKid(k) { if (G.bigSlimeRec) G.bigSlimeRec.kids.push(k); }
 function bigSlimeShrink(e) {
   const bs = e.bs, P = BIG_SLIME;
   bs.stage++;
-  bs.slamT = 0; bs.spitT = 0; bs.spitGoal = null; e.spitWindT = 0; e.spitGoal = null;   // 縮小時打斷蓄力
+  bs.slamT = 0; bs.jumpT = 0; bs.spitT = 0; bs.spitGoal = null; e.spitWindT = 0; e.spitGoal = null;   // 縮小時打斷蓄力
   bs.recoverT = .35;
   // 小史萊姆：往四周噴出去
   const rec = G.bigSlimeRec;
@@ -175,6 +177,7 @@ function bigSlimeShrink(e) {
     mini.knockT = .35; mini.knockVX = Math.cos(a) * P.split.speed; mini.knockVY = Math.sin(a) * P.split.speed * .6;
     mini.slimeClock = 0; mini.hitSquashT = .16; mini.slimeLift = 0;
     mini.bsParent = e;
+    mini.sprite = P.art; mini.tint = null;   // 跟大史萊姆一樣紫黑色（同一張圖，大小照小史萊姆）
     G.enemies.push(mini); bigSlimeAddKid(mini);
   }
   // 表演：黏液噴出、圈圈、震一下
@@ -215,11 +218,18 @@ function stepBigSlime(e, dt) {
     bs.recoverT -= dt;
     const k = Math.max(0, bs.recoverT) / .35;
     sx = 1 - .18 * k; sy = 1 + .25 * k;
+  } else if (bs.jumpT > 0) {   // 跳在空中：往上拉長，落地時壓扁震地
+    bs.jumpT -= dt;
+    const T = Math.max(.05, P.slam.jumpTime), p = 1 - Math.max(0, bs.jumpT) / T;
+    e.slimeLift = Math.sin(Math.PI * p) * P.slam.jumpHeight * bs.scale;
+    const up = Math.cos(Math.PI * p);   // 往上時拉長、往下時也拉長一點，最高點最圓
+    sx = 1 - .12 * Math.abs(up); sy = 1 + .18 * Math.abs(up);
+    if (bs.jumpT <= 0) { e.slimeLift = 0; bigSlimeSlam(e); }
   } else if (bs.slamT > 0) {   // 壓扁蓄力
     bs.slamT -= dt;
     const k = 1 - Math.max(0, bs.slamT) / P.slam.windup;
     sx = 1 + .25 * k; sy = 1 - .3 * k;
-    if (bs.slamT <= 0) bigSlimeSlam(e);
+    if (bs.slamT <= 0) { bs.jumpT = Math.max(.05, P.slam.jumpTime); if (typeof sfxAt === 'function') sfxAt('knock2', e.x, e.y, .5, 'big-slime-jump'); }
   } else if (bs.spitT > 0) {   // 吐酸蓄力
     bs.spitT -= dt;
     const k = 1 - Math.max(0, bs.spitT) / P.spit.windup;
@@ -274,7 +284,7 @@ function bigSlimePickMove(e) {
 // 震地：紅圈裡的人受傷、被彈開
 function bigSlimeSlam(e) {
   const bs = e.bs, P = BIG_SLIME, S = P.slam;
-  bs.slamCd = S.cooldown; bs.recoverT = .35;
+  bs.slamCd = S.cooldown; bs.recoverT = .35; bs.jumpT = 0;
   for (const o of bigSlimeFoes(e)) {
     if (!bigSlimeInSlam(e, o)) continue;
     const d = bsDist(o, e) || 1, ux = (o.x - e.x) / d, uy = (o.y - e.y) / d;
@@ -405,8 +415,8 @@ function drawBigSlimeCore(ctx, e, dx, dy, dw, dh) {
 function drawBigSlimeGround(ctx) {
   for (const e of bigSlimes()) {
     const bs = e.bs;
-    if (!(bs.slamT > 0)) continue;
-    const k = 1 - bs.slamT / BIG_SLIME.slam.windup, R = bigSlimeSlamR(e), y = e.y + 8;
+    if (!(bs.slamT > 0) && !(bs.jumpT > 0)) continue;
+    const k = bs.jumpT > 0 ? 1 : 1 - bs.slamT / BIG_SLIME.slam.windup, R = bigSlimeSlamR(e), y = e.y + 8;
     ctx.save();
     ctx.globalAlpha = .15 + .22 * k; ctx.fillStyle = '#ff4b3a';
     ctx.beginPath(); ctx.ellipse(e.x, y, R * k, R * .6 * k, 0, 0, Math.PI * 2); ctx.fill();

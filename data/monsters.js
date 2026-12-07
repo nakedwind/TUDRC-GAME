@@ -1187,9 +1187,9 @@ const BOSS_SETTINGS_DEFAULT = {
     "hp": 3000,
     "rewardMul": 6,
     "crystalMul": 6,
-    "width": 190,
-    "stages": 3,
-    "minSize": 0.88,
+    "width": 152,
+    "stages": 4,
+    "minSize": 0.72,
     "wakeRange": 6,
     "coreHp": 1000,
     "half": {
@@ -1207,6 +1207,8 @@ const BOSS_SETTINGS_DEFAULT = {
     "slam": {
       "reach": 2,
       "windup": 1,
+      "jumpTime": 0.5,
+      "jumpHeight": 70,
       "cooldown": 3,
       "dmg": 18,
       "knock": 1.6
