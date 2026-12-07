@@ -1,7 +1,7 @@
 /* ===== 🏅 獎勵編輯器裡的「📋 應變中心支線」=====
    編輯 data/quests.js（SIDE_QUEST_RULES、SIDE_QUESTS），遊戲的 js/quests.js 照這份派發、算進度、發獎勵。
    ・清單順序＝派發順序；「開放條件」那一區控制了才會派
-   ・台詞一行一句：派發時、完成回報時通訊員說的話；{call}＝稱呼部隊長、{name}＝任務名稱、{count}＝目標數量
+   ・台詞一行一句：派發時、完成回報時通訊員說的話；{call}＝稱呼溫特（「隊長，」）、{name}＝任務名稱、{count}＝目標數量
    改動會自動暫存在這台瀏覽器（跟專案檔自動合併，js/draft-sync.js），按「💾 存到專案」或「下載 quests.js」才會寫進 data/quests.js。
    必須在 js/reward-editor.js 後面載入（借用它的 $、setStatus）。 */
 const QUEST_EDIT_KEY = 'tudrc_quest_editor_v1';   // 注意：不是遊戲存檔的 tudrc_quests_v1
@@ -204,7 +204,7 @@ function exportQuestSource() {
    ・name：任務名稱；from：派發單位（例如「管理局」「研究組」；圖示和顏色在 SIDE_QUEST_ISSUERS）
    ・after：主線哪一區（data/missions.js 的區域 id）控制之後才派；空白＝一開始就會派
    ・brief：派發時通訊員說的話（一行一句，依序說）；done：完成回報時說的話
-       台詞裡可以寫 {name}＝任務名稱、{count}＝目標數量；稱呼部隊長的地方寫 {call}（溫特報告時自動換成「艾德林」）
+       台詞裡可以寫 {name}＝任務名稱、{count}＝目標數量；稱呼溫特的地方寫 {call}（艾德林報告時是「隊長，」；溫特報告時自動換成「艾德林，」）
        沒寫台詞就用預設的一句
    ・goal：目標
        { type: 'kill', monster: 'slime', count: 10 }      打倒怪物（monster 是怪物 id，data/monsters.js；不寫＝任何怪物）

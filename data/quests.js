@@ -10,7 +10,7 @@
    ・name：任務名稱；from：派發單位（例如「管理局」「研究組」；圖示和顏色在 SIDE_QUEST_ISSUERS）
    ・after：主線哪一區（data/missions.js 的區域 id）控制之後才派；空白＝一開始就會派
    ・brief：派發時通訊員說的話（一行一句，依序說）；done：完成回報時說的話
-       台詞裡可以寫 {name}＝任務名稱、{count}＝目標數量；稱呼部隊長的地方寫 {call}（溫特報告時自動換成「艾德林」）
+       台詞裡可以寫 {name}＝任務名稱、{count}＝目標數量；稱呼溫特的地方寫 {call}（艾德林報告時是「隊長，」；溫特報告時自動換成「艾德林，」）
        沒寫台詞就用預設的一句
    ・goal：目標
        { type: 'kill', monster: 'slime', count: 10 }      打倒怪物（monster 是怪物 id，data/monsters.js；不寫＝任何怪物）

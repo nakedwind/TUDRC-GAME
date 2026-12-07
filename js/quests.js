@@ -113,9 +113,9 @@ if (typeof markMissionMapReached === 'function') {
 // 有東西要報告：完成待回報的、或有空欄位而且有指令可以派。基地裡才報告（劇情地圖不算）
 const questReportReady = () => typeof MAP_SAFE !== 'undefined' && MAP_SAFE && !(typeof MAP_STORY !== 'undefined' && MAP_STORY)
   && (readyCount() > 0 || questsToDispatch().length > 0);
-// 台詞裡的代換：{call}＝稱呼部隊長（溫特報告時是「艾德林，」）、{name}＝任務名稱、{count}＝目標數量
+// 台詞裡的代換：{call}＝稱呼溫特（艾德林叫他「隊長，」；溫特自己報告時是「艾德林，」）、{name}＝任務名稱、{count}＝目標數量
 function questFill(q, s) {
-  const call = typeof brieferId === 'function' && brieferId() === 'winter' ? '艾德林，' : '部隊長，';
+  const call = typeof brieferId === 'function' && brieferId() === 'winter' ? '艾德林，' : '隊長，';
   return String(s).replace(/\{call\}/g, call).replace(/\{name\}/g, q.name).replace(/\{count\}/g, q.goal.count);
 }
 const questLinesOf = (q, key, fallback) => {
