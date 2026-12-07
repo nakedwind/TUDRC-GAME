@@ -66,6 +66,9 @@ const ffEase = k => k * k * (3 - 2 * k);
 // 最終戰的重要音效：照溫特的位置播，不會因為離蛇王遠就聽不到（音檔、音量在音效編輯器改）
 function ffSfx(name, gain = 1, id = '', voice = false) { const p = G && G.player; if (typeof sfxAt === 'function' && p) sfxAt(name, p.x, p.y, gain, id || ('ff-' + name), voice); }   // voice＝用哪隻 BOSS 的嗓音（'FINAL_BOSS'＝蛇王，音效編輯器可調回音）
 let ffAddedWalls = new Set();   // 裂開後加上去的牆（重新開始時要拿掉）
+// 視線、子彈能不能穿過這格（js/maploader.js 的 lineOfSightRaw 呼叫）：裂開後加上去的擋路格是懸崖（高低差），
+// 只擋走路、不擋射擊——站在裂縫下方也打得到高台上的蛇王，隊員也一樣
+function ffSeeThroughCell(c, r) { return ffAddedWalls.size > 0 && ffAddedWalls.has(c + ',' + r); }
 
 // ---- 開局（js/game.js 在 seedFinalStage 之後呼叫）----
 function seedFinalFight() {

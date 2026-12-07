@@ -458,6 +458,7 @@ function lineOfSightRaw(x0, y0, x1, y1) {
       if (!losNoFloors && typeof mrtSeeThroughCell === 'function' && mrtSeeThroughCell(...cellAt(x, y))) continue;
       if (!losNoFloors && typeof tileSeeThroughCell === 'function' && tileSeeThroughCell(...cellAt(x, y))) continue;   // 玻璃月台門這類看得穿的素材（data/tiles.js 的 seeThrough，js/tile-collisions.js）
       if (!losNoFloors && typeof finalPillarSeeThroughCell === 'function' && finalPillarSeeThroughCell(...cellAt(x, y))) continue;   // 最終關卡核心柱的擋路格：子彈打得到柱子（js/final-pillar.js）
+      if (!losNoFloors && typeof ffSeeThroughCell === 'function' && ffSeeThroughCell(...cellAt(x, y))) continue;   // 最終 BOSS 地板裂開後的懸崖擋路格：子彈打得過去（js/final-fight.js）
       if (solidBlocksPoint(x, y)) return false;
     }
     return true;
