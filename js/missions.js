@@ -151,7 +151,10 @@ function payBossBounties() {
     return (lines && lines.length ? lines : [call + '討伐' + b.name + '的特別獎金撥下來了，' + saidOf(b) + '。']).map(fill(b));
   }).concat(zoneLines);
 }
-const missionBriefReady = actor => isBriefer(actor) && (!!briefPending() || bossBountyReady());
+// 有沒有東西要報告：新任務、獎金、應變中心的支線（完成回報或派發新指令，js/quests.js）
+const sideReportReady = () => typeof questReportReady === 'function' && questReportReady();
+const briefAnything = () => !!briefPending() || bossBountyReady() || sideReportReady();
+const missionBriefReady = actor => isBriefer(actor) && briefAnything();
 // 頭上打「！」、回應變中心時走過來報告的那一位：通訊員本人；他住院時改成離作戰桌最近的代報告的人
 const brieferNpc = () => {
   const all = G ? [...(G.npcs || []), ...(G.towers || [])] : [];
@@ -166,9 +169,9 @@ function missionDialogueLines(actor) {
   if (!missionBriefReady(actor)) return null;
   const bounty = bossBountyReady() ? payBossBounties() : [];
   const m = briefPending();
-  if (!m) return bounty;
-  missionState.briefed.push(m.id); saveMissions();
-  return [...bounty, ...briefLines(m)];   // briefPending 已經確認有台詞
+  if (m) { missionState.briefed.push(m.id); saveMissions(); }
+  const side = sideReportReady() ? questReportLines() : [];   // 支線：先報告完成的（發獎勵），再派新指令（js/quests.js）
+  return [...bounty, ...(m ? briefLines(m) : []), ...side];   // briefPending 已經確認有台詞
 }
 
 // ---- 左上角「目前任務」（game.js 的 updateHUD 呼叫）----
@@ -176,6 +179,7 @@ function missionHudText() {
   if (MAP_SAFE) {
     if (bossBountyReady()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽應變中心的其他人代為報告獎金' : '聽' + brieferName() + '報告獎金');
     const m = nextMission();
+    if (!briefPending() && sideReportReady()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽應變中心的其他人代為報告支線' : '聽' + brieferName() + '報告支線');
     if (!m) return '目前任務：Y 區已全部控制';
     if (briefPending()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽應變中心的其他人代為報告下一個任務' : '聽' + brieferName() + '報告下一個任務');
     if (!m.map) return '目前任務：等待「' + m.name + '」的情報';
@@ -258,7 +262,7 @@ function drawMissionMarks(ctx) {
     ctx.restore();
   };
   const ash = brieferNpc();
-  if (ash && (briefPending() || bossBountyReady())) mark(ash.x, ash.y - 70 + bob, '！', '#ffd479');
+  if (ash && briefAnything()) mark(ash.x, ash.y - 70 + bob, '！', '#ffd479');
   else if (nextMission() && nextMission().map && !missionTableNear()) { const t = missionTablePos(); mark(t.x, t.top + 11 + bob, '作戰', '#ffd479', 6); }   // 往下 15px（原本 t.top - 4）、加上向下的小三角形
 }
 
@@ -287,7 +291,7 @@ function returnToBase() {
     const [x, y] = center(ac, ar);
     if (!playerBlocked(x, y)) { G.player.x = x; G.player.y = y; G.player.dir = 'back'; }
     const ash = brieferNpc();
-    if (ash && (briefPending() || bossBountyReady())) {
+    if (ash && briefAnything()) {
       for (const [dc, dr] of [[1, 0], [-1, 0], [2, 0], [-2, 0], [0, 1]]) {
         const [ax, ay] = center(ac + dc, ar + dr);
         if (!playerBlocked(ax, ay)) { ash.x = ax; ash.y = ay; break; }
@@ -310,7 +314,7 @@ function sortieTo(m) {
 // ---- 艾德林帶隊回到應變中心：溫特報告完就換回操作溫特、艾德林歸隊 ----
 // 基地裡隊員的台詞都是對部隊長（溫特）說的，所以艾德林只留到聽完報告；沒有要報告的話，一回來就是溫特（js/game.js 的 syncPlayerCharacter）。
 // 以後補了「艾德林帶隊時」的基地台詞，再改成可以用艾德林在基地走動。
-const leaderWaitingBrief = () => typeof PLAYER_CHARACTER !== 'undefined' && PLAYER_CHARACTER !== 'winter' && onBaseMap() && (!!briefPending() || bossBountyReady());
+const leaderWaitingBrief = () => typeof PLAYER_CHARACTER !== 'undefined' && PLAYER_CHARACTER !== 'winter' && onBaseMap() && briefAnything();
 function afterLeaderBrief(actor) {
   if (PLAYER_CHARACTER === 'winter' || !actor || actorId(actor) !== 'winter' || !onBaseMap() || leaderWaitingBrief()) return;
   setActiveSquad('winter');
@@ -424,7 +428,7 @@ function renderMissionBoard() {
     '<button type="button" role="tab" data-board-tab="side" aria-selected="' + side + '" class="' + (side ? 'on' : '') + '">支線' + (ready ? '<i>' + ready + '</i>' : '') + '</button></nav>';
   missionBoard.innerHTML =
     '<section class="mission-card" role="dialog" aria-modal="true" aria-label="作戰桌">' +
-      '<header class="mission-head"><div class="mission-title"><small>作戰桌</small><div class="mission-title-line"><h2>' + (side ? '委託與回憶' : '攻略 Y 區') + '</h2><p>' + (side ? '承接委託、查看回憶碎片' : '主線任務：依序控制 Y 區的每一區') + '</p></div></div>' + tabs +
+      '<header class="mission-head"><div class="mission-title"><small>作戰桌</small><div class="mission-title-line"><h2>' + (side ? '支線與回憶' : '攻略 Y 區') + '</h2><p>' + (side ? '應變中心派發的支線指令、回憶碎片' : '主線任務：依序控制 Y 區的每一區') + '</p></div></div>' + tabs +
         '<button type="button" class="mission-close" aria-label="關閉（Esc）">×</button></header>' +   // 主線／支線按鈕固定在關閉鈕左邊：切換分頁時不會移動
       (side ? '<div class="mission-body side-body">' + renderSideBoard() + '</div></section>' : ('<div class="mission-body">' +
         '<div class="mission-map"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + lines + '</svg>' + nodes +
@@ -440,7 +444,7 @@ function renderMissionBoard() {
         '</aside>' +
       '</div>' +
     '</section>'));
-  attachBoardToast();   // 提示（承接委託…）放回新的標題列
+  attachBoardToast();   // 提示（退回指令…）放回新的標題列
 }
 // 作戰桌開著時的提示（承接委託、領獎…）：跟開發工坊一樣顯示在標題列正中間、最上層，約 2.2 秒後淡出。
 // stack＝true：短時間內連續好幾則（例如好感度升級＋領獎）疊成好幾行一起顯示；平常新的一則直接換掉舊的（承接後馬上放棄＝只顯示「放棄委託」）。
