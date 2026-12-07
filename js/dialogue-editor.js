@@ -84,8 +84,8 @@ const SITUATIONS = [
     group: '報告任務（通訊員）', key: 'zoneReward_' + m.id, label: '控制獎勵：' + m.name, ordered: true,
     when: '<b>徹底控制</b>「' + m.name + '」（核心全破＋異質體清光）後回到應變中心，他會走過來<b>依序</b>報告（每次徹底控制都會報告，排在特別獎金後面）。<b>{money}</b> 會換成經費、<b>{crystals}</b> 會換成異質碎片（控制好幾次會加總）。金額在 🏅 獎勵編輯器改。沒填就用預設的一句。',
   })),
-  { group: '報告任務（通訊員）', key: 'zoneReward_all', label: '全區控制獎勵', ordered: true,
-    when: '作戰桌上<b>所有區域都控制</b>後回到應變中心，他會報告全區控制獎勵（第一次全部控制時；之後重新部署、再次徹底控制 🏅 獎勵編輯器選的那一區也會再報告）。<b>{money}</b>、<b>{crystals}</b> 會換成經費、異質碎片。金額在 🏅 獎勵編輯器改。沒填就用預設的一句。' },
+  { group: '報告任務（通訊員）', key: 'zoneReward_all', label: '台北車站大廳過關獎勵', ordered: true,
+    when: '每次<b>打完台北車站大廳</b>（🏅 獎勵編輯器選的最後一區）回到應變中心，他會報告過關獎勵（固定金額，每次都給）。<b>{money}</b>、<b>{crystals}</b> 會換成經費、異質碎片。金額在 🏅 獎勵編輯器改。沒填就用預設的一句。' },
   { group: '報告任務（通訊員）', key: 'endingReturn', label: '結局：回到應變中心', ordered: true,
     when: '打倒最終 BOSS、搭列車逃出台北車站大廳、看完工作人員名單後回到應變中心，他會走過來<b>依序</b>說完這幾句（每次看完結局都會說，排在獎金報告前面）。說完後跳出「全部地圖控制成功」成就和感謝視窗（js/final-ending.js）。' },
   // 結局：最終 BOSS 後搭上紅色列車，在車廂裡跑工作人員名單（js/final-ending.js）

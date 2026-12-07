@@ -41,8 +41,8 @@ function cleanRewards(d) {
   const entryFunds = {};
   for (const m of battleMaps()) { const v = (src.entryFunds || {})[m.id] ?? (FILE_REWARDS.entryFunds || {})[m.id] ?? (m.rules && m.rules.money); entryFunds[m.id] = num(v); }
   const zoneIds = new Set((typeof MISSIONS !== 'undefined' ? MISSIONS : []).filter(m => m.map).map(m => m.id));
-  const againZone = typeof a.againZone === 'string' && zoneIds.has(a.againZone) ? a.againZone : '';   // 再次控制這一區也再給全區獎勵（空白＝只給一次）
-  return { bosses, zones, allZones: { money: num(a.money), crystals: num(a.crystals), ...(againZone ? { againZone } : {}) }, entryFunds, party: cleanParty(src.party || FILE_REWARDS.party) };
+  const z = a.zone || a.againZone, zone = typeof z === 'string' && zoneIds.has(z) ? z : 'deep';   // 哪一區有過關獎勵（舊存檔叫 againZone）
+  return { bosses, zones, allZones: { money: num(a.money), crystals: num(a.crystals), zone }, entryFunds, party: cleanParty(src.party || FILE_REWARDS.party) };
 }
 let data = cleanRewards((typeof DraftSync !== 'undefined' && DraftSync.load(REWARD_KEY, FILE_REWARDS, { label: '獎勵' })) || FILE_REWARDS);
 
@@ -73,7 +73,7 @@ function render() {
   const boss = $('bossRows'); boss.replaceChildren();
   for (const b of data.bosses) boss.append(row(b.name, b.id, () => b, (k, v) => { b[k] = v; }));
   const zone = $('zoneRows'); zone.replaceChildren();
-  for (const m of (typeof MISSIONS !== 'undefined' ? MISSIONS : []).filter(m => m.map)) {
+  for (const m of (typeof MISSIONS !== 'undefined' ? MISSIONS : []).filter(m => m.map && m.id !== data.allZones.zone)) {   // 有過關獎勵的那一區不列（只有過關獎勵）
     const get = () => data.zones[m.id] || { money: 0, crystals: 0 };
     zone.append(row(m.name, m.id + (m.metroOnly ? '・搭捷運' : ''), get, (k, v) => { data.zones[m.id] = { ...get(), [k]: v }; }));
   }
@@ -84,12 +84,13 @@ function render() {
     fund.append(row(z ? z.name : m.name, z ? '作戰桌：' + z.name + '（' + m.name + '）' : m.name + '（不在作戰桌上）', () => ({ money: data.entryFunds[m.id] || 0 }), (k, v) => { data.entryFunds[m.id] = v; }, ['money']));
   }
   const all = $('allRows'); all.replaceChildren();
-  all.append(row('全區控制', '作戰桌上所有區域都控制了', () => data.allZones, (k, v) => { data.allZones[k] = v; }));
-  // 重新部署後再次控制哪一區，也再給一次全區控制獎勵
-  const sel = $('allAgain'); sel.replaceChildren(new Option('（不要，只給第一次）', ''));
-  for (const m of (typeof MISSIONS !== 'undefined' ? MISSIONS : []).filter(m => m.map)) sel.add(new Option(m.name, m.id, false, data.allZones.againZone === m.id));
-  sel.value = data.allZones.againZone || '';
-  sel.onchange = () => { if (sel.value) data.allZones.againZone = sel.value; else delete data.allZones.againZone; save(); };
+  const zoneName = id => ((typeof MISSIONS !== 'undefined' ? MISSIONS : []).find(m => m.id === id) || {}).name || id;
+  all.append(row('過關獎勵', '每次打完「' + zoneName(data.allZones.zone) + '」都給', () => data.allZones, (k, v) => { data.allZones[k] = v; }));
+  // 哪一區用這個過關獎勵（這一區就沒有一般的區域控制獎勵）
+  const sel = $('allAgain'); sel.replaceChildren();
+  for (const m of (typeof MISSIONS !== 'undefined' ? MISSIONS : []).filter(m => m.map)) sel.add(new Option(m.name, m.id));
+  sel.value = data.allZones.zone;
+  sel.onchange = () => { data.allZones.zone = sel.value; save(); render(); };
   renderParty();
   renderTotals();
 }
@@ -118,7 +119,7 @@ function renderTotals() {
   const zones = Object.values(data.zones), b = data.bosses, a = [data.allZones];
   const zoneMaps = new Set((typeof MISSIONS !== 'undefined' ? MISSIONS : []).map(m => m.map).filter(Boolean));
   const entry = Object.entries(data.entryFunds).filter(([id]) => zoneMaps.has(id)).reduce((s, [, v]) => s + num(v), 0);
-  $('totals').textContent = '合計（作戰桌各區第一次進入＋BOSS 各打一次＋所有區域＋全區）：經費 $' + (entry + sum(b, 'money') + sum(zones, 'money') + sum(a, 'money')).toLocaleString()
+  $('totals').textContent = '合計（作戰桌各區第一次進入＋BOSS 各打一次＋所有區域＋最後一區過關各一次）：經費 $' + (entry + sum(b, 'money') + sum(zones, 'money') + sum(a, 'money')).toLocaleString()
     + '、異質碎片 ' + (sum(b, 'crystals') + sum(zones, 'crystals') + sum(a, 'crystals')).toLocaleString();
 }
 // 匯出成 data/rewards.js 的內容（遊戲、對話編輯器都讀這份）
@@ -130,7 +131,7 @@ function exportSource() {
     '   ・bosses：BOSS 特別獎金。在任務地圖討伐後，回應變中心由通訊員報告並入帳（每次討伐都給，重新出擊再打倒可以再領；js/missions.js）',
     '       flag＝怪物身上用來認出這隻 BOSS 的標記（程式用，不要改）；台詞在對話編輯器「報告任務」的 bounty_id（{money}＝經費、{crystals}＝碎片）',
     '   ・zones：區域控制獎勵。每次徹底控制都給（核心全破＋異質體全部清光；只打破核心不給；新手區看完救援劇情那次也算），重新出擊再徹底控制一次可以再領；回應變中心由通訊員報告並存進錢包，台詞在對話編輯器「報告任務」的 zoneReward_區域id',
-    '   ・allZones：全區控制獎勵。作戰桌上所有區域都控制了，再多給一次（一樣由通訊員報告，台詞 zoneReward_all）；againZone＝之後重新部署、再次徹底控制這一區也再給一次（沒寫＝只給第一次）',
+    '   ・allZones：最後一區的過關獎勵（zone＝哪一區，預設台北車站大廳 deep）。這一區只有這一個獎勵：每次打完都給固定的金額（不乘難度、不用先控制其他區域），由通訊員報告，台詞 zoneReward_all',
     '   ・entryFunds：第一次進入的作戰經費（地圖 id → 經費）。每張戰鬥地圖第一次進去時撥一次（js/maploader.js 讀；沒寫的地圖才用地圖編輯器「規則」裡舊的經費）',
     '   ・party：慶功宴士氣補助。每次辦完整一場都有（提早結束就沒有），看全場平均滿意程度：由上往下找，到 min（%）以上就發 money，艾德林在結算說 line（{money}＝金額）；js/party.js */',
     'const REWARDS_DATA = {',

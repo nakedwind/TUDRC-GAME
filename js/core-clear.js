@@ -177,7 +177,8 @@ function addCoreClearChoices() {
   const times = b.coreClearTime != null && b.fullControlTime != null && Math.floor(b.fullControlTime) > Math.floor(b.coreClearTime)
     ? '（核心全破 ' + t(b.coreClearTime) + '，徹底控制 ' + t(b.fullControlTime) + '）'   // 留下來清場：兩個時間都列
     : '（用時 ' + t(G.fullControl ? b.fullControlTime : b.coreClearTime) + '）';
-  note.innerHTML = G.fullControl ? '✓ 異質體也全部清除了：<b>' + coreClearMapName() + ' 已徹底控制</b>' + times
+  note.innerHTML = G.finalFight ? '✓ 搭上列車逃出了<b>' + coreClearMapName() + '</b>' + times   // 最終關卡：逃出來就算打完（不能留下來，過關獎勵照給，js/missions.js）
+    : G.fullControl ? '✓ 異質體也全部清除了：<b>' + coreClearMapName() + ' 已徹底控制</b>' + times
     : '還有 <b>' + left + '</b> 隻異質體在這一區。留下來清光，就能<b>徹底控制</b>這一區' + (typeof missionOfMap === 'function' && missionOfMap(MAP && MAP.id) ? '，領到控制獎勵。' : '。') + times;
   box.prepend(note);
   document.getElementById('coreStay')?.remove();
