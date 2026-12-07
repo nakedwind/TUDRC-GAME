@@ -212,7 +212,7 @@ function exportQuestSource() {
        { type: 'breakOre', count: 2 }                      破壞異質礦
        { type: 'breakCore', count: 2 }                     打碎異質核心
        { type: 'winWith', member: 'theonie', count: 1 }    帶某位隊員出擊並打贏（不寫 member＝打贏任何一張戰鬥地圖）
-       { type: 'winWithout', member: 'ball', count: 2 }    不帶某位隊員出擊並打贏
+       { type: 'winWithout', member: 'avaren', count: 2 }  不帶某位隊員出擊並打贏
        { type: 'winAt', mission: 'k56', count: 3 }         在某一區（data/missions.js 的區域 id）打贏
        { type: 'noDown', count: 1 }                        整場沒有隊員倒下並打贏
        { type: 'deliver', item: 'sashimi', count: 5 }      繳交物品（帶在身上回應變中心，回報時從背包扣掉）
