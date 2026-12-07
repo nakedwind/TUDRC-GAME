@@ -446,8 +446,14 @@ const WORKSHOP_CONFIG = {
           "reload": 0.4
         },
         {
-          "reload": 1.3
+          "reload": 0.3
         }
+      ],
+      "cost": [
+        null,
+        null,
+        null,
+        500
       ],
       "iconScale": 110,
       "iconY": 3,
