@@ -77,9 +77,13 @@ function payZoneRewards(m) {
   if (!missionState.zonePaid.includes(m.id)) missionState.zonePaid.push(m.id);   // 控制過的區域（只是紀錄，不會擋下次再領）
   const r = bountyByDifficulty(zoneRewardOf(m.id));
   if (hasReward(r)) { missionState.zoneReward.push(m.id); out.push('控制獎勵：' + rewardText(r.money, r.crystals) + laterBy()); }
-  const all = MISSIONS.filter(x => x.map);   // 作戰桌上的區域都控制了（打破核心就算）：全區控制獎勵（只給一次）
-  if (!missionState.zonePaid.includes('all') && all.length && all.every(missionCleared)) {
-    missionState.zonePaid.push('all');
+  const all = MISSIONS.filter(x => x.map);   // 作戰桌上的區域都控制了（打破核心就算）：全區控制獎勵
+  // 第一次全部控制時給一次；之後只要重新部署、再次徹底控制「againZone」那一區（data/rewards.js，預設台北車站大廳），就再給一次
+  const againZone = (REWARDS_DATA.allZones || {}).againZone;
+  const firstAll = !missionState.zonePaid.includes('all') && all.length && all.every(missionCleared);
+  const againAll = !firstAll && !!againZone && m.id === againZone && missionState.zonePaid.includes('all');
+  if (firstAll || againAll) {
+    if (!missionState.zonePaid.includes('all')) missionState.zonePaid.push('all');
     const a = bountyByDifficulty(zoneRewardOf('all'));
     if (hasReward(a)) { missionState.zoneReward.push('all'); out.push('全區控制獎勵：' + rewardText(a.money, a.crystals) + laterBy()); }
   }
@@ -346,7 +350,7 @@ function missionWinOverlay() {
   // 區域控制獎勵要「徹底控制」（核心全破＋異質體清光）才給：打破核心時剛好也清光了就在這裡給，
   // 還沒清光的話，留下來清光時由 missionFullControlRewards 給（js/core-clear.js 呼叫）
   const full = !!G.fullControl || typeof checkCoreClear !== 'function';   // 沒載入 core-clear.js 的頁面：本來就要清光才會打贏
-  const got = full ? payZoneRewards(m) : [];   // 每次徹底控制都給（＋全區控制獎勵只給一次，data/rewards.js）
+  const got = full ? payZoneRewards(m) : [];   // 每次徹底控制都給（＋全區控制獎勵：第一次全部控制時給，之後再次控制 againZone 那一區也給，data/rewards.js）
   const waiting = !full && !window.TEST_MODE && typeof REWARDS_DATA !== 'undefined' && hasReward(zoneRewardOf(m.id))
     ? '<br>🏅 把剩下的異質體清光（徹底控制），才會有<b>控制獎勵</b>。' : '';
   const next = nextMission();

@@ -40,7 +40,9 @@ function cleanRewards(d) {
   // 第一次進入的作戰經費：每張戰鬥地圖都存（沒填過的用地圖規則裡的舊經費當起始值）
   const entryFunds = {};
   for (const m of battleMaps()) { const v = (src.entryFunds || {})[m.id] ?? (FILE_REWARDS.entryFunds || {})[m.id] ?? (m.rules && m.rules.money); entryFunds[m.id] = num(v); }
-  return { bosses, zones, allZones: { money: num(a.money), crystals: num(a.crystals) }, entryFunds, party: cleanParty(src.party || FILE_REWARDS.party) };
+  const zoneIds = new Set((typeof MISSIONS !== 'undefined' ? MISSIONS : []).filter(m => m.map).map(m => m.id));
+  const againZone = typeof a.againZone === 'string' && zoneIds.has(a.againZone) ? a.againZone : '';   // 再次控制這一區也再給全區獎勵（空白＝只給一次）
+  return { bosses, zones, allZones: { money: num(a.money), crystals: num(a.crystals), ...(againZone ? { againZone } : {}) }, entryFunds, party: cleanParty(src.party || FILE_REWARDS.party) };
 }
 let data = cleanRewards((typeof DraftSync !== 'undefined' && DraftSync.load(REWARD_KEY, FILE_REWARDS, { label: '獎勵' })) || FILE_REWARDS);
 
@@ -83,6 +85,11 @@ function render() {
   }
   const all = $('allRows'); all.replaceChildren();
   all.append(row('全區控制', '作戰桌上所有區域都控制了', () => data.allZones, (k, v) => { data.allZones[k] = v; }));
+  // 重新部署後再次控制哪一區，也再給一次全區控制獎勵
+  const sel = $('allAgain'); sel.replaceChildren(new Option('（不要，只給第一次）', ''));
+  for (const m of (typeof MISSIONS !== 'undefined' ? MISSIONS : []).filter(m => m.map)) sel.add(new Option(m.name, m.id, false, data.allZones.againZone === m.id));
+  sel.value = data.allZones.againZone || '';
+  sel.onchange = () => { if (sel.value) data.allZones.againZone = sel.value; else delete data.allZones.againZone; save(); };
   renderParty();
   renderTotals();
 }
@@ -123,7 +130,7 @@ function exportSource() {
     '   ・bosses：BOSS 特別獎金。在任務地圖討伐後，回應變中心由通訊員報告並入帳（每次討伐都給，重新出擊再打倒可以再領；js/missions.js）',
     '       flag＝怪物身上用來認出這隻 BOSS 的標記（程式用，不要改）；台詞在對話編輯器「報告任務」的 bounty_id（{money}＝經費、{crystals}＝碎片）',
     '   ・zones：區域控制獎勵。每次徹底控制都給（核心全破＋異質體全部清光；只打破核心不給；新手區看完救援劇情那次也算），重新出擊再徹底控制一次可以再領；回應變中心由通訊員報告並存進錢包，台詞在對話編輯器「報告任務」的 zoneReward_區域id',
-    '   ・allZones：全區控制獎勵。作戰桌上所有區域都控制了，再多給一次（只給一次；一樣由通訊員報告，台詞 zoneReward_all）',
+    '   ・allZones：全區控制獎勵。作戰桌上所有區域都控制了，再多給一次（一樣由通訊員報告，台詞 zoneReward_all）；againZone＝之後重新部署、再次徹底控制這一區也再給一次（沒寫＝只給第一次）',
     '   ・entryFunds：第一次進入的作戰經費（地圖 id → 經費）。每張戰鬥地圖第一次進去時撥一次（js/maploader.js 讀；沒寫的地圖才用地圖編輯器「規則」裡舊的經費）',
     '   ・party：慶功宴士氣補助。每次辦完整一場都有（提早結束就沒有），看全場平均滿意程度：由上往下找，到 min（%）以上就發 money，艾德林在結算說 line（{money}＝金額）；js/party.js */',
     'const REWARDS_DATA = {',

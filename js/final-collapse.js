@@ -272,6 +272,18 @@ function finalCollapseStart() {
     if (typeof rockBurstFx === 'function') rockBurstFx(e.x, e.y, { rocks: 3, speed: [30, 90], up: [60, 140], dust: 2, size: .6 });
   }
   G.enemies = (G.enemies || []).filter(e => !e.dead);
+  // 躲起來的也一起壓扁：還關著的順順宮帽（裡面的夯吉寶）、鑽在地底的老鼠
+  // （不清掉的話「還剩幾隻」一直不是 0，搭列車逃走後就不算徹底控制，拿不到區域／全區控制獎勵）
+  for (const cap of G.hangiCaps || []) {
+    if (cap.boss || cap.state !== 'closed') continue;
+    const key = cap.c + ',' + cap.r;
+    if (G.grid[key] && G.grid[key].cap === cap) delete G.grid[key];
+    cap.crushed = true;
+  }
+  if (G.hangiCaps) G.hangiCaps = G.hangiCaps.filter(cap => !cap.crushed);
+  if (!G.hangiSeeded) { G.hangiSeeded = true; G.hangiCaps = G.hangiCaps || []; G.hangiRespawnT = 999; }   // 開場還沒放帽子的話也不要再放了（js/hangi-bao.js）
+  for (const e of G.burrowLurkers || []) { e.dead = true; e.hp = 0; }
+  if (G.burrowLurkers) G.burrowLurkers = [];
   if (typeof addShake === 'function') addShake(18);
   if (typeof sfxAt === 'function' && G.player) sfxAt('bigBoom', G.player.x, G.player.y, 1, 'fc-start');
   if (typeof coreBanner === 'function') coreBanner('大廳要崩塌了', '快逃離台北車站大廳', '#ff8a5a');
