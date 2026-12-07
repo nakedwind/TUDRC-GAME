@@ -90,7 +90,8 @@ function stepVineEnemy(e, dt) {
     if (nav && nav.blocker) enemyAttackObstacle(e, nav.blocker, dt);
     return;
   }
-  // 沒事做：發呆、走走
+  // 沒事做：地圖要怪物去打基地就往基地走（js/enemy-ai.js），不然發呆、走走
+  if (typeof enemyIdleSeekBase === 'function' && enemyIdleSeekBase(e, dt)) { ll.spot = null; return; }
   if (ll.spot) {
     const moved = moveEnemyToward(e, ll.spot, dt * C.wanderSpeedMul);
     if (!moved || Math.hypot(ll.spot.x - e.x, ll.spot.y - e.y) <= 3) { ll.spot = null; ll.wait = llRand(C.idleMin, C.idleMax); }

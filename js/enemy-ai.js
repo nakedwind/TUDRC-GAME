@@ -666,6 +666,19 @@ function enemySeekBase(e, moveDt, dt) {
   } else e.seekStill = 0;
   return true;
 }
+// ---- 有自己行為的怪物（鳥頭人、珍珠小童、夯吉寶、絲瓜小姐、葫蘆猴、人面蝶、金蕉王）閒下來時呼叫 ----
+// 這張地圖要怪物去打基地（地圖編輯器「👾 去打基地的怪物比例」、定時突襲）就往基地走，不在原地閒晃。
+// 回傳 true＝這一幀有在往基地走（呼叫的地方就不要再閒晃）
+function enemyIdleSeekBase(e, moveDt, dt = moveDt) {
+  return enemyWantsBase(e) && enemySeekBase(e, moveDt, dt);
+}
+// 鑽地鼠用：基地離牠最近的那一格（正中間的座標）；這張地圖不用去打基地就回傳 null
+function enemyBaseSpot(e) {
+  if (!enemyWantsBase(e)) return null;
+  const base = G.obstacles.find(o => o.isBase && o.hp > 0); if (!base) return null;
+  const [c, r] = closestObstacleCell(e, base), [x, y] = center(c, r);
+  return { x, y, isBaseSpot: true };
+}
 function chooseDarkWanderCell(e) {
   if (e.squadLeader && typeof squadWanderCell === 'function') { const near = squadWanderCell(e); if (near) return near; }   // 金蕉王的隊員：待在隊長附近（js/golden-banana-king.js）
   const [ec, er] = cellAt(e.x, e.y), choices = [];

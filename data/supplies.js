@@ -14,7 +14,7 @@ const SUPPLIES = [
   //   act：在背包按「使用」或快捷鍵時做什麼（firstaid 急救包、adrenaline 腎上腺素）；note：背包裡的使用說明
   { id:'thermos', name:'杏仁水保溫杯', kind:'medical', use:'sp', restore:70, price:55, special:true, image:'images/裝備/almond-water-thermos.png', desc:'一整杯溫熱的杏仁水，能恢復大量 SP。' },
   // 急救包：後室的店和基地的便利商店都買得到（所以沒有 special）
-  { id:'firstaid', name:'急救包', kind:'medical', act:'firstaid', price:50, image:'images/裝備/first-aid-kit.png', effect:'⛑️ 範圍 HP +25', desc:'站著包紮 2.5 秒，溫特身邊 2.5 格內受傷的人（溫特自己也算）每人補 25 HP。按快捷鍵或在背包按「使用」；走到受傷的隊員旁邊按 F 也可以。救不回已經倒下的隊員（要用異質急救包）。一次用掉一個。' },
+  { id:'firstaid', name:'急救包', kind:'medical', act:'firstaid', price:50, image:'images/裝備/first-aid-kit.png', effect:'⛑️ 範圍 HP +25', desc:'站著包紮 1.5 秒，溫特身邊 2.5 格內受傷的人（溫特自己也算）每人補 25 HP。按快捷鍵或在背包按「使用」；走到受傷的隊員旁邊按 F 也可以。救不回已經倒下的隊員（要用異質急救包）。一次用掉一個。' },
   { id:'anomaly-firstaid', name:'異質急救包', kind:'medical', act:'firstaid', price:150, special:true, image:'images/裝備/first-aid-kit02.png', effect:'✚ 救回倒下的隊友', desc:'能把已經失去戰鬥能力的隊員救回來，救回來時 HP 是 30%。走到倒下的隊員旁邊按 F，或在背包按「使用」救最近的那位。只能在置物櫃裡找到。用掉一個。' },
   { id:'adrenaline', name:'腎上腺素', kind:'medical', act:'adrenaline', price:80, special:true, image:'images/裝備/adrenaline-injector.png', effect:'💉 加速', desc:'注射後一段時間內跑得更快，藥效退了會短暫變慢。用掉一個。' },
   { id:'graffiti', name:'塗鴉筆', kind:'medical', act:'graffiti', price:15, special:true, image:'images/塗鴉筆/pen-black.png', effect:'🖍️ 畫記號', desc:'在牆上、地板或物品上畫一個記號（可以選紅、藍、黑），會一直留在那裡。畫一個用掉一支。' },

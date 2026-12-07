@@ -278,7 +278,8 @@ function mothThink(e, dt) {
     mothFlyToward(e, ox, oy, dt);
     return;
   }
-  // 沒事做：在附近慢慢飄
+  // 沒事做：地圖要怪物去打基地就往基地飛（js/enemy-ai.js），不然在附近慢慢飄
+  if (typeof enemyIdleSeekBase === 'function' && enemyIdleSeekBase(e, dt)) { m.spot = null; return; }
   if (m.spot) {
     if (mothFlyToward(e, m.spot[0], m.spot[1], dt, C.wanderSpeedMul)) { m.spot = null; m.wait = mothRand(C.idleMin, C.idleMax); }
     return;

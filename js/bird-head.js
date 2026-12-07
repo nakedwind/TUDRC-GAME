@@ -194,6 +194,8 @@ function stepChargerEnemy(e, dt) {
     case 'wander': {
       const target = chargerPickTarget(e);
       if (target) { chargerNotice(e, target); return; }
+      if (typeof enemyIdleSeekBase === 'function' && enemyIdleSeekBase(e, dt)) { ch.state = 'wander'; ch.spot = null; ch.t = 1; return; }   // 地圖要怪物去打基地：往基地走（js/enemy-ai.js）
+      if (!ch.spot && ch.state === 'wander') { chargerIdle(e); return; }
       if (ch.state === 'idle') {
         if (ch.t > 0) return;
         const spot = Math.random() < chargerCfg(e).wanderChance && chargerPickWanderSpot(e);

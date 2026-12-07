@@ -79,6 +79,7 @@ function bkHealTargets(e) {
 }
 // 會被金蕉王補血的異質核心：還沒被打掉的（金蕉大王也用這個，js/banana-emperor.js）
 function bkHealCores() {
+  if (G.finalStage) return [];   // 最終關卡（台北車站大廳）：核心的血＝這一波還剩多少時間，不給金蕉王補（不然他會一直站在核心旁邊、波次也拖長）
   return (G.cores || []).filter(c => !c.dead && c.hp > 0 && c.maxhp > 0);
 }
 // ---- 看得到的傷患（最近的那隻，不含自己）----
@@ -229,6 +230,7 @@ function stepHealerEnemy(e, dt) {
     return;
   }
   bk.flee = null;
+  if (typeof enemyIdleSeekBase === 'function' && enemyIdleSeekBase(e, dt)) return;   // 地圖要怪物去打基地：往基地走（隊員會跟著他）
   bkWander(e, dt);
 }
 function bkWander(e, dt) {

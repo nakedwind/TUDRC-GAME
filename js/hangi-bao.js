@@ -277,7 +277,8 @@ function stepBoomerangEnemy(e, dt) {
     if (nav && nav.blocker) enemyAttackObstacle(e, nav.blocker, dt);
     return;
   }
-  // 沒有目標：發呆一下、走到附近
+  // 沒有目標：地圖要怪物去打基地就往基地走（js/enemy-ai.js），不然發呆一下、走到附近
+  if (typeof enemyIdleSeekBase === 'function' && enemyIdleSeekBase(e, dt)) { hb.spot = null; return; }
   if (hb.spot) {
     const moved = moveEnemyToward(e, hb.spot, dt * cfg.wanderSpeedMul);
     if (!moved || Math.hypot(hb.spot.x - e.x, hb.spot.y - e.y) <= 3) { hb.spot = null; hb.wait = hbRand([cfg.idleMin, cfg.idleMax]); }
