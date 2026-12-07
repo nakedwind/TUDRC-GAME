@@ -139,7 +139,7 @@ function payBossBounties() {
   if (shards > 0) earnCrystals(shards);   // 異質碎片
   missionState.bossBounty = []; missionState.zoneReward = []; saveMissions();
   updateHUD(); sfx('blip'); systemNotice('💰 ' + (list.length && zones.length ? '獎金 ' : list.length ? '特別獎金 ' : '控制獎勵 ') + rewardText(total, shards));
-  const call = brieferId() === 'winter' ? '艾德林，' : '部隊長，';
+  const call = brieferId() === 'winter' ? '艾德林，' : '隊長，';   // 艾德林稱呼溫特「隊長」
   const saidOf = b => [b.money > 0 ? b.money + ' 元' : '', b.crystals > 0 ? '異質碎片 ' + b.crystals + ' 個' : ''].filter(Boolean).join('，還有');
   const fill = b => s => s.replace(/\{money\}/g, b.money).replace(/\{crystals\}/g, b.crystals);   // {money}＝經費、{crystals}＝異質碎片
   const zoneLines = zones.flatMap(z => {   // 區域控制獎勵的台詞：對話編輯器「報告任務」的 zoneReward_<區域 id>／zoneReward_all
