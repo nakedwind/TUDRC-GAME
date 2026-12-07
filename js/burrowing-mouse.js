@@ -219,7 +219,9 @@ function stepBurrowLurker(e, dt) {
   const c = validBurrowCfg(e.burrowCfg), b = e.bm;
   b.age += dt; b.cd = Math.max(0, b.cd - dt);
   const guard = typeof frenzyCoreGoal === 'function' ? frenzyCoreGoal(e) : null;
-  const target = burrowMouseTargets(e, c.noticeRange, true)[0] || guard;
+  const near = burrowMouseTargets(e, c.noticeRange, true)[0];
+  // 附近沒人、不用守核心：地圖要怪物去打基地就往基地鑽（js/enemy-ai.js 的 enemyBaseSpot），到了就在營地旁邊冒出來
+  const target = near || guard || (typeof enemyBaseSpot === 'function' ? enemyBaseSpot(e) : null);
   if (b.phase === 'lurk') {
     if (!target || b.age < BURROW_UNDER.lurkPause) return;
     b.dest = burrowMouseDigSpot(e, target);

@@ -118,7 +118,8 @@ function stepShooterEnemy(e, dt) {
     if (nav.blocker) enemyAttackObstacle(e, nav.blocker, dt);
     return;
   }
-  // 沒有目標：發呆一下、慢慢飄到附近
+  // 沒有目標：地圖要怪物去打基地就往基地飄（js/enemy-ai.js），不然發呆一下、慢慢飄到附近
+  if (typeof enemyIdleSeekBase === 'function' && enemyIdleSeekBase(e, dt)) { pk.spot = null; return; }
   if (pk.spot) {
     const moved = moveEnemyToward(e, pk.spot, dt * cfg.wanderSpeedMul);
     if (!moved || Math.hypot(pk.spot.x - e.x, pk.spot.y - e.y) <= 3) { pk.spot = null; pk.wait = cfg.idleMin + Math.random() * (cfg.idleMax - cfg.idleMin); }

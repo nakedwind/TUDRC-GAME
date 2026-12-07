@@ -34,6 +34,10 @@ const FINAL_STAGE = applyBossSettings('FINAL_STAGE', {
   maxEnemies: 50,    // 場上怪物上限（再乘難度的出現量）
   eliteChance: .1,   // 冒出來的怪物有幾成是菁英體（js/elite-mob.js；0.1＝大約每 10 隻 1 隻；平常地圖照怪物編輯器「⭐ 菁英體」的機率）
   spawnRadius: [1, 3],   // 怪物冒在核心旁邊幾格內（最近～最遠）
+  litLight: 1.8,     // 亮著的核心照亮的範圍是平常甦醒核心的幾倍（越大照得越遠、越亮）
+  litGlow: 1,        // 亮著的核心身上的紫色光暈有多濃（畫在黑暗上面，暗處也看得到；0＝不要）
+  edgeGlow: .55,     // 亮著的核心不在畫面裡時，畫面邊緣朝它方向的紫光最濃處（0＝不要；紫色在黑底上比較暗，所以比隊友暴走的紅光 0.3 濃）
+  edgeSize: 320,     // 畫面邊緣紫光的半徑（像素）
 });
 const FS_NO_EARLY = ['milkfish_king'];   // 塔防波次不出的 BOSS
 const fsOn = () => typeof MAP !== 'undefined' && MAP && !MAP_SAFE && !!FINAL_STAGE.maps[MAP.id] && !(typeof practiceOn === 'function' && practiceOn());
@@ -203,12 +207,34 @@ const finalStageMaxEnemies = () => G.finalStage ? Math.max(4, Math.round(FINAL_S
 const fsMmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 // 亮著的核心還剩幾秒（能量÷每秒耗掉的量）
 const fsLitSecs = c => c.hp / (c.maxhp / Math.max(1, FINAL_STAGE.waveTime));
-// 世界裡（js/render.js 呼叫，畫在黑幕上面）：亮核心頭上的剩餘時間、暗核心被打中時的防護罩
+// 亮著的核心照亮範圍要乘幾倍（js/anomalous-core.js 的 coreGlowLights 問這裡）；不是亮著的那顆就是 1
+function finalStageLitLight(c) {
+  const S = G && G.finalStage;
+  return S && !S.woke && c && c.fsState === 'lit' ? Math.max(0, FINAL_STAGE.litLight) : 1;
+}
+// 亮著的核心身上的紫色光暈（畫在黑幕上面，暗處也看得到；一明一暗慢慢脈動）
+function fsDrawLitGlow(ctx, c, now) {
+  const k = Math.max(0, FINAL_STAGE.litGlow); if (!k) return;
+  const lift = typeof coreLift === 'function' ? coreLift(c) : 0, bottom = c.y + 20;
+  const dx = Math.round(c.x - CORE.w / 2), dy = Math.round(bottom - CORE.h - lift), cy = dy + CORE.h * .45;
+  const pulse = .75 + .25 * Math.sin(now * 3 + (c.seed || 0));
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const R = 95 * (.92 + .08 * pulse), g = ctx.createRadialGradient(c.x, cy, 0, c.x, cy, R);
+  g.addColorStop(0, `rgba(200,140,255,${(.5 * k * pulse).toFixed(3)})`);
+  g.addColorStop(.45, `rgba(170,100,255,${(.2 * k * pulse).toFixed(3)})`);
+  g.addColorStop(1, 'rgba(150,80,255,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c.x, cy, R, 0, Math.PI * 2); ctx.fill();
+  const glow = typeof flashSprite === 'function' && typeof coreImg !== 'undefined' && coreImg.complete && coreImg.naturalWidth ? flashSprite(coreImg, '#d9b8ff') : null;
+  if (glow) { ctx.globalAlpha = Math.min(1, k * (.35 + .25 * pulse)); ctx.imageSmoothingEnabled = false; ctx.drawImage(glow, dx, dy, CORE.w, CORE.h); ctx.imageSmoothingEnabled = true; }   // 核心本體也亮起來
+  ctx.restore();
+}
+// 世界裡（js/render.js 呼叫，畫在黑幕上面）：亮核心的光暈、頭上的剩餘時間、暗核心被打中時的防護罩
 function drawFinalStageClocks(ctx) {
   const S = G && G.finalStage; if (!S || S.woke) return;
   const now = performance.now() / 1000;
   for (const c of G.cores) {
     if (c.dead) continue;
+    if (c.fsState === 'lit') fsDrawLitGlow(ctx, c, now);
     if (c.fsState === 'lit') {   // 頭上：⏳ 剩幾秒（血條上面）
       const lift = typeof coreLift === 'function' ? coreLift(c) : 0, y = c.y + 20 - lift - CORE.h - 24, secs = fsLitSecs(c);
       ctx.save();
@@ -232,9 +258,39 @@ function drawFinalStageClocks(ctx) {
     }
   }
 }
+// 亮著的核心不在畫面裡：畫面邊緣朝它的方向亮紫光＋小箭頭（跟隊友暴走的紅光同一種做法，js/berserk-fx.js 的 drawSentryEdgeAlerts）
+function fsDrawEdgeHint(ctx, cv) {
+  const S = G && G.finalStage, c = S && !S.woke && S.lit && !S.lit.dead ? S.lit : null;
+  const A = Math.max(0, FINAL_STAGE.edgeGlow); if (!c || !A) return;
+  const W = cv.width, H = cv.height, now = performance.now() / 1000;
+  const lift = typeof coreLift === 'function' ? coreLift(c) : 0;
+  const sx = (c.x - cam.x) * VIEW_SCALE, sy = (c.y - 30 - lift - cam.y) * VIEW_SCALE, m = 10;
+  if (sx > m && sx < W - m && sy > m && sy < H - m) return;   // 核心就在畫面裡：看得到它在發光，不用提示
+  // 從畫面中心往核心的方向，找到碰到畫面邊緣的那一點
+  const dx = sx - W / 2, dy = sy - H / 2, ang = Math.atan2(dy, dx);
+  const k = Math.min(Math.abs(dx) > 1e-6 ? (W / 2) / Math.abs(dx) : Infinity, Math.abs(dy) > 1e-6 ? (H / 2) / Math.abs(dy) : Infinity);
+  const ex = W / 2 + dx * k, ey = H / 2 + dy * k;
+  const blink = .5 + .5 * Math.sin(now / 1.4 * Math.PI * 2);   // 慢慢一明一暗（約 1.4 秒一次）
+  const R = Math.max(40, FINAL_STAGE.edgeSize), g = ctx.createRadialGradient(ex, ey, 0, ex, ey, R);
+  g.addColorStop(0, `rgba(185,110,255,${(A * (.65 + .35 * blink)).toFixed(3)})`);
+  g.addColorStop(.5, `rgba(160,90,255,${(A * (.25 + .2 * blink)).toFixed(3)})`);
+  g.addColorStop(1, 'rgba(150,80,255,0)');
+  ctx.save(); ctx.fillStyle = g; ctx.fillRect(ex - R, ey - R, R * 2, R * 2);
+  // 小箭頭＋「異質核心」（往內縮一點，才不會貼在邊上被切掉）
+  const inset = 26, ax = Math.max(inset, Math.min(W - inset, ex)), ay = Math.max(inset, Math.min(H - inset, ey));
+  ctx.save(); ctx.translate(ax, ay); ctx.rotate(ang); ctx.globalAlpha = .75 + .25 * blink;
+  ctx.fillStyle = '#c99bff'; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(-6, -9); ctx.lineTo(-2, 0); ctx.lineTo(-6, 9); ctx.closePath(); ctx.stroke(); ctx.fill();
+  ctx.restore();
+  const lx = ax - Math.cos(ang) * 40, ly = ay - Math.sin(ang) * 24;
+  ctx.font = 'bold 13px "Microsoft JhengHei", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.9)'; ctx.strokeText('異質核心', lx, ly); ctx.fillStyle = '#e3c8ff'; ctx.fillText('異質核心', lx, ly);
+  ctx.restore();
+}
 // 畫面上方：倒數和核心狀態（螢幕座標；js/render.js 在基地血條後面呼叫）
 function drawFinalStageHud(ctx, cv) {
   const S = G && G.finalStage; if (!S) return;
+  fsDrawEdgeHint(ctx, cv);
   if (S.woke && G.finalFight && G.finalFight.phase !== 'wait') return;   // BOSS 戰開始：改顯示 BOSS 血條（js/final-fight.js）
   const lit = S.lit && !S.lit.dead ? S.lit : null;
   const text = S.woke ? '⚠ 核心能量全數耗盡'

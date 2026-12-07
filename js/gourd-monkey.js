@@ -179,7 +179,17 @@ function gourdThink(e, dt, moveDt) {
     else if (nav.reached && Math.hypot(core.x - e.x, core.y - e.y) > CELL * 2) { e.coreReturning = false; e.coreGiveUpT = 4 + Math.random() * 2; }   // 走不到（窄道進不去）：先放棄，過一下再試（多等 0～2 秒隨機：大家錯開，不會同一幀一起重找）
     return;
   }
-  // 沒事做：發呆、拖到附近走得到的地方
+  // 沒事做：地圖要怪物去打基地就拖著往基地走（js/enemy-ai.js），不然發呆、拖到附近走得到的地方
+  // （葫蘆猴身體大，用自己的寬路找路 gourdNavigate 走到營地，擋路的建築、營地本身都用泰山壓頂砸；走不到就先閒晃 5 秒再試）
+  g.baseRest = Math.max(0, (g.baseRest || 0) - dt);
+  const base = !C.hunt && !g.baseRest && typeof enemyWantsBase === 'function' && enemyWantsBase(e) ? G.obstacles.find(o => o.isBase && o.hp > 0) : null;
+  if (base) {
+    const [bc, br] = closestObstacleCell(e, base);
+    const nav = gourdNavigate(e, bc, br, moveDt, 'base:' + bc + ',' + br);
+    if (nav.blocker) gourdSmashBlocker(e, nav.blocker);
+    else if (nav.reached) g.baseRest = 5;   // 寬路走不到營地
+    g.spot = null; return;
+  }
   if (g.spot) {
     const nav = gourdNavigate(e, g.spot[0], g.spot[1], moveDt * C.wanderSpeedMul, 'wander:' + g.spot);
     if (nav.reached || nav.blocker) { g.spot = null; g.wait = gmRand(C.idleMin, C.idleMax); }
