@@ -29,7 +29,7 @@ const ammoCrateEmptyIdOf = id => AMMO_CRATE.emptyOf[id] || AMMO_CRATE.files[ammo
 // 營地的彈藥箱（ammo-crate-open-02.png；地圖上放的「彈藥箱（打開）」也算）：按 Space 打開彈藥箱介面（js/camp-supply.js 的 renderCampAmmo）
 const AMMO_REFILL = { ids: ['tile_field_ammo_crate_open', 'tile_mvotgy7w'], file: /(ammo-crate-open-02|Poolcore_ammo-crate-open)\.png$/ };   // 池核版：Poolcore_ammo-crate-open.png
 // 空的彈藥箱：素材庫（data/tiles.js）沒有這張時用這份，編輯器存檔蓋掉素材庫也不會變回關著的圖
-const AMMO_CRATE_EMPTY_TILE = { id: 'tile_field_ammo_crate_empty', name: '彈藥箱（空）', role: 'floor', file: 'images/field-camp/ammo-crate_empty.png', w: 1, h: 1 };
+const AMMO_CRATE_EMPTY_TILE = { id: 'tile_field_ammo_crate_empty', name: '彈藥箱（空）', role: 'floor', file: 'images/field-camp/ammo-crate_empty.png', w: 1, h: 2 };   // 圖是 40×80＝寬 1 格、高 2 格（跟 data/tiles.js 一樣）
 const AMMO_CRATE_EMPTY_FALLBACK = { tile_mvot3dds: { id: 'tile_mvot3dds', name: '池核｜彈藥箱（空）', role: 'floor', file: 'images/Poolcore/Poolcore_field-base-03.png', w: 2, h: 2 } };   // 池核空箱：素材庫裡的 id 不見了也照樣換圖
 
 // 子彈的小圖（data/equipment.js 的 image；沒有圖就用 emoji）
@@ -274,8 +274,27 @@ function useAmmoRefillNearPlayer() {
   if (typeof openCampSupply === 'function') openCampSupply('ammo');
   return true;
 }
-// 開過的關著的彈藥箱畫成空箱（js/maploader.js 會問這裡）；本來就是打開圖的彈藥箱不換圖
+// 營地的補彈藥箱：箱子裡的子彈被拿完了，就畫成空箱（野營版→ammo-crate_empty.png；池核版→Poolcore_field-base-03.png，跟池核打開的箱子同一個箱子、只是沒子彈）
+//   只看戰鬥地圖：基地、訓練室（試用彈藥，永遠拿不完）不換圖。把子彈放回去，箱子就又變回有子彈的圖
+const AMMO_REFILL_EMPTY = { poolcore: 'tile_mvot3dds', field: 'tile_field_ammo_crate_empty' };
+const isAmmoRefillStamp = s => { const t = mapTileById(s.id); return AMMO_REFILL.ids.includes(s.id) || (!!t && AMMO_REFILL.file.test(String(t.file || ''))); };
+function ammoRefillEmptyTile(s) {
+  if (MAP_SAFE || (typeof isPracticeMap === 'function' && isPracticeMap()) || !isAmmoRefillStamp(s)) return null;
+  if (typeof campAmmoData === 'undefined' || typeof campSupplyMapId !== 'function') return null;
+  const box = campAmmoData[campSupplyMapId()] || {};
+  if (Object.values(box).some(n => n > 0)) return null;   // 還有子彈：照原本的圖
+  const t = mapTileById(s.id), poolcore = s.id === 'tile_mvotgy7w' || /Poolcore_/.test(String((t && t.file) || ''));
+  const emptyId = poolcore ? AMMO_REFILL_EMPTY.poolcore : AMMO_REFILL_EMPTY.field;
+  const empty = mapTileById(emptyId) || AMMO_CRATE_EMPTY_FALLBACK[emptyId] || AMMO_CRATE_EMPTY_TILE;
+  // 大張的「彈藥箱（打開）」（ammo-crate-open.png，80×80、箱子比較大）：空箱圖放大一點，看起來才是同一個箱子（不然空了會突然縮小）
+  const k = AMMO_REFILL_EMPTY_SCALE[ammoCrateFileOf(t)];
+  return k ? (ammoRefillBigEmpty[empty.id] || (ammoRefillBigEmpty[empty.id] = { ...empty, id: empty.id + '_big', w: mapTileW(empty) * k, h: mapTileH(empty) * k })) : empty;
+}
+const AMMO_REFILL_EMPTY_SCALE = { 'ammo-crate-open.png': 46 / 36 };   // 圖檔名 → 空箱要放大幾倍（打開圖裡的箱子寬 46 像素、空箱圖裡的箱子寬 36 像素）
+const ammoRefillBigEmpty = {};
+// 開過的關著的彈藥箱畫成空箱（js/maploader.js 會問這裡）；營地的補彈藥箱子彈拿完了也畫成空箱
 function ammoCrateOpenTile(s) {
+  const refillEmpty = ammoRefillEmptyTile(s); if (refillEmpty) return refillEmpty;
   const emptyId = ammoCrateEmptyIdOf(s.id);
   if (!emptyId || !ammoCrateLooted(s)) return null;
   return mapTileById(emptyId) || AMMO_CRATE_EMPTY_FALLBACK[emptyId] || AMMO_CRATE_EMPTY_TILE;
