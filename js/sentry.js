@@ -826,6 +826,9 @@ function moveSentryWithPath(t, targetX, targetY, speed, dt, goalFloor = null) {
   // 「幾乎沒動」也算：斜著往門洞走、身體角擦到門旁的牆時，往前被擋住、橫的只挪得動一點點（每幀不到 0.01 像素），
   // 以前算「有在動」就不靠中間，要慢慢磨好幾秒才轉得過去
   const crawling = Math.hypot(t.x - oldX, t.y - oldY) < step * .25;
+  // 路已經走完、只差最後幾步（目的地貼著牆，身體擠不進那個點）：當作到了，停下來。
+  // 不然下面「先往格子中間靠」會跟「往目的地擠」一幀一幀輪流，人在原地瘋狂左右轉；而且每幀都算有在動，卡住的保護也不會觸發
+  if (!waypoint && (!moved || crawling) && distance > 2) { t.navStall = 0; return true; }
   if ((!moved || crawling) && distance > 2) {
     const [cx, cy] = sentryCellPos(...cellAt(t.x, t.y)), ox = cx - t.x, oy = cy - t.y, od = Math.hypot(ox, oy);
     if (od > .01) {
@@ -1129,7 +1132,11 @@ function updateSentryMain(t, dt) {
       detour = !!t.followDetour;
     } else t.followDetour = false;
     if (ashore || darkAway) detour = true;   // 要上岸：不然游到跟隨範圍內就停在水裡漂著；站在暗處：走到對方身邊 1.5 格（進到溫特的燈光裡）
-    if (!t.leftBehind && (companionDistance > companion.radius || otherFloor || detour || onMovingEscalator(t) || inDoorway)) {   // 還站在手扶梯上：先跟著走下來，不在上面停
+    // 離太遠才開始追；開始追之後要追到比較近（範圍的 85% 以內）才停。
+    // 不然對方（例如阿瓦倫跟的艾德林）一邊走，自己就卡在範圍邊線上：超過一點點就追、回到線內就去閒逛（常常往反方向），一幀一幀輪流，人在原地瘋狂左右轉
+    const tooFar = companionDistance > companion.radius || (t.companionChase && companionDistance > companion.radius * .85);
+    t.companionChase = tooFar;
+    if (!t.leftBehind && (tooFar || otherFloor || detour || onMovingEscalator(t) || inDoorway)) {   // 還站在手扶梯上：先跟著走下來，不在上面停
       t.target = null; t.waitT = 0;
       t.followDark = true;   // 跟著別人走（溫特、或阿瓦倫跟著艾德林）：中間是暗的也照走（溫特身上有燈）；站在門口：門外暗也要走出來，不然會一直堵在門裡
       // 站在門口、對方就在旁邊：直接走到對方站的地方（對方常常就停在門口外面一格，只靠近到一格內的話會停在門裡）；一走出門口就照平常停下來
