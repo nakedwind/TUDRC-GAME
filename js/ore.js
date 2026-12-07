@@ -181,6 +181,9 @@ function updateOre(dt) {
   const p = G.player;
   for (const s of list) {
     s.t += dt; s.spin += dt * 4;
+    // 已經停在地上不動的碎片：不用每幀再檢查牆（地上碎片一多，這裡會佔掉大半時間、遊戲變卡）
+    // 之後有東西推它（給它速度、讓它離地）就自動恢復計算
+    if (s.still) { if (!s.vx && !s.vy && !s.vz && !s.z) continue; s.still = false; }
     if (s.z > 0 || s.vz > 0) {   // 還在空中：拋物線＋落地彈一下
       s.vz -= 620 * dt; s.z += s.vz * dt;
       if (s.z <= 0) { s.z = 0; s.vz = Math.abs(s.vz) > 60 ? -s.vz * .32 : 0; s.vx *= .55; s.vy *= .55; }
@@ -199,6 +202,7 @@ function updateOre(dt) {
     if (px && !blocked(s.x + px * SHARD.slide * dt, s.y)) s.x += px * SHARD.slide * dt;
     if (py && !blocked(s.x, s.y + py * SHARD.slide * dt)) s.y += py * SHARD.slide * dt;
     if (s.z === 0) { s.vx *= Math.pow(.02, dt); s.vy *= Math.pow(.02, dt); }   // 在地上滑一下就停
+    if (s.z === 0 && !s.vz && Math.abs(s.vx) < .5 && Math.abs(s.vy) < .5 && !px && !py) { s.vx = 0; s.vy = 0; s.still = true; }   // 停住、也沒貼著牆：之後跳過
   }
 }
 // 溫特旁邊可以撿的碎片（已經落地、離溫特 SHARD.reach 以內，最近的那顆）：render.js 畫「撿起異質碎片」提示、game.js 按空白鍵撿
@@ -325,18 +329,34 @@ function drawOreShards(ctx) {
 }
 // 碎片一顆一顆跟人物、物件一起照底部 Y 排前後（js/render.js）：不會被「前後深度 0」的樓梯、柱子蓋住
 function oreShardSortables(out) {
-  for (const s of G.oreShards || []) out.push({ floor: looseFloor(s), y: s.y + 2, draw: () => drawOreShard(ctx, s) });
+  for (const s of G.oreShards || []) if (shardInView(s)) out.push({ floor: looseFloor(s), y: s.y + 2, draw: () => drawOreShard(ctx, s) });   // 畫面外的不排、不畫
+}
+// 這顆碎片在不在畫面裡（多留 80 像素邊）：地上碎片一多，畫面外的也照畫會拖慢
+function shardInView(s) {
+  if (typeof cam === 'undefined' || typeof viewW !== 'function') return true;
+  if (typeof bossCinemaActive === 'function' && bossCinemaActive()) return true;   // BOSS 演出時鏡頭會拉遠：全部照畫
+  const pad = 80, vw = viewW(), vh = viewH();   // viewW／viewH：畫面換算成世界座標的大小（js/game.js）
+  return s.x > cam.x - pad && s.x < cam.x + vw + pad && s.y - s.z > cam.y - pad && s.y - s.z < cam.y + vh + pad;
+}
+// 碎片的紫色光暈：先畫好一張小圖重複貼（以前每顆每幀都重新做一次漸層）
+const shardGlowArt = {};
+function shardGlowImg(rare) {
+  const k = rare ? 'rare' : 'normal'; if (shardGlowArt[k]) return shardGlowArt[k];
+  const c = document.createElement('canvas'); c.width = c.height = 26;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(13, 13, 0, 13, 13, 13);
+  gr.addColorStop(0, rare ? 'rgba(240,170,255,.55)' : 'rgba(200,130,255,.45)'); gr.addColorStop(1, 'rgba(180,100,255,0)');
+  g.fillStyle = gr; g.beginPath(); g.arc(13, 13, 13, 0, Math.PI * 2); g.fill();
+  return (shardGlowArt[k] = c);
 }
 function drawOreShard(ctx, s) {
+  if (!shardInView(s)) return;
   const now = performance.now() / 1000;
   {
     const bob = s.z === 0 ? Math.sin(now * 3 + s.spin) * 1.5 : 0;
     const x = s.x, y = s.y - s.z - 6 + bob;
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(s.x, s.y + 2, 6, 2.5, 0, 0, Math.PI * 2); ctx.fill();   // 影子
-    const g = ctx.createRadialGradient(x, y, 0, x, y, 13);   // 光暈
-    g.addColorStop(0, s.rare ? 'rgba(240,170,255,.55)' : 'rgba(200,130,255,.45)'); g.addColorStop(1, 'rgba(180,100,255,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.drawImage(shardGlowImg(s.rare), x - 13, y - 13);   // 光暈
     ctx.translate(x, y); ctx.rotate(Math.sin(s.spin) * .35);
     ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(4, -1); ctx.lineTo(0, 6); ctx.lineTo(-4, -1); ctx.closePath();   // 菱形結晶
     ctx.fillStyle = '#5b2e8c'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = '#140419'; ctx.stroke();
