@@ -2110,8 +2110,8 @@ const BOSS_SETTINGS_DEFAULT = {
       1,
       3
     ],
-    "litLight": 1.8,
-    "litGlow": 1,
+    "litLight": 1.44,
+    "litGlow": 0.8,
     "edgeGlow": 0.55,
     "edgeSize": 320
   },
