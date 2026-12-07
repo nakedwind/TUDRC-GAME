@@ -18,7 +18,7 @@
        { type: 'breakOre', count: 2 }                      破壞異質礦
        { type: 'breakCore', count: 2 }                     打碎異質核心
        { type: 'winWith', member: 'theonie', count: 1 }    帶某位隊員出擊並打贏（不寫 member＝打贏任何一張戰鬥地圖）
-       { type: 'winWithout', member: 'ball', count: 2 }    不帶某位隊員出擊並打贏
+       { type: 'winWithout', member: 'avaren', count: 2 }  不帶某位隊員出擊並打贏
        { type: 'winAt', mission: 'k56', count: 3 }         在某一區（data/missions.js 的區域 id）打贏
        { type: 'noDown', count: 1 }                        整場沒有隊員倒下並打贏
        { type: 'deliver', item: 'sashimi', count: 5 }      繳交物品（帶在身上回應變中心，回報時從背包扣掉）
@@ -61,9 +61,9 @@ const SIDE_QUESTS = [
   },
   {
     "id": "containment-watch", "name": "收容觀察", "from": "管理局", "after": "y1",
-    "brief": ["{call}管理局來了指令……他們要評估「觀察對象」不在場時，部隊的作戰能力。", "這 {count} 場出擊不要帶球球。……他們的說法，我不太喜歡就是了。"],
+    "brief": ["{call}管理局來了指令……他們要評估「觀察對象」不在場時，部隊的作戰能力。", "這 {count} 場出擊不要帶阿瓦倫。……他們到現在還是只叫他「觀察對象」。"],
     "done": ["{call}管理局收到報告了。只回了一句「數據已記錄」。", "……獎勵倒是撥下來了。"],
-    "goal": { "type": "winWithout", "member": "ball", "count": 2, "text": "不帶球球出擊並獲勝" },
+    "goal": { "type": "winWithout", "member": "avaren", "count": 2, "text": "不帶阿瓦倫出擊並獲勝" },
     "reward": { "money": 2500, "crystals": 0, "items": { "anomaly-firstaid": 1 } }
   },
   {
