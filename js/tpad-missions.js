@@ -79,19 +79,19 @@ function sideQuestList() {
   const list = typeof shownQuests === 'function' ? shownQuests() : [];
   return '<h2 class="aa-title">應變中心支線</h2><p class="aa-sub">進行中 ' + activeCount() + ' / ' + questMax() + '・回應變中心時由' + mappEsc(questBrieferName()) + '派發、回報</p>' +
     (list.length ? '<div class="aa-list">' + list.map(q => {
-      const s = questStatus(q), p = questState.active[q.id] ?? 0;
-      return mappRow(q.id, mappIco('flag', MAPP_SIDE_CLS[s]), mappEsc(q.name), mappEsc(q.from || '應變中心') + '的指令',
+      const s = questStatus(q), p = questProgress(q);
+      return mappRow(q.id, mappIco('flag', MAPP_SIDE_CLS[s]), mappEsc(q.name), questIssuer(q).icon + ' ' + mappEsc(q.from || '應變中心') + '的指令',
         '<em class="ma-pill ' + MAPP_SIDE_CLS[s] + '">' + (s === 'active' ? p + ' / ' + q.goal.count : STATUS_LABEL[s]) + '</em>');
     }).join('') + '</div>' : mappNote('還沒有支線指令。回到應變中心時，' + mappEsc(questBrieferName()) + '會報告應變中心派下來的任務。'));
 }
 function sideQuestDetail(q) {
   if (!q) return mappBack('應變中心支線') + mappNote('找不到這個指令。');
-  const s = questStatus(q), p = Math.min(q.goal.count, questState.active[q.id] ?? (s === 'done' ? q.goal.count : 0));
+  const s = questStatus(q), p = questProgress(q);
   const rewards = questRewardTags(q, mappEsc);
   return mappBack('應變中心支線') +
-    '<div class="ma-hero">' + mappIco('flag', MAPP_SIDE_CLS[s] + ' big') + '<div><em class="ma-pill ' + MAPP_SIDE_CLS[s] + '">' + mappEsc(q.from || '應變中心') + '・' + STATUS_LABEL[s] + '</em><h2 class="aa-title">' + mappEsc(q.name) + '</h2></div></div>' +
+    '<div class="ma-hero">' + mappIco('flag', MAPP_SIDE_CLS[s] + ' big') + '<div><em class="ma-pill ' + MAPP_SIDE_CLS[s] + '">' + questIssuer(q).icon + ' ' + mappEsc(q.from || '應變中心') + '・' + STATUS_LABEL[s] + '</em><h2 class="aa-title">' + mappEsc(q.name) + '</h2></div></div>' +
     '<div class="ma-card ma-quote">「' + mappEsc(questQuote(q)) + '」</div>' +
-    '<h3 class="aa-sec">目標</h3><div class="ma-card ma-goal"><span>' + mappEsc(q.goal.text || '目標') + '</span><b>' + p + ' / ' + q.goal.count + '</b><i class="aa-bar"><u style="width:' + (p / q.goal.count * 100).toFixed(1) + '%"></u></i></div>' +
+    '<h3 class="aa-sec">目標</h3><div class="ma-card ma-goal"><span>' + mappEsc(q.goal.text || '目標') + questGoalHint(q) + '</span><b>' + p + ' / ' + q.goal.count + '</b><i class="aa-bar"><u style="width:' + (p / q.goal.count * 100).toFixed(1) + '%"></u></i></div>' +
     (rewards.length ? '<h3 class="aa-sec">獎勵</h3><div class="ma-card ma-rewards">' + rewards.map(x => '<em>' + x + '</em>').join('') + '</div>' : '') +
     mappNote(s === 'ready' ? '✔ 完成了！回應變中心向' + mappEsc(questBrieferName()) + '回報，直接發獎勵' : s === 'active' ? '出擊時會自動計算進度；不想做可以到作戰桌退回' : '已經完成這個指令');
 }

@@ -23,11 +23,22 @@ const questMax = () => Math.max(1, Number(typeof SIDE_QUEST_RULES !== 'undefined
 const questById = id => questList().find(q => q.id === id) || null;
 const charName = id => (CHARACTERS[id] && CHARACTERS[id].name) || id;
 const charFace = id => CHARACTERS[id] && CHARACTERS[id].sprite ? memberPortraitPath({ sprite: CHARACTERS[id].sprite }) : '';
+// 派發單位的圖示和顏色（data/quests.js 的 SIDE_QUEST_ISSUERS；沒列到的單位用📋）
+const questIssuer = q => { const all = typeof SIDE_QUEST_ISSUERS !== 'undefined' ? SIDE_QUEST_ISSUERS : {}; return all[q && q.from] || all['應變中心'] || { icon: '📋', color: '#8fd3ff' }; };
+const questIconHtml = (q, big = false) => { const s = questIssuer(q); return '<span class="side-face-empty side-face-icon' + (big ? ' big' : '') + '" style="--issuer:' + s.color + '" title="' + (q.from || '應變中心') + '">' + s.icon + '</span>'; };
+// 繳交物品的指令：帶在身上的數量就是進度（回報時才扣掉）
+const questHeld = q => Math.max(0, (typeof supplyInventory !== 'undefined' && supplyInventory.get(q.goal.item)) || 0);
+// 目前進度（0～目標數量）
+function questProgress(q) {
+  if (questState.done.includes(q.id)) return q.goal.count;
+  if (!(q.id in questState.active)) return 0;
+  return Math.min(q.goal.count, q.goal.type === 'deliver' ? questHeld(q) : questState.active[q.id]);
+}
 // 指令的狀態：waiting 還沒派、active 進行中、ready 完成待回報、done 已回報
 function questStatus(q) {
   if (questState.done.includes(q.id)) return 'done';
   if (!(q.id in questState.active)) return 'waiting';
-  return questState.active[q.id] >= q.goal.count ? 'ready' : 'active';
+  return questProgress(q) >= q.goal.count ? 'ready' : 'active';
 }
 const activeCount = () => Object.keys(questState.active).filter(id => questById(id)).length;   // 清單裡已經刪掉的舊指令不佔欄位
 const readyCount = () => questList().filter(q => questStatus(q) === 'ready').length;
@@ -57,14 +68,25 @@ function memoryQuests() {
 
 // ---- 進度（遊戲裡發生事情時呼叫）----
 // type：kill（data.monster）、openCap、breakOre、breakCore、win
+// 打贏時（win）一起判斷：winWith 帶某人、winWithout 不帶某人、winAt 在某一區、noDown 整場沒有隊員倒下
+// （繳交物品 deliver 不在這裡算：身上帶的數量就是進度）
+function questWinHit(g) {
+  const team = typeof getTeam === 'function' ? getTeam() : [];
+  if (g.type === 'winWith') return !g.member || team.includes(g.member);
+  if (g.type === 'winWithout') return !g.member || !team.includes(g.member);
+  if (g.type === 'winAt') { const m = typeof missionOfMap === 'function' && typeof MAP !== 'undefined' && MAP ? missionOfMap(MAP.id) : null; return !g.mission || (!!m && m.id === g.mission); }
+  if (g.type === 'noDown') return !(typeof G !== 'undefined' && G && G.battle && G.battle.downed);
+  return false;
+}
 function questEvent(type, data = {}) {
   if (typeof MAP_SAFE !== 'undefined' && MAP_SAFE) return;
   let changed = false;
   for (const q of questList()) {
     if (questStatus(q) !== 'active') continue;
     const g = q.goal;
+    if (g.type === 'deliver') continue;
     const hit = type === 'kill' ? g.type === 'kill' && (!g.monster || g.monster === data.monster)
-      : type === 'win' ? g.type === 'winWith' && (!g.member || getTeam().includes(g.member))
+      : type === 'win' ? questWinHit(g)
       : g.type === type;
     if (!hit) continue;
     questState.active[q.id] = Math.min(g.count, questState.active[q.id] + 1);
@@ -122,6 +144,7 @@ function payQuestReward(q) {
 function questReportLines() {
   const lines = [], got = [];
   for (const q of questList().filter(q => questStatus(q) === 'ready')) {
+    if (q.goal.type === 'deliver') supplyInventory.set(q.goal.item, questHeld(q) - q.goal.count);   // 繳交：從背包扣掉
     delete questState.active[q.id]; questState.done.push(q.id);
     got.push(...payQuestReward(q));
     const reward = questRewardText(q);
@@ -153,10 +176,9 @@ function returnQuest(q) {
 // ---- 作戰桌「支線」分頁（js/missions.js 的 renderMissionBoard 呼叫）----
 let sideSel = null;
 const STATUS_LABEL = { waiting: '待派發', active: '進行中', ready: '完成・待回報', done: '已完成' };
-const questIcon = '<span class="side-face-empty side-face-icon">📋</span>';
-function sideRow(id, face, title, right, cls) {
+function sideRow(id, face, title, right, cls, icon = '') {
   return '<button type="button" class="side-row ' + cls + (sideSel === id ? ' sel' : '') + '" data-side="' + id + '">' +
-    (face ? '<img src="' + face + '" alt="">' : questIcon) + '<b>' + title + '</b><span>' + right + '</span></button>';
+    (face ? '<img src="' + face + '" alt="">' : icon || questIconHtml(null)) + '<b>' + title + '</b><span>' + right + '</span></button>';
 }
 // 看得到的指令：派發過的（進行中、待回報、已完成）；還沒派的不顯示
 function shownQuests() {
@@ -170,8 +192,8 @@ function renderSideBoard() {
   if (!all.includes(sideSel)) sideSel = all[0] || null;
   const list =
     '<h4>應變中心指令 <small>進行中 ' + activeCount() + ' / ' + questMax() + '</small></h4>' +
-    (quests.length ? quests.map(q => { const s = questStatus(q), p = questState.active[q.id] ?? 0;
-      return sideRow(q.id, '', q.name, s === 'active' ? p + ' / ' + q.goal.count : STATUS_LABEL[s], s); }).join('')
+    (quests.length ? quests.map(q => { const s = questStatus(q), p = questProgress(q);
+      return sideRow(q.id, '', q.name, s === 'active' ? p + ' / ' + q.goal.count : STATUS_LABEL[s], s, questIconHtml(q)); }).join('')
       : '<p class="side-empty">還沒有支線指令。回到應變中心時，' + questBrieferName() + '會報告應變中心派下來的任務。</p>') +
     '<h4>回憶</h4>' +
     (mems.length ? mems.map(m => sideRow(m.id, charFace(m.owner), m.name, m.hasKey ? '🔑 鑰匙' : '碎片 ' + m.have + ' / ' + m.mk.need, m.hasKey ? 'ready' : 'active')).join('')
@@ -202,16 +224,19 @@ function sideDetail(mems) {
   }
   const q = questById(sideSel);
   if (!q) return '<div class="mission-detail-main"><p>還沒有支線指令。</p></div>';
-  const s = questStatus(q), p = Math.min(q.goal.count, questState.active[q.id] ?? (s === 'done' ? q.goal.count : 0));
+  const s = questStatus(q), p = questProgress(q);
   const rewards = questRewardTags(q);
   const btn = s === 'active' ? '<button type="button" class="mission-team side-btn side-return">退回指令</button>'
     : '<button type="button" class="mission-go side-btn" disabled>' + (s === 'ready' ? '回報' + questBrieferName() + '領獎勵' : '已完成') + '</button>';
   return '<div class="mission-detail-main">' +
-    '<div class="side-giver"><span class="side-face-icon big">📋</span><div><em class="mission-status ' + (s === 'ready' ? 'available' : s === 'done' ? 'cleared' : '') + '">' + (q.from || '應變中心') + '・' + STATUS_LABEL[s] + '</em><h3>' + q.name + '</h3></div></div>' +
+    '<div class="side-giver">' + questIconHtml(q, true) + '<div><em class="mission-status ' + (s === 'ready' ? 'available' : s === 'done' ? 'cleared' : '') + '">' + (q.from || '應變中心') + '・' + STATUS_LABEL[s] + '</em><h3>' + q.name + '</h3></div></div>' +
     '<blockquote class="side-ask">「' + questQuote(q) + '」</blockquote>' +
-    '<div class="side-goal"><span>' + (q.goal.text || '目標') + '</span><b>' + p + ' / ' + q.goal.count + '</b><i><u style="width:' + (p / q.goal.count * 100) + '%"></u></i></div>' +
+    '<div class="side-goal"><span>' + (q.goal.text || '目標') + questGoalHint(q) + '</span><b>' + p + ' / ' + q.goal.count + '</b><i><u style="width:' + (p / q.goal.count * 100) + '%"></u></i></div>' +
     (rewards.length ? '<div class="side-rewards"><span>獎勵</span>' + rewards.map(x => '<em>' + x + '</em>').join('') + '</div>' : '') + '</div>' + btn;
 }
+// 目標文字後面的小提示（作戰桌、T-Pad 共用）
+const questGoalHint = q => q.goal.type === 'deliver' && questStatus(q) !== 'done' ? '<small class="side-hint">（帶在身上回應變中心，回報時交出）</small>'
+  : q.goal.type === 'noDown' && questStatus(q) === 'active' ? '<small class="side-hint">（整場沒有隊員倒下並獲勝）</small>' : '';
 // 點「支線」分頁裡的東西（js/missions.js 的面板點擊呼叫）；回傳 true＝這裡處理掉了
 function handleSideBoardClick(e) {
   const row = e.target.closest('[data-side]');

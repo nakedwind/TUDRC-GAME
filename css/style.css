@@ -1664,6 +1664,8 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 .side-row img, .side-face-empty { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; object-position: 50% 15%; background: radial-gradient(circle at 50% 45%, rgba(255,255,255,.09), rgba(7,10,14,.5) 70%); image-rendering: pixelated; }
 .side-face-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; font-size: 18px; background: radial-gradient(circle at 50% 45%, rgba(255,212,121,.16), rgba(7,10,14,.5) 70%); }   /* 應變中心指令的小圖示（沒有委託人頭像） */
 .side-face-icon.big { flex: none; width: 56px; height: 56px; border-radius: 10px; font-size: 28px; }
+.side-face-icon[style*="--issuer"] { background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--issuer) 30%, transparent), rgba(7,10,14,.55) 72%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--issuer) 55%, transparent); }   /* 派發單位的顏色（data/quests.js 的 SIDE_QUEST_ISSUERS） */
+.side-hint { display: block; font-size: 11px; opacity: .7; font-weight: normal; }   /* 支線目標下面的小提示（繳交物品、無人倒下） */
 .side-row b { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .side-row span { font-size: 12px; font-weight: 700; color: #9aa6b2; }
 .side-row.ready span { color: #ffd479; } .side-row.active span { color: #8cc7ff; } .side-row.done { opacity: .55; } .side-row.done span { color: #79dbad; }

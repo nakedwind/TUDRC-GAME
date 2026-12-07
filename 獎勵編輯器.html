@@ -23,6 +23,11 @@
   #status { min-height:22px; color:#84ddbd; margin:10px 0 0 } #totals { color:#ffd479; margin-top:8px }
   .q-top label { color:#aebccc } .q-top input { width:64px; text-align:right }
   #questProblems { color:#ffb4b4; margin:10px 0 0; line-height:1.6 }
+  .q-issuers { margin-top:12px; color:#aebccc } .q-issuers summary { cursor:pointer }
+  #questIssuers { display:flex; flex-direction:column; gap:6px; margin:8px 0 }
+  .q-iss { display:flex; gap:6px; align-items:center } .q-iss input { background:#121a23; color:#f3f6fb; border:1px solid #52677d; border-radius:7px; padding:5px 8px; font:inherit }
+  .q-iss input[data-k=name] { width:140px } .q-iss input[data-k=icon] { width:56px; text-align:center } .q-iss input[type=color] { width:44px; padding:2px } .q-iss button { padding:4px 8px }
+  .q-badge { display:inline-grid; place-items:center; width:26px; height:26px; border-radius:7px; font-size:15px }
   #questList { display:flex; flex-direction:column; gap:8px; margin-top:12px }
   .q-card { border:1px solid #33465b; border-radius:10px; background:#17202a }
   .q-card.open { border-color:#64b6bd }
@@ -80,6 +85,7 @@
       <button id="questDownload">下載 quests.js</button>
       <button id="questReload">從檔案重新載入</button>
     </div>
+    <details class="q-issuers"><summary>派發單位（圖示、顏色）</summary><small class="note">作戰桌、T-Pad 上每個支線前面的小圖示；下面「派發單位」可以從這裡選，也可以打新的名字（沒列在這裡的用📋）。</small><div id="questIssuers"></div><button type="button" id="questIssuerAdd">＋ 加單位</button></details>
     <div id="questProblems"></div>
     <div id="questList"></div>
   </section>
@@ -87,13 +93,13 @@
   <script src="data/characters.js?v=redult5-20261203"></script>   <!-- 支線：帶哪位隊員 -->
   <script src="data/monsters.js?v=deathlong1-20261207"></script>   <!-- 支線：打倒哪種怪物 -->
   <script src="data/items.js?v=ffore1-20261206"></script><script src="data/supplies.js?v=sortie1-20261204"></script>   <!-- 支線：物品獎勵 -->
-  <script src="data/quests.js?v=dispatch1-20261207"></script>   <!-- 目前存在檔案裡的支線 -->
+  <script src="data/quests.js?v=issuer1-20261207"></script>   <!-- 目前存在檔案裡的支線 -->
   <script src="data/maps.js?v=g11shift-20261203"></script>   <!-- 戰鬥地圖（第一次進入的經費每張一列） -->
   <script src="data/rewards.js?v=partyfull-20261204"></script>    <!-- 目前存在檔案裡的獎勵 -->
   <script src="js/draft-sync.js?v=listpick-20261203"></script>   <!-- 編輯器暫存和專案檔自動合併（多人協作不掉資料） -->
   <script src="js/sfx.js?v=pff1-20261207"></script><script src="js/ui-feedback.js"></script>
   <script src="js/reward-editor.js?v=partyfull-20261204"></script>
-  <script src="js/quest-editor.js?v=dispatch1-20261207"></script>   <!-- 📋 應變中心支線（data/quests.js） -->
+  <script src="js/quest-editor.js?v=issuer2-20261207"></script>   <!-- 📋 應變中心支線（data/quests.js） -->
   <script src="js/project-save.js?v=savepath-20261207"></script>   <!-- 一鍵存到專案 -->
   <script>ProjectSave.attach({ after: ['download'], files: [{ path: 'data/rewards.js', label: '獎勵', text: () => exportSource() }, { path: 'data/quests.js', label: '支線', text: () => exportQuestSource() }], status: (m, e) => setStatus(m, e) });</script>
   <script src="js/editor-nav.js?v=fedit1-20261206"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
