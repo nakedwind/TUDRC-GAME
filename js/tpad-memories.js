@@ -41,7 +41,13 @@ function memoryEntries() {
   // 同一段劇情在好幾扇門：只要解開過一扇就算可以看，清單裡只留一筆
   const seen = new Map();
   for (const e of list) { const k = e.scene || e.id, old = seen.get(k); if (!old || (e.state === 'open' && old.state !== 'open')) seen.set(k, e); }
-  return [...seen.values(), ...giftEntries()];
+  return [...seen.values(), ...giftEntries(), ...endingEntries()];
+}
+// 結局（js/final-ending.js 的車廂＋工作人員名單）：打倒最終 BOSS、搭上列車看過一次之後就可以在這裡重看
+function endingEntries() {
+  if (typeof finalEndingStart !== 'function') return [];
+  const seen = typeof finalEndingSeen === 'function' && finalEndingSeen();
+  return [{ id: 'end', ending: true, owner: 'winter', title: '回程的列車', data: { title: '回程的列車', subtitle: '打倒最終 BOSS 之後，搭上紅色列車回應變中心（工作人員名單）' }, state: seen ? 'open' : 'closed' }];
 }
 // 電腦桌面上的禮物（只列有「限時／指定色數」說明、而且劇情存在的；給JJ的禮物照舊只在電腦上看）
 function giftEntries() {
@@ -59,7 +65,7 @@ function mmSub(e) {
   if (e.state === 'open') return mappEsc(e.data.subtitle || '');
   if (e.state === 'key') return e.noDoor ? '已拿到鑰匙・記憶之門還沒開放' : '到「' + mappEsc(e.mapName) + '」找記憶之門';
   if (e.state === 'shards') return '回憶碎片 ' + e.have + ' / ' + e.mk.need;
-  if (e.state === 'closed') return '這段回憶還沒有開放';
+  if (e.state === 'closed') return e.ending ? '打倒最終 BOSS、逃出台北車站大廳之後解鎖' : '這段回憶還沒有開放';
   if (e.state === 'gift') return '2F應變中心的電腦上有一份「' + mappEsc(e.gift.name) + '」';
   return '還沒拿到回憶鑰匙';
 }
@@ -88,7 +94,7 @@ function mmList(list) {
   return '<h2 class="aa-title">' + title + '</h2><p class="aa-sub">用回憶鑰匙打開記憶之門，看過的回憶都可以在這裡重看</p>' +
     (list.length ? '<div class="aa-list">' + list.map(e => {
       const [label, cls] = MM_STATE[e.state];
-      return mappRow(e.id, mmFace(e), '<small class="mm-who">' + mappEsc(e.gift ? '🎁 禮物' : charName(e.owner) + '篇') + '</small>' + mappEsc(mmName(e)), mmSub(e),
+      return mappRow(e.id, mmFace(e), '<small class="mm-who">' + mappEsc(e.ending ? '🎬 結局' : e.gift ? '🎁 禮物' : charName(e.owner) + '篇') + '</small>' + mappEsc(mmName(e)), mmSub(e),
         e.state === 'open' ? '<em class="ma-pill green">▶ 播放</em>' : '<em class="ma-pill ' + cls + '">' + label + '</em>');
     }).join('') + '</div>'
       : mappNote(mmTab === 'open' ? '還沒有解開任何記憶之門。' : '全部的回憶都解鎖了！'));
@@ -96,8 +102,11 @@ function mmList(list) {
 function mmDetail(e) {
   if (!e) return mappBack('回憶') + mappNote('找不到這段回憶。');
   const [label, cls] = MM_STATE[e.state], shard = e.mk && itemById(e.mk.shard), key = e.mk && itemById(e.mk.key);   // 禮物沒有回憶鑰匙
-  const hero = '<div class="ma-hero">' + mmFace(e, true) + '<div><em class="ma-pill ' + cls + '">' + mappEsc(e.gift ? '🎁 禮物' : charName(e.owner) + '篇') + '・' + label + '</em><h2 class="aa-title">' + mappEsc(mmName(e)) + '</h2>' +
+  const hero = '<div class="ma-hero">' + mmFace(e, true) + '<div><em class="ma-pill ' + cls + '">' + mappEsc(e.ending ? '🎬 結局' : e.gift ? '🎁 禮物' : charName(e.owner) + '篇') + '・' + label + '</em><h2 class="aa-title">' + mappEsc(mmName(e)) + '</h2>' +
     (e.state === 'open' && !e.gift && e.data.subtitle ? '<p class="aa-sub">' + mappEsc(e.data.subtitle) + '</p>' : '') + '</div></div>';
+  if (e.ending) return mappBack('回憶') + hero + (e.state === 'open'
+    ? '<button type="button" class="mm-play" data-mm-play="@ending">▶ 重看結局</button>' + mappNote('看完（或按跳過）會回到現在的位置。')
+    : '<div class="ma-card"><p>打倒最終 BOSS、搭上紅色列車逃出台北車站大廳之後，就能在這裡重看。</p></div>');
   if (e.gift && e.state !== 'open') {   // 電腦桌面上的禮物：還沒打開
     const how = (e.gift.limit ? Math.round(e.gift.limit / 60) + ' 分鐘內' : '') + '贏一局' + (typeof PCS_LEVELS !== 'undefined' ? PCS_LEVELS[e.gift.suits] || '' : '') + '連環新接龍';
     return mappBack('回憶') + hero + '<div class="ma-card"><p>2F應變中心的電腦桌面上，有一份「' + mappEsc(e.gift.name) + '」。<br>' + how + '，就能打開禮物。</p></div>';
@@ -121,6 +130,10 @@ function mmDetail(e) {
 function playMemoryFromTPad(id) {
   if (window.STORY_MODE) return;
   if (typeof closeTPad === 'function') closeTPad(true);
+  if (id === '@ending') {   // 結局：直接在現在的位置演車廂（js/final-ending.js），看完收起來
+    if (typeof finalEndingStart === 'function') finalEndingStart({ replay: true }); else systemNotice('這段回憶打不開', true);
+    return;
+  }
   if (typeof saveGame === 'function') saveGame();   // 劇情播放中不存檔：進去前先存
   if (!StoryScene.playFromGame(id, () => systemNotice('……回到了現實'))) systemNotice('這段回憶打不開', true);
 }
