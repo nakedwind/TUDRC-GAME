@@ -1500,7 +1500,7 @@ const StoryScene = (() => {
         if (beat.play) { if (walked || !(typeof StoryWalk !== 'undefined' && StoryWalk.active())) walkDone(); }   // 自由行動的頁不打字、不跳對話框
         else if (Number.isFinite(beat.end) && state.beatTime >= beat.end) finish(true);   // end：這頁幾秒後自動結束（邊走邊轉場）
         else if (state.beatTime >= state.beatWait) {
-          if (!state.shown) { state.shown = true; if (beat.text || !(beat.banner || beat.caption || Number.isFinite(beat.end))) showBox(true); shout(beat); }   // 沒台詞、自動結束的頁也不跳對話框   // 只有大字／過場字卡、沒台詞的頁：不跳出對話框
+          if (!state.shown) { state.shown = true; if (beat.text || !(beat.banner || beat.caption || Number.isFinite(beat.end) || autoSecs(beat) != null)) showBox(true); shout(beat); }   // 沒台詞的頁不跳對話框：只有大字／過場字卡、自動結束、自動翻頁（純走位、演出）的都不跳；沒台詞又要玩家點的頁才留著對話框當「下一句」提示
           // 打字速度跟遊戲對話一樣（NPC_TALK.typeSpeed＝每個字幾毫秒）
           state.chars = Math.min(Array.from(beat.text).length, state.chars + dt * 1000 / Math.max(5, Number(NPC_TALK.typeSpeed) || 24));
           renderText();
