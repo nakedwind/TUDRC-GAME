@@ -8861,10 +8861,10 @@ const BASE_MAPS = [
       {
         "id": "tile_new_decor_plant01",
         "c": 3,
-        "r": 15,
+        "r": 14,
         "layer": "object4",
         "ox": 26,
-        "oy": 12
+        "oy": 22
       },
       {
         "id": "tile_new_bg_wall",

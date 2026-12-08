@@ -16,7 +16,7 @@ const NPC_CHAT_RULES = {
   chance: 0.35,   // 檢查時發生的機率（一段沒有自己寫 chance 時）
   cooldown: 150,   // 同一段聊完後，至少隔幾秒才會再聊
   firstDelay: 8,   // 進到地圖後至少過幾秒才會開始第一段
-  walkTimeout: 15,   // 走過去最多走幾秒（走不到就直接在原地聊）
+  walkTimeout: 5,   // 走過去時卡住幾秒沒前進就放棄（在原地聊；只要一直有在走，路多遠都會走到站位）
   lineBase: 1.8,   // 每句泡泡至少顯示幾秒
   linePerChar: 0.11,   // 每個字再多顯示幾秒
   lineMax: 5,   // 每句最多顯示幾秒
@@ -121,8 +121,8 @@ const NPC_CHATS = [
     "map": "1F餐廳",
     "who": ["saku", "kakuma"],
     "stand": {
-      "saku": [14, 14],
-      "kakuma": [15, 14]
+      "saku": [14, 14, "front"],
+      "kakuma": [15, 14, "front"]
     },
     "talks": [
       [
@@ -440,6 +440,23 @@ const NPC_CHATS = [
         ["eldrin", "嗯.....可是出勤的特別津貼也特別高耶。"],
         ["eldrin", "你不需要津貼了嗎？"],
         ["chris", "嗚...嗚嗚......可惡的津貼..."]
+      ]
+    ]
+  },
+  {
+    "id": "閒聊17",
+    "map": "1F餐廳",
+    "who": ["eden", "salem"],
+    "stand": {
+      "eden": [10, 8],
+      "salem": [12, 8]
+    },
+    "talks": [
+      [
+        ["eden", "666"],
+        ["salem", "???"],
+        ["eden", "6666"],
+        ["salem", "?????"]
       ]
     ]
   }

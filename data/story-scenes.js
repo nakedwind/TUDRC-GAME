@@ -2940,14 +2940,14 @@ const STORY_SCENES = {
     "zoom": 2.6,
     "endTitle": "閒言閒語與咖啡廳",
     "footsteps": true,
-    "cameras": { "指揮部": [32.6, 17.2, 2.6], "走廊": [35.8, 10.4, 2.6], "安慰": [38.5, 10.8, 3.1] },
+    "cameras": { "指揮部": [32.5, 16, 2.6], "走廊": [35.5, 10.5, 2.6], "安慰": [38.5, 10.8, 3.1] },
     "portraits": { "阿瓦倫": "avaren_A", "溫特": "winter_A", "艾德林": "eldrin_A", "哨兵A": "mob_B", "哨兵B": "mob_B" },
     "actors": [
-      { "id": "winterSit", "sprite": "winter_A", "name": "溫特", "at": [30.6, 16.7], "dir": "right" },
-      { "id": "avaren", "sprite": "avaren_A", "name": "阿瓦倫", "at": [33.5, 16.7], "dir": "left", "speed": 55 },
-      { "id": "eldrin", "sprite": "eldrin_A", "name": "艾德林", "at": [31.8, 6.6], "dir": "front", "speed": 60, "hidden": true },
-      { "id": "sentA", "sprite": "mob_B", "name": "哨兵A", "at": [33.4, 10.9], "dir": "right" },
-      { "id": "sentB", "sprite": "mob_B", "name": "哨兵B", "at": [34.9, 10.9], "dir": "left" }
+      { "id": "winterSit", "sprite": "winter_A", "name": "溫特", "at": [31, 16.5], "dir": "right" },
+      { "id": "avaren", "sprite": "avaren_A", "name": "阿瓦倫", "at": [33.5, 16.5], "dir": "left", "speed": 55 },
+      { "id": "eldrin", "sprite": "eldrin_A", "name": "艾德林", "at": [26.6, 12.1], "dir": "front", "speed": 60, "hidden": true },
+      { "id": "sentA", "sprite": "mob_B", "name": "哨兵A", "at": [32.7, 11.2], "dir": "right" },
+      { "id": "sentB", "sprite": "mob_B", "name": "哨兵B", "at": [34.3, 11.2], "dir": "left" }
     ],
     "beats": [
       {
@@ -2957,18 +2957,18 @@ const STORY_SCENES = {
         "auto": 1.2,
         "camera": "指揮部",
         "caption": ["下午 4:00", "2F　指揮部"],
-        "bgm": "music/基地音樂/soft-piano.mp3",
+        "bgm": "music/基地音樂/gentle-peaceful-gentle.mp3",
         "bgmFadeOut": 0,
         "bgmVol": 0.22
       },
       { "speaker": "", "text": "阿瓦倫開始單獨出任務，已經一個月了。", "wait": 0.6 },
-      { "speaker": "阿瓦倫", "text": "……Y 區第三通道，清除完畢。\n異質體十四隻，沒有人受傷。", "wait": 0.3 },
-      { "speaker": "溫特", "text": "……時間比預估短了一半。", "wait": 0.6 },
+      { "speaker": "阿瓦倫", "text": "……Y 區第東三門，異質體45隻全數清除完畢。\n", "wait": 0.3 },
+      { "speaker": "溫特", "text": "時間比預估短了一半。", "wait": 0.6 },
       { "speaker": "溫特", "text": "做得不錯。", "wait": 0.3 },
       { "speaker": "阿瓦倫", "text": "……嗯。", "wait": 0.6 },
       { "speaker": "溫特", "text": "下次報告書記得寫完整一點，\n不要只寫「解決了」三個字。", "wait": 0.3 },
-      { "speaker": "阿瓦倫", "text": "……那是事實。", "wait": 0.6 },
-      { "speaker": "溫特", "text": "……出去。", "wait": 0.3, "emote": { "winterSit": "anger" } },
+      { "speaker": "阿瓦倫", "text": "......知道了。\n", "wait": 0.6 },
+      { "speaker": "溫特", "text": "你可以出去了。", "wait": 0.3 },
       {
         "speaker": "",
         "text": "",
@@ -2976,15 +2976,15 @@ const STORY_SCENES = {
         "auto": 0.2,
         "emote": { "winterSit": "" },
         "speed": { "avaren": 70 },
-        "move": { "avaren": [38.2, 12.6] },
-        "via": { "avaren": [[37.9, 16.4], [37.9, 13.4]] },
+        "move": { "avaren": [38.7, 12.1] },
+        "via": { "avaren": [[37.9, 16.5], [38, 13.7]] },
         "holdAt": { "avaren": [38.2, 12.6] },
         "follow": "avaren"
       },
-      { "speaker": "哨兵A", "text": "欸，那個新人是不是有後台啊？", "wait": 0.3, "camera": "走廊", "speed": { "avaren": 45 }, "move": { "avaren": [39.4, 11.3] } },
+      { "speaker": "哨兵A", "text": "欸，那個新人是不是後台很硬啊？", "wait": 0.3, "camera": "走廊", "speed": { "avaren": 45 }, "move": { "avaren": [39.1, 12] } },
       { "speaker": "哨兵A", "text": "以前從來沒看過那傢伙，\n年紀輕輕就拿到 S 級的評價，怎麼可能？", "wait": 0.3, "face": { "avaren": "left" } },
-      { "speaker": "哨兵B", "text": "你沒聽說嗎？\n那傢伙不是人，是怪物。", "wait": 0.3 },
-      { "speaker": "哨兵A", "text": "真的假的？中心怎麼可以用這種傢伙？", "wait": 0.3, "emote": { "sentA": "question" } },
+      { "speaker": "哨兵B", "text": "你沒聽說嗎？\n那傢伙不是人，是怪物欸。", "wait": 0.3 },
+      { "speaker": "哨兵A", "text": "真的假的？中心怎麼敢用這種傢伙？", "wait": 0.3, "emote": { "sentA": "question" } },
       { "speaker": "哨兵B", "text": "還有啊，聽說靠近他，身體會腐爛……", "wait": 0.3, "emote": { "sentA": "" } },
       { "speaker": "阿瓦倫", "text": "……", "wait": 0.8, "bgmLevel": { "vol": 0.08, "secs": 1.5 } },
       {
@@ -2994,12 +2994,12 @@ const STORY_SCENES = {
         "textSize": 24,
         "show": { "eldrin": true },
         "speed": { "eldrin": 150 },
-        "move": { "eldrin": [31.7, 11] },
+        "move": { "eldrin": [31.2, 11.4] },
         "face": { "sentA": "left", "sentB": "left" },
         "emote": { "eldrin": "anger", "sentA": "shade", "sentB": "shade" },
         "hop": { "sentA": true, "sentB": true }
       },
-      { "speaker": "哨兵A", "text": "艾、艾德林前輩……", "wait": 0.3, "emote": { "sentA": "sweat", "sentB": "sweat" } },
+      { "speaker": "哨兵A", "text": "艾、艾德林嚮導......", "wait": 0.3, "emote": { "sentA": "sweat", "sentB": "sweat" } },
       {
         "speaker": "艾德林",
         "text": "阿瓦倫每一次任務都很努力、很認真！\n他拿到 S 級，是因為他本來就很優秀！",
@@ -3007,19 +3007,19 @@ const STORY_SCENES = {
         "hop": { "eldrin": true },
         "bgmLevel": { "vol": 0.22, "secs": 1 }
       },
-      { "speaker": "艾德林", "text": "你們怎麼能這樣在背後講別人壞話！", "wait": 0.3, "shake": 3 },
+      { "speaker": "艾德林", "text": "你們怎麼能這樣在背後講別人壞話！", "wait": 0.3, "shout": { "eldrin": true } },
       {
         "speaker": "哨兵B",
         "text": "對、對不起——！",
         "wait": 0.2,
         "auto": 1.4,
         "speed": { "sentA": 160, "sentB": 160 },
-        "exit": { "sentA": [52, 11.4], "sentB": [52, 11.9] }
+        "exit": { "sentA": [25.1, 11.2], "sentB": [26.7, 11.5] }
       },
-      { "speaker": "艾德林", "text": "……真是的！", "wait": 0.3, "emote": { "eldrin": "anger" }, "face": { "eldrin": "right" } },
+      { "speaker": "艾德林", "text": "……真是的！", "wait": 0.3, "emote": { "eldrin": "anger" }, "face": { "eldrin": "left" } },
       {
         "speaker": "艾德林",
-        "text": "阿瓦倫！你都聽到了吧？",
+        "text": "阿瓦倫！你聽到了嗎？",
         "wait": 0.3,
         "camera": "安慰",
         "bgm": "music/基地音樂/soft-piano02.mp3",
@@ -3027,12 +3027,14 @@ const STORY_SCENES = {
         "bgmVol": 0.22,
         "emote": { "eldrin": "" },
         "speed": { "eldrin": 110 },
-        "move": { "eldrin": [38.1, 11.4] },
+        "move": { "eldrin": [37.1, 12.1] },
         "face": { "avaren": "left" }
       },
       { "speaker": "艾德林", "text": "那些人只是自卑、眼紅，才會這樣攻擊你。\n你千萬不要放在心上喔。", "wait": 0.3, "face": { "eldrin": "right" } },
-      { "speaker": "艾德林", "text": "你一個人出任務，每次都處理得那麼好，\n我真的很驕傲。", "wait": 0.3, "emote": { "eldrin": "flower" } },
-      { "speaker": "阿瓦倫", "text": "（……為什麼要去在意那種低賤生物的言論呢？）", "wait": 0.6, "emote": { "eldrin": "" } },
+      { "speaker": "艾德林", "text": "你一個人出任務，成果都那麼好，\n我真的很驕傲。", "wait": 0.3, "emote": { "eldrin": "flower" } },
+      { "speaker": "", "text": "阿瓦倫停頓並有些疑惑的看著艾德林", "wait": 0.3 },
+      { "speaker": "阿瓦倫", "text": "（……艾德林為什麼會在意那種低賤生物的言論呢？）", "wait": 0.6, "emote": { "eldrin": "" } },
+      { "speaker": "阿瓦倫", "text": "(他們說的話我甚至都懶得去聽。)", "wait": 0.3 },
       { "speaker": "阿瓦倫", "text": "……嗯。我好難過。", "wait": 0.3 },
       { "speaker": "阿瓦倫", "text": "……可以抱一下，安慰我嗎？", "wait": 0.3 },
       {
@@ -3040,22 +3042,22 @@ const STORY_SCENES = {
         "text": "艾德林張開雙手，抱住了他。",
         "wait": 0.4,
         "speed": { "eldrin": 40 },
-        "move": { "eldrin": [38.75, 11.4] },
+        "move": { "eldrin": [38.3, 12] },
         "face": { "eldrin": "right" }
       },
       { "speaker": "艾德林", "text": "……這樣有好一點嗎？", "wait": 0.3, "emote": { "avaren": "flower" } },
       { "speaker": "阿瓦倫", "text": "……一點點。", "wait": 0.3 },
-      { "speaker": "阿瓦倫", "text": "……可能週末要一起去天然咖啡廳吃飯拍照，\n才會好一點。", "wait": 0.3 },
+      { "speaker": "阿瓦倫", "text": "……可能週末要一起去綠鳥咖啡廳吃飯拍照，\n才會好一點。", "wait": 0.3 },
       {
         "speaker": "艾德林",
         "text": "咦？",
         "wait": 0.3,
         "emote": { "eldrin": "question", "avaren": "" },
         "speed": { "eldrin": 60 },
-        "move": { "eldrin": [38.1, 11.4] },
+        "move": { "eldrin": [37.3, 12] },
         "face": { "eldrin": "right" }
       },
-      { "speaker": "阿瓦倫", "text": "……好難過。", "wait": 0.3 },
+      { "speaker": "阿瓦倫", "text": "……真的好難過。", "wait": 0.3 },
       { "speaker": "艾德林", "text": "好好好，我會排假日陪你去，\n所以不要難過了，好嗎？", "wait": 0.3, "emote": { "eldrin": "drop" } },
       { "speaker": "阿瓦倫", "text": "……嗯。", "wait": 0.3, "emote": { "avaren": "flower" } },
       { "speaker": "", "text": "", "wait": 0.8, "screen": "black", "screenFade": 3, "end": 3 }
@@ -3070,12 +3072,12 @@ const STORY_SCENES = {
     "zoom": 2.6,
     "endTitle": "與溫特的談話",
     "footsteps": true,
-    "cameras": { "辦公室": [39.3, 30.4, 2.8], "紀錄": [36.8, 30.4, 2.6], "門外": [41.6, 10.4, 3] },
+    "cameras": { "辦公室": [39, 30.9, 2.8], "紀錄": [38.4, 31, 2.6], "門外": [41.6, 10.4, 3] },
     "portraits": { "阿瓦倫": "avaren_A", "溫特": "winter_A", "艾德林": "eldrin_A" },
     "actors": [
       { "id": "winterSit", "sprite": "winter_A", "name": "溫特", "bed": [42, 30] },
-      { "id": "eldrin", "sprite": "eldrin_A", "name": "艾德林", "at": [38.7, 30.7], "dir": "right", "speed": 60 },
-      { "id": "avaren", "sprite": "avaren_A", "name": "阿瓦倫", "at": [37.3, 31.5], "dir": "right", "speed": 55 }
+      { "id": "eldrin", "sprite": "eldrin_A", "name": "艾德林", "at": [38.3, 31.7], "dir": "right", "speed": 60 },
+      { "id": "avaren", "sprite": "avaren_A", "name": "阿瓦倫", "at": [37.6, 32.5], "dir": "right", "speed": 55 }
     ],
     "beats": [
       {
@@ -3089,7 +3091,7 @@ const STORY_SCENES = {
         "bgmFadeOut": 0,
         "bgmVol": 0.22
       },
-      { "speaker": "艾德林", "text": "部隊長，這個……麻煩您簽一下。", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "隊長，這個……麻煩您簽一下。", "wait": 0.3 },
       { "speaker": "溫特", "text": "外出申請……監護人，艾德林。", "wait": 0.6 },
       { "speaker": "溫特", "text": "要去哪裡？", "wait": 0.3 },
       { "speaker": "艾德林", "text": "咖啡廳！那孩子昨天被人說閒話，心情很不好，\n所以想帶他出去走走……", "wait": 0.3 },
@@ -3098,28 +3100,17 @@ const STORY_SCENES = {
       { "speaker": "溫特", "text": "……真拿你沒辦法。", "wait": 0.3, "emote": { "eldrin": "" } },
       { "speaker": "", "text": "溫特抬起頭，看見站在艾德林後面的阿瓦倫。", "wait": 0.6 },
       { "speaker": "溫特", "text": "……他看起來心情很好。", "wait": 0.6 },
-      { "speaker": "阿瓦倫", "text": "……很難過。", "wait": 0.3 },
+      { "speaker": "阿瓦倫", "text": "……我非常難過。", "wait": 0.3 },
       { "speaker": "溫特", "text": "……", "wait": 0.6, "emote": { "winterSit": "drop" } },
-      {
-        "speaker": "",
-        "text": "阿瓦倫往艾德林身邊靠近了一步。",
-        "wait": 0.4,
-        "emote": { "winterSit": "" },
-        "speed": { "avaren": 40 },
-        "move": { "avaren": [37.9, 31.1] },
-        "face": { "avaren": "right" }
-      },
-      { "speaker": "溫特", "text": "好好玩。有什麼事，隨時打給我。", "wait": 0.3 },
-      { "speaker": "溫特", "text": "隨時。", "wait": 0.6 },
-      { "speaker": "艾德林", "text": "謝謝部隊長！", "wait": 0.3, "hop": { "eldrin": true } },
-      { "speaker": "溫特", "text": "……要是他少了一根頭髮回來，你知道後果。", "wait": 0.6 },
-      { "speaker": "阿瓦倫", "text": "……不用你說。", "wait": 0.3 },
-      { "speaker": "艾德林", "text": "咦？你們在說什麼？", "wait": 0.3, "emote": { "eldrin": "question" }, "face": { "eldrin": "left" } },
-      { "speaker": "溫特", "text": "沒什麼。", "wait": 0.3, "emote": { "eldrin": "" }, "face": { "eldrin": "right" } },
-      { "speaker": "溫特", "text": "……艾德林，你留一下。", "wait": 0.8 },
-      { "speaker": "溫特", "text": "阿瓦倫，你先出去。", "wait": 0.3 },
+      { "speaker": "溫特", "text": "知道了，休假就好好放鬆吧。", "wait": 0.3 },
+      { "speaker": "溫特", "text": "有問題隨時回報。", "wait": 0.6 },
+      { "speaker": "艾德林", "text": "謝謝隊長！", "wait": 0.3, "hop": { "eldrin": true } },
+      { "speaker": "溫特", "text": "……阿瓦倫哨兵，希望你休假時也能守規矩。", "wait": 0.6 },
+      { "speaker": "阿瓦倫", "text": "……我一直都做的很好。", "wait": 0.3 },
+      { "speaker": "溫特", "text": "……艾德林，我有事找你，你留下來一下。", "wait": 0.8 },
+      { "speaker": "溫特", "text": "阿瓦倫哨兵，你可以先出去了。", "wait": 0.3 },
       { "speaker": "阿瓦倫", "text": "……", "wait": 0.8, "face": { "avaren": "right" } },
-      { "speaker": "艾德林", "text": "在外面等我一下喔，很快就好。", "wait": 0.3, "face": { "eldrin": "left" } },
+      { "speaker": "艾德林", "text": "在外面等我一下喔，很快就好。", "wait": 0.3, "face": { "eldrin": "front" } },
       { "speaker": "阿瓦倫", "text": "……嗯。", "wait": 0.3 },
       {
         "speaker": "",
@@ -3128,17 +3119,16 @@ const STORY_SCENES = {
         "auto": 3.2,
         "face": { "eldrin": "right" },
         "speed": { "avaren": 55 },
-        "move": { "avaren": [35.2, 33.4] }
+        "move": { "avaren": [35.6, 35.3] }
       },
       { "speaker": "", "text": "", "wait": 0.6, "auto": 1.2, "face": { "avaren": "right" }, "emote": { "avaren": "anger" } },
-      { "speaker": "", "text": "", "wait": 0.2, "auto": 1.6, "emote": { "avaren": "" }, "exit": { "avaren": [34.4, 34.2] } },
       { "speaker": "溫特", "text": "……過來一點。", "wait": 0.6 },
       {
         "speaker": "艾德林",
-        "text": "是。部隊長，怎麼了嗎？",
+        "text": "是。隊長，怎麼了嗎？",
         "wait": 0.3,
         "speed": { "eldrin": 40 },
-        "move": { "eldrin": [39.2, 30.8] },
+        "move": { "eldrin": [39.1, 31.6] },
         "face": { "eldrin": "right" }
       },
       { "speaker": "溫特", "text": "我就直接問了。", "wait": 0.3 },
@@ -3341,7 +3331,7 @@ const STORY_SCENES = {
       { "speaker": "阿瓦倫", "text": "……頭髮，變得好長了。", "wait": 0.3 },
       { "speaker": "艾德林", "text": "嗯？你想幫我綁頭髮嗎？", "wait": 0.3, "emote": { "eldrin": "question" } },
       { "speaker": "艾德林", "text": "等你吃完再給你綁～", "wait": 0.3, "emote": { "eldrin": "flower" } },
-      { "speaker": "", "text": "好溫暖。\n好像……一直都是這樣的。", "wait": 0.8, "emote": { "eldrin": "" } },
+      { "speaker": "", "text": "好溫暖......好懷念。\n好像……一直都是這樣的。", "wait": 0.8, "emote": { "eldrin": "" } },
       { "speaker": "艾德林", "text": "多吃一點哦，阿瓦倫。", "wait": 0.3, "emote": { "kid": "flower" }, "loops": { "kitchenStove": 0.3 } },
       { "speaker": "", "text": "", "wait": 0.6, "screen": "black", "screenFade": 3.5, "end": 3.6, "emote": { "kid": "" } }
     ],
@@ -3360,11 +3350,11 @@ const STORY_SCENES = {
     "bgmVolume": 0.25,
     "vignette": 0.35,
     "opening": { "black": 1.2, "fade": 2.5 },
-    "cameras": { "房間": [7.4, 10.2, 2.6] },
+    "cameras": { "房間": [7.4, 10.2, 2.6], "鏡頭2": [7.6, 9.2, 2.8] },
     "portraits": { "艾德林": "eldrin_B", "阿瓦倫": "avarensmall_B" },
     "actors": [
       { "id": "kid", "sprite": "avarensmall_B", "name": "阿瓦倫", "bed": [5, 7], "at": [5, 7], "speed": 45 },
-      { "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "at": [8.4, 15.4], "dir": "back", "speed": 55, "hidden": true }
+      { "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "at": [7.5, 15], "dir": "back", "speed": 55, "hidden": true }
     ],
     "beats": [
       { "speaker": "", "text": "", "wait": 1.4, "auto": 0.6, "camera": "房間", "caption": ["隔天早上", "應變中心　B4・收容觀察室"], "eyes": { "kid": "closed" } },
@@ -3387,8 +3377,8 @@ const STORY_SCENES = {
         "text": "",
         "wait": 0.2,
         "auto": 0.3,
-        "move": { "eldrin": [8.1, 9.8] },
-        "via": { "eldrin": [[7.5, 9.8]] },
+        "move": { "eldrin": [8.4, 10] },
+        "via": { "eldrin": [[7.5, 10.9]] },
         "straight": { "eldrin": true },
         "holdAt": { "eldrin": [8.1, 9.8] },
         "eyes": { "kid": "open" }
@@ -3398,17 +3388,24 @@ const STORY_SCENES = {
         "text": "",
         "wait": 0.2,
         "auto": 0.9,
-        "place": { "kid": [6.65, 9.7] },
+        "place": { "kid": [7, 10] },
         "face": { "eldrin": "left", "kid": "right" },
         "hop": { "kid": true }
       },
-      { "speaker": "艾德林", "text": "難得你今天睡得這麼晚呢！", "wait": 0.3, "emote": { "eldrin": "flower" }, "face": { "eldrin": "kid", "kid": "eldrin" } },
-      { "speaker": "阿瓦倫", "text": "……頭髮……", "wait": 0.6, "emote": { "eldrin": "" } },
-      { "speaker": "阿瓦倫", "text": "……是短的。", "wait": 0.3 },
+      {
+        "speaker": "艾德林",
+        "text": "難得你今天睡得這麼晚呢！",
+        "wait": 0.3,
+        "emote": { "eldrin": "flower" },
+        "face": { "eldrin": "kid", "kid": "eldrin" },
+        "camera": "鏡頭2"
+      },
+      { "speaker": "阿瓦倫", "text": "艾德林...早安。", "wait": 0.6, "emote": { "eldrin": "" } },
+      { "speaker": "阿瓦倫", "text": "你的頭髮……變短了嗎？", "wait": 0.3 },
       { "speaker": "艾德林", "text": "頭髮？", "wait": 0.3, "emote": { "eldrin": "question" } },
-      { "speaker": "艾德林", "text": "一直都是短的啊？\n……睡傻了喔。", "wait": 0.3, "emote": { "eldrin": "flower" } },
-      { "speaker": "", "text": "那不是這個房間。\n也不是這裡。", "wait": 0.8, "emote": { "eldrin": "" }, "bgmLevel": { "vol": 0.1, "secs": 2 } },
-      { "speaker": "", "text": "可是那個人，是艾德林。", "wait": 0.6 },
+      { "speaker": "艾德林", "text": "一直都是短的啊？\n你睡迷糊了嗎？呵呵", "wait": 0.3, "emote": { "eldrin": "flower" } },
+      { "speaker": "", "text": "這裡不是那個小木屋，而是充滿單調灰色石頭的房間。", "wait": 0.8, "emote": { "eldrin": "" }, "bgmLevel": { "vol": 0.1, "secs": 2 } },
+      { "speaker": "", "text": "可是那個人......是艾德林。", "wait": 0.6 },
       { "speaker": "", "text": "明明是夢……\n卻真實得不像夢。", "wait": 0.8 },
       { "speaker": "", "text": "", "wait": 0.6, "screen": "black", "screenFade": 3, "end": 3 }
     ],
