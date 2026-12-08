@@ -340,6 +340,10 @@ function commandFieldMember(type, destination) {
   const blocked = typeof sentryBlockReason === 'function' && sentryBlockReason(member, point.x, point.y, { dark: true, where: destination === 'player' ? '部隊長' : '基地' });   // 走不到：說原因，不要寫「前往中」（js/sentry-blocked.js）
   if (blocked) { if (typeof sfx === 'function') sfx('error'); sayBlocked(member, destination === 'player' ? leaderLabel() : '基地', blocked); closeFieldCommandMenu(); return; }
   member.mode = 'goto'; member.target = point; member.anchor = null; member.waitT = 0; member.navPath = null; member.navGoal = null;
+  // 返回基地巡邏：記住要守的營地（guardBase）。走到之後只要有怪在打營地，就會先衝過去打牠（js/sentry.js 的 campAttackerFor）；
+  // 叫到部隊長身邊就不用守營地了
+  member.guardSummoned = false;
+  member.guardBase = destination === 'base' ? (G.obstacles.find(o => o.isBase && o.hp > 0) || null) : null;
   if (typeof sfx === 'function') sfx('button');
   if (typeof sentryStatus === 'function') sentryStatus(member, destination === 'player' ? '前往部隊長身邊巡邏' : '返回基地巡邏');
   closeFieldCommandMenu();
