@@ -127,11 +127,10 @@ body.story-scene #dialogueBox.story-anger #storyPortraitEmote {
 #storyBanner.rainbow .small span { display:inline-block; background:linear-gradient(90deg,var(--rb-0),var(--rb-1),var(--rb-2),var(--rb-3),var(--rb-4),var(--rb-5),var(--rb-6)); background-size:700% 100%;
   background-position:calc(var(--k) * 16.6%) 0; -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-stroke:1.5px #fff; filter:drop-shadow(2px 2px 0 #1b0a6e); }
 @media (prefers-reduced-motion: reduce) { #storyBanner.in, #storyBanner.rainbow .big, #storyBanner.rainbow .big::after, #storyBanner.rainbow::before { animation: none; } }
-/* 回想濾鏡（每頁 filter: 'memory'）：畫面泛黃、顏色變淡，四邊一圈柔柔的亮邊；慢慢淡入淡出（對話框不受影響） */
+/* 回想濾鏡（每頁 filter）：蓋在畫面上慢慢淡入淡出（對話框不受影響）。
+   顏色和效果不寫在這裡：在 data/story-filters.js（🎬 劇情編輯器「🎞️ 濾鏡」分頁調），由 js/story-filter-look.js 套上去 */
 #storyFilter { position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity 1s ease; }
 #storyFilter.on { opacity:1; }
-#storyFilter.memory { backdrop-filter:sepia(.55) saturate(.75) brightness(1.04); -webkit-backdrop-filter:sepia(.55) saturate(.75) brightness(1.04);
-  box-shadow:inset 0 0 90px 30px rgba(255,236,196,.55); background:rgba(255,226,170,.08); }
 /* 數值條（每頁 meter，例如負荷率）：右上角的小面板，數字會跳；到警戒線的七成五變黃、超過警戒線變紅 */
 #storyMeter { position:absolute; z-index:2; right:4%; top:14%; width:min(240px, 46%); padding:12px 16px 14px; pointer-events:none;
   background:rgba(12,16,22,.9); border:1px solid #4a5868; border-left:5px solid var(--meter, #59d38a); border-radius:6px; box-shadow:0 8px 22px rgba(0,0,0,.5);

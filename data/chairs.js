@@ -1077,5 +1077,20 @@ const CHAIRS_DEFAULT = {
       "dir": "front",
       "rotation": 0
     }
+  },
+  "tile_kitchen_chair": {
+    "enabled": true,
+    "depth": 76,
+    "solid": [
+      [
+        0,
+        1
+      ]
+    ],
+    "seat": {
+      "x": 20,
+      "y": 50,
+      "dir": "front"
+    }
   }
 };

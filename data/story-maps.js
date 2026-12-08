@@ -43665,13 +43665,6 @@ const STORY_MAPS = [
         "oy": -26
       },
       {
-        "id": "tile_halloween_bat",
-        "c": 28,
-        "r": 14,
-        "layer": "overlay",
-        "fx": true
-      },
-      {
         "id": "tile_prop_shelf_locker_unit_02",
         "c": 23,
         "r": 13,
@@ -48619,6 +48612,89 @@ const STORY_MAPS = [
     "rows": 18,
     "spawnZone": [],
     "hiddenPickups": []
+  },
+  {
+    "id": "map_mxehze4d",
+    "name": "廚房",
+    "desc": "",
+    "layers": {
+      "floor": {},
+      "ground": {},
+      "ground2": {},
+      "ground3": {},
+      "object": {},
+      "object2": {},
+      "object3": {},
+      "object4": {},
+      "overlay": {},
+      "top": {}
+    },
+    "stamps": [
+      {
+        "id": "tile_kitchen_night_bg",
+        "c": 2,
+        "r": 1,
+        "layer": "floor"
+      },
+      {
+        "id": "tile_kitchen_stove",
+        "c": 3,
+        "r": 2,
+        "layer": "object",
+        "ox": 6.666667,
+        "oy": -8.666667
+      },
+      {
+        "id": "tile_kitchen_table",
+        "c": 8,
+        "r": 6,
+        "layer": "object",
+        "ox": 33.333333,
+        "oy": 26
+      },
+      {
+        "id": "tile_kitchen_chair",
+        "c": 10,
+        "r": 5,
+        "layer": "ground3",
+        "ox": -6.666667,
+        "oy": 4
+      },
+      {
+        "id": "tile_kitchen_items",
+        "c": 3,
+        "r": 7,
+        "layer": "object",
+        "ox": 10,
+        "oy": 18
+      }
+    ],
+    "solid": [],
+    "breakable": [],
+    "coreSpots": [],
+    "spawnZone": [],
+    "coreCount": 1,
+    "monsterMix": [
+      {
+        "id": "slime",
+        "weight": 100
+      }
+    ],
+    "camp": [],
+    "rules": {
+      "money": 5000,
+      "guide": 100,
+      "guideRegen": 9,
+      "speed": 44,
+      "reward": 8
+    },
+    "solidOffsets": {},
+    "safe": true,
+    "npcs": false,
+    "portals": [],
+    "hiddenPickups": [],
+    "cols": 15,
+    "rows": 11
   }
 ];
 // 刪掉的地圖：別人的編輯器打開時，瀏覽器暫存裡的這幾張也會跟著刪掉，不會再被補回來

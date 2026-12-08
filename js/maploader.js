@@ -790,7 +790,7 @@ function drawMapStampPlain(ctx, s) {
     if (s.fx || s.fy || rot) {
       ctx.save(); ctx.translate(x + drawW / 2, y + drawH / 2); if (rot) ctx.rotate(rot * Math.PI / 2);
       ctx.scale(s.fx ? -1 : 1, s.fy ? -1 : 1);
-      if(!(typeof drawMrtGateAnimation==='function'&&drawMrtGateAnimation(ctx,s,img,-w/2,-h/2,w,h))&&!(typeof drawMrtCardGate==='function'&&drawMrtCardGate(ctx,s,img,-w/2,-h/2,w,h))&&!(typeof drawEscalatorAnimation==='function'&&drawEscalatorAnimation(ctx,s,img,-w/2,-h/2,w,h))&&!(typeof drawKelpSway==='function'&&drawKelpSway(ctx,s,t,img,-w/2,-h/2,w,h)))ctx.drawImage(img,-w/2,-h/2,w,h);   // drawKelpSway：水草微微晃動（js/kelp-sway.js）
+      if(!(typeof drawMrtGateAnimation==='function'&&drawMrtGateAnimation(ctx,s,img,-w/2,-h/2,w,h))&&!(typeof drawMrtCardGate==='function'&&drawMrtCardGate(ctx,s,img,-w/2,-h/2,w,h))&&!(typeof drawEscalatorAnimation==='function'&&drawEscalatorAnimation(ctx,s,img,-w/2,-h/2,w,h))&&!(typeof drawKelpSway==='function'&&drawKelpSway(ctx,s,t,img,-w/2,-h/2,w,h))&&!(typeof drawTileAnim==='function'&&drawTileAnim(ctx,s,t,-w/2,-h/2,w,h)))ctx.drawImage(img,-w/2,-h/2,w,h);   // drawKelpSway：水草微微晃動（js/kelp-sway.js）；drawTileAnim：會動的物件圖（js/tile-anim.js）
       ctx.restore();
     } else if(typeof drawMrtGateAnimation==='function'&&drawMrtGateAnimation(ctx,s,img,x,y,w,h)) {
       // 閘門的靜態機台與滑動門翼由專用繪製處理。
@@ -800,6 +800,8 @@ function drawMapStampPlain(ctx, s) {
       // 手扶梯：階梯循環捲動（js/escalators.js）
     } else if (typeof drawKelpSway === 'function' && drawKelpSway(ctx, s, t, img, x, y, w, h)) {
       // 水草：根部固定、上面跟著水流微微左右擺（js/kelp-sway.js）
+    } else if (typeof drawTileAnim === 'function' && drawTileAnim(ctx, s, t, x, y, w, h)) {
+      // 會動的物件圖（例如火爐）：素材寫了 anim 就一格一格輪流播（js/tile-anim.js）
     } else {
       const hole = typeof mrtStampHole === 'function' ? mrtStampHole(s) : null;   // 打開的捷運閘門：門板那塊不畫（js/mrt-locks.js）
       if (hole) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.rect(x + hole[0] * w, y + hole[1] * h, hole[2] * w, hole[3] * h); ctx.clip('evenodd'); }

@@ -36,7 +36,8 @@ const storyMaps = typeof STORY_MAPS !== 'undefined' ? STORY_MAPS : [];
 const monsterTypes = (typeof MONSTERS_DEFAULT !== 'undefined' ? MONSTERS_DEFAULT : []).map(m => [m.id, m.name || m.id]);
 const monsterSpec = id => (typeof MONSTERS_DEFAULT !== 'undefined' ? MONSTERS_DEFAULT : []).find(m => m.id === id);
 // 角色圖資料夾：角色資料頁的人（戰鬥服 _B、便服 _A）＋路人（mob_A 嚮導、mob_B 哨兵）
-const SPRITES = [...new Set([...Object.values(typeof CHARACTERS !== 'undefined' ? CHARACTERS : {}).flatMap(c => c.sprite ? [c.sprite, c.sprite.replace(/_[A-Z]$/, '_A')] : []), 'mob_A', 'mob_B'])].sort();
+const SPRITES = [...new Set([...Object.values(typeof CHARACTERS !== 'undefined' ? CHARACTERS : {}).flatMap(c => c.sprite ? [c.sprite, c.sprite.replace(/_[A-Z]$/, '_A')] : []), 'mob_A', 'mob_B',
+  'avaren_small', 'avarensmall_C', 'eldrinmoonlake_A'])].sort();   // 劇情專用的角色圖：小時候的阿瓦倫（avarensmall_C＝夢裡的）、長頭髮的艾德林（月湖・前世）
 document.body.append(h('datalist', { id: 'spriteList' }, SPRITES.map(s => h('option', { value: s }))));
 // 每頁的音效：js/sfx.js 的音效名字（音效編輯器裡看得到全部）；選單先列劇情常用的
 const STORY_SFX = [['storyDoor', '自動門開關'], ['glassDoorSensor', '感應玻璃門開關'], ['mrtGate', '刷卡（嗶）'], ['door', '關門'], ['storyDoorSlam', '用力關門（關門＋敲打）'], ['backroomDoor', '後室開門'], ['elevator', '電梯'], ['ironGateSlide', '鐵門滑動'], ['stairsDown', '腳步聲（樓梯）'],
@@ -1150,7 +1151,7 @@ function beatBody(s, b, i) {
     // 放大顯示一張圖（例如注音符號表）、寫字的紙（一個字一個字寫出來）：都會一直留著，直到某一頁清空
     picture: () => one('🖼 放大顯示一張圖', ['picture'], txt(b, 'picture', { placeholder: 'images/回憶場景/檔名.png（空白＝收掉）', style: 'flex:1;min-width:220px' }), h('small', {}, '一直留著，直到某一頁清空')),
     paper: () => one('✍ 寫字的紙', ['paper'], txt(b, 'paper', { placeholder: '要寫的字或圖片路徑（空白＝收掉）', style: 'width:220px' }), h('small', {}, '一個字一個字寫出來；填圖片路徑（.png）就把那張圖貼在紙上慢慢寫出來；一直留著，直到某一頁清空')),
-    filter: () => one('回想濾鏡', ['filter'], choose(b, 'filter', [['memory', '泛黃回想（四邊亮邊）'], ['', '收掉']]), h('small', {}, '慢慢淡入淡出，一直留到收掉；對話框不受影響')),
+    filter: () => one('回想濾鏡', ['filter'], choose(b, 'filter', [...(typeof StoryFilterEditor !== 'undefined' ? StoryFilterEditor.options() : [['memory', '泛黃回想（四邊亮邊）']]), ['', '收掉']]), h('small', {}, '慢慢淡入淡出，一直留到收掉；對話框不受影響。顏色和效果在「🎞️ 濾鏡」分頁調')),
     door: () => one('自動門', ['door'], choose(b, 'door', [['open', '打開'], ['close', '關上'], ['lock', '上鎖（關上，有人經過也不開）'], ['unlock', '解鎖（恢復有人經過自動開，例如刷卡後）']])),
     // 電梯門：離現在鏡頭最近的那台電梯，跟遊戲裡一樣的開關門動畫
     elevator: () => one('電梯門', ['elevator'], choose(b, 'elevator', [['open', '打開'], ['close', '關上']]), h('small', {}, '離現在鏡頭最近的那台電梯')),
@@ -1364,9 +1365,10 @@ function renderChecks() {
 // ---- 分頁、預覽、存檔 ----
 function showTab(t) {
   tab = t;
-  for (const [id, name] of [['Beats', 'beats'], ['Obj', 'obj'], ['Faces', 'faces'], ['Scene', 'scene']]) { $('tab' + id).classList.toggle('on', name === t); $('pane' + id).hidden = name !== t; }
+  for (const [id, name] of [['Beats', 'beats'], ['Obj', 'obj'], ['Faces', 'faces'], ['Scene', 'scene'], ['Filter', 'filter']]) { $('tab' + id).classList.toggle('on', name === t); $('pane' + id).hidden = name !== t; }
 }
 $('tabBeats').onclick = () => showTab('beats'); $('tabObj').onclick = () => { showTab('obj'); renderObj(); }; $('tabFaces').onclick = () => showTab('faces'); $('tabScene').onclick = () => showTab('scene');
+$('tabFilter').onclick = () => { showTab('filter'); StoryFilterEditor.render($('paneFilter')); };   // 🎞️ 濾鏡：回憶濾鏡的顏色和效果（js/story-filter-editor.js）
 function renderPanels() {
   renderScenes(); renderObjects(); renderObj(); renderBeats(); renderFaces(); renderChecks();
 }

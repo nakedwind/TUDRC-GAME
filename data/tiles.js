@@ -8047,5 +8047,80 @@ const SHARED_TILES = [
     "file": "images/收容觀察室/EmergencyLight.png",
     "w": 1,
     "h": 1
+  },
+  {
+    "id": "tile_kitchen_night_bg",
+    "name": "小屋廚房（夜・整間背景）",
+    "role": "floor",
+    "file": "images/bg_kitchen_night/bg_kitchen_night.png",
+    "w": 11,
+    "h": 9,
+    "flat": true
+  },
+  {
+    "id": "tile_kitchen_stove",
+    "name": "火爐（會動）",
+    "role": "floor",
+    "file": "images/bg_kitchen_night/bg_kitchen_stove.png",
+    "w": 4,
+    "h": 4,
+    "anim": {
+      "file": "images/bg_kitchen_night/bg_kitchen_stove_anim.png",
+      "frames": 8,
+      "fps": 8
+    }
+  },
+  {
+    "id": "tile_kitchen_stove_cook",
+    "name": "火爐・煮湯（會動）",
+    "role": "floor",
+    "file": "images/bg_kitchen_night/bg_kitchen_stove_cook.png",
+    "w": 4,
+    "h": 4,
+    "anim": {
+      "file": "images/bg_kitchen_night/bg_kitchen_stove_cook_anim.png",
+      "frames": 8,
+      "fps": 8
+    }
+  },
+  {
+    "id": "tile_kitchen_table",
+    "name": "小圓桌（蠟燭、杯子）",
+    "role": "floor",
+    "file": "images/bg_kitchen_night/bg_kitchen_table.png",
+    "w": 3,
+    "h": 2
+  },
+  {
+    "id": "tile_kitchen_chair",
+    "name": "小圓凳",
+    "role": "floor",
+    "file": "images/bg_kitchen_night/bg_kitchen_chair.png",
+    "w": 1,
+    "h": 2
+  },
+  {
+    "id": "tile_kitchen_items",
+    "name": "水桶與麻袋",
+    "role": "floor",
+    "file": "images/bg_kitchen_night/bg_kitchen_items.png",
+    "w": 3,
+    "h": 2
+  },
+  {
+    "id": "tile_kitchen_food_01",
+    "name": "一碗濃湯",
+    "role": "floor",
+    "file": "images/bg_kitchen_night/food_01.png",
+    "w": 2,
+    "h": 2
+  },
+  {
+    "id": "tile_kitchen_food_02",
+    "name": "一碗紫色的湯",
+    "role": "floor",
+    "file": "images/bg_kitchen_night/food_02.png",
+    "w": 2,
+    "h": 2
   }
 ];

@@ -569,10 +569,20 @@ const StoryScene = (() => {
     }
     box.classList.add('on');
   }
-  // ---- 回想濾鏡（每頁 filter: 'memory' 泛黃回想／'' 收掉）：蓋在畫面上，慢慢淡入淡出 ----
+  // ---- 回想濾鏡（每頁 filter: 濾鏡的名字，例如 'memory' 泛黃回想／'' 收掉）：蓋在畫面上，慢慢淡入淡出 ----
+  // 顏色、效果、淡入秒數在 data/story-filters.js（🎬 劇情編輯器「🎞️ 濾鏡」分頁調），畫法在 js/story-filter-look.js（跟編輯器預覽共用）。
+  // 從劇情編輯器預覽（&storyDraft=1）時，用編輯器裡還沒存到專案的濾鏡設定。
+  const FILTER_DRAFT_KEY = 'tudrc_story_filters_v1';
+  function filterPresets() {
+    let all = typeof STORY_FILTERS !== 'undefined' ? STORY_FILTERS : {};
+    if (params.get('storyDraft') === '1') try { const d = JSON.parse(localStorage.getItem(FILTER_DRAFT_KEY) || 'null'); if (d && typeof d === 'object') all = d; } catch (_) {}
+    return all;
+  }
   function setFilter(kind) {
     const f = el('storyFilter'); if (!f) return;
-    f.className = kind ? 'on ' + kind : '';
+    // 收掉時保留原本的樣式，只把透明度降下來，才看得到「慢慢淡掉」
+    if (kind && typeof applyStoryFilterLook === 'function') applyStoryFilterLook(f, filterPresets()[kind] || filterPresets().memory);
+    f.className = kind ? 'on' : '';
   }
   // ---- 嘴裡的人抽一下（每頁 preyKick: { 怪物名字: true }）：被吞的人的腳踢幾下、魚嘴冒一縷煙（還活著） ----
   function kickPrey(e) {

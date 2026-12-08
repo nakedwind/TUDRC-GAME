@@ -140,12 +140,13 @@
         <div class="objs" id="objList"></div>
       </div>
       <div class="box work">
-        <div class="tabs"><button type="button" id="tabBeats" class="on">📜 對話與演出</button><button type="button" id="tabObj" title="選取的物件">🔧 物件</button><button type="button" id="tabFaces">🖼️ 頭像</button><button type="button" id="tabScene" title="劇情設定">⚙️ 設定</button></div>
+        <div class="tabs"><button type="button" id="tabBeats" class="on">📜 對話與演出</button><button type="button" id="tabObj" title="選取的物件">🔧 物件</button><button type="button" id="tabFaces">🖼️ 頭像</button><button type="button" id="tabScene" title="劇情設定">⚙️ 設定</button><button type="button" id="tabFilter" title="回憶濾鏡的顏色和效果">🎞️ 濾鏡</button></div>
         <div class="panes">
           <div id="paneBeats"></div>
           <div id="paneObj" hidden></div>
           <div id="paneFaces" hidden></div>
           <div id="paneScene" hidden></div>
+          <div id="paneFilter" hidden></div>
         </div>
       </div>
     </section>
@@ -153,13 +154,13 @@
 
   <script src="data/asset-moves.js?v=init-20261106"></script><script src="js/asset-moves.js?v=init-20261106"></script>   <!-- 素材搬家：瀏覽器暫存裡的舊路徑換成新路徑（必須最先載入） -->
   <script src="js/draft-sync.js?v=listpick-20261203"></script>
-  <script src="data/tiles.js?v=eldrin04a-20261204"></script>
-  <script src="data/chairs.js?v=eldrin04b-20261204"></script>
-  <script src="data/story-maps.js?v=eldrin05room-20261205"></script>
+  <script src="data/tiles.js?v=kitchen-20261208"></script>
+  <script src="data/chairs.js?v=dream13-20261208"></script>
+  <script src="data/story-maps.js?v=dream13-20261208"></script>
   <script src="data/characters.js?v=redult5-20261203"></script>
   <script src="data/monsters.js?v=coredim1-20261208"></script>
   <script src="data/doors.js?v=winterlines-20261127"></script>   <!-- 後室木門這類的門（自由行動：點能打開的門） -->
-  <script src="data/story-scenes.js?v=hurtlook-20261207"></script>
+  <script src="data/story-scenes.js?v=dream13b-20261208"></script>
   <script src="js/ui-feedback.js"></script>
   <script src="js/project-save.js?v=savepath-20261207"></script>
   <script src="js/stamp-transform.js?v=stampscale-20261105"></script>   <!-- 物件的大小、角度（跟遊戲共用同一套算法） -->
@@ -167,10 +168,14 @@
   <script src="js/story-route.js?v=route2-20261108"></script>   <!-- 劇情找路：走位虛線＝遊戲真的會走的路 -->
   <script src="data/costumes.js?v=misc-20261125"></script><script src="data/costume-placement.js?v=bday-20261108"></script>   <!-- 角色身上的配件選單 -->
   <script src="js/story-walk.js?v=eldrin02-20261204"></script>   <!-- 自由行動的設定數字（怪物幾格內會嚇到…），編輯器說明文字跟遊戲用同一份 -->
-  <script src="js/story-editor.js?v=hurtlook-20261207"></script>
+  <script src="data/story-filters.js?v=filmdust3-20261208"></script>   <!-- 回憶濾鏡的顏色和效果（🎞️ 濾鏡分頁） -->
+  <script src="js/story-filter-look.js?v=filmdust4-20261208"></script>   <!-- 回憶濾鏡的畫法（跟遊戲共用） -->
+  <script src="js/story-filter-editor.js?v=filmdust3-20261208"></script>   <!-- 🎞️ 濾鏡分頁 -->
+  <script src="js/story-editor.js?v=storyfilter-20261208"></script>
   <script>const storySaver = ProjectSave.attach({
     after: ['exportFile'],
-    files: [{ path: 'data/story-scenes.js', label: '劇情', text: () => storyExportText() }],
+    files: [{ path: 'data/story-scenes.js', label: '劇情', text: () => storyExportText() },
+      { path: 'data/story-filters.js', label: '回憶濾鏡', text: () => StoryFilterEditor.exportText() }],
     status: (m, e) => status(m, e),
     onSaved: () => markStorySaved(),   // 存好了：之後拿這次存的內容當作「目前的專案檔」，切回這頁才不會誤報被別人改過
   });</script>
