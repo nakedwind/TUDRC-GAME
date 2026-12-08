@@ -3269,18 +3269,21 @@ const STORY_SCENES = {
     "vignette": 0.3,
     "opening": { "black": 0.6, "fade": 2.5 },
     "footsteps": true,
+    "loops": { "kitchenStove": 0.7, "kitchenBoil": 0.6 },
+    "steam": [{ "id": "鍋子", "at": [5.2, 4.45], "size": 1 }],
+    "stampSwap": { "tile_kitchen_stove": "tile_kitchen_stove_cook" },
     "next": "avaren_dream13_3",
     "cameras": { "廚房": [7.6, 5.4, 2.6], "桌邊": [8.5, 6.5, 3.2], "窗": [8.3, 4.1, 3] },
     "portraits": { "艾德林": "eldrinmoonlake_A", "阿瓦倫": "avarensmall_C" },
     "actors": [
       { "id": "eldrin", "sprite": "eldrinmoonlake_A", "name": "艾德林", "at": [5.3, 6.3], "dir": "back", "speed": 45 },
       { "id": "kid", "sprite": "avarensmall_C", "name": "阿瓦倫", "at": [7.2, 6.4], "dir": "left", "speed": 60 },
-      { "id": "bowl", "image": "images/bg_kitchen_night/food_01.png", "imageScale": 0.4, "onTop": true, "name": "", "at": [9.7, 7.6], "hidden": true }
+      { "id": "bowl", "image": "images/bg_kitchen_night/food_01.png", "imageScale": 0.4, "onTop": true, "name": "", "at": [9.7, 7.6], "hidden": true, "steam": true }
     ],
     "beats": [
       { "speaker": "", "text": "", "wait": 1.2, "auto": 0.4, "camera": "廚房", "filter": "memory" },
       { "speaker": "", "text": "柴火劈啪作響。\n湯的香味，飄滿了整間屋子。", "wait": 0.6 },
-      { "speaker": "艾德林", "text": "阿瓦倫，過來，湯好了。", "wait": 0.3, "face": { "eldrin": "front" } },
+      { "speaker": "艾德林", "text": "阿瓦倫，過來，湯好了。", "wait": 0.3, "face": { "eldrin": "front" }, "sfx": "kitchenDone", "loops": { "kitchenBoil": 0 } },
       {
         "speaker": "",
         "text": "",
@@ -3299,13 +3302,17 @@ const STORY_SCENES = {
         "auto": 0.3,
         "camera": "桌邊",
         "emote": { "kid": "" },
+        "sfx": "kitchenLid",
+        "steam": { "鍋子": false },
+        "stampSwap": { "tile_kitchen_stove": "" },
         "speed": { "eldrin": 45 },
         "move": { "eldrin": [8.4, 7.2] },
         "via": { "eldrin": [[6.7, 7.2]] },
         "face": { "eldrin": "right" },
         "holdAt": { "eldrin": [8.55, 7.15] }
       },
-      { "speaker": "艾德林", "text": "小心燙……吹一吹再喝。", "wait": 0.3, "show": { "bowl": true } },
+      { "speaker": "艾德林", "text": "小心燙……吹一吹再喝。", "wait": 0.3, "show": { "bowl": true }, "sfx": "kitchenPickup" },
+      { "speaker": "", "text": "", "wait": 0.3, "auto": 1.2, "sfx": "kitchenEat" },
       { "speaker": "", "text": "窗外是一大片森林，還有一座湖。", "wait": 0.6, "camera": "窗" },
       { "speaker": "艾德林", "text": "外面在下雪，今天就不出去了。\n在家陪我看書，好不好？", "wait": 0.3, "camera": "桌邊" },
       { "speaker": "阿瓦倫", "text": "……嗯。", "wait": 0.3, "emote": { "kid": "flower" } },
@@ -3322,7 +3329,7 @@ const STORY_SCENES = {
       { "speaker": "艾德林", "text": "嗯？又想幫我綁頭髮了嗎？", "wait": 0.3, "emote": { "eldrin": "question" } },
       { "speaker": "艾德林", "text": "……好啦，給你綁。", "wait": 0.3, "emote": { "eldrin": "flower" } },
       { "speaker": "", "text": "好溫暖。\n好像……一直都是這樣的。", "wait": 0.8, "emote": { "eldrin": "" } },
-      { "speaker": "艾德林", "text": "……晚安，阿瓦倫。", "wait": 0.3, "emote": { "kid": "flower" }, "bgmLevel": { "vol": 0.08, "secs": 3 } },
+      { "speaker": "艾德林", "text": "……晚安，阿瓦倫。", "wait": 0.3, "emote": { "kid": "flower" }, "bgmLevel": { "vol": 0.08, "secs": 3 }, "loops": { "kitchenStove": 0.3 } },
       { "speaker": "", "text": "", "wait": 0.6, "screen": "black", "screenFade": 3.5, "end": 3.6, "emote": { "kid": "" } }
     ]
   },

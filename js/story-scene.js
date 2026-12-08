@@ -887,6 +887,7 @@ const StoryScene = (() => {
     if (typeof StoryWalk !== 'undefined') StoryWalk.reset();   // 自由行動、濃霧、亮過的壁燈：重播時從頭來
     if (cfg.lampsOn && typeof StoryWalk !== 'undefined') StoryWalk.lightAll();   // 劇情設定 lampsOn：地圖上的壁燈一開始就全部亮著
     if (typeof StoryFx !== 'undefined') StoryFx.reset(cfg);   // 湖面閃爍、黑霧（js/story-fx.js）：重播時從頭來
+    if (typeof StoryAmbient !== 'undefined') StoryAmbient.reset(cfg);   // 循環音效、冒蒸氣、換物件圖（js/story-ambient.js）：重播時從頭來
     document.body.classList.add('story-scene');
     ui.hidden = true;
     showBanner('');   // 重新播放：收掉上次的大字
@@ -1035,6 +1036,7 @@ const StoryScene = (() => {
       // bgmFadeOut：現在的音樂花幾秒淡出（空白＝0.4）；bgmFadeIn：新的音樂花幾秒淡入（空白＝1.5）
       else { stopBgm(secOr(beat.bgmFadeOut, .4)); state.nextBgm = beat.bgm ? { src: beat.bgm, at: state.time + (Number(beat.bgmDelay) || 0), fadeIn: secOr(beat.bgmFadeIn, 1.5) } : null; }
     }
+    if (typeof StoryAmbient !== 'undefined') StoryAmbient.beat(beat);   // 循環音效（loops）、冒蒸氣（steam）、換物件圖（stampSwap），js/story-ambient.js
     if (beat.sfx && typeof SFX !== 'undefined' && !state.skipping) SFX.play(beat.sfx, Number(beat.sfxVolume) > 0 ? Number(beat.sfxVolume) : 1, beat.sfx + ':story-beat');
     // 無線電：換一個人接起無線電時「嗶—沙沙」一聲（同一個人連著講好幾頁只響第一頁；音效名稱 radio，音效編輯器可以換）
     const prevBeat = state.cfg.beats[index - 1];
@@ -1478,6 +1480,8 @@ const StoryScene = (() => {
       if (state.screen) state.screen.t += dt;
       if (state.flash) state.flash.t += dt;
       if (state.bannerAt && state.time >= state.bannerAt.at) { showBanner(state.bannerAt.text, state.bannerAt.style); state.bannerAt = null; }
+      // 循環音效、蒸氣（js/story-ambient.js）：劇情結束變黑時聲音跟著畫面一起淡掉
+      if (typeof StoryAmbient !== 'undefined') StoryAmbient.update(dt, state.actors, state.ending ? Math.max(0, Math.min(1, (state.beatTime - state.endDelay) / 1.8)) : 0);
       if (state.nextBgm && state.time >= state.nextBgm.at && !state.ending) { const { src, fadeIn } = state.nextBgm; state.nextBgm = null; startBgm(src, fadeIn); }
       if (state.ending) {
         el('storyFade').style.opacity = String(Math.max(screenDark(), Math.min(1, Math.max(0, (state.beatTime - state.endDelay) / 1.8))));
@@ -2027,6 +2031,7 @@ const StoryScene = (() => {
     sortables.sort((a, b) => a.y - b.y).forEach(s => s.draw());
     drawMapTop(ctx);
     for (const a of state.actors) if (!a.hidden && a.onTop) drawActor(a);   // onTop：放在桌面上的東西（零食…）。桌面屬於地圖上層、會蓋住所有人，所以這些要等桌面畫完才畫
+    if (typeof StoryAmbient !== 'undefined') StoryAmbient.draw(ctx);   // 冒蒸氣（鍋子、湯碗）：畫在桌面、桌上的東西上面
     drawWorldEffects();
     if (typeof StoryWalk !== 'undefined') StoryWalk.drawFog(ctx);   // 濃霧（自由行動）：畫在黑幕前面，暗處也看得到霧
     drawDarkness();
@@ -2065,6 +2070,7 @@ const StoryScene = (() => {
     if (ui) { el('storyChoices').hidden = true; }
     if (ui) showCard(null);
     stopBgm(0); clearInput(); state = null; updateSteps();
+    if (typeof StoryAmbient !== 'undefined') StoryAmbient.stop();   // 循環音效停掉、蒸氣清掉、換過的物件圖換回來
     if (typeof StoryWalk !== 'undefined') StoryWalk.reset();
     el('dialogueNext')?.classList.remove('story-glow'); el('storyWalkHint')?.classList.remove('on');   // 自由行動的提示也收掉
     document.body.classList.remove('story-scene');

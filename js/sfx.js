@@ -74,6 +74,13 @@ const SFX = (() => {
     storySandbagBreak: ['戰鬥/元素/腐蝕.mp3', '戰鬥/命中/小撞擊.mp3'],   // 回憶劇情：沙包被打破（腐蝕＋小撞擊一起播）
     storyPartyPopper: 'party-popper.wav',        // 回憶劇情：拉炮（啪一聲＋彩帶沙沙落下；js/story-scene.js 的 pop）
     storyPartyHorn: 'birthday-party-horn.mp3',   // 回憶劇情：吹生日吹笛（js/story-scene.js 的 blow）
+    // 廚房音效（從《苦艾與花蜜》的小屋廚房搬來；回憶劇情「阿瓦倫的夢01-2」夢裡的小屋廚房用）
+    kitchenStove: '環境/廚房/火爐.mp3',   // 柴火劈啪（一直循環；劇情的「循環音效」）
+    kitchenBoil: '環境/廚房/沸騰.mp3',    // 鍋子裡的湯咕嘟咕嘟滾（一直循環；劇情的「循環音效」）
+    kitchenLid: '環境/廚房/蓋鍋子.mp3',   // 蓋上鍋蓋／把鍋子拿下來
+    kitchenDone: '環境/廚房/煮好.mp3',    // 湯煮好了
+    kitchenPickup: '環境/廚房/拿東西.mp3',   // 拿起／放下東西（例如把湯碗放到桌上）
+    kitchenEat: '環境/廚房/吃東西.mp3',   // 小口小口喝湯、吃東西
     stairsDown: '環境/腳步/footsteps03 (mp3cut.net).mp3',   // 走逃生樓梯下樓（js/game.js 的 enterPortal）
     stairsUp: '環境/腳步/footsteps03 (mp3cut.net).mp3',     // 走逃生樓梯上樓（js/game.js 的 enterPortal）
     gunshot: '戰鬥/槍械/開槍.mp3',   // 隊員開槍、劇情裡開槍（溫特的手槍用下面的 shotPistol）

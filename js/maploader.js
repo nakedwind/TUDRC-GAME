@@ -753,6 +753,7 @@ function stampShownTile(s) {
   if (typeof finalPillarDisplayTile === 'function') { t = finalPillarDisplayTile(s, t); if (!t) return null; }   // 最終關卡的核心柱：血少換圖、打破就不畫（js/final-pillar.js）
   if (typeof fogTreeDisplayTile === 'function') t = fogTreeDisplayTile(s, t);   // 霧樹的水晶打破了：換成沒有水晶的樹（js/fog.js）
   if (typeof nestDisplayTile === 'function') t = nestDisplayTile(s, t);   // 鳥巢：有蛋／空巢換圖（js/chickens.js）
+  if (typeof StoryAmbient !== 'undefined') t = StoryAmbient.stampTile(s, t);   // 回憶劇情的換物件圖（例如火爐換成掛著鍋子的，js/story-ambient.js 的 stampSwap）
   const display = typeof storagePropDisplayTile === 'function' ? storagePropDisplayTile(s.id, s.c, s.r, s.layer || 'top', s) : null;
   if (display === false) return null;
   return display || t;

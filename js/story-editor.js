@@ -41,10 +41,12 @@ const SPRITES = [...new Set([...Object.values(typeof CHARACTERS !== 'undefined' 
 document.body.append(h('datalist', { id: 'spriteList' }, SPRITES.map(s => h('option', { value: s }))));
 // 每頁的音效：js/sfx.js 的音效名字（音效編輯器裡看得到全部）；選單先列劇情常用的
 const STORY_SFX = [['storyDoor', '自動門開關'], ['glassDoorSensor', '感應玻璃門開關'], ['mrtGate', '刷卡（嗶）'], ['door', '關門'], ['storyDoorSlam', '用力關門（關門＋敲打）'], ['backroomDoor', '後室開門'], ['elevator', '電梯'], ['ironGateSlide', '鐵門滑動'], ['stairsDown', '腳步聲（樓梯）'],
-  ['soothe', '疏導'], ['itemPickup', '撿東西'], ['knock2', '敲打'], ['glassBreak3', '玻璃破掉'], ['phoneBuzz', '手機震動（來電）'], ['phonePickup', '接起／掛掉電話'], ['storyBeep', '監測器嗶嗶響'], ['storyEdit', '修改紀錄（存檔電子音）'], ['midBoom', '中爆炸'], ['storyPunch', '出拳'], ['storySandbagBreak', '沙包破掉'], ['storyPartyPopper', '拉炮'], ['storyPartyHorn', '生日吹笛'], ['glassKnock', '敲玻璃門']];
+  ['soothe', '疏導'], ['itemPickup', '撿東西'], ['knock2', '敲打'], ['glassBreak3', '玻璃破掉'], ['phoneBuzz', '手機震動（來電）'], ['phonePickup', '接起／掛掉電話'], ['storyBeep', '監測器嗶嗶響'], ['storyEdit', '修改紀錄（存檔電子音）'], ['midBoom', '中爆炸'], ['storyPunch', '出拳'], ['storySandbagBreak', '沙包破掉'], ['storyPartyPopper', '拉炮'], ['storyPartyHorn', '生日吹笛'], ['glassKnock', '敲玻璃門'],
+  ['kitchenLid', '廚房：蓋鍋子'], ['kitchenDone', '廚房：湯煮好了'], ['kitchenPickup', '廚房：拿起／放下東西'], ['kitchenEat', '廚房：喝湯、吃東西']];
 document.body.append(h('datalist', { id: 'sfxList' }, STORY_SFX.map(([v, t]) => h('option', { value: v }, t))));
 function testSfx(name, gain) {   // 編輯器沒有載入音效引擎：照 js/sfx.js 的檔名直接播
-  const file = (typeof SFX !== 'undefined' && SFX.defaultFiles?.()[name]) || { storyDoor: '環境/門與機關/電梯.mp3', door: '環境/門與機關/關門.mp3', backroomDoor: '環境/門與機關/後室開門.mp3', elevator: '環境/門與機關/電梯.mp3', ironGateSlide: '環境/門與機關/鐵門滑動.mp3', stairsDown: '環境/腳步/footsteps03 (mp3cut.net).mp3' }[name];
+  const file = (typeof SFX !== 'undefined' && SFX.defaultFiles?.()[name]) || { storyDoor: '環境/門與機關/電梯.mp3', door: '環境/門與機關/關門.mp3', backroomDoor: '環境/門與機關/後室開門.mp3', elevator: '環境/門與機關/電梯.mp3', ironGateSlide: '環境/門與機關/鐵門滑動.mp3', stairsDown: '環境/腳步/footsteps03 (mp3cut.net).mp3',
+    kitchenStove: '環境/廚房/火爐.mp3', kitchenBoil: '環境/廚房/沸騰.mp3', kitchenLid: '環境/廚房/蓋鍋子.mp3', kitchenDone: '環境/廚房/煮好.mp3', kitchenPickup: '環境/廚房/拿東西.mp3', kitchenEat: '環境/廚房/吃東西.mp3' }[name];   // 廚房音效（js/sfx.js 同一份檔名）
   if (typeof file !== 'string') { status('這個音效只能在遊戲預覽裡聽：' + name, true); return; }
   const a = new Audio('Sound effects/' + file); a.volume = Math.min(1, .5 * (Number(gain) > 0 ? Number(gain) : 1)); a.play().catch(() => status('播放失敗：' + file, true));
 }
@@ -520,6 +522,7 @@ function renderScenes() {
       s.darkness && h('div', { class: 'row', style: 'font-size:12px;margin:6px 0' }, '黑幕濃度', num(s, 'darkAmount', { min: 0, max: 1, step: .05, optional: true, placeholder: '1' }), h('small', { style: 'color:#8c98a6' }, '（燈照不到的地方多暗：1＝全暗，0.6＝還看得到一點）')),
       doorBox(s),
       explosionBox(s)),
+    group('ambient', '♨️ 循環音效、冒蒸氣、換物件圖', ambientHint(s), ambientBox(s)),
     group('fx', '✨ 湖面閃爍、黑霧', [(s.shimmer || []).length && '閃爍 ' + s.shimmer.length + ' 塊', s.miasma && '黑霧'].filter(Boolean).join('、') || '都沒有', fxBox(s)),
     group('bgm', '🎵 背景音樂', s.bgm ? (Array.isArray(s.bgm) ? s.bgm.length + ' 首' : String(s.bgm).split('/').pop()) : '沒有', bgmBox(s)),
     group('end', '結尾', s.next ? '演完接著播「' + (data[s.next]?.title || s.next) + '」' : s.autoExit ? '從遊戲播：看完直接回遊戲' : '出現結束畫面',
@@ -529,6 +532,50 @@ function renderScenes() {
       field('結尾標題', txt(s, 'endTitle', { optional: true, placeholder: '沒填就用標題' })),
       field('結尾說明', txt(s, 'endText', { optional: true }))),
     h('p', { class: 'note' }, '編輯會自動存在這台瀏覽器，預覽直接用。要正式套用、同步其他電腦，請按最上面的「💾 存到專案」（寫進 data/story-scenes.js）。'));
+}
+// ---- 循環音效（loops）、冒蒸氣（steam）、換物件圖（stampSwap）：播放器在 js/story-ambient.js ----
+// 做法參考《苦艾與花蜜》的小屋廚房：柴火一直劈啪、煮湯時鍋子滾＋冒白煙、湯好了換回沒有鍋子的火爐
+// 選單先列適合一直循環的音效（也可以直接打音效編輯器裡的名字）
+const LOOP_SFX = [['kitchenStove', '廚房：柴火劈啪'], ['kitchenBoil', '廚房：湯在滾'], ['whiteNoise', '白噪音'], ['poolDrip', '滴水聲'], ['dynamoLoop', '發電機運轉聲']];
+document.body.append(h('datalist', { id: 'loopSfxList' }, LOOP_SFX.map(([v, t]) => h('option', { value: v }, t))));
+const ambientHint = s => [Object.keys(s.loops || {}).length && '循環音效 ' + Object.keys(s.loops).length + ' 個', (s.steam || []).length && '蒸氣 ' + s.steam.length + ' 處', Object.keys(s.stampSwap || {}).length && '換圖 ' + Object.keys(s.stampSwap).length + ' 種'].filter(Boolean).join('、') || '都沒有';
+// 循環音效的列表：{ 音效名稱: 音量 }；holder＝放這份資料的物件（劇情設定或某一頁），空了就整個拿掉
+function loopRows(holder, zeroText) {
+  const map = holder.loops || {};
+  const rows = Object.keys(map).map(name => h('span', { class: 'row', style: 'flex-basis:100%' },
+    h('input', { type: 'text', value: name, list: 'loopSfxList', style: 'width:130px', onchange: e => { const v = e.target.value.trim(); if (!v || (v !== name && v in map)) { commit(); return; } const n = {}; for (const [k, x] of Object.entries(map)) n[k === name ? v : k] = x; holder.loops = n; commit(); } }),
+    h('small', {}, (LOOP_SFX.find(o => o[0] === name) || [])[1] || ''), '音量', num(map, name, { min: 0, step: .1 }), h('small', {}, zeroText),
+    h('button', { type: 'button', class: 'small', onclick: () => testSfx(name, map[name]) }, '▶'),
+    h('button', { type: 'button', class: 'small danger', onclick: () => { delete map[name]; if (!Object.keys(map).length) delete holder.loops; commit(); } }, '×')));
+  const add = h('button', { type: 'button', class: 'small', onclick: () => { const m = holder.loops || (holder.loops = {}); const name = LOOP_SFX.map(o => o[0]).find(k => !(k in m)) || 'kitchenStove'; m[name] = .5; commit(); } }, '＋ 循環音效');
+  return [...rows, add];
+}
+// 換物件圖的列表：{ 原本的素材id: 換成的素材id }（只列地圖上有的物件；換成的選一樣大小的素材）
+function swapRows(holder, allowBack) {
+  const map = holder.stampSwap || {}, all = curMap()?.stamps || [];
+  const name = id => tileMap.get(id)?.name || id;
+  const sameSize = id => { const a = tileMap.get(id) || {}; return [...tileMap.values()].filter(t => t.id !== id && (t.w || 1) === (a.w || 1) && (t.h || 1) === (a.h || 1)).map(t => [t.id, t.name || t.id]); };
+  const rows = Object.keys(map).map(from => h('span', { class: 'row', style: 'flex-basis:100%' }, '所有「' + name(from) + '」改畫成',
+    choose(map, from, [...(allowBack ? [['', '（換回原本的圖）']] : []), ...sameSize(from)]),
+    h('button', { type: 'button', class: 'small danger', onclick: () => { delete map[from]; if (!Object.keys(map).length) delete holder.stampSwap; commit(); } }, '×')));
+  const pick = { v: '' };
+  const ids = [...new Set(all.map(st => st.id))].filter(id => !(id in map));
+  return [...rows, h('span', { class: 'row', style: 'flex-basis:100%' }, '＋', choose(pick, 'v', [['', '（選要換圖的物件）'], ...ids.map(id => [id, name(id)])],
+    { parse: v => { if (v) (holder.stampSwap || (holder.stampSwap = {}))[v] = allowBack ? '' : (sameSize(v)[0]?.[0] || ''); return ''; } }))];
+}
+function ambientBox(s) {
+  const spots = s.steam || [];
+  return h('div', {},
+    h('b', {}, '🔁 一開始就在播的循環音效'), h('p', { class: 'note' }, '一直重複播的環境音（例如柴火劈啪、湯在滾）。音量 1＝跟一般音效一樣大；之後某一頁要停掉或改音量，用那頁的「＋加演出 → 循環音效」。'),
+    h('div', { class: 'row', style: 'flex-wrap:wrap' }, ...loopRows(s, '')),
+    h('b', { style: 'display:block;margin-top:10px' }, '♨️ 冒蒸氣的地方'), h('p', { class: 'note' }, '在地圖上點一個點（例如鍋子），那裡一直冒白煙往上飄。某一頁要停掉，用那頁的「冒蒸氣」。人或東西頭上冒熱氣（例如湯碗）在那個角色的設定裡勾。'),
+    ...spots.map((sp, i) => h('div', { style: 'border-left:3px solid #ddd;padding:4px 0 4px 8px;display:grid;gap:4px;margin:4px 0' },
+      h('span', { class: 'row' }, '名字', txt(sp, 'id', { style: 'width:80px' }), xy(sp, 'at', '第 ' + (i + 1) + ' 個冒蒸氣的地方'),
+        h('button', { type: 'button', class: 'small danger', onclick: () => { spots.splice(i, 1); if (!spots.length) delete s.steam; commit(); } }, '×')),
+      h('span', { class: 'row' }, '大小', num(sp, 'size', { optional: true, min: .2, step: .1, placeholder: '1' }), '顏色', colorPick(sp, 'color', '#ffffff'), chk(sp, 'off', '一開始不冒（某一頁再打開）')))),
+    h('button', { type: 'button', class: 'small', onclick: () => setPick({ label: '冒蒸氣的地方', fn: q => { (s.steam || (s.steam = [])).push({ id: spots.length ? '蒸氣' + (spots.length + 1) : '鍋子', at: q, size: 1 }); } }) }, '＋ 在地圖上點一個冒蒸氣的地方'),
+    h('b', { style: 'display:block;margin-top:10px' }, '🔄 一開始就換圖的物件'), h('p', { class: 'note' }, '這段劇情裡，地圖上某種物件改畫成另一張一樣大小的素材（例如火爐換成掛著鍋子的「火爐・煮湯」）。某一頁要換回來，用那頁的「換物件圖」。'),
+    h('div', { class: 'row', style: 'flex-wrap:wrap' }, ...swapRows(s, false)));
 }
 // 湖面閃爍（shimmer）、黑霧（miasma）：畫法在 js/story-fx.js（遊戲和這裡的預覽都用那一份）
 function fxBox(s) {
@@ -766,6 +813,9 @@ function renderObj() {
       field('單張圖（只有一張圖的路人，例如家屬的背影；填了就不用角色圖資料夾）', txt(ac, 'image', { optional: true, rerender: true, placeholder: 'images/回憶場景/檔名.png' })),
       ac.image && field('單張圖照原圖大小畫（1＝跟角色同一個比例，例如擔架；空白＝跟人一樣高）', num(ac, 'imageScale', { optional: true, min: .1, step: .1, placeholder: '—' })),
       ac.image && field('放在桌面上（桌面會蓋住所有人和東西；勾了才會畫在桌面上面）', chk(ac, 'onTop', '放在桌面上')),
+      // steam：頭上冒熱氣（剛端上桌的湯碗這類；js/story-ambient.js），每頁的「冒蒸氣」可以開關
+      field('頭上冒熱氣（例如剛煮好的湯；某一頁要開關用「冒蒸氣」）', chk(ac, 'steam', '冒熱氣')),
+      ac.steam && field('熱氣往上／往下幾像素（負＝往上）', num(ac, 'steamDy', { optional: true, step: 1, placeholder: '0' })),
       field('一開始手上拿著（圖片，例如遺物箱；空白＝沒拿東西）', txt(ac, 'carry', { optional: true, placeholder: 'images/回憶場景/relics.png' })),
       field('坐著時拿著的東西往左／往右幾像素（負＝往左；站起來就回原位）', num(ac, 'carrySitDx', { optional: true, step: 1, placeholder: '0' })),
       field('拿著的東西往上／往下幾像素（負＝往上）', num(ac, 'carryDy', { optional: true, step: 1, placeholder: '0' })),
@@ -902,8 +952,8 @@ const ACT_MENU = [
   ['走位', [['move', '走位'], ['exit', '離場'], ['place', '瞬移'], ['hide', '消失'], ['show', '出現'], ['trail', '跟在後面'], ['pace', '來回走'], ['sit', '走過去坐下'], ['holdAt', '等他走到才能翻頁'], ['speed', '速度'], ['moveDelay', '晚幾秒才走']]],
   ['角色動作', [['face', '轉向'], ['eyes', '眼睛'], ['shout', '大喊'], ['hop', '小跳'], ['tremble', '顫抖'], ['knock', '敲玻璃'], ['miasmaLevel', '黑霧濃淡'], ['corrodeFade', '腐蝕消失'], ['punch', '出拳'], ['leak', '沙包破掉漏沙'], ['pop', '拉炮'], ['blow', '吹生日吹笛'], ['emote', '情緒符號'], ['bubble', '泡泡框'], ['tug', '扯呆毛'], ['carry', '拿著'], ['gun', '持槍'], ['shield', '盾牌'], ['down', '倒地'], ['charge', '集氣'], ['fight', '打架'], ['tie', '綁繩子'], ['flash', '手電筒']]],
   ['怪物', [['monsterMove', '怪物走位'], ['monsterPose', '怪物姿勢'], ['monsterWander', '繞著人走'], ['swallow', '吞人'], ['preyKick', '嘴裡的人抽一下'], ['spit', '吐出來'], ['thunder', '巨雷']]],
-  ['畫面', [['camera', '換鏡頭'], ['follow', '鏡頭跟著人'], ['screen', '黑幕'], ['shake', '鏡頭晃一下'], ['card', '介紹卡'], ['door', '自動門'], ['elevator', '電梯門'], ['heal', '治療光'], ['confetti', '彩帶飄落'], ['banner', '中間壓大字'], ['caption', '過場字卡（同一時間）'], ['meter', '數值條（負荷率）'], ['records', '紀錄表'], ['filter', '回想濾鏡'], ['picture', '放大顯示一張圖'], ['paper', '寫字的紙']]],
-  ['聲音', [['sfx', '音效'], ['exitSfx', '離場音效（走進門那一刻）'],['bgm', '音樂'], ['bgmLevel', '音樂音量'], ['hush', '槍聲']]],
+  ['畫面', [['camera', '換鏡頭'], ['follow', '鏡頭跟著人'], ['screen', '黑幕'], ['shake', '鏡頭晃一下'], ['card', '介紹卡'], ['door', '自動門'], ['elevator', '電梯門'], ['heal', '治療光'], ['confetti', '彩帶飄落'], ['banner', '中間壓大字'], ['caption', '過場字卡（同一時間）'], ['meter', '數值條（負荷率）'], ['records', '紀錄表'], ['filter', '回想濾鏡'], ['picture', '放大顯示一張圖'], ['paper', '寫字的紙'], ['steam', '冒蒸氣（開／關）'], ['stampSwap', '換物件圖']]],
+  ['聲音', [['sfx', '音效'], ['loops', '循環音效（柴火、湯在滾…）'], ['exitSfx', '離場音效（走進門那一刻）'],['bgm', '音樂'], ['bgmLevel', '音樂音量'], ['hush', '槍聲']]],
   ['對話框', [['portrait', '頭像情緒'], ['radio', '無線電'], ['phone', '電話'], ['foreign', '另一種語言（拉丁文）']]],
   ['流程', [['play', '自由行動（玩家操控角色走）'], ['label', '分支名字'], ['choices', '選項'], ['auto', '自動翻頁（點了也不翻）'], ['end', '自動結束']]],
 ];
@@ -1177,6 +1227,22 @@ function beatBody(s, b, i) {
     // 離場音效：這頁「離場」的人真的走到、開始消失的那一刻才播（例如關門聲）；人還在路上就翻頁也不會先響
     exitSfx: () => one('離場音效', ['exitSfx'], txt(b, 'exitSfx', { list: 'sfxList', placeholder: '例如 door', style: 'width:150px' }), h('small', {}, '這頁離場的人走進門那一刻才播')),
     shake: () => one('鏡頭晃一下', ['shake'], num(b, 'shake', { min: 1, step: 1 }), h('small', {}, '晃多大（像素；關門大約 4、爆炸大約 8）')),
+    // 循環音效：翻到這頁時改成這個音量（0＝慢慢停掉；還沒在播的會開始播），js/story-ambient.js
+    loops: () => one('循環音效', ['loops'], h('span', { class: 'row', style: 'flex-wrap:wrap;flex:1' }, ...loopRows(b, '（0＝慢慢停掉）'))),
+    // 冒蒸氣：劇情設定裡冒蒸氣的地方、或頭上冒熱氣的人／東西，這頁開始冒或停
+    steam: () => {
+      const opts = [...(s.steam || []).map(sp => [sp.id ?? sp.at.join(','), '♨️ ' + (sp.id ?? sp.at.join(','))]), ...s.actors.map(a => [a.id, a.name || a.id])];
+      const map = b.steam;
+      one('冒蒸氣', ['steam'], h('span', { class: 'row', style: 'flex-wrap:wrap;flex:1' },
+        ...Object.keys(map).map(id => h('span', { class: 'row', style: 'flex-basis:100%' },
+          h('select', { onchange: e => { const v = e.target.value; if (v in map) { commit(); return; } const n = {}; for (const [k, x] of Object.entries(map)) n[k === id ? v : k] = x; b.steam = n; commit(); } }, opts.map(([v, t]) => h('option', { value: v, ...(v === id ? { selected: true } : {}) }, t))),
+          onOff(map, id, '開始冒', '停'),
+          h('button', { type: 'button', class: 'small danger', onclick: () => { delete map[id]; if (!Object.keys(map).length) delete b.steam; commit(); } }, '×'))),
+        h('button', { type: 'button', class: 'small', onclick: () => { const id = opts.map(o => o[0]).find(k => !(k in map)); if (id == null) { status('每個都已經有了', true); return; } map[id] = true; commit(); } }, '＋'),
+        h('small', { style: 'flex-basis:100%' }, '冒蒸氣的地方在「⚙️ 劇情設定 → ♨️」點；人／東西頭上冒熱氣在角色設定勾')));
+    },
+    // 換物件圖：地圖上某種物件改畫成另一張（例如湯煮好了，火爐換回沒有鍋子的）；選「換回原本的圖」＝恢復
+    stampSwap: () => one('換物件圖', ['stampSwap'], h('span', { class: 'row', style: 'flex-wrap:wrap;flex:1' }, ...swapRows(b, true))),
     sfx: () => one('音效', ['sfx', 'sfxVolume'], txt(b, 'sfx', { list: 'sfxList', placeholder: '翻到這頁時播', style: 'width:150px' }),
       '音量', num(b, 'sfxVolume', { min: 0, step: .1, optional: true, placeholder: '1' }), h('button', { type: 'button', class: 'small', onclick: () => testSfx(b.sfx, b.sfxVolume) }, '▶ 試聽')),
     bgm: () => {
@@ -1267,6 +1333,7 @@ function addActMenu(s, b, i) {
     else ({
       thunder: () => { b.thunder = true; }, camera: () => { b.camera = beatCamera(i); }, screen: () => { b.screen = 'black'; }, shake: () => { b.shake = 4; },
       card: () => { b.card = { image: '', subtitle: '', title: '', text: '' }; }, door: () => { b.door = 'open'; }, elevator: () => { b.elevator = 'open'; }, follow: () => { b.follow = s.actors[0]?.id || ''; }, confetti: () => { b.confetti = true; }, banner: () => { b.banner = ''; }, caption: () => { b.caption = ['同一時間', '']; }, meter: () => { b.meter = { label: '負荷率', value: 50, line: 80 }; }, records: () => { b.records = { title: '', rows: [] }; }, filter: () => { b.filter = 'memory'; }, heal: () => { b.heal = healPair(s); },
+      loops: () => { b.loops = { [Object.keys(s.loops || {})[0] || 'kitchenStove']: 0 }; }, steam: () => { const sp = (s.steam || [])[0]; b.steam = { [sp ? (sp.id ?? sp.at.join(',')) : (s.actors[0]?.id || '')]: false }; }, stampSwap: () => { b.stampSwap = {}; },
       sfx: () => { b.sfx = ''; }, exitSfx: () => { b.exitSfx = 'door'; }, bgm: () => { b.bgm = 'music/'; }, bgmLevel: () => { b.bgmLevel = { vol: .3, secs: 1 }; }, hush: () => { b.hush = true; }, portrait: () => { b.sweat = true; }, radio: () => { b.radio = true; }, phone: () => { b.phone = true; }, foreign: () => { b.foreign = true; }, picture: () => { b.picture = 'images/回憶場景/'; }, paper: () => { b.paper = ''; },
       play: () => { b.play = { who: s.actors[0]?.id || '', lamps: true }; b.text = b.text || ''; }, label: () => { b.label = ''; }, choices: () => { b.choices = [{ text: '' }]; }, auto: () => { b.auto = 1.5; }, end: () => { b.end = 2; },
     })[key]();
