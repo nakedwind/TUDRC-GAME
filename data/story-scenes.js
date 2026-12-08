@@ -3246,7 +3246,7 @@ const STORY_SCENES = {
     "bgm": "music/基地音樂/snowfall-music-box.mp3",
     "bgmVolume": 0.2,
     "vignette": 0.5,
-    "opening": { "black": 1, "fade": 2 },
+    "opening": { "black": 0.5, "fade": 1 },
     "darkness": true,
     "darkAmount": 0.6,
     "next": "avaren_dream13_2",
