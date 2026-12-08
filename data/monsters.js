@@ -1191,6 +1191,11 @@ const BOSS_SETTINGS_DEFAULT = {
     "stages": 4,
     "minSize": 0.72,
     "bossMusic": 0,
+    "move": {
+      "speed": 22,
+      "leash": 8,
+      "hop": 6
+    },
     "wakeRange": 6,
     "coreHp": 1000,
     "half": {

@@ -310,7 +310,7 @@
   <script src="data/npc-locations.js?v=floornames-20261021"></script> <!-- 2a. 基地裡每個人平時在哪張地圖、哪一區（依章節） -->
   <script src="js/dialogue-data.js?v=winterlines-20261127"></script>
   <script src="js/mate-hurt-talk.js?v=issuer1-20261207"></script>   <!-- 隊友被怪物攻擊時頭上冒泡泡（台詞在 data/dialogues.js） -->
-  <script src="data/monsters.js?v=coredim1-20261208"></script>  <!-- 2b. 怪物種類與數值 -->
+  <script src="data/monsters.js?v=20261209move"></script>  <!-- 2b. 怪物種類與數值 -->
   <script src="js/monster-data.js?v=bigslime-20261207"></script>
   <!-- 3. 物件編輯器會直接改寫的資料（障礙物、裝飾、異質礦、置物箱）：每次都重新讀，編輯器存檔後重新整理遊戲就看得到，不會讀到瀏覽器記住的舊檔 -->
   <script>(() => { const v = Date.now(); for (const f of ['storage-boxes', 'ores', 'objects', 'decorations']) document.write('<script src="data/' + f + '.js?v=' + v + '"><\/script>'); })();</script>
@@ -377,7 +377,7 @@
   <script src="js/bird-head.js?v=20261208daze"></script> <!-- 9f2. 鳥頭人：發呆、散步、衝撞、倒下 -->
   <script src="js/elite-bird-head.js?v=20261208daze"></script> <!-- 9f2b. 菁英鳥頭人「鳥頭大隊長」：守核心、大叫、穿透衝撞、3 隻手下 -->
   <script src="js/pearl-kid.js?v=seekbase1-20261207"></script> <!-- 9f3. 珍珠小童：飄浮、噴珍珠、生氣狀態 -->
-  <script src="js/big-slime.js?v=20261207slime4"></script> <!-- 9f3c. Y25 BOSS「大史萊姆」：紫黑色，包著原尺寸核心待在原地，打一階段縮小分裂，血打光分裂成兩隻、核心掉出來 -->
+  <script src="js/big-slime.js?v=20261209move"></script> <!-- 9f3c. Y25 BOSS「大史萊姆」：紫黑色，包著原尺寸核心待在原地，打一階段縮小分裂，血打光分裂成兩隻、核心掉出來 -->
   <script src="js/pearl-elder.js?v=20261206b"></script> <!-- 9f3b. 菁英珍珠小童「珍珠大童」：抱著核心閒晃、閉殼降珍珠、大珍珠掩體可推動撞擊 -->
   <script src="js/hangi-bao.js?v=seekbase1-20261207"></script> <!-- 9f4. 順順宮帽＆夯吉寶：黑暗中的帽子、迴力鏢帽子 -->
   <script src="js/elite-cap-king.js?v=bigmob-20261206"></script> <!-- 9f4a. 菁英 BOSS「順順宮主」：核心躲在大宮帽裡、大夯吉寶、蓋杯子洗牌 -->

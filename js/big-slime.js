@@ -1,13 +1,13 @@
 /* ===== 大史萊姆（Y25 地下街的 BOSS）=====
    - 位置：包住這張地圖上「沒有 BOSS 守」的那顆異質核心（地下街有兩顆核心，鳥頭大隊長守一顆，另一顆位置每次隨機；牠就生在另一顆那裡）。
    - 待機：一隻紫黑色的巨大史萊姆（專用圖 BIG_SLIME.art，用 tools/draw-big-slime.py 畫的），核心照原本的大小包在半透明的身體裡，
-     待在原地不會移動、推不動。核心在肚子裡時打不到、炸不到（carried），只能先打身體。
+     平常待在原地，BOSS 戰開始後會慢慢一跳一跳地朝最近的人移動（move.speed），但不會離開出生點 move.leash 格；推不動。核心在肚子裡時打不到、炸不到（carried），只能先打身體。
    - 觸發：溫特走到 wakeRange 格內（看得到）、或打中牠 → BOSS 戰開始（畫面上方 BOSS 血條＋中BOSS 音樂），核心跟著甦醒。
    - 分階段縮小：身體有 stages 種大小，血量照比例切開。每掉一段，身體「噗」一下縮小，往四周噴出 split.count 隻小史萊姆。
      （是用血量門檻切階段，不是每打一下就分裂，才不會一次冒出一大堆怪）
    - 太小了包不住核心（身體的血打光）：分裂成兩隻史萊姆（half）往左右彈開、會到處追人，核心掉在原地，這時候才打得到。
      分裂那一刻就算打倒 BOSS（特別獎金、圖鑑照算）。核心打破時，牠分裂出來的小史萊姆和兩隻分身一起爆掉。
-   - 攻擊（不會移動，但不是沙包）：
+   - 攻擊：
        壓扁震地：有人靠近到 slam.reach 格內 → 壓扁蓄力（地上出現紅圈）→ 彈起來，紅圈裡的人受傷、被彈開。身體越小，紅圈越小。
        吐酸球：每隔幾秒朝遠處的人吐一團酸液（跟吐酸史萊姆同一套，落地留一灘會傷人的酸液）。身體越小吐得越快。
    - 碰到身體會被輕輕彈開（touch）。
@@ -24,6 +24,11 @@ const BIG_SLIME = applyBossSettings('BIG_SLIME', {
   stages: 4,                     // 身體有幾種大小（血量照比例切開；最小那種再被打光就分裂成兩隻、核心掉出來）
   minSize: .72,                  // 最小那種的大小（一開始的幾倍）；中間的平均分配。核心照原本大小畫，身體越小核心越從頭頂露出來
   bossMusic: 0,                  // 1＝打牠時播 BOSS 戰鬥音樂；0＝不播（核心醒來的音樂照常）
+  move: {                        // 移動：BOSS 戰開始後慢慢朝最近的人移動（核心包在肚子裡一起走）
+    speed: 22,                   // 速度（像素／秒；一格＝40，一般史萊姆大約 60）
+    leash: 8,                    // 最多離開出生點幾格（目標跑出這個範圍就走回出生點）
+    hop: 6,                      // 走路時一跳一跳的高度（像素）
+  },
   wakeRange: 6,                  // 溫特走到幾格內（看得到）就觸發 BOSS 戰
   coreHp: 1000,                  // 牠包著的核心血量（地圖難度 1；難度越高照比例加）
   half: {                        // 太小時分裂成的兩隻史萊姆（會到處追人）
@@ -198,7 +203,6 @@ function bigSlimeShrink(e) {
 function stepBigSlime(e, dt) {
   const bs = e.bs, P = BIG_SLIME;
   e.moving = false; e.knockT = 0; e.staggerT = 0; e.target = null;
-  e.x = bs.home.x; e.y = bs.home.y;   // 釘在原地（被推、被撞都不會動）
   e.hitSquashT = Math.max(0, (e.hitSquashT || 0) - dt);
   bs.t += dt;
   // 大小：慢慢縮到這個階段的大小（Q 彈一下）
@@ -251,8 +255,36 @@ function stepBigSlime(e, dt) {
     }
   } else if (!(e.stunT > 0)) {
     bigSlimePickMove(e);
+    if (!(bs.slamT > 0) && !(bs.spitT > 0) && bigSlimeWalk(e, dt)) {   // 沒在出招：慢慢一跳一跳往前移動
+      bs.hopT = (bs.hopT || 0) + dt;
+      const h = Math.abs(Math.sin(bs.hopT * Math.PI * 1.4));
+      e.slimeLift = h * P.move.hop * bs.scale;
+      sx = 1 + .08 * (1 - h); sy = 1 - .08 * (1 - h);   // 落地時扁一點，跳起來時圓
+    }
   }
   e.slimeScaleX = sx; e.slimeScaleY = sy;
+}
+// 移動：朝最近的人走；目標離出生點太遠就走回出生點。回傳 true＝這一幀有在走
+function bigSlimeWalk(e, dt) {
+  const bs = e.bs, M = BIG_SLIME.move;
+  if (!M || !(M.speed > 0)) return false;
+  const leash = M.leash * CELL;
+  let best = null, bestD = Infinity;
+  for (const o of bigSlimeFoes(e)) {
+    const d = bsDist(o, e);
+    if (d < bestD && bsDist(o, bs.home) <= leash) { best = o; bestD = d; }
+  }
+  let goal = null;
+  if (best) { if (!bigSlimeInSlam(e, best)) goal = best; }   // 已經在震地範圍裡就不用再靠近
+  else if (bsDist(e, bs.home) > CELL * .6) goal = bs.home;   // 沒有目標：走回出生點
+  if (!goal) return false;
+  e.speed = M.speed;
+  const x0 = e.x, y0 = e.y, [c, r] = cellAt(goal.x, goal.y);
+  enemyNavigate(e, c, r, dt, 'big-slime', false);
+  if (bsDist(e, bs.home) > leash) { const k = leash / bsDist(e, bs.home); e.x = bs.home.x + (e.x - bs.home.x) * k; e.y = bs.home.y + (e.y - bs.home.y) * k; }   // 不離開活動範圍
+  const moved = Math.hypot(e.x - x0, e.y - y0) > .01;
+  e.moving = moved;
+  return moved;
 }
 // 震地的範圍（像素）：身體邊緣再往外 reach 格
 const bigSlimeSlamR = e => bigSlimeBodyR(e) + BIG_SLIME.slam.reach * CELL;
