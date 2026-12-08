@@ -8092,6 +8092,14 @@ const SHARED_TILES = [
     "h": 2
   },
   {
+    "id": "tile_kitchen_table_cup",
+    "name": "小圓桌（只有杯子，蠟燭台拆出去）",
+    "role": "floor",
+    "file": "images/bg_kitchen_night/bg_kitchen_table_cup.png",
+    "w": 3,
+    "h": 2
+  },
+  {
     "id": "tile_kitchen_chair",
     "name": "小圓凳",
     "role": "floor",

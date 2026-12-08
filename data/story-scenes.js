@@ -3284,7 +3284,8 @@ const STORY_SCENES = {
         "at": [10.3, 6.9],
         "hidden": true,
         "steam": true
-      }
+      },
+      { "id": "candle", "image": "images/bg_kitchen_night/bg_kitchen_candle.png", "imageScale": 1, "onTop": true, "name": "", "at": [10.3333, 7.225] }
     ],
     "beats": [
       { "speaker": "", "text": "夢裡總是在一間小屋裡。", "wait": 0.5, "camera": "廚房", "filter": "memory" },
@@ -3346,7 +3347,7 @@ const STORY_SCENES = {
     ],
     "loops": { "kitchenStove": 0.7, "kitchenBoil": 0.6 },
     "steam": [{ "id": "鍋子", "at": [5.2, 4.45], "size": 1 }],
-    "stampSwap": { "tile_kitchen_stove": "tile_kitchen_stove_cook" },
+    "stampSwap": { "tile_kitchen_stove": "tile_kitchen_stove_cook", "tile_kitchen_table": "tile_kitchen_table_cup" },
     "bgm": "music/基地音樂/snowfall-music-box.mp3"
   },
   "avaren_dream13_3": {
