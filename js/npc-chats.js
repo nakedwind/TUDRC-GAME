@@ -113,7 +113,9 @@ function updateNpcChats(dt) {
   if (st.actors.some(a => !npcChatFree(a) || !(G.npcs.includes(a) || G.towers.includes(a)))) { endNpcChat(); return; }   // 被叫走了、被抓起來…
   st.t += dt;
   if (st.phase === 'walk') {
-    if (st.arrived.every(Boolean) || st.t > R.walkTimeout) {
+    // 每個人都到了（或卡住放棄了）才開始；走多久都沒關係，只要一直有在前進（卡住的判斷在 npcChatStep）
+    // 保險：萬一有人這段時間完全沒在動（例如程式沒輪到他），走了 walkTimeout 的 12 倍秒數（預設 60 秒）還是直接開始
+    if (st.arrived.every(Boolean) || st.t > R.walkTimeout * 12) {
       st.phase = 'wait'; st.t = 0; st.murmurT = .8; st.murmurWho = 0;
       if (typeof systemNotice === 'function') systemNotice(st.actors.map(a => npcChatNameOf(a)).join('和') + '好像在聊什麼……');
     }
@@ -212,7 +214,15 @@ function npcChatStep(a, dt) {
   a.target = null; a.waitT = 0;
   if (st.phase === 'walk' && !st.arrived[i]) {
     if (Math.hypot(spot.x - a.x, spot.y - a.y) < 4 || moveSentryWithPath(a, spot.x, spot.y, npcChatSpeed(a), dt)) { st.arrived[i] = true; a.navPath = null; a.dir = spot.dir; }
-    else if (a.navFailed) { st.arrived[i] = true; a.navPath = null; }   // 走不過去：就在原地聊
+    else if (a.navFailed) { st.arrived[i] = true; a.navPath = null; }   // 根本沒有路過得去：就在原地聊
+    else {
+      // 卡住判斷：離目的地的距離一直沒有更近（被人擋住、在原地打轉）超過 walkTimeout 秒，才放棄、在原地聊
+      // 只要還在往前走，路再遠都會走到編輯器設定的位置
+      const dist = Math.hypot(spot.x - a.x, spot.y - a.y);
+      st.best = st.best || []; st.stuck = st.stuck || [];
+      if (st.best[i] == null || dist < st.best[i] - 8) { st.best[i] = dist; st.stuck[i] = 0; }   // 又往前走了 8 像素以上：重新計時
+      else if ((st.stuck[i] += dt) > NPC_CHAT_RULES.walkTimeout) { st.arrived[i] = true; a.navPath = null; }
+    }
     return true;
   }
   a.moving = false; a.dir = spot.dir;

@@ -10,7 +10,7 @@ const CHAT_CELL = 40;
 const CHAT_FACES = [['', '自動（面向對方）'], ['left', '朝左'], ['right', '朝右'], ['front', '正面（朝下）'], ['back', '背面（朝上）']];
 const CHAT_RULE_NOTES = {
   checkEvery: '每幾秒檢查一次要不要開始聊天', chance: '檢查時發生的機率（一段沒有自己寫 chance 時）', cooldown: '同一段聊完後，至少隔幾秒才會再聊',
-  firstDelay: '進到地圖後至少過幾秒才會開始第一段', walkTimeout: '走過去最多走幾秒（走不到就直接在原地聊）', lineBase: '每句泡泡至少顯示幾秒',
+  firstDelay: '進到地圖後至少過幾秒才會開始第一段', walkTimeout: '走過去時卡住幾秒沒前進就放棄（在原地聊；只要一直有在走，路多遠都會走到站位）', lineBase: '每句泡泡至少顯示幾秒',
   linePerChar: '每個字再多顯示幾秒', lineMax: '每句最多顯示幾秒', lineGap: '兩句之間停多久（泡泡消失）', startPause: '溫特按「聽閒聊」後先停多久才開口',
   waitTime: '到定位後等溫特來聽幾秒（沒人來就散開）', listenRange: '離大家中間幾格內可以按 Space「聽閒聊」', leaveRange: '聽到一半，溫特走離幾格就當作不聽了（大家散開）', murmurEvery: '等人來聽時，頭上「…」大約隔幾秒冒一次',
 };
