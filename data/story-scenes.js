@@ -3254,7 +3254,7 @@ const STORY_SCENES = {
     "portraits": { "阿瓦倫": "avarensmall_B" },
     "actors": [{ "id": "kid", "sprite": "avarensmall_B", "name": "阿瓦倫", "bed": [5, 7], "at": [5, 7] }],
     "beats": [
-      { "speaker": "", "text": "", "wait": 1.4, "auto": 0.6, "camera": "床邊", "caption": ["深夜", "應變中心　B4・收容觀察室"], "eyes": { "kid": "closed" } },
+      { "speaker": "", "text": "", "wait": 1, "auto": 0.6, "camera": "床邊", "caption": ["深夜", "應變中心　B4・收容觀察室"], "eyes": { "kid": "closed" } },
       { "speaker": "", "text": "那陣子，阿瓦倫常常做同一個夢。", "wait": 0.8 },
       { "speaker": "", "text": "", "wait": 0.4, "screen": "black", "screenFade": 2.5, "end": 2.6 }
     ]
@@ -3281,14 +3281,14 @@ const STORY_SCENES = {
         "imageScale": 0.4,
         "onTop": true,
         "name": "",
-        "at": [10.3, 7.1],
+        "at": [10.3, 6.9],
         "hidden": true,
         "steam": true
       }
     ],
     "beats": [
-      { "speaker": "", "text": "夢裡總是在一間小屋裡。", "wait": 1.2, "auto": 0.4, "camera": "廚房", "filter": "memory" },
-      { "speaker": "", "text": "柴火劈啪作響。\n藥草湯的味道，飄滿了整間屋子。", "wait": 0.6 },
+      { "speaker": "", "text": "夢裡總是在一間小屋裡。", "wait": 0.5, "camera": "廚房", "filter": "memory" },
+      { "speaker": "", "text": "柴火劈啪作響。\n藥草湯的味道，飄滿了整間屋子。", "wait": 2.5 },
       {
         "speaker": "艾德林",
         "text": "阿瓦倫，趕快去坐好，晚餐煮好囉！",
@@ -3341,14 +3341,7 @@ const STORY_SCENES = {
       { "speaker": "艾德林", "text": "嗯？你想幫我綁頭髮嗎？", "wait": 0.3, "emote": { "eldrin": "question" } },
       { "speaker": "艾德林", "text": "等你吃完再給你綁～", "wait": 0.3, "emote": { "eldrin": "flower" } },
       { "speaker": "", "text": "好溫暖。\n好像……一直都是這樣的。", "wait": 0.8, "emote": { "eldrin": "" } },
-      {
-        "speaker": "艾德林",
-        "text": "多吃一點哦，阿瓦倫。",
-        "wait": 0.3,
-        "emote": { "kid": "flower" },
-        "bgmLevel": { "vol": 0.08, "secs": 3 },
-        "loops": { "kitchenStove": 0.3 }
-      },
+      { "speaker": "艾德林", "text": "多吃一點哦，阿瓦倫。", "wait": 0.3, "emote": { "kid": "flower" }, "loops": { "kitchenStove": 0.3 } },
       { "speaker": "", "text": "", "wait": 0.6, "screen": "black", "screenFade": 3.5, "end": 3.6, "emote": { "kid": "" } }
     ],
     "loops": { "kitchenStove": 0.7, "kitchenBoil": 0.6 },
