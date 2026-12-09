@@ -4098,6 +4098,7 @@ const STORY_SCENES = {
     "zoom": 2.6,
     "subtitle": "現在 · 嚮導辦公室",
     "endTitle": "阿瓦倫的夢04",
+    "footsteps": true,
     "bgm": "music/the_mountain-life-memory.mp3",
     "bgmVolume": 0.15,
     "vignette": 0.3,
