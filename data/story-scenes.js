@@ -3744,7 +3744,8 @@ const STORY_SCENES = {
         "speed": 42,
         "hidden": true,
         "carry": "images/bg_kitchen_night/food_01.png",
-        "carryDy": -6
+        "carryDy": -6,
+        "carrySideDx": 15
       },
       { "id": "medG", "image": "images/德林小屋/Medicine_green.png", "imageScale": 0.6, "onTop": true, "name": "", "at": [6.2, 2.2] },
       { "id": "medR", "image": "images/德林小屋/Medicine_red.png", "imageScale": 0.6, "onTop": true, "name": "", "at": [4.6, 2.3] },
@@ -4068,7 +4069,6 @@ const STORY_SCENES = {
     "subtitle": "現在 · 阿瓦倫的房間",
     "endTitle": "阿瓦倫的夢04",
     "vignette": 0.4,
-    "footsteps": true,
     "opening": { "black": 1.5, "fade": 1.5 },
     "next": "avaren_dream04_6",
     "cameras": { "床邊": [3.6, 4.2, 3], "房間": [4.8, 5.2, 2.6] },
@@ -4090,7 +4090,8 @@ const STORY_SCENES = {
       { "speaker": "", "text": "", "wait": 0.2, "auto": 0.2, "place": { "avaren": [4.8, 5.5] }, "face": { "avaren": "front" }, "camera": "房間" },
       { "speaker": "", "text": "", "wait": 0.1, "auto": 0.1, "exit": { "avaren": [6.6, 9.5] }, "exitSfx": "door", "via": { "avaren": [[5, 7]] } },
       { "speaker": "", "text": "", "wait": 0.9, "screen": "black", "screenFade": 0.8, "end": 1 }
-    ]
+    ],
+    "footsteps": true
   },
   "avaren_dream04_6": {
     "map": "map_story_2f_guide_office",
@@ -4098,7 +4099,6 @@ const STORY_SCENES = {
     "zoom": 2.6,
     "subtitle": "現在 · 嚮導辦公室",
     "endTitle": "阿瓦倫的夢04",
-    "footsteps": true,
     "bgm": "music/the_mountain-life-memory.mp3",
     "bgmVolume": 0.15,
     "vignette": 0.3,
@@ -4173,8 +4173,7 @@ const STORY_SCENES = {
       { "speaker": "克萊兒", "text": "一進來就抓手，還說要立刻帶去醫院……", "wait": 0.3 },
       { "speaker": "穆恩", "text": "然後把頭靠在肩膀上。", "wait": 0.3 },
       { "speaker": "克萊兒", "text": "那兩個人……果然有什麼吧？", "wait": 0.3, "emote": { "claire": "sparkle" }, "hop": { "claire": true } },
-      { "speaker": "穆恩", "text": "我什麼都沒看到喔。\n……今天的文書已經多到看不見桌面了，我沒空看。", "wait": 0.3, "emote": { "claire": "" } },
-      { "speaker": "克萊兒", "text": "學姊，你剛剛明明看得超專心的！", "wait": 0.3 },
+      { "speaker": "穆恩", "text": "放心吧艾德林，我們不會去向隊長告狀的！", "wait": 0.3, "emote": { "claire": "" } },
       {
         "speaker": "艾德林",
         "text": "……你們兩個在說什麼啦？\n不要亂誤會！",
@@ -4185,6 +4184,7 @@ const STORY_SCENES = {
       },
       { "speaker": "克萊兒", "text": "哈哈哈....", "wait": 0.2, "auto": 1, "emote": { "claire": "sweat", "muomn": "sweat", "eldrin": "" } },
       { "speaker": "", "text": "", "wait": 0.4, "screen": "black", "screenFade": 2.5, "end": 2.6 }
-    ]
+    ],
+    "footsteps": true
   }
 };
