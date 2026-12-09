@@ -261,6 +261,7 @@ const SFX = (() => {
     pillarNoise: '怪物/迴圈雙蛇/雜音.mp3',     // 最終關卡的核心柱打破後：畫面錯位、碎掉時的雜音（js/final-pillar.js）；時間倒帶開始倒的那一刻也播（js/final-fight.js）
     timeSwamp: '怪物/迴圈雙蛇/時間之沼.mp3',     // 時間泥沼出現
     timeRewind: '怪物/迴圈雙蛇/時間倒轉.mp3',    // 時間倒帶發招（開始變灰、時鐘出現）
+    storyClockTick: '怪物/迴圈雙蛇/時鐘滴答.mp3',   // 劇情：阿瓦倫的夢04-4 漂流時的時鐘滴答聲（循環，小聲慢慢變大；data/story-scenes.js 的 loops）
     timeRewindTick: '怪物/迴圈雙蛇/慢滴答.mp3',   // 時間倒帶倒著播的時候循環播放
     timeTickFast: '怪物/迴圈雙蛇/快速滴答.mp3',   // 溫特站在紫色（變快）時間泥沼裡循環播放
     floorCrack: '怪物/迴圈雙蛇/地板裂開.mp3',     // 地板裂痕瞬間出現

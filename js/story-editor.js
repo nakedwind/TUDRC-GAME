@@ -37,7 +37,7 @@ const monsterTypes = (typeof MONSTERS_DEFAULT !== 'undefined' ? MONSTERS_DEFAULT
 const monsterSpec = id => (typeof MONSTERS_DEFAULT !== 'undefined' ? MONSTERS_DEFAULT : []).find(m => m.id === id);
 // 角色圖資料夾：角色資料頁的人（戰鬥服 _B、便服 _A）＋路人（mob_A 嚮導、mob_B 哨兵）
 const SPRITES = [...new Set([...Object.values(typeof CHARACTERS !== 'undefined' ? CHARACTERS : {}).flatMap(c => c.sprite ? [c.sprite, c.sprite.replace(/_[A-Z]$/, '_A')] : []), 'mob_A', 'mob_B',
-  'avaren_small', 'avarensmall_C', 'eldrinmoonlake_A'])].sort();   // 劇情專用的角色圖：小時候的阿瓦倫（avarensmall_C＝夢裡的）、長頭髮的艾德林（月湖・前世）
+  'avaren_small', 'avarensmall_C', 'eldrinmoonlake_A', 'avarenmoonlake_A'])].sort();   // 劇情專用的角色圖：小時候的阿瓦倫（avarensmall_C＝夢裡的）、長頭髮的艾德林（月湖・前世）、長大的阿瓦倫（avarenmoonlake_A＝夢裡的，月湖・前世）
 document.body.append(h('datalist', { id: 'spriteList' }, SPRITES.map(s => h('option', { value: s }))));
 // 每頁的音效：js/sfx.js 的音效名字（音效編輯器裡看得到全部）；選單先列劇情常用的
 const STORY_SFX = [['storyDoor', '自動門開關'], ['glassDoorSensor', '感應玻璃門開關'], ['mrtGate', '刷卡（嗶）'], ['door', '關門'], ['storyDoorSlam', '用力關門（關門＋敲打）'], ['backroomDoor', '後室開門'], ['elevator', '電梯'], ['ironGateSlide', '鐵門滑動'], ['stairsDown', '腳步聲（樓梯）'],
@@ -824,6 +824,13 @@ function renderObj() {
       field('單張圖（只有一張圖的路人，例如家屬的背影；填了就不用角色圖資料夾）', txt(ac, 'image', { optional: true, rerender: true, placeholder: 'images/回憶場景/檔名.png' })),
       ac.image && field('單張圖照原圖大小畫（1＝跟角色同一個比例，例如擔架；空白＝跟人一樣高）', num(ac, 'imageScale', { optional: true, min: .1, step: .1, placeholder: '—' })),
       ac.image && field('放在桌面上（桌面會蓋住所有人和東西；勾了才會畫在桌面上面）', chk(ac, 'onTop', '放在桌面上')),
+      // float／fly8：會飛的東西（例如妖精的光球）
+      field('上下飄（幾像素；空白＝不飄）', num(ac, 'float', { optional: true, min: 0, step: 1, placeholder: '—' })),
+      field('倒 8 字飛行（繞著原本的位置畫橫躺的 8：寬幾格、高幾格、繞一圈幾秒；三格都要填）', h('span', { class: 'row' },
+        ...[0, 1, 2].map(i => { const inp = h('input', { type: 'number', step: i < 2 ? .1 : .5, min: 0, style: 'width:64px', placeholder: ['寬', '高', '秒'][i],
+          oninput: e => { const v = Array.isArray(ac.fly8) ? [...ac.fly8] : ['', '', '']; v[i] = e.target.value === '' ? '' : Number(e.target.value);
+            if (v.every(x => x === '' || x === undefined)) delete ac.fly8; else ac.fly8 = v; commit(false); } });
+          inp.value = Array.isArray(ac.fly8) && ac.fly8[i] !== '' && ac.fly8[i] != null ? ac.fly8[i] : ''; return inp; }))),
       // steam：頭上冒熱氣（剛端上桌的湯碗這類；js/story-ambient.js），每頁的「冒蒸氣」可以開關
       field('頭上冒熱氣（例如剛煮好的湯；某一頁要開關用「冒蒸氣」）', chk(ac, 'steam', '冒熱氣')),
       ac.steam && field('熱氣往上／往下幾像素（負＝往上）', num(ac, 'steamDy', { optional: true, step: 1, placeholder: '0' })),
@@ -939,13 +946,13 @@ function renameActor(s, old, v) {   // 主要角色改 id：對話演出裡的�
 
 // ---- 右邊：對話與演出 ----
 // 每頁可以指名角色的演出（同一個人一頁只能有一筆）
-const ACTOR_ACTS = ['move', 'exit', 'place', 'via', 'straight', 'backstep', 'hide', 'show', 'trail', 'pace', 'sit', 'knock', 'miasmaLevel', 'corrodeFade', 'holdAt', 'face', 'eyes', 'speed', 'moveDelay', 'tremble', 'punch', 'leak', 'pop', 'blow', 'shout', 'hop', 'carry', 'gun', 'shield', 'down', 'charge', 'fight', 'emote', 'bubble', 'tug', 'tie', 'flash'];
+const ACTOR_ACTS = ['move', 'exit', 'place', 'via', 'straight', 'backstep', 'hide', 'show', 'trail', 'pace', 'sit', 'knock', 'miasmaLevel', 'corrodeFade', 'holdAt', 'face', 'eyes', 'speed', 'moveDelay', 'tremble', 'cough', 'punch', 'leak', 'pop', 'blow', 'shout', 'hop', 'carry', 'gun', 'shield', 'down', 'charge', 'fight', 'emote', 'bubble', 'tug', 'tie', 'flash'];
 // 每頁指名怪物的演出（monsterMove 走位、monsterPose 姿勢、swallow 吞掉哪個角色）
 const MONSTER_ACTS = ['monsterMove', 'monsterPose', 'swallow', 'monsterWander', 'preyKick', 'spit'];
 const MONSTER_POSES = [['', '站好（一般站姿、走路圖）'], ['smile', '笑（笑臉圖交替）'], ['attack', '張嘴（朝最近的人）']];
-const beatTags = b => [b.camera && '🎥', b.move && '🚶', b.exit && '🚪', b.place && '⤴', b.hide && '👻', b.show && '✨', b.trail && '👣', b.pace && '↔', b.knock && '✊', b.moveDelay && '⏱', b.holdAt && '⏳', b.face && '↻', b.eyes && '👁', b.tremble && '〰', b.punch && '👊', b.leak && '⏳', b.pop && '🎉', b.blow && '🎺', b.shout && '❗', b.hop && '⤒', b.carry && '📦',
+const beatTags = b => [b.camera && '🎥', b.move && '🚶', b.exit && '🚪', b.place && '⤴', b.hide && '👻', b.show && '✨', b.trail && '👣', b.pace && '↔', b.knock && '✊', b.moveDelay && '⏱', b.holdAt && '⏳', b.face && '↻', b.eyes && '👁', b.tremble && '〰', b.cough && '😷', b.punch && '👊', b.leak && '⏳', b.pop && '🎉', b.blow && '🎺', b.shout && '❗', b.hop && '⤒', b.carry && '📦',
   b.gun && '🔫', b.shield && '🛡', b.down && '⤓', b.charge && '✦', b.fight && '⚔', b.tie && '🪢', b.flash && '🔦', b.play && '🕹', b.radio && '📻', b.phone && '📞', b.foreign && '🔣', b.sit && '🪑', b.miasmaLevel && '🌫', b.corrodeFade && '🫧', 'picture' in b && '🖼', 'paper' in b && '✍', b.emote && '💢', b.bubble && '💭', b.tug && '✊', b.monsterMove && '🐟', b.monsterPose && '🐟', b.monsterWander && '🐟', b.swallow && '🍽', b.preyKick && '🦵', b.spit && '💦', b.choices && '🔀', b.label && '🏷', b.stop && '⏹', b.card && '🃏', b.thunder && '⚡', b.sweat && '💧', (b.gloom || b.portraitFlip || b.portraitDark) && '😶',
-  b.bgmLevel && '🔉', 'confetti' in b && '🎊', b.banner && '🅰', b.caption && '🎬', 'meter' in b && '📊', 'records' in b && '📋', 'filter' in b && '🎞', 'heal' in b && '✚', 'hush' in b && '🔇', b.door && '⇆', b.sfx && '🔊', Number(b.textSize) > 0 && '🔠', 'bgm' in b && '🎵', b.screen && '⬛', Number(b.shake) > 0 && '📳', b.elevator && '🛗', 'follow' in b && '🎯', 'auto' in b && '⏩', Number.isFinite(b.end) && '⏹'].filter(Boolean).join('');
+  b.bgmLevel && '🔉', 'confetti' in b && '🎊', 'drift' in b && '🌀', b.spell && '🔮', 'circle' in b && '⭕', b.banner && '🅰', b.caption && '🎬', 'meter' in b && '📊', 'records' in b && '📋', 'filter' in b && '🎞', 'heal' in b && '✚', 'hush' in b && '🔇', b.door && '⇆', b.sfx && '🔊', Number(b.textSize) > 0 && '🔠', 'bgm' in b && '🎵', b.screen && '⬛', Number(b.shake) > 0 && '📳', b.elevator && '🛗', 'follow' in b && '🎯', 'auto' in b && '⏩', Number.isFinite(b.end) && '⏹'].filter(Boolean).join('');
 function renderBeats() {
   const box = $('paneBeats'), s = scene(); box.innerHTML = ''; if (!s) return;
   s.beats.forEach((b, i) => {
@@ -961,15 +968,15 @@ function renderBeats() {
 // 每頁的演出：只列出這頁有用到的；要加新的從「＋ 加演出」選單挑（照類別分好，順序也是畫面上列出來的順序）
 const ACT_MENU = [
   ['走位', [['move', '走位'], ['exit', '離場'], ['place', '瞬移'], ['hide', '消失'], ['show', '出現'], ['trail', '跟在後面'], ['pace', '來回走'], ['sit', '走過去坐下'], ['holdAt', '等他走到才能翻頁'], ['speed', '速度'], ['moveDelay', '晚幾秒才走']]],
-  ['角色動作', [['face', '轉向'], ['eyes', '眼睛'], ['shout', '大喊'], ['hop', '小跳'], ['tremble', '顫抖'], ['knock', '敲玻璃'], ['miasmaLevel', '黑霧濃淡'], ['corrodeFade', '腐蝕消失'], ['punch', '出拳'], ['leak', '沙包破掉漏沙'], ['pop', '拉炮'], ['blow', '吹生日吹笛'], ['emote', '情緒符號'], ['bubble', '泡泡框'], ['tug', '扯呆毛'], ['carry', '拿著'], ['gun', '持槍'], ['shield', '盾牌'], ['down', '倒地'], ['charge', '集氣'], ['fight', '打架'], ['tie', '綁繩子'], ['flash', '手電筒']]],
+  ['角色動作', [['face', '轉向'], ['eyes', '眼睛'], ['shout', '大喊'], ['hop', '小跳'], ['tremble', '顫抖'], ['cough', '咳嗽'], ['knock', '敲玻璃'], ['miasmaLevel', '黑霧濃淡'], ['corrodeFade', '腐蝕消失'], ['punch', '出拳'], ['leak', '沙包破掉漏沙'], ['pop', '拉炮'], ['blow', '吹生日吹笛'], ['emote', '情緒符號'], ['bubble', '泡泡框'], ['tug', '扯呆毛'], ['carry', '拿著'], ['gun', '持槍'], ['shield', '盾牌'], ['down', '倒地'], ['charge', '集氣'], ['fight', '打架'], ['tie', '綁繩子'], ['flash', '手電筒']]],
   ['怪物', [['monsterMove', '怪物走位'], ['monsterPose', '怪物姿勢'], ['monsterWander', '繞著人走'], ['swallow', '吞人'], ['preyKick', '嘴裡的人抽一下'], ['spit', '吐出來'], ['thunder', '巨雷']]],
-  ['畫面', [['camera', '換鏡頭'], ['follow', '鏡頭跟著人'], ['screen', '黑幕'], ['shake', '鏡頭晃一下'], ['card', '介紹卡'], ['door', '自動門'], ['elevator', '電梯門'], ['heal', '治療光'], ['confetti', '彩帶飄落'], ['banner', '中間壓大字'], ['caption', '過場字卡（同一時間）'], ['meter', '數值條（負荷率）'], ['records', '紀錄表'], ['filter', '回想濾鏡'], ['picture', '放大顯示一張圖'], ['paper', '寫字的紙'], ['steam', '冒蒸氣（開／關）'], ['stampSwap', '換物件圖']]],
+  ['畫面', [['camera', '換鏡頭'], ['follow', '鏡頭跟著人'], ['screen', '黑幕'], ['shake', '鏡頭晃一下'], ['card', '介紹卡'], ['door', '自動門'], ['elevator', '電梯門'], ['heal', '治療光'], ['confetti', '彩帶飄落'], ['drift', '漂流（灰色漩渦）'], ['spell', '黑幕上的咒語'], ['circle', '黑幕上的魔法陣'], ['banner', '中間壓大字'], ['caption', '過場字卡（同一時間）'], ['meter', '數值條（負荷率）'], ['records', '紀錄表'], ['filter', '回想濾鏡'], ['picture', '放大顯示一張圖'], ['paper', '寫字的紙'], ['steam', '冒蒸氣（開／關）'], ['stampSwap', '換物件圖']]],
   ['聲音', [['sfx', '音效'], ['loops', '循環音效（柴火、湯在滾…）'], ['exitSfx', '離場音效（走進門那一刻）'],['bgm', '音樂'], ['bgmLevel', '音樂音量'], ['hush', '槍聲']]],
   ['對話框', [['portrait', '頭像情緒'], ['radio', '無線電'], ['phone', '電話'], ['foreign', '另一種語言（拉丁文）']]],
   ['流程', [['play', '自由行動（玩家操控角色走）'], ['label', '分支名字'], ['choices', '選項'], ['auto', '自動翻頁（點了也不翻）'], ['end', '自動結束']]],
 ];
 // 新增時的預設值（走位類要先在地圖上點位置，見 PICK_ACTS）
-const ACT_DEFAULT = { knock: 3, miasmaLevel: .2, corrodeFade: 0, face: 'front', eyes: 'open', hide: true, show: true, trail: '', speed: 60, moveDelay: 1, tremble: true, punch: true, leak: true, pop: true, blow: true, shout: true, hop: true, carry: '', gun: true, shield: true, down: true, charge: true, fight: true, tie: true, flash: true, emote: 'anger', bubble: '……', tug: '',
+const ACT_DEFAULT = { knock: 3, miasmaLevel: .2, corrodeFade: 0, face: 'front', eyes: 'open', hide: true, show: true, trail: '', speed: 60, moveDelay: 1, tremble: true, cough: 4, punch: true, leak: true, pop: true, blow: true, shout: true, hop: true, carry: '', gun: true, shield: true, down: true, charge: true, fight: true, tie: true, flash: true, emote: 'anger', bubble: '……', tug: '',
   monsterPose: 'smile', preyKick: true, spit: true };
 // 自由行動的四個濃霧範圍：[欄位, 名字, 往哪邊走到底會從對面出來]（播放器在 js/story-walk.js）
 const PLAY_FOGS = [['fogL', '左邊的霧', '←'], ['fogR', '右邊的霧', '→'], ['fogU', '上面的霧', '↑'], ['fogD', '下面的霧', '↓']];
@@ -1080,6 +1087,8 @@ function beatBody(s, b, i) {
     knock: () => many('knock', '敲玻璃', id => h('span', { class: 'row' }, num(b.knock, id, { min: 1, step: 1 }), h('small', {}, '下（同一頁有走位的話，走到了才開始敲）'))),
     hop: () => many('hop', '小跳', () => h('small', {}, '台詞出現時驚訝地輕輕跳一下（對話框不震）')),
     tremble: () => many('tremble', '顫抖', id => onOff(b.tremble, id, '開始顫抖', '停止顫抖')),
+    // 咳嗽：台詞出現時照「咳、咳……咳咳」的節奏咳一輪（往前頓、往下沉），咳完自己停；節奏在 js/story-scene.js 的 COUGH
+    cough: () => many('cough', '咳嗽', id => h('span', { class: 'row' }, '咳', num(b.cough, id, { min: 1, step: 1 }), h('small', {}, '下（4＝完整一輪「咳、咳……咳咳」；2＝「咳、咳……」），台詞出現時開始，咳完自己停'))),
     tie: () => many('tie', '綁繩子', id => onOff(b.tie, id, '綁起來（沿用角色設定的繩子／束縛帶；面向前面時看得到）', '鬆綁')),
     flash: () => many('flash', '手電筒', id => onOff(b.flash, id, '打開（朝面向照出扇形光；要開「後室黑幕」才看得出來）', '關掉')),
     // 自由行動：這頁停下來讓玩家用 WASD／方向鍵操控一個角色，走進出口的門才翻下一頁（js/story-walk.js）
@@ -1162,7 +1171,7 @@ function beatBody(s, b, i) {
     // 拉炮、吹笛：道具的圖、位置在 js/story-scene.js 的 PARTY；沒勾「手上拿著拉炮」「咬著吹笛」的人，這頁也會自動拿出來
     pop: () => many('pop', '拉炮', () => h('small', {}, '拉下去：碰一聲，彩帶從開口往上噴（拉過就變成空的拉炮）')),
     blow: () => many('blow', '吹笛', () => h('small', {}, '吹一下：吹笛伸直、嗶一聲（約 1 秒後捲回來）')),
-    emote: () => many('emote', '情緒符號', id => choose(b.emote, id, [['anger', '💢 生氣（紅色青筋一跳一跳）'], ['sweat', '💧 慌張冒汗（汗滴往下滑）'], ['shade', '｜｜ 陰影線（嚇到、背脊發涼）'], ['drop', '💧 一顆汗滴（慢慢往下滴）'], ['shade+drop', '｜｜💧 陰影線＋一顆汗滴'], ['flower', '🌸 小花（開心、得意）'], ['sparkle', '✨ 閃亮亮'], ['flower+sparkle', '🌸✨ 小花＋閃亮亮'], ['smoke', '💨 頭頂冒煙（焦掉）'], ['question', '❓ 疑惑（頭上冒問號）'], ['tears', '😢 哭泣（眼淚沿著臉頰流下來）'], ['', '收掉']])),
+    emote: () => many('emote', '情緒符號', id => choose(b.emote, id, [['anger', '💢 生氣（紅色青筋一跳一跳）'], ['sweat', '💧 慌張冒汗（汗滴往下滑）'], ['shade', '｜｜ 陰影線（嚇到、背脊發涼）'], ['drop', '💧 一顆汗滴（慢慢往下滴）'], ['beads', '💦 做夢冒的小汗珠（2～3 顆）'], ['shade+drop', '｜｜💧 陰影線＋一顆汗滴'], ['flower', '🌸 小花（開心、得意）'], ['sparkle', '✨ 閃亮亮'], ['flower+sparkle', '🌸✨ 小花＋閃亮亮'], ['smoke', '💨 頭頂冒煙（焦掉）'], ['question', '❓ 疑惑（頭上冒問號）'], ['tears', '😢 哭泣（眼淚沿著臉頰流下來）'], ['', '收掉']])),
     bubble: () => many('bubble', '泡泡框', id => txt(b.bubble, id, { placeholder: '頭上泡泡裡的心裡話；空白＝收掉（不清空會一直留著）', style: 'flex:1' })),
     tug: () => many('tug', '扯呆毛', id => h('span', { class: 'row' }, '被', choose(b.tug, id, [['', '（放手）'], ...actorOptions().filter(o => o[0] !== id)]), h('small', {}, '扯著呆毛，一下一下往上拉；選「放手」就停'))),
     carry: () => many('carry', '拿著', id => txt(b.carry, id, { placeholder: '圖片路徑；空白＝放下', style: 'flex:1' })),
@@ -1210,6 +1219,10 @@ function beatBody(s, b, i) {
     caption: () => one('過場字卡', ['caption'], h('span', { class: 'row', style: 'flex-basis:100%' }, '小字', txt(b.caption, 0, { placeholder: '例如 同一時間', style: 'width:110px' }), '大字', txt(b.caption, 1, { placeholder: '例如 Y25區入口', style: 'flex:1' })),
       h('small', { style: 'flex-basis:100%' }, '黑底蓋住整個畫面，翻到下一頁就淡出；這頁沒台詞時不會跳出對話框；下一頁換鏡頭會直接切過去')),
     // 放大顯示一張圖（例如注音符號表）、寫字的紙（一個字一個字寫出來）：都會一直留著，直到某一頁清空
+    circle: () => one('⭕ 黑幕上的魔法陣', ['circle'], txt(b, 'circle', { placeholder: 'images/德林小屋/time_circle_drift.png（空白＝收掉）', style: 'flex:1;min-width:240px' }),
+      h('small', {}, '淡淡地疊在黑幕、漂流漩渦上面，慢慢倒著轉；一直留著，直到某一頁清空。圖要先去白底（線條變成淡色、背景透明）')),
+    spell: () => one('🔮 黑幕上的咒語', ['spell'], txt(b, 'spell', { placeholder: '例如 Memoriae evanescant sicut nubes in vento,', style: 'flex:1;min-width:260px' }),
+      h('small', {}, '不用對話框，字浮在黑幕中間，後面淡淡的魔法陣慢慢轉；下一頁沒有咒語就收掉。通常先用「黑幕」變黑，再配「自動翻頁」')),
     picture: () => one('🖼 放大顯示一張圖', ['picture'], txt(b, 'picture', { placeholder: 'images/回憶場景/檔名.png（空白＝收掉）', style: 'flex:1;min-width:220px' }), h('small', {}, '一直留著，直到某一頁清空')),
     paper: () => one('✍ 寫字的紙', ['paper'], txt(b, 'paper', { placeholder: '要寫的字或圖片路徑（空白＝收掉）', style: 'width:220px' }), h('small', {}, '一個字一個字寫出來；填圖片路徑（.png）就把那張圖貼在紙上慢慢寫出來；一直留著，直到某一頁清空')),
     filter: () => one('回想濾鏡', ['filter'], choose(b, 'filter', [...(typeof StoryFilterEditor !== 'undefined' ? StoryFilterEditor.options() : [['memory', '泛黃回想（四邊亮邊）']]), ['', '收掉']]), h('small', {}, '慢慢淡入淡出，一直留到收掉；對話框不受影響。顏色和效果在「🎞️ 濾鏡」分頁調')),
@@ -1218,6 +1231,11 @@ function beatBody(s, b, i) {
     elevator: () => one('電梯門', ['elevator'], choose(b, 'elevator', [['open', '打開'], ['close', '關上']]), h('small', {}, '離現在鏡頭最近的那台電梯')),
     // 鏡頭跟著人：鏡頭一路跟著這個人走（遠近照目前的鏡頭）；之後再「換鏡頭」就不跟了
     follow: () => one('鏡頭跟著人', ['follow'], choose(b, 'follow', [['', '（不跟了）'], ...actorOptions()]), h('small', {}, '一路跟著走；之後再「換鏡頭」就不跟了')),
+    drift: () => {
+      const hd = { v: b.drift === false || b.drift === 0 ? 'off' : 'on' };
+      one('漂流', ['drift'], choose(hd, 'v', [['on', '黑幕上浮現灰色漩渦（慢慢轉、扭曲、偶爾晃一下出現錯影）'], ['off', '漩渦慢慢消失']], { parse: v => { b.drift = v === 'on'; return v; } }),
+        h('small', {}, '通常先用「黑幕」讓畫面變黑，再打開漂流；樣子的數字在 js/story-drift.js 的 DRIFT'));
+    },
     confetti: () => {
       const hd = { v: b.confetti ? 'on' : 'off' };
       one('彩帶', ['confetti'], choose(hd, 'v', [['on', '天上開始飄彩帶'], ['off', '停止（已經在飄的會飄完）']], { parse: v => { b.confetti = v === 'on'; return v; } }));
@@ -1343,7 +1361,7 @@ function addActMenu(s, b, i) {
     else if (MONSTER_ACTS.includes(key)) { const id = s.monsters.find(m => !(b[key] && m.id in b[key])).id; (b[key] = b[key] || {})[id] = key in ACT_DEFAULT ? ACT_DEFAULT[key] : s.actors[0]?.id || ''; }
     else ({
       thunder: () => { b.thunder = true; }, camera: () => { b.camera = beatCamera(i); }, screen: () => { b.screen = 'black'; }, shake: () => { b.shake = 4; },
-      card: () => { b.card = { image: '', subtitle: '', title: '', text: '' }; }, door: () => { b.door = 'open'; }, elevator: () => { b.elevator = 'open'; }, follow: () => { b.follow = s.actors[0]?.id || ''; }, confetti: () => { b.confetti = true; }, banner: () => { b.banner = ''; }, caption: () => { b.caption = ['同一時間', '']; }, meter: () => { b.meter = { label: '負荷率', value: 50, line: 80 }; }, records: () => { b.records = { title: '', rows: [] }; }, filter: () => { b.filter = 'memory'; }, heal: () => { b.heal = healPair(s); },
+      card: () => { b.card = { image: '', subtitle: '', title: '', text: '' }; }, door: () => { b.door = 'open'; }, elevator: () => { b.elevator = 'open'; }, follow: () => { b.follow = s.actors[0]?.id || ''; }, confetti: () => { b.confetti = true; }, drift: () => { b.drift = true; }, spell: () => { b.spell = ''; }, circle: () => { b.circle = 'images/德林小屋/time_circle_drift.png'; }, banner: () => { b.banner = ''; }, caption: () => { b.caption = ['同一時間', '']; }, meter: () => { b.meter = { label: '負荷率', value: 50, line: 80 }; }, records: () => { b.records = { title: '', rows: [] }; }, filter: () => { b.filter = 'memory'; }, heal: () => { b.heal = healPair(s); },
       loops: () => { b.loops = { [Object.keys(s.loops || {})[0] || 'kitchenStove']: 0 }; }, steam: () => { const sp = (s.steam || [])[0]; b.steam = { [sp ? (sp.id ?? sp.at.join(',')) : (s.actors[0]?.id || '')]: false }; }, stampSwap: () => { b.stampSwap = {}; },
       sfx: () => { b.sfx = ''; }, exitSfx: () => { b.exitSfx = 'door'; }, bgm: () => { b.bgm = 'music/'; }, bgmLevel: () => { b.bgmLevel = { vol: .3, secs: 1 }; }, hush: () => { b.hush = true; }, portrait: () => { b.sweat = true; }, radio: () => { b.radio = true; }, phone: () => { b.phone = true; }, foreign: () => { b.foreign = true; }, picture: () => { b.picture = 'images/回憶場景/'; }, paper: () => { b.paper = ''; },
       play: () => { b.play = { who: s.actors[0]?.id || '', lamps: true }; b.text = b.text || ''; }, label: () => { b.label = ''; }, choices: () => { b.choices = [{ text: '' }]; }, auto: () => { b.auto = 1.5; }, end: () => { b.end = 2; },

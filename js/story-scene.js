@@ -88,7 +88,7 @@ const StoryScene = (() => {
     ui = document.createElement('section'); ui.id = 'storySceneUI';
     ui.setAttribute('aria-label', '回憶劇情');
     // storyFilter：回想濾鏡；storyMeter：右上角的數值條（例如負荷率）；storyRecords：紀錄表（一行一行跳出來）
-    ui.innerHTML = '<div id="storyWalkHint" hidden><b>可以自由走動了</b><span><kbd>WASD</kbd>／<kbd>方向鍵</kbd> 移動　<kbd>Space</kbd> 開門</span></div><div id="storyFilter" aria-hidden="true"></div><div id="storyVignette" aria-hidden="true"></div><div id="storyPicture" aria-hidden="true"><img alt=""></div><div id="storyPaper" aria-hidden="true"><p></p></div><aside id="storyMeter" hidden><small id="storyMeterLabel"></small><b id="storyMeterNum"></b><div class="bar"><i id="storyMeterFill"></i><span id="storyMeterLine"></span></div></aside><aside id="storyRecords" hidden><header><span class="rec-icon" aria-hidden="true">📋</span><div><h4 id="storyRecordsTitle"></h4><p id="storyRecordsSub"></p></div></header><ol id="storyRecordsRows"></ol></aside><header class="story-head"><div><small id="storySubtitle"></small><h1 id="storyTitle"></h1></div><button type="button" data-story-action="exit" id="storyExitTop">離開預覽</button></header><div id="storyBanner" hidden></div><div id="storyFade" aria-hidden="true"></div><div id="storyFlash" aria-hidden="true"></div><div id="storyChoices" role="group" aria-label="要怎麼做" hidden></div><aside id="storyCard" hidden><img id="storyCardImg" alt=""><div><small id="storyCardSub"></small><h3 id="storyCardTitle"></h3><p id="storyCardText"></p></div></aside><button id="storyAudioStart" type="button" data-story-action="opening" hidden>點一下開始回憶</button><section id="storyEnd" hidden><small>回憶片段結束</small><h2 id="storyEndTitle"></h2><p id="storyEndText"></p><div><button type="button" data-story-action="replay">重新播放</button><button type="button" data-story-action="exit" id="storyExitEnd">返回開始畫面</button></div></section>';
+    ui.innerHTML = '<div id="storyWalkHint" hidden><b>可以自由走動了</b><span><kbd>WASD</kbd>／<kbd>方向鍵</kbd> 移動　<kbd>Space</kbd> 開門</span></div><div id="storyFilter" aria-hidden="true"></div><div id="storyVignette" aria-hidden="true"></div><div id="storyPicture" aria-hidden="true"><img alt=""></div><div id="storyPaper" aria-hidden="true"><p></p></div><aside id="storyMeter" hidden><small id="storyMeterLabel"></small><b id="storyMeterNum"></b><div class="bar"><i id="storyMeterFill"></i><span id="storyMeterLine"></span></div></aside><aside id="storyRecords" hidden><header><span class="rec-icon" aria-hidden="true">📋</span><div><h4 id="storyRecordsTitle"></h4><p id="storyRecordsSub"></p></div></header><ol id="storyRecordsRows"></ol></aside><header class="story-head"><div><small id="storySubtitle"></small><h1 id="storyTitle"></h1></div><button type="button" data-story-action="exit" id="storyExitTop">離開預覽</button></header><div id="storyBanner" hidden></div><div id="storyFade" aria-hidden="true"></div><canvas id="storyDrift" aria-hidden="true"></canvas><div id="storyCircle" aria-hidden="true"><img alt=""></div><div id="storySpell" aria-hidden="true"><img alt=""><p></p></div><div id="storyFlash" aria-hidden="true"></div><div id="storyChoices" role="group" aria-label="要怎麼做" hidden></div><aside id="storyCard" hidden><img id="storyCardImg" alt=""><div><small id="storyCardSub"></small><h3 id="storyCardTitle"></h3><p id="storyCardText"></p></div></aside><button id="storyAudioStart" type="button" data-story-action="opening" hidden>點一下開始回憶</button><section id="storyEnd" hidden><small>回憶片段結束</small><h2 id="storyEndTitle"></h2><p id="storyEndText"></p><div><button type="button" data-story-action="replay">重新播放</button><button type="button" data-story-action="exit" id="storyExitEnd">返回開始畫面</button></div></section>';
     el('wrap').appendChild(ui);
     // 頭像外面包一層：上下顛倒時只翻頭像，頭像框上的汗滴、陰沉線條不跟著翻（框裡原本的排版規則照樣套用）
     const pic = el('dialoguePortrait');
@@ -338,6 +338,24 @@ const StoryScene = (() => {
   // 大喊（每頁 shout: { 角色id: true }）：台詞出現的那一刻，那個人頓一下、對話框跟著震一下
   // 驚訝小跳（每頁 hop: { 角色id: true }）：同一個時機往上輕輕跳一下，對話框不震
   const SHOUT_TIME = .4, HOP_TIME = .32;
+  // 咳嗽（每頁 cough: { 角色id: true }）：台詞出現的那一刻開始咳，照「咳、咳……咳咳」的節奏咳一輪就停（不是一直抖）；
+  //   填數字＝只咳前幾下（例如 2＝「咳、咳……」）
+  //   hits＝每一下咳在第幾秒、hit＝一下咳多久（前 punch 秒猛地一頓、之後慢慢收回）、dip＝往下沉幾像素、lean＝往面向的方向前傾幾像素、
+  //   rise＝咳之前先吸一口氣、肩膀微微抬起幾像素
+  const COUGH = { hits: [.18, .5, 1.2, 1.42], hit: .26, punch: .05, dip: 2.2, lean: 1.4, rise: .8 };
+  const coughEnd = a => COUGH.hits[Math.min(a.coughN || COUGH.hits.length, COUGH.hits.length) - 1] + COUGH.hit;
+  function coughOffset(a) {   // 回傳 [左右, 上下] 要偏移幾像素
+    if (a.coughT == null) return [0, 0];
+    const t = a.coughT;
+    let k = 0;
+    for (const h of COUGH.hits.slice(0, a.coughN || COUGH.hits.length)) {
+      const d = t - h; if (d < 0 || d > COUGH.hit) continue;
+      k = Math.max(k, d < COUGH.punch ? d / COUGH.punch : 1 - (d - COUGH.punch) / (COUGH.hit - COUGH.punch));
+    }
+    const inhale = t < COUGH.hits[0] ? Math.sin(t / COUGH.hits[0] * Math.PI / 2) : 0;   // 第一下之前：吸氣、肩膀抬起
+    const side = a.dir === 'left' ? -1 : a.dir === 'right' ? 1 : 0;   // 面向前／後時只往下沉，不左右
+    return [side * COUGH.lean * k, COUGH.dip * k - COUGH.rise * inhale];
+  }
   // 出拳（每頁 punch: { 角色id: true／false }）：一直揮拳，直到下一次 false 才停
   // 用角色資料夾裡的 xxx_0007_right-side-punch.png（收拳）、xxx_0007_right-side-punch02.png（打出去）；朝左時把圖左右翻過來
   // 打法像真人：一次連打幾拳（combo 隨機抽），連打中間間隔短、打完一輪喘口氣；一輪的最後一拳是重拳（停久一點、沙包晃大一點）
@@ -465,6 +483,7 @@ const StoryScene = (() => {
   }
   function shout(beat) {
     for (const [id, on] of Object.entries(beat.hop || {})) { const a = on && actor(id); if (a) a.hopT = HOP_TIME; }
+    for (const [id, on] of Object.entries(beat.cough || {})) { const a = actor(id); if (a) { a.coughT = on && !state.skipping ? 0 : null; a.coughN = typeof on === 'number' ? Math.max(1, Math.round(on)) : 0; } }   // 咳嗽：從頭咳一輪
     const ids = Object.keys(beat.shout || {}).filter(id => beat.shout[id]);
     for (const id of ids) { const a = actor(id); if (a) a.shoutT = SHOUT_TIME; }
     const b = box(); b.classList.remove('story-shout');
@@ -536,6 +555,25 @@ const StoryScene = (() => {
     const small = document.createElement('small'), big = document.createElement('b');
     small.textContent = cap[0] || ''; big.textContent = cap[1] || '';
     box.append(small, big); ui.appendChild(box); state.captionOn = true;
+  }
+  // ---- 黑幕上的咒語（每頁 spell: '拉丁文一句'；下一頁沒有 spell 就慢慢收掉）：不用對話框，字直接浮在黑幕中間，後面一個淡淡的魔法陣慢慢轉 ----
+  // 例如夢03-2 結尾艾德林唸遺忘魔法；魔法陣圖、樣式在 css/story-scene.css 的 #storySpell
+  const SPELL = { image: 'images/德林小屋/forget_circle.png' };
+  function setSpell(text) {
+    const box = el('storySpell'); if (!box) return;
+    if (!text) { box.classList.remove('on'); return; }
+    const img = box.querySelector('img'), p = box.querySelector('p');
+    if (!img.getAttribute('src')) img.src = SPELL.image;
+    if (p.textContent !== text) { p.textContent = text; p.classList.remove('line'); void p.offsetWidth; p.classList.add('line'); }   // 換一句就重新浮出來
+    box.classList.add('on');
+  }
+  // ---- 黑幕上的魔法陣（每頁 circle: 圖片路徑／'' 收掉）：疊在黑幕和漂流漩渦上面，淡淡的、慢慢倒著轉，一直留著直到某一頁清空 ----
+  // 例如夢04-4 漂流時的時間魔法陣 images/德林小屋/time_circle_drift.png；樣式在 css/story-scene.css 的 #storyCircle
+  function setCircle(src) {
+    const box = el('storyCircle'); if (!box) return;
+    const img = box.querySelector('img');
+    if (src) { if (img.getAttribute('src') !== src) img.src = src; box.classList.add('on'); }
+    else box.classList.remove('on');
   }
   // ---- 畫面中間的圖（每頁 picture: 圖片路徑／'' 收掉）：例如海報的特寫 ----
   function setPicture(src) {
@@ -891,7 +929,7 @@ const StoryScene = (() => {
     document.body.classList.add('story-scene');
     ui.hidden = true;
     showBanner('');   // 重新播放：收掉上次的大字
-    setMeter(null); setRecords(null); setFilter(''); setPicture(''); setPaper(''); el('storyCaption')?.remove();   // 重新播放：收掉數值條、紀錄表、回想濾鏡、圖、寫字的紙、過場字卡
+    setMeter(null); setRecords(null); setFilter(''); setPicture(''); setPaper(''); setSpell(''); setCircle(''); el('storyCaption')?.remove();   // 重新播放：收掉數值條、紀錄表、回想濾鏡、圖、寫字的紙、過場字卡
     el('storyTitle').textContent = cfg.title || ''; el('storySubtitle').textContent = cfg.subtitle || '';
     el('storyEndTitle').textContent = cfg.endTitle || cfg.title || ''; el('storyEndText').textContent = cfg.endText || '';
     // autoExit：從遊戲裡播的（例如新遊戲的開場）看完直接回遊戲，不出現結束畫面；上面的按鈕變成「跳過劇情」
@@ -899,6 +937,7 @@ const StoryScene = (() => {
     el('storyFlash').style.opacity = '0'; el('storyExitEnd').textContent = resume ? '回到現實' : '返回開始畫面';
     showBox(false); el('storyEnd').hidden = true;
     el('storyFade').style.opacity = '1';
+    if (typeof StoryDrift !== 'undefined') StoryDrift.reset();   // 漂流畫面（js/story-drift.js）：每段劇情一開始都先關掉
     el('storyVignette').style.opacity = String(Math.max(0, Math.min(1, Number(cfg.vignette) || 0)));
     // darkColor：壓黑的顏色（黑幕暗處、四周壓暗都用這個色，例如深藍、深紫）；darkAmount：黑幕的濃度 0～1（空白＝全黑 1）
     const dark = hexRgb(cfg.darkColor) || [0, 0, 0];
@@ -1017,6 +1056,8 @@ const StoryScene = (() => {
       const p = state.cfg.cameras?.[beat.camera];
       if (p && ((state.screen && screenDark() >= .99) || state.captionOn)) { state.camera = [p[0], p[1]]; state.zoom = VIEW_SCALE = camZoom(p, state.baseZoom); }   // 過場字卡蓋著（全黑）時也一樣
     }
+    // 漂流（每頁 drift: true／false／0～1）：黑幕上面浮現灰色漩渦，慢慢轉、扭曲、偶爾晃一下出現錯影（js/story-drift.js）
+    if ('drift' in beat && typeof StoryDrift !== 'undefined') StoryDrift.set(beat.drift);
     if (beat.screen === 'black' || beat.screen === 'clear') {   // 黑幕：從現在的亮度慢慢變過去
       const from = state.screen ? screenDark() : 0;
       // screenFree：變暗途中也可以翻頁（一邊說話一邊慢慢變黑）
@@ -1098,6 +1139,8 @@ const StoryScene = (() => {
     if ('meter' in beat) setMeter(beat.meter);
     if ('records' in beat) setRecords(beat.records);
     if ('filter' in beat) setFilter(beat.filter);
+    setSpell(state.skipping ? '' : beat.spell);   // 黑幕上的咒語：只在有 spell 的頁
+    if ('circle' in beat) setCircle(beat.circle);   // 黑幕上的魔法陣：一直留著，直到某一頁清空
     if ('picture' in beat) setPicture(beat.picture);   // 畫面中間放大顯示一張圖（例如注音符號表）：一直留著，直到某一頁清空
     if ('paper' in beat) setPaper(beat.paper);   // 畫面中間一張紙，一個字一個字寫出來（例如「阿瓦倫」）：一直留著，直到某一頁清空
     const rise = a => { if (a.sitting && !a.sitting.bed) a.sitting = null; a.sitOnArrive = null; };   // 坐在椅子上的人：站起來再走（躺床的不會自己下床）
@@ -1478,6 +1521,7 @@ const StoryScene = (() => {
       state.time += dt; state.beatTime += dt;
       const beat = state.cfg.beats[state.index];
       if (state.screen) state.screen.t += dt;
+      if (typeof StoryDrift !== 'undefined') StoryDrift.tick(dt);   // 漂流畫面：浮現／消失、轉動、晃動
       if (state.flash) state.flash.t += dt;
       if (state.bannerAt && state.time >= state.bannerAt.at) { showBanner(state.bannerAt.text, state.bannerAt.style); state.bannerAt = null; }
       // 循環音效、蒸氣（js/story-ambient.js）：劇情結束變黑時聲音跟著畫面一起淡掉
@@ -1500,7 +1544,7 @@ const StoryScene = (() => {
         if (beat.play) { if (walked || !(typeof StoryWalk !== 'undefined' && StoryWalk.active())) walkDone(); }   // 自由行動的頁不打字、不跳對話框
         else if (Number.isFinite(beat.end) && state.beatTime >= beat.end) finish(true);   // end：這頁幾秒後自動結束（邊走邊轉場）
         else if (state.beatTime >= state.beatWait) {
-          if (!state.shown) { state.shown = true; if (beat.text || !(beat.banner || beat.caption || Number.isFinite(beat.end) || autoSecs(beat) != null)) showBox(true); shout(beat); }   // 沒台詞的頁不跳對話框：只有大字／過場字卡、自動結束、自動翻頁（純走位、演出）的都不跳；沒台詞又要玩家點的頁才留著對話框當「下一句」提示
+          if (!state.shown) { state.shown = true; if (beat.text || !(beat.banner || beat.caption || beat.spell || Number.isFinite(beat.end) || autoSecs(beat) != null)) showBox(true); shout(beat); }   // 沒台詞的頁不跳對話框：只有大字／過場字卡、自動結束、自動翻頁（純走位、演出）的都不跳；沒台詞又要玩家點的頁才留著對話框當「下一句」提示
           // 打字速度跟遊戲對話一樣（NPC_TALK.typeSpeed＝每個字幾毫秒）
           state.chars = Math.min(Array.from(beat.text).length, state.chars + dt * 1000 / Math.max(5, Number(NPC_TALK.typeSpeed) || 24));
           renderText();
@@ -1542,6 +1586,7 @@ const StoryScene = (() => {
         if (a.charred && !a.hidden && (a.smokeT = (a.smokeT || 0) - dt) <= 0 && typeof pushBlackSmoke === 'function') { a.smokeT = rnd(.35, .6); pushBlackSmoke(a.x + rnd(-10, 10), a.y - 4); }   // 焦黑的人一直冒煙
         if (a.shoutT > 0) a.shoutT = Math.max(0, a.shoutT - dt);
         if (a.hopT > 0) a.hopT = Math.max(0, a.hopT - dt);
+        if (a.coughT != null && (a.coughT += dt) > coughEnd(a)) a.coughT = null;   // 咳完一輪就停
         a.bubbleT = (a.bubbleT || 0) + dt; if (a.tug) a.tugT = (a.tugT || 0) + dt;
         tickPunch(a, dt); tickBag(a, dt);
         if (a.fading) { a.alpha -= dt / .45; if (a.alpha <= 0) { a.alpha = 1; a.hidden = true; a.fading = a.exiting = false; } }   // 走進門裡：淡出
@@ -1587,6 +1632,10 @@ const StoryScene = (() => {
   const FLOWER_SPOTS = [[-22, 10, 0], [21, 4, .33], [24, 24, .66]], FLOWER_COLORS = [['#ff9ec7', '#ffe36b'], ['#ffd1e6', '#ff8fb6'], ['#ffffff', '#ffc94a']];
   // 陰影線：每條 [左右（從身體中線算）, 從頭頂往下第幾像素開始, 到第幾像素]（角色圖的像素）——越右邊越長
   const SHADE_LINES = [[-2, 1, 17], [1, 1.3, 20], [5, 1, 20.4], [10.5, 1.3, 22.6], [15, .5, 24.9], [19, 2.8, 26]];
+  // 做夢冒的小汗珠（emote 'beads'）：比一顆汗滴小，2～3 顆輪流冒出來、往下滑一點、淡掉
+  // 每顆 [左右, 從頭頂往下, 慢多少（0～1）]；w／h＝寬高（像素）；外框 100% 不透明、裡面 50%
+  const BEADS = { at: [[-15, 17, 0], [13, 19, .38], [-10, 25, .7]], w: 3.6, h: 5.4, slide: 3, speed: .5, show: .72,
+    fill: 'rgba(214,240,255,.5)', line: '#b8e8ff', lineW: 1, alpha: .5 };   // alpha：整顆再乘多少透明度（.5＝再淡一半）
   const DROP_AT = [-17.5, 16];   // 一顆汗滴：從哪裡開始往下滑（左右、從頭頂往下，像素）
   const SPARKLE_SPOTS = [[-17, 0, 0], [14, -6, .25], [-25, 22, .5], [26, 14, .75]];
   const SMOKE = { x: [-6, 1, 7], y: 12, rise: 10, len: 12 };
@@ -1680,6 +1729,26 @@ const StoryScene = (() => {
         ctx.beginPath(); ctx.moveTo(x + wob, y); ctx.lineTo(x + wob, y + len);
         ctx.strokeStyle = 'rgba(18,16,40,.85)'; ctx.lineWidth = 1.6; ctx.stroke();
         ctx.strokeStyle = 'rgba(120,110,200,.55)'; ctx.lineWidth = .7; ctx.stroke();
+      });
+    } else if (a.emote === 'beads') {   // 做夢冒的小汗珠：2～3 顆小汗珠輪流冒出來，外框不透明、裡面半透明
+      BEADS.at.forEach(([dx, dy, lag]) => {
+        const p = (t * BEADS.speed + lag) % 1;
+        if (p > BEADS.show) return;   // 每顆有一段時間不在：畫面上大多是 2～3 顆
+        const k = p / BEADS.show, x = Math.round(a.x + dx), y = top + dy + k * BEADS.slide, w = BEADS.w / 2, hh = BEADS.h / 2;
+        ctx.save(); ctx.globalAlpha = base * BEADS.alpha * (k < .15 ? k / .15 : k > .7 ? 1 - (k - .7) / .3 : 1);
+        // 蛋形：上面窄一點、下面圓
+        ctx.beginPath(); ctx.moveTo(x, y - hh);
+        ctx.bezierCurveTo(x + w * 1.05, y - hh, x + w * 1.1, y + hh * .2, x + w, y + hh * .35);
+        ctx.bezierCurveTo(x + w * .9, y + hh * 1.05, x - w * .9, y + hh * 1.05, x - w, y + hh * .35);
+        ctx.bezierCurveTo(x - w * 1.1, y + hh * .2, x - w * 1.05, y - hh, x, y - hh);
+        ctx.fillStyle = BEADS.fill; ctx.fill();
+        // 外框：像參考圖一樣是 J 字形的亮邊（左邊往下、繞過底部、往右邊上來一點）
+        ctx.beginPath(); ctx.moveTo(x - w * .55, y - hh * .8);
+        ctx.bezierCurveTo(x - w * 1.1, y - hh * .1, x - w * 1.1, y + hh * .5, x - w * .85, y + hh * .7);
+        ctx.bezierCurveTo(x - w * .4, y + hh * 1.08, x + w * .5, y + hh * 1.08, x + w * .85, y + hh * .6);
+        ctx.lineTo(x + w * .92, y + hh * .15);
+        ctx.strokeStyle = BEADS.line; ctx.lineWidth = BEADS.lineW; ctx.lineCap = 'round'; ctx.stroke();
+        ctx.restore();
       });
     } else if (a.emote === 'drop') {   // 一顆汗滴：頭的左上角一顆大汗滴慢慢往下滑、變淡，滑完再冒一顆
       const p = (t * .7) % 1, [dx, dy] = DROP_AT, x = Math.round(a.x + dx), y = top + dy + p * 9;
@@ -1875,8 +1944,13 @@ const StoryScene = (() => {
     const lungeX = L ? (a.dir === 'left' ? -1 : 1) * L.amt * lk : 0, lungeY = L?.heavy ? LUNGE.sink * lk : 0;
     const tugX = a.tug ? Math.sin(state.time * 55) * .5 : 0;   // 被扯呆毛：一下一下往上拉，還會微微抖
     const [knockX, knockY] = knockOffset(a);   // 敲玻璃：往面向的方向輕輕碰一下
+    const [coughX, coughY] = coughOffset(a);   // 咳嗽：一下一下往前頓、往下沉
+    const floatY = Number(a.float) ? Math.sin(state.time * 2.2) * Number(a.float) : 0;   // 漂浮（角色欄位 float＝上下飄幾像素，例如妖精的光球）
+    // 倒 8 字飛行（角色欄位 fly8: [左右寬幾格, 上下高幾格, 繞一圈幾秒]）：繞著原本的位置畫一個橫躺的 8（∞），例如夢04-3 的妖精
+    const f8 = Array.isArray(a.fly8) ? a.fly8 : null, f8w = f8 ? (Number(f8[2]) > 0 ? Math.PI * 2 / Number(f8[2]) : 0) : 0;
+    const fly8X = f8 ? Math.sin(state.time * f8w) * (Number(f8[0]) || 0) / 2 * CELL : 0, fly8Y = f8 ? Math.sin(state.time * f8w * 2) * (Number(f8[1]) || 0) / 2 * CELL : 0;
     const worldT = ctx.getTransform();   // 還沒移到角色身上的座標（床上那一小塊腐蝕要照地圖位置畫）
-    ctx.translate(Math.round(a.x + kick + lungeX + bagSlide(a)) + shiver + shoutX + zap + tugX + knockX, a.y - size / 2 + 18 + breath + shoutY + lungeY - tugLift(a) + knockY);
+    ctx.translate(Math.round(a.x + kick + lungeX + bagSlide(a)) + shiver + shoutX + zap + tugX + knockX + coughX + fly8X, a.y - size / 2 + 18 + breath + shoutY + lungeY - tugLift(a) + knockY + coughY + floatY + fly8Y);
     if (a.sitting?.rotation) ctx.rotate(a.sitting.rotation * Math.PI / 180);
     if (img === fistImg && a.dir === 'left') ctx.scale(-1, 1);   // 出拳圖只有朝右的，朝左就翻過來
     // 單張圖：照原本比例、跟人一樣高；imageScale＝照原圖像素大小畫（1＝跟角色同一個比例，例如擔架），底部對齊腳底
@@ -2072,6 +2146,7 @@ const StoryScene = (() => {
     stopBgm(0); clearInput(); state = null; updateSteps();
     if (typeof StoryAmbient !== 'undefined') StoryAmbient.stop();   // 循環音效停掉、蒸氣清掉、換過的物件圖換回來
     if (typeof StoryWalk !== 'undefined') StoryWalk.reset();
+    if (typeof StoryDrift !== 'undefined') StoryDrift.reset();
     el('dialogueNext')?.classList.remove('story-glow'); el('storyWalkHint')?.classList.remove('on');   // 自由行動的提示也收掉
     document.body.classList.remove('story-scene');
     if (ui) ui.hidden = true;

@@ -2130,7 +2130,7 @@ const STORY_SCENES = {
     "next": "eldrin_memory01_3",
     "cameras": { "門口": [42.2, 53.5], "月湖": [16.5, 43.5] },
     "portraits": { "艾德林": "eldrin_B" },
-    "shimmer": [{ "at": [8.5, 41, 15, 6.5], "color": "#a8dcff", "wake": true }],
+    "shimmer": [{ "at": [8.7, 41.9, 14.3, 6.1], "color": "#a8dcff", "wake": true }],
     "actors": [{ "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "at": [42.3, 56.6], "dir": "back", "speed": 38, "flash": true }],
     "beats": [
       { "speaker": "艾德林", "text": "……門的另一邊，是森林？", "camera": "門口", "wait": 2.4, "move": { "eldrin": [42.2, 53] }, "emote": { "eldrin": "question" } },
@@ -3263,7 +3263,8 @@ const STORY_SCENES = {
     "cameras": { "廚房": [7.6, 5.4, 2.6], "桌邊": [8.5, 6.5, 3.2], "窗": [8.3, 4.1, 3] },
     "portraits": { "艾德林": "eldrinmoonlake_A", "阿瓦倫": "avarensmall_C" },
     "actors": [
-      { "id": "eldrin", "sprite": "eldrinmoonlake_A", "name": "艾德林", "at": [5.3, 6.3], "dir": "back", "speed": 45 },
+      { "id": "eldrin", "sprite": "eldrinmoonlake_A", "name": "艾德林", "at": [5.3, 6.3], "dir": "back", "speed": 45, "carryDy": -6 },
+      { "id": "soup", "image": "images/bg_kitchen_night/food_01.png", "imageScale": 0.4, "name": "", "at": [7.3, 4.4], "hidden": true, "steam": true },
       { "id": "kid", "sprite": "avarensmall_C", "name": "阿瓦倫", "at": [7.2, 6.4], "dir": "left", "speed": 60 },
       {
         "id": "bowl",
@@ -3286,7 +3287,8 @@ const STORY_SCENES = {
         "wait": 0.3,
         "face": { "eldrin": "front" },
         "sfx": "kitchenDone",
-        "loops": { "kitchenBoil": 0 }
+        "loops": { "kitchenBoil": 0 },
+        "show": { "soup": true }
       },
       {
         "speaker": "",
@@ -3304,18 +3306,36 @@ const STORY_SCENES = {
         "text": "",
         "wait": 0.2,
         "auto": 0.3,
-        "camera": "桌邊",
         "emote": { "kid": "" },
         "sfx": "kitchenLid",
         "steam": { "鍋子": false },
         "stampSwap": { "tile_kitchen_stove": "" },
         "speed": { "eldrin": 45 },
+        "move": { "eldrin": [7.6, 5.2] },
+        "face": { "eldrin": "back" },
+        "holdAt": { "eldrin": [7.6, 5.2] }
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.2,
+        "auto": 0.4,
+        "sfx": "kitchenPickup",
+        "hide": { "soup": true },
+        "carry": { "eldrin": "images/bg_kitchen_night/food_01.png" }
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.2,
+        "auto": 0.3,
+        "camera": "桌邊",
         "move": { "eldrin": [8.4, 7.2] },
-        "via": { "eldrin": [[6.7, 7.2]] },
+        "via": { "eldrin": [[7.6, 6.4]] },
         "face": { "eldrin": "right" },
         "holdAt": { "eldrin": [8.55, 7.15] }
       },
-      { "speaker": "艾德林", "text": "小心燙……吹一吹再喝。", "wait": 0.3, "show": { "bowl": true }, "sfx": "kitchenPickup" },
+      { "speaker": "艾德林", "text": "小心燙……吹一吹再喝。", "wait": 0.3, "show": { "bowl": true }, "carry": { "eldrin": "" }, "sfx": "kitchenPickup" },
       { "speaker": "", "text": "窗外是一大片森林，還有一座湖。", "wait": 0.6, "camera": "窗" },
       { "speaker": "艾德林", "text": "外面在下雪，今天就不出去了。\n我們一起在家看書吧？", "wait": 0.3, "camera": "桌邊" },
       { "speaker": "阿瓦倫", "text": "好。", "wait": 0.3, "emote": { "kid": "flower" } },
@@ -3337,7 +3357,11 @@ const STORY_SCENES = {
     ],
     "loops": { "kitchenStove": 0.7, "kitchenBoil": 0.6 },
     "steam": [{ "id": "鍋子", "at": [5.2, 4.45], "size": 1 }],
-    "stampSwap": { "tile_kitchen_stove": "tile_kitchen_stove_cook", "tile_kitchen_table": "tile_kitchen_table_cup" },
+    "stampSwap": {
+      "tile_kitchen_stove": "tile_kitchen_stove_cook",
+      "tile_kitchen_table": "tile_kitchen_table_cup",
+      "tile_kitchen_night_bg": "tile_kitchen_night_bg_snow"
+    },
     "bgm": "music/基地音樂/snowfall-music-box.mp3"
   },
   "avaren_dream13_3": {
@@ -3412,5 +3436,1856 @@ const STORY_SCENES = {
     "door": [5, 10],
     "doorAuto": true,
     "doorSfx": "glassDoorSensor"
+  },
+  "avaren_dream14_1": {
+    "map": "map_story_b4_containment",
+    "title": "阿瓦倫的夢02-1",
+    "zoom": 2.4,
+    "subtitle": "小時候 · 收容觀察室",
+    "endTitle": "阿瓦倫的夢02",
+    "bgm": "music/基地音樂/snowfall-music-box.mp3",
+    "bgmVolume": 0.2,
+    "vignette": 0.5,
+    "opening": { "black": 0.5, "fade": 1 },
+    "darkness": true,
+    "darkAmount": 0.6,
+    "next": "avaren_dream14_2",
+    "cameras": { "床邊": [6.6, 9.1, 3] },
+    "portraits": { "阿瓦倫": "avarensmall_B" },
+    "actors": [{ "id": "kid", "sprite": "avarensmall_B", "name": "阿瓦倫", "bed": [5, 7], "at": [5, 7] }],
+    "beats": [
+      { "speaker": "", "text": "", "wait": 1, "auto": 0.6, "camera": "床邊", "caption": ["深夜", "應變中心　B4・收容觀察室"], "eyes": { "kid": "closed" } },
+      { "speaker": "", "text": "之後，阿瓦倫還是常常夢到那間小屋。", "wait": 0.8 },
+      { "speaker": "", "text": "夢裡的自己，也一點一點長大了。", "wait": 0.8 },
+      { "speaker": "", "text": "", "wait": 0.4, "screen": "black", "screenFade": 2.5, "end": 2.6 }
+    ]
+  },
+  "avaren_dream14_2": {
+    "map": "map_mxehze4d",
+    "title": "阿瓦倫的夢02-2",
+    "zoom": 2.6,
+    "subtitle": "夢 · 湖邊的小屋",
+    "endTitle": "阿瓦倫的夢02",
+    "bgm": "music/基地音樂/snowfall-music-box.mp3",
+    "bgmVolume": 0.22,
+    "vignette": 0.3,
+    "opening": { "black": 0.6, "fade": 2.5 },
+    "footsteps": true,
+    "next": "avaren_dream14_3",
+    "cameras": { "廚房": [7.6, 5.4, 2.6], "桌邊": [8.5, 6.5, 3.2] },
+    "portraits": { "阿瓦倫": "avarenmoonlake_A" },
+    "actors": [
+      { "id": "avaren", "sprite": "avarenmoonlake_A", "name": "阿瓦倫", "at": [5.3, 6.3], "dir": "back", "speed": 50, "carryDy": -6 },
+      {
+        "id": "soup",
+        "image": "images/bg_kitchen_night/food_01.png",
+        "imageScale": 0.4,
+        "onTop": false,
+        "name": "",
+        "at": [7.2, 4.5],
+        "hidden": true,
+        "steam": true
+      }
+    ],
+    "loops": { "kitchenStove": 0.7, "kitchenBoil": 0.6 },
+    "steam": [{ "id": "鍋子", "at": [5.2, 4.45], "size": 1 }],
+    "stampSwap": { "tile_kitchen_stove": "tile_kitchen_stove_cook" },
+    "beats": [
+      { "speaker": "", "text": "這次，站在火爐前煮湯的是自己", "wait": 0.6, "camera": "廚房", "filter": "memory" },
+      { "speaker": "阿瓦倫", "text": "……", "wait": 0.6 },
+      { "speaker": "阿瓦倫", "text": "……嗯，味道不錯！", "wait": 0.3 },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.2,
+        "auto": 1.2,
+        "emote": { "avaren": "" },
+        "sfx": "kitchenDone",
+        "loops": { "kitchenBoil": 0 },
+        "steam": { "鍋子": false },
+        "stampSwap": { "tile_kitchen_stove": "" },
+        "show": { "soup": true }
+      },
+      { "speaker": "", "text": "他把湯盛進碗裡，端了出去。", "wait": 0.5, "move": { "avaren": [7.2, 5.7] }, "face": { "avaren": "back" } },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.2,
+        "auto": 0.5,
+        "sfx": "kitchenPickup",
+        "hide": { "soup": true },
+        "carry": { "avaren": "images/bg_kitchen_night/food_01.png" }
+      },
+      { "speaker": "", "text": "", "wait": 0.2, "auto": 1.2, "exit": { "avaren": [7.5, 11.8] }, "via": { "avaren": [[7.6, 7.4]] } },
+      { "speaker": "", "text": "", "wait": 0.4, "screen": "black", "screenFade": 2, "end": 2.2 }
+    ]
+  },
+  "avaren_dream14_3": {
+    "map": "map_mw9k2zz2",
+    "title": "阿瓦倫的夢02-3",
+    "zoom": 2.6,
+    "subtitle": "夢 · 湖邊的小屋",
+    "endTitle": "阿瓦倫的夢02",
+    "bgm": "music/基地音樂/snowfall-music-box.mp3",
+    "bgmVolume": 0.22,
+    "vignette": 0.35,
+    "opening": { "black": 0.6, "fade": 2 },
+    "footsteps": true,
+    "next": "avaren_dream14_4",
+    "cameras": { "大廳": [5.3, 5.1, 2.4], "櫃台": [5.9, 4.7, 3], "梳頭": [5.9, 4.6, 3.2] },
+    "portraits": { "艾德林": "eldrinmoonlake_A", "阿瓦倫": "avarenmoonlake_A" },
+    "actors": [
+      { "id": "eldrin", "sprite": "eldrinmoonlake_A", "name": "艾德林", "at": [5.5, 4.45], "dir": "front", "speed": 40 },
+      {
+        "id": "avaren",
+        "sprite": "avarenmoonlake_A",
+        "name": "阿瓦倫",
+        "at": [9, 4],
+        "dir": "back",
+        "speed": 50,
+        "hidden": true,
+        "carry": "images/bg_kitchen_night/food_01.png",
+        "carryDy": -6
+      },
+      { "id": "potionG", "image": "images/德林小屋/Medicine_green.png", "imageScale": 0.6, "onTop": true, "name": "", "at": [2, 4.8] },
+      { "id": "potionR", "image": "images/德林小屋/Medicine_red.png", "imageScale": 0.6, "onTop": true, "name": "", "at": [2.5, 5] },
+      { "id": "potionY", "image": "images/德林小屋/Medicine_yellow.png", "imageScale": 0.6, "onTop": true, "name": "", "at": [7.2, 5] },
+      {
+        "id": "bowl",
+        "image": "images/bg_kitchen_night/food_01.png",
+        "imageScale": 0.4,
+        "onTop": true,
+        "name": "",
+        "at": [4, 4.9],
+        "hidden": true,
+        "steam": true
+      },
+      { "id": "bouquet", "image": "images/德林小屋/bouquet.png", "imageScale": 0.75, "onTop": true, "name": "", "at": [4.6, 4.9], "hidden": true }
+    ],
+    "beats": [
+      { "speaker": "", "text": "艾德林正在櫃台前調配藥水。", "wait": 0.6, "camera": "大廳", "filter": "memory" },
+      {
+        "speaker": "阿瓦倫",
+        "text": "艾德林，湯煮好了。",
+        "wait": 0.3,
+        "show": { "avaren": true },
+        "move": { "avaren": [4.1, 4.2] },
+        "via": { "avaren": [[8.4, 4.2]] },
+        "face": { "avaren": "front", "eldrin": "avaren" }
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.2,
+        "auto": 0.6,
+        "show": { "bowl": true },
+        "carry": { "avaren": "" },
+        "sfx": "kitchenPickup",
+        "camera": "櫃台"
+      },
+      { "speaker": "艾德林", "text": "嗯？好香……晚餐已經煮好了？", "wait": 0.3 },
+      { "speaker": "阿瓦倫", "text": "嗯。還有——", "wait": 0.3 },
+      { "speaker": "阿瓦倫", "text": "這個給你。", "wait": 0.3, "show": { "bouquet": true }, "emote": { "eldrin": "sparkle" } },
+      { "speaker": "", "text": "一束用細繩綁好的藥草花束。\n洋甘菊、薄荷、薰衣草……每一枝都挑得很漂亮。", "wait": 0.6 },
+      { "speaker": "艾德林", "text": "哇……好漂亮。全部都是你自己採的？", "wait": 0.3 },
+      { "speaker": "阿瓦倫", "text": "洋甘菊泡茶，晚上比較好睡。\n薄荷是……喉嚨不舒服的時候用的。", "wait": 0.3, "emote": { "eldrin": "" } },
+      {
+        "speaker": "艾德林",
+        "text": "你現在已經對藥草很了解了呢。",
+        "wait": 0.3,
+        "emote": { "eldrin": "flower" },
+        "place": { "bouquet": [3.4, 4.72] },
+        "sfx": "kitchenPickup"
+      },
+      { "speaker": "阿瓦倫", "text": "湯要趁熱喝。……小心燙。", "wait": 0.3, "emote": { "eldrin": "" } },
+      { "speaker": "", "text": "", "wait": 0.2, "auto": 1.2, "sfx": "kitchenEat" },
+      { "speaker": "艾德林", "text": "真好喝～\n你已經比我還會煮飯了呢！", "wait": 0.3 },
+      { "speaker": "阿瓦倫", "text": "艾德林...你今天已經工作很久了，今天早點休息吧？", "wait": 0.3 },
+      { "speaker": "阿瓦倫", "text": "昨天晚上，燈也一直亮到很晚。", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "咦，被發現了？", "wait": 0.3, "emote": { "eldrin": "sweat" } },
+      { "speaker": "阿瓦倫", "text": "藥水明天再做也可以。\n要記得休息。", "wait": 0.3, "emote": { "eldrin": "" } },
+      { "speaker": "阿瓦倫", "text": "還有，飯要好好吃，不要一邊調藥一邊吃。", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "呵呵……好好好。\n怎麼輪到你來嘮叨我了呀？", "wait": 0.3, "emote": { "eldrin": "flower" } },
+      { "speaker": "", "text": "阿瓦倫嘆了一口氣。\n艾德林的頭髮又亂翹了，大概是一直低著頭調藥的關係。", "wait": 0.6, "emote": { "eldrin": "" } },
+      { "speaker": "阿瓦倫", "text": "……頭髮，亂掉了。別動，我幫你梳。", "wait": 0.3, "face": { "eldrin": "avaren" } },
+      { "speaker": "", "text": "", "wait": 0.2, "auto": 0.3, "move": { "avaren": [4.8, 4.4] }, "face": { "avaren": "left", "eldrin": "front" } },
+      { "speaker": "", "text": "阿瓦倫拿起梳子，一下一下，慢慢梳開艾德林的長髮。\n艾德林手上的藥瓶，也慢慢停了下來。", "wait": 0.6, "camera": "梳頭" },
+      { "speaker": "艾德林", "text": "……阿瓦倫，你真的長大了呢。", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "會煮飯、會打獵，\n連哪些藥草有用都分得出來了。", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "我真為你感到驕傲。", "wait": 0.3, "emote": { "eldrin": "flower" } },
+      { "speaker": "阿瓦倫", "text": "……那些都是你教的。", "wait": 0.3, "emote": { "eldrin": "" } },
+      { "speaker": "艾德林", "text": "想當初你剛來的時候，才這麼小一個……\n現在健健康康的長大了，真好～", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "你還記得小時候，你總是喜歡送我一些奇怪的東西嗎？", "wait": 0.3 },
+      { "speaker": "阿瓦倫", "text": "……哪有。", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "有阿。圓圓的石頭、撿來的羽毛，\n還有一隻……已經不會動的甲蟲。", "wait": 0.3 },
+      { "speaker": "阿瓦倫", "text": "那、那是很漂亮的甲蟲。", "wait": 0.3, "emote": { "avaren": "sweat" } },
+      { "speaker": "艾德林", "text": "呵呵，我知道。所以那些我都好好收進抽屜裡了～", "wait": 0.3, "emote": { "avaren": "" } },
+      { "speaker": "阿瓦倫", "text": "……還留著？", "wait": 0.3, "emote": { "avaren": "question" } },
+      { "speaker": "艾德林", "text": "當然，那是你送我的寶物不是嗎？", "wait": 0.3, "emote": { "avaren": "" } },
+      { "speaker": "", "text": "兩個人都笑了出來。", "wait": 0.6, "emote": { "avaren": "flower", "eldrin": "flower" } },
+      { "speaker": "阿瓦倫", "text": "……好了。", "wait": 0.3, "emote": { "avaren": "", "eldrin": "" } },
+      { "speaker": "艾德林", "text": "綁得真漂亮。", "wait": 0.3, "emote": { "eldrin": "sparkle" } },
+      { "speaker": "艾德林", "text": "對了，春天到了呢。\n湖邊的白藥花，應該快開了吧。", "wait": 0.3, "emote": { "eldrin": "" } },
+      { "speaker": "艾德林", "text": "我們明天去湖邊野餐吧～", "wait": 0.3 },
+      { "speaker": "阿瓦倫", "text": "……嗯。約好了。", "wait": 0.3, "emote": { "avaren": "flower" } },
+      { "speaker": "", "text": "好溫暖。\n要是能一直這樣就好了。", "wait": 0.8, "emote": { "avaren": "" } },
+      { "speaker": "艾德林", "text": "咳、咳……咳咳。", "wait": 0.3, "cough": { "eldrin": 4 }, "bgmLevel": { "vol": 0.1, "secs": 1.5 } },
+      { "speaker": "阿瓦倫", "text": "……艾德林？", "wait": 0.3, "emote": { "avaren": "drop" } },
+      { "speaker": "艾德林", "text": "沒事沒事，只是喉嚨有點癢。\n不用擔心。", "wait": 0.3, "face": { "eldrin": "right" }, "bgmLevel": { "vol": 0.22, "secs": 2 } },
+      { "speaker": "艾德林", "text": "……剛好，有你採的薄荷呢。\n煮成溫暖的薄荷茶一起喝吧～", "wait": 0.3, "emote": { "avaren": "", "eldrin": "flower" } },
+      { "speaker": "", "text": "", "wait": 0.6, "screen": "black", "screenFade": 3.5, "end": 3.6, "emote": { "eldrin": "" } }
+    ]
+  },
+  "avaren_dream14_4": {
+    "map": "map_story_b4_containment",
+    "title": "阿瓦倫的夢02-4",
+    "zoom": 2.6,
+    "subtitle": "一年後 · 收容觀察室",
+    "endTitle": "阿瓦倫的夢02",
+    "bgm": "music/基地音樂/snowfall-music-box.mp3",
+    "bgmVolume": 0.25,
+    "vignette": 0.35,
+    "opening": { "black": 1.2, "fade": 2.5 },
+    "cameras": { "書桌": [7.6, 8.4, 2.8], "書桌左": [6.9, 8.2, 3.2] },
+    "portraits": { "艾德林": "eldrin_B", "阿瓦倫": "avarensmall_B" },
+    "actors": [
+      { "id": "kid", "sprite": "avarensmall_B", "name": "阿瓦倫", "at": [6, 8.2], "speed": 45 },
+      { "id": "eldrin", "sprite": "eldrin_B", "name": "艾德林", "at": [7, 8.2], "speed": 45 }
+    ],
+    "door": [5, 10],
+    "doorAuto": true,
+    "doorSfx": "glassDoorSensor",
+    "beats": [
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 1.4,
+        "auto": 0.6,
+        "camera": "書桌",
+        "caption": ["一年後", "應變中心　B4・收容觀察室"],
+        "sit": { "eldrin": [7, 7], "kid": [6, 7] }
+      },
+      { "speaker": "", "text": "待在收容觀察室一年了。", "wait": 0.8 },
+      { "speaker": "", "text": "阿瓦倫會寫的字越來越多，\n也學會中文、算數，還會自己把房間收好。", "wait": 0.8 },
+      { "speaker": "艾德林", "text": "這個字唸什麼？", "wait": 0.3 },
+      { "speaker": "阿瓦倫", "text": "……湖。", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "答對了！好厲害喔。", "wait": 0.3, "emote": { "eldrin": "flower" } },
+      { "speaker": "阿瓦倫", "text": "……湖邊，會開很多白藥花。", "wait": 0.5, "emote": { "eldrin": "" } },
+      { "speaker": "艾德林", "text": "嗯？書上沒有寫這句呀？", "wait": 0.3, "emote": { "eldrin": "question" } },
+      { "speaker": "艾德林", "text": "咳、咳……", "wait": 0.3, "emote": { "eldrin": "" }, "cough": { "eldrin": 2 } },
+      { "speaker": "阿瓦倫", "text": "……艾德林？", "wait": 0.3, "face": { "kid": "right" } },
+      { "speaker": "阿瓦倫", "text": "……生病了？", "wait": 0.3, "emote": { "kid": "drop" } },
+      { "speaker": "艾德林", "text": "不用擔心，只是小感冒而已。", "wait": 0.3, "emote": { "kid": "" }, "face": { "eldrin": "kid" } },
+      { "speaker": "艾德林", "text": "吃個藥、睡一覺就好了。", "wait": 0.3, "emote": { "eldrin": "flower" } },
+      { "speaker": "阿瓦倫", "text": "……真的？", "wait": 0.3, "emote": { "eldrin": "" } },
+      { "speaker": "艾德林", "text": "真的。你這孩子，怎麼比我還緊張。", "wait": 0.3, "emote": { "eldrin": "flower" } },
+      { "speaker": "", "text": "「不用擔心。」\n夢裡的艾德林，也是這麼說的。", "wait": 0.8, "emote": { "eldrin": "" }, "bgmLevel": { "vol": 0.1, "secs": 2 } },
+      { "speaker": "", "text": "這真的……只是夢嗎？", "wait": 0.8 },
+      { "speaker": "", "text": "", "wait": 0.6, "screen": "black", "screenFade": 3, "end": 3 }
+    ]
+  },
+  "avaren_dream03_1": {
+    "map": "map_story_b4_containment",
+    "title": "阿瓦倫的夢03-1",
+    "zoom": 2.4,
+    "subtitle": "小時候 · 收容觀察室",
+    "endTitle": "阿瓦倫的夢03",
+    "bgm": "music/基地音樂/snowfall-music-box.mp3",
+    "bgmVolume": 0.18,
+    "vignette": 0.55,
+    "opening": {
+      "black": 0.5,
+      "fade": 1
+    },
+    "darkness": true,
+    "darkAmount": 0.65,
+    "next": "avaren_dream03_2",
+    "cameras": {
+      "床邊": [
+        6.2,
+        9.4,
+        3
+      ]
+    },
+    "portraits": {
+      "阿瓦倫": "avarensmall_B"
+    },
+    "actors": [
+      {
+        "id": "kid",
+        "sprite": "avarensmall_B",
+        "name": "阿瓦倫",
+        "bed": [
+          5,
+          7
+        ],
+        "at": [
+          5,
+          7
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 1,
+        "auto": 0.6,
+        "camera": "床邊",
+        "caption": [
+          "深夜",
+          "應變中心　B4・收容觀察室"
+        ],
+        "eyes": {
+          "kid": "closed"
+        },
+        "emote": {
+          "kid": "beads"
+        }
+      },
+      {
+        "speaker": "",
+        "text": "那天晚上的夢，不一樣了。",
+        "wait": 0.8
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.4,
+        "screen": "black",
+        "screenFade": 2.5,
+        "end": 2.6
+      }
+    ]
+  },
+  "avaren_dream03_2": {
+    "map": "map_mw9kzq1e",
+    "title": "阿瓦倫的夢03-2",
+    "zoom": 2.6,
+    "subtitle": "夢 · 湖邊的小屋",
+    "endTitle": "阿瓦倫的夢03",
+    "bgm": "music/基地音樂/snowfall-music-box.mp3",
+    "bgmVolume": 0.18,
+    "vignette": 0.5,
+    "opening": { "black": 0.8, "fade": 2.5 },
+    "footsteps": true,
+    "darkness": true,
+    "darkAmount": 0.45,
+    "darkColor": "#1a1024",
+    "lights": [[5.9, 2, 3.2, "#ffc77a", 0.45], [7.3, 5.2, 3.5, "#ffc77a", 0.3]],
+    "next": "avaren_dream03_3",
+    "cameras": { "房間": [5.4, 5, 2.4], "床邊": [6.6, 5, 3.2], "窗": [5.4, 2.4, 3] },
+    "portraits": { "艾德林": "eldrinmoonlake_A", "阿瓦倫": "avarenmoonlake_A" },
+    "actors": [
+      { "id": "eldrin", "sprite": "eldrinmoonlake_A", "name": "艾德林", "bed": [6, 4], "at": [6, 4] },
+      {
+        "id": "avaren",
+        "sprite": "avarenmoonlake_A",
+        "name": "阿瓦倫",
+        "at": [2.9, 8.8],
+        "dir": "back",
+        "speed": 42,
+        "hidden": true,
+        "carry": "images/bg_kitchen_night/food_01.png",
+        "carryDy": -6
+      },
+      { "id": "medG", "image": "images/德林小屋/Medicine_green.png", "imageScale": 0.6, "onTop": true, "name": "", "at": [6.3, 2.5] },
+      { "id": "medR", "image": "images/德林小屋/Medicine_red.png", "imageScale": 0.6, "onTop": true, "name": "", "at": [4.7, 2.6] },
+      { "id": "medY", "image": "images/德林小屋/Medicine_yellow.png", "imageScale": 0.6, "onTop": true, "name": "", "at": [8.9, 4.3] }
+    ],
+    "beats": [
+      { "speaker": "", "text": "冬天又來了。\n艾德林已經很久沒有下床了。", "wait": 0.8, "camera": "房間", "filter": "memory", "eyes": { "eldrin": "closed" } },
+      {
+        "speaker": "阿瓦倫",
+        "text": "艾德林，藥熬好了。",
+        "wait": 0.3,
+        "show": { "avaren": true },
+        "move": { "avaren": [5.8, 6.4] },
+        "via": { "avaren": [[3.1, 6.7]] },
+        "face": { "avaren": "right" }
+      },
+      { "speaker": "艾德林", "text": "……謝謝你，阿瓦倫。", "wait": 0.3, "camera": "床邊", "eyes": { "eldrin": "half" } },
+      { "speaker": "", "text": "阿瓦倫扶著艾德林，一口一口餵他把藥喝完。", "wait": 0.6, "sfx": "kitchenEat" },
+      { "speaker": "艾德林", "text": "咳、咳……咳咳。", "wait": 0.3, "cough": { "eldrin": 4 }, "carry": { "avaren": "" }, "emote": { "avaren": "drop" } },
+      { "speaker": "艾德林", "text": "……我沒事的，別露出那種表情嘛。", "wait": 0.3, "emote": { "avaren": "" } },
+      { "speaker": "阿瓦倫", "text": "為什麼……\n你做的藥，明明治好了那麼多人。", "wait": 0.3 },
+      { "speaker": "阿瓦倫", "text": "但是你自己卻......", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "我的體質比較特別嘛......可以排斥毒物、咒物。\n但現在似乎有點失控了......連自己的身體都在排斥了。", "wait": 0.3 },
+      { "speaker": "阿瓦倫", "text": "那我去找別的藥。\n森林裡、湖的另一邊……一定還有。", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "阿瓦倫。", "wait": 0.4 },
+      { "speaker": "", "text": "艾德林從被子裡伸出手。\n阿瓦倫連忙握住。", "wait": 0.6 },
+      { "speaker": "阿瓦倫", "text": "……手好冷。", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "呵……你的手好溫暖。", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "不是你的錯喔。\n這跟你的詛咒，一點關係都沒有。", "wait": 0.3 },
+      { "speaker": "阿瓦倫", "text": "我......我只會為你帶來麻煩，什麼事都做不到......。", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "才不是什麼都做不到。\n你煮的湯、你採的藥草……每一樣都讓我好開心。", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "……對不起啊。\n湖邊的野餐，今年去不成了。", "wait": 0.3 },
+      { "speaker": "阿瓦倫", "text": "明年去。\n等你好了，明年一定去。", "wait": 0.3 },
+      { "speaker": "艾德林", "text": "……嗯。約好了。", "wait": 0.3 },
+      { "speaker": "", "text": "艾德林笑著說好。\n可是他沒有看著阿瓦倫的眼睛。", "wait": 0.8, "eyes": { "eldrin": "closed" }, "bgmLevel": { "vol": 0.08, "secs": 2 } },
+      { "speaker": "", "text": "窗外的雪，一直沒有停。", "wait": 0.8, "camera": "窗" },
+      { "speaker": "", "text": "", "wait": 0.6, "auto": 0.6, "screen": "black", "screenFade": 3.5 },
+      { "speaker": "", "text": "", "wait": 0.3, "auto": 3, "spell": "Memoriae evanescant sicut nubes in vento," },
+      { "speaker": "", "text": "", "wait": 0.2, "auto": 3, "spell": "noctis umbrae tegant dolorem tuum," },
+      { "speaker": "", "text": "", "wait": 0.2, "auto": 3.4, "spell": "oblivio te amplectatur sicut somnus.", "bgmLevel": { "vol": 0.03, "secs": 3 } },
+      { "speaker": "", "text": "", "wait": 1.6, "end": 2.4 }
+    ],
+    "stampSwap": { "tile_delin_bg_room_night": "tile_delin_bg_room_night_snow" }
+  },
+  "avaren_dream03_3": {
+    "map": "map_story_b4_containment",
+    "title": "阿瓦倫的夢03-3",
+    "zoom": 2.4,
+    "subtitle": "小時候 · 收容觀察室",
+    "endTitle": "阿瓦倫的夢03",
+    "bgm": "music/基地音樂/snowfall-music-box.mp3",
+    "bgmVolume": 0.22,
+    "vignette": 0.35,
+    "opening": {
+      "black": 1.2,
+      "fade": 2.5
+    },
+    "cameras": {
+      "房間": [
+        7.4,
+        10.2,
+        2.6
+      ],
+      "鏡頭2": [
+        7.6,
+        9.2,
+        2.8
+      ]
+    },
+    "portraits": {
+      "艾德林": "eldrin_B",
+      "阿瓦倫": "avarensmall_B"
+    },
+    "actors": [
+      {
+        "id": "kid",
+        "sprite": "avarensmall_B",
+        "name": "阿瓦倫",
+        "at": [
+          6.3,
+          8.4
+        ],
+        "dir": "front",
+        "speed": 70
+      },
+      {
+        "id": "eldrin",
+        "sprite": "eldrin_B",
+        "name": "艾德林",
+        "at": [
+          7.5,
+          15
+        ],
+        "dir": "back",
+        "speed": 55,
+        "hidden": true
+      }
+    ],
+    "door": [
+      5,
+      10
+    ],
+    "doorAuto": true,
+    "doorSfx": "glassDoorSensor",
+    "beats": [
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 1.4,
+        "auto": 0.6,
+        "camera": "房間",
+        "caption": [
+          "隔天早上",
+          "應變中心　B4・收容觀察室"
+        ]
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.2,
+        "auto": 0.3,
+        "door": "lock",
+        "show": {
+          "eldrin": true
+        },
+        "speed": {
+          "eldrin": 55
+        },
+        "move": {
+          "eldrin": [
+            7.5,
+            13.9
+          ]
+        },
+        "straight": {
+          "eldrin": true
+        },
+        "face": {
+          "eldrin": "back"
+        },
+        "holdAt": {
+          "eldrin": [
+            7.5,
+            13.9
+          ]
+        }
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.2,
+        "auto": 1,
+        "sfx": "storyBeep",
+        "sfxVolume": 0.5,
+        "door": "unlock",
+        "face": {
+          "kid": "front"
+        }
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.2,
+        "auto": 0.3,
+        "move": {
+          "eldrin": [
+            8.2,
+            9.9
+          ]
+        },
+        "via": {
+          "eldrin": [
+            [
+              7.5,
+              10.9
+            ]
+          ]
+        },
+        "straight": {
+          "eldrin": true
+        },
+        "holdAt": {
+          "eldrin": [
+            8.1,
+            9.95
+          ]
+        }
+      },
+      {
+        "speaker": "艾德林",
+        "text": "早安～今天起得好早喔。",
+        "wait": 0.3,
+        "face": {
+          "eldrin": "kid"
+        },
+        "emote": {
+          "eldrin": "flower"
+        }
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.2,
+        "auto": 0.8,
+        "emote": {
+          "eldrin": ""
+        },
+        "move": {
+          "kid": [
+            7.25,
+            9.95
+          ]
+        },
+        "face": {
+          "kid": "right"
+        },
+        "camera": "鏡頭2"
+      },
+      {
+        "speaker": "艾德林",
+        "text": "哇，怎麼了？",
+        "wait": 0.3,
+        "emote": {
+          "eldrin": "question"
+        },
+        "face": {
+          "eldrin": "left"
+        }
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "……是暖的。",
+        "wait": 0.4,
+        "emote": {
+          "eldrin": ""
+        }
+      },
+      {
+        "speaker": "艾德林",
+        "text": "嗯？",
+        "wait": 0.3,
+        "emote": {
+          "eldrin": "question"
+        }
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "……手。是暖的。",
+        "wait": 0.4,
+        "emote": {
+          "eldrin": ""
+        }
+      },
+      {
+        "speaker": "艾德林",
+        "text": "……做惡夢了嗎？",
+        "wait": 0.3
+      },
+      {
+        "speaker": "艾德林",
+        "text": "沒事喔，你看，我的感冒已經好了。",
+        "wait": 0.3,
+        "emote": {
+          "eldrin": "flower"
+        }
+      },
+      {
+        "speaker": "",
+        "text": "是暖的。\n……太好了。",
+        "wait": 0.8,
+        "emote": {
+          "eldrin": ""
+        }
+      },
+      {
+        "speaker": "",
+        "text": "可是——夢裡的那個人，後來怎麼了？",
+        "wait": 0.8,
+        "bgmLevel": {
+          "vol": 0.1,
+          "secs": 2
+        }
+      },
+      {
+        "speaker": "",
+        "text": "……想不起來。\n明明是很重要的事，卻怎麼樣都想不起來。",
+        "wait": 0.8
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.6,
+        "screen": "black",
+        "screenFade": 3,
+        "end": 3
+      }
+    ]
+  },
+  "avaren_dream04_1": {
+    "map": "map_story_b3_avaren_room",
+    "title": "阿瓦倫的夢04-1",
+    "zoom": 2.8,
+    "subtitle": "現在 · 阿瓦倫的房間",
+    "endTitle": "阿瓦倫的夢04",
+    "bgm": "music/基地音樂/snowfall-music-box.mp3",
+    "bgmVolume": 0.15,
+    "vignette": 0.6,
+    "opening": {
+      "black": 0.5,
+      "fade": 1.2
+    },
+    "darkness": true,
+    "darkAmount": 0.7,
+    "next": "avaren_dream04_2",
+    "cameras": {
+      "床邊": [
+        3.2,
+        3.6,
+        3.2
+      ]
+    },
+    "portraits": {
+      "阿瓦倫": "avaren_B"
+    },
+    "actors": [
+      {
+        "id": "avaren",
+        "sprite": "avaren_B",
+        "name": "阿瓦倫",
+        "bed": [
+          3,
+          2
+        ],
+        "at": [
+          3,
+          2
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 1,
+        "auto": 0.6,
+        "camera": "床邊",
+        "caption": [
+          "深夜",
+          "應變中心　B3・阿瓦倫的房間"
+        ],
+        "eyes": {
+          "avaren": "closed"
+        },
+        "emote": {
+          "avaren": "beads"
+        }
+      },
+      {
+        "speaker": "",
+        "text": "這次的夢裡，沒有那間溫暖的小屋了。",
+        "wait": 0.8
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.4,
+        "screen": "black",
+        "screenFade": 2.5,
+        "end": 2.6
+      }
+    ]
+  },
+  "avaren_dream04_2": {
+    "map": "map_mw9kzq1e",
+    "stampSwap": {
+      "tile_delin_bg_room_night": "tile_delin_bg_room_night_snow"
+    },
+    "title": "阿瓦倫的夢04-2",
+    "zoom": 2.6,
+    "subtitle": "夢 · 湖邊的小屋",
+    "endTitle": "阿瓦倫的夢04",
+    "bgm": "music/基地音樂/snowfall-music-box.mp3",
+    "bgmVolume": 0.12,
+    "vignette": 0.65,
+    "opening": {
+      "black": 1,
+      "fade": 2.5
+    },
+    "footsteps": true,
+    "darkness": true,
+    "darkAmount": 0.6,
+    "darkColor": "#15141c",
+    "lights": [
+      [
+        5.9,
+        2.0,
+        2.6,
+        "#b9c4d6",
+        0.25
+      ]
+    ],
+    "next": "avaren_dream04_3",
+    "cameras": {
+      "房間": [
+        5.4,
+        5.0,
+        2.4
+      ],
+      "床邊": [
+        6.4,
+        5.0,
+        3.1
+      ],
+      "書桌": [
+        5.9,
+        3.2,
+        3.2
+      ]
+    },
+    "portraits": {
+      "阿瓦倫": "avarenmoonlake_A"
+    },
+    "actors": [
+      {
+        "id": "avaren",
+        "sprite": "avarenmoonlake_A",
+        "name": "阿瓦倫",
+        "at": [
+          5.75,
+          5.5
+        ],
+        "dir": "right",
+        "speed": 34
+      },
+      {
+        "id": "medG",
+        "image": "images/德林小屋/Medicine_green.png",
+        "imageScale": 0.6,
+        "onTop": true,
+        "name": "",
+        "at": [
+          8.3,
+          3.55
+        ]
+      },
+      {
+        "id": "medR",
+        "image": "images/德林小屋/Medicine_red.png",
+        "imageScale": 0.6,
+        "onTop": true,
+        "name": "",
+        "at": [
+          8.65,
+          3.5
+        ]
+      },
+      {
+        "id": "medY",
+        "image": "images/德林小屋/Medicine_yellow.png",
+        "imageScale": 0.6,
+        "onTop": true,
+        "name": "",
+        "at": [
+          8.95,
+          3.6
+        ]
+      }
+    ],
+    "beats": [
+      {
+        "speaker": "",
+        "text": "那個冬天結束的時候，\n艾德林沒有醒過來。",
+        "wait": 1,
+        "camera": "床邊",
+        "filter": "memory"
+      },
+      {
+        "speaker": "",
+        "text": "床上還留著他的味道。\n藥水瓶，一瓶也沒有少。",
+        "wait": 0.8
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "……",
+        "wait": 0.6
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.1,
+        "auto": 0.2,
+        "screen": "black",
+        "screenFade": 0.5,
+        "screenFree": true,
+        "shake": 3
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.1,
+        "auto": 0.4,
+        "screen": "clear",
+        "screenFade": 0.7,
+        "screenFree": true
+      },
+      {
+        "speaker": "",
+        "text": "喘不過氣。\n眼前一陣一陣地發黑。",
+        "wait": 0.6,
+        "screen": "black",
+        "screenFade": 0.6,
+        "screenFree": true,
+        "shake": 2
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "……艾德林。",
+        "wait": 0.4,
+        "screen": "clear",
+        "screenFade": 1
+      },
+      {
+        "speaker": "",
+        "text": "他想起那個人叫他名字的聲音——\n「阿瓦倫，＿＿＿＿＿」",
+        "wait": 0.8
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "……？",
+        "wait": 0.4,
+        "emote": {
+          "avaren": "question"
+        }
+      },
+      {
+        "speaker": "",
+        "text": "想不起來。\n明明每天都聽到的聲音，卻想不起來了。",
+        "wait": 0.8,
+        "emote": {
+          "avaren": ""
+        }
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "不要……",
+        "wait": 0.4,
+        "emote": {
+          "avaren": "drop"
+        }
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "不要……不要不要不要。\n為什麼……我連你的聲音都要忘記了？",
+        "wait": 0.3,
+        "shake": 2
+      },
+      {
+        "speaker": "",
+        "text": "一天一天，那個人的臉、聲音、笑起來的樣子，\n都像被雪蓋住一樣，慢慢變淡。",
+        "wait": 0.8,
+        "emote": {
+          "avaren": ""
+        },
+        "camera": "房間"
+      },
+      {
+        "speaker": "",
+        "text": "在全部忘光之前——\n他翻遍了整間小屋。",
+        "wait": 0.6,
+        "move": {
+          "avaren": [
+            6.55,
+            3.5
+          ]
+        },
+        "face": {
+          "avaren": "back"
+        }
+      },
+      {
+        "speaker": "",
+        "text": "然後，在書桌最深的抽屜裡，\n他找到了那本筆記。",
+        "wait": 0.6,
+        "camera": "書桌"
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "我知道……\n你偷偷藏起來的這個東西……",
+        "wait": 0.5
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "……對不起。",
+        "wait": 0.4
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "這次，我不聽你的了。",
+        "wait": 0.4,
+        "bgmLevel": {
+          "vol": 0.05,
+          "secs": 2
+        }
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.6,
+        "screen": "black",
+        "screenFade": 3,
+        "end": 3.1
+      }
+    ]
+  },
+  "avaren_dream04_3": {
+    "map": "map_mw7lxuj5",
+    "title": "阿瓦倫的夢04-3",
+    "zoom": 2.6,
+    "subtitle": "夢 · 月湖",
+    "endTitle": "阿瓦倫的夢04",
+    "bgm": "music/基地音樂/snowfall-music-box.mp3",
+    "bgmVolume": 0.1,
+    "vignette": 0.6,
+    "footsteps": true,
+    "opening": {
+      "black": 1,
+      "fade": 2.5
+    },
+    "darkness": true,
+    "darkAmount": 0.55,
+    "darkColor": "#0b1222",
+    "lights": [
+      [
+        16.5,
+        43.0,
+        5.5,
+        "#9dffb4",
+        0.22
+      ]
+    ],
+    "shimmer": [
+      {
+        "at": [
+          8.5,
+          41,
+          15,
+          6.5
+        ],
+        "color": "#a8dcff"
+      }
+    ],
+    "hideStamps": [
+      "tile_forest_time_circle"
+    ],
+    "next": "avaren_dream04_4",
+    "cameras": {
+      "湖邊": [
+        16.4,
+        41.6,
+        2.6
+      ],
+      "妖精": [
+        16.45,
+        42.3,
+        3.1
+      ]
+    },
+    "portraits": {
+      "阿瓦倫": "avarenmoonlake_A",
+      "妖精": ""
+    },
+    "actors": [
+      {
+        "id": "avaren",
+        "sprite": "avarenmoonlake_A",
+        "name": "阿瓦倫",
+        "at": [
+          16.3,
+          37.4
+        ],
+        "dir": "front",
+        "speed": 30
+      },
+      {
+        "id": "fairy",
+        "image": "images/德林小屋/Fairy_green.png",
+        "imageScale": 1.1,
+        "onTop": true,
+        "float": 2,
+        "fly8": [
+          2.4,
+          0.9,
+          9
+        ],
+        "name": "妖精",
+        "at": [
+          16.5,
+          43.2
+        ],
+        "hidden": true
+      }
+    ],
+    "beats": [
+      {
+        "speaker": "",
+        "text": "他來到了湖邊。\n那個說好了，卻一次也沒有去成的地方。",
+        "wait": 0.8,
+        "camera": "湖邊",
+        "filter": "memory",
+        "move": {
+          "avaren": [
+            16.3,
+            41.4
+          ]
+        },
+        "face": {
+          "avaren": "front"
+        }
+      },
+      {
+        "speaker": "",
+        "text": "湖面亮起了微光。",
+        "wait": 0.6,
+        "show": {
+          "fairy": true
+        },
+        "sfx": "storyBeep",
+        "sfxVolume": 0.2,
+        "camera": "妖精"
+      },
+      {
+        "speaker": "妖精",
+        "text": "……好濃的詛咒的味道。",
+        "wait": 0.4
+      },
+      {
+        "speaker": "妖精",
+        "text": "你在找什麼呢，被詛咒的孩子？",
+        "wait": 0.3
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "……我想見他。",
+        "wait": 0.4
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "不管用什麼方法。",
+        "wait": 0.3
+      },
+      {
+        "speaker": "妖精",
+        "text": "呵呵……可以喔。",
+        "wait": 0.3
+      },
+      {
+        "speaker": "妖精",
+        "text": "你手上那個魔法，加上我的力量——\n就能越過時間，去到他還活著的地方。",
+        "wait": 0.3
+      },
+      {
+        "speaker": "妖精",
+        "text": "不過，代價是有的。",
+        "wait": 0.4
+      },
+      {
+        "speaker": "妖精",
+        "text": "把那個魔法給我。\n然後——把「你」也給我。",
+        "wait": 0.4
+      },
+      {
+        "speaker": "妖精",
+        "text": "你的詛咒之力，我很想要。",
+        "wait": 0.3
+      },
+      {
+        "speaker": "妖精",
+        "text": "這麼做的話，你就再也不能當人類了。\n你會跟詛咒融在一起，變成別的東西，永遠存在下去。",
+        "wait": 0.3
+      },
+      {
+        "speaker": "妖精",
+        "text": "也正因為這樣，你才能跨越時間。",
+        "wait": 0.3
+      },
+      {
+        "speaker": "妖精",
+        "text": "怎麼樣？",
+        "wait": 0.4
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "……",
+        "wait": 0.6
+      },
+      {
+        "speaker": "",
+        "text": "艾德林從來不希望他付出任何代價。\n他知道。",
+        "wait": 0.8
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "……好。",
+        "wait": 0.4
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "這次，換我去找你。",
+        "wait": 0.4,
+        "bgmLevel": {
+          "vol": 0.03,
+          "secs": 2.5
+        }
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.4,
+        "screen": "black",
+        "screenFade": 2.5,
+        "shake": 3,
+        "end": 2.6
+      }
+    ]
+  },
+  "avaren_dream04_4": {
+    "map": "map_mw7lxuj5",
+    "title": "阿瓦倫的夢04-4",
+    "zoom": 2.6,
+    "subtitle": "夢 · ？？？",
+    "endTitle": "阿瓦倫的夢04",
+    "opening": {
+      "black": 0.5,
+      "fade": 0.1
+    },
+    "next": "avaren_dream04_5",
+    "cameras": {
+      "湖": [
+        16.4,
+        41.6,
+        2.6
+      ]
+    },
+    "portraits": {},
+    "actors": [],
+    "beats": [
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 1.8,
+        "auto": 0.2,
+        "camera": "湖",
+        "screen": "black",
+        "screenFade": 0.1,
+        "drift": true,
+        "loops": {
+          "storyClockTick": 0.04
+        },
+        "circle": "images/德林小屋/time_circle_drift.png"
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.3,
+        "auto": 2.6,
+        "spell": "Tempus ligo, animam ligo;"
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.2,
+        "auto": 2.4,
+        "spell": "omne pretium solvo,"
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.2,
+        "auto": 3,
+        "spell": "iusiurandum iterum conveniendi facio,"
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.2,
+        "auto": 3.4,
+        "spell": "ut te ad me reducam."
+      },
+      {
+        "speaker": "",
+        "text": "好痛。\n好黑。",
+        "wait": 1,
+        "loops": {
+          "storyClockTick": 0.07
+        }
+      },
+      {
+        "speaker": "",
+        "text": "他在很深、很深的黑暗裡漂著。",
+        "wait": 0.8,
+        "loops": {
+          "storyClockTick": 0.1
+        }
+      },
+      {
+        "speaker": "",
+        "text": "湖的樣子，忘記了。",
+        "wait": 0.8,
+        "loops": {
+          "storyClockTick": 0.14
+        }
+      },
+      {
+        "speaker": "",
+        "text": "小屋的樣子，也忘記了。",
+        "wait": 0.8,
+        "loops": {
+          "storyClockTick": 0.18
+        }
+      },
+      {
+        "speaker": "",
+        "text": "那個人的名字——",
+        "wait": 0.8,
+        "loops": {
+          "storyClockTick": 0.23
+        }
+      },
+      {
+        "speaker": "",
+        "text": "……",
+        "wait": 1,
+        "loops": {
+          "storyClockTick": 0.28
+        }
+      },
+      {
+        "speaker": "",
+        "text": "什麼都，想不起來了。",
+        "wait": 0.8,
+        "loops": {
+          "storyClockTick": 0.34
+        }
+      },
+      {
+        "speaker": "",
+        "text": "只有一件事。",
+        "wait": 1,
+        "loops": {
+          "storyClockTick": 0.4
+        }
+      },
+      {
+        "speaker": "",
+        "text": "……我有一個，很想見的人。",
+        "wait": 1.2,
+        "loops": {
+          "storyClockTick": 0.48
+        }
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.3,
+        "sfx": "timeRewind",
+        "sfxVolume": 0.9,
+        "shake": 3,
+        "loops": {
+          "storyClockTick": 0
+        },
+        "drift": false,
+        "circle": "",
+        "end": 3.4
+      }
+    ]
+  },
+  "avaren_dream04_5": {
+    "map": "map_story_b3_avaren_room",
+    "title": "阿瓦倫的夢04-5",
+    "zoom": 2.8,
+    "subtitle": "現在 · 阿瓦倫的房間",
+    "endTitle": "阿瓦倫的夢04",
+    "vignette": 0.4,
+    "opening": {
+      "black": 1.5,
+      "fade": 1.5
+    },
+    "next": "avaren_dream04_6",
+    "cameras": {
+      "床邊": [
+        3.6,
+        4.2,
+        3
+      ],
+      "房間": [
+        4.8,
+        5.2,
+        2.6
+      ]
+    },
+    "portraits": {
+      "阿瓦倫": "avaren_B"
+    },
+    "actors": [
+      {
+        "id": "avaren",
+        "sprite": "avaren_B",
+        "name": "阿瓦倫",
+        "bed": [
+          3,
+          2
+        ],
+        "at": [
+          3,
+          2
+        ],
+        "speed": 120
+      }
+    ],
+    "beats": [
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 1,
+        "auto": 0.5,
+        "camera": "床邊",
+        "caption": [
+          "早上",
+          "應變中心　B3・阿瓦倫的房間"
+        ],
+        "eyes": {
+          "avaren": "closed"
+        }
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "——！",
+        "wait": 0.3,
+        "eyes": {
+          "avaren": "open"
+        },
+        "shake": 4,
+        "emote": {
+          "avaren": "beads"
+        }
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "……哈、……哈……",
+        "wait": 0.4
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "……艾德林。",
+        "wait": 0.4,
+        "emote": {
+          "avaren": ""
+        }
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.2,
+        "auto": 0.2,
+        "place": {
+          "avaren": [
+            4.3,
+            3.6
+          ]
+        },
+        "face": {
+          "avaren": "front"
+        },
+        "camera": "房間"
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.1,
+        "auto": 0.1,
+        "exit": {
+          "avaren": [
+            5.5,
+            9.4
+          ]
+        },
+        "via": {
+          "avaren": [
+            [
+              5.5,
+              6.5
+            ]
+          ]
+        }
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.9,
+        "screen": "black",
+        "screenFade": 0.8,
+        "end": 1
+      }
+    ]
+  },
+  "avaren_dream04_6": {
+    "map": "map_story_2f_guide_office",
+    "title": "阿瓦倫的夢04-6",
+    "zoom": 2.6,
+    "subtitle": "現在 · 嚮導辦公室",
+    "endTitle": "阿瓦倫的夢04",
+    "bgm": "music/基地音樂/snowfall-music-box.mp3",
+    "bgmVolume": 0.15,
+    "vignette": 0.3,
+    "opening": {
+      "black": 0.8,
+      "fade": 1.2
+    },
+    "cameras": {
+      "辦公室": [
+        8.4,
+        6.8,
+        2.4
+      ],
+      "兩人": [
+        6.7,
+        5.9,
+        3.2
+      ],
+      "八卦": [
+        10.4,
+        6.5,
+        3
+      ]
+    },
+    "portraits": {
+      "艾德林": "eldrin_B",
+      "阿瓦倫": "avaren_B",
+      "克萊兒": "claire_A",
+      "穆恩": "muomn_A"
+    },
+    "actors": [
+      {
+        "id": "eldrin",
+        "sprite": "eldrin_B",
+        "name": "艾德林",
+        "at": [
+          7.6,
+          5.6
+        ],
+        "dir": "front",
+        "speed": 50
+      },
+      {
+        "id": "claire",
+        "sprite": "claire_A",
+        "name": "克萊兒",
+        "at": [
+          11.6,
+          5.6
+        ],
+        "dir": "front"
+      },
+      {
+        "id": "muomn",
+        "sprite": "muomn_A",
+        "name": "穆恩",
+        "at": [
+          11.6,
+          7.6
+        ],
+        "dir": "front"
+      },
+      {
+        "id": "avaren",
+        "sprite": "avaren_B",
+        "name": "阿瓦倫",
+        "at": [
+          4.5,
+          10.8
+        ],
+        "dir": "back",
+        "speed": 110,
+        "hidden": true
+      }
+    ],
+    "beats": [
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 1,
+        "auto": 0.4,
+        "camera": "辦公室",
+        "caption": [
+          "同一時間",
+          "應變中心　2F・嚮導辦公室"
+        ],
+        "sit": {
+          "eldrin": [
+            7,
+            5
+          ],
+          "claire": [
+            11,
+            5
+          ],
+          "muomn": [
+            11,
+            7
+          ]
+        }
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.1,
+        "auto": 0.2,
+        "show": {
+          "avaren": true
+        },
+        "move": {
+          "avaren": [
+            5.2,
+            7.6
+          ]
+        },
+        "via": {
+          "avaren": [
+            [
+              4.5,
+              9.2
+            ]
+          ]
+        },
+        "shake": 2
+      },
+      {
+        "speaker": "克萊兒",
+        "text": "哇！嚇、嚇死我了……",
+        "wait": 0.3,
+        "emote": {
+          "claire": "sweat"
+        },
+        "face": {
+          "avaren": "right"
+        }
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "……艾德林。",
+        "wait": 0.3,
+        "emote": {
+          "claire": ""
+        }
+      },
+      {
+        "speaker": "艾德林",
+        "text": "阿瓦倫？早安，怎麼跑得這麼急——",
+        "wait": 0.3,
+        "emote": {
+          "eldrin": "question"
+        }
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.1,
+        "auto": 0.2,
+        "move": {
+          "avaren": [
+            6.15,
+            5.7
+          ]
+        },
+        "face": {
+          "avaren": "right"
+        },
+        "holdAt": {
+          "avaren": [
+            6.15,
+            5.7
+          ]
+        },
+        "emote": {
+          "eldrin": ""
+        },
+        "camera": "兩人"
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "……走。去醫院。",
+        "wait": 0.3,
+        "place": {
+          "eldrin": [
+            6.95,
+            5.75
+          ]
+        },
+        "face": {
+          "eldrin": "left"
+        }
+      },
+      {
+        "speaker": "艾德林",
+        "text": "咦？醫院？等、等一下——",
+        "wait": 0.3,
+        "emote": {
+          "eldrin": "sweat"
+        }
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "現在就去。要檢查……全部都要檢查。",
+        "wait": 0.3
+      },
+      {
+        "speaker": "艾德林",
+        "text": "阿瓦倫，你先冷靜一點。",
+        "wait": 0.3,
+        "emote": {
+          "eldrin": ""
+        }
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "……不能等。等就來不及了。",
+        "wait": 0.3
+      },
+      {
+        "speaker": "",
+        "text": "艾德林伸出雙手，捧住了阿瓦倫的臉。",
+        "wait": 0.6
+      },
+      {
+        "speaker": "艾德林",
+        "text": "阿瓦倫。看著我。",
+        "wait": 0.4
+      },
+      {
+        "speaker": "艾德林",
+        "text": "深呼吸。……對，慢慢來。",
+        "wait": 0.4
+      },
+      {
+        "speaker": "艾德林",
+        "text": "你好好看看我。\n我氣色很好、沒有發燒，也沒有咳嗽。",
+        "wait": 0.3
+      },
+      {
+        "speaker": "艾德林",
+        "text": "上個月的體檢報告，一個紅字都沒有喔。\n薩冷醫生還說我比你們哨兵還健康呢。",
+        "wait": 0.3,
+        "emote": {
+          "eldrin": "flower"
+        }
+      },
+      {
+        "speaker": "艾德林",
+        "text": "我沒有生病。\n……阿瓦倫，你怎麼了？",
+        "wait": 0.3,
+        "emote": {
+          "eldrin": ""
+        }
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "……",
+        "wait": 0.5
+      },
+      {
+        "speaker": "",
+        "text": "這裡不是那個下著雪的小屋。",
+        "wait": 0.8
+      },
+      {
+        "speaker": "",
+        "text": "艾德林在這裡。\n健健康康的，在這裡。",
+        "wait": 0.8
+      },
+      {
+        "speaker": "",
+        "text": "阿瓦倫低下頭，把額頭靠在艾德林的肩膀上。",
+        "wait": 0.6,
+        "move": {
+          "avaren": [
+            6.4,
+            5.72
+          ]
+        }
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "……手。",
+        "wait": 0.4
+      },
+      {
+        "speaker": "艾德林",
+        "text": "手？",
+        "wait": 0.3,
+        "emote": {
+          "eldrin": "question"
+        }
+      },
+      {
+        "speaker": "阿瓦倫",
+        "text": "……是暖的。",
+        "wait": 0.4,
+        "emote": {
+          "eldrin": ""
+        }
+      },
+      {
+        "speaker": "艾德林",
+        "text": "……當然是暖的啊。你這孩子，到底做了什麼夢。",
+        "wait": 0.3
+      },
+      {
+        "speaker": "",
+        "text": "心跳慢慢平靜下來了。\n可是胸口那股冰冷的不安，怎麼樣都散不掉。",
+        "wait": 0.8
+      },
+      {
+        "speaker": "",
+        "text": "——這次，一定。",
+        "wait": 1
+      },
+      {
+        "speaker": "克萊兒",
+        "text": "（小聲）……穆恩學姊，你有看到嗎？",
+        "wait": 0.4,
+        "camera": "八卦"
+      },
+      {
+        "speaker": "穆恩",
+        "text": "（小聲）……有。一大早就這麼熱烈。",
+        "wait": 0.3
+      },
+      {
+        "speaker": "克萊兒",
+        "text": "一進來就抓手，還說要立刻帶去醫院……",
+        "wait": 0.3
+      },
+      {
+        "speaker": "穆恩",
+        "text": "然後把頭靠在肩膀上。",
+        "wait": 0.3
+      },
+      {
+        "speaker": "克萊兒",
+        "text": "那兩個人……果然有什麼吧？",
+        "wait": 0.3,
+        "emote": {
+          "claire": "sparkle"
+        }
+      },
+      {
+        "speaker": "穆恩",
+        "text": "我什麼都沒看到喔。\n……今天的文書已經多到看不見桌面了，我沒空看。",
+        "wait": 0.3,
+        "emote": {
+          "claire": ""
+        }
+      },
+      {
+        "speaker": "克萊兒",
+        "text": "學姊，你剛剛明明看得超專心的！",
+        "wait": 0.3
+      },
+      {
+        "speaker": "艾德林",
+        "text": "……你們兩個，我都聽到了喔。",
+        "wait": 0.4,
+        "face": {
+          "eldrin": "right"
+        },
+        "emote": {
+          "eldrin": "flower"
+        }
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.2,
+        "auto": 1,
+        "emote": {
+          "claire": "sweat",
+          "muomn": "sweat",
+          "eldrin": ""
+        }
+      },
+      {
+        "speaker": "",
+        "text": "",
+        "wait": 0.4,
+        "screen": "black",
+        "screenFade": 2.5,
+        "end": 2.6
+      }
+    ]
   }
 };

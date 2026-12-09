@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <script src="data/asset-moves.js?v=init-20261106"></script><script src="js/asset-moves.js?v=init-20261106"></script>   <!-- 素材搬家：瀏覽器暫存裡的舊路徑換成新路徑（必須最先載入） -->
-<script src="data/story-scenes.js?v=candle-20261208"></script>   <!-- 劇情（🎬 劇情編輯器）：要先載入，下面才知道哪些地圖是回憶劇情 -->
+<script src="data/story-scenes.js?v=restore03-20261209"></script>   <!-- 劇情（🎬 劇情編輯器）：要先載入，下面才知道哪些地圖是回憶劇情 -->
 <script>
   window.STORY_PREVIEW = /[?&]storyPreview=/.test(location.search);
   if (/[?&]preview=1(&|$)/.test(location.search)) {   // 劇情地圖編輯器預覽的是有劇情的地圖：同樣只讀
@@ -15,11 +15,12 @@
 <script src="js/story-ambient.js?v=kitchensfx2-20261208"></script>   <!-- 劇情的循環音效、冒蒸氣、換物件圖（js/story-scene.js、js/maploader.js 用；要在它們前面） -->
 <script src="data/story-filters.js?v=filmdust3-20261208"></script>   <!-- 回憶濾鏡的顏色和效果（🎬 劇情編輯器「🎞️ 濾鏡」分頁調） -->
 <script src="js/story-filter-look.js?v=filmdust4-20261208"></script>   <!-- 回憶濾鏡的畫法（跟劇情編輯器預覽共用） -->
-<script src="js/story-scene.js?v=autobox-20261208"></script>
+<script src="js/story-drift.js?v=drift2-20261209"></script>   <!-- 劇情的漂流畫面（灰色漩渦；js/story-scene.js 用；要在它前面） -->
+<script src="js/story-scene.js?v=beadsalpha-20261209"></script>
 <script src="data/story-kai.js?v=eldrin03-20261203"></script>   <!-- 回憶劇情（改）（🎬 劇情編輯器（改）） -->
 <script src="js/story-kai-fx.js?v=colynfx18-20261106"></script>   <!-- 回憶劇情（改）的特效 -->
 <script src="js/story-kai.js?v=calmlight-20261203"></script>   <!-- 回憶劇情（改）的播放器：要在 story-scene.js 後面、maploader.js 前面 -->
-<link rel="stylesheet" href="css/story-scene.css?v=storyfilter-20261208">
+<link rel="stylesheet" href="css/story-scene.css?v=timespell-20261209">
 <link rel="stylesheet" href="css/story-kai.css?v=shake2-20261104">
 <link rel="stylesheet" href="css/memory-doors.css?v=20261025c">
 <script>   /* UI 編輯器、背包編輯器、查看編輯器裡的預覽遊戲（?uiedit=1、?bagedit=1、?inspectedit=1）、BOSS 出場演出預覽（?cinemaPreview=1，BOSS出場演出預覽.html）：瀏覽器存檔只能讀、不能寫，預覽怎麼點都不會動到真正的進度（UI編輯器.html） */
@@ -284,7 +285,7 @@
   <script src="js/asset-gate.js?v=bird-20261207"></script>   <!-- 0. 載入畫面：圖片還沒下載完先擋住（必須最先載入） -->
   <script src="js/config.js?v=cleanwaves-20261017"></script>       <!-- 1. 格線與座標設定 -->
   <script src="data/sound-settings.js?v=bgm06-20261206"></script> <!-- 1a. 音量、替換與自訂音效 -->
-  <script src="js/sfx.js?v=kitchensfx-20261208"></script>                    <!-- 1b. 音效（支援分類子資料夾、多檔疊加與隨機組） -->
+  <script src="js/sfx.js?v=clocktick-20261209"></script>                    <!-- 1b. 音效（支援分類子資料夾、多檔疊加與隨機組） -->
   <script src="js/preview-mute.js?v=pmute-20261026"></script>   <!-- 編輯器「▶ 預覽遊戲」視窗可以關掉背景音（只影響預覽） -->
   <script src="js/music.js?v=fend1-20261206"></script>        <!-- 1c. 背景音樂 -->
   <script src="js/ui-feedback.js?v=tpad-20261022"></script> <!-- 共用按鈕與切換回饋 -->
@@ -318,7 +319,7 @@
   <script src="data/maps.js?v=g11shift-20261203"></script>       <!-- 4. 戰鬥地圖資料（🗺️ 地圖編輯器匯出） -->
   <script src="data/base-maps.js?v=g11-20261119"></script>  <!-- 4a. 基地地圖資料（🏠 基地編輯器匯出） -->
   <script src="data/base-floorplan.js?v=dorms-20261024"></script>  <!-- 4a-2. T-Pad 地圖：每層樓的房間怎麼排 -->
-  <script src="data/story-maps.js?v=dream13-20261208"></script>      <!-- 4b. 劇情地圖資料（📖 劇情地圖編輯器匯出） -->
+  <script src="data/story-maps.js?v=dream04-20261209"></script>      <!-- 4b. 劇情地圖資料（📖 劇情地圖編輯器匯出） -->
   <script src="js/map-data.js?v=story-20261021"></script>          <!-- 4c. 三份地圖合在一起給遊戲用（MAPS_DEFAULT） -->
   <script src="data/doors.js?v=winterlines-20261127"></script> <!-- 可開關的門（哪些素材是門）-->
   <script src="data/chairs.js?v=dream13-20261208"></script> <!-- 可互動椅子的坐姿、深度與碰撞 -->

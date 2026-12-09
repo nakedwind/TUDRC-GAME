@@ -25,6 +25,26 @@ body.story-scene #dialogueBox.story-shout { animation: story-shout .35s ease-out
 body.story-scene #dialogueBox.story-loud #dialogueText { font-size: 23px; font-weight: 900; letter-spacing: .03em; line-height: 1.5; }
 @media (prefers-reduced-motion: reduce) { body.story-scene #dialogueBox.story-shout { animation: none; } }   /* 劇情台詞照編輯器裡的換行分行顯示 */
 #storyFade { position:absolute; inset:0; background:#000; pointer-events:none; }
+/* 漂流畫面（劇情的 drift）：疊在黑幕上面的灰色漩渦，透明度和畫面由 js/story-drift.js 每幀設定 */
+#storyDrift { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; opacity:0; }
+/* 黑幕上的魔法陣（劇情的 circle）：淡淡地疊在黑幕和漂流漩渦上面，慢慢倒著轉（時間倒流），一明一暗地呼吸 */
+#storyCircle { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:0; transition:opacity 2.5s ease; }
+#storyCircle.on { opacity:1; }
+#storyCircle img { width:min(78vh, 80%); aspect-ratio:1; object-fit:contain; animation:story-circle-spin 160s linear infinite, story-circle-breathe 6s ease-in-out infinite; }
+@keyframes story-circle-spin { to { rotate: -360deg; } }
+@keyframes story-circle-breathe { 0%, 100% { opacity:.13; } 50% { opacity:.24; } }
+@media (prefers-reduced-motion: reduce) { #storyCircle img { animation:none; opacity:.18; } }
+/* 黑幕上的咒語（劇情的 spell）：淡淡的偏紫的藍色魔法陣慢慢轉，拉丁文一句一句在中間浮出來；不用對話框 */
+#storySpell { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:0; transition:opacity 1.6s ease; }
+#storySpell.on { opacity:1; }
+#storyCircle.on ~ #storySpell img { display:none; }   /* 已經有黑幕上的魔法陣（circle）時，咒語不再多放自己的遺忘魔法陣，免得疊成兩圈 */
+#storySpell img { position:absolute; width:min(62vh, 70%); aspect-ratio:1; opacity:.16; animation:story-spell-spin 90s linear infinite; }
+#storySpell p { position:relative; margin:0; padding:0 8%; text-align:center; font-family:'Palatino Linotype','Book Antiqua',Georgia,serif; font-style:italic;
+  font-size:24px; letter-spacing:.08em; color:#d6dcff; text-shadow:0 0 12px rgba(125,140,255,.7), 0 0 2px rgba(0,0,0,.9); }
+#storySpell p.line { animation:story-spell-line 2.2s ease-out both; }
+@keyframes story-spell-spin { to { rotate: 360deg; } }
+@keyframes story-spell-line { 0% { opacity:0; filter:blur(4px); translate:0 6px; } 100% { opacity:1; filter:blur(0); translate:0 0; } }
+@media (prefers-reduced-motion: reduce) { #storySpell img, #storySpell p.line { animation:none; } }
 /* 巨雷的閃白（劇情的 thunder）：透明度由 js/story-scene.js 每幀設定 */
 #storyFlash { position:absolute; inset:0; background:#fff; pointer-events:none; opacity:0; }
 /* 流汗（劇情的 sweat）：頭像右上角一滴汗，往下滑、淡掉，一直重複 */

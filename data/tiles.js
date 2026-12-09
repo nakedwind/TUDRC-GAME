@@ -7137,6 +7137,15 @@ const SHARED_TILES = [
     "flat": true
   },
   {
+    "id": "tile_delin_bg_room_night_snow",
+    "name": "德林小屋房間（夜・下雪）",
+    "role": "decor",
+    "file": "images/德林小屋/bg_room_night_snow.png",
+    "w": 11,
+    "h": 9,
+    "flat": true
+  },
+  {
     "id": "tile_delin_bg_lobby_counter",
     "name": "德林小屋櫃台",
     "role": "decor",
@@ -8053,6 +8062,15 @@ const SHARED_TILES = [
     "name": "小屋廚房（夜・整間背景）",
     "role": "floor",
     "file": "images/bg_kitchen_night/bg_kitchen_night.png",
+    "w": 11,
+    "h": 9,
+    "flat": true
+  },
+  {
+    "id": "tile_kitchen_night_bg_snow",
+    "name": "小屋廚房（夜・下雪・整間背景）",
+    "role": "floor",
+    "file": "images/bg_kitchen_night/bg_kitchen_night_snow.png",
     "w": 11,
     "h": 9,
     "flat": true
