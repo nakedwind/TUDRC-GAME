@@ -17,6 +17,7 @@ const TPAD_ICON = (() => {
     settings: svg('<path fill-rule="evenodd" d="M10.3 1.8H13.7L14.2 4.6 16 5.4 18.4 3.8 20.8 6.2 19.2 8.6 20 10.4 22.8 10.9V14.3L20 14.8 19.2 16.6 20.8 19 18.4 21.4 16 19.8 14.2 20.6 13.7 23.4H10.3L9.8 20.6 8 19.8 5.6 21.4 3.2 19 4.8 16.6 4 14.8 1.2 14.3V10.9L4 10.4 4.8 8.6 3.2 6.2 5.6 3.8 8 5.4 9.8 4.6ZM12 8.6A4 4 0 1 0 12 16.6 4 4 0 1 0 12 8.6Z"/>'),
     map: svg('<path d="M2.4 5.4 8.2 3.2V18.8L2.4 21Z"/><path d="M9.6 3.2 14.4 5.2V20.8L9.6 18.8Z"/><path d="M15.8 5.2 21.6 3V18.6L15.8 20.8Z"/>'),
     memory: svg('<path fill-rule="evenodd" d="M3.4 4.2H20.6A1.6 1.6 0 0 1 22.2 5.8V18.2A1.6 1.6 0 0 1 20.6 19.8H3.4A1.6 1.6 0 0 1 1.8 18.2V5.8A1.6 1.6 0 0 1 3.4 4.2ZM4 6.2V7.8H5.8V6.2ZM4 16.2V17.8H5.8V16.2ZM18.2 6.2V7.8H20V6.2ZM18.2 16.2V17.8H20V16.2ZM10 8.6V15.4L15.6 12Z"/>'),   // 底片＋播放：回憶
+    save: svg('<path fill-rule="evenodd" d="M4.6 2.6H16.6L21.4 7.4V19.6A1.8 1.8 0 0 1 19.6 21.4H4.4A1.8 1.8 0 0 1 2.6 19.6V4.6A2 2 0 0 1 4.6 2.6ZM6.4 4.4V9.4H15.4V4.4ZM12.4 5.2H14.4V8.6H12.4ZM6.2 13V19.6H17.8V13Z"/>'),   // 磁碟片：存檔
     battlelog: svg('<path fill-rule="evenodd" d="M6 2.6H15.4L20 7.2V20A1.8 1.8 0 0 1 18.2 21.8H6A1.8 1.8 0 0 1 4.2 20V4.4A1.8 1.8 0 0 1 6 2.6ZM14.6 3.8V8H18.8ZM9 10.6 7.6 12 10.6 15 7.6 18 9 19.4 12 16.4 15 19.4 16.4 18 13.4 15 16.4 12 15 10.6 12 13.6Z"/>'),   // 文件＋叉叉：作戰紀錄
   };
 })();
@@ -27,6 +28,7 @@ const TPAD_APPS = [
   { id: 'achieve',  name: '成就',     color: '#c9a227', icon: TPAD_ICON.achieve,  view: el => renderAchievementApp(el) },   // view＝直接在 T-Pad 螢幕裡打開
   { id: 'bestiary', name: '怪物圖鑑', color: '#8a4fd1', icon: TPAD_ICON.bestiary, view: el => renderBestiaryApp(el) },
   { id: 'settings', name: '設定',     color: '#6b7a8c', icon: TPAD_ICON.settings, view: el => renderTPadSettingsApp(el) },
+  { id: 'save',     name: '存檔',     color: '#2f8f7a', icon: TPAD_ICON.save,     view: el => renderTPadSaveApp(el) },   // 快速通道：直接打開設定裡的「💾 存檔」頁（同一個畫面和按鈕，不是另一份）
   { id: 'map',      name: '地圖',     color: '#3e8c4f', icon: TPAD_ICON.map,      view: el => { resetMapApp(); renderMapApp(el); } },   // js/tpad-map.js（基地樓層示意圖）
   { id: 'memory',   name: '回憶',     color: '#7b5cc4', icon: TPAD_ICON.memory,   view: el => { mmSel = null; renderMemoryApp(el); } },   // js/tpad-memories.js（解鎖過的回憶可以重看）
   { id: 'battlelog', name: '作戰紀錄', color: '#b8424f', icon: TPAD_ICON.battlelog, view: el => { blTab = 'all'; renderBattleLogApp(el); } },   // js/tpad-battle-log.js（溫特和隊友倒下的紀錄）
@@ -43,8 +45,16 @@ function renderTPadSettingsApp(el) {
 function restoreTPadSettingsApp() {
   const body = tpadEl?.querySelector('.tpad-settings-app > .settings-body');
   if (body) settingsMenu.querySelector('.settings-card').appendChild(body);
-  tpadEl?.querySelector('.tpad-appbody')?.classList.remove('tpad-settings-app');
+  tpadEl?.querySelector('.tpad-appbody')?.classList.remove('tpad-settings-app', 'tpad-save-app');
 }
+// 「存檔」App：借用設定的畫面，直接切到存檔頁，左邊的設定項目藏起來（樣式在 css/style.css 的 .tpad-save-app）
+function renderTPadSaveApp(el) {
+  renderTPadSettingsApp(el);
+  el.classList.add('tpad-save-app');
+  if (typeof selectSettingsPage === 'function') selectSettingsPage('save');
+}
+// 這兩個 App 都借用設定的畫面：離開時要把畫面還回去
+const tpadUsesSettings = id => id === 'settings' || id === 'save';
 // Y102隊員 App（技能樹頁／裝備頁）：renderTPadSquadApp、restoreTPadSquadApp 在 js/squad-page.js
 function ensureTPad() {
   if (tpadEl) return;
@@ -103,7 +113,7 @@ function openTPadSettings() {
 function closeTPad(silent = false) {
   if (!tpadOpen) return;
   flushTPadClosing();
-  if (tpadView === 'settings') restoreTPadSettingsApp();
+  if (tpadUsesSettings(tpadView)) restoreTPadSettingsApp();
   if (tpadView === 'squad') restoreTPadSquadApp();
   tpadEl.querySelector('.tpad-appbody').replaceChildren();
   tpadView = null;
@@ -115,7 +125,7 @@ function closeTPad(silent = false) {
 function showTPadApp(a) {
   flushTPadClosing();
   const view = tpadEl.querySelector('.tpad-appview'), home = tpadEl.querySelector('.tpad-home');
-  if (tpadView === 'settings') restoreTPadSettingsApp();
+  if (tpadUsesSettings(tpadView)) restoreTPadSettingsApp();
   if (tpadView === 'squad') restoreTPadSquadApp();
   const body = view.querySelector('.tpad-appbody');
   body.replaceChildren();
@@ -137,7 +147,7 @@ function showTPadHome(silent = false) {
   const view = tpadEl.querySelector('.tpad-appview'), home = tpadEl.querySelector('.tpad-home');
   const finish = () => {
     view._finish = null; clearTimeout(view._t);
-    if (was === 'settings') restoreTPadSettingsApp();
+    if (tpadUsesSettings(was)) restoreTPadSettingsApp();
     if (was === 'squad') restoreTPadSquadApp();
     view.querySelector('.tpad-appbody').replaceChildren();
     view.hidden = true; view.classList.remove('opening', 'closing');
