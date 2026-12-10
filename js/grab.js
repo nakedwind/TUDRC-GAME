@@ -10,6 +10,7 @@
    ・水池（有 🛟 深水區的地圖）：把隊友拖到深水上放開＝噗通掉進水裡掙扎（有自己的泳圈會自動戴上；倒下的就漂在水上）；
      抓起在水裡掙扎／漂著的隊友＝掙扎停下來，放到岸上＝救起來（頭上跳 GRAB.rescueText）。被抓在空中不算泡在水裡、不扣溺水的血（js/pool-fall.js 的 poolFallDropIn、poolFallGrabbed）
    ・溫特自己蓋的建築（地雷除外）也抓得起來：拖到新位置放開；太遠、太黑、放不下就回到原位（檔案下面「抓建築」那段）
+   ・地圖上原本就擺好的油桶、探照燈、路障（GRAB.mapTypes）也一樣抓得起來；拆掉不退錢（本來就不是花錢蓋的）
    必須在 js/render.js（drawTower、drawWanderer）、js/game.js、js/channel-actions.js 之後載入。
 */
 const GRAB = {
@@ -28,6 +29,9 @@ const GRAB = {
   bodyR: 6,          // 拖動時撞牆判定的身體大小（像素，從腳底中心往外）：越小越不容易撞到；走路用的是 12
   menuCooldown: 1,   // 放下（或撞到東西掉下來）後，放開右鍵再過幾秒才會開命令選單
   rescueText: '救上岸了！',   // 把在水裡的隊友拖上岸放下時，頭上跳的字
+  // 地圖編輯器擺在地圖上的物件，哪幾種也能右鍵抓起來搬（填建築／物件的 id）：
+  // deco_oil_drum＝油桶、searchlight＝探照燈、roadblocks＝路障、redroadblocks＝紅色路障
+  mapTypes: ['deco_oil_drum', 'searchlight', 'roadblocks', 'redroadblocks'],
 };
 let grab = null;           // 抓著的：{ actor, dx, dy, lift, sway, swayV, vx }
 let grabPress = null;      // 右鍵按下、還沒變成抓取：{ actor, cx, cy, t }
@@ -183,7 +187,29 @@ function updateGrab(dt, paused) {
 // ---- 抓建築：溫特自己蓋的障礙物（地雷除外）右鍵按住拿起來，拖到新位置放開 ----
 // 拿起來的時候建築先從地圖上拿掉（不擋路、怪物打不到）；放下的規則跟蓋建築一樣（太遠、太黑、放不下＝回到原位）
 let grabB = null;   // 抓著的建築：{ o, G, from: [c, r], dx, dy, x, y, lift, sway, swayV, vx }（x, y＝圖片左上角）
-const grabbableBuilding = o => !!o && o.playerBuilt && !o.trap && o.hp > 0;
+// 抓得起來的：自己蓋的建築，或地圖上擺的油桶／探照燈／路障（GRAB.mapTypes；mapMoved＝已經被搬過一次的地圖物件）
+const grabbableBuilding = o => !!o && !o.trap && o.hp > 0
+  && (o.playerBuilt || ((o.mapSource || o.mapMoved) && !o.ore && GRAB.mapTypes.includes(o.type)));
+// 地圖物件第一次被拿起來：地圖上原本畫的那張圖藏起來（跟被打壞一樣記在 G.mapDestroyed），
+// 改成跟著這個物件畫（movedArt＝原本那張圖的一份複本，翻轉、旋轉、大小都照原樣），之後就跟自己蓋的建築一樣可以搬
+function detachMapArt(o) {
+  const src = o.mapSource; if (!src) return;
+  G.mapDestroyed.add(src);
+  if (typeof src === 'object') {   // 圖章物件：複製一份，位置之後跟著物件走；不到一格的微調（ox、oy）照舊保留
+    const ox = src.ox || 0, oy = src.oy || 0;
+    o.movedArt = { ...src, ox: ox - Math.round(ox / CELL) * CELL, oy: oy - Math.round(oy / CELL) * CELL };
+    delete o.movedArt.glow;   // 搬過的圖跟著建築一起畫（不放到黑幕上面那一層）
+  } else o.movedArt = { id: o.mapTileId, cell: true };   // 畫在圖層格子上的：原本就只畫一格大
+  delete o.mapSource;
+  o.mapMoved = true;
+}
+// 畫搬過的地圖物件（js/render.js 的 drawObstacle 呼叫）：x、y＝這個物件現在左上角的位置（含受擊震動）
+function drawMovedMapArt(o, x, y) {
+  const a = o.movedArt, t = a && mapTileById(a.id); if (!t) return;
+  if (a.cell) { const img = tileImage(t); if (img) ctx.drawImage(img, x, y, CELL, CELL); return; }
+  a.c = o.c; a.r = o.r;
+  ctx.save(); ctx.translate(x - (OX + o.c * CELL), y - (OY + o.r * CELL)); drawMapStampImg(ctx, a); ctx.restore();
+}
 function grabBuildingAt(x, y) {
   return G.obstacles.filter(grabbableBuilding).sort((a, b) => (b.r + (b.h || 1)) - (a.r + (a.h || 1))).find(o => {
     const x0 = OX + o.c * CELL, y0 = OY + o.r * CELL;
@@ -199,6 +225,7 @@ function startGrabBuilding(o, press) {
   const p = clientToWorld(press.cx, press.cy), x = OX + o.c * CELL, y = OY + o.r * CELL;
   grabB = { o, G, from: [o.c, o.r], dx: x - p.x, dy: y - p.y, x, y, lift: 0, sway: 0, swayV: 0, vx: 0 };
   grabPress = null;
+  detachMapArt(o);   // 地圖上原本擺的：圖改成跟著手走
   for (const [dc, dr] of obstacleSolidCells(o)) { const k = (o.c + dc) + ',' + (o.r + dr); if (G.grid[k] === o) delete G.grid[k]; }
   G.obstacles = G.obstacles.filter(x => x !== o);
   closeSentryMenu(); closeGroundMenu();
@@ -245,6 +272,7 @@ function dropGrabBuilding(cancel = false) {
   }
   for (const [dc, dr] of obstacleSolidCells(o)) G.grid[(c + dc) + ',' + (r + dr)] = o;
   G.obstacles.push(o);
+  if (o.off && typeof gridOffNearCache !== 'undefined') gridOffNearCache.grid = null;   // 有微調位置的地圖物件：碰撞加速表重算（js/build.js）
   o.spawnT = DROP.fall * .85;   // 從手上的高度掉下來：落地壓扁＋塵埃（js/build.js 的 dropAnim）
   grabBuildingRepath();
   if (typeof rememberStoryBuilds === 'function') rememberStoryBuilds();

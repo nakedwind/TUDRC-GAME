@@ -448,7 +448,10 @@ function openDialogue(actor) {
 // 住院中的隊員：打開對話框，他在睡覺，先說一句（對話編輯器「住院中找他說話（睡覺）」talkHospital，隨機一句；沒填就不說），
 // 下一句由系統說還要幾分鐘出院；沒有送禮、穿搭等按鈕
 function openHospitalDialogue(actor) {
-  const profile = dialogueProfile(actor) || { name: '隊員' }, set = sentrySprites[actor.type], portrait = set && set.front && set.front[0];
+  const profile = dialogueProfile(actor) || { name: '隊員' }, set = sentrySprites[actor.type];
+  // 躺在病床上睡覺：頭像用正面閉眼那張（跟地圖上躺床的樣子一樣，pickCharacterFrame）；還在醫院走動等空床的照舊張眼
+  const shut = actor.sitting && actor.sitting.bed && set && set.blink && set.blink[2];
+  const portrait = shut && shut.complete && shut.naturalWidth ? shut : set && set.front && set.front[0];
   openTextDialogue({ name: profile.name, image: portrait ? portrait.src : '', kind: actor.type,   // kind＝角色 id：頭像照一般對話的方式裁切
     lines: [pickDialogueLine(actor.type, 'talkHospital'),
       { speaker: '系統', text: profile.name + '正在住院休養，還需要 ' + hospitalMinutesLeft(actor.type) + ' 分鐘出院。' }].filter(Boolean) });
@@ -1018,7 +1021,7 @@ function summonNearestSentryToGround() {
 // 可以拆除的：自己蓋的建築，以及地圖編輯器擺的障礙物（拒馬、油桶、地雷、滑動鐵門…）。
 // 不能拆：基地（營地帳篷）、異質礦（要用爆炸炸開）
 const canDemolish = o => !!o && !o.isBase && !o.ore
-  && (o.playerBuilt || o.mapSource || (o.kind === 'obstacle' && !o.type));
+  && (o.playerBuilt || o.mapSource || o.mapMoved || (o.kind === 'obstacle' && !o.type));   // mapMoved＝被右鍵搬過的地圖物件（js/grab.js）
 function playerBuildingAt(c, r) {
   return [...G.obstacles].reverse().find(o =>
     canDemolish(o) && c >= o.c && r >= o.r && c < o.c + (o.w || 1) && r < o.r + (o.h || 1)

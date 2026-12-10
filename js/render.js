@@ -39,7 +39,8 @@ function drawObstacle(o) {
   const img = o.type && obstacleImgs[o.type] && obstacleImgs[o.type][o.orient || 'h'];
   // 基地本體是地圖上的平面大圖，這裡只負責碰撞、受擊效果與血條，避免重複繪製。
   if (!o.isBase && !o.mapSource) {
-    if (img && img.complete && img.naturalWidth) {
+    if (o.movedArt && typeof drawMovedMapArt === 'function') drawMovedMapArt(o, x, y);   // 被溫特搬過的地圖物件（油桶、探照燈、路障）：照地圖上原本的圖畫（js/grab.js）
+    else if (img && img.complete && img.naturalWidth) {
       if(o.type==='irongate')drawSlidingIronGate(ctx,o,img,x,y,w,h);else ctx.drawImage(img,x,y,w,h);
     }
     else { ctx.fillStyle = '#7a5a3a'; roundRect(x + 3, y + 3, w - 6, h - 6, 5); ctx.fill(); ctx.strokeStyle = '#5a4128'; ctx.lineWidth = 2; ctx.stroke(); }
