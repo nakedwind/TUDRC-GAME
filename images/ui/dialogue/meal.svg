@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <!-- 邀請吃飯：一碗飯＋一雙筷子，白色剪影；風格跟送禮、推薦穿搭一樣（粗圓、白色實心） -->
+  <defs>
+    <mask id="mealCut">
+      <!-- 碗上面堆起來的飯 -->
+      <path d="M4.6 11.4C4.8 8.6 7.6 7.2 12 7.2C16.4 7.2 19.2 8.6 19.4 11.4Z" fill="#fff"/>
+      <!-- 碗身、碗腳 -->
+      <path d="M2.4 11.6H21.6C21.6 16.8 17.6 20.2 12 20.2C6.4 20.2 2.4 16.8 2.4 11.6Z" fill="#fff"/>
+      <rect x="8.4" y="19" width="7.2" height="2.8" rx="1.2" fill="#fff"/>
+      <!-- 碗口和飯之間的縫、碗腳上面的縫（挖空） -->
+      <rect x="1.6" y="10.6" width="20.8" height="1.1" fill="#000"/>
+      <rect x="7" y="19.2" width="10" height=".9" fill="#000"/>
+      <!-- 筷子：兩根斜放在飯上（先挖一圈縫，再畫筷子） -->
+      <path d="M13.2 9.6L19.6 2.4M16.2 10L21.8 4.6" stroke="#000" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M13.2 9.6L19.6 2.4M16.2 10L21.8 4.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <rect width="24" height="24" fill="#fff" mask="url(#mealCut)"/>
+</svg>

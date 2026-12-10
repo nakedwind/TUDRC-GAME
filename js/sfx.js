@@ -70,6 +70,10 @@ const SFX = (() => {
     glassDoorSensor: '環境/門與機關/感應玻璃門.mp3',   // 回憶劇情：感應玻璃門開關（劇情設定「自動門音效」可選，例如艾德林回憶03 的收容室門）
     storyDoor: '環境/門與機關/電梯.mp3',   // 回憶劇情的自動門開關（data/story-scenes.js 的 sfx；先借電梯聲，可在音效編輯器換）
     storyDoorSlam: ['環境/門與機關/關門.mp3', '戰鬥/命中/敲打.mp3'],   // 回憶劇情：用力關門（關門＋敲打一起播）
+    storySlap: '戰鬥/近戰/巴掌.mp3',   // 回憶劇情：打巴掌（熱可可事件02-2 溫特打雷德的臉「有蚊子」）
+    storyTrash: '環境/丟東西.mp3',   // 回憶劇情：把東西丟進垃圾桶（熱可可事件01-1 溫特丟掉咖啡和紙條）
+    storyKnucklesDrop: '環境/指虎掉落.mp3',   // 回憶劇情：指虎掉到地上（熱可可事件01 溫特打完人）
+    storyHit: '戰鬥/命中/hit.mp3',   // 回憶劇情：打中人的一下（熱可可事件01 溫特打人，全黑時一句一聲）
     storyPunch: '戰鬥/命中/敲打2.mp3',   // 回憶劇情的出拳（每打出去一拳響一次；js/story-scene.js 的 PUNCH）
     storySandbagBreak: ['戰鬥/元素/腐蝕.mp3', '戰鬥/命中/小撞擊.mp3'],   // 回憶劇情：沙包被打破（腐蝕＋小撞擊一起播）
     storyPartyPopper: 'party-popper.wav',        // 回憶劇情：拉炮（啪一聲＋彩帶沙沙落下；js/story-scene.js 的 pop）
@@ -261,6 +265,7 @@ const SFX = (() => {
     pillarNoise: '怪物/迴圈雙蛇/雜音.mp3',     // 最終關卡的核心柱打破後：畫面錯位、碎掉時的雜音（js/final-pillar.js）；時間倒帶開始倒的那一刻也播（js/final-fight.js）
     timeSwamp: '怪物/迴圈雙蛇/時間之沼.mp3',     // 時間泥沼出現
     timeRewind: '怪物/迴圈雙蛇/時間倒轉.mp3',    // 時間倒帶發招（開始變灰、時鐘出現）
+    storyEerie: '../music/戰鬥地圖音樂/詭異環境音.mp3',   // 劇情：詭異環境音（循環；阿瓦倫的夢04-4 漂流、熱可可事件01 溫特打人的黑幕扭曲；檔案放在 music 資料夾）
     storyClockTick: '怪物/迴圈雙蛇/時鐘滴答.mp3',   // 劇情：阿瓦倫的夢04-4 漂流時的時鐘滴答聲（循環，小聲慢慢變大；data/story-scenes.js 的 loops）
     timeRewindTick: '怪物/迴圈雙蛇/慢滴答.mp3',   // 時間倒帶倒著播的時候循環播放
     timeTickFast: '怪物/迴圈雙蛇/快速滴答.mp3',   // 溫特站在紫色（變快）時間泥沼裡循環播放

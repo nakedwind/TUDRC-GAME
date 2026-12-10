@@ -21,12 +21,46 @@
     button:disabled { opacity:.35; cursor:default }
     .top { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:20px }
     .top p { margin-bottom:0 } .nav { display:flex; gap:15px; white-space:nowrap; padding-top:7px }
-    .notice { border:1px solid #426781; border-left:4px solid #71c8fa; border-radius:10px; background:#152332; padding:12px 15px; margin-bottom:18px; font-size:13px; line-height:1.6 }
-    .notice strong { color:#d9efff } code { color:#b6ddf5; background:#0e1b29; border-radius:4px; padding:1px 4px }
+    code { color:#b6ddf5; background:#0e1b29; border-radius:4px; padding:1px 4px }
+    .howto { font-size:13px } .howto b { color:#ffd77a; font-weight:600 }
+    /* 最上面固定的工具列 */
+    .toolbar { position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:10px 14px; margin-bottom:16px; border-radius:12px }
+    #search { flex:0 1 300px; min-width:180px; background:#0e1822; color:#e8f3fd; border:1px solid #405e74; border-radius:8px; padding:9px 11px }
+    #search:focus { outline:none; border-color:#89d3f5 }
+    #status { flex:1 1 240px; min-width:0; min-height:0; margin:0; color:#8ce0be; font-size:12px; line-height:1.45 }
+    .toolbar .project-save-btn { font-size:15px; padding:9px 18px }
+    .more { position:relative }
+    .more > summary { list-style:none; cursor:pointer; color:#cfe3f2; background:#1c2b39; border:1px solid #3a5368; border-radius:9px; padding:8px 12px; user-select:none }
+    .more > summary::-webkit-details-marker { display:none }
+    .more[open] > summary { border-color:#89d3f5 }
+    .more-menu { position:absolute; right:0; top:calc(100% + 6px); width:300px; display:grid; gap:7px; padding:12px; background:#18232e; border:1px solid #4a6a82; border-radius:12px; box-shadow:0 12px 30px #000a }
+    .more-menu button { text-align:left } .more-menu small { font-size:12px }
+    /* 分頁 */
+    .tabs { display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 4px; padding-bottom:12px; border-bottom:1px solid #344e62 }
+    .tab { display:flex; align-items:center; gap:6px; padding:7px 12px; background:#16222d; border-color:#2f4759; color:#b9cfdf; border-radius:20px }
+    .tab:hover { border-color:#6aa9cf; color:#fff }
+    .tab.active { background:#2b6581; border-color:#8fd6f8; color:#fff; font-weight:700 }
+    .tab .badge { font-size:11px; font-weight:600; color:#2a1d05; background:#f0c25a; border-radius:20px; padding:1px 7px }
+    .tab-intro { font-size:13px; color:#9eb0c0; margin:12px 0 10px }
+    .sub-title { margin:18px 0 8px; font-size:13px; letter-spacing:1px; color:#ffd77a }
+    .search-title { margin:14px 0 8px; font-size:14px; color:#e0c060 }
+    .hint-chip { font-size:11px; color:#a9d6ef; background:#1b3446; border-radius:6px; padding:1px 6px }
+    .short { font-size:13px; color:#a8bccb; margin:2px 0 8px }
+    .more-info { font-size:12px; color:#8fa7ba; margin:0 0 8px }
+    .more-info > summary { cursor:pointer; color:#7fb6d6; width:max-content; list-style:none }
+    .more-info > summary::-webkit-details-marker { display:none }
+    .more-info > summary::before { content:'▸ ' } .more-info[open] > summary::before { content:'▾ ' }
+    .more-info p { margin:6px 0 0; padding:8px 10px; background:#0d1720; border-radius:8px; line-height:1.6 } .more-info b { color:#c9a95a; font-weight:600 }
+    .box-menu { margin-left:auto; position:relative }
+    .box-menu > summary { list-style:none; cursor:pointer; color:#7fa2b8; padding:0 8px; border-radius:6px; font-size:16px; line-height:1.4 }
+    .box-menu > summary::-webkit-details-marker { display:none }
+    .box-menu > summary:hover, .box-menu[open] > summary { color:#fff; background:#263d50 }
+    .box-menu > div { position:absolute; right:0; top:calc(100% + 4px); z-index:5; width:max-content; max-width:280px; display:grid; gap:6px; padding:8px; background:#18232e; border:1px solid #4a6a82; border-radius:10px; box-shadow:0 10px 24px #000a }
+    #exportOut { margin-top:20px }
     .layout { display:grid; grid-template-columns:minmax(240px,290px) minmax(0,1fr); gap:18px; align-items:start }
     .panel { background:#18232e; border:1px solid #344d61; border-radius:15px; box-shadow:0 12px 38px #0005 }
-    .sidebar { padding:16px; position:sticky; top:14px; max-height:calc(100vh - 28px); display:flex; flex-direction:column }
-    .sidebar-head { display:flex; align-items:center; justify-content:space-between }
+    .sidebar { padding:16px; position:sticky; top:76px; max-height:calc(100vh - 90px); display:flex; flex-direction:column }
+    .sidebar-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px }
     .count { color:#84cfec; font-size:12px; background:#213c4f; border-radius:20px; padding:3px 8px; white-space:nowrap }
     #search { width:100%; background:#0e1822; color:#e8f3fd; border:1px solid #405e74; border-radius:8px; padding:10px 11px; margin-bottom:12px }
     #search:focus { outline:none; border-color:#89d3f5 }
@@ -39,19 +73,11 @@
     .character-item span { display:grid; gap:1px; min-width:0; flex:1 } .character-item b { font-size:15px } .character-item small { font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
     .character-item .count { flex:none }
     .content { padding:22px; min-height:700px }
-    .hero { display:flex; gap:18px; align-items:center; border-bottom:1px solid #344e62; padding-bottom:16px; margin-bottom:6px }
+    .hero { display:flex; gap:18px; align-items:center }
     .hero img, .hero .ph { width:76px; height:76px; object-fit:cover; image-rendering:pixelated; border-radius:13px; background:#101b27; border:1px solid #41627a; display:grid; place-items:center; font-size:34px }
     .hero h2 { font-size:23px; margin-bottom:3px } .hero p { margin:0; font-size:13px }
     .tag { display:inline-block; border-radius:20px; background:#27495c; color:#a9e1fd; font-size:12px; padding:3px 9px; margin-bottom:6px }
-    .group { margin-top:14px }
-    .group-title { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 10px; padding:9px 12px; font-size:14px; letter-spacing:2px; color:#ffd77a; background:#1b2a37; border:1px solid #33506a; border-radius:10px; cursor:pointer; list-style:none; position:sticky; top:0; z-index:2 }
-    .group-title::-webkit-details-marker { display:none }
-    .group-title::after { content:'▾'; color:#7fa2b8; margin-left:6px } .group:not([open]) > .group-title::after { content:'▸' }
-    .group:not([open]) > .group-title { margin-bottom:0 }
-    .group-count { margin-left:auto; font-size:11px; letter-spacing:0; color:#8fb3c9 }
-    .jump-bar { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:14px 0 4px; padding:10px; background:#111d28; border:1px solid #2b4559; border-radius:12px }
-    .chip { background:#1c2e3d; border-color:#3a5872 } .chip.has-blank { border-color:#8a7440 }
-    .blank-only { margin-left:auto; display:flex; align-items:center; gap:6px; font-size:13px; color:#c3d6e4; cursor:pointer }
+    .blank-only { display:flex; white-space:nowrap; align-items:center; gap:6px; font-size:13px; color:#c3d6e4; cursor:pointer }
     .situation.blank { border-style:dashed; background:#0f1923 }
     .situation.warn-box { border-color:#a77a2c; background:#1d1a10 }
     .count.none { background:#3a2f1a; color:#e8c27a }
@@ -59,7 +85,7 @@
     .all-done { margin-top:20px; color:#8ce0be }
     .situation { margin:0 0 12px; padding:14px 16px; background:#111d28; border:1px solid #2b4559; border-radius:12px }
     .situation.match { border-color:#e0c060 }
-    .sit-head { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:3px }
+    .sit-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:3px }
     .sit-head h3 { margin:0; font-size:15px; color:#cfe9fa } .sit-head .count { font-size:11px }
     .when { font-size:12px; color:#8fa7ba; margin:0 0 10px } .when b { color:#c9a95a; font-weight:600 }
     .lines { display:grid; grid-template-columns:minmax(0,1fr); gap:6px }
@@ -84,10 +110,7 @@
     .bubble::after { content:''; position:absolute; left:50%; bottom:-7px; margin-left:-5px; border:5px solid transparent; border-top-color:inherit }
     .rage-body.off { opacity:.4; pointer-events:none }
     .sub { margin-top:10px; padding:12px 14px; background:#0e1822; border:1px solid #2a4053; border-radius:10px }
-    .sub h4 { margin:0 0 3px; font-size:14px; color:#ffc7a0 }
-    .foot { border-top:1px solid #344e62; padding-top:18px; margin-top:24px }
-    .actions { display:flex; gap:9px; flex-wrap:wrap; margin-bottom:9px }
-    #status { min-height:22px; color:#8ce0be; font-size:13px; margin-top:8px }
+    .sub h4 { margin:0 0 3px; font-size:14px; color:#ffc7a0; display:flex; align-items:center; gap:8px }
     #exportOut { width:100%; min-height:120px; margin-top:12px; background:#0b151f; color:#a9cbdb; border:1px solid #345065; border-radius:8px; padding:10px; font:11px/1.45 Consolas,monospace; display:none }
     #exportOut.visible { display:block }
     .layout > * { min-width:0 }
@@ -97,43 +120,54 @@
       .line input { flex:1 1 100%; width:auto }
       .situation, .sub { padding:12px 10px } .chapter { padding:8px 6px }
     }
-    @media(max-width:650px) { body { padding:14px } .layout { grid-template-columns:minmax(0,1fr) } .sidebar { position:static; max-height:none } #characterList { max-height:260px } .content { padding:16px } }
+    @media(max-width:650px) { body { padding:14px } .toolbar { position:static } #search { flex:1 1 100% } .layout { grid-template-columns:minmax(0,1fr) } .sidebar { position:static; max-height:none } #characterList { max-height:260px } .content { padding:16px } }
   </style>
 </head>
 <body>
   <header class="top">
-    <div><h1>💬 對話編輯器</h1><p>整理所有角色會說的話，以及在什麼情境下說。</p></div>
+    <div><h1>💬 對話編輯器</h1><p class="howto">① 選左邊的角色　② 選上面的分頁　③ 改台詞　④ 按「💾 存到專案」。同一格放好幾句，遊戲會隨機挑一句；<b>沒填的格子遊戲裡就不說話</b>（虛線框）。</p></div>
     <nav class="nav"><a href="塔防原型.html">← 回遊戲</a><a href="角色資料頁.html">角色資料頁</a></nav>
   </header>
-  <div class="notice"><strong>編輯方式：</strong>修改會先自動保存在這台瀏覽器。確認後按「存到專案」（或「下載 dialogues.js」取代 <code>data/dialogues.js</code>），重新整理遊戲就會生效。同一個情境放幾句都可以，遊戲會隨機挑一句（「依序說完」的情境除外）。<b>每一格都只用自己的台詞：沒填的情境遊戲裡就不說話</b>（虛線框、標「未填」的就是還沒填的）。</div>
+  <!-- 最上面固定的工具列：捲到哪裡都看得到搜尋和存檔 -->
+  <div class="toolbar panel">
+    <input id="search" type="search" placeholder="🔍 搜尋名字或台詞內容" aria-label="搜尋角色或台詞">
+    <label class="blank-only"><input id="blankOnly" type="checkbox"> 只看還沒填的</label>
+    <div id="status" role="status" aria-live="polite"></div>
+    <span id="saveAnchor" class="primary" hidden></span>   <!-- 「💾 存到專案」按鈕會自動放在這裡（js/project-save.js） -->
+    <details class="more" id="moreMenu">
+      <summary>更多 ▾</summary>
+      <div class="more-menu">
+        <button id="download">⬇ 下載 dialogues.js</button>
+        <button id="showExport">📄 查看匯出內容</button>
+        <button id="reset" class="danger">↺ 丟掉暫存，從檔案重新載入</button>
+        <button id="openDefault">📋 通用台詞（已停用）</button>
+        <small>平常只要按「💾 存到專案」。下載的檔案要自己放進 <code>data/</code> 取代 dialogues.js；同步到另一台電腦還要用 Git 提交。</small>
+      </div>
+    </details>
+  </div>
   <main class="layout">
     <aside class="panel sidebar">
       <div class="sidebar-head"><h2>角色</h2><span id="total" class="count"></span></div>
-      <input id="search" type="search" placeholder="搜尋名字或台詞內容" aria-label="搜尋角色或台詞">
       <div id="characterList" aria-label="角色清單"></div>
     </aside>
     <section class="panel content">
       <div class="hero" id="hero"></div>
+      <div class="tabs" id="tabs" role="tablist"></div>
       <div id="editor"></div>
-      <div class="foot">
-        <div class="actions"><button id="download" class="primary">⬇ 下載 dialogues.js</button><button id="showExport">查看匯出內容</button><button id="reset" class="danger">從目前檔案重新載入</button></div>
-        <small>下載後放進遊戲資料夾的 <code>data/</code>（取代原本的 dialogues.js），再重新整理遊戲。想同步到另一台電腦，還需要將檔案提交至 Git。</small>
-        <div id="status" role="status" aria-live="polite"></div>
-        <textarea id="exportOut" readonly aria-label="對話資料匯出內容"></textarea>
-      </div>
+      <textarea id="exportOut" readonly aria-label="對話資料匯出內容"></textarea>
     </section>
   </main>
   <script src="data/asset-moves.js?v=init-20261106"></script><script src="js/asset-moves.js?v=init-20261106"></script>   <!-- 素材搬家：瀏覽器暫存裡的舊路徑換成新路徑（必須最先載入） -->
   <script src="data/characters.js?v=redult5-20261203"></script>
-  <script src="data/dialogues.js?v=captain1-20261207"></script>
+  <script src="data/dialogues.js?v=eldrinrpt1-20261210"></script>
   <script src="data/missions.js?v=fight-20261201"></script>   <!-- 任務清單：亞許的「報告任務」每個任務一格 -->
   <script src="data/rewards.js?v=final1-20261208"></script>   <!-- 獎勵：BOSS 特別獎金、區域控制獎勵、全區控制獎勵（🏅 獎勵編輯器） -->
   <script src="data/gifts.js?v=ffore1-20261206"></script>   <!-- 誰可以收禮：那些人有「送禮與委託」的台詞格子 -->
   <script src="js/draft-sync.js?v=listpick-20261203"></script>   <!-- 編輯器暫存和專案檔自動合併（多人協作不掉資料） -->
-  <script src="js/sfx.js?v=clocktick-20261209"></script><script src="js/ui-feedback.js"></script>
-  <script src="js/dialogue-editor.js?v=final1-20261208"></script>
+  <script src="js/sfx.js?v=cocoa15-20261210"></script><script src="js/ui-feedback.js"></script>
+  <script src="js/dialogue-editor.js?v=tidy1-20261210"></script>
   <script src="js/project-save.js?v=savepath-20261207"></script>   <!-- 一鍵存到專案 -->
-  <script>ProjectSave.attach({ after: ['download'], files: [{ path: 'data/dialogues.js', label: '對話', text: () => exportSource() }], status: (m, e) => setStatus(m, e) });</script>
+  <script>ProjectSave.attach({ after: ['saveAnchor'], files: [{ path: 'data/dialogues.js', label: '對話', text: () => exportSource() }], status: (m, e) => setStatus(m, e) });</script>
   <script src="js/editor-nav.js?v=fedit1-20261206"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
 </body>
 </html>

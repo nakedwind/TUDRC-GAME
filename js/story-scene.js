@@ -65,6 +65,28 @@ const StoryScene = (() => {
   // 受傷外觀（角色欄位 look，例如 "Bandaging"＝雷德包紮、"hurt"＝小阿瓦倫受傷）：
   // 照檔名規則換掉正面、半閉眼、閉眼三張圖——正面 0000_Front-○○.png、半閉 0013_closeeyes02-○○.png、閉眼 0012_closeeyes03-○○.png。
   // 沒有正面那張（例如小阿瓦倫只有閉眼和半閉）就用原本的正面圖。眨眼時用半閉那張，不會閃回沒受傷的臉。
+  // ---- 地上的血滴（每頁 blood）：畫法、顏色跟柯林回憶的地上血漬一樣（js/story-kai-fx.js 的 floorBlood／drawFloorBlood）----
+  // 每一攤 [欄, 列, 大小]：大小 1 左右＝一小攤；旁邊會濺幾滴小的。用固定的亂數，每次播都一樣
+  function makeFloorBlood(list) {
+    if (!Array.isArray(list) || !list.length) return null;
+    let seed = 41; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    return list.map(([cx, cy, size = 1]) => {
+      const blobs = [], drops = [], n = 3 + Math.floor(rnd() * 4), r = size * 9;
+      for (let i = 0; i < n; i++) blobs.push([cx * CELL + (rnd() - .5) * r * 1.8, cy * CELL + (rnd() - .5) * r * .9, r * (.3 + rnd() * .45)]);
+      for (let i = 0; i < 6; i++) { const k = rnd() * Math.PI * 2, d = r * (1 + rnd() * 1.2); drops.push([cx * CELL + Math.cos(k) * d, cy * CELL + Math.sin(k) * d * .55, .8 + rnd() * 1.6]); }
+      return { blobs, drops };
+    });
+  }
+  function drawFloorBlood(pools) {
+    const blob = (list, grow) => { ctx.beginPath(); for (const [x, y, r] of list) { ctx.moveTo(x + r + grow, y); ctx.ellipse(x, y, r + grow, (r + grow) * .62, 0, 0, Math.PI * 2); } ctx.fill(); };
+    for (const p of pools) {
+      ctx.fillStyle = '#590e05'; blob(p.blobs, 1.2);   // 暗一點的邊
+      ctx.fillStyle = '#7c1c16'; blob(p.blobs, 0);
+      ctx.fillStyle = '#6a140f'; blob(p.drops, 0);
+    }
+  }
+  const CARRY_MIRROR = ['scene-props/cocoa-mug.png', 'scene-props/coffee-cup-note-hold.png'];   // 拿在手上會跟著面向左右翻轉的道具（原圖＝面向左邊的樣子）
+  const SIDE_LOOKS = new Set(['blood']);   // 這些外觀連側面、走路圖都有（tools/make-blood-look.py 產生的 -blood）
   function lookSprites(name, look) {
     const key = name + '|' + look;
     if (spriteCache[key]) return spriteCache[key];
@@ -72,6 +94,14 @@ const StoryScene = (() => {
     const half = swap(base.blink?.[1], 'closeeyes02'), closed = swap(base.blink?.[2], 'closeeyes03'), open = swap(base.front[0], 'Front');
     const set = { ...base, blink: [half, half, closed], front: [open, ...base.front.slice(1)] };
     open.onerror = () => { set.front[0] = base.front[0]; };
+    if (SIDE_LOOKS.has(look)) for (const k of ['front', 'left', 'right']) {   // 有整套圖的外觀（例如 blood）：正面走路、左右側面也一起換，沒有那張就用原本的
+      set[k] = (base[k] || []).map((im, i) => {
+        if (k === 'front' && i === 0) return open;
+        const alt = im && image(im.src.replace(/\.png$/, '-' + look + '.png'));
+        if (alt) alt.onerror = () => { set[k][i] = im; };
+        return alt || im;
+      });
+    }
     return (spriteCache[key] = set);
   }
   function imageSet(src) {   // 只有一張圖的路人（例如家屬的背影）：每個方向、走路、眨眼都用同一張
@@ -88,7 +118,7 @@ const StoryScene = (() => {
     ui = document.createElement('section'); ui.id = 'storySceneUI';
     ui.setAttribute('aria-label', '回憶劇情');
     // storyFilter：回想濾鏡；storyMeter：右上角的數值條（例如負荷率）；storyRecords：紀錄表（一行一行跳出來）
-    ui.innerHTML = '<div id="storyWalkHint" hidden><b>可以自由走動了</b><span><kbd>WASD</kbd>／<kbd>方向鍵</kbd> 移動　<kbd>Space</kbd> 開門</span></div><div id="storyFilter" aria-hidden="true"></div><div id="storyVignette" aria-hidden="true"></div><div id="storyPicture" aria-hidden="true"><img alt=""></div><div id="storyPaper" aria-hidden="true"><p></p></div><aside id="storyMeter" hidden><small id="storyMeterLabel"></small><b id="storyMeterNum"></b><div class="bar"><i id="storyMeterFill"></i><span id="storyMeterLine"></span></div></aside><aside id="storyRecords" hidden><header><span class="rec-icon" aria-hidden="true">📋</span><div><h4 id="storyRecordsTitle"></h4><p id="storyRecordsSub"></p></div></header><ol id="storyRecordsRows"></ol></aside><header class="story-head"><div><small id="storySubtitle"></small><h1 id="storyTitle"></h1></div><button type="button" data-story-action="exit" id="storyExitTop">離開預覽</button></header><div id="storyBanner" hidden></div><div id="storyFade" aria-hidden="true"></div><canvas id="storyDrift" aria-hidden="true"></canvas><div id="storyCircle" aria-hidden="true"><img alt=""></div><div id="storySpell" aria-hidden="true"><img alt=""><p></p></div><div id="storyFlash" aria-hidden="true"></div><div id="storyChoices" role="group" aria-label="要怎麼做" hidden></div><aside id="storyCard" hidden><img id="storyCardImg" alt=""><div><small id="storyCardSub"></small><h3 id="storyCardTitle"></h3><p id="storyCardText"></p></div></aside><button id="storyAudioStart" type="button" data-story-action="opening" hidden>點一下開始回憶</button><section id="storyEnd" hidden><small>回憶片段結束</small><h2 id="storyEndTitle"></h2><p id="storyEndText"></p><div><button type="button" data-story-action="replay">重新播放</button><button type="button" data-story-action="exit" id="storyExitEnd">返回開始畫面</button></div></section>';
+    ui.innerHTML = '<div id="storyWalkHint" hidden><b>可以自由走動了</b><span><kbd>WASD</kbd>／<kbd>方向鍵</kbd> 移動　<kbd>Space</kbd> 開門</span></div><div id="storyFilter" aria-hidden="true"></div><div id="storyVignette" aria-hidden="true"></div><div id="storyPicture" aria-hidden="true"><img alt=""></div><div id="storyPaper" aria-hidden="true"><p></p></div><aside id="storyMeter" hidden><small id="storyMeterLabel"></small><b id="storyMeterNum"></b><div class="bar"><i id="storyMeterFill"></i><span id="storyMeterLine"></span></div></aside><aside id="storyRecords" hidden><header><span class="rec-icon" aria-hidden="true">📋</span><div><h4 id="storyRecordsTitle"></h4><p id="storyRecordsSub"></p></div></header><ol id="storyRecordsRows"></ol></aside><header class="story-head"><div><small id="storySubtitle"></small><h1 id="storyTitle"></h1></div><button type="button" data-story-action="exit" id="storyExitTop">離開預覽</button></header><div id="storyBanner" hidden></div><div id="storyFade" aria-hidden="true"></div><canvas id="storyWarp" aria-hidden="true"></canvas><canvas id="storyDrift" aria-hidden="true"></canvas><div id="storyCircle" aria-hidden="true"><img alt=""></div><div id="storySpell" aria-hidden="true"><img alt=""><p></p></div><div id="storyFlash" aria-hidden="true"></div><div id="storyChoices" role="group" aria-label="要怎麼做" hidden></div><aside id="storyCard" hidden><img id="storyCardImg" alt=""><div><small id="storyCardSub"></small><h3 id="storyCardTitle"></h3><p id="storyCardText"></p></div></aside><button id="storyAudioStart" type="button" data-story-action="opening" hidden>點一下開始回憶</button><section id="storyEnd" hidden><small>回憶片段結束</small><h2 id="storyEndTitle"></h2><p id="storyEndText"></p><div><button type="button" data-story-action="replay">重新播放</button><button type="button" data-story-action="exit" id="storyExitEnd">返回開始畫面</button></div></section>';
     el('wrap').appendChild(ui);
     // 頭像外面包一層：上下顛倒時只翻頭像，頭像框上的汗滴、陰沉線條不跟著翻（框裡原本的排版規則照樣套用）
     const pic = el('dialoguePortrait');
@@ -586,22 +616,22 @@ const StoryScene = (() => {
   // 填圖片路徑（.png／.jpg，例如 images/回憶場景/word_avaren.png 手寫的注音）＝把那張圖貼在紙上，整張由左往右慢慢寫出來
   const PAPER = { delay: .6, perChar: .9, imageSecs: 2.6 };   // delay：紙出來後幾秒才開始寫；perChar：每個字寫幾秒；imageSecs：一張圖寫幾秒
   const isPaperImage = t => /\.(png|jpe?g|webp|gif)$/i.test(String(t));
-  function setPaper(text) {
+  function setPaper(text, instant) {   // instant（每頁 paperInstant）：不一個字一個字寫，整段一起淡淡地出現
     const box = el('storyPaper'); if (!box) return;
     const p = box.querySelector('p');
     if (!text) { box.classList.remove('on'); box.dataset.text = ''; return; }   // 收掉：下次再出現會重新寫一次
     if (box.dataset.text !== text) {
-      box.dataset.text = text; p.textContent = '';
+      box.dataset.text = text; p.textContent = ''; p.classList.toggle('instant', !!instant);
       if (isPaperImage(text)) {   // 圖片：跟字用同一套「由左往右出現」的動畫，只是整張一起寫
         const span = document.createElement('span'), img = document.createElement('img');
-        img.src = text; img.alt = ''; span.className = 'paper-img'; span.appendChild(img);
-        span.style.animationDelay = (state.skipping ? 0 : PAPER.delay) + 's';
-        span.style.animationDuration = (state.skipping ? 0.01 : PAPER.imageSecs) + 's';
+        img.src = text; img.alt = ''; span.className = 'paper-img' + (instant ? ' whole' : ''); span.appendChild(img);   // whole：整張紙條（手寫的圖，tools/make-handwriting.py），照圖的比例放大
+        span.style.animationDelay = (state.skipping || instant ? 0 : PAPER.delay) + 's';
+        span.style.animationDuration = (state.skipping || instant ? 0.01 : PAPER.imageSecs) + 's';
         p.appendChild(span);
       } else Array.from(String(text)).forEach((ch, i) => {
         const span = document.createElement('span'); span.textContent = ch;
-        span.style.animationDelay = (state.skipping ? 0 : PAPER.delay + i * PAPER.perChar) + 's';
-        span.style.animationDuration = (state.skipping ? 0.01 : PAPER.perChar * .85) + 's';
+        span.style.animationDelay = (state.skipping || instant ? 0 : PAPER.delay + i * PAPER.perChar) + 's';
+        span.style.animationDuration = (state.skipping || instant ? 0.01 : PAPER.perChar * .85) + 's';
         p.appendChild(span);
       });
     }
@@ -843,6 +873,15 @@ const StoryScene = (() => {
     const speed = Math.max(...walkers.map(a => a.speed || 26));
     stepAudio.playbackRate = walkSteps ? 1 : Math.max(.7, Math.min(1.8, speed / 45));   // 自由行動的腳步聲：速度、音量都跟自由行動時一樣
     stepAudio.volume = typeof SFX === 'undefined' ? .4 : walkSteps ? Math.min(1, .5 * SFX.volume / .35) : Math.min(1, .45 * SFX.volume / .35 * (SFX.gainOf?.(echo ? 'FootstepEcho' : 'footsteps') ?? 1) * (Number(state.cfg.footstepVolume) || 1));   // footstepVolume（劇情設定）：只這段劇情的腳步聲大幾倍，不影響遊戲裡同一個音效
+    // footstepsFar（劇情設定，格數）：走路的人離「沒在走的人」（通常是主角）越遠越小聲，跑近才變大聲，像從遠處跑過來
+    const far = Number(state.cfg.footstepsFar) || 0;
+    if (far > 0) {
+      const ear = state.actors.find(a => !a.hidden && !a.image && !walkers.includes(a));
+      if (ear) {
+        const d = Math.min(...walkers.map(a => Math.hypot(a.x - ear.x, a.y - ear.y))) / CELL;
+        stepAudio.volume *= Math.max(.06, Math.min(1, 1 - (d - 1) / far));
+      }
+    }
     stepAudio.muted = typeof SFX !== 'undefined' && !SFX.enabled;
     if (stepAudio.paused) stepAudio.play().catch(() => {});
   }
@@ -938,6 +977,7 @@ const StoryScene = (() => {
     showBox(false); el('storyEnd').hidden = true;
     el('storyFade').style.opacity = '1';
     if (typeof StoryDrift !== 'undefined') StoryDrift.reset();   // 漂流畫面（js/story-drift.js）：每段劇情一開始都先關掉
+    if (typeof StoryWarp !== 'undefined') StoryWarp.reset();   // 畫面扭曲（js/story-warp.js）：每段劇情一開始都先關掉
     el('storyVignette').style.opacity = String(Math.max(0, Math.min(1, Number(cfg.vignette) || 0)));
     // darkColor：壓黑的顏色（黑幕暗處、四周壓暗都用這個色，例如深藍、深紫）；darkAmount：黑幕的濃度 0～1（空白＝全黑 1）
     const dark = hexRgb(cfg.darkColor) || [0, 0, 0];
@@ -1058,6 +1098,7 @@ const StoryScene = (() => {
     }
     // 漂流（每頁 drift: true／false／0～1）：黑幕上面浮現灰色漩渦，慢慢轉、扭曲、偶爾晃一下出現錯影（js/story-drift.js）
     if ('drift' in beat && typeof StoryDrift !== 'undefined') StoryDrift.set(beat.drift);
+    if ('warp' in beat && typeof StoryWarp !== 'undefined') StoryWarp.set(beat.warp);   // 畫面扭曲（每頁 warp: true／false／0～1）
     if (beat.screen === 'black' || beat.screen === 'clear') {   // 黑幕：從現在的亮度慢慢變過去
       const from = state.screen ? screenDark() : 0;
       // screenFree：變暗途中也可以翻頁（一邊說話一邊慢慢變黑）
@@ -1091,12 +1132,16 @@ const StoryScene = (() => {
     for (const [id, v] of Object.entries(beat.show || {})) { const a = actor(id); if (v && a) show(a); }
     // 鏡頭晃一下（每頁 shake: 晃多大，像素）：關門「砰」的那一下用；快轉時不晃
     if (Number(beat.shake) > 0 && !state.skipping) state.shake = Math.max(state.shake, Number(beat.shake));
+    if (Number(beat.shake) > 0 && !state.skipping && typeof StoryWarp !== 'undefined') StoryWarp.jolt(Number(beat.shake));
+    if (beat.redFlash && !state.skipping && typeof StoryWarp !== 'undefined') StoryWarp.redFlash();   // 打中的瞬間：閃紅暈＋畫面錯位（js/story-warp.js）
+    if (beat.bloodSplat && !state.skipping && typeof StoryWarp !== 'undefined') for (let n = Number(beat.bloodSplat) || 1; n > 0; n--) StoryWarp.bloodSplat();   // 畫面上濺一攤血，停一下再淡掉（填數字＝幾攤）   // 畫面扭曲中（含全黑時）：紋路也跟著猛晃一下
     for (const [id, p] of Object.entries(beat.place || {})) {   // 瞬間移到某處（黑幕轉場時用）
       const a = actor(id); if (!a) continue;
       a.hidden = false; a.alpha = 1; a.fading = a.exiting = false; a.target = null; a.path = []; a.x = p[0] * CELL; a.y = p[1] * CELL; a.sitting = null; a.moving = false; a.pace = null;   // 瞬移後站好：原本在走路（例如來回走）的話要停下腳步，不然會原地一直踏步
     }
     for (const [id, v] of Object.entries(beat.speed || {})) { const a = actor(id); if (a && Number(v) > 0) { a.speed = Number(v); if (a.trail) a.trailSpeed = Number(v); } }   // 正在跟著別人的人：這就是他之後的速度（對方加速、他照這個速度走，就會被甩開）
     for (const [id, v] of Object.entries(beat.tremble || {})) { const a = actor(id); if (a) a.tremble = !!v; }
+    for (const [id, v] of Object.entries(beat.look || {})) { const a = actor(id); if (a && a.sprite && !a.image) { a.look = v || ''; a.set = v ? lookSprites(a.sprite, v) : sprites(a.sprite); } }   // 換外觀（例如雷德被揍了才變成滿臉是血 'blood'；空白＝換回一般），頭像也跟著換
     // 來回走（pace: { 角色id: [[欄, 列], [欄, 列]] }，空白＝停下來）：在兩點之間走來走去、到了停一下又折回（焦急等人的樣子），直到別的走位或停下來
     for (const [id, v] of Object.entries(beat.pace || {})) { const a = actor(id); if (!a) continue; if (a.trail) stopTrail(a);
       if (Array.isArray(v) && v.length === 2) { show(a); a.pace = { pts: v, i: 0, wait: 0 }; } else { a.pace = null; } }
@@ -1142,7 +1187,7 @@ const StoryScene = (() => {
     setSpell(state.skipping ? '' : beat.spell);   // 黑幕上的咒語：只在有 spell 的頁
     if ('circle' in beat) setCircle(beat.circle);   // 黑幕上的魔法陣：一直留著，直到某一頁清空
     if ('picture' in beat) setPicture(beat.picture);   // 畫面中間放大顯示一張圖（例如注音符號表）：一直留著，直到某一頁清空
-    if ('paper' in beat) setPaper(beat.paper);   // 畫面中間一張紙，一個字一個字寫出來（例如「阿瓦倫」）：一直留著，直到某一頁清空
+    if ('paper' in beat) setPaper(beat.paper, beat.paperInstant);   // 畫面中間一張紙，一個字一個字寫出來（例如「阿瓦倫」）：一直留著，直到某一頁清空
     const rise = a => { if (a.sitting && !a.sitting.bed) a.sitting = null; a.sitOnArrive = null; };   // 坐在椅子上的人：站起來再走（躺床的不會自己下床）
     for (const id of [...Object.keys(beat.move || {}), ...Object.keys(beat.exit || {}), ...Object.keys(beat.place || {})]) { const a = actor(id); if (a?.trail && !(beat.trail && id in beat.trail)) stopTrail(a); }   // 自己走位／離場／瞬移：不再跟著別人
     // 晚幾秒才走（每頁 moveDelay: { 角色id: 幾秒 }）：這頁的走位／離場先在原地等這麼多秒才起步（例如一個人先跑、另一個慢一拍才追）
@@ -1164,6 +1209,8 @@ const StoryScene = (() => {
       if (!v || (Array.isArray(v) && !v.length)) continue;   // 空白：站起來就好
       const seat = seatAt(v); if (!seat) continue;
       show(a); a.walkHold = walkHold(id);
+      // sitFrom 'warp'＝瞬移坐下：不繞到椅子旁邊；這頁有走位就照走位走到終點，到了「咻」一下坐上去；沒有走位就直接坐上去（例如黑幕剛亮起時已經坐好）
+      if (beat.sitFrom?.[id] === 'warp') { a.sitOnArrive = seat; if (!a.target) sitDown(a); continue; }
       // sitFrom: { 角色id: 'below'｜'above'｜'left'｜'right' }：指定從椅子哪一邊走過去；沒寫＝照椅子的方向（坐的時候背對的那一邊）
       const [ox, oy] = SIT.side[beat.sitFrom?.[id]] || SIT.from[seat.dir] || [0, SIT.back], sx = seat.x / CELL, sy = seat.y / CELL;
       walkTo(a, [sx + ox, sy + oy], beat.via?.[id]);   // 走到椅子旁邊就好；到了由 sitDown 直接移到座位上（跟遊戲 js/game.js 的 toggleSit 一樣）
@@ -1185,6 +1232,8 @@ const StoryScene = (() => {
     for (const [id, v] of Object.entries(beat.flash || {})) { const a = actor(id); if (a) a.flash = !!v; }   // 手電筒：開／關（朝面向照出扇形光，js/story-walk.js）
     for (const [id, v] of Object.entries(beat.gun || {})) { const a = actor(id); if (a) a.gunT = v ? 1 : 0; }   // 拿槍預備／放下
     for (const [id, v] of Object.entries(beat.shield || {})) { const a = actor(id); if (a) a.shield = !!v; }   // 舉盾／放下
+    for (const [id, v] of Object.entries(beat.fist || {})) { const a = actor(id); if (a) a.fist = v === 'hit' ? 'hit' : !!v; }   // 舉拳：停在出拳圖，不會一直打
+    if ('blood' in beat) state.blood = makeFloorBlood(beat.blood);   // 地上的血滴（每頁 blood：[[欄, 列, 大小], …]；false＝擦掉）
     for (const [id, v] of Object.entries(beat.down || {})) { const a = actor(id); if (a) { a.down = !!v; if (!v) a.charred = false; } }   // 倒在地上（倒地圖）／爬起來
     for (const [id, v] of Object.entries(beat.charge || {})) { const a = actor(id); if (a) { a.charging = !!v; a.chargeFx = 0; } }
     for (const [id, v] of Object.entries(beat.fight || {})) { const a = actor(id); if (a) { a.fight = !!v; a.fightRam = !!v && !state.skipping; a.fightT = 0; } }   // 開始打：第一下是衝撞
@@ -1522,6 +1571,7 @@ const StoryScene = (() => {
       const beat = state.cfg.beats[state.index];
       if (state.screen) state.screen.t += dt;
       if (typeof StoryDrift !== 'undefined') StoryDrift.tick(dt);   // 漂流畫面：浮現／消失、轉動、晃動
+      if (typeof StoryWarp !== 'undefined') StoryWarp.tick(dt);   // 畫面扭曲：出現／消失、晃動
       if (state.flash) state.flash.t += dt;
       if (state.bannerAt && state.time >= state.bannerAt.at) { showBanner(state.bannerAt.text, state.bannerAt.style); state.bannerAt = null; }
       // 循環音效、蒸氣（js/story-ambient.js）：劇情結束變黑時聲音跟著畫面一起淡掉
@@ -1924,8 +1974,8 @@ const StoryScene = (() => {
     let img = a.down && readyImage(a.set.fail) ? a.set.fail : a.wounded ? woundedFrame(a) : a.eyesClosed ? set.blink?.[2] : a.eyesHalf && !a.moving && readyImage(set.blink?.[1]) ? set.blink[1] : pickCharacterFrame(set, frameActor);   // 半閉眼：站著／躺著不動時用半閉的圖
     if (!readyImage(img)) img = set.front?.[0];
     // 出拳：站著不動、面向左右時換成出拳圖（走路中、坐著、倒地時不換）
-    const fist = a.punch && !a.target && !a.down && !a.sitting && (a.dir === 'right' || a.dir === 'left') && punchFrames(a);
-    const fistImg = fist && fist[a.pk?.phase === 'hit' ? 1 : 0];
+    const fist = (a.punch || a.fist) && !a.target && !a.down && !a.sitting && (a.dir === 'right' || a.dir === 'left') && punchFrames(a);
+    const fistImg = fist && fist[(a.punch ? a.pk?.phase === 'hit' : a.fist === 'hit') ? 1 : 0];   // 舉拳（每頁 fist: true＝停在舉起拳頭、"hit"＝停在打出去）
     if (readyImage(fistImg)) img = fistImg;
     if (!readyImage(img)) return;
     ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = Math.max(0, Math.min(1, a.alpha ?? 1));
@@ -1984,13 +2034,18 @@ const StoryScene = (() => {
     const sideDx = (a.dir === 'right' ? 1 : a.dir === 'left' ? -1 : 0) * (Number(a.carrySideDx) || 0);
     const sideDy = a.dir === 'right' || a.dir === 'left' ? Number(a.carrySideDy) || 0 : 0;   // carrySideDy：面向左右時，拿著的東西再往下（正）／往上（負）幾像素
     const sitDx = a.sitting ? Number(a.carrySitDx) || 0 : 0;   // carrySitDx：坐著時拿的東西往左（負）／往右（正）挪幾像素；站起來走路就回到原本的位置
+    // 有方向的道具（杯子把手…）：原圖是面向左邊時的樣子，角色面向右邊就水平翻轉（新的有方向道具加進 CARRY_MIRROR）
+    const mirror = a.dir === 'right' && CARRY_MIRROR.some(f => String(a.carry).endsWith(f)) && readyImage(held);
+    if (mirror) { ctx.save(); ctx.scale(-1, 1); }
+    const flipX = mirror ? -1 : 1;
     if (small) {   // 小道具（紅豆餅、紙袋…）：照原圖大小拿在手邊，位置跟劇情（改）的「手上」一樣（js/story-kai.js 的 HOLD_AT）
       const k = size / 64, [dx, dy] = HAND_AT[a.dir] || HAND_AT.front, hw = held.naturalWidth * k, hh = held.naturalHeight * k;
-      ctx.drawImage(held, Math.round((dx + sitDx + sideDx) * k - hw / 2), Math.round(size / 2 - 18 + (dy + (Number(a.carryDy) || 0) + sideDy) * k - hh / 2), hw, hh);   // 畫布原點在身體中間，腳底在 size/2-18 的地方
+      ctx.drawImage(held, Math.round(flipX * (dx + sitDx + sideDx) * k - hw / 2), Math.round(size / 2 - 18 + (dy + (Number(a.carryDy) || 0) + sideDy) * k - hh / 2), hw, hh);   // 畫布原點在身體中間，腳底在 size/2-18 的地方
     } else if (readyImage(held)) {
       const k = size / 64 * Math.min(1, 24 / Math.max(held.naturalWidth, held.naturalHeight)), hw = held.naturalWidth * k, hh = held.naturalHeight * k;   // 太大的圖（急救包）縮到手拿得住
-      ctx.drawImage(held, Math.round(-hw / 2 + (a.dir === 'left' ? -6 : a.dir === 'right' ? 6 : 0) * k + sitDx + sideDx * size / 64), Math.round(size * .14 + (Number(a.carryDy) || 0) + sideDy * size / 64), hw, hh);   // carryDy：拿著的東西往上（負）／往下（正）幾像素
+      ctx.drawImage(held, Math.round(-hw / 2 + flipX * ((a.dir === 'left' ? -6 : a.dir === 'right' ? 6 : 0) * k + sitDx + sideDx * size / 64)), Math.round(size * .14 + (Number(a.carryDy) || 0) + sideDy * size / 64), hw, hh);   // carryDy：拿著的東西往上（負）／往下（正）幾像素
     }
+    if (mirror) ctx.restore();
     ctx.restore();
     if (a.leak) drawSand(a);
     if (a.hits?.length) drawHits(a);
@@ -2072,6 +2127,7 @@ const StoryScene = (() => {
     drawMapGround(ctx);
     if (typeof drawScorchMarks === 'function') drawScorchMarks(ctx);   // 雷擊焦痕
     if (typeof StoryFx !== 'undefined') StoryFx.drawMarks(ctx);   // 腐蝕的痕跡（角色欄位 corrode）：畫在地上、人的下面
+    if (state.blood) drawFloorBlood(state.blood);   // 地上的血滴：畫在地上、人的下面
     for (const d of [state.door, state.brokenDoor]) if (d && !d.panels.frame) drawDoor(d);   // 自動門畫在地面這層：從門裡走出來、走進去的人都在門前面
     const sortables = []; collectMapOccluders(ctx, sortables);
     for (const d of [state.door, state.brokenDoor]) if (d?.panels.frame) {   // 連牆一起畫的門（收容觀察室）：照門的下緣跟人排前後——房間裡的人被牆擋住、門外的人在牆前面
@@ -2121,6 +2177,7 @@ const StoryScene = (() => {
     if (typeof StoryWalk !== 'undefined') StoryWalk.drawVeil(ctx, cam.x, cam.y, viewW(), viewH());   // 走進濃霧深處：整個畫面被霧蓋住
     ctx.restore();
     drawVignetteMultiply();
+    if (typeof StoryWarp !== 'undefined') StoryWarp.apply(ctx, cv);   // 畫面扭曲：拿畫好的畫面來扭、疊流動紋路（js/story-warp.js）
   }
   // ---- 餐盤（角色欄位 tray: true）----
   // 坐在餐桌前：餐盤放在面前的桌上；站起來走路：端在手上一起帶走。畫法、擺的位置都直接用餐廳吃飯的程式（js/meal.js），跟遊戲裡看到的一樣
@@ -2147,6 +2204,7 @@ const StoryScene = (() => {
     if (typeof StoryAmbient !== 'undefined') StoryAmbient.stop();   // 循環音效停掉、蒸氣清掉、換過的物件圖換回來
     if (typeof StoryWalk !== 'undefined') StoryWalk.reset();
     if (typeof StoryDrift !== 'undefined') StoryDrift.reset();
+    if (typeof StoryWarp !== 'undefined') StoryWarp.reset();
     el('dialogueNext')?.classList.remove('story-glow'); el('storyWalkHint')?.classList.remove('on');   // 自由行動的提示也收掉
     document.body.classList.remove('story-scene');
     if (ui) ui.hidden = true;

@@ -72,9 +72,10 @@ function onDialogueOpenedMealInvite(a) {
   b.classList.toggle('hidden', !show); b.style.opacity = '';
   if (!show) return;
   const left = mealGuest(a) ? 0 : inviteCdLeft(inviteId(a));
-  if (mealGuest(a)) b.textContent = '🍽️ 不吃了（取消邀請）';
-  else if (left) { b.textContent = '🍽️ 剛吃飽（' + Math.ceil(left / 60000) + ' 分鐘後）'; b.style.opacity = '.55'; }   // 冷卻中：按了只會跳提示
-  else b.textContent = '🍽️ 邀請吃飯';   // 邀滿了照樣顯示，按了會跳「最多只能邀 4 人一起吃」
+  const icon = '<i class="dlg-ic dlg-ic-meal"></i>';   // 一碗飯＋筷子的圖示（images/ui/dialogue/meal.svg）
+  if (mealGuest(a)) b.innerHTML = icon + '不吃了（取消邀請）';
+  else if (left) { b.innerHTML = icon + '剛吃飽（' + Math.ceil(left / 60000) + ' 分鐘後）'; b.style.opacity = '.55'; }   // 冷卻中：按了只會跳提示
+  else b.innerHTML = icon + '邀請吃飯';   // 邀滿了照樣顯示，按了會跳「最多只能邀 4 人一起吃」
 }
 // 按下對話框的「一起去吃飯」：關掉對話框，邀請（或取消邀請）這個人
 document.getElementById('dialogueMealInvite')?.addEventListener('click', () => {

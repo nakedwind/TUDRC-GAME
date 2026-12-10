@@ -26,6 +26,13 @@ const UI_ELEMENTS = [
       P('self', '卡片', '#fundCard', ['w', 'radius']),
       P('title', '標題（作戰經費 +$金額）', '#fundCard .fund-card-title', ['font']),
       P('body', '說明文字', '#fundCard .fund-card-body', ['font']) ] },
+  { key: 'questCard',     group: '畫面右邊', label: '承接任務資訊卡（接到主線任務／支線指令）', sel: '#questCard', origin: 'right center', parts: [
+      P('self', '卡片', '#questCard', ['w', 'radius']),
+      P('title', '標題（承接主線任務／支線指令）', '#questCard .quest-card-title', ['font']),
+      P('name', '任務名稱', '#questCard .quest-card-name', ['font']),
+      P('goal', '目標文字', '#questCard .quest-card-goal', ['font']),
+      P('tag', '主線／支線小標籤', '#questCard .task-tag', ['font']),
+      P('note', '最下面的小字', '#questCard .quest-card-note', ['font']) ] },
   { key: 'buildBar',      group: '畫面下方', label: '建造列',           sel: '#buildToolbar',            origin: 'left bottom', parts: [
       P('slot', '物件按鈕框', '#buildQuickSlots .build-quick-slot', ['w', 'h', 'radius']),
       P('icon', '物件圖示', '#buildQuickSlots .build-quick-slot img', ['w', 'h']),

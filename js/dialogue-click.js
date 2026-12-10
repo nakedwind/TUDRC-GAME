@@ -22,6 +22,7 @@ const DIALOGUE_CLICK = {
     if (!dialogueState || dialogueBox.classList.contains('hidden') || e.button !== 0) return;
     if (typeof StoryScene !== 'undefined' && StoryScene.active()) return;
     if (performance.now() - openedAt < DIALOGUE_CLICK.openGrace * 1000) return;
+    if (dialogueState.choosing) return;   // 正在選擇（例如「聽取指令／等一下再說」）：要點按鈕才算，點空白處不會選
     if (e.target.closest('button, a, input, select, textarea, label, #giftPicker, .dialogue-options')) return;
     e.preventDefault();
     advanceDialogue();

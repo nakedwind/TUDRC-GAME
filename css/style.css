@@ -153,6 +153,60 @@ canvas {
 #fundCard .fund-card-body { margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: #e8eef5; }
 #fundCard .fund-card-note { display: block; margin-top: 6px; font-size: 12px; color: #b9a986; }
 #fundCard .fund-card-note[hidden] { display: none; }
+/* 承接任務資訊卡（js/task-card.js）：接到主線任務／支線指令後從右邊滑出，點了打開作戰桌；位置、大小可在 UI編輯器調（questCard）
+   顏色：--kc＝主線黃、支線綠（照第一張任務） */
+#questCard {
+  --kc: #8ee08a;
+  position: absolute; right: 22px; top: 22%; z-index: 13;
+  width: min(300px, calc(100% - 44px)); padding: 12px 16px 11px;
+  border: 1px solid color-mix(in srgb, var(--kc) 42%, transparent); border-left: 4px solid var(--kc); border-radius: 10px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--kc) 14%, rgba(16, 19, 25, .95)), rgba(16, 19, 25, .95));
+  box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 0 18px color-mix(in srgb, var(--kc) 16%, transparent);
+  color: #e8eef5; cursor: pointer; pointer-events: auto;
+  opacity: 0; transform: translateX(40px); transition: opacity .35s ease, transform .35s ease, box-shadow .2s ease;
+}
+#questCard[data-kind="main"] { --kc: #ffd479; }
+#questCard:hover { box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 0 0 2px color-mix(in srgb, var(--kc) 55%, transparent); }
+#questCard.hidden { display: none; }
+#questCard.show { opacity: 1; transform: translateX(0); }
+#questCard.leaving { opacity: 0; transform: translateX(40px); }
+#questCard .quest-card-title { display: block; padding-right: 20px; color: var(--kc); font-size: 18px; line-height: 1.3; letter-spacing: .5px; }
+#questCard .quest-card-close { position: absolute; right: 6px; top: 4px; width: 24px; height: 24px; padding: 0; border: 0; background: none; color: #9fb3c4; font-size: 18px; line-height: 1; cursor: pointer; }
+#questCard .quest-card-close:hover { color: #fff; }
+#questCard .quest-card-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 7px; }
+#questCard .quest-card-list li { display: flex; align-items: center; gap: 9px; }
+#questCard .quest-card-list li > div { min-width: 0; }
+#questCard .quest-card-name { display: block; font-size: 15px; line-height: 1.35; color: #fff; }
+#questCard .quest-card-goal { display: block; font-size: 13px; line-height: 1.4; color: #b8c7d4; }
+#questCard .quest-card-note { display: block; margin-top: 8px; font-size: 12px; color: color-mix(in srgb, var(--kc) 60%, #9fb3c4); }
+#questCard .quest-card-note[hidden] { display: none; }
+/* 任務板圖案（艾德林名字前那個 images/ui/ash-clipboard.svg）：外框正中間，主線黃、支線綠 */
+.task-kind-icon { --kc: #8ee08a; flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px;
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--kc) 24%, transparent), rgba(7,10,14,.55) 72%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kc) 55%, transparent); }
+.task-kind-icon.main { --kc: #ffd479; }
+.task-kind-icon::before { content: ''; width: 20px; height: 20px; background: var(--kc);
+  -webkit-mask: url("../images/ui/ash-clipboard.svg?v=20261021") center / contain no-repeat; mask: url("../images/ui/ash-clipboard.svg?v=20261021") center / contain no-repeat; }
+/* 卡片裡的每一列：主線＝實心金黃底、深色字、字比較大；支線＝深色底＋綠色細邊 */
+#questCard .quest-card-list li.task-row { padding: 7px 9px; border-radius: 8px; }
+#questCard .task-row.main { background: linear-gradient(135deg, #ffe39a, #f2b84b); box-shadow: 0 2px 10px rgba(242,184,75,.35); }
+#questCard .task-row.main .quest-card-name { color: #2b1a02; font-size: 17px; }
+#questCard .task-row.main .quest-card-goal { color: #5a3a08; }
+#questCard .task-row.main .task-kind-icon { --kc: #3b2304; background: rgba(255,255,255,.45); box-shadow: inset 0 0 0 1px rgba(59,35,4,.35); }
+#questCard .task-row.side { background: rgba(142,224,138,.07); box-shadow: inset 0 0 0 1px rgba(142,224,138,.4); }
+#questCard .task-tag { display: inline-block; margin-bottom: 2px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-style: normal; font-weight: bold; letter-spacing: .1em; line-height: 1.5; }
+#questCard .task-row.main .task-tag { background: #3b2304; color: #ffd479; }
+#questCard .task-row.side .task-tag { background: rgba(142,224,138,.18); color: #8ee08a; box-shadow: inset 0 0 0 1px rgba(142,224,138,.45); }
+/* 對話選擇按鈕：主線＝實心金色按鈕（深色字）、支線＝綠框按鈕；前面都放任務板圖案 */
+.dialogue-choice.main, .dialogue-choice.side { --kc: #8ee08a; display: inline-flex; align-items: center; gap: 6px; }
+.dialogue-choice.main::before, .dialogue-choice.side::before { content: ''; flex: none; width: 15px; height: 15px; background: var(--kc);
+  -webkit-mask: url("../images/ui/ash-clipboard.svg?v=20261021") center / contain no-repeat; mask: url("../images/ui/ash-clipboard.svg?v=20261021") center / contain no-repeat; }
+.dialogue-choice.main { --kc: #3b2304; border-color: #ffd479; background: linear-gradient(135deg, #ffe39a, #f2b84b); color: #2b1a02; font-weight: bold; }
+.dialogue-choice.main.sel { border-color: #fff3c9; background: linear-gradient(135deg, #fff0bf, #ffc75a); color: #2b1a02; box-shadow: 0 0 0 2px rgba(255,212,121,.45); }
+.dialogue-choice.side { border-color: rgba(142,224,138,.55); background: rgba(24,46,30,.8); color: #d9f7d6; }
+.dialogue-choice.side.sel { border-color: #8ee08a; background: rgba(34,66,42,.92); color: #fff; box-shadow: 0 0 0 2px rgba(142,224,138,.3); }
+.dialogue-choice.main:first-child.sel { animation-name: dialogue-choice-pulse-main; }
+@keyframes dialogue-choice-pulse-main { 50% { box-shadow: 0 0 0 4px rgba(255,212,121,.5); } }
 #mapTransition {
   position: absolute; inset: 0; z-index: 30; border-radius: 18px;
   background: #000; opacity: 0; visibility: hidden; pointer-events: none;
@@ -812,6 +866,16 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 /* 兩張圖本身留白很多：格子只框住圖案本體，背景圖縮放後往左上移（images/ui/space-icon.png 40×40、mouse-click.png 80×80） */
 #dialogueNext .dn-space { display: block; width: 19px; height: 5px; background: url("../images/ui/space-icon.png?v=3") -1.68px -9.5px / 22.4px 22.4px no-repeat; }
 #dialogueNext .dn-mouse { display: block; width: 13.3px; height: 21.5px; background: url("../images/ui/mouse-click.png?v=3") -8.14px -4.07px / 29.6px 29.6px no-repeat; transform: translateY(.5px); }
+/* 對話裡的選擇（js/game.js 的 showDialogueChoices，例如艾德林問要不要聽支線指令）：換掉「下一句」的位置 */
+.dialogue-choices { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-left: auto; }
+.dialogue-choice {
+  height: 34px; padding: 0 16px; border-radius: 8px; box-sizing: border-box;
+  border: 1px solid rgba(143,211,255,.38); background: rgba(40,57,74,.72);
+  color: #eaf5ff; font-size: 14px; line-height: 1; cursor: pointer;
+}
+.dialogue-choice.sel { border-color: #8fd3ff; background: rgba(53,77,99,.95); box-shadow: 0 0 0 2px rgba(143,211,255,.25); color: #fff; }
+.dialogue-choice:first-child.sel { animation: dialogue-choice-pulse 1.4s ease-in-out infinite; }
+@keyframes dialogue-choice-pulse { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--kc, #8fd3ff) 45%, transparent); } }
 #dialogueClose {
   position: absolute; top: -9px; right: -9px; width: 27px; height: 27px; padding: 0;
   border-radius: 50%; border: 1px solid rgba(143,211,255,.72); background: rgba(18,25,34,.96);
@@ -1466,13 +1530,15 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 #dialogueBox.has-options .dialogue-options.two-col { display:grid; grid-template-columns:repeat(2, 1fr); align-content:center; gap:7px; }   /* 選項有 4 個以上：左右兩排（4 個＝上下各兩顆）（js/game.js 的 updateDialogueOptions） */
 .dialogue-options > button { width:100%; text-align:left; white-space:nowrap; }
 /* 對話選項前面的小圖示（images/ui/dialogue/*.svg）：白色剪影當遮罩，顏色跟著按鈕文字走（風格跟角色名字前的圖示一樣） */
-.dlg-ic { display:inline-block; width:1.1em; height:1.1em; margin-right:.35em; vertical-align:-.18em; background:currentColor; -webkit-mask:var(--ic) center / contain no-repeat; mask:var(--ic) center / contain no-repeat; }
+.dlg-ic { display:inline-block; width:20px; height:20px; margin-right:.35em; vertical-align:-5px;   /* 對話按鈕的圖示：20×20 像素（2026-12-10 從 1.1em 放大） */ background:currentColor; -webkit-mask:var(--ic) center / contain no-repeat; mask:var(--ic) center / contain no-repeat; }
 .dlg-ic-gift { --ic:url(../images/ui/dialogue/gift.svg?v=20261109); }
 .dlg-ic-outfit { --ic:url(../images/ui/dialogue/outfit.svg?v=20261109c); }
 .dlg-ic-make { --ic:url(../images/ui/dialogue/make.svg?v=20261109); }
 .dlg-ic-upgrade { --ic:url(../images/ui/dialogue/upgrade.svg?v=20261109); }
 .dlg-ic-ammo { --ic:url(../images/ui/dialogue/ammo.svg?v=20261109); }
 .dlg-ic-build { --ic:url(../images/ui/dialogue/build.svg?v=20261109); }
+.dlg-ic-member { --ic:url(../images/ui/dialogue/member.svg?v=20261210); }   /* 隊員資訊：隊員證 */
+.dlg-ic-meal { --ic:url(../images/ui/dialogue/meal.svg?v=20261210); }   /* 邀請吃飯：一碗飯＋筷子 */
 #dialogueGear { padding: 6px 11px; border: 1px solid rgba(126,224,192,.45); border-radius: 8px; background: rgba(30,90,75,.35); color: #d8fff1; cursor: pointer; font-size: 14px; }   /* 隊友：隊員資訊（js/squad-page.js） */
 #dialogueGear:hover { border-color: #7ee0c0; background: rgba(40,115,95,.5); }
 @media (max-width: 620px) {   /* 窄螢幕：選項排到對話下面 */

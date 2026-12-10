@@ -172,14 +172,44 @@ const brieferNpc = () => {
 };
 
 // ---- 和通訊員對話：有特別獎金先報告獎金，有新任務接著報告任務（game.js 的 openDialogue 呼叫）----
+// 獎金照常直接報告；主線任務、支線不直接說：最後一句問要不要聽（briefAskLine），選了才報告
 function missionDialogueLines(actor) {
   if (!missionBriefReady(actor)) return null;
   const bounty = bossBountyReady() ? payBossBounties() : [];
-  const m = briefPending();
-  if (m) { missionState.briefed.push(m.id); saveMissions(); }
-  const side = sideReportReady() ? questReportLines() : [];   // 支線：先報告完成的（發獎勵），再派新指令（js/quests.js）
-  return [...bounty, ...(m ? briefLines(m) : []), ...side];   // briefPending 已經確認有台詞
+  const ask = briefPending() || sideReportReady() ? [briefAskLine()] : [];
+  const lines = [...bounty, ...ask];
+  return lines.length ? lines : null;
 }
+// 問句＋選擇按鈕（js/game.js 的對話選擇）：有主線一顆「聽取主線任務」、有支線一顆「聽取支線指令／回報」、再加「等一下再說」
+// 聽完一邊、另一邊還有的話，最後再問一次。選「等一下再說」：頭上的符號留著，下次找他說話還會問。
+function briefAskLine() {
+  const call = brieferId() === 'winter' ? '艾德林，' : '隊長，';
+  const m = briefPending(), side = sideReportReady();
+  const sideText = side && typeof questAskText === 'function' ? questAskText(!!m) : '';
+  const text = call + (m && side ? '應變中心下達了新的主線任務，' + sideText + '，要先聽哪一個？'
+    : m ? '應變中心下達了新的主線任務，要聽我報告嗎？' : sideText + '，要聽我報告嗎？');
+  const choices = [];
+  if (m) choices.push({ label: '聽取主線任務', kind: 'main', pick: briefListenMain });
+  if (side) choices.push({ label: typeof questChoiceLabel === 'function' ? questChoiceLabel() : '聽取支線', kind: 'side', pick: briefListenSide });
+  choices.push({ label: '等一下再說', pick: () => closeDialogue() });
+  return { text, choices };
+}
+// 選了之後：對話框換成那一邊的台詞，從第一句開始說；另一邊還有東西要報告，最後接一句再問
+function briefSay(lines) {
+  if (typeof dialogueState === 'undefined' || !dialogueState) return;
+  if (briefPending() || sideReportReady()) lines = [...lines, briefAskLine()];
+  if (!lines.length) { closeDialogue(true); return; }
+  dialogueState.lines = lines; dialogueState.index = 0;
+  renderDialogueLine();
+  if (typeof updateHUD === 'function') updateHUD();
+}
+function briefListenMain() {
+  const m = briefPending(); if (!m) { briefSay([]); return; }
+  missionState.briefed.push(m.id); saveMissions();
+  if (typeof taskCardQueue === 'function') taskCardQueue({ kind: 'main', id: m.id, name: missionName(m), goal: m.map ? (metroLocked(m) ? metroRideHint() : '到作戰桌出擊') : '等待情報' });
+  briefSay(briefLines(m));
+}
+function briefListenSide() { briefSay(sideReportReady() && typeof questListenLines === 'function' ? questListenLines() : []); }
 
 // ---- 左上角「目前任務」（game.js 的 updateHUD 呼叫）----
 function missionHudText() {
@@ -269,7 +299,7 @@ function drawMissionMarks(ctx) {
     ctx.restore();
   };
   const ash = brieferNpc();
-  if (ash && briefAnything()) mark(ash.x, ash.y - 70 + bob, '！', '#ffd479');
+  if (ash && briefAnything()) { const sideOnly = !briefPending() && !bossBountyReady(); mark(ash.x, ash.y - 70 + bob, sideOnly ? '📋' : '！', sideOnly ? '#8ee08a' : '#ffd479'); }   // 只剩支線：綠色📋；主線、獎金：黃色！
   else if (nextMission() && nextMission().map && !missionTableNear()) { const t = missionTablePos(); mark(t.x, t.top + 11 + bob, '作戰', '#ffd479', 6); }   // 往下 15px（原本 t.top - 4）、加上向下的小三角形
 }
 
@@ -321,7 +351,8 @@ function sortieTo(m) {
 // ---- 艾德林帶隊回到應變中心：溫特報告完就換回操作溫特、艾德林歸隊 ----
 // 基地裡隊員的台詞都是對部隊長（溫特）說的，所以艾德林只留到聽完報告；沒有要報告的話，一回來就是溫特（js/game.js 的 syncPlayerCharacter）。
 // 以後補了「艾德林帶隊時」的基地台詞，再改成可以用艾德林在基地走動。
-const leaderWaitingBrief = () => typeof PLAYER_CHARACTER !== 'undefined' && PLAYER_CHARACTER !== 'winter' && onBaseMap() && briefAnything();
+// （支線不算：支線要按按鈕才聽，換回溫特之後再由艾德林報告，不然玩家沒按按鈕就一直換不回溫特）
+const leaderWaitingBrief = () => typeof PLAYER_CHARACTER !== 'undefined' && PLAYER_CHARACTER !== 'winter' && onBaseMap() && (!!briefPending() || bossBountyReady());
 function afterLeaderBrief(actor) {
   if (PLAYER_CHARACTER === 'winter' || !actor || actorId(actor) !== 'winter' || !onBaseMap() || leaderWaitingBrief()) return;
   setActiveSquad('winter');

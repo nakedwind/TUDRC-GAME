@@ -311,8 +311,44 @@ function faceEachOther(actor) {
   if (actor.sitting) actor.dir = actorDir;   // 坐著／躺著的人不轉身
   p.moving = false; p.anim = 0; actor.moving = false; actor.anim = 0;
 }
+// ---- 對話裡的選擇（例如艾德林問「要聽支線指令嗎？」）----
+// 台詞寫成 { text, choices: [{ label, pick, kind }] }（kind 可不寫：main＝黃色任務板圖案、side＝綠色）：這句打完字後，「下一句」換成幾顆選擇按鈕，按了執行 pick。
+// 鍵盤：←→／↑↓ 換選項，Space／Enter 確定；點畫面空白處不會選（js/dialogue-click.js），免得不小心選到。
+const dialogueActions = dialogueBox.querySelector('.dialogue-actions');
+let dialogueChoiceEl = null;
+const dialogueChoicesOf = () => { const l = dialogueState && dialogueState.lines[dialogueState.index]; return l && typeof l === 'object' && Array.isArray(l.choices) && l.choices.length ? l.choices : null; };
+function clearDialogueChoices() {
+  if (dialogueChoiceEl) dialogueChoiceEl.remove();
+  dialogueChoiceEl = null; dialogueNext.classList.remove('hidden');
+  if (dialogueState) dialogueState.choosing = false;
+}
+function showDialogueChoices(choices) {
+  clearDialogueChoices();
+  dialogueState.choosing = true; dialogueState.choiceSel = 0;
+  dialogueChoiceEl = document.createElement('div'); dialogueChoiceEl.className = 'dialogue-choices';
+  choices.forEach((c, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = c.label;
+    b.className = 'dialogue-choice' + (c.kind ? ' ' + c.kind : '') + (i === 0 ? ' sel' : '');   // kind：main 主線（黃）／side 支線（綠）
+    b.addEventListener('click', () => pickDialogueChoice(i));
+    b.addEventListener('mouseenter', () => markDialogueChoice(i));
+    dialogueChoiceEl.appendChild(b);
+  });
+  dialogueNext.classList.add('hidden');
+  dialogueActions.insertBefore(dialogueChoiceEl, dialogueNext);
+}
+function markDialogueChoice(i) {
+  if (!dialogueState || !dialogueChoiceEl) return;
+  const n = dialogueChoiceEl.children.length; dialogueState.choiceSel = (i + n) % n;
+  [...dialogueChoiceEl.children].forEach((b, j) => b.classList.toggle('sel', j === dialogueState.choiceSel));
+}
+function pickDialogueChoice(i) {
+  const choices = dialogueChoicesOf(); if (!choices || !choices[i]) return;
+  clearDialogueChoices(); sfx('button');
+  if (typeof choices[i].pick === 'function') choices[i].pick(); else closeDialogue(true);
+}
 function renderDialogueLine() {
   if (!dialogueState) return;
+  clearDialogueChoices();
   const { actor, lines, index } = dialogueState, profile = actor ? (dialogueProfile(actor) || { name: '？？？' }) : { name: dialogueState.name || '' };
   const line = lines[index], text = typeof line === 'string' ? line : line.text;
   dialogueName.textContent = typeof line === 'object' && line.speaker ? line.speaker : profile.name;
@@ -334,6 +370,7 @@ function finishDialogueTyping() {
   dialogueText.textContent = dialogueState.fullText;
   dialogueText.classList.remove('typing');
   setDialogueNextLabel(dialogueState.index >= dialogueState.lines.length - 1 ? '結束' : '下一句');
+  const choices = dialogueChoicesOf(); if (choices) showDialogueChoices(choices);   // 這句有選擇：打完字換成選擇按鈕
   return true;
 }
 function startDialogueTyping(text) {
@@ -433,6 +470,7 @@ function openTextDialogue({ name, image, lines, kind = 'text' }) {
 function advanceDialogue() {
   if (!dialogueState) return;
   if (finishDialogueTyping()) { sfx('blip'); return; }
+  if (dialogueState.choosing) { pickDialogueChoice(dialogueState.choiceSel || 0); return; }   // 有選擇：Space／Enter＝選目前選到的
   if (dialogueState.index >= dialogueState.lines.length - 1) { closeDialogue(); return; }
   dialogueState.index++; renderDialogueLine(); sfx('blip');
 }
@@ -441,9 +479,11 @@ function closeDialogue(silent = false) {
   if (!dialogueState) { dialogueBox.classList.add('hidden'); return; }
   const actor = dialogueState.actor;
   if (actor) actor.waitT = 0.6;
+  clearDialogueChoices();
   dialogueState = null; dialogueText.classList.remove('typing'); dialogueBox.classList.add('hidden');
   if (typeof onDialogueClosed === 'function') onDialogueClosed();
   if (typeof afterLeaderBrief === 'function') afterLeaderBrief(actor);   // 溫特對艾德林報告完：換回操作溫特（js/missions.js）
+  if (typeof taskCardFlush === 'function') taskCardFlush();   // 剛接了主線任務／支線指令：右邊跳資訊卡（js/task-card.js）
   if (!silent) sfx('switch');
 }
 dialogueNext.addEventListener('click', advanceDialogue);
@@ -615,6 +655,7 @@ window.addEventListener('keydown', e => {
   }
   if (dialogueState) {
     if (k.startsWith('arrow') || k === ' ' || k === 'enter') e.preventDefault();
+    if (dialogueState.choosing && ['arrowleft', 'arrowup', 'a', 'w', 'arrowright', 'arrowdown', 'd', 's'].includes(k)) { if (!e.repeat) { markDialogueChoice((dialogueState.choiceSel || 0) + (['arrowleft', 'arrowup', 'a', 'w'].includes(k) ? -1 : 1)); sfx('blip'); } return; }   // 換選項
     if (!e.repeat && (isInteractKey(k) || k === 'enter')) advanceDialogue();
     else if (!e.repeat && k === 'escape') { e.preventDefault(); closeDialogue(); }   // preventDefault：這次 Esc 用掉了（js/save.js 的 Esc 層級）
     return;

@@ -21,7 +21,7 @@
 // 新增或刪掉數字欄位、改了註解之後，要跑一次 tools/build-boss-fields.py（編輯器的欄位和說明才會跟著更新）
 const FINAL_STAGE = applyBossSettings('FINAL_STAGE', {
   thumb: 'images/background/Anomalous-Core.png',   // 怪物編輯器列表用的小圖
-  maps: { 'map_f839e4e7-8234-4eed-9e74-8816d546689c': true },   // 哪張地圖是最終關卡（「03. 台北車站大廳（裂開2）」）
+  maps: { 'map_f839e4e7-8234-4eed-9e74-8816d546689c': true },   // 哪張地圖是最終關卡（「03. 台北車站大廳」（原本叫「裂開2」））
   prepTime: 45,      // 一開場的準備時間（秒）：這段時間核心不冒怪，可以先擺建築
   waveTime: 120,     // 一波幾秒：亮起來的核心能量（血）自己耗完要幾秒（打它的血可以讓時間變少）
   waveGap: 8,        // 一顆核心耗盡後，休息幾秒才點亮下一顆

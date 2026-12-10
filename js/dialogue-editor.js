@@ -96,6 +96,63 @@ const SITUATIONS = [
 // 每一組的小圖示（右邊最上面的跳轉按鈕、分組標題用）
 const GROUP_ICON = { '找他說話': '💬', '日常（基地裡）': '🏠', '送禮與委託': '🎁', '戰鬥中': '⚔️', '戰鬥中・被怪物攻擊': '🩹', '汙染與暴走': '☣️',
   '玩家自己說的話': '🙋', '報告任務（通訊員）': '📋', '結局（最後的列車）': '🚇', '保留（遊戲不會用）': '📦', '狂戰士人格（高汙染時性格大變）': '🔥' };
+// ---- 右邊的分頁：一次只顯示一組情境（分頁只是畫面怎麼排，不影響存檔內容） ----
+// groups＝這個分頁放哪些 SITUATIONS 的 group；rage＝狂戰士人格那一頁
+const TABS = [
+  { id: 'talk', icon: '💬', name: '找他說話', groups: ['找他說話'], intro: '走到他旁邊按 Space 時說的話。' },
+  { id: 'daily', icon: '🏠', name: '基地日常', groups: ['日常（基地裡）'], intro: '在基地裡閒晃、吃飯、住院時說的話。' },
+  { id: 'gift', icon: '🎁', name: '送禮委託', groups: ['送禮與委託'], intro: '送他東西、完成「今日想吃」委託時說的話。' },
+  { id: 'battle', icon: '⚔️', name: '戰鬥中', groups: ['戰鬥中'], intro: '出勤地圖裡說的話。' },
+  { id: 'hurt', icon: '🩹', name: '被攻擊', groups: ['戰鬥中・被怪物攻擊'], intro: '被怪物打到、被特殊招式抓住時說的話。' },
+  { id: 'taint', icon: '☣️', name: '汙染暴走', groups: ['汙染與暴走'], intro: '汙染太高、暴走、被疏導時說的話。' },
+  { id: 'rage', icon: '🔥', name: '狂戰士', rage: true },
+  { id: 'player', icon: '🙋', name: '自己說的話', groups: ['玩家自己說的話'], intro: '溫特（玩家）自己碰到狀況時說的話。艾德林帶隊時先用艾德林自己填的，沒填才用溫特的。' },
+  { id: 'report', icon: '📋', name: '通訊員報告', groups: ['報告任務（通訊員）'], intro: '回到應變中心時，通訊員走過來依序報告的內容。' },
+  { id: 'ending', icon: '🚇', name: '結局', groups: ['結局（最後的列車）'], intro: '打倒最終 BOSS 後，在最後的列車上說的話。' },
+  { id: 'reserve', icon: '📦', name: '保留', groups: ['保留（遊戲不會用）'], intro: '先收起來的台詞，遊戲不會說。要用的時候複製到其他格子。' },
+];
+// 分頁裡再分小段（沒寫的放在最前面、不加小標題）
+function subOf(s) {
+  const k = s.key;
+  if (['lowSp', 'askFirstAid', 'askAlmond', 'askThanks', 'grabBag'].includes(k)) return '🧰 嚮導專用';
+  if (['drown', 'poolFall', 'poolStruggle'].includes(k)) return '🌊 掉進水裡';
+  if (k.startsWith('gift')) return '🎁 收到禮物';
+  if (k.startsWith('request')) return '🍙 今日想吃委託';
+  if (k.startsWith('brief_')) return '📋 任務簡報';
+  if (k.startsWith('bounty_')) return '💰 BOSS 特別獎金';
+  if (k.startsWith('zoneReward_')) return '🏅 區域控制獎勵';
+  if (k === 'endingReturn') return '🎬 看完結局';
+  return '';
+}
+// 每一格的一句話短說明（長的說明收在「詳細說明」裡，就是上面 SITUATIONS 的 when）
+const SHORT = {
+  firstTalk: '第一次找他說話時，依序說完（只說一次）。', talk: '平常找他說話，隨機說一句。', chat: '找他說話時，偶爾（大約四次一次）改說這裡的。',
+  npc: '舊的格子：上面三格都沒填才會用到。',
+  idle: '在基地閒晃時，頭上偶爾冒一句。', idleMeal: '在食堂閒晃、吃飯時頭上冒的話。', mealInvite: '答應一起去吃飯時說的話。',
+  idleSoothe: '負荷太高、被送到疏導室時頭上冒的話。', idleHospital: '受傷住院時頭上冒的話。', talkHospital: '住院時找他說話（他在睡覺）。',
+  giftLove: '送他最愛的東西時說。', giftLike: '送他喜歡的東西時說。', giftNormal: '送他普通的東西時說。', giftDislike: '送他不喜歡的東西時說。',
+  giftCostume: '送他扭蛋轉到的服裝時說。', giftAfter: '備用：上面的反應沒填時才說這裡的。', giftRefuse: '送他不收的東西時，拒絕的話。',
+  requestAsk: '他想吃東西時，找他說話先說這句。', requestKey: '第一次完成委託、交出回憶鑰匙時說。', requestReward: '完成委託、交出異質碎片時說。',
+  battle: '出勤時頭上偶爾冒一句。', lowSp: '嚮導 SP 太低、頭暈時說。', askFirstAid: '急救包用完，跑來跟部隊長要。', askAlmond: '杏仁水用完，跑來跟部隊長要。',
+  askThanks: '部隊長給了補給時道謝。', grabBag: '只有克莉思會用：直接從部隊長背包拿東西。', ultimate: '放大招的那一刻喊的話。',
+  bitten: '在黑暗中被 Smiler 咬到時。', fogThick: '森林的霧變濃時。', guard: '衝過去保護部隊長時。',
+  drown: '在深水區溺水時，每隔幾秒喊一句。', poolFall: '太靠近水邊、失足掉進水池的那一刻。', poolStruggle: '被魚頭王的水柱噴進深水的那一刻。',
+  hurt: '被怪物打到時偶爾說一句。', lowHp: '血量掉到 3 成以下時。', down: '血量歸零、倒下的那一刻。', swallowed: '被虱目魚小子吞掉時。',
+  rooted: '被絲瓜小姐的藤蔓纏住時。', slammed: '被葫蘆猴壓到時。', rammed: '被鳥頭人撞飛時。', vineGrab: '被森林藤蔓抓走時。', vineLand: '被藤蔓丟下來、摔在地上時。',
+  confusedAttack: '中了混亂鱗粉、打到自己人時。', confusedHit: '被混亂的隊友打到時。',
+  taintWarn: '汙染超過 85、快要暴走時。', berserk: '汙染到 100、暴走的那一刻。', relief: '快暴走時被疏導、降回 70 以下。', soothed: '從暴走被疏導、恢復清醒時。', friendlyHit: '被暴走的隊友打到時。',
+  lockedDoor: '按鎖住的門時（下方對話框）。', lockedNeedKey: '身上沒有需要的鑰匙（卡）時。', mealTake: '在食堂拿餐盤時。', swimRingHint: '沒有泳圈還一直往深水走時。',
+  drownStart: '開始溺水的那一刻。', tideSwitch: '水開始漲回來時自言自語。', valveNoPower: '發電機還沒開就按抽水閥時。',
+  zoneReward_all: '打完台北車站大廳，回基地報告過關獎勵。', endingReturn: '看完結局回到基地時，依序說完。',
+  escapeTrain: '大廳崩塌時，在列車裡催溫特上車。', endingTrain: '結局車廂裡隨機閒聊。', reserve: '先收起來的台詞，遊戲不會用。',
+};
+function shortOf(s) {
+  if (SHORT[s.key]) return SHORT[s.key];
+  if (s.key.startsWith('brief_')) return '任務開放後回基地，依序報告這個任務（只報告一次）。';
+  if (s.key.startsWith('bounty_')) return '打倒這隻 BOSS 後回基地，報告特別獎金。';
+  if (s.key.startsWith('zoneReward_')) return '徹底控制這一區後回基地，報告控制獎勵。';
+  return '';
+}
 // 玩家（溫特）一定有的格子
 const PLAYER_SITUATIONS = SITUATIONS.filter(s => s.group === '玩家自己說的話').map(s => s.key).concat(['poolFall', 'poolStruggle']);
 // 狂戰士人格的台詞欄位
@@ -283,8 +340,7 @@ function renderList() {
   const kindOf = id => charInfo(id).kind;
   const groups = [['玩家', ids.filter(id => kindOf(id) === 'player')],
                   ['戰鬥人員', ids.filter(id => ['sentinel', 'guide'].includes(kindOf(id)))],
-                  ['非戰鬥人員', ids.filter(id => !['sentinel', 'guide', 'player'].includes(kindOf(id)))],
-                  ['已停用', [DEFAULT_ID]]];
+                  ['非戰鬥人員', ids.filter(id => !['sentinel', 'guide', 'player'].includes(kindOf(id)))]];   // 通用台詞（已停用）移到右上「更多」選單
   let total = 0;
   for (const [title, members] of groups) {
     if (!members.length) continue;
@@ -293,9 +349,9 @@ function renderList() {
       const info = charInfo(id), n = countLines(entryOf(id)); total += n;
       const b = document.createElement('button');
       b.className = 'character-item' + (id === selected ? ' selected' : '') + (entryMatches(id) ? '' : ' dim');
-      const empty = id === DEFAULT_ID ? 0 : emptyWarnCount(entryOf(id));   // 「偶爾閒聊」這種沒填會回「……」的格子
+      const empty = emptyWarnCount(entryOf(id));   // 「偶爾閒聊」這種沒填會回「……」的格子
       b.innerHTML = portraitHtml(info, '') + '<span><b>' + esc(info.name) + '</b><small>' +
-        (id === DEFAULT_ID ? '遊戲不會用' : (KIND_LABEL[info.kind] || '')) + (empty ? ' ・<i class="warn">⚠ 偶爾閒聊沒填</i>' : '') +
+        (KIND_LABEL[info.kind] || '') + (empty ? ' ・<i class="warn">⚠ 偶爾閒聊沒填</i>' : '') +
         '</small></span><em class="count">' + n + ' 句</em>';
       b.addEventListener('click', () => { selected = id; renderAll(); });
       list.appendChild(b);
@@ -327,8 +383,10 @@ function linesEditor(container, arr, opt = {}) {
         const b = document.createElement('button'); b.className = 'icon ' + cls; b.textContent = label; b.title = title;
         b.addEventListener('click', fn); row.appendChild(b); return b;
       };
-      mk('↑', '往上移', () => { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; changed(); redraw(); }).disabled = i === 0;
-      mk('↓', '往下移', () => { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; changed(); redraw(); }).disabled = i === arr.length - 1;
+      if (opt.ordered) {   // 只有「依序說完」的格子需要排順序；隨機挑一句的格子順序沒差，不放 ↑↓
+        mk('↑', '往上移', () => { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; changed(); redraw(); }).disabled = i === 0;
+        mk('↓', '往下移', () => { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; changed(); redraw(); }).disabled = i === arr.length - 1;
+      }
       mk('✕', '刪除這句', () => { arr.splice(i, 1); changed(); redraw(); }, 'del');
       box.appendChild(row);
     });
@@ -353,10 +411,10 @@ function fieldEditor(container, obj, key, opt) {
   if (Array.isArray(value)) {
     const actions = linesEditor(container, value, opt);
     if (opt.chapters !== false) {
-      const b = document.createElement('button'); b.className = 'small'; b.textContent = '改成依章節分組';
+      const b = document.createElement('button'); b.className = 'small'; b.textContent = '改成依章節分組（不同章節說不同的話）';
       b.title = '不同章節說不同的話（例如劇情推進後改變台詞）';
       b.addEventListener('click', () => { obj[key] = { 1: value }; changed(); renderEditor(); });
-      actions.appendChild(b);
+      (opt.menu || actions).appendChild(b);   // 不常用：放進格子右上角的「⋯」選單
     }
     return;
   }
@@ -400,98 +458,115 @@ function fieldEditor(container, obj, key, opt) {
   container.appendChild(actions);
 }
 
-function situationBox(parent, title, whenHtml, count, extraCls = '') {
-  const box = document.createElement('div'); box.className = 'situation ' + extraCls + (count ? '' : ' blank');
-  box.innerHTML = '<div class="sit-head"><h3>' + esc(title) + '</h3><span class="count' + (count ? '' : ' none') + '">' + (count ? count + ' 句' : '未填') + '</span></div><p class="when">' + whenHtml + '</p>';
-  parent.appendChild(box);
-  return box;
+// 每一格右上角的「⋯」選單（不常用的功能收在這裡，例如改成依章節分組）；回傳放按鈕的地方
+function boxMenu(head) {
+  const d = document.createElement('details'); d.className = 'box-menu';
+  d.innerHTML = '<summary title="其他選項">⋯</summary><div></div>';
+  head.appendChild(d);
+  return d.querySelector('div');
 }
+// 選單裡沒有任何按鈕時，整個「⋯」拿掉
+function dropEmptyMenu(menu) { if (menu && !menu.children.length) menu.parentElement.remove(); }
 // 有幾個「沒填會回『……』」的格子（目前只有偶爾閒聊：有填平常說話、偶爾閒聊卻空著）
 function emptyWarnCount(entry) {
   if (!entry) return 0;
   return SITUATIONS.filter(s => s.warnEmpty && s.key in entry && !allLines(entry[s.key]).length && allLines(entry.talk).length).length;
 }
-// 分組收起來／只看未填：記在這台瀏覽器（壞掉就用預設）
+// 畫面設定（目前在哪個分頁、只看未填）：記在這台瀏覽器（壞掉就用預設）
 const VIEW_KEY = 'tudrc_dialogue_editor_view_v1';
-let view = { closed: {}, blankOnly: false };
+let view = { tab: 'talk', blankOnly: false };
 try { view = Object.assign(view, JSON.parse(localStorage.getItem(VIEW_KEY) || '{}')); } catch (_) {}
 const saveView = () => { try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)); } catch (_) {} };
-// 一個分組：可以點標題收起來
-function groupSection(ed, title, filled, total) {
-  const sec = document.createElement('details'); sec.className = 'group'; sec.open = !view.closed[title];
-  sec.id = 'grp-' + encodeURIComponent(title);
-  sec.innerHTML = '<summary class="group-title"><span>' + (GROUP_ICON[title] || '•') + ' ' + esc(title) + '</span><span class="group-count">' + filled + ' / ' + total + ' 格有台詞</span></summary>';
-  sec.addEventListener('toggle', () => { if (sec.open) delete view.closed[title]; else view.closed[title] = 1; saveView(); });
-  ed.appendChild(sec);
-  return sec;
+
+// 一格情境：標題、句數、可以用的代號、短說明、詳細說明、台詞
+function renderSituation(parent, entry, s, q, prefix = '') {
+  const lines = allLines(entry[s.key]);
+  const hit = q && lines.some(l => l.toLowerCase().includes(q));
+  const warn = s.warnEmpty && !lines.length && allLines(entry.talk).length;   // 有平常說話、偶爾閒聊卻空著：會回「……」
+  const box = document.createElement('div');
+  box.className = 'situation' + (lines.length ? '' : ' blank') + (hit ? ' match' : '') + (warn ? ' warn-box' : '');
+  const chips = [];
+  if (s.ordered) chips.push('依序說完');
+  if (s.name) chips.push('可用 {name}');
+  if (s.item) chips.push('可用 {item}');
+  if (/^(bounty_|zoneReward_)/.test(s.key)) chips.push('可用 {money} {crystals}');
+  const head = document.createElement('div'); head.className = 'sit-head';
+  head.innerHTML = '<h3>' + esc(prefix + s.label) + '</h3><span class="count' + (lines.length ? '' : ' none') + '">' + (lines.length ? lines.length + ' 句' : '未填') + '</span>' +
+    chips.map(c => '<span class="hint-chip">' + esc(c) + '</span>').join('');
+  box.appendChild(head);
+  const menu = boxMenu(head);
+  // 詳細說明：原本的完整說明，加上代號的意思
+  let when = s.when;
+  if (s.name) when += ' <code>{name}</code> 會換成' + (typeof s.name === 'string' ? s.name : '攻擊他的人') + '的名字。';   // name 寫文字＝{name} 代表誰
+  if (s.item) when += ' <code>{item}</code> 會換成東西的名稱。';
+  if (s.ordered) when += ' 用每句右邊的 ↑↓ 調整順序。';
+  const short = shortOf(s);
+  box.insertAdjacentHTML('beforeend', (short ? '<p class="short">' + esc(short) + '</p>' : '') +
+    '<details class="more-info"><summary>詳細說明</summary><p>' + when + '</p></details>');
+  fieldEditor(box, entry, s.key, { ordered: s.ordered, emptyText: s.emptyText || '還沒有台詞，這個情境不會說話。', menu });
+  dropEmptyMenu(menu);
+  parent.appendChild(box);
 }
 
-// ---- 右側：選中角色的所有情境 ----
+// ---- 右側：選中角色的情境（分頁） ----
 function renderEditor() {
   const info = charInfo(selected), entry = entryOf(selected) || {};
-  $d('hero').innerHTML = portraitHtml(info, '') +
-    '<div><span class="tag">' + (selected === DEFAULT_ID ? '備用' : (KIND_LABEL[info.kind] || '')) + '</span><h2>' + esc(info.name) + '</h2><p>' +
-    (selected === DEFAULT_ID ? '已停用：遊戲不會再用這裡的台詞（角色沒填的欄位就不說話）。要用的話，請複製到角色自己的欄位。'
-                              : '共 ' + countLines(entry) + ' 句台詞。') + '</p></div>';
-  const ed = $d('editor'); ed.innerHTML = '';
   const q = query();
-  // 這個角色有的情境，照分組排好
-  const shown = SITUATIONS.filter(s => s.key in entry), groups = [];
-  for (const s of shown) { let g = groups.find(x => x.name === s.group); if (!g) groups.push(g = { name: s.group, list: [] }); g.list.push(s); }
-  const blanks = shown.filter(s => !allLines(entry[s.key]).length).length;
-  if (selected !== DEFAULT_ID) $d('hero').querySelector('p').innerHTML = '共 ' + countLines(entry) + ' 句台詞・' + shown.length + ' 個情境，' +
-    (blanks ? '<b class="warn">' + blanks + ' 個還沒填</b>（沒填的情境遊戲裡就不說話）' : '全部都有台詞') + '。';
-  // 最上面：跳到某一組的按鈕＋只看還沒填的
-  const bar = document.createElement('div'); bar.className = 'jump-bar';
-  for (const g of groups) {
-    const filled = g.list.filter(s => allLines(entry[s.key]).length).length;
-    const b = document.createElement('button'); b.className = 'small chip' + (filled < g.list.length ? ' has-blank' : '');
-    b.textContent = (GROUP_ICON[g.name] || '') + ' ' + g.name.replace(/（.*）/, '') + ' ' + filled + '/' + g.list.length;
-    b.title = '跳到「' + g.name + '」';
-    b.addEventListener('click', () => { const sec = document.getElementById('grp-' + encodeURIComponent(g.name)); if (sec) { sec.open = true; sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
-    bar.appendChild(b);
-  }
-  if (entry.rage) {
-    const b = document.createElement('button'); b.className = 'small chip'; b.textContent = '🔥 狂戰士人格';
-    b.addEventListener('click', () => { const sec = document.getElementById('grp-rage'); if (sec) { sec.open = true; sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
-    bar.appendChild(b);
-  }
-  const only = document.createElement('label'); only.className = 'blank-only';
-  only.innerHTML = '<input type="checkbox"' + (view.blankOnly ? ' checked' : '') + '> 只看還沒填的';
-  only.querySelector('input').addEventListener('change', e => { view.blankOnly = e.target.checked; saveView(); renderEditor(); });
-  bar.appendChild(only);
-  ed.appendChild(bar);
-  let sec = null, lastGroup = '';
-  for (const s of shown) {
-    const lines = allLines(entry[s.key]);
-    if (view.blankOnly && lines.length && !q) continue;   // 只看還沒填的（搜尋時照樣全部顯示）
-    if (s.group !== lastGroup) {
-      lastGroup = s.group;
-      const g = groups.find(x => x.name === s.group);
-      sec = groupSection(ed, s.group, g.list.filter(x => allLines(entry[x.key]).length).length, g.list.length);
-    }
-    const hit = q && lines.some(l => l.toLowerCase().includes(q));
-    let when = s.when;
-    if (s.name) when += ' 可以用 <code>{name}</code> 代表' + (typeof s.name === 'string' ? s.name : '攻擊他的人') + '的名字。';   // name 寫文字＝{name} 代表誰
-    if (s.item) when += ' 可以用 <code>{item}</code> 代表東西的名稱。';
-    if (s.ordered) when += ' 可以用 ↑↓ 調整順序。';
-    const warn = s.warnEmpty && !lines.length && allLines(entry.talk).length;   // 有平常說話、偶爾閒聊卻空著：會回「……」
-    const box = situationBox(sec, s.label, when, lines.length, (hit ? 'match ' : '') + (warn ? 'warn-box' : ''));
-    fieldEditor(box, entry, s.key, {
-      ordered: s.ordered,
-      emptyText: s.emptyText || '還沒有台詞，這個情境不會說話。',
+  const shown = SITUATIONS.filter(s => s.key in entry);   // 這個角色有的情境
+  const isBlank = s => !allLines(entry[s.key]).length;
+  const blanks = shown.filter(isBlank).length;
+  // 最上面：頭像、名字、統計
+  $d('hero').innerHTML = portraitHtml(info, '') +
+    '<div><span class="tag">' + (selected === DEFAULT_ID ? '已停用' : (KIND_LABEL[info.kind] || '')) + '</span><h2>' + esc(info.name) + '</h2><p>' +
+    (selected === DEFAULT_ID ? '遊戲不會再用這裡的台詞（角色沒填的格子就不說話）。要用的話，請複製到角色自己的格子。點左邊的角色回去。'
+      : '共 ' + countLines(entry) + ' 句台詞・' + (blanks ? '<b class="warn">' + blanks + ' 格還沒填</b>' : '每一格都有台詞')) + '</p></div>';
+  // 分頁：這個角色有的才顯示
+  const tabs = TABS.filter(t => t.rage ? entry.rage : shown.some(s => t.groups.includes(s.group)));
+  if (!tabs.some(t => t.id === view.tab) && tabs.length) view.tab = tabs[0].id;   // 換到沒有這一頁的角色：顯示第一頁（記住的分頁不改，換回來還在）
+  const curTab = tabs.find(t => t.id === view.tab) || tabs[0];
+  const matches = q ? shown.filter(s => allLines(entry[s.key]).some(l => l.toLowerCase().includes(q))) : [];
+  const searching = matches.length > 0;
+  const tabBar = $d('tabs'); tabBar.innerHTML = '';
+  for (const t of tabs) {
+    const n = t.rage ? 0 : shown.filter(s => t.groups.includes(s.group) && isBlank(s)).length;
+    const b = document.createElement('button');
+    b.className = 'tab' + (t === curTab && !searching ? ' active' : ''); b.setAttribute('role', 'tab');
+    b.innerHTML = '<span>' + t.icon + ' ' + esc(t.name) + '</span>' + (n ? '<span class="badge" title="' + n + ' 格還沒填">' + n + ' 未填</span>' : '') +
+      (t.rage ? '<span class="hint-chip">' + (entry.rage.enabled ? '已啟用' : '沒啟用') + '</span>' : '');
+    b.addEventListener('click', () => {
+      view.tab = t.id; saveView();
+      if (query()) { $d('search').value = ''; renderList(); }   // 搜尋中點分頁：清掉搜尋，回到一般畫面
+      renderEditor();
     });
+    tabBar.appendChild(b);
   }
-  if (view.blankOnly && !q && !ed.querySelector('.situation')) ed.insertAdjacentHTML('beforeend', '<p class="all-done">🎉 這個角色每個情境都有台詞了。</p>');
-  if (entry.rage && !(view.blankOnly && !q)) renderRage(ed, entry.rage);
+  const ed = $d('editor'); ed.innerHTML = '';
+  // 搜尋中：不分頁，直接列出有這段文字的格子
+  if (searching) {
+    ed.insertAdjacentHTML('beforeend', '<p class="search-title">🔍 找到 ' + matches.length + ' 格有「' + esc($d('search').value.trim()) + '」（清掉搜尋框就回到分頁）</p>');
+    for (const s of matches) { const t = TABS.find(x => x.groups && x.groups.includes(s.group)); renderSituation(ed, entry, s, q, t ? t.icon + ' ' + t.name + '・' : ''); }
+    return;
+  }
+  if (!curTab) return;
+  if (curTab.rage) { renderRage(ed, entry.rage); return; }
+  ed.insertAdjacentHTML('beforeend', '<p class="tab-intro">' + esc(curTab.intro) + '</p>');
+  const list = shown.filter(s => curTab.groups.includes(s.group));
+  const subs = [];   // 小段：沒寫小段的放最前面，其他照第一次出現的順序
+  for (const s of list) { const k = subOf(s); if (!subs.includes(k)) subs.push(k); }
+  subs.sort((a, b) => (a ? 1 : 0) - (b ? 1 : 0));
+  let drawn = 0;
+  for (const sub of subs) {
+    const items = list.filter(s => subOf(s) === sub && (!view.blankOnly || isBlank(s)));   // 只看還沒填的
+    if (!items.length) continue;
+    if (sub && subs.length > 1) ed.insertAdjacentHTML('beforeend', '<h3 class="sub-title">' + esc(sub) + '</h3>');
+    for (const s of items) { renderSituation(ed, entry, s, q); drawn++; }
+  }
+  if (view.blankOnly && !drawn) ed.insertAdjacentHTML('beforeend', '<p class="all-done">🎉 這一頁每一格都有台詞了。</p>');
 }
 
 // ---- 狂戰士人格 ----
 function renderRage(ed, rage) {
-  const title = '狂戰士人格（高汙染時性格大變）';
-  const sec = groupSection(ed, title, rage.enabled ? 1 : 0, 1); sec.id = 'grp-rage';
-  sec.querySelector('.group-count').textContent = rage.enabled ? '已啟用' : '沒啟用';
-  const box = document.createElement('div'); box.className = 'situation rage'; sec.appendChild(box);
+  const box = document.createElement('div'); box.className = 'situation rage'; ed.appendChild(box);
   box.innerHTML = '<p class="when">汙染到<b>門檻</b>以上時，說話方式完全改變；被疏導後恢復原本的個性。啟用後只說這裡的台詞，<b>沒填的欄位就不說話</b>。</p>';
   const toggle = document.createElement('label'); toggle.className = 'rage-toggle';
   toggle.innerHTML = '<input type="checkbox"' + (rage.enabled ? ' checked' : '') + '> 啟用狂戰士人格';
@@ -526,7 +601,9 @@ function renderRage(ed, rage) {
     const n = allLines(rage[f.key]).length;
     sub.innerHTML = '<h4>' + esc(f.label) + ' <span class="count">' + n + ' 句</span></h4><p class="when">' + f.when +
       (f.name ? ' 可以用 <code>{name}</code> 代表攻擊他的人。' : '') + '</p>';
-    fieldEditor(sub, rage, f.key, { emptyText: '沒填，會沿用一般台詞。' });
+    const menu = boxMenu(sub.querySelector('h4'));
+    fieldEditor(sub, rage, f.key, { emptyText: '沒填，會沿用一般台詞。', menu });
+    dropEmptyMenu(menu);
     // 依疏導者的專屬台詞（被疏導後的兩種情境）
     if (f.key === 'relief' || f.key === 'soothed') {
       const byKey = f.key + 'By';
@@ -563,7 +640,7 @@ function changed(rerenderList = true) {
 function saveDraft() {
   try {
     localStorage.setItem(DIALOGUE_DRAFT_KEY, JSON.stringify(stripAuto(clone(draft))));   // 自動補上、沒動過的格子不存
-    setStatus('已自動儲存在這台瀏覽器。下載 dialogues.js 並取代檔案後，遊戲才會套用。');
+    setStatus('已自動暫存在這台瀏覽器（還沒寫進遊戲：按「💾 存到專案」才會）。');
   } catch (_) { setStatus('瀏覽器草稿儲存失敗；請先下載檔案。', true); }
   if ($d('exportOut').classList.contains('visible')) $d('exportOut').value = exportSource();
 }
@@ -592,14 +669,17 @@ $d('download').addEventListener('click', () => {
   const blob = new Blob([exportSource()], { type: 'text/javascript;charset=utf-8' });
   const url = URL.createObjectURL(blob), link = document.createElement('a');
   link.href = url; link.download = 'dialogues.js'; link.click();
+  $d('moreMenu').open = false;
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   setStatus('已下載 dialogues.js。請取代遊戲的 data/dialogues.js，再重新整理遊戲。');
 });
 $d('showExport').addEventListener('click', () => {
   const area = $d('exportOut'); area.classList.toggle('visible');
-  if (area.classList.contains('visible')) area.value = exportSource();
+  $d('moreMenu').open = false;
+  if (area.classList.contains('visible')) { area.value = exportSource(); area.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 });
 $d('reset').addEventListener('click', () => {
+  $d('moreMenu').open = false;
   if (!confirm('確定丟棄這台瀏覽器裡的對話草稿，從目前的 data/dialogues.js 重新載入嗎？')) return;
   draft = clone(DIALOGUES); localStorage.removeItem(DIALOGUE_DRAFT_KEY);
   if (!draft.characters[selected] && selected !== DEFAULT_ID) selected = Object.keys(draft.characters)[0];
@@ -614,6 +694,15 @@ $d('search').addEventListener('input', () => {
   }
   renderEditor();
 });
+// 通用台詞（已停用）：從「更多」選單打開
+$d('openDefault').addEventListener('click', () => { $d('moreMenu').open = false; selected = DEFAULT_ID; renderAll(); window.scrollTo({ top: 0 }); });
+// 只看還沒填的
+$d('blankOnly').checked = !!view.blankOnly;
+$d('blankOnly').addEventListener('change', e => { view.blankOnly = e.target.checked; saveView(); renderEditor(); });
+// 點選單外面的地方：把打開的「更多」「⋯」選單關起來
+document.addEventListener('click', e => {
+  for (const d of document.querySelectorAll('details.more[open], details.box-menu[open]')) if (!d.contains(e.target)) d.open = false;
+});
 function renderAll() { renderList(); renderEditor(); }
 renderAll();
-if (usingDraft) setStatus('已載入這台瀏覽器裡尚未下載的草稿。');
+if (usingDraft) setStatus('已載入這台瀏覽器裡的暫存（如果還沒存到專案，記得按「💾 存到專案」）。');

@@ -27,6 +27,7 @@ body.story-scene #dialogueBox.story-loud #dialogueText { font-size: 23px; font-w
 #storyFade { position:absolute; inset:0; background:#000; pointer-events:none; }
 /* 漂流畫面（劇情的 drift）：疊在黑幕上面的灰色漩渦，透明度和畫面由 js/story-drift.js 每幀設定 */
 #storyDrift { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; opacity:0; }
+#storyWarp { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; display:none; image-rendering:pixelated; }   /* 畫面扭曲（js/story-warp.js）：蓋在遊戲畫面上、對話框下面 */
 /* 黑幕上的魔法陣（劇情的 circle）：淡淡地疊在黑幕和漂流漩渦上面，慢慢倒著轉（時間倒流），一明一暗地呼吸 */
 #storyCircle { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:0; transition:opacity 2.5s ease; }
 #storyCircle.on { opacity:1; }
@@ -218,4 +219,6 @@ body.story-scene #dialogueBox.story-foreign #dialogueText { font-family: 'Palati
 /* 紙上貼的是圖（例如手寫的注音）：放大到跟字差不多高，保持像素清楚不模糊 */
 #storyPaper p span.paper-img { vertical-align:middle; }
 #storyPaper p span.paper-img img { display:block; height:1.15em; width:auto; image-rendering:pixelated; }
+#storyPaper p span.paper-img.whole img { height:auto; width:100%; max-width:560px; image-rendering:auto; }   /* 整張手寫紙條（每頁 paperInstant＋圖片） */
+#storyPaper p.instant span { clip-path:none; }   /* 整段一次出現：不做由左往右寫的效果，紙本身淡入就好 */
 @media (prefers-reduced-motion: reduce) { #storyPaper p span { animation-duration:.01s !important; } }

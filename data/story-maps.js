@@ -44858,8 +44858,8 @@ const STORY_MAPS = [
         "c": 35,
         "r": 29,
         "layer": "object",
-        "ox": 14,
-        "oy": -8
+        "ox": 20,
+        "oy": 3.333333
       },
       {
         "id": "tile_new_decor_fire_extinguisher",
@@ -44969,8 +44969,8 @@ const STORY_MAPS = [
         "c": 35,
         "r": 29,
         "layer": "object4",
-        "ox": 32,
-        "oy": 6
+        "ox": 38,
+        "oy": 17.333333
       },
       {
         "id": "tile_eoc_locker",
@@ -45066,6 +45066,14 @@ const STORY_MAPS = [
         "r": 34,
         "layer": "floor",
         "ox": 20
+      },
+      {
+        "id": "tile_restaurant_trash_bin_small",
+        "c": 42,
+        "r": 35,
+        "layer": "object",
+        "oy": -6.666667,
+        "ox": 16.666667
       }
     ],
     "solid": [
@@ -45608,7 +45616,23 @@ const STORY_MAPS = [
       "42,27",
       "43,27",
       "44,27",
-      "33,35"
+      "33,35",
+      "44,29",
+      "33,36",
+      "34,36",
+      "35,36",
+      "36,36",
+      "37,36",
+      "38,36",
+      "39,36",
+      "40,36",
+      "41,36",
+      "42,36",
+      "43,36",
+      "44,36",
+      "45,36",
+      "45,34",
+      "45,35"
     ],
     "breakable": [],
     "coreSpots": [],

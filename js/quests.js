@@ -1,9 +1,12 @@
 // ============================================================
 //  支線任務：應變中心派發的指令（清單在 data/quests.js，「🏅 獎勵編輯器」的「📋 應變中心支線」改）
-//  ・派發：回到應變中心時，有空的欄位（最多 SIDE_QUEST_RULES.maxActive 個）就由通訊員走過來報告新指令。
+//  ・派發：回到應變中心時，有空的欄位（最多 SIDE_QUEST_RULES.maxActive 個）通訊員頭上會有「！」、走過來找溫特；
+//    跟他說話時，獎金說完，最後一句問要不要聽（主線、支線各一顆按鈕＋「等一下再說」，js/missions.js 的 briefAskLine），
+//    選了「聽取支線指令」才報告支線（平常的台詞不會混進支線）。只剩支線時頭上是綠色「📋」，有主線時是黃色「！」。
+//    接到新指令後，畫面右邊跳出資訊卡（js/task-card.js），點卡片直接打開作戰桌的「支線」分頁。
 //    照清單順序派；after 那一區控制了才派；退回的指令排到最後，其他都派過了才會再派。
 //  ・進度：出擊時自動算（questEvent）。
-//  ・完成：回到應變中心，通訊員報告完成、直接發獎勵（js/missions.js 的 missionDialogueLines 呼叫 questReportLines）。
+//  ・完成：回到應變中心，一樣選「聽取支線回報」：通訊員先報告完成、直接發獎勵，再派新指令（questReportLines）。
 //  ・作戰桌的「支線」分頁、T-Pad 只能看，進行中的可以「退回指令」。
 //  ・回憶任務：拿到某人的第一片回憶碎片後出現「○○的回憶」，顯示碎片進度；集滿拼成鑰匙後提示前往記憶之門。
 //  ・進度存在瀏覽器（localStorage）。
@@ -158,7 +161,21 @@ function questReportLines() {
   }
   saveQuests();
   if (got.length) { if (typeof SFX !== 'undefined') SFX.play('crystalGet', .7, 'quest-claim'); systemNotice('📋 支線獎勵：' + got.join('、')); if (typeof updateHUD === 'function') updateHUD(); }
-  if (fresh.length) systemNotice('📋 新的支線指令：' + fresh.map(q => '「' + q.name + '」').join('、'));
+  return lines;
+}
+
+// ---- 對話裡問要不要聽支線（js/missions.js 的 briefAskLine 把主線、支線的選擇合在一句裡問）----
+// 問句裡講支線的那一段（also＝前面已經講了主線，改用「也」接著說）、按鈕上的字
+const questAskText = (also = false) => { const n = readyCount(), fresh = questsToDispatch().length;
+  if (also) return n && fresh ? '支線指令也有結果了，還有新的支線指令' : n ? '支線指令也有結果了' : '也派了新的支線指令';
+  return n && fresh ? '支線指令有結果了，應變中心也派了新的指令' : n ? '支線指令有結果了' : '應變中心派了新的支線指令'; };
+const questChoiceLabel = () => readyCount() ? '聽取支線回報' : '聽取支線指令';
+// 選了「聽取支線」：先報告完成、發獎勵，再派新指令；新接的指令記下來，對話框關掉時跳資訊卡（js/task-card.js）
+function questListenLines() {
+  const before = new Set(Object.keys(questState.active));
+  const lines = questReportLines();
+  const fresh = Object.keys(questState.active).filter(id => !before.has(id)).map(questById).filter(Boolean);
+  if (typeof taskCardQueue === 'function') fresh.forEach(q => taskCardQueue({ kind: 'side', id: q.id, name: q.name, goal: (q.goal.text || '目標') + ' 0 / ' + q.goal.count }));
   return lines;
 }
 
@@ -194,7 +211,7 @@ function renderSideBoard() {
     '<h4>應變中心指令 <small>進行中 ' + activeCount() + ' / ' + questMax() + '</small></h4>' +
     (quests.length ? quests.map(q => { const s = questStatus(q), p = questProgress(q);
       return sideRow(q.id, '', q.name, s === 'active' ? p + ' / ' + q.goal.count : STATUS_LABEL[s], s, questIconHtml(q)); }).join('')
-      : '<p class="side-empty">還沒有支線指令。回到應變中心時，' + questBrieferName() + '會報告應變中心派下來的任務。</p>') +
+      : '<p class="side-empty">還沒有支線指令。回到應變中心時，找' + questBrieferName() + '說話、選「聽取支線指令」承接應變中心派下來的任務。</p>') +
     '<h4>回憶</h4>' +
     (mems.length ? mems.map(m => sideRow(m.id, charFace(m.owner), m.name, m.hasKey ? '🔑 鑰匙' : '碎片 ' + m.have + ' / ' + m.mk.need, m.hasKey ? 'ready' : 'active')).join('')
       : '<p class="side-empty">拿到回憶碎片後，這裡會出現那個人的回憶。</p>');

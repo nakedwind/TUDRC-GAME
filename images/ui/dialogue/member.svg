@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <!-- 隊員資訊：一張隊員證（左邊人像、右邊資料線挖空），白色剪影；風格跟送禮、推薦穿搭一樣（粗圓、白色實心） -->
+  <defs>
+    <mask id="memberCut">
+      <!-- 證件卡本體＋上面的夾扣 -->
+      <rect x="1.8" y="5" width="20.4" height="15.6" rx="2.4" fill="#fff"/>
+      <rect x="9.2" y="2.6" width="5.6" height="3.8" rx="1.2" fill="#fff"/>
+      <rect x="10.7" y="3.9" width="2.6" height="1.2" rx=".6" fill="#000"/>
+      <!-- 人像：頭＋肩膀（挖空） -->
+      <circle cx="7.8" cy="11" r="2.4" fill="#000"/>
+      <path d="M3.9 18.3C3.9 15.6 5.6 14.3 7.8 14.3C10 14.3 11.7 15.6 11.7 18.3Z" fill="#000"/>
+      <!-- 右邊三條資料線（挖空） -->
+      <rect x="13.4" y="9.4" width="6.4" height="1.7" rx=".85" fill="#000"/>
+      <rect x="13.4" y="12.6" width="6.4" height="1.7" rx=".85" fill="#000"/>
+      <rect x="13.4" y="15.8" width="4.2" height="1.7" rx=".85" fill="#000"/>
+    </mask>
+  </defs>
+  <rect width="24" height="24" fill="#fff" mask="url(#memberCut)"/>
+</svg>
