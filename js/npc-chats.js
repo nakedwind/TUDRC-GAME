@@ -114,8 +114,10 @@ function updateNpcChats(dt) {
   st.t += dt;
   if (st.phase === 'walk') {
     // 每個人都到了（或卡住放棄了）才開始；走多久都沒關係，只要一直有在前進（卡住的判斷在 npcChatStep）
-    // 保險：萬一有人這段時間完全沒在動（例如程式沒輪到他），走了 walkTimeout 的 12 倍秒數（預設 60 秒）還是直接開始
-    if (st.arrived.every(Boolean) || st.t > R.walkTimeout * 12) {
+    // 保險：萬一有人的走路程式完全沒在跑（例如程式沒輪到他，npcChatStep 超過 walkTimeout 秒沒被叫到），就不等他
+    // （以前是走滿 60 秒就硬開始，路很長、人還在走的時候也會提早冒「…」）
+    const idle = i => st.t - ((st.seen && st.seen[i]) ?? 0) > R.walkTimeout;
+    if (st.arrived.every((ok, i) => ok || idle(i))) {
       st.phase = 'wait'; st.t = 0; st.murmurT = .8; st.murmurWho = 0;
       if (typeof systemNotice === 'function') systemNotice(st.actors.map(a => npcChatNameOf(a)).join('和') + '好像在聊什麼……');
     }
@@ -206,6 +208,15 @@ function drawNpcChatOffscreen(ctx, cv) {
   ctx.restore();
 }
 
+// 照現在找好的路線，還要走多遠才到站位（像素）：一格一格路點的距離加起來，最後再加到站位那一段；還沒找好路就用直線距離
+function npcChatPathLeft(a, spot) {
+  const path = a.navPath;
+  if (!path || !path.length) return Math.hypot(spot.x - a.x, spot.y - a.y);
+  let x = a.x, y = a.y, sum = 0;
+  for (const p of path) { const [px, py] = sentryCellPos(p.c, p.r); sum += Math.hypot(px - x, py - y); x = px; y = py; }
+  return sum + Math.hypot(spot.x - x, spot.y - y);
+}
+
 // ---- 聊天中的人：走到自己的位置、面對對方站著（js/sentry.js 的 updateSentry／updateWanderer 先問這裡；回傳 true＝這幀不跑一般行為）----
 function npcChatStep(a, dt) {
   const st = G && G.npcChat; if (!st) return false;
@@ -213,15 +224,21 @@ function npcChatStep(a, dt) {
   const spot = st.spots[i];
   a.target = null; a.waitT = 0;
   if (st.phase === 'walk' && !st.arrived[i]) {
+    (st.seen = st.seen || [])[i] = st.t;   // 記下這個人的走路程式有在跑（上面 updateNpcChats 的保險用）
     if (Math.hypot(spot.x - a.x, spot.y - a.y) < 4 || moveSentryWithPath(a, spot.x, spot.y, npcChatSpeed(a), dt)) { st.arrived[i] = true; a.navPath = null; a.dir = spot.dir; }
-    else if (a.navFailed) { st.arrived[i] = true; a.navPath = null; }   // 根本沒有路過得去：就在原地聊
     else {
-      // 卡住判斷：離目的地的距離一直沒有更近（被人擋住、在原地打轉）超過 walkTimeout 秒，才放棄、在原地聊
-      // 只要還在往前走，路再遠都會走到編輯器設定的位置
-      const dist = Math.hypot(spot.x - a.x, spot.y - a.y);
+      // 卡住判斷：「照路線還要走多遠」一直沒有變少（被人擋住、在原地打轉、暫時找不到路）超過 walkTimeout 秒，才放棄、在原地聊
+      // 以前看的是「直線距離」：路要先繞遠路（例如先往反方向走出房間）時，直線距離會越走越遠，
+      // 走沒幾秒就被當成卡住、在半路宣告到了 → 人還在走，頭上就冒「…」、跳出「好像在聊什麼」。現在改看剩下的路線長度。
+      // 「找不到路」（a.navFailed）也不馬上放棄：被人擋住一下也會這樣，下一幀就會重新找路；一直找不到才算卡住
+      const dist = npcChatPathLeft(a, spot);
       st.best = st.best || []; st.stuck = st.stuck || [];
-      if (st.best[i] == null || dist < st.best[i] - 8) { st.best[i] = dist; st.stuck[i] = 0; }   // 又往前走了 8 像素以上：重新計時
-      else if ((st.stuck[i] += dt) > NPC_CHAT_RULES.walkTimeout) { st.arrived[i] = true; a.navPath = null; }
+      if (!a.navFailed && (st.best[i] == null || dist < st.best[i] - 8)) { st.best[i] = dist; st.stuck[i] = 0; }   // 又往前走了 8 像素以上：重新計時
+      else if ((st.stuck[i] = (st.stuck[i] || 0) + dt) > NPC_CHAT_RULES.walkTimeout) {
+        // 真的走不過去：就在原地聊；「…」和「聽閒聊」提示也跟著改到他現在站的地方
+        st.arrived[i] = true; a.navPath = null;
+        st.spots[i] = { x: a.x, y: a.y, dir: spot.dir };
+      }
     }
     return true;
   }
