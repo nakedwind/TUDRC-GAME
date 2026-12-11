@@ -362,6 +362,9 @@ function onEnemyDeath(e) {
   trackKillAchievements(e);   // 成就計數（js/achievements.js；「擊倒某一種怪物」用上面圖鑑的消滅次數，所以放在後面）
   if (typeof foodDeathDrop === 'function') foodDeathDrop(e);   // 虱目魚小子、魚頭君：掉魚肚、生魚片（js/food.js）
   if (typeof recordBossBounty === 'function') recordBossBounty(e);   // 討伐 BOSS：回應變中心由艾德林報告特別獎金（js/missions.js）
+  // 一起打倒地圖 BOSS（BOSS 名單＝data/rewards.js 的 BOSS_BOUNTIES）：這次出勤的隊員都對溫特加好感（js/gifts.js）
+  if (typeof battleFavor === 'function' && typeof BOSS_BOUNTIES !== 'undefined' && !e.ratKingHand && BOSS_BOUNTIES.some(b => b.flag && e[b.flag]))
+    battleFavor(G.towers.map(t => t.type), 'boss');
   if (e.ratKing && typeof ratKingDown === 'function') { ratKingDown(e); return; }   // 花蓮老鼠王被列車撞飛（js/rat-king.js）
   if (e.behavior === 'burrow') { burrowingMouseDeath(e); return; }   // 沉回洞口，取消尚未命中的地底手
   if (e.undying && typeof lifeformBurnAway === 'function') { lifeformBurnAway(e); return; }   // 生命體被燒死：碎塊著火四散（js/lifeform.js）

@@ -32,6 +32,9 @@ const FAVOR_TALK_TIERS = { talk2: 35, talk3: 75, newChance: 0.6 };
 // 好感度解鎖技能：技能樹右下角的兩格輔助技能，好感度到這個點數才解鎖（解鎖後一樣要花異質碎片培養）；解鎖時右上角跳提示卡
 //   aux-1＝輔助技能 1、aux-2＝輔助技能 2
 const FAVOR_SKILL_UNLOCK = {"aux-1":50,"aux-2":80};
+// 戰鬥裡的互動加好感（不設上限）：revive＝用異質急救包救回倒下的隊員、calm＝溫特疏導讓暴走的隊員恢復、boss＝一起出勤打倒地圖 BOSS（每位同隊隊員都加）
+//   加到時右上角跳「○○ 對你的好感度 +N」；0＝這一項不加
+const FAVOR_BATTLE = { revive: 3, calm: 2, boss: 3 };
 // 每種反應加幾點好感
 const GIFT_POINTS = { love: 10, like: 6, normal: 3, dislike: -2 };
 const GIFT_REACTION = {

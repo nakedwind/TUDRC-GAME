@@ -258,6 +258,27 @@ function fulfillRequest(id) {
 }
 // 好感度從 before 點變成 after 點：剛好解鎖的輔助技能（data/gifts.js 的 FAVOR_SKILL_UNLOCK）在右上角跳「技能已解鎖」卡（js/task-card.js）
 // 只在跨過門檻的那一下跳，所以舊存檔本來就超過的不會再跳一次
+// ---- 戰鬥裡的互動加好感（點數在 data/gifts.js 的 FAVOR_BATTLE，💗 好感編輯器「⚔️ 戰鬥互動加好感」改）----
+// kind：revive＝用急救包救回倒下的他、calm＝溫特疏導讓暴走的他恢復、boss＝一起出勤打倒地圖 BOSS
+// ids：加給誰（一個 id 或好幾個）；右上角系統訊息「○○ 對你的好感度 +N」，升級時再說升到哪一級；不設上限
+function battleFavor(ids, kind) {
+  const n = typeof FAVOR_BATTLE !== 'undefined' ? Math.floor(Number(FAVOR_BATTLE[kind]) || 0) : 0;
+  if (n <= 0 || (typeof playerMate === 'function' && playerMate())) return;   // 玩家操作的是隊員（艾德林帶隊）：好感度是跟溫特的，不算
+  const list = [...new Set([].concat(ids))].filter(id => id && id !== 'winter' && TYPES[id]);
+  if (!list.length) return;
+  const nameOf = id => (typeof CHARACTERS !== 'undefined' && CHARACTERS[id] && CHARACTERS[id].name) || TYPES[id].name || id;
+  const ups = [];
+  for (const id of list) {
+    const before = favorInfo(id);
+    favorPoints[id] = Math.max(0, (favorPoints[id] || 0) + n);
+    const after = favorInfo(id);
+    if (after.lv > before.lv) ups.push([id, after]);
+    favorSkillUnlockCheck(id, before.points, after.points);   // 跨過門檻：輔助技能解鎖，右上角跳提示卡
+  }
+  systemNotice(`💗 ${list.map(nameOf).join('、')} 對你的好感度 +${n}`);
+  for (const [id, after] of ups) systemNotice(`💗 ${nameOf(id)}：好感度「${after.name}」　${favorUpBonusText(id, after.lv)}`);
+  if (ups.length && typeof SFX !== 'undefined') SFX.play('favorUp', .8, 'favor-up');
+}
 function favorSkillUnlockCheck(id, before, after) {
   if (typeof favorSkillsUnlockedBetween !== 'function' || typeof skillUnlockCardQueue !== 'function') return;
   for (const skill of favorSkillsUnlockedBetween(id, before || 0, after || 0)) skillUnlockCardQueue({ type: id, skill });

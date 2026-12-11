@@ -144,15 +144,19 @@ const SQUAD_SKILLS = {
       "aux-1": {
         "name": "精神飽滿",
         "desc": "永遠活力滿滿。",
-        "effect": "移動速度 +10%",
+        "effect": "移動速度 +15%，自己被打空的機率 +5%",
         "icon": "images/ui/skills/colyn/full-spirit.png",
         "mods": [
           {
             "path": "walkSpeed",
-            "mul": 1.1
+            "mul": 1.15
+          },
+          {
+            "path": "parry.self",
+            "add": 0.05
           }
         ],
-        "note": "精神好、腳步輕，移動速度變快。"
+        "note": "精神好、腳步輕，移動更快，也更閃得開攻擊。"
       },
       "aux-2": {
         "name": "飯後好心情",
@@ -501,15 +505,19 @@ const SQUAD_SKILLS = {
       "aux-2": {
         "name": "火光引路",
         "desc": "火光讓她更早發現敵人。",
-        "effect": "發現敵人的距離 +2 格",
+        "effect": "發現敵人的距離 +2 格，燃燒時間 +1 秒",
         "icon": "images/ui/skills/theonie/guiding-fire.png",
         "mods": [
           {
             "path": "aggroRange",
             "add": 2
+          },
+          {
+            "path": "burn.duration",
+            "add": 1
           }
         ],
-        "note": "火光照得更遠，能更早發現遠處的異質體。"
+        "note": "火光照得更遠，火焰也燒得更久。"
       }
     },
     "red": {
@@ -658,15 +666,19 @@ const SQUAD_SKILLS = {
       "aux-1": {
         "name": "可靠的背影",
         "desc": "跟上隊伍的腳步。",
-        "effect": "移動速度 +10%",
+        "effect": "移動速度 +15%，嘲諷範圍 +0.5 格",
         "icon": "images/ui/skills/red/reliable-vanguard.png",
         "mods": [
           {
             "path": "walkSpeed",
-            "mul": 1.1
+            "mul": 1.15
+          },
+          {
+            "path": "taunt",
+            "add": 0.5
           }
         ],
-        "note": "跑得更快，能更早擋到隊友前面。"
+        "note": "總是第一個衝上前，異質體的注意力也被他拉走。"
       },
       "aux-2": {
         "name": "堅韌的精神",
@@ -828,15 +840,15 @@ const SQUAD_SKILLS = {
       "aux-1": {
         "name": "規律作息",
         "desc": "守規矩的人，精神也穩。",
-        "effect": "每次攻擊增加的精神負荷 −20%",
+        "effect": "命中率 +10%",
         "icon": "images/ui/skills/amber/regular-routine.png",
         "mods": [
           {
-            "path": "taint",
-            "mul": 0.8
+            "path": "accuracy",
+            "add": 0.1
           }
         ],
-        "note": "規律的生活讓精神更穩定，每次攻擊累積的負荷變少。"
+        "note": "作息規律、精神穩定，出手更準。"
       },
       "aux-2": {
         "name": "快速充能",
@@ -998,15 +1010,19 @@ const SQUAD_SKILLS = {
       "aux-1": {
         "name": "沉默的步伐",
         "desc": "不多話，只是走得更快。",
-        "effect": "移動速度 +10%",
+        "effect": "移動速度 +15%，擊退距離 +0.2 格",
         "icon": "images/ui/skills/luther/silent-steps.png",
         "mods": [
           {
             "path": "walkSpeed",
-            "mul": 1.1
+            "mul": 1.15
+          },
+          {
+            "path": "knockback",
+            "add": 0.2
           }
         ],
-        "note": "移動速度變快，更快趕到戰線上。"
+        "note": "不出聲地逼近，出手更沉。"
       },
       "aux-2": {
         "name": "壓抑",
@@ -1249,14 +1265,14 @@ const SQUAD_SKILLS = {
       "aux-1": {
         "name": "體能鍛鍊",
         "desc": "永久被動技能。",
-        "effect": "最大 HP +20",
+        "effect": "最大 HP +30",
         "effect2": "",
         "note": "HP 上限提升，在隊員身邊待得更久。",
         "icon": "images/ui/skills/eldrin/physical-training.png",
         "mods": [
           {
             "path": "hp",
-            "add": 20
+            "add": 30
           }
         ],
         "cost": 80
@@ -1264,14 +1280,18 @@ const SQUAD_SKILLS = {
       "aux-2": {
         "name": "精神鍛鍊",
         "desc": "永久被動技能。",
-        "effect": "SP 上限 +20",
+        "effect": "SP 上限 +20，技能補血量 +30%",
         "effect2": "",
-        "note": "SP 上限提升，能發動更多次疏導技能。",
+        "note": "精神更穩，群體補血等技能回的血更多。",
         "icon": "images/ui/skills/eldrin/mental-training.png",
         "mods": [
           {
             "path": "spMax",
             "add": 20
+          },
+          {
+            "path": "skillHealUp",
+            "add": 0.3
           }
         ],
         "cost": 80
@@ -1364,14 +1384,14 @@ const SQUAD_SKILLS = {
       "aux-1": {
         "name": "體能鍛鍊",
         "desc": "永久被動技能。",
-        "effect": "最大 HP +20",
+        "effect": "最大 HP +30",
         "effect2": "",
         "note": "HP 上限提升，在隊員身邊待得更久。",
         "icon": "images/ui/skills/chris/physical-training.png",
         "mods": [
           {
             "path": "hp",
-            "add": 20
+            "add": 30
           }
         ],
         "cost": 80
@@ -1379,14 +1399,18 @@ const SQUAD_SKILLS = {
       "aux-2": {
         "name": "精神鍛鍊",
         "desc": "永久被動技能。",
-        "effect": "SP 上限 +20",
+        "effect": "SP 上限 +20，增益持續時間 +30%",
         "effect2": "",
-        "note": "SP 上限提升，能發動更多次疏導技能。",
+        "note": "指揮更有經驗，火力支援、戰術指揮的效果撐更久。",
         "icon": "images/ui/skills/chris/mental-training.png",
         "mods": [
           {
             "path": "spMax",
             "add": 20
+          },
+          {
+            "path": "buffTimeUp",
+            "add": 0.3
           }
         ],
         "cost": 80
@@ -1500,14 +1524,14 @@ const SQUAD_SKILLS = {
       "aux-1": {
         "name": "體能鍛鍊",
         "desc": "永久被動技能。",
-        "effect": "最大 HP +20",
+        "effect": "最大 HP +30",
         "effect2": "",
         "note": "HP 上限提升，在隊員身邊待得更久。",
         "icon": "images/ui/skills/taana/stamina-training.png",
         "mods": [
           {
             "path": "hp",
-            "add": 20
+            "add": 30
           }
         ],
         "cost": 80
@@ -1515,14 +1539,18 @@ const SQUAD_SKILLS = {
       "aux-2": {
         "name": "精神鍛鍊",
         "desc": "永久被動技能。",
-        "effect": "SP 上限 +20",
+        "effect": "SP 上限 +20，技能降負荷量 +20%",
         "effect2": "",
-        "note": "SP 上限提升，能發動更多次疏導技能。",
+        "note": "安撫的力量更深，群體疏導、深眠搖籃降的負荷更多。",
         "icon": "images/ui/skills/taana/mind-training.png",
         "mods": [
           {
             "path": "spMax",
             "add": 20
+          },
+          {
+            "path": "skillSootheUp",
+            "add": 0.2
           }
         ],
         "cost": 80

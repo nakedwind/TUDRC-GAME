@@ -592,6 +592,7 @@ function finishFirstAid() {   // 異質急救包救人跑完
   consumeItem('anomaly-firstaid');
   t.hp = Math.max(1, Math.round(t.maxhp * FIRST_AID.reviveHp)); flash('✚ 救回來了！HP ' + t.hp, t.x, t.y - 50, '#79dbad', 1.8);   // HP 變 30%
   if (typeof sentryStatus === 'function') sentryStatus(t, '獲救了！', '#79dbad');
+  if (typeof battleFavor === 'function') battleFavor(t.type, 'revive');   // 救回倒下的隊員：他對溫特的好感度增加（js/gifts.js）
   if (typeof addStat === 'function') addStat('revives');   // 成就：把倒下的隊員救回來
   for (let i = 0; i < 8; i++) G.effects.push({ ember: true, x: t.x + (Math.random() - .5) * 26, y: t.y - 10, vx: 0, vy: -40 - Math.random() * 30, r: 2, life: .7, life0: .7, color: '#9ff0c0' });
   sfx('soothe'); if (typeof updateHUD === 'function') updateHUD();

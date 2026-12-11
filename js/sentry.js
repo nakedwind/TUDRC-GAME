@@ -1487,7 +1487,9 @@ function finishSoothe(t) {
     const amt = Math.round(amount * (typeof equipSootheMul === 'function' ? equipSootheMul(PLAYER_CHARACTER, o.type) : 1));   // 共感手環：疏導的人、被疏導的哨兵戴著都降更多（疊加）
     o.taint = Math.max(0, o.taint - amt);
     if (o.berserk) o.taint = Math.min(o.taint, SOOTHE.calmBerserk ?? 59);   // 暴走的哨兵：疏導一次一定解除（負荷最多剩 SOOTHE.calmBerserk）
+    const wasBerserk = o.berserk;
     if (o.berserk && o.taint < 60) o.berserk = false;
+    if (wasBerserk && !o.berserk && typeof battleFavor === 'function') battleFavor(o.type, 'calm');   // 疏導讓暴走的隊員恢復：他對溫特的好感度增加（js/gifts.js）
     spawnSootheEffect(o.x, o.y - 8, SOOTHE_COLORS[PLAYER_CHARACTER] || SOOTHE_COLORS.winter, o);   // 玩家溫特疏導：藍色（操作艾德林時用艾德林的綠色），光環跟隨哨兵
     sentryStatus(o, '負荷 -' + amt, '#7ee0c0');
   }

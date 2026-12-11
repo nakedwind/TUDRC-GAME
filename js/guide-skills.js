@@ -33,13 +33,16 @@ function guideSkillFire(t, s) {
       : targets.slice().sort((a, b) => a.hp / a.maxhp - b.hp / b.maxhp)[0];
     targets = worst ? [worst] : [];
   }
+  // 嚮導自己的技能加成（技能樹的 mods，數值名稱在 js/squad-gear.js 的 STAT_MOD_NAMES）：
+  //   skillHealUp＝技能補血量多幾成、skillSootheUp＝技能降負荷量多幾成、buffTimeUp＝增益持續時間多幾成（0.3＝多 30%）
+  const me = TYPES[t.type] || {}, heal = (s.heal || 0) * (1 + (me.skillHealUp || 0)), soothe = (s.soothe || 0) * (1 + (me.skillSootheUp || 0)), time = (s.time || 0) * (1 + (me.buffTimeUp || 0));
   for (const o of targets) {
     if (s.heal) {
-      const before = o.hp; o.hp = Math.min(o.maxhp, o.hp + s.heal);
+      const before = o.hp; o.hp = Math.min(o.maxhp, o.hp + heal);
       if (o.hp - before >= 1) flashDmg('HP +' + Math.round(o.hp - before), o.x, o.y - 44, '#7ee08a');
     }
     if (s.soothe && !TYPES[o.type].guide) {
-      const before = o.taint || 0; o.taint = Math.max(0, before - s.soothe * (typeof equipSootheMul === 'function' ? equipSootheMul(t.type, o.type) : 1));   // 共感手環：嚮導、哨兵戴著都降更多
+      const before = o.taint || 0; o.taint = Math.max(0, before - soothe * (typeof equipSootheMul === 'function' ? equipSootheMul(t.type, o.type) : 1));   // 共感手環：嚮導、哨兵戴著都降更多
       if (s.wake && o.berserk) o.berserk = false;
       else if (o.berserk && o.taint < 60) o.berserk = false;
       if (before - o.taint >= 1) flashDmg('負荷 -' + Math.round(before - o.taint), o.x, o.y - 44, color);
@@ -48,7 +51,7 @@ function guideSkillFire(t, s) {
       o.skillBuffs = o.skillBuffs || {};
       for (const [k, v] of Object.entries(s.buff)) {
         const cur = o.skillBuffs[k];
-        o.skillBuffs[k] = { v: Math.max(v, cur && cur.left > 0 ? cur.v : 0), left: Math.max(s.time || 0, cur ? cur.left : 0) };   // 同一種增益不疊加，取比較好的
+        o.skillBuffs[k] = { v: Math.max(v, cur && cur.left > 0 ? cur.v : 0), left: Math.max(time, cur ? cur.left : 0) };   // 同一種增益不疊加，取比較好的
       }
     }
     if (typeof spawnSootheEffect === 'function') spawnSootheEffect(o.x, o.y - 8, sc, o);

@@ -18,6 +18,8 @@ const STAT_MOD_NAMES = {
   'aura.rate': { name: '疏導量', unit: '/秒' }, 'aura.r': { name: '疏導光環範圍', unit: ' 格' }, 'aura.heal': { name: '每次疏導回復' },
   ultDmgBonus: { name: '大招傷害', pct: true }, ultCdCut: { name: '大招冷卻減少', pct: true },
   spMax: { name: '嚮導 SP 上限' }, spCostCut: { name: '疏導少花的 SP', pct: true },   // 嚮導專用（js/guide-sp.js）
+  'parry.self': { name: '自己被打空的機率', pct: true }, knockback: { name: '擊退距離', unit: ' 格' }, aggroRange: { name: '發現敵人的距離', unit: ' 格' },
+  skillHealUp: { name: '嚮導技能補血量', pct: true }, skillSootheUp: { name: '嚮導技能降負荷量', pct: true }, buffTimeUp: { name: '嚮導增益持續時間', pct: true },   // 嚮導專用（js/guide-skills.js）
 };
 // mods → 顯示用的文字（例：攻擊力 +10%、射程 +0.5 格）
 function modsText(mods) {
