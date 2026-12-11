@@ -2322,7 +2322,7 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 #itemIntro { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: transparent; animation: item-intro-fade .18s ease-out; }
 #itemIntro.hidden { display: none; }
 .item-intro-card { width: min(340px, calc(100% - 32px)); padding: 22px 22px 18px; border: 1px solid rgba(255,212,121,.55); border-radius: 16px; text-align: center; color: #e8eef3;
-  background: rgba(0,0,0,.8); box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 20px 60px rgba(0,0,0,.6), 0 0 40px rgba(255,212,121,.15);
+  background: rgba(0,0,0,.9); box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 20px 60px rgba(0,0,0,.6), 0 0 40px rgba(255,212,121,.15);
   animation: item-intro-pop .32s cubic-bezier(.2,1.4,.4,1); font-family: "Microsoft JhengHei", sans-serif; }
 .item-intro-new { display: none; color: #ffd479; font-size: 12px; letter-spacing: .2em; }
 .item-intro-image { display: grid; place-items: center; width: 120px; height: 120px; margin: 4px auto 8px; border-radius: 16px; background: radial-gradient(circle at 50% 45%, rgba(255,212,121,.18), rgba(7,10,14,.5) 70%); }
