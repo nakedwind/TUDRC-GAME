@@ -2873,9 +2873,10 @@ function update(dt) {
     core.dead=true; breakCore(core);
     SFX.play('glassBreak3', .85, 'core-break-3'); SFX.play('glassBreak4', .85, 'core-break-4');   // 核心碎裂：兩種玻璃碎裂聲疊在一起
     const fsReward = typeof finalStageCoreReward === 'function' ? finalStageCoreReward(core) : null;   // 最終關卡：被打破的核心獎勵比較多、時間到自己碎掉的沒有（js/final-stage.js）
-    const coreReward = Math.round((fsReward != null ? fsReward : mrtExitsAllOpen() ? MRT_OPEN_CORE_REWARD : core.reward) * difficultyOf('crystals'));   // × 難度的結晶倍率   // 捷運入口解封了：核心只掉碎片（js/mrt-locks.js）
+    const coreReward = Math.round((fsReward != null ? fsReward : (typeof CORE_DROPS !== 'undefined' ? CORE_DROPS.shards : 100)) * difficultyOf('crystals'));   // × 難度的結晶倍率；一般核心固定 CORE_DROPS.shards 個（data/core-keys.js）
     if (G.battle) G.battle.cores++;
     if (coreReward > 0 && fsReward != null && typeof finalStageCoreLoot === 'function') finalStageCoreLoot(core, coreReward);   // 最終關卡：碎片掉在地上、自己收進背包，不跳提示
+    else if (coreReward > 0 && typeof finalStageCoreLoot === 'function') { finalStageCoreLoot(core, coreReward); systemNotice('異質核心已摧毀，噴出了 ' + coreReward + ' 個異質碎片'); }   // 碎片掉在地上，走過去撿（js/final-stage.js、js/ore.js）
     else if (coreReward > 0) { earnCrystals(coreReward); flash('核心摧毀 +'+coreReward+' 結晶',core.x,core.y,'#d69bff'); systemNotice('異質核心已摧毀，獲得 ' + coreReward + ' 結晶'); }
   }
   G.enemies = G.enemies.filter(e => !e.dead);

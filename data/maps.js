@@ -49165,6 +49165,9 @@ const BATTLE_MAPS = [
       "9,45"
     ],
     "coreCount": 1,
+    "coreKeys": {
+      "mode": "all"
+    },
     "monsterMix": [
       {
         "id": "slime",
@@ -65076,6 +65079,13 @@ const BATTLE_MAPS = [
       "28,81"
     ],
     "coreCount": 2,
+    "coreKeys": {
+      "mode": "boss",
+      "bosses": [
+        "elite",
+        "bigSlime"
+      ]
+    },
     "monsterMix": [
       {
         "id": "slime",
@@ -87237,6 +87247,13 @@ const BATTLE_MAPS = [
       "98,26"
     ],
     "coreCount": 1,
+    "coreKeys": {
+      "mode": "boss",
+      "bosses": [
+        "capKing",
+        "pearlElder"
+      ]
+    },
     "monsterMix": [
       {
         "id": "slime",
@@ -209087,6 +209104,12 @@ const BATTLE_MAPS = [
       "87,28"
     ],
     "coreCount": 2,
+    "coreKeys": {
+      "mode": "boss",
+      "bosses": [
+        "fishKing"
+      ]
+    },
     "monsterMix": [
       {
         "id": "slime",

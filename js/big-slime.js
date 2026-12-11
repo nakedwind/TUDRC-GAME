@@ -95,6 +95,7 @@ function seedBigSlime() {
   if (!core) return;
   const P = BIG_SLIME, x = core.x, y = core.y;
   core.hp = core.maxhp = core.lastHp = Math.round(P.coreHp * core.maxhp / CORE.hp);   // 照地圖難度的比例（seedCores 給的是 CORE.hp × 難度）
+  core.bossKind = 'bigSlime';   // 這顆核心是大史萊姆的（破掉時要不要掉異質鑰匙：data/core-keys.js）
   core.carried = true;   // carried：打不到、炸不到、阿瓦倫靠近也不會醒（js/game.js、js/anomalous-core.js）
   const e = createMonster(base, x, y, 'normal');
   e.bigSlime = true; e.eliteName = P.name;

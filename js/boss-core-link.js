@@ -24,19 +24,20 @@ function bossCoreGuards() {
     cores = cores.filter(c => c && !c.dead); bosses = bosses.filter(Boolean);
     if (!cores.length || (!bosses.length && o.alive == null)) return;   // 沒有 BOSS 本體時要明講 alive（葫蘆猴王還在牆後面撞牆）
     out.push({ bosses, cores, alive: o.alive ?? bosses.some(bclAlive), shield: !!o.shield, def: o.def !== false, name: o.name || '' });
+    if (o.kind) for (const c of cores) if (!c.bossKind) c.bossKind = o.kind;   // 記住這顆核心是哪種 BOSS 守的（破掉時要不要掉異質鑰匙：data/core-keys.js）
   };
   if (typeof G === 'undefined' || !G) return out;
   const enemies = G.enemies || [];
-  for (const e of enemies) if (e.elite && e.guardCore) add([e], [e.guardCore], { name: e.eliteName });   // 鳥頭大隊長（自己有護盾）
+  for (const e of enemies) if (e.elite && e.guardCore) add([e], [e.guardCore], { name: e.eliteName, kind: 'elite' });   // 鳥頭大隊長（自己有護盾）
   const ck = G.capKing;   // 大夯吉寶：還有大夯吉寶活著（含還躲在帽子裡的）就算（自己有護盾）
-  if (ck && !ck.over && ck.core) add(ck.bigs || [], [ck.core], { alive: typeof capKingBigsAlive === 'function' && (capKingBigsAlive(ck).length > 0 || (typeof capKingBigsHidden === 'function' && capKingBigsHidden(ck) > 0)) });
-  for (const e of [...enemies.filter(m => m.mothBoss), ...(G.mothBossAway || [])]) if (e.carryCore) add([e], [e.carryCore]);   // 人面蝶后（自己有護盾）
-  for (const rec of G.loofahQueens || []) add([rec.e], [rec.core]);   // 絲瓜女王（自己有護盾）
-  for (const e of (typeof mkKings === 'function' ? mkKings() : [])) if (e.mk) add([e], [e.mk.core]);   // 虱目魚王（自己有護盾）
-  if (G.poolBoss && G.poolBoss.e) add([G.poolBoss.e], [G.poolBoss.core], { shield: true });   // 池核 BOSS 巨大比基尼小丑魚
-  const fk = G.fishKing; if (fk && fk.e && !fk.done) add([fk.e], [fk.core], { shield: true });   // 魚頭王
-  for (const rec of G.bananaEmperors || []) add([rec.e], [rec.core], { shield: true });   // 金蕉皇帝
-  for (const e of enemies) if (e.pearlBoss && e.carryCore) add([e], [e.carryCore], { shield: true });   // 珍珠大童（抱著的時候本來就打不到）
+  if (ck && !ck.over && ck.core) add(ck.bigs || [], [ck.core], { kind: 'capKing', alive: typeof capKingBigsAlive === 'function' && (capKingBigsAlive(ck).length > 0 || (typeof capKingBigsHidden === 'function' && capKingBigsHidden(ck) > 0)) });
+  for (const e of [...enemies.filter(m => m.mothBoss), ...(G.mothBossAway || [])]) if (e.carryCore) add([e], [e.carryCore], { kind: 'mothBoss' });   // 人面蝶后（自己有護盾）
+  for (const rec of G.loofahQueens || []) add([rec.e], [rec.core], { kind: 'loofahQueen' });   // 絲瓜女王（自己有護盾）
+  for (const e of (typeof mkKings === 'function' ? mkKings() : [])) if (e.mk) add([e], [e.mk.core], { kind: 'milkfishKing' });   // 虱目魚王（自己有護盾）
+  if (G.poolBoss && G.poolBoss.e) add([G.poolBoss.e], [G.poolBoss.core], { shield: true, kind: 'poolBoss' });   // 池核 BOSS 巨大比基尼小丑魚
+  const fk = G.fishKing; if (fk && fk.e && !fk.done) add([fk.e], [fk.core], { shield: true, kind: 'fishKing' });   // 魚頭王
+  for (const rec of G.bananaEmperors || []) add([rec.e], [rec.core], { shield: true, kind: 'bananaEmperor' });   // 金蕉皇帝
+  for (const e of enemies) if (e.pearlBoss && e.carryCore) add([e], [e.carryCore], { shield: true, kind: 'pearlElder' });   // 珍珠大童（抱著的時候本來就打不到）
   const rk = G.ratKing;   // 花蓮老鼠王：全場的核心都是牠的護甲（防禦照 js/rat-king.js 的 ratKingDamageMul 算；核心有自己的「每次露出來最多被打幾成」）
   if (rk && rk.e && rk.phase !== 'dead') add([rk.e], G.cores || [], { def: false });
   else if (rk && rk.phase === 'rumble') add([], G.cores || [], { def: false, alive: true });   // 核心醒了、老鼠王還在鐵軌底下震動（還沒冒出來）：核心也打不破

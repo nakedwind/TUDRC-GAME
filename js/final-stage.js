@@ -131,6 +131,7 @@ function finalStageCoreReward(core) {
   return Math.round(core.reward * FINAL_STAGE.litReward);
 }
 // 核心被打破的獎勵：異質碎片掉在地上，跟打碎礦石一樣要走過去撿（js/ore.js 的 G.oreShards；不跳提示、不直接進背包）
+// 核心破掉時把碎片噴在地上（最終關卡和一般核心都用這個，js/game.js；撿的規則在 js/ore.js）
 function finalStageCoreLoot(core, amount) {
   G.oreShards = G.oreShards || [];
   const n = Math.max(1, Math.min(10, Math.ceil(amount / 40)));   // 碎片數：大約每 40 一塊，最多 10 塊

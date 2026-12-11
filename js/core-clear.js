@@ -1,9 +1,9 @@
 // ============================================================
 //  打破異質核心之後：掉異質鑰匙、結算、留下來清場、徹底控制
-//  ・每打破一個核心掉一把「異質鑰匙」（重要物品；之後拿來開捷運入口之類的地方）：
+//  ・異質鑰匙（開封鎖的捷運入口）預設不掉；地圖有設定（data/core-keys.js、地圖編輯器）的核心才掉一把：
 //    先從核心彈出來掉在地上發光，過 CORE_KEY_DROP.wait 秒自動收進背包（地上的鑰匙消失、跳出說明視窗）。
-//  ・這張地圖的捷運入口都解封了（不用再掉鑰匙）：只給異質碎片（js/mrt-locks.js 的 MRT_OPEN_CORE_REWARD），
-//    精神的鑰匙還沒拼好的話，再多掉一片精神的碎片（溫特篇的回憶碎片只從這裡拿）。
+//  ・沒掉異質鑰匙的核心改掉溫特的「精神的鑰匙」，整個遊戲累計掉滿 CORE_DROPS.spiritMax 把就不再掉。
+//  ・每顆核心破掉都噴出異質碎片在地上（CORE_DROPS.shards，js/game.js），走過去撿。
 //  ・這張地圖的核心全部打破：跳出結算畫面，可以「返回應變中心」或「留下來繼續探索」。
 //  ・核心全破、異質體也清光：畫面中間跳「已徹底控制」的大橫幅，記一次成就（fullControls）。
 //    留下來清光的話，過 resultDelay 秒再跳一次「已徹底控制」的結算畫面。
@@ -21,26 +21,33 @@ function coreDropImg(id) {
   return coreDropImgs[id];
 }
 
-// js/anomalous-core.js 的 breakCore 呼叫：鑰匙從核心彈出來，掉在地上
+// 精神的鑰匙已經從核心掉過幾把（會存進存檔，js/save.js）
+const coreKeyState = { spirit: 0 };
+// 這張地圖的異質鑰匙規則（地圖資料的 coreKeys，地圖編輯器設定；沒設＝不掉）
+function coreKeyRule() {
+  const r = typeof MAP !== 'undefined' && MAP && MAP.coreKeys;
+  return r && (r.mode === 'all' || r.mode === 'boss') ? r : null;
+}
+// 這顆核心破掉要不要掉異質鑰匙
+function coreDropsAnomalyKey(core) {
+  const r = coreKeyRule();
+  if (!r || mrtExitsAllOpen()) return false;   // 沒設定、或這張圖的捷運入口都解封了（不用再開門）
+  return r.mode === 'all' || (!!core.bossKind && (r.bosses || []).includes(core.bossKind));   // bossKind：js/boss-core-link.js 標的
+}
+// js/anomalous-core.js 的 breakCore 呼叫：異質鑰匙或精神的鑰匙從核心彈出來，掉在地上
 function coreKeyDrop(core) {
   const id = CORE_CLEAR.keyItem; if (typeof itemById !== 'function' || !itemById(id)) return;
-  if (mrtExitsAllOpen()) { coreRewardDrop(core); return; }   // 這張地圖的捷運入口都解封了：不用再掉鑰匙，改掉異質碎片（js/mrt-locks.js）
-  pushCoreDrop(id, core);
+  if (coreDropsAnomalyKey(core)) { pushCoreDrop(id, core); return; }
+  if (spiritShardWanted()) { pushCoreDrop(CORE_CLEAR.spiritKey, core); coreKeyState.spirit++; }   // 沒掉異質鑰匙：掉精神的鑰匙
 }
 function pushCoreDrop(id, core) {
   const a = Math.random() * Math.PI * 2, sp = 25 + Math.random() * 25;
   (G.coreKeyDrops = G.coreKeyDrops || []).push({ id, x: core.x, y: core.y + 4, z: 50, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .6, vz: 170, t: 0, spin: Math.random() * 6 });
 }
-// 不用掉鑰匙的時候（異質碎片在 js/game.js 給 MRT_OPEN_CORE_REWARD）：還沒有精神的鑰匙就直接掉精神的鑰匙
-// （以前是掉精神的碎片、3 片拼成鑰匙；2026-12-06 起直接掉鑰匙）
-function coreRewardDrop(core) {
-  if (spiritShardWanted()) pushCoreDrop(CORE_CLEAR.spiritKey, core);
-}
-// 還沒有精神的鑰匙、地上也沒有一把還沒收的：才掉
+// 精神的鑰匙還要不要掉：累計掉過的還沒滿 CORE_DROPS.spiritMax 把（data/core-keys.js）
 function spiritShardWanted() {
-  const id = CORE_CLEAR.spiritKey;
-  if (!itemById(id) || supplyInventory.get(id) > 0) return false;
-  return !(G.coreKeyDrops || []).some(d => d.id === id);
+  const max = typeof CORE_DROPS !== 'undefined' ? CORE_DROPS.spiritMax : 5;
+  return !!itemById(CORE_CLEAR.spiritKey) && coreKeyState.spirit < max;
 }
 // 每幀（game.js 的 update 呼叫）：拋物線落地、彈一下；時間到就收進背包
 function updateCoreKeyDrops(dt) {

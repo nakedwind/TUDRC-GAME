@@ -40,7 +40,7 @@ let mrtAddedWalls = new Set();   // 這裡加進固定牆的格子（G 會整個
 // 只擋 2 樓的人；一般牆只擋 1 樓，放在那裡 2 樓的人會直接走過去、底下 1 樓的人反而被擋
 let mrtAdded2F = new Set();
 const mrtLockOn2F = l => typeof hasFloors !== 'undefined' && hasFloors && typeof stampOn2F === 'function' && stampOn2F(l.stamp);
-// 這張地圖有封鎖的入口，而且全部解封了（解封是永久的）：之後打破核心不再掉異質鑰匙，只掉 MRT_OPEN_CORE_REWARD 異質碎片
+// 這張地圖有封鎖的入口，而且全部解封了（解封是永久的）：之後打破核心不再掉異質鑰匙（js/core-clear.js）；MRT_OPEN_CORE_REWARD 現在沒用到了（碎片改成 data/core-keys.js 的 CORE_DROPS.shards）
 const MRT_OPEN_CORE_REWARD = 350;
 function mrtExitsAllOpen() {
   const exits = ((G && G.mrtLocks) || []).filter(l => l.cfg.kind === 'exit');

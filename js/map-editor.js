@@ -531,6 +531,10 @@ function fixMap(m) {
   if (Array.isArray(m.solid2) && m.solid2.length) m.solid2 = [...new Set(m.solid2)]; else delete m.solid2;
   if (Array.isArray(m.track) && m.track.length) m.track = [...new Set(m.track)]; else delete m.track;   // 🛤️ 軌道（js/mrt-track.js）
   if (typeof MapLevels !== 'undefined') MapLevels.normalize(m);   // 🏢 樓層資料：陸橋（bridge）一定在 2 樓地面上、不是出入口；舊的 only2 換成 bridge（js/map-levels.js）
+  // 異質鑰匙規則（data/core-keys.js）：沒設＝不掉；all＝每顆核心都掉；boss＝勾選的 BOSS 守的核心才掉
+  if (m.coreKeys && m.coreKeys.mode === 'all') m.coreKeys = { mode: 'all' };
+  else if (m.coreKeys && m.coreKeys.mode === 'boss') m.coreKeys = { mode: 'boss', bosses: [...new Set((m.coreKeys.bosses || []).filter(b => typeof CORE_KEY_BOSSES === 'undefined' || CORE_KEY_BOSSES[b]))] };
+  else delete m.coreKeys;
   m.coreCount = m.coreCount != null && Number.isFinite(Number(m.coreCount))
     ? Math.max(1, Math.min(20, Math.floor(Number(m.coreCount))))
     : Math.max(1, Math.min(20, Math.floor(Number(m.difficulty) || 1)));
@@ -4397,6 +4401,7 @@ function loadRules() {
   const deepSpeedField = document.getElementById('f_deepWaterSpeed');
   if (deepSpeedField) deepSpeedField.value = m.deepWaterSpeed ?? '';
   document.getElementById('f_coreCount').value = m.coreCount;
+  fillCoreKeysField(m);
   if (document.getElementById('f_difficulty')) document.getElementById('f_difficulty').value = Math.max(1, Math.min(5, Math.floor(Number(m.difficulty) || 1)));   // 核心難度：沒設定過＝1
   RULE_FIELDS.forEach(k => { document.getElementById('f_' + k).value = m.rules[k]; });
   const fund = typeof REWARDS_DATA !== 'undefined' && REWARDS_DATA.entryFunds ? REWARDS_DATA.entryFunds[m.id] : null;
@@ -4652,6 +4657,31 @@ if (fogField) fogField.addEventListener('change', e => {
   setStatus(e.target.value === 'heavy' ? '這張地圖會起濃霧' : e.target.value === 'light' ? '這張地圖會起薄霧' : '這張地圖沒有霧了', '#8fd3ff');
 });
 RULE_FIELDS.filter(k => k !== 'money').forEach(k => { document.getElementById('f_' + k).addEventListener('input', e => { const v = parseFloat(e.target.value); curMap().rules[k] = isNaN(v) ? 0 : v; saveMaps(); }); });
+// ---- 異質鑰匙：這張圖哪些核心會掉（data/core-keys.js）----
+function fillCoreKeysField(m) {
+  const sel = document.getElementById('f_coreKeys'), box = document.getElementById('f_coreKeyBosses');
+  if (!sel || !box) return;
+  const r = m.coreKeys || {};
+  sel.value = r.mode === 'all' || r.mode === 'boss' ? r.mode : 'none';
+  box.replaceChildren();
+  box.style.display = sel.value === 'boss' ? '' : 'none';
+  for (const [id, name] of Object.entries(typeof CORE_KEY_BOSSES !== 'undefined' ? CORE_KEY_BOSSES : {})) {
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = (r.bosses || []).includes(id);
+    cb.addEventListener('change', () => {
+      pushUndo(); const cur = curMap(), list = new Set((cur.coreKeys && cur.coreKeys.bosses) || []);
+      if (cb.checked) list.add(id); else list.delete(id);
+      cur.coreKeys = { mode: 'boss', bosses: [...list] }; saveMaps();
+    });
+    const lab = document.createElement('label'); lab.className = 'check'; lab.append(cb, ' ' + name); box.append(lab);
+  }
+}
+document.getElementById('f_coreKeys').addEventListener('change', e => {
+  pushUndo(); const m = curMap(), v = e.target.value;
+  if (v === 'all') m.coreKeys = { mode: 'all' };
+  else if (v === 'boss') m.coreKeys = { mode: 'boss', bosses: (m.coreKeys && m.coreKeys.bosses) || [] };
+  else delete m.coreKeys;
+  saveMaps(); fillCoreKeysField(m);
+});
 document.getElementById('f_coreCount').addEventListener('change', e => {
   const count = Math.max(1, Math.min(20, Math.floor(Number(e.target.value) || 1)));
   pushUndo(); curMap().coreCount = count; e.target.value = count;
