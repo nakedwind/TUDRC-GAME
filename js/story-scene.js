@@ -2038,12 +2038,18 @@ const StoryScene = (() => {
     const mirror = a.dir === 'right' && CARRY_MIRROR.some(f => String(a.carry).endsWith(f)) && readyImage(held);
     if (mirror) { ctx.save(); ctx.scale(-1, 1); }
     const flipX = mirror ? -1 : 1;
+    // carryFlipY：拿著的東西上下翻轉（角色欄位，例如溫特拿指虎）：以那張圖自己的中心點翻，位置不變
+    const flipY = a.carryFlipY && readyImage(held);
+    const drawHeld = (x, y, w, h) => {
+      if (!flipY) return ctx.drawImage(held, x, y, w, h);
+      ctx.save(); ctx.translate(0, y + h / 2); ctx.scale(1, -1); ctx.drawImage(held, x, -h / 2, w, h); ctx.restore();
+    };
     if (small) {   // 小道具（紅豆餅、紙袋…）：照原圖大小拿在手邊，位置跟劇情（改）的「手上」一樣（js/story-kai.js 的 HOLD_AT）
       const k = size / 64, [dx, dy] = HAND_AT[a.dir] || HAND_AT.front, hw = held.naturalWidth * k, hh = held.naturalHeight * k;
-      ctx.drawImage(held, Math.round(flipX * (dx + sitDx + sideDx) * k - hw / 2), Math.round(size / 2 - 18 + (dy + (Number(a.carryDy) || 0) + sideDy) * k - hh / 2), hw, hh);   // 畫布原點在身體中間，腳底在 size/2-18 的地方
+      drawHeld(Math.round(flipX * (dx + sitDx + sideDx) * k - hw / 2), Math.round(size / 2 - 18 + (dy + (Number(a.carryDy) || 0) + sideDy) * k - hh / 2), hw, hh);   // 畫布原點在身體中間，腳底在 size/2-18 的地方
     } else if (readyImage(held)) {
       const k = size / 64 * Math.min(1, 24 / Math.max(held.naturalWidth, held.naturalHeight)), hw = held.naturalWidth * k, hh = held.naturalHeight * k;   // 太大的圖（急救包）縮到手拿得住
-      ctx.drawImage(held, Math.round(-hw / 2 + flipX * ((a.dir === 'left' ? -6 : a.dir === 'right' ? 6 : 0) * k + sitDx + sideDx * size / 64)), Math.round(size * .14 + (Number(a.carryDy) || 0) + sideDy * size / 64), hw, hh);   // carryDy：拿著的東西往上（負）／往下（正）幾像素
+      drawHeld(Math.round(-hw / 2 + flipX * ((a.dir === 'left' ? -6 : a.dir === 'right' ? 6 : 0) * k + sitDx + sideDx * size / 64)), Math.round(size * .14 + (Number(a.carryDy) || 0) + sideDy * size / 64), hw, hh);   // carryDy：拿著的東西往上（負）／往下（正）幾像素
     }
     if (mirror) ctx.restore();
     ctx.restore();

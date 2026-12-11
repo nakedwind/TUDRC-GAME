@@ -863,6 +863,7 @@ function renderObj() {
       ac.steam && field('熱氣往上／往下幾像素（負＝往上）', num(ac, 'steamDy', { optional: true, step: 1, placeholder: '0' })),
       field('一開始手上拿著（圖片，例如遺物箱；空白＝沒拿東西）', txt(ac, 'carry', { optional: true, placeholder: 'images/回憶場景/relics.png' })),
       field('坐著時拿著的東西往左／往右幾像素（負＝往左；站起來就回原位）', num(ac, 'carrySitDx', { optional: true, step: 1, placeholder: '0' })),
+      field('拿著的東西上下翻轉', chk(ac, 'carryFlipY', '上下翻轉（例如溫特拿指虎）')),
       field('拿著的東西往上／往下幾像素（負＝往上）', num(ac, 'carryDy', { optional: true, step: 1, placeholder: '0' })),
       field('側面拿東西時往前／往身體幾像素（負＝往身體；面向左右會自動對調）', num(ac, 'carrySideDx', { optional: true, step: 1, placeholder: '0' })),
       field('側面拿東西時往上／往下幾像素（負＝往上）', num(ac, 'carrySideDy', { optional: true, step: 1, placeholder: '0' })),

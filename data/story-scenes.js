@@ -4165,7 +4165,7 @@ const STORY_SCENES = {
     "cameras": { "走廊": [50.5, 11, 2.8], "對峙": [49.1, 11, 3.2], "全景": [48.7, 11.2, 2.8], "事後": [50.8, 11.2, 3.4] },
     "portraits": { "溫特": "winter_A", "雷德": "red_A", "可疑的哨兵": "mobbab_C" },
     "actors": [
-      { "id": "winter", "sprite": "winter_A", "name": "溫特", "at": [55.5, 11.4], "dir": "left", "speed": 48 },
+      { "id": "winter", "sprite": "winter_A", "name": "溫特", "at": [55.5, 11.4], "dir": "left", "speed": 48, "carryFlipY": true },
       { "id": "stalker", "sprite": "mobbab_C", "name": "可疑的哨兵", "at": [59, 11.4], "dir": "left", "speed": 48, "hidden": true },
       { "id": "stalkerDown", "image": "images/character/mobbab_C/mobbabC_down-blood.png", "name": "可疑的哨兵", "at": [52.5, 12.3], "hidden": true },
       { "id": "red", "sprite": "red_A", "name": "雷德", "at": [50.9, 12.1], "dir": "left", "hidden": true },
