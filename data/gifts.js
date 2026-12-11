@@ -29,6 +29,9 @@ const GIFT_COOLDOWN = 300;   // 送一次禮後，要等幾秒才能再送給同
 // 找他說話的「平常說話」分階段：好感度 talk2 以上說「平常說話・第二階段」、talk3 以上說「第三階段」（台詞在對話編輯器）
 //   newChance：升階後有多少機率說「目前這一階段」的台詞（0.7＝70%），其他時候混著說以前階段的；沒寫台詞的階段會跳過
 const FAVOR_TALK_TIERS = { talk2: 35, talk3: 75, newChance: 0.7 };
+// 好感度解鎖技能：技能樹右下角的兩格輔助技能，好感度到這個點數才解鎖（解鎖後一樣要花異質碎片培養）；解鎖時右上角跳提示卡
+//   aux-1＝輔助技能 1、aux-2＝輔助技能 2
+const FAVOR_SKILL_UNLOCK = {"aux-1":50,"aux-2":100};
 // 每種反應加幾點好感
 const GIFT_POINTS = { love: 10, like: 6, normal: 3, dislike: -2 };
 const GIFT_REACTION = {

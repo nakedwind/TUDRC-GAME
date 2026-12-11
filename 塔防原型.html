@@ -34,7 +34,7 @@
 <script src="js/tab-key.js?v=tab-20261022"></script>   <!-- Tab 鍵只用來開關 T-Pad：最先載入，擋掉瀏覽器的「Tab 切換焦點」 -->
 <script src="js/new-game.js?v=blog-20261201"></script>
 <!-- 樣式（畫面外觀）放在獨立檔案 -->
-<link rel="stylesheet" href="css/style.css?v=mealpop1-20261211">
+<link rel="stylesheet" href="css/style.css?v=skillcard1-20261211">
 <link rel="stylesheet" href="css/tpad-map.css?v=detmap-20261204">   <!-- T-Pad「地圖」App（js/tpad-map.js） -->
 <link rel="stylesheet" href="css/ui-feedback.css">
 <link rel="stylesheet" href="css/level-up-fx.css?v=lvfx2-20261102">   <!-- 升級特效（js/level-up-fx.js） -->
@@ -293,7 +293,7 @@
   <script src="js/level-up-fx.js?v=lvfx-20261102"></script>   <!-- 升級特效：開發、升級、製作、學技能的光效＋音效 -->
 
   <script src="data/characters.js?v=redult5-20261203"></script>  <!-- 集中管理所有角色 -->
-  <script src="data/gifts.js?v=favor8-20261211"></script>   <!-- 送禮：角色喜好、台詞、好感度等級 -->
+  <script src="data/gifts.js?v=skillunlock1-20261211"></script>   <!-- 送禮：角色喜好、台詞、好感度等級 -->
   <script src="data/items.js?v=favor8-20261211"></script>   <!-- 背包物品分類與其他物品 -->
   <script src="data/supplies.js?v=seekbase1-20261207"></script>   <!-- 溫特可購買、使用的個人補給 -->
   <script src="data/chickens.js?v=egg10-20261117"></script>   <!-- 森林的雞、鳥巢、雞蛋：數值設定 -->
@@ -365,7 +365,7 @@
   <script src="data/skills.js?v=skilltree-20261022"></script>   <!-- 技能樹資料 -->
   <script>document.write('<script src="data/squad-skills.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 技能樹內容（Y102隊員裝備／技能編輯器匯出）；每次都讀最新的 -->
   <script src="data/guide-skills.js?v=range5-20261122"></script>   <!-- 嚮導技能樹：技能內容與數值（必須在 js/skills.js 之前） -->
-  <script src="js/skills.js?v=say-20261106"></script>   <!-- 技能樹：12 格、花碎片學技能 -->
+  <script src="js/skills.js?v=skillunlock1-20261211"></script>   <!-- 技能樹：12 格、花碎片學技能 -->
   <script src="js/anomalous-core.js?v=seekbase1-20261207"></script> <!-- 異質核心：沉睡／甦醒／兩階段召喚／碎裂 -->
   <script src="js/core-frenzy.js?v=bigslime-20261207"></script>   <!-- 核心甦醒：異質體狂暴化、燈光變紅、BOSS 血條 -->
   <script src="js/combat-feel.js?v=20261207slime2"></script> <!-- 9b. 戰鬥表演：史萊姆變體、受擊回饋、死亡表演 -->
@@ -440,7 +440,7 @@
   <script>document.write('<script src="data/squad-gear.js?t=' + Date.now() + '"><\/script>');</script>   <!-- Y102隊員裝備資料（Y102隊員裝備／技能編輯器匯出） -->
   <script src="js/squad-gear.js?v=taintregen-20261203"></script>   <!-- Y102隊員裝備：買、穿、數值（必須在 backpack、skills 之後、save 之前） -->
   <script src="js/favor-bonus.js?v=favor6-20261211"></script> <!-- 9l0. 好感度等級的出勤加成（好感編輯器也用這份） -->
-  <script src="js/gifts.js?v=favor8-20261211"></script> <!-- 9l. 送禮與好感度 -->
+  <script src="js/gifts.js?v=skillunlock1-20261211"></script> <!-- 9l. 送禮與好感度 -->
   <script src="data/costumes.js?v=misc-20261125"></script> <!-- 服裝資料：skin、配件 -->
   <script src="data/costume-placement.js?v=bday-20261108"></script> <!-- 配件戴在每個角色身上的位置（服裝編輯器匯出） -->
   <script src="js/costume-draw.js?v=dismantle-20261109"></script> <!-- 配件怎麼畫（和服裝編輯器共用） -->
@@ -467,7 +467,7 @@
   <script src="js/first-hints.js?v=partynoah-20261206"></script> <!-- 首次遊玩：基地裡諾亞、置物櫃、衣櫃、防具箱頭上飄提示，用過就不再出現 -->
   <script src="js/missions.js?v=reward1-20261211"></script> <!-- 9l3. 任務流程：作戰桌、返回應變中心、通訊員報告 -->
   <script src="js/quests.js?v=favor8-20261211"></script> <!-- 9l4. 支線任務：委託、回憶任務（作戰桌的支線分頁） -->
-  <script src="js/task-card.js?v=reward1-20261211"></script> <!-- 承接任務資訊卡：接到主線任務／支線指令後右邊跳卡，點了打開作戰桌 -->
+  <script src="js/task-card.js?v=skillcard2-20261211"></script> <!-- 承接任務資訊卡：接到主線任務／支線指令後右邊跳卡，點了打開作戰桌 -->
   <script src="js/save.js?v=corekey1-20261211"></script> <!-- 9k. 存檔、設定選單 -->
   <script src="js/boss-music.js?v=20261207slime4"></script> <!-- 9k1. BOSS 音樂：鳥頭大隊長追玩家、異質核心甦醒時淡入，結束淡出 -->
   <script src="js/ambience.js?v=fend1-20261206"></script> <!-- 9k2. 環境背景音：Y 區地圖循環播放白噪音、忽大忽小 -->
@@ -497,7 +497,7 @@
   <script src="js/under-map.js?v=bosslag-20261125"></script>   <!-- 地圖底下透出另一張地圖：壓暗、模糊後畫在黑色的地方 -->
   <script>document.write('<script src="data/ui-layout.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 遊戲畫面 UI 的位置、大小（UI編輯器匯出）；每次都讀最新的，存完不用清快取 -->
   <script src="js/fund-card.js?v=fundcard2-20261115"></script>   <!-- 作戰經費提示卡：第一次到達戰鬥地圖時右邊跳卡 -->
-  <script src="js/ui-layout.js?v=reward1-20261211"></script>   <!-- 套用上面的 UI 版面 -->
+  <script src="js/ui-layout.js?v=skillcard1-20261211"></script>   <!-- 套用上面的 UI 版面 -->
   <script src="js/save-restore.js?v=restore2-20261114"></script>   <!-- 設定→存檔：匯出／匯入存檔、找回進度 -->
   <script src="js/boss-core-link.js?v=corekey1-20261211"></script>   <!-- BOSS 守護的核心：BOSS 活著打不破、核心護盾、核心血越低 BOSS 越脆（在各 BOSS 之後、game.js 之前） -->
   <script src="js/game.js?v=corekey1-20261211"></script>         <!-- 10. 遊戲主邏輯（啟動遊戲，必須最後） -->
@@ -533,7 +533,7 @@
   <script src="js/final-ending.js?v=car70-20261208"></script>   <!-- 結局：搭上列車後的車廂（跑工作人員名單、隊員閒聊）→ 回應變中心艾德林說話 → 成就 → 感謝視窗（必須在 game.js、missions.js 之後） -->
   <script src="js/practice.js?v=helmetbat-20261126"></script>   <!-- B-1 訓練室：練習模式（塔納、沙包） -->
   <script src="data/party.js?v=party18-20261204"></script>   <!-- 慶功宴設定：菜單、時間、台詞 -->
-  <script src="js/party.js?v=party26-20261204"></script>   <!-- 慶功宴：食堂出餐小遊戲 -->
+  <script src="js/party.js?v=skillunlock1-20261211"></script>   <!-- 慶功宴：食堂出餐小遊戲 -->
   <script src="js/defeat-aid.js?v=defeataid-20261102"></script>   <!-- 連續失利補助：同一區連續兩次全滅，撥款 $10,000 -->
   <script src="js/difficulty.js?v=difficulty2-20261127"></script>   <!-- 三段難度：開新遊戲選難度、簡單難度原地復活（要在 defeat-aid.js 之後） -->
   <script src="js/channel-actions.js?v=firstaid-area-20261129"></script>   <!-- 疏導、急救、包紮：站定跑進度條 -->
@@ -546,6 +546,6 @@
   <script src="js/tpad.js?v=tpadsave1-20261210"></script>   <!-- 📱 T-Pad：隊員、任務、成就、怪物圖鑑…（按 Tab）；出勤配置請到作戰桌 -->
   <script src="js/base-minimap.js?v=mmdrag-20261109"></script>   <!-- 基地右下角小地圖：目前樓層＋溫特位置；按鈕打開 T-Pad 地圖、收起（必須在 tpad-map.js、tpad.js 之後） -->
   <script>document.write('<script src="data/squad-layout.js?t=' + Date.now() + '"><\/script>');</script>   <!-- Y102隊員頁的版面（Y102隊員裝備／技能編輯器匯出） -->
-  <script src="js/squad-page.js?v=favor4-20261211"></script>   <!-- T-Pad「Y102隊員」頁：技能樹頁、裝備頁（必須在 tpad.js 之後） -->
+  <script src="js/squad-page.js?v=skillunlock2-20261211"></script>   <!-- T-Pad「Y102隊員」頁：技能樹頁、裝備頁（必須在 tpad.js 之後） -->
 </body>
 </html>

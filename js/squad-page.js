@@ -202,7 +202,19 @@ function squadSkillHtml(actor, safe) {
   const auto = node.active && typeof guideActiveTexts === 'function' ? guideActiveTexts(node.active) : null;
   const icon = node.icon || skillGroupIcon(type, lay.group), effect = node.effect || (auto ? auto.effect : typeof modsText === 'function' ? modsText(node.mods) : '');
   const note = node.note || (auto ? auto.note : '');
-  if (state === 'locked') {
+  if (state === 'locked' && !favorSkillReady(type, sel)) {
+    // 好感度解鎖的技能（輔助技能）：說要跟誰的好感度到哪一級；{name}＝技能、{member}＝隊員、{level}＝等級名稱、{need}＝要幾點、{now}＝現在幾點
+    const fNeed = favorSkillNeed(type, sel), fNow = typeof favorPoints !== 'undefined' ? favorPoints[type] || 0 : 0;
+    const fLv = typeof favorLevelsOf === 'function' ? favorLevelsOf(type).filter(l => l.need <= fNeed).pop() : null;
+    sqLockHintKey = 'text.lockHintFavor';
+    const def = '「{name}」需要和{member}的好感度\n達到「{level}」才能解鎖（目前 {now}/{need}）';
+    const t = sqT('text.lockHintFavor', def), hint = (t.includes('{name}') ? t : sqEsc(def).replace(/\n/g, '<br>'))
+      .replace(/\{(name|member|level|need|now)\}/g, (_, k) => k === 'name' ? sqEsc(node.name) : k === 'member' ? sqEsc((TYPES[type] || {}).name || type) : k === 'level' ? sqEsc(fLv ? fLv.name : '') : k === 'need' ? fNeed : fNow);
+    h += '<section class="sq-info locked" data-sq="panel.skillInfo"><div class="sq-locked" data-sq="box.locked">' +
+      '<span class="sq-lock-icon" data-sq="box.lockIcon" data-sq-center><img data-sq="img.lockIcon" src="images/ui/skill-lock.svg" alt="未解鎖"></span>' +
+      '<p class="sq-lock-hint" data-sq="text.lockHint">' + hint + '</p>' +
+      '<p class="sq-lock-desc" data-sq="text.lockDesc">' + [effect ? sqEsc(effect) : '', note ? sqEsc(note).replace(/\n/g, '<br>') : ''].filter(Boolean).join('<br>') + '</p></div></section>';
+  } else if (state === 'locked') {
     const req = skillNodeOf(type, lay.req), need = lay.req && !hasSkill(type, lay.req) ? null : (lay.reqAny || []).filter(id => !hasSkill(type, id)).map(id => '「' + sqEsc(skillNodeOf(type, id).name) + '」');
     // 條件提示是可以在編輯器改的範本：{name}＝這格技能、{req}＝要先學的技能、{reqs}＝還沒學的那幾個（用「或」連起來）
     sqLockHintKey = need && need.length ? 'text.lockHintAny' : 'text.lockHint';
@@ -592,6 +604,7 @@ if (/[?&]squadedit=1(&|$)/.test(location.search)) (() => {
     const scope = k.startsWith('intro:') ? '只改「' + ((TYPES[k.slice(6)] || (typeof CHARACTERS !== 'undefined' && CHARACTERS[k.slice(6)]) || {}).name || k.slice(6)) + '」在 Y102隊員頁的簡介（每位隊員各自一段；選隊員畫面的簡介不受影響）' :
       k.startsWith('skillTag:') ? '所有隊員的這一格（' + k.slice(9) + '）共用這個字' :
       k === 'text.lockHint' ? '所有隊員共用。{name}＝這格技能的名稱、{req}＝要先學會的技能' :
+      k === 'text.lockHintFavor' ? '所有隊員共用（要好感度解鎖的輔助技能）。{name}＝這格技能、{member}＝隊員名字、{level}＝要到的好感度等級、{need}＝要幾點、{now}＝現在幾點' :
       k === 'text.lockHintAny' ? '所有隊員共用（前面的技能學會其中一個就能學的格子）。{name}＝這格技能的名稱、{reqs}＝還沒學的那幾個技能（自動用「或」連起來）' : '所有隊員共用這個字';
     return { store: 'texts', k, value: (SQUAD_LAYOUT.texts || {})[k] || '', original: SQ_TEXT_DEFAULT[k], scope };
   }

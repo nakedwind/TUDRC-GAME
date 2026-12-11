@@ -903,7 +903,11 @@ function partyFinish(early) {   // early＝按「提早結束」中途散場（�
   if (party.stage !== 'play') return;
   party.stage = 'result'; partyClosePicker();
   const fans = party.guests.filter(g => g.served);
-  if (typeof favorPoints !== 'undefined') for (const g of fans) favorPoints[g.id] = Math.max(0, (favorPoints[g.id] || 0) + PARTY.favorPerGuest);
+  if (typeof favorPoints !== 'undefined') for (const g of fans) {
+    const before = favorPoints[g.id] || 0;
+    favorPoints[g.id] = Math.max(0, before + PARTY.favorPerGuest);
+    if (typeof favorSkillUnlockCheck === 'function') favorSkillUnlockCheck(g.id, before, favorPoints[g.id]);   // 好感度跨過門檻：輔助技能解鎖，右上角跳提示卡
+  }
   const S = party.stats, moods = partyMoods();
   if (typeof addStat === 'function' && moods.every(m => m.mood >= PARTY.mood.high)) addStat('partyAllHappy');   // 成就：全場都滿意
   const fund = partyPayFund(moods, early);

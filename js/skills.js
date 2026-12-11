@@ -4,7 +4,7 @@
      ② 普通技能 Lv2（trait-2）＝特性更強
      ③ 從 Lv2 往右分三條：A 系列－生存（上排 2 格）、核心技能（中排 3 格）→ 終極核心大招、B 系列－攻擊（下排 2 格）
         核心技能第 1 格：A1、B1 要先學其中一個（技能樹上的兩條斜線）
-     ④ 輔助技能 2 個（永久被動，學會 Lv2 之後就能學，各自獨立）
+     ④ 輔助技能 2 個（永久被動，各自獨立）：跟這位隊員的好感度到了才解鎖（data/gifts.js 的 FAVOR_SKILL_UNLOCK），解鎖後右上角跳提示卡
    技能內容：data/squad-skills.js（「Y102隊員裝備／技能編輯器」存的）；那邊沒寫的，從 data/skills.js（舊版技能資料）自動換算。
    學會的技能存在 training.skills（js/progression.js）：{ 隊員: [技能 id…] }。學會後把 mods 套到 TYPES 上；隊員裝備（js/squad-gear.js）的數值也在這裡一起套。
    效果 mods：path＝數值名稱（dmg 攻擊、rate 攻速、hp 血量、range 射程、defense 防禦、accuracy 命中、walkSpeed 移動速度…），mul＝乘、add＝加
@@ -18,7 +18,8 @@ const SKILL_LAYOUT = [
   { id: 'core-1', group: 'core', req: null, reqAny: ['a-1', 'b-1'], tag: '核心技能' }, { id: 'core-2', group: 'core', req: 'core-1', tag: '核心技能' }, { id: 'core-3', group: 'core', req: 'core-2', tag: '核心技能' },
   { id: 'ult', group: 'ult', req: 'core-3', tag: '終極核心大招' },
   { id: 'b-1', group: 'b', req: 'trait-2', tag: 'B 系列－攻擊' }, { id: 'b-2', group: 'b', req: 'b-1', tag: 'B 系列－攻擊' },
-  { id: 'aux-1', group: 'aux', req: 'trait-2', tag: '輔助技能（永久被動）' }, { id: 'aux-2', group: 'aux', req: 'trait-2', tag: '輔助技能（永久被動）' },
+  // 輔助技能（右下角兩格）：不用先學別的技能，改成「好感度到了才解鎖」（門檻在 data/gifts.js 的 FAVOR_SKILL_UNLOCK，💗 好感編輯器改）
+  { id: 'aux-1', group: 'aux', req: null, tag: '輔助技能（永久被動）' }, { id: 'aux-2', group: 'aux', req: null, tag: '輔助技能（永久被動）' },
 ];
 // 嚮導（艾德林、克莉思、塔納）的技能樹比較小，免得嚮導跟哨兵一樣強：
 //   拿掉 A2、B2、核心技能 2、3 → 剩 8 格；大招直接接在核心技能 1 後面
@@ -114,7 +115,25 @@ function skillStateOf(type, id) {
   const lay = skillLayoutOf(id, type); if (!lay) return 'locked';
   if (lay.req && !hasSkill(type, lay.req)) return 'locked';   // 前面那一格還沒學
   if (lay.reqAny && !lay.reqAny.some(id => hasSkill(type, id))) return 'locked';   // 斜線的那幾格一個都還沒學
+  if (!favorSkillReady(type, id)) return 'locked';   // 好感度還不夠（輔助技能）
   return 'open';
+}
+// ---- 好感度解鎖的技能格（data/gifts.js 的 FAVOR_SKILL_UNLOCK：技能格 id → 好感度要幾點）----
+// 回傳這格要幾點好感度；null＝這格不看好感度
+function favorSkillNeed(type, id) {
+  const map = typeof FAVOR_SKILL_UNLOCK !== 'undefined' ? FAVOR_SKILL_UNLOCK : null;
+  if (!map || map[id] == null || isDogTree(type)) return null;
+  return Math.max(0, Number(map[id]) || 0);
+}
+// 好感度夠了沒（沒設門檻的格子一律算夠）
+function favorSkillReady(type, id) {
+  const need = favorSkillNeed(type, id); if (need == null) return true;
+  return (typeof favorPoints !== 'undefined' ? favorPoints[type] || 0 : 0) >= need;
+}
+// 好感度從 before 點變成 after 點時，這位隊員剛好解鎖了哪幾格（右上角提示卡用，js/task-card.js）
+function favorSkillsUnlockedBetween(type, before, after) {
+  if (!skillTreeOpen(type)) return [];
+  return skillLayoutFor(type).filter(n => { const need = favorSkillNeed(type, n.id); return need != null && need > 0 && before < need && after >= need; }).map(n => n.id);
 }
 const skillLearnedCount = type => skillLayoutFor(type).filter(n => hasSkill(type, n.id)).length;
 

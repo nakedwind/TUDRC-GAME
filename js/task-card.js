@@ -6,7 +6,8 @@
    ・位置、大小、文字大小：UI編輯器（js/ui-layout.js 的 questCard），編輯器裡會一直擺一張範例卡方便調整。
    ・文字改這裡的 TASK_CARD。
    ・同一個檔案也管「獲得獎勵」卡（#rewardCard）：艾德林報告 BOSS 獎金、區域控制獎勵、支線完成獎勵時先記下來（rewardCardQueue），
-     對話框關掉才跟任務卡一起跳；獎勵卡在上、任務卡在下，兩張疊在右上角的同一欄（#rightCardStack），不會互相蓋住。 */
+     對話框關掉才跟任務卡一起跳；獎勵卡在上、任務卡在下，兩張疊在右上角的同一欄（#rightCardStack），不會互相蓋住。
+   ・還有「技能已解鎖」卡（#skillUnlockCard）：好感度到了、輔助技能解鎖時跳（js/gifts.js 的 favorSkillUnlockCheck 呼叫 skillUnlockCardQueue），排在獎勵卡和任務卡中間。 */
 const TASK_CARD = {
   title: { main: '承接主線任務', side: '承接支線指令', both: '承接新任務' },
   note: { main: '點這張卡打開作戰桌', side: '點這張卡打開作戰桌的「支線」頁' },   // 最下面的小字（照第一張是主線還是支線）
@@ -17,6 +18,7 @@ let taskCardEl = null, taskCardTimer = 0, taskCardPinned = false, taskCardList =
 function taskCardQueue(entry) { taskCardWaiting.push(entry); }
 function taskCardFlush() {
   if (rewardCardWaiting.length) { const r = rewardCardWaiting; rewardCardWaiting = []; showRewardCard(r); }
+  if (skillCardWaiting.length) { const r = skillCardWaiting; skillCardWaiting = []; showSkillUnlockCard(r); }
   if (!taskCardWaiting.length) return;
   const list = taskCardWaiting; taskCardWaiting = [];
   showTaskCard(list);
@@ -136,11 +138,82 @@ function hideRewardCard() {
   rewardCardTimer = setTimeout(() => rewardCardEl.classList.add('hidden'), 350);
 }
 
+// ---- 「技能已解鎖」卡（好感度到了，技能樹右下角的輔助技能解鎖）----
+// entry：{ type：隊員 id, skill：技能格 id（aux-1／aux-2）}
+// 對話框開著（送禮的時候）先記下來，對話框關掉才跟其他卡一起跳；沒開對話框（例如慶功宴結算）就馬上跳
+// 點卡片：打開 T-Pad「Y102隊員」，切到那位隊員的技能樹、選好那一格
+const SKILL_CARD = {
+  title: '隊員技能已解鎖',
+  note: '點這張卡打開技能樹，用異質碎片培養',
+  stay: 9,   // 停留幾秒（滑鼠移上去時不會消失）
+};
+let skillCardEl = null, skillCardTimer = 0, skillCardPinned = false, skillCardList = [], skillCardWaiting = [];
+function skillUnlockCardQueue(entry) {
+  if (!entry || !entry.type || !entry.skill) return;
+  skillCardWaiting.push(entry);
+  if (typeof dialogueState !== 'undefined' && dialogueState) return;
+  setTimeout(() => { if (skillCardWaiting.length && !(typeof dialogueState !== 'undefined' && dialogueState)) { const r = skillCardWaiting; skillCardWaiting = []; showSkillUnlockCard(r); } }, 0);   // 同一下解鎖好幾格：合成一張卡
+}
+function ensureSkillCard() {
+  if (skillCardEl) return skillCardEl;
+  const stack = cardStack(); if (!stack) return null;
+  skillCardEl = document.createElement('div');
+  skillCardEl.id = 'skillUnlockCard'; skillCardEl.className = 'skill-unlock-card hidden'; skillCardEl.setAttribute('role', 'button');
+  skillCardEl.innerHTML = '<button type="button" class="skill-card-close" aria-label="關閉">×</button><b class="skill-card-title"><i class="skill-card-heart" aria-hidden="true">💗</i><span></span></b><ul class="skill-card-list"></ul><small class="skill-card-note"></small>';
+  skillCardEl.addEventListener('click', e => {
+    if (skillCardPinned) return;
+    if (e.target.closest('.skill-card-close')) { hideSkillUnlockCard(); return; }
+    const first = skillCardList[0]; hideSkillUnlockCard(); if (first) openUnlockedSkill(first);
+  });
+  skillCardEl.addEventListener('mouseenter', () => clearTimeout(skillCardTimer));
+  skillCardEl.addEventListener('mouseleave', () => { if (skillCardEl.classList.contains('show')) { clearTimeout(skillCardTimer); skillCardTimer = setTimeout(hideSkillUnlockCard, 2500); } });
+  const quest = document.getElementById('questCard');
+  stack.insertBefore(skillCardEl, quest && quest.parentElement === stack ? quest : null);   // 放在獎勵卡下面、任務卡上面
+  return skillCardEl;
+}
+function fillSkillUnlockCard(list) {
+  const el = ensureSkillCard(); if (!el) return null;
+  skillCardList = list;
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  el.querySelector('.skill-card-title span').textContent = SKILL_CARD.title;
+  el.querySelector('.skill-card-list').innerHTML = list.map(r => {
+    const node = typeof skillNodeOf === 'function' ? skillNodeOf(r.type, r.skill) : null, name = (typeof TYPES !== 'undefined' && TYPES[r.type] || {}).name || r.type;
+    const icon = node && node.icon, pic = icon && /[./]/.test(icon) ? '<img src="' + esc(icon) + '" alt="">' : esc(icon || '◎');   // 圖示是圖片路徑就放圖，emoji 就直接放字
+    return '<li><span class="skill-card-icon">' + pic + '</span><div><em class="skill-card-member">' + esc(name) + '</em><b class="skill-card-name">' + esc(node ? node.name : r.skill) + '</b>' +
+      (node && node.effect ? '<span class="skill-card-effect">' + esc(node.effect) + '</span>' : '') + '</div></li>';
+  }).join('');
+  el.querySelector('.skill-card-note').textContent = SKILL_CARD.note;
+  return el;
+}
+function showSkillUnlockCard(list) {
+  if (!list.length) return;
+  if (skillCardEl && skillCardEl.classList.contains('show')) list = skillCardList.concat(list);   // 卡片還開著：接在後面，不要蓋掉前一張
+  const el = fillSkillUnlockCard(list); if (!el) return;
+  clearTimeout(skillCardTimer);
+  el.classList.remove('hidden', 'leaving'); void el.offsetWidth; el.classList.add('show');
+  if (typeof SFX !== 'undefined') SFX.play('achievement', .5, 'skill-card');
+  skillCardTimer = setTimeout(hideSkillUnlockCard, SKILL_CARD.stay * 1000);
+}
+function hideSkillUnlockCard() {
+  if (!skillCardEl || skillCardPinned) return;
+  clearTimeout(skillCardTimer);
+  skillCardEl.classList.add('leaving'); skillCardEl.classList.remove('show');
+  skillCardTimer = setTimeout(() => skillCardEl.classList.add('hidden'), 350);
+}
+// 打開那位隊員的技能樹、選好剛解鎖的那一格（js/skills.js 的 openSkillTree）
+function openUnlockedSkill(r) {
+  if (typeof dialogueState !== 'undefined' && dialogueState && typeof closeDialogue === 'function') closeDialogue(true);
+  if (typeof squadPageState !== 'undefined') squadPageState.skill[r.type] = r.skill;
+  if (typeof openSkillTree === 'function') openSkillTree(r.type);
+}
+
 // UI編輯器的預覽（?uiedit=1）：一直顯示範例卡（獎勵卡＋主線、支線各一的任務卡），才選得到、調得到
 if (/[?&]uiedit=1(&|$)/.test(location.search)) {
   const pin = () => {
     const rw = fillRewardCard([{ title: '討伐範例 BOSS・特別獎金', money: 3000, crystals: 20, items: [] }, { title: '支線「範例指令」完成', money: 500, crystals: 0, items: [] }]);
     if (rw) { rewardCardPinned = true; rw.classList.remove('hidden', 'leaving'); rw.classList.add('show'); }
+    const sk = fillSkillUnlockCard([{ type: 'red', skill: 'aux-1' }]);   // 技能已解鎖卡的範例
+    if (sk) { skillCardPinned = true; sk.classList.remove('hidden', 'leaving'); sk.classList.add('show'); }
     const m = typeof MISSIONS !== 'undefined' && MISSIONS[0], q = typeof SIDE_QUESTS !== 'undefined' && SIDE_QUESTS[0];
     const list = [m && { kind: 'main', id: m.id, name: m.name, goal: '到作戰桌出擊' }, q && { kind: 'side', id: q.id, name: q.name, goal: (q.goal.text || '目標') + ' 0 / ' + q.goal.count }].filter(Boolean);
     const el = fillTaskCard(list); if (!el) return;

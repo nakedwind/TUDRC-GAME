@@ -32,6 +32,13 @@ const UI_ELEMENTS = [
       P('title', '標題（獲得獎勵）', '#rewardCard .reward-card-title', ['font']),
       P('source', '哪一筆獎勵', '#rewardCard .reward-card-source', ['font']),
       P('chip', '經費／碎片／物品標籤', '#rewardCard .reward-card-chips em', ['font']) ] },
+  { key: 'skillUnlockCard', group: '畫面右邊', label: '技能已解鎖卡（好感度到了，輔助技能解鎖）', sel: '#skillUnlockCard', origin: 'right center', parts: [
+      P('self', '卡片', '#skillUnlockCard', ['radius']),
+      P('title', '標題（隊員技能已解鎖）', '#skillUnlockCard .skill-card-title', ['font']),
+      P('member', '隊員名字標籤', '#skillUnlockCard .skill-card-member', ['font']),
+      P('name', '技能名稱', '#skillUnlockCard .skill-card-name', ['font']),
+      P('effect', '技能效果', '#skillUnlockCard .skill-card-effect', ['font']),
+      P('note', '最下面的小字', '#skillUnlockCard .skill-card-note', ['font']) ] },
   { key: 'questCard',     group: '畫面右邊', label: '承接任務資訊卡（接到主線任務／支線指令）', sel: '#questCard', origin: 'right center', parts: [
       P('self', '卡片', '#questCard', ['radius']),
       P('title', '標題（承接主線任務／支線指令）', '#questCard .quest-card-title', ['font']),

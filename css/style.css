@@ -239,6 +239,33 @@ canvas {
 #rewardCard .reward-card-chips .rw-money { color: #ffd479; background: rgba(255,212,121,.12); box-shadow: inset 0 0 0 1px rgba(255,212,121,.35); }
 #rewardCard .reward-card-chips .rw-crystal { color: #d9b8ff; background: rgba(190,140,255,.12); box-shadow: inset 0 0 0 1px rgba(190,140,255,.35); }
 #rewardCard .reward-card-chips img { width: 18px; height: 18px; object-fit: contain; image-rendering: pixelated; }
+/* 「技能已解鎖」卡（js/task-card.js）：好感度到了、隊員的輔助技能解鎖時從右邊滑出，點了打開那位隊員的技能樹；位置、大小可在 UI編輯器調（skillUnlockCard） */
+#skillUnlockCard {
+  position: relative; box-sizing: border-box; width: 100%; padding: 12px 16px 11px;
+  border: 1px solid rgba(255, 156, 207, .5); border-left: 4px solid #ff9ccf; border-radius: 10px;
+  background: linear-gradient(135deg, rgba(70, 24, 52, .95), rgba(16, 19, 25, .95));
+  box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 0 22px rgba(255, 156, 207, .22);
+  color: #e8eef5; cursor: pointer; pointer-events: auto;
+  opacity: 0; transform: translateX(40px); transition: opacity .35s ease, transform .35s ease, box-shadow .2s ease;
+}
+#skillUnlockCard:hover { box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 0 0 2px rgba(255, 156, 207, .55); }
+#skillUnlockCard.hidden { display: none; }
+#skillUnlockCard.show { opacity: 1; transform: translateX(0); animation: skill-card-glow 1.2s ease-out .2s 1; }
+#skillUnlockCard.leaving { opacity: 0; transform: translateX(40px); }
+@keyframes skill-card-glow { 0% { box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 0 0 0 rgba(255,156,207,.75); } 100% { box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 0 22px 6px rgba(255,156,207,0); } }
+#skillUnlockCard .skill-card-close { position: absolute; right: 6px; top: 4px; width: 24px; height: 24px; padding: 0; border: 0; background: none; color: #c9a9bb; font-size: 18px; line-height: 1; cursor: pointer; }
+#skillUnlockCard .skill-card-close:hover { color: #fff; }
+#skillUnlockCard .skill-card-title { display: flex; align-items: center; gap: 7px; padding-right: 20px; color: #ffb6dc; font-size: 18px; line-height: 1.3; letter-spacing: .5px; }
+#skillUnlockCard .skill-card-heart { font-style: normal; font-size: 16px; }
+#skillUnlockCard .skill-card-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 7px; }
+#skillUnlockCard .skill-card-list li { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 8px; background: rgba(255,156,207,.07); box-shadow: inset 0 0 0 1px rgba(255,156,207,.35); }
+#skillUnlockCard .skill-card-list li > div { min-width: 0; }
+#skillUnlockCard .skill-card-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #1b1f27; box-shadow: inset 0 0 0 2px rgba(255,182,220,.6); font-size: 20px; overflow: hidden; }
+#skillUnlockCard .skill-card-icon img { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; }
+#skillUnlockCard .skill-card-member { display: inline-block; margin-bottom: 2px; padding: 0 7px; border-radius: 999px; font-style: normal; font-size: 12px; line-height: 1.6; color: #ffb6dc; background: rgba(255,156,207,.16); box-shadow: inset 0 0 0 1px rgba(255,156,207,.4); }
+#skillUnlockCard .skill-card-name { display: block; font-size: 15px; line-height: 1.35; color: #fff; }
+#skillUnlockCard .skill-card-effect { display: block; font-size: 13px; line-height: 1.4; color: #c8d4de; }
+#skillUnlockCard .skill-card-note { display: block; margin-top: 8px; font-size: 12px; color: #c9a3b8; }
 /* 「飯後加成」彈窗的內容（js/meal.js 的 showMealBuffPopup，視窗本身是 js/item-intro.js 的 #itemIntro） */
 #itemIntro .meal-pop-dishes { display: flex; align-items: center; justify-content: center; gap: 6px; }
 #itemIntro .meal-pop-dishes .mbp-thumb { flex: none; display: block; border-radius: 6px; background-repeat: no-repeat; image-rendering: pixelated; transform: scale(1.6); margin: 0 10px; }

@@ -22,6 +22,7 @@ const FILE_FAVOR = {
   levels: FAVOR_LEVELS, cooldown: typeof GIFT_COOLDOWN !== 'undefined' ? GIFT_COOLDOWN : 300, points: GIFT_POINTS, request: REQUEST_RULES, prefs: GIFT_PREFS,
   extra: typeof FAVOR_EXTRA_LEVELS !== 'undefined' ? FAVOR_EXTRA_LEVELS : {},
   talkTiers: typeof FAVOR_TALK_TIERS !== 'undefined' ? FAVOR_TALK_TIERS : { talk2: 35, talk3: 75 },
+  skillUnlock: typeof FAVOR_SKILL_UNLOCK !== 'undefined' ? FAVOR_SKILL_UNLOCK : { 'aux-1': 50, 'aux-2': 100 },   // 好感度解鎖技能（技能樹右下角兩格）
   keySteps: typeof KEY_FAVOR_STEPS !== 'undefined' ? KEY_FAVOR_STEPS : [15, 30, 45, 60, 75],
   keyGivers: typeof KEY_GIVERS !== 'undefined' ? KEY_GIVERS : {},
   requestGifts: typeof REQUEST_GIFTS !== 'undefined' ? REQUEST_GIFTS : {},
@@ -60,8 +61,10 @@ function cleanFavor(d) {
   const tt = src.talkTiers || FILE_FAVOR.talkTiers || {}, talk2 = int(tt.talk2 ?? 35), talkTiers = { talk2, talk3: Math.max(talk2, int(tt.talk3 ?? 75)), newChance: Math.min(1, Math.max(0, Math.round((Number(tt.newChance ?? 0.7) || 0) * 100) / 100)) };   // newChance：升階後說新階段台詞的機率（其他時候說以前的）   // 對話第二、三階段的門檻（第三階段不能比第二階段低）
   // 回憶鑰匙：好感度門檻（由小到大、不重複）、誰給哪把鑰匙；委託禮物：每個人固定給什麼、其他人隨機抽的清單
   const keySteps = [...new Set((Array.isArray(src.keySteps) ? src.keySteps : FILE_FAVOR.keySteps).map(n => int(n)).filter(n => n > 0))].sort((a, b) => a - b);
+  // 好感度解鎖技能：輔助技能 1、2 各要幾點
+  const su = src.skillUnlock || FILE_FAVOR.skillUnlock || {}, skillUnlock = { 'aux-1': int(su['aux-1'] ?? 50), 'aux-2': int(su['aux-2'] ?? 100) };
   const strMap = o => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => k && typeof v === 'string' && v));
-  return { levels, extra, cooldown: int(src.cooldown, 0), points, request, prefs, talkTiers, keySteps, keyGivers: strMap(src.keyGivers), requestGifts: strMap(src.requestGifts), giftPool: ids(src.giftPool) };
+  return { levels, extra, cooldown: int(src.cooldown, 0), points, request, prefs, talkTiers, skillUnlock, keySteps, keyGivers: strMap(src.keyGivers), requestGifts: strMap(src.requestGifts), giftPool: ids(src.giftPool) };
 }
 
 // ---- 匯出成 data/gifts.js（說明文字固定，數字和名單照編輯器）----
@@ -98,6 +101,9 @@ function exportGiftsSource(raw) {
     '// 找他說話的「平常說話」分階段：好感度 talk2 以上說「平常說話・第二階段」、talk3 以上說「第三階段」（台詞在對話編輯器）',
     '//   newChance：升階後有多少機率說「目前這一階段」的台詞（0.7＝70%），其他時候混著說以前階段的；沒寫台詞的階段會跳過',
     'const FAVOR_TALK_TIERS = ' + inline(d.talkTiers) + ';',
+    '// 好感度解鎖技能：技能樹右下角的兩格輔助技能，好感度到這個點數才解鎖（解鎖後一樣要花異質碎片培養）；解鎖時右上角跳提示卡',
+    '//   aux-1＝輔助技能 1、aux-2＝輔助技能 2',
+    'const FAVOR_SKILL_UNLOCK = ' + J(d.skillUnlock) + ';',
     '// 每種反應加幾點好感',
     'const GIFT_POINTS = ' + inline(d.points) + ';',
     'const GIFT_REACTION = {',
@@ -210,6 +216,13 @@ function renderRules() {
     field('第二階段：好感度幾點以上', data.talkTiers.talk2, i => { data.talkTiers.talk2 = int(i.value); }, 5, { min: 0 }),
     field('第三階段：好感度幾點以上', data.talkTiers.talk3, i => { data.talkTiers.talk3 = int(i.value); }, 5, { min: 0 }),
     field('升階後說「新階段」台詞的機率 %（其他時候說以前的）', Math.round(data.talkTiers.newChance * 100), i => { data.talkTiers.newChance = Math.min(100, int(i.value)) / 100; }, 5, { min: 0, max: 100 }),
+  );
+  // 好感度解鎖技能：輔助技能 1、2（後面顯示那個點數是哪一級）
+  const lvName = n => { const L = data.levels.filter(l => l.need <= n).pop(); return L ? '（' + L.name + '）' : ''; };
+  const sk = $('skillUnlockRows'); sk.replaceChildren();
+  sk.append(
+    field('輔助技能 1：好感度幾點解鎖' + lvName(data.skillUnlock['aux-1']), data.skillUnlock['aux-1'], i => { data.skillUnlock['aux-1'] = int(i.value); }, 5, { min: 0 }),
+    field('輔助技能 2：好感度幾點解鎖' + lvName(data.skillUnlock['aux-2']), data.skillUnlock['aux-2'], i => { data.skillUnlock['aux-2'] = int(i.value); }, 5, { min: 0 }),
   );
   const req = $('requestRows'); req.replaceChildren();
   req.append(

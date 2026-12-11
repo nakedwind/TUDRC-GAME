@@ -185,6 +185,7 @@ function giveGift(itemId) {
   flash(`${wanted ? '想吃的！' : tag.icon} ${pts >= 0 ? '+' : ''}${pts}`, actor.x, actor.y - 46, reaction === 'dislike' ? '#c9d3dc' : '#ff9ccf', 1.6);
   sfx(reaction === 'dislike' ? 'error' : 'soothe');
   if (after.lv > before.lv) { SFX.play('favorUp', .8, 'favor-up'); systemNotice(`💗 ${profile.name}：好感度「${after.name}」`); }
+  favorSkillUnlockCheck(id, before.points, after.points);   // 好感度跨過門檻：輔助技能解鎖，右上角跳提示卡
   const box = document.getElementById('dialogueFavor'); box.classList.remove('pulse'); void box.offsetWidth; box.classList.add('pulse');
   updateHUD(); if (typeof backpackOpen !== 'undefined' && backpackOpen) renderBackpack();
   document.getElementById('dialogueNext').focus();
@@ -213,6 +214,7 @@ function giveCostumeGift(costumeId) {
   flash(`${GIFT_REACTION[reaction].icon} ${gain >= 0 ? '+' : ''}${gain}`, actor.x, actor.y - 46, reaction === 'dislike' ? '#c9d3dc' : '#ff9ccf', 1.6);
   sfx(reaction === 'dislike' ? 'error' : 'soothe');
   if (after.lv > before.lv) { SFX.play('favorUp', .8, 'favor-up'); systemNotice(`💗 ${profile.name}：好感度「${after.name}」`); }
+  favorSkillUnlockCheck(id, before.points, after.points);   // 好感度跨過門檻：輔助技能解鎖，右上角跳提示卡
   const box = document.getElementById('dialogueFavor'); box.classList.remove('pulse'); void box.offsetWidth; box.classList.add('pulse');
   document.getElementById('dialogueNext').focus();
 }
@@ -253,6 +255,12 @@ function fulfillRequest(id) {
   earnCrystals(REQUEST_RULES.crystals);   // 給異質碎片
   if (typeof showPickupToast === 'function') showPickupToast(REQUEST_RULES.crystals);
   return { line: lineFor, text: `獲得了 ${REQUEST_RULES.crystals} 個異質碎片！` };
+}
+// 好感度從 before 點變成 after 點：剛好解鎖的輔助技能（data/gifts.js 的 FAVOR_SKILL_UNLOCK）在右上角跳「技能已解鎖」卡（js/task-card.js）
+// 只在跨過門檻的那一下跳，所以舊存檔本來就超過的不會再跳一次
+function favorSkillUnlockCheck(id, before, after) {
+  if (typeof favorSkillsUnlockedBetween !== 'function' || typeof skillUnlockCardQueue !== 'function') return;
+  for (const skill of favorSkillsUnlockedBetween(id, before || 0, after || 0)) skillUnlockCardQueue({ type: id, skill });
 }
 // 回憶鑰匙：好感度跨過幾個門檻（KEY_FAVOR_STEPS），就該交出幾把；還沒交的現在補給（背包滿了就等下次）
 // 回傳要加進對話框的幾行（交鑰匙的台詞＋系統訊息）；沒有要給就回傳空的

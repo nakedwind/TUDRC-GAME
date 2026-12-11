@@ -76,6 +76,10 @@
     <small class="note">找角色說話時的「平常說話」照好感度換：第一階段＝原本那一格；到第二階段的點數後，大部分說「平常說話・第二階段」，偶爾也會說以前的台詞（比例在下面調）；第三、第四階段也一樣。台詞在「對話編輯器」的「找他說話」分頁改；哪一階段還沒寫台詞就跳過，不會不說話。「偶爾閒聊」不分階段。</small>
     <div class="fields" id="talkRows"></div>
   </section>
+  <section class="panel"><h2>🔓 好感度解鎖技能</h2>
+    <small class="note">技能樹右下角的兩格輔助技能，要跟那位隊員的好感度到這個點數才解鎖（解鎖後一樣要花異質碎片培養）。好感度剛好跨過門檻時，遊戲畫面右上角會跳「技能已解鎖」提示卡，點卡片直接打開那位隊員的技能樹。0＝不用好感度，一開始就能學。</small>
+    <div class="fields" id="skillUnlockRows"></div>
+  </section>
   <section class="panel"><h2>🍙 今日想吃委託</h2>
     <small class="note">每次從戰鬥回到基地，隨機幾個人說想吃某樣零食飲料。照著送：好感度乘上倍數，再給一樣獎勵：照下面的機率給禮物，其他時候給異質碎片（背包放不下禮物也改給碎片）。</small>
     <div class="fields" id="requestRows"></div>
@@ -100,13 +104,13 @@
   <script src="data/characters.js?v=redult5-20261203"></script>   <!-- 角色名字 -->
   <script src="data/items.js?v=favor8-20261211"></script><script src="data/supplies.js?v=seekbase1-20261207"></script>   <!-- 零食飲料名字、加成種類（SORTIE_BUFF_KINDS） -->
   <script src="data/costumes.js?v=misc-20261125"></script>   <!-- 服裝名字 -->
-  <script src="data/gifts.js?v=favor8-20261211"></script>   <!-- 目前存在檔案裡的好感度設定 -->
+  <script src="data/gifts.js?v=skillunlock1-20261211"></script>   <!-- 目前存在檔案裡的好感度設定 -->
   <script src="js/favor-bonus.js?v=favor6-20261211"></script>   <!-- 好感度加成怎麼算（跟遊戲同一份） -->
   <script src="js/draft-sync.js?v=listpick-20261203"></script>   <!-- 編輯器暫存和專案檔自動合併（多人協作不掉資料） -->
   <script src="js/sfx.js?v=cocoa15-20261210"></script><script src="js/ui-feedback.js"></script>
-  <script src="js/favor-editor.js?v=favor9-20261211"></script>
+  <script src="js/favor-editor.js?v=skillunlock1-20261211"></script>
   <script src="js/project-save.js?v=savepath-20261207"></script>   <!-- 一鍵存到專案 -->
-  <script>ProjectSave.attach({ after: ['download'], files: [{ path: 'data/gifts.js?v=favor8-20261211', label: '好感度', text: () => exportGiftsSource(data) }], status: (m, e) => setStatus(m, e) });</script>
+  <script>ProjectSave.attach({ after: ['download'], files: [{ path: 'data/gifts.js?v=skillunlock1-20261211', label: '好感度', text: () => exportGiftsSource(data) }], status: (m, e) => setStatus(m, e) });</script>
   <script src="js/editor-nav.js?v=favor1-20261211"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
 </body>
 </html>
