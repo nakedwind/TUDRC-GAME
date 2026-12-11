@@ -436,6 +436,7 @@ function openDialogue(actor) {
   dialoguePortrait.src = portrait ? portrait.src : '';
   dialoguePortrait.alt = profile ? profile.name : 'NPC';
   dialoguePortrait.parentElement.dataset.char = actor.kind === 'tower' ? actor.type : actor.id;   // 個別角色的頭像裁切（css/style.css，例如球球）
+  if (typeof applyPortraitBust === 'function') applyPortraitBust(dialogueKey(actor));   // 有胸像立繪的角色：換成胸像（只在應變中心，js/portrait-bust.js）
   dialogueBox.classList.remove('hidden');
   renderDialogueLine(); sfx('menu');
   if (typeof onDialogueOpened === 'function') onDialogueOpened(actor);
@@ -463,6 +464,7 @@ function openTextDialogue({ name, image, lines, kind = 'text' }) {
   dialogueState = { actor: null, name, lines: lines && lines.length ? lines : ['……'], index: 0 };
   MOVE_KEYS.forEach(key => { keys[key] = false; });
   closeSentryMenu(); closeGroundMenu(); closeBuildMenu();
+  if (typeof stopPortraitBust === 'function') stopPortraitBust();   // 海報、住院…：用一般的頭像框
   dialoguePortrait.src = image || ''; dialoguePortrait.alt = name || '';
   dialoguePortrait.parentElement.dataset.char = kind;   // css：整張圖縮進框裡（不是裁半身像）
   document.querySelectorAll('.dialogue-ws').forEach(b => b.classList.add('hidden'));   // 諾亞的開發工坊四個選項（js/equipment.js）
@@ -485,6 +487,7 @@ function closeDialogue(silent = false) {
   if (actor) actor.waitT = 0.6;
   clearDialogueChoices();
   dialogueState = null; dialogueText.classList.remove('typing'); dialogueBox.classList.add('hidden');
+  if (typeof stopPortraitBust === 'function') stopPortraitBust();   // 停掉胸像的眨眼（js/portrait-bust.js）
   if (typeof onDialogueClosed === 'function') onDialogueClosed();
   if (typeof afterLeaderBrief === 'function') afterLeaderBrief(actor);   // 溫特對艾德林報告完：換回操作溫特（js/missions.js）
   if (typeof taskCardFlush === 'function') taskCardFlush();   // 剛接了主線任務／支線指令：右邊跳資訊卡（js/task-card.js）
