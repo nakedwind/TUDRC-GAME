@@ -390,13 +390,13 @@ function missionWinOverlay() {
   // 還沒清光的話，留下來清光時由 missionFullControlRewards 給（js/core-clear.js 呼叫）
   const full = !!G.fullControl || typeof checkCoreClear !== 'function';   // 沒載入 core-clear.js 的頁面：本來就要清光才會打贏
   const isFinal = m.id === finalZoneId();   // 最後一區（台北車站大廳）：每次打完都給固定的過關獎勵，不用徹底控制
-  const got = isFinal ? payFinalZoneReward(m) : full ? payZoneRewards(m) : [];   // 其他區域：每次徹底控制都給
+  if (isFinal) payFinalZoneReward(m); else if (full) payZoneRewards(m);   // 其他區域：每次徹底控制都給（結算畫面不寫金額，回應變中心由艾德林報告才知道）
   const waiting = !full && !isFinal && !window.TEST_MODE && typeof REWARDS_DATA !== 'undefined' && hasReward(zoneRewardOf(m.id))
     ? '<br>🏅 把剩下的異質體清光（徹底控制），才會有<b>控制獎勵</b>。' : '';
   const next = nextMission();
   showOverlay('✅ ' + m.name + ' 已控制',
     (first ? '所有異質核心已清除！' : '再次打破了這一區的異質核心！') + '異質結晶已儲存，可用於哨兵培養。' +
-    got.map(t => '<br>🏅 <b>' + t + '</b>').join('') + waiting +
+    waiting +
     (first && next ? '<br>新區域開放：<b>' + next.name + '</b>' : ''), '返回應變中心');
   return true;
 }

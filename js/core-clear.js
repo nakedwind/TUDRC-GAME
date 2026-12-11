@@ -152,8 +152,8 @@ function showFullControlResult() {
   if (typeof setPaused === 'function') setPaused(false);
   const inMission = typeof missionOfMap === 'function' && missionOfMap(MAP && MAP.id);
   coreClearFavor(['full']);   // 徹底控制：出勤隊員加好感，寫在結算畫面上
-  const got = (G.fullControlRewards || []).map(t => '<br>🏅 <b>' + t + '</b>').join('');   // 區域控制獎勵（markFullControl 時記下的）
-  showOverlay('✅ ' + coreClearMapName() + ' 已徹底控制', '異質核心和殘存的異質體全部清除了！' + got, inMission ? '返回應變中心' : '再玩一次');
+  showOverlay('✅ ' + coreClearMapName() + ' 已徹底控制', '異質核心和殘存的異質體全部清除了！',   // 區域控制獎勵不寫在這裡：回應變中心由艾德林報告才知道
+    inMission ? '返回應變中心' : '再玩一次');
   if (typeof appendBattleResult === 'function') appendBattleResult();
   if (typeof enterResultMode === 'function') enterResultMode();   // 結算版面（js/result-screen.js）
   addCoreClearChoices();
@@ -200,7 +200,7 @@ function coreClearUiPreview() {
   G.fullControl = false; G.coreClearShown = true;
   const names = G.towers.map(t => (CHARACTERS[t.type] && CHARACTERS[t.type].name) || (TYPES[t.type] && TYPES[t.type].name) || t.type);
   G.favorResult = { n: 2, parts: [['zone', 2]], names, ups: names.length ? [[names[0], '信任']] : [] };
-  showOverlay('✅ ' + coreClearMapName() + ' 已控制', '所有異質核心已清除！（UI 編輯器的範例畫面，數字都是假的）<br>🏅 <b>區域控制獎勵：經費 +$3000</b>', '返回應變中心');
+  showOverlay('✅ ' + coreClearMapName() + ' 已控制', '所有異質核心已清除！（UI 編輯器的範例畫面，數字都是假的）', '返回應變中心');
   if (typeof appendBattleResult === 'function') appendBattleResult();
   if (typeof enterResultMode === 'function') enterResultMode();
   addCoreClearChoices();
