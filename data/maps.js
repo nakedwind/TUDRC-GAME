@@ -43144,14 +43144,16 @@ const BATTLE_MAPS = [
         "layer": "object"
       },
       {
-        "id": "tile_bg_backroom_door_wood",
+        "id": "tile_memory_door_avaren",
         "c": 18,
         "r": 14,
         "layer": "object2",
-        "doorMode": "memory"
+        "doorMode": "memory",
+        "memoryKey": "black-key",
+        "memoryScene": "avaren_dream13_1"
       },
       {
-        "id": "tile_bg_backroom_door_wood",
+        "id": "tile_memory_door_red",
         "c": 6,
         "r": 14,
         "layer": "object2",
@@ -43160,11 +43162,13 @@ const BATTLE_MAPS = [
         "memoryScene": "red_memory_01"
       },
       {
-        "id": "tile_bg_backroom_door_wood",
+        "id": "tile_memory_door_eldrin",
         "c": 12,
         "r": 14,
         "layer": "object2",
-        "doorMode": "memory"
+        "doorMode": "memory",
+        "memoryKey": "regret-key",
+        "memoryScene": "eldrin_memory01_1"
       },
       {
         "id": "tile_bg_backroom_door_wood",
@@ -43267,24 +43271,6 @@ const BATTLE_MAPS = [
         "c": 17,
         "r": 26,
         "layer": "object"
-      },
-      {
-        "id": "tile_bg_extra_chained_door",
-        "c": 6,
-        "r": 14,
-        "layer": "object3"
-      },
-      {
-        "id": "tile_bg_extra_chained_door",
-        "c": 12,
-        "r": 14,
-        "layer": "object3"
-      },
-      {
-        "id": "tile_bg_extra_chained_door",
-        "c": 18,
-        "r": 14,
-        "layer": "object3"
       },
       {
         "id": "tile_mvfjt47h",
@@ -43449,13 +43435,7 @@ const BATTLE_MAPS = [
         "layer": "object"
       },
       {
-        "id": "tile_bg_extra_chained_door",
-        "c": 6,
-        "r": 8,
-        "layer": "object3"
-      },
-      {
-        "id": "tile_bg_backroom_door_wood",
+        "id": "tile_memory_door_red",
         "c": 6,
         "r": 8,
         "layer": "object2",
@@ -43602,13 +43582,7 @@ const BATTLE_MAPS = [
         "layer": "object"
       },
       {
-        "id": "tile_bg_extra_chained_door",
-        "c": 6,
-        "r": 2,
-        "layer": "object3"
-      },
-      {
-        "id": "tile_bg_backroom_door_wood",
+        "id": "tile_memory_door_red",
         "c": 6,
         "r": 2,
         "layer": "object2",
@@ -43617,19 +43591,13 @@ const BATTLE_MAPS = [
         "memoryScene": "red_memory_03"
       },
       {
-        "id": "tile_bg_backroom_door_wood",
+        "id": "tile_memory_door_col",
         "c": 24,
         "r": 14,
         "layer": "object2",
         "doorMode": "memory",
         "memoryKey": "devotion-key",
         "memoryScene": "Col_memory_01"
-      },
-      {
-        "id": "tile_bg_extra_chained_door",
-        "c": 24,
-        "r": 14,
-        "layer": "object3"
       }
     ],
     "solid": [
@@ -43847,7 +43815,7 @@ const BATTLE_MAPS = [
       {
         "c": 14,
         "r": 29,
-        "to": "y1"
+        "to": "map_mvtnqrs7"
       }
     ],
     "cols": 32,
@@ -49445,7 +49413,13 @@ const BATTLE_MAPS = [
         "80,55": "floor",
         "80,54": "floor",
         "80,53": "floor",
-        "80,52": "floor"
+        "80,52": "floor",
+        "48,15": "tile_bg_extra_floor02_extra",
+        "48,16": "tile_bg_extra_floor02_extra",
+        "48,17": "tile_bg_extra_floor02_extra",
+        "48,18": "tile_bg_extra_floor02_extra",
+        "48,19": "tile_bg_extra_floor02_extra",
+        "48,20": "tile_bg_extra_floor02_extra"
       },
       "ground": {
         "30,80": "tile_dmg_debris_dust",
@@ -49520,7 +49494,73 @@ const BATTLE_MAPS = [
         "84,55": "tile_poolcore_floor_s",
         "83,55": "tile_poolcore_floor_s",
         "82,55": "tile_poolcore_floor_s",
-        "81,55": "tile_poolcore_floor_s"
+        "81,55": "tile_poolcore_floor_s",
+        "46,16": "tile_bg_extra_floor02_extra",
+        "46,17": "tile_bg_extra_floor02_extra",
+        "46,18": "tile_bg_extra_floor02_extra",
+        "46,19": "tile_bg_extra_floor02_extra",
+        "45,16": "tile_bg_extra_floor02_extra",
+        "45,17": "tile_bg_extra_floor02_extra",
+        "45,19": "tile_bg_extra_floor02_extra",
+        "45,18": "tile_bg_extra_floor02_extra",
+        "47,16": "tile_bg_extra_floor02_extra",
+        "47,17": "tile_bg_extra_floor02_extra",
+        "47,18": "tile_bg_extra_floor02_extra",
+        "47,19": "tile_bg_extra_floor02_extra",
+        "47,20": "tile_bg_extra_floor02_extra",
+        "49,17": "tile_bg_extra_floor02_extra",
+        "49,18": "tile_bg_extra_floor02_extra",
+        "48,18": "tile_bg_extra_floor02_extra",
+        "48,17": "tile_bg_extra_floor02_extra",
+        "48,16": "tile_bg_extra_floor02_extra",
+        "48,15": "tile_bg_extra_floor02_extra",
+        "49,16": "tile_bg_extra_floor02_extra",
+        "49,15": "tile_bg_extra_floor02_extra",
+        "49,19": "tile_bg_extra_floor02_extra",
+        "49,20": "tile_bg_extra_floor02_extra",
+        "48,20": "tile_bg_extra_floor02_extra",
+        "48,19": "tile_bg_extra_floor02_extra",
+        "46,20": "tile_bg_extra_floor02_extra",
+        "45,20": "tile_bg_extra_floor02_extra",
+        "50,16": "tile_bg_extra_floor02_extra",
+        "50,17": "tile_bg_extra_floor02_extra",
+        "50,18": "tile_bg_extra_floor02_extra",
+        "50,19": "tile_bg_extra_floor02_extra",
+        "51,19": "tile_bg_extra_floor02_extra",
+        "51,18": "tile_bg_extra_floor02_extra",
+        "51,17": "tile_bg_extra_floor02_extra",
+        "51,16": "tile_bg_extra_floor02_extra",
+        "52,16": "tile_bg_extra_floor02_extra",
+        "53,16": "tile_bg_extra_floor02_extra",
+        "54,16": "tile_bg_extra_floor02_extra",
+        "55,16": "tile_bg_extra_floor02_extra",
+        "56,16": "tile_bg_extra_floor02_extra",
+        "57,16": "tile_bg_extra_floor02_extra",
+        "58,16": "tile_bg_extra_floor02_extra",
+        "59,16": "tile_bg_extra_floor02_extra",
+        "59,17": "tile_bg_extra_floor02_extra",
+        "59,18": "tile_bg_extra_floor02_extra",
+        "58,18": "tile_bg_extra_floor02_extra",
+        "58,19": "tile_bg_extra_floor02_extra",
+        "57,19": "tile_bg_extra_floor02_extra",
+        "56,19": "tile_bg_extra_floor02_extra",
+        "55,19": "tile_bg_extra_floor02_extra",
+        "54,19": "tile_bg_extra_floor02_extra",
+        "53,19": "tile_bg_extra_floor02_extra",
+        "52,19": "tile_bg_extra_floor02_extra",
+        "52,18": "tile_bg_extra_floor02_extra",
+        "52,17": "tile_bg_extra_floor02_extra",
+        "53,17": "tile_bg_extra_floor02_extra",
+        "54,17": "tile_bg_extra_floor02_extra",
+        "55,17": "tile_bg_extra_floor02_extra",
+        "57,17": "tile_bg_extra_floor02_extra",
+        "58,17": "tile_bg_extra_floor02_extra",
+        "57,18": "tile_bg_extra_floor02_extra",
+        "56,18": "tile_bg_extra_floor02_extra",
+        "55,18": "tile_bg_extra_floor02_extra",
+        "54,18": "tile_bg_extra_floor02_extra",
+        "53,18": "tile_bg_extra_floor02_extra",
+        "56,17": "tile_bg_extra_floor02_extra"
       },
       "ground2": {},
       "ground3": {},
@@ -51545,8 +51585,9 @@ const BATTLE_MAPS = [
       {
         "id": "tile_bg_backroom_floor_l",
         "c": 48,
-        "r": 16,
-        "layer": "floor"
+        "r": 15,
+        "layer": "floor",
+        "oy": 10
       },
       {
         "id": "tile_bg_backroom_floor_l",
@@ -55663,12 +55704,6 @@ const BATTLE_MAPS = [
         "layer": "object"
       },
       {
-        "id": "tile_bg_backroom_wall02_secret",
-        "c": 62,
-        "r": 24,
-        "layer": "object"
-      },
-      {
         "id": "tile_mvpa0o8b",
         "c": 61,
         "r": 16,
@@ -57295,8 +57330,8 @@ const BATTLE_MAPS = [
       },
       {
         "id": "tile_dmg_floor_stain_smudge",
-        "c": 46,
-        "r": 16,
+        "c": 42,
+        "r": 17,
         "layer": "ground"
       },
       {
@@ -57422,10 +57457,11 @@ const BATTLE_MAPS = [
       {
         "id": "tile_street_area_map_board",
         "c": 45,
-        "r": 13,
+        "r": 12,
         "layer": "object2",
-        "ox": 0,
-        "oy": -20
+        "ox": 10,
+        "oy": 20,
+        "sortDepth": 3
       },
       {
         "id": "tile_mvnn2p1x",
@@ -57504,8 +57540,10 @@ const BATTLE_MAPS = [
       {
         "id": "tile_obstacle_ore_large",
         "c": 56,
-        "r": 15,
-        "layer": "object2"
+        "r": 14,
+        "layer": "object2",
+        "ox": 10,
+        "oy": 30
       },
       {
         "id": "tile_obstacle_ore_large",
@@ -58725,13 +58763,6 @@ const BATTLE_MAPS = [
         "fx": true
       },
       {
-        "id": "tile_bg_backroom_wall02_secret",
-        "c": 82,
-        "r": 67,
-        "layer": "object3",
-        "fx": true
-      },
-      {
         "id": "tile_interactive_storage_locker",
         "c": 79,
         "r": 76,
@@ -58883,12 +58914,6 @@ const BATTLE_MAPS = [
         "layer": "object6"
       },
       {
-        "id": "tile_bg_backroom_wall02_breakable",
-        "c": 62,
-        "r": 76,
-        "layer": "object"
-      },
-      {
         "id": "tile_mvr3la0q",
         "c": 81,
         "r": 55,
@@ -58921,6 +58946,32 @@ const BATTLE_MAPS = [
         "c": 66,
         "r": 55,
         "layer": "object"
+      },
+      {
+        "id": "tile_street_crosswalk",
+        "c": 46,
+        "r": 15,
+        "layer": "ground",
+        "ox": 20,
+        "oy": 30
+      },
+      {
+        "id": "tile_bg_backroom_wall02_crack_breakable",
+        "c": 62,
+        "r": 24,
+        "layer": "object2"
+      },
+      {
+        "id": "tile_bg_backroom_wall02_crack_breakable",
+        "c": 62,
+        "r": 76,
+        "layer": "object"
+      },
+      {
+        "id": "tile_bg_backroom_wall02_crack_breakable",
+        "c": 82,
+        "r": 67,
+        "layer": "object3"
       }
     ],
     "solid": [
@@ -144241,13 +144292,6 @@ const BATTLE_MAPS = [
         "ox": 10
       },
       {
-        "id": "tile_mrt_room_wallx3_crack_secret",
-        "c": 73,
-        "r": 16,
-        "layer": "object5",
-        "fx": false
-      },
-      {
         "id": "tile_mrt_floor_tile_1f",
         "c": 72,
         "r": 17,
@@ -145882,6 +145926,24 @@ const BATTLE_MAPS = [
         "r": 86,
         "layer": "top",
         "oy": -6.666667
+      },
+      {
+        "id": "tile_mwayj4gp",
+        "c": 73,
+        "r": 16,
+        "layer": "object5"
+      },
+      {
+        "id": "tile_mwayj4gp",
+        "c": 74,
+        "r": 16,
+        "layer": "object5"
+      },
+      {
+        "id": "tile_mwayj4gp",
+        "c": 75,
+        "r": 16,
+        "layer": "object5"
       }
     ],
     "solid": [
@@ -152072,6 +152134,9 @@ const BATTLE_MAPS = [
       "49,17",
       "50,17",
       "51,17",
+      "73,17",
+      "74,17",
+      "75,17",
       "37,18",
       "38,18",
       "39,18",
@@ -152087,6 +152152,9 @@ const BATTLE_MAPS = [
       "49,18",
       "50,18",
       "51,18",
+      "73,18",
+      "74,18",
+      "75,18",
       "37,19",
       "38,19",
       "39,19",
@@ -152102,6 +152170,9 @@ const BATTLE_MAPS = [
       "49,19",
       "50,19",
       "51,19",
+      "73,19",
+      "74,19",
+      "75,19",
       "10,20",
       "11,20",
       "12,20",
@@ -185681,7 +185752,7 @@ const BATTLE_MAPS = [
         "r": 67,
         "layer": "object",
         "ox": 19.333333,
-        "oy": 30
+        "oy": 26
       },
       {
         "id": "tile_mvoa0cqd",
@@ -191605,45 +191676,6 @@ const BATTLE_MAPS = [
           "id": "backroom-door-key",
           "qty": 1
         }
-      },
-      {
-        "id": "tile_mwdka8vr",
-        "c": 38,
-        "r": 66,
-        "layer": "object16",
-        "ox": 30,
-        "oy": 30
-      },
-      {
-        "id": "tile_mwdka8vr",
-        "c": 39,
-        "r": 67,
-        "layer": "object16",
-        "ox": 10,
-        "oy": 10
-      },
-      {
-        "id": "tile_mwdka8vr",
-        "c": 39,
-        "r": 69,
-        "layer": "object16",
-        "oy": 30,
-        "ox": 14.666667
-      },
-      {
-        "id": "tile_mwdka8vr",
-        "c": 39,
-        "r": 68,
-        "layer": "object16",
-        "oy": 10,
-        "ox": 30
-      },
-      {
-        "id": "tile_mwdka8vr",
-        "c": 39,
-        "r": 69,
-        "layer": "object16",
-        "oy": -1.333333
       },
       {
         "id": "tile_mvzbvnsy",
@@ -198612,27 +198644,11 @@ const BATTLE_MAPS = [
         "oy": 20
       },
       {
-        "id": "tile_mwdka8vr",
-        "c": 37,
-        "r": 39,
-        "layer": "object34",
-        "oy": 18,
-        "ox": 8.666667
-      },
-      {
         "id": "tile_hq_potted_plant",
         "c": 61,
         "r": 33,
         "layer": "object34",
         "oy": 30
-      },
-      {
-        "id": "tile_hq_potted_plant",
-        "c": 37,
-        "r": 39,
-        "layer": "object34",
-        "ox": 33.333333,
-        "oy": 7.333333
       },
       {
         "id": "tile_forest_layer_125",
@@ -202864,29 +202880,6 @@ const BATTLE_MAPS = [
         "oy": 10
       },
       {
-        "id": "tile_mwdka8vr",
-        "c": 37,
-        "r": 52,
-        "layer": "object14",
-        "ox": 10,
-        "oy": 30
-      },
-      {
-        "id": "tile_mwdka8vr",
-        "c": 36,
-        "r": 52,
-        "layer": "object14",
-        "ox": 20,
-        "oy": 30
-      },
-      {
-        "id": "tile_mwdka8vr",
-        "c": 36,
-        "r": 52,
-        "layer": "object14",
-        "oy": 10
-      },
-      {
         "id": "tile_mvpj1fdy",
         "c": 64,
         "r": 78,
@@ -205553,8 +205546,6 @@ const BATTLE_MAPS = [
       "33,54",
       "34,54",
       "35,54",
-      "36,54",
-      "37,54",
       "16,53",
       "16,52",
       "16,51",
@@ -206067,11 +206058,6 @@ const BATTLE_MAPS = [
       "10,44",
       "10,45",
       "10,47",
-      "39,67",
-      "40,68",
-      "40,69",
-      "39,69",
-      "39,70",
       "58,71",
       "58,70",
       "59,70",
@@ -207198,8 +207184,6 @@ const BATTLE_MAPS = [
       "39,31",
       "41,55",
       "58,37",
-      "37,39",
-      "38,40",
       "61,35",
       "61,34",
       "62,33",
@@ -210354,14 +210338,6 @@ const BATTLE_MAPS = [
         0,
         -23
       ],
-      "36,54": [
-        0,
-        -23
-      ],
-      "37,54": [
-        0,
-        -23
-      ],
       "18,65": [
         -20,
         0
@@ -211377,14 +211353,6 @@ const BATTLE_MAPS = [
       "10,47": [
         11,
         0
-      ],
-      "39,70": [
-        14,
-        -11
-      ],
-      "40,69": [
-        0,
-        -31
       ],
       "58,71": [
         5,
@@ -212413,14 +212381,6 @@ const BATTLE_MAPS = [
       "58,37": [
         -9,
         20
-      ],
-      "37,39": [
-        9,
-        15
-      ],
-      "38,40": [
-        -10,
-        9
       ],
       "62,33": [
         -11,

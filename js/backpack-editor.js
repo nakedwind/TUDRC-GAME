@@ -338,4 +338,102 @@ $b('downloadBtn').addEventListener('click', () => {
   setStatus('已下載 backpack-layout.js、item-texts.js，請覆蓋到 data/ 資料夾');
 });
 
+// ---- 📝 全部物品說明：所有物品的名稱、說明、效果標籤列成一張表，直接改 ----
+// 物品清單和「原本的字」由遊戲畫面那邊算好送來（js/backpack-layout.js 的 itemTextList），改字用上面同一個 setText，
+// 所以存的地方（data/item-texts.js；子彈、裝備、武器同步到 data/workshop.js）跟在背包畫面上點物品改完全一樣。
+let tvItems = [], tvOn = false, tvSig = '';
+const tvSlots = new Map();   // 'id|欄位' → 最新的文字資料（遊戲那邊每次改完字會重送，換成新的）
+const tvEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const TV_FIELD = { name_: '名稱', desc: '說明', effect: '效果標籤' };
+const tvChanged = it => Object.keys(TV_FIELD).some(f => it[f] && it[f].value);
+function tvMatches(it) {
+  const q = $b('tvSearch').value.trim().toLowerCase(), g = $b('tvGroup').value;
+  if (g && it.group !== g) return false;
+  if ($b('tvChanged').checked && !tvChanged(it)) return false;
+  if (!q) return true;
+  return [it.name, it.id, ...Object.keys(TV_FIELD).map(f => it[f] ? (it[f].value || it[f].original) : '')].some(s => String(s || '').toLowerCase().includes(q));
+}
+function tvFieldHtml(it, f) {
+  const t = it[f]; if (!t) return '';
+  const k = tvEsc(it.id + '|' + t.field);
+  return '<div class="tv-field" data-tv="' + k + '"><div class="tv-head">' + TV_FIELD[f] + '<em class="tv-mark"></em><span class="sp"></span>' +
+    '<button type="button" class="small" data-tv-reset="' + k + '">↺ 恢復預設</button></div>' +
+    (t.multiline ? '<textarea rows="2" data-tv-input="' + k + '"></textarea>' : '<input type="text" data-tv-input="' + k + '">') +
+    '<div class="orig tv-orig"></div></div>';
+}
+// 整張表重畫（物品清單、篩選條件變了才重畫；只是字變了用 tvFill 填值，打字中的那格不會跳掉）
+function tvRender() {
+  const groups = [...new Set(tvItems.map(it => it.group))], sel = $b('tvGroup'), cur = sel.value;
+  sel.innerHTML = '<option value="">全部分類</option>' + groups.map(g => '<option' + (g === cur ? ' selected' : '') + '>' + tvEsc(g) + '</option>').join('');
+  const shown = tvItems.filter(tvMatches);
+  let html = '', last = null;
+  for (const it of shown) {
+    if (it.group !== last) { html += '<div class="tv-group">' + tvEsc(it.group) + '</div>'; last = it.group; }
+    html += '<div class="tv-row" data-tv-row="' + tvEsc(it.id) + '">' +
+      (it.image ? '<img class="tv-img" src="' + tvEsc(it.image) + '" alt="">' : '<div class="tv-img"></div>') +
+      '<div class="tv-name"><b>' + tvEsc(it.name) + '</b>' + tvEsc(it.id) + (it.name_ ? '' : '<span>名稱請到開發工坊編輯器改</span>') + '</div>' +
+      '<div class="tv-fields">' + Object.keys(TV_FIELD).map(f => tvFieldHtml(it, f)).join('') + '</div></div>';
+  }
+  const box = $b('tvList'), scroll = box.scrollTop;
+  box.innerHTML = html || '<p class="empty">' + (tvItems.length ? '沒有符合的物品' : '讀取物品中…') + '</p>';
+  box.scrollTop = scroll;
+  tvFill(); tvUpdateCount();
+}
+// 把目前的字填進表格（打字中的那一格不動）
+function tvFill() {
+  const box = $b('tvList');
+  for (const it of tvItems) {
+    const row = box.querySelector('[data-tv-row="' + CSS.escape(it.id) + '"]'); if (!row) continue;
+    row.classList.toggle('changed', tvChanged(it));
+    for (const f of Object.keys(TV_FIELD)) {
+      const t = it[f]; if (!t) continue;
+      const wrap = row.querySelector('[data-tv="' + CSS.escape(it.id + '|' + t.field) + '"]'); if (!wrap) continue;
+      const inp = wrap.querySelector('[data-tv-input]');
+      if (document.activeElement !== inp) inp.value = t.value || t.original || '';   // 沒改過的：直接填預設文字，改幾個字就好
+      inp.placeholder = t.original || '';
+      if (t.multiline) inp.rows = Math.max(2, Math.min(8, Math.ceil(String(inp.value).length / 42) + (String(inp.value).match(/\n/g) || []).length));
+      wrap.querySelector('.tv-mark').textContent = t.value ? '已改' : '';
+      wrap.querySelector('.tv-orig').textContent = t.value ? '預設：' + (t.original || '（空白）') : '';
+    }
+  }
+}
+function tvUpdateCount() { $b('tvCount').textContent = tvItems.length ? '顯示 ' + tvItems.filter(tvMatches).length + '／' + tvItems.length + ' 個，改過 ' + tvItems.filter(tvChanged).length + ' 個' : ''; }
+function tvGotList(list) {
+  tvItems = list || [];
+  tvSlots.clear();
+  for (const it of tvItems) for (const f of Object.keys(TV_FIELD)) if (it[f]) tvSlots.set(it.id + '|' + it[f].field, it[f]);
+  const sig = tvItems.map(it => it.id + ':' + it.name).join('|');
+  if (sig !== tvSig) { tvSig = sig; tvRender(); } else { tvFill(); tvUpdateCount(); }
+}
+$b('tvList').addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.tvInput; if (!k) return;
+  const t = tvSlots.get(k); if (!t) return;
+  remember('tv:' + k);
+  setText(t, e.target.value === (t.original || '') ? '' : e.target.value);   // 改回跟預設一樣＝不另外存
+  setStatus('改了物品文字（還沒存到專案）');
+});
+$b('tvList').addEventListener('click', e => {
+  const k = e.target.dataset && e.target.dataset.tvReset; if (!k) return;
+  const t = tvSlots.get(k); if (!t) return;
+  remember(); setText(t, '');
+  const inp = $b('tvList').querySelector('[data-tv-input="' + CSS.escape(k) + '"]'); if (inp) inp.value = t.original || '';
+  tvFill(); tvUpdateCount(); setStatus('恢復預設（還沒存到專案）');
+});
+for (const id of ['tvSearch', 'tvGroup', 'tvChanged']) $b(id).addEventListener(id === 'tvSearch' ? 'input' : 'change', tvRender);
+function setView(v) {
+  tvOn = v === 'texts';
+  document.body.classList.toggle('tv-on', tvOn);
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  stageWrap.hidden = tvOn; $b('textsView').hidden = !tvOn;
+  if (tvOn && play) document.querySelector('[data-mode="edit"]').click();   // 回到編輯模式（試玩模式在表格頁用不到）
+  toGame({ type: 'itemList', on: tvOn });
+  if (!tvOn) fitFrame();
+}
+document.querySelector('.views').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
+window.addEventListener('message', e => {
+  const m = e.data; if (!m || m.src !== 'bagedit-game' || e.source !== frame.contentWindow) return;
+  if (m.type === 'itemList') tvGotList(m.list);
+  else if (m.type === 'opened' && tvOn) toGame({ type: 'itemList', on: true });   // 遊戲畫面重新載入：再要一次
+});
+
 renderList(); renderProps(); renderUndo();

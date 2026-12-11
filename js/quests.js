@@ -54,9 +54,10 @@ function questsToDispatch() {
   return [...can.filter(q => !questState.returned.includes(q.id)), ...can.filter(q => questState.returned.includes(q.id))].slice(0, room);
 }
 
-// ---- 回憶任務：碎片 → 角色（data/gifts.js 的 REQUEST_SHARDS 反過來查；精神的碎片是溫特自己）----
+// ---- 回憶任務：碎片 → 角色（碎片對到鑰匙，再用 data/gifts.js 的 KEY_GIVERS 反過來查；精神的碎片是溫特自己）----
 function memoryOwner(shard) {
-  const hit = Object.entries(typeof REQUEST_SHARDS !== 'undefined' ? REQUEST_SHARDS : {}).find(([, s]) => s === shard);
+  const mk = MEMORY_KEYS.find(m => m.shard === shard);
+  const hit = Object.entries(typeof KEY_GIVERS !== 'undefined' ? KEY_GIVERS : {}).find(([, k]) => mk && k === mk.key);
   return hit ? hit[0] : shard === 'spirit-shard' ? 'winter' : null;
 }
 function memoryQuests() {
@@ -132,14 +133,15 @@ const questRewardText = q => {
 };
 // 發獎勵：經費存進錢包、碎片、物品（拿不下的會跳提示）；回傳拿到了什麼
 function payQuestReward(q) {
-  const r = q.reward || {}, got = [];
+  const r = q.reward || {}, got = [], card = { title: '支線「' + q.name + '」完成', money: 0, crystals: 0, items: {} };   // card：右上角獎勵卡要列的（實際拿到的數量）
   const money = Math.max(0, Math.floor(Number(r.money) || 0)), crystals = Math.max(0, Math.floor(Number(r.crystals) || 0));
-  if (money > 0 && typeof G !== 'undefined' && G) { G.money = (G.money || 0) + money; if (typeof walletSet === 'function') walletSet(G.money); got.push('經費 +$' + money.toLocaleString()); }
-  if (crystals > 0) { earnCrystals(crystals); got.push('異質碎片 ×' + crystals); }
+  if (money > 0 && typeof G !== 'undefined' && G) { G.money = (G.money || 0) + money; if (typeof walletSet === 'function') walletSet(G.money); got.push('經費 +$' + money.toLocaleString()); card.money = money; }
+  if (crystals > 0) { earnCrystals(crystals); got.push('異質碎片 ×' + crystals); card.crystals = crystals; }
   for (const [id, n] of Object.entries(r.items || {})) {
     const it = itemById(id); if (!it || !(n > 0)) continue;
-    const g = supplyGain(id, n); if (g) got.push(it.name + ' ×' + g);
+    const g = supplyGain(id, n); if (g) { got.push(it.name + ' ×' + g); card.items[id] = g; }
   }
+  if (typeof rewardCardQueue === 'function') rewardCardQueue(card);   // 對話框關掉時跳「獲得獎勵」卡（js/task-card.js）
   if (r.items && typeof checkMemoryKeys === 'function') setTimeout(checkMemoryKeys, 600);   // 獎勵裡有回憶碎片時，換成鑰匙
   return got;
 }
@@ -160,7 +162,11 @@ function questReportLines() {
     lines.push(...questLinesOf(q, 'brief', '{call}應變中心派了新的支線：「{name}」——' + (q.goal.text || '目標') + ' {count}。'));
   }
   saveQuests();
-  if (got.length) { if (typeof SFX !== 'undefined') SFX.play('crystalGet', .7, 'quest-claim'); systemNotice('📋 支線獎勵：' + got.join('、')); if (typeof updateHUD === 'function') updateHUD(); }
+  if (got.length) {
+    if (typeof SFX !== 'undefined') SFX.play('crystalGet', .7, 'quest-claim');
+    if (typeof rewardCardQueue !== 'function') systemNotice('📋 支線獎勵：' + got.join('、'));   // 有獎勵卡就不另外跳系統訊息
+    if (typeof updateHUD === 'function') updateHUD();
+  }
   return lines;
 }
 

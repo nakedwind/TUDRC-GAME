@@ -295,7 +295,8 @@ function updateRandomDoors(dt) {
 // ---- 鎖鏈神秘門、上鎖的門：畫在門上（關著時）；鎖鏈解開時往下掉 ----
 function drawDoorLock(ctx, d) {   // 一扇門的鎖鏈（跟門一起排前後）
   if (d.open) return;
-  if (d.mode === 'memory') {   // 記憶之門：門上有疊鎖鏈圖就用那張圖，沒有才畫程式的鎖鏈
+  if (d.mode === 'memory') {   // 記憶之門：回憶之門物件自帶鎖鏈圖；舊的門上有疊鎖鏈圖就用那張圖；都沒有才畫程式的鎖鏈
+    if (!d.unlocked && typeof memoryChainImage === 'function' && memoryChainImage(d.stamp)) { drawMemoryDoorChain(ctx, d); return; }
     if (!d.unlocked && !(d.chainArt || []).length) drawChainX(ctx, d.left + 2, d.y0 + (d.y - d.y0) * .2, d.right - 2, d.y - 6, 0);
     return;
   }

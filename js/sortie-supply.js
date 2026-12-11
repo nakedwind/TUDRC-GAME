@@ -5,6 +5,7 @@
 //  ・每樣東西的效果寫在 data/supplies.js 的 buff；帶到他「最愛」的東西效果 ×1.5（SORTIE_RULES）。
 //  ・12-04 起只能帶 1 樣，但每樣的效果比以前高（data/supplies.js 的 buff 已加倍）。
 //  ・戰鬥裡用到的地方：攻擊（sentryDamageMul）、攻速、防禦（sentryDefense）、生命上限、負荷累積。
+//  ・好感度的出勤加成（js/favor-bonus.js）也透過 sortieBuff、applySortieBuff 一起算。
 // ============================================================
 const SORTIE_STORE = 'tudrc_sortie_v1';
 const sortie = { loadout: {}, active: {} };   // loadout：隊員 → 補給格物品 id（還沒吃）；active：隊員 → 這次出勤的效果
@@ -51,7 +52,8 @@ function sumBuffs(list) {
 }
 
 // ---- 戰鬥裡讀效果（沒帶補給＝0）；再加上嚮導技能給的暫時增益（js/guide-skills.js：atk、def、spd）----
-function sortieBuff(t, key) { return ((t && t.buff && t.buff[key]) || 0) + (typeof guideBuff === 'function' ? guideBuff(t, key) : 0); }
+// 好感度加成（js/favor-bonus.js）也從這裡一起算：戰鬥裡所有讀加成的地方都會吃到
+function sortieBuff(t, key) { return ((t && t.buff && t.buff[key]) || 0) + (typeof guideBuff === 'function' ? guideBuff(t, key) : 0) + (typeof favorBuff === 'function' ? favorBuff(t, key) : 0); }
 
 // ---- 出勤：從基地進戰鬥地圖時吃掉補給；回基地清掉效果（game.js 的 newGame 呼叫，要在 spawnSentries 之前）----
 function onSortieNewGame() {
@@ -86,10 +88,12 @@ function onSortieNewGame() {
   sortieLastSafe = MAP_SAFE;
 }
 // 哨兵出場時套上效果（sentry.js 的 spawnSentries 呼叫）
+// 生命上限＝補給的 hp＋好感度的 hp（js/favor-bonus.js），一起算一次
 function applySortieBuff(t) {
-  const a = sortie.active[t.type]; if (!a) return;
-  t.buff = { ...a.buff };
-  if (t.buff.hp) { t.maxhp = Math.round(t.maxhp * (1 + t.buff.hp)); t.hp = t.maxhp; }
+  const a = sortie.active[t.type], hpUp = ((a && a.buff.hp) || 0) + (typeof favorBuff === 'function' ? favorBuff(t, 'hp') : 0);
+  if (a) t.buff = { ...a.buff };
+  if (hpUp) { t.maxhp = Math.round(t.maxhp * (1 + hpUp)); t.hp = t.maxhp; }
+  if (!a) return;
   if (sortieJustFed) {
     const love = a.items.find(id => isLove(t.type, id));
     if (love && typeof giftKnown !== 'undefined') (giftKnown[t.type] = giftKnown[t.type] || {})[love] = 'love';   // 頭上顯示出來了，之後送禮選單也會顯示 💖
@@ -107,7 +111,7 @@ function sortieSlotsHtml(type) {
   }).join('');
   const total = sumBuffs(slots.filter(Boolean).map(id => itemById(id)).filter(Boolean).map(item => itemBuff(type, item)));
   const text = buffText(total, type);
-  return '<div class="sortie-slots"><span class="sortie-label">補給</span>' + cells + '<span class="sortie-sum">' + (text || '點格子帶 1 樣零食飲料') + '</span></div>' +
+  return '<div class="sortie-slots"><span class="sortie-label">補給</span>' + cells + '<span class="sortie-sum">' + (text || '點格子帶 1 樣零食飲料') + '</span></div>' + favorLineHtml(type) +
     (sortiePicking && sortiePicking.type === type ? sortiePickerHtml(type, sortiePicking.slot) : '');
 }
 function sortiePickerHtml(type, slot) {
@@ -147,8 +151,16 @@ function handleSortieClick(e) {
   return !!e.target.closest('.sortie-picker');
 }
 // 隊員資料（戰鬥中）顯示這次吃了什麼
+// 好感度加成也列在下面（沒帶補給也有）
 function sortieActiveHtml(type) {
-  const a = sortie.active[type]; if (!a || MAP_SAFE) return '';
-  return '<div class="sortie-active">' + a.items.map(id => { const item = itemById(id); return item ? '<img src="' + item.image + '" alt="' + item.name + '" title="' + item.name + '">' : ''; }).join('') +
-    '<span>' + buffText(a.buff, type) + '</span></div>';
+  if (MAP_SAFE) return '';
+  const a = sortie.active[type];
+  return (a ? '<div class="sortie-active">' + a.items.map(id => { const item = itemById(id); return item ? '<img src="' + item.image + '" alt="' + item.name + '" title="' + item.name + '">' : ''; }).join('') +
+    '<span>' + buffText(a.buff, type) + '</span></div>' : '') + favorLineHtml(type);
+}
+// 好感度的出勤加成一行（js/favor-bonus.js）：「♥ 信任　⚔️ 攻擊 +5%…」；這一級沒有加成就不顯示
+function favorLineHtml(type) {
+  if (typeof favorBonusAt !== 'function' || typeof favorPoints === 'undefined' || !TYPES[type]) return '';
+  const lv = favorLevel(favorPoints[type] || 0, type), text = favorBonusText(favorBonusAt(lv, type), TYPES[type].guide);
+  return text ? '<div class="sortie-favor" title="好感度越高，一起出勤時越強（在基地送禮、完成委託可以提升好感度）">♥ ' + favorLevelsOf(type)[lv].name + '　' + text + '</div>' : '';
 }

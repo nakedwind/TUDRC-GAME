@@ -3,12 +3,14 @@
    做法：整個畫面先畫在一張看不見的大畫布上，放大倍率湊成整數（1.5 → 2、1.75 → 2、2.1 → 3），
    每個像素都一樣大；再把這張大畫布「平滑地」縮小貼回遊戲畫面。像素邊緣會稍微柔和一點，但不再忽粗忽細。
    ・倍率本來就是整數（1、2、3…）時直接照舊畫，不多花效能。
-   ・開關：設定 → 🔊 聲音／畫面 頁的「平滑放大」，或按 F9 立刻切換比較（記在這台瀏覽器）。
+   ・開關：設定 → 🔊 聲音／畫面 頁的「平滑放大」，或按 F9 立刻切換比較（記在這台瀏覽器）。預設是關的。
    ・必須在 js/render.js（draw）之後、js/game.js 之前載入：這裡把 draw 包一層，遊戲照常呼叫 draw()。 */
 const CRISP_SCALE = (() => {
-  const KEY = 'tudrc_crisp_scale_v1';
-  let on = true;
-  try { on = localStorage.getItem(KEY) !== '0'; } catch (_) {}
+  // 預設關閉：只有自己按 F9 或在設定打勾開過（記成 '1'）才會開。
+  // 存檔名換成 v2，讓以前那個預設開著的舊紀錄不再算數，大家一律從「關」開始。
+  const KEY = 'tudrc_crisp_scale_v2';
+  let on = false;
+  try { on = localStorage.getItem(KEY) === '1'; } catch (_) {}
   const big = document.createElement('canvas'), bigCtx = big.getContext('2d');
   const drawRaw = draw;
   draw = function crispDraw() {

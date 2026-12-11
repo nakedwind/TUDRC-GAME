@@ -374,7 +374,8 @@ const WORKSHOP_CONFIG = {
         "desc": {
           "y": -20
         }
-      }
+      },
+      "ownedDesc": "看得見附近暗處的怪物、異質核心、異質礦。和慣性導航記錄器一起帶，就能在T-Pad 地圖上看到附近怪物。"
     },
     "navrecorder": {
       "ownedDesc": "裝備後在戰鬥區域也能打開 T-Pad 的「地圖」",

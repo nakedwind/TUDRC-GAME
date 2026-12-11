@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>好感編輯器｜Y102 應變中心</title>
+<link rel="stylesheet" href="css/ui-feedback.css">
+<style>
+  :root { color-scheme:dark; font-family:system-ui,'Microsoft JhengHei',sans-serif; background:#10151c; color:#e8edf5 }
+  * { box-sizing:border-box } body { margin:0; padding:28px; max-width:1100px; margin-inline:auto }
+  h1 { font-size:25px; margin:0 0 6px } h2 { font-size:17px; margin:0 0 6px }
+  p, small.note { color:#aebccc; line-height:1.6; margin:0 0 12px; display:block }
+  .panel { background:#1c2530; border:1px solid #3a4b60; border-radius:14px; padding:16px 18px; margin-bottom:16px }
+  .toolbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center }
+  button { cursor:pointer; color:#eaf3ff; background:#2a3e54; border:1px solid #5b7793; border-radius:8px; padding:8px 12px; font:inherit }
+  button:hover { background:#34516d } button.primary { background:#276f80; border-color:#64b6bd } button:disabled { opacity:.45; cursor:default }
+  button.small { padding:4px 9px } button.danger { background:#5a2a2a; border-color:#a55 }
+  input, select, textarea { background:#121a23; color:#f3f6fb; border:1px solid #52677d; border-radius:7px; padding:6px 8px; font:inherit }
+  table { width:100%; border-collapse:collapse }
+  th { text-align:left; color:#91a3b8; font-weight:500; font-size:12px; padding:4px 6px; vertical-align:bottom }
+  td { padding:6px; border-top:1px solid #29384a }
+  td input { width:72px; text-align:right } td input.name { width:90px; text-align:left }
+  td.preview { color:#ffb3d6; font-size:12.5px; font-weight:700; min-width:180px }
+  td .warn { color:#ffcf7a; font-weight:500; margin-top:4px } td.empty { color:#7f92a8 } td select { max-width:110px }
+  td.tools { white-space:nowrap }
+  .map-row { display:flex; gap:8px; align-items:center; margin:6px 0 } .map-row select { min-width:120px } .panel h3 { font-size:14px; margin:16px 0 6px } .empty { color:#7f92a8; margin:6px 0 } td.tools button { white-space:nowrap; margin:2px 0 2px 4px }
+  .try { margin-top:12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; color:#aebccc } .try input { width:80px; text-align:right } #tryResult { color:#ffb3d6; font-weight:700 }
+  .fields { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px 14px }
+  .fields label { display:flex; flex-direction:column; gap:4px; color:#aebccc; font-size:13px } .fields input { width:100% }
+  #status { min-height:22px; color:#84ddbd; margin:10px 0 0 }
+  #prefList { display:flex; flex-direction:column; gap:6px }
+  .pref-card { border:1px solid #33465b; border-radius:10px; background:#17202a } .pref-card.open { border-color:#64b6bd }
+  .pref-head { width:100%; display:flex; gap:12px; align-items:baseline; background:none; border:0; text-align:left; padding:9px 12px }
+  .pref-head small { color:#7f92a8 }
+  .pref-body { padding:4px 12px 12px; display:flex; flex-direction:column; gap:8px }
+  .pref-row { display:grid; grid-template-columns:200px 1fr; gap:8px; align-items:start; font-size:13px; color:#aebccc }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; align-items:center }
+  .chip { padding:3px 9px; border-radius:99px; font-size:12.5px; background:#30264a; border-color:#7a5fa8 }
+  .chip:hover { background:#5a2a2a; border-color:#a55 }
+  .pref-row select { width:170px } .pref-row textarea { width:100%; resize:vertical }
+  @media(max-width:700px) { body { padding:14px } .pref-row { grid-template-columns:1fr } }
+</style>
+</head>
+<body>
+  <h1>💗 好感編輯器</h1>
+  <p>好感度等級、每一級的出勤加成、送禮加幾點、角色喜好都在這裡改。改動會自動暫存在這台瀏覽器，按「💾 存到專案」或「下載」才會寫進 <code>data/gifts.js</code>，遊戲照這份算。收禮時說的話在「對話編輯器」的「送禮與委託」。</p>
+  <section class="panel">
+    <div class="toolbar">
+      <button id="download" class="primary">下載 gifts.js</button>
+      <button id="reload">從檔案重新載入</button>
+    </div>
+    <div id="status" role="status"></div>
+  </section>
+  <section class="panel"><h2>♥ 好感度等級與出勤加成</h2>
+    <small class="note">好感度點數到「需要點數」就升到那一級。<b>加成</b>：這位隊員跟溫特一起出勤時變強多少（%）。不是一級一級疊加，到哪一級就是那一級寫的數字。會跟出勤補給的加成加在一起。遊戲裡在「出勤配置」、戰鬥中的隊員資料、對話框的好感度上（滑鼠移過去）看得到。</small>
+    <table>
+      <thead><tr><th>名稱</th><th>需要點數</th><th>⚔️ 攻擊 +%</th><th>⚡ 攻速 +%</th><th>🛡️ 防禦 +%</th><th>❤️ 生命 +%</th><th>🍃 負荷累積 −%<br>（嚮導：疏導量 +%）</th><th>遊戲裡顯示</th><th></th></tr></thead>
+      <tbody id="levelRows"></tbody>
+    </table>
+    <div class="toolbar" style="margin-top:10px"><button id="addLevel" type="button">＋ 加一級</button></div>
+    <div class="try"><span>試算：好感點數</span><input id="tryPoints" type="number" min="0" value="60"><span id="tryResult"></span></div>
+  </section>
+  <section class="panel"><h2>⭐ 角色專屬等級</h2>
+    <small class="note">讓某些角色比別人多幾級（例如雷德多一級「特別」），接在上面共用等級的後面。點數要比共用的最高一級多；加成一樣不疊加，所以每一項最好都不要比最高一級低。升到專屬等級後，找他說話會改說對話編輯器裡的「平常說話・第四階段」。</small>
+    <table>
+      <thead><tr><th>角色</th><th>名稱</th><th>需要點數</th><th>⚔️ 攻擊 +%</th><th>⚡ 攻速 +%</th><th>🛡️ 防禦 +%</th><th>❤️ 生命 +%</th><th>🍃 負荷 −%</th><th>遊戲裡顯示</th><th></th></tr></thead>
+      <tbody id="extraRows"></tbody>
+    </table>
+    <div class="toolbar" style="margin-top:10px"><button id="addExtra" type="button">＋ 加角色專屬等級</button></div>
+  </section>
+  <section class="panel"><h2>🎁 送禮加幾點</h2>
+    <small class="note">送的東西是對方的最愛／喜歡／普通／不喜歡，各加幾點好感度。服裝另外照稀有度多加（服裝編輯器／data/costumes.js 的 COSTUME_GIFT）。</small>
+    <div class="fields" id="pointRows"></div>
+  </section>
+  <section class="panel"><h2>💬 對話三階段</h2>
+    <small class="note">找角色說話時的「平常說話」照好感度換：第一階段＝原本那一格；到第二階段的點數後，大部分說「平常說話・第二階段」，偶爾也會說以前的台詞（比例在下面調）；第三、第四階段也一樣。台詞在「對話編輯器」的「找他說話」分頁改；哪一階段還沒寫台詞就跳過，不會不說話。「偶爾閒聊」不分階段。</small>
+    <div class="fields" id="talkRows"></div>
+  </section>
+  <section class="panel"><h2>🍙 今日想吃委託</h2>
+    <small class="note">每次從戰鬥回到基地，隨機幾個人說想吃某樣零食飲料。照著送：好感度乘上倍數，再給一樣獎勵：照下面的機率給禮物，其他時候給異質碎片（背包放不下禮物也改給碎片）。</small>
+    <div class="fields" id="requestRows"></div>
+    <h3>🎁 完成委託給的禮物</h3>
+    <small class="note">這裡設了的人固定給這一樣；沒設的人從「隨機清單」抽一樣。</small>
+    <div id="requestGiftRows"></div>
+    <h3>🎲 隨機清單（沒設定的人從這裡抽）</h3>
+    <div id="giftPoolRows"></div>
+  </section>
+  <section class="panel"><h2>🔑 回憶鑰匙</h2>
+    <small class="note">好感度每跨過一個門檻，那個人就交給溫特一把他的回憶鑰匙（送禮、委託都算，每個門檻只給一次；背包滿了會等下次找他說話再給）。開一扇記憶之門會用掉一把。交鑰匙時說的話在對話編輯器「送禮與委託」的「交給你回憶鑰匙」。溫特是玩家自己，不在這裡。</small>
+    <div class="fields"><label><span>好感度到幾點給鑰匙（用逗號隔開）</span><input id="keyStepInput" type="text"></label></div>
+    <small class="note" id="keyStepNote"></small>
+    <h3>誰給哪一把鑰匙</h3>
+    <div id="keyGiverRows"></div>
+  </section>
+  <section class="panel"><h2>🍫 角色喜好</h2>
+    <small class="note">點角色打開。沒列在最愛／喜歡／不喜歡裡的東西都算普通。同一樣東西只能放在最愛、喜歡、不喜歡其中一個。服裝也可以放進去。</small>
+    <div id="prefList"></div>
+  </section>
+
+  <script src="data/characters.js?v=redult5-20261203"></script>   <!-- 角色名字 -->
+  <script src="data/items.js?v=favor8-20261211"></script><script src="data/supplies.js?v=seekbase1-20261207"></script>   <!-- 零食飲料名字、加成種類（SORTIE_BUFF_KINDS） -->
+  <script src="data/costumes.js?v=misc-20261125"></script>   <!-- 服裝名字 -->
+  <script src="data/gifts.js?v=favor8-20261211"></script>   <!-- 目前存在檔案裡的好感度設定 -->
+  <script src="js/favor-bonus.js?v=favor6-20261211"></script>   <!-- 好感度加成怎麼算（跟遊戲同一份） -->
+  <script src="js/draft-sync.js?v=listpick-20261203"></script>   <!-- 編輯器暫存和專案檔自動合併（多人協作不掉資料） -->
+  <script src="js/sfx.js?v=cocoa15-20261210"></script><script src="js/ui-feedback.js"></script>
+  <script src="js/favor-editor.js?v=favor9-20261211"></script>
+  <script src="js/project-save.js?v=savepath-20261207"></script>   <!-- 一鍵存到專案 -->
+  <script>ProjectSave.attach({ after: ['download'], files: [{ path: 'data/gifts.js?v=favor8-20261211', label: '好感度', text: () => exportGiftsSource(data) }], status: (m, e) => setStatus(m, e) });</script>
+  <script src="js/editor-nav.js?v=favor1-20261211"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
+</body>
+</html>

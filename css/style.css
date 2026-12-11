@@ -155,10 +155,16 @@ canvas {
 #fundCard .fund-card-note[hidden] { display: none; }
 /* 承接任務資訊卡（js/task-card.js）：接到主線任務／支線指令後從右邊滑出，點了打開作戰桌；位置、大小可在 UI編輯器調（questCard）
    顏色：--kc＝主線黃、支線綠（照第一張任務） */
+/* 右上角放卡片的一欄（js/task-card.js 的 cardStack）：獎勵卡在上、任務卡在下，藏起來的卡不佔位置 */
+#rightCardStack {
+  position: absolute; right: 22px; top: 12%; z-index: 13;
+  width: min(300px, calc(100% - 44px)); display: flex; flex-direction: column; align-items: stretch; gap: 10px;
+  pointer-events: none;
+}
 #questCard {
   --kc: #8ee08a;
-  position: absolute; right: 22px; top: 22%; z-index: 13;
-  width: min(300px, calc(100% - 44px)); padding: 12px 16px 11px;
+  position: relative; box-sizing: border-box;
+  width: 100%; padding: 12px 16px 11px;
   border: 1px solid color-mix(in srgb, var(--kc) 42%, transparent); border-left: 4px solid var(--kc); border-radius: 10px;
   background: linear-gradient(135deg, color-mix(in srgb, var(--kc) 14%, rgba(16, 19, 25, .95)), rgba(16, 19, 25, .95));
   box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 0 18px color-mix(in srgb, var(--kc) 16%, transparent);
@@ -207,6 +213,41 @@ canvas {
 .dialogue-choice.side.sel { border-color: #8ee08a; background: rgba(34,66,42,.92); color: #fff; box-shadow: 0 0 0 2px rgba(142,224,138,.3); }
 .dialogue-choice.main:first-child.sel { animation-name: dialogue-choice-pulse-main; }
 @keyframes dialogue-choice-pulse-main { 50% { box-shadow: 0 0 0 4px rgba(255,212,121,.5); } }
+/* 「獲得獎勵」卡（js/task-card.js）：艾德林報告完獎金／區域獎勵／支線獎勵、對話框關掉後跳出；位置、大小可在 UI編輯器調（rewardCard） */
+#rewardCard {
+  position: relative; box-sizing: border-box; width: 100%; padding: 12px 16px 11px;
+  border: 1px solid rgba(255, 170, 90, .5); border-left: 4px solid #ffaa5a; border-radius: 10px;
+  background: linear-gradient(135deg, rgba(70, 40, 16, .95), rgba(16, 19, 25, .95));
+  box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 0 22px rgba(255, 170, 90, .22);
+  color: #e8eef5; cursor: pointer; pointer-events: auto;
+  opacity: 0; transform: translateX(40px); transition: opacity .35s ease, transform .35s ease;
+}
+#rewardCard.hidden { display: none; }
+#rewardCard.show { opacity: 1; transform: translateX(0); animation: reward-card-glow 1.2s ease-out .2s 1; }
+#rewardCard.leaving { opacity: 0; transform: translateX(40px); }
+@keyframes reward-card-glow { 0% { box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 0 0 0 rgba(255,190,110,.75); } 100% { box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 0 22px 6px rgba(255,170,90,0); } }
+#rewardCard .reward-card-title { display: flex; align-items: center; gap: 7px; color: #ffbe74; font-size: 18px; line-height: 1.3; letter-spacing: .5px; }
+#rewardCard .reward-card-icon { flex: none; width: 20px; height: 20px; background: #ffbe74;
+  -webkit-mask: url("../images/ui/dialogue/gift.svg?v=20261109") center / contain no-repeat; mask: url("../images/ui/dialogue/gift.svg?v=20261109") center / contain no-repeat; }
+#rewardCard .reward-card-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+#rewardCard .reward-card-list li { padding-top: 7px; border-top: 1px solid rgba(255,190,116,.18); }
+#rewardCard .reward-card-list li:first-child { padding-top: 0; border-top: 0; }
+#rewardCard .reward-card-source { display: block; font-size: 13px; line-height: 1.4; color: #e3cdb4; }
+#rewardCard .reward-card-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+#rewardCard .reward-card-chips em { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-style: normal; font-size: 15px; font-weight: bold; line-height: 1.5;
+  background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); color: #fff; }
+#rewardCard .reward-card-chips .rw-money { color: #ffd479; background: rgba(255,212,121,.12); box-shadow: inset 0 0 0 1px rgba(255,212,121,.35); }
+#rewardCard .reward-card-chips .rw-crystal { color: #d9b8ff; background: rgba(190,140,255,.12); box-shadow: inset 0 0 0 1px rgba(190,140,255,.35); }
+#rewardCard .reward-card-chips img { width: 18px; height: 18px; object-fit: contain; image-rendering: pixelated; }
+/* 「飯後加成」彈窗的內容（js/meal.js 的 showMealBuffPopup，視窗本身是 js/item-intro.js 的 #itemIntro） */
+#itemIntro .meal-pop-dishes { display: flex; align-items: center; justify-content: center; gap: 6px; }
+#itemIntro .meal-pop-dishes .mbp-thumb { flex: none; display: block; border-radius: 6px; background-repeat: no-repeat; image-rendering: pixelated; transform: scale(1.6); margin: 0 10px; }
+#itemIntro .meal-pop-list { display: grid; gap: 6px; margin: 10px 0 4px; padding: 10px 14px; border-radius: 10px; background: rgba(123,228,149,.08); box-shadow: inset 0 0 0 1px rgba(123,228,149,.3); text-align: left; }
+#itemIntro .meal-pop-list > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; }
+#itemIntro .meal-pop-list b { color: #e8eef5; }
+#itemIntro .meal-pop-list em { display: flex; gap: 10px; font-style: normal; font-weight: 700; }
+#itemIntro .meal-pop-total { margin-top: 4px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,.12); font-size: 16px !important; }
+#itemIntro .meal-pop-total b { color: #9ff0c0 !important; }
 #mapTransition {
   position: absolute; inset: 0; z-index: 30; border-radius: 18px;
   background: #000; opacity: 0; visibility: hidden; pointer-events: none;
@@ -365,6 +406,7 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 .sortie-active { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 6px 0 2px; color: #ff9ccf; font-size: 12px; font-weight: 700; }
 .sortie-active img { width: 22px; height: 22px; object-fit: contain; image-rendering: pixelated; }
 .sortie-active span { margin-left: 4px; }
+.sortie-favor { margin: 4px 0 2px; color: #ffb3d6; font-size: 12px; font-weight: 700; line-height: 1.35; }   /* 好感度的出勤加成（js/sortie-supply.js 的 favorLineHtml） */
 .team-empty { margin: 18px 4px; color: #82909d; font-size: 12px; line-height: 1.7; text-align: center; }
 .team-dialog-footer { justify-content: space-between; margin-top: 14px; padding: 11px 18px 12px; border-top: 1px solid rgba(255,255,255,.08); background: rgba(0,0,0,.18); color: #6f7d8a; font-size: 11px; }
 .team-dialog-footer button { padding: 8px 26px; border: 1px solid #e9bd62; border-radius: 9px; background: linear-gradient(180deg, #f7d886, #e6b04a); color: #3b2304; cursor: pointer; font: 800 15px "Microsoft JhengHei", sans-serif; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 2px 0 #9a6a20, 0 3px 6px rgba(0,0,0,.3); transition: transform .07s, box-shadow .07s, filter .12s; }

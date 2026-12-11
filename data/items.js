@@ -43,7 +43,7 @@ const ITEMS = [
   { id: 'regret-key',  name: '遺憾的鑰匙',   category: 'key', image: SHARD_DIR + 'regret-key.png',  desc: '艾德林交給你的鑰匙，冰冷的淡藍色，像是沒能說出口的話。可以打開某扇記憶之門。' },
 ].map(item => ({ ...item, image: item.image || 'images/道具/' + item.file }));
 
-// 每段回憶的鑰匙（和以前的碎片）：完成某人的「今日想吃」委託就直接給那把鑰匙（data/gifts.js 的 REQUEST_SHARDS 決定誰給哪一把）。
+// 每段回憶的鑰匙（和以前的碎片）：好感度跨過門檻就給那把鑰匙（data/gifts.js 的 KEY_FAVOR_STEPS、KEY_GIVERS）；開一扇記憶之門用掉一把。
 // need：以前要幾片碎片才拼得成，現在都是 1（舊存檔有 1 片以上的碎片就換成鑰匙）
 const MEMORY_KEYS = [
   { shard: 'burning-shard', key: 'burning-key', need: 1 },   // 希奧妮篇

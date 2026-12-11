@@ -20,7 +20,8 @@ const MM_STATE = {   // 狀態 → 標籤文字、顏色
 function memoryDoorList() {
   const out = [];
   for (const m of (typeof mapList === 'function' ? mapList() : [])) for (const s of m.stamps || [])
-    if (s.doorMode === 'memory' && s.memoryScene) out.push({ map: m, stamp: s, key: s.memoryKey, scene: s.memoryScene });
+    if (doorModeOf(s) === 'memory' && s.memoryScene)   // 回憶之門物件沒選種類也算記憶之門、沒選鑰匙就用那個顏色的鑰匙（js/memory-door-editor.js）
+      out.push({ map: m, stamp: s, key: s.memoryKey || (memoryDoorTileOf(s) || {}).memoryKey, scene: s.memoryScene });
   return out;
 }
 const memorySceneData = id => (typeof STORY_SCENES !== 'undefined' && STORY_SCENES[id]) || (typeof STORY_KAI !== 'undefined' && STORY_KAI[id]) || null;   // 舊劇情或「劇情編輯器（改）」做的（data/story-kai.js）

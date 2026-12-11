@@ -45,7 +45,7 @@ const SQ_PARTS = {
   'panel.roster': ['面板區域', '左側隊員列'], 'box.rosterOn': ['面板區域', '隊員列：「可出勤」區塊'], 'text.rosterOn': ['面板區域', '「可出勤」標題'], 'box.rosterOff': ['面板區域', '隊員列：「不可出勤」區塊'], 'text.rosterOff': ['面板區域', '「不可出勤」標題'], 'panel.profile': ['面板區域', '角色資料'], 'panel.tree': ['面板區域', '技能樹'],
   'panel.skillInfo': ['面板區域', '技能說明卡（點技能跳出來）'], 'panel.gearBar': ['面板區域', '隊員裝備列（技能樹下面）'], 'panel.gear': ['面板區域', '裝備欄（裝備頁）'], 'panel.gearInfo': ['面板區域', '裝備說明（裝備頁）'], 'panel.avail': ['面板區域', '可用裝備格子區（裝備頁）'],
   'img.arrow': ['角色資料', '◀ 目前選的隊員'], 'btn.more': ['角色資料', '「深入了解」'], 'box.portrait': ['角色資料', '立繪的框'], 'img.portrait': ['角色資料', '角色立繪'],
-  'box.job': ['角色資料', '嚮導／哨兵圖示的框'], 'img.job': ['角色資料', '嚮導／哨兵圖示'], 'text.name': ['角色資料', '角色名'], 'text.status': ['角色資料', '「已編入」「待命」'],
+  'box.job': ['角色資料', '嚮導／哨兵圖示的框'], 'img.job': ['角色資料', '嚮導／哨兵圖示'], 'text.favor': ['角色資料', '♥ 好感度（滑鼠移過去看出勤加成）'], 'text.name': ['角色資料', '角色名'], 'text.status': ['角色資料', '「已編入」「待命」'],
   'text.role': ['角色資料', '角色定位'], 'text.ability': ['角色資料', '異能力／疏導能力'], 'text.intro': ['角色資料', '角色簡介'], 'box.bars': ['角色資料', 'HP／負荷 區塊'],
   'text.hpLabel': ['角色資料', '「HP」'], 'text.hpValue': ['角色資料', 'HP 數字'], 'bar.hp': ['角色資料', 'HP 條'], 'text.spLabel': ['角色資料', '「SP」（嚮導）'], 'text.taintLabel': ['角色資料', '「負荷」（哨兵）'],
   'text.loadValue': ['角色資料', 'SP／負荷 數字'], 'bar.load': ['角色資料', 'SP／負荷 條'], 'box.stats': ['角色資料', '數值區'],
@@ -138,12 +138,21 @@ function renderSquadPage(body) {
   const list = body.querySelector('.sq-roster-list'); if (list) list.scrollTop = keep;
   fitSquadCanvas(body); afterSquadRender(body);
 }
+// 好感度小標籤（立繪框左上角）：滑鼠移過去看這一級一起出勤時的加成（數字在 data/gifts.js，用好感編輯器改；怎麼算在 js/favor-bonus.js）
+function squadFavorHtml(type) {
+  if (typeof FAVOR_LEVELS === 'undefined' || typeof favorLevel !== 'function') return '';
+  const pts = typeof favorPoints !== 'undefined' ? favorPoints[type] || 0 : 0, lv = favorLevel(pts, type), L = favorLevelsOf(type)[lv], next = favorLevelsOf(type)[lv + 1];
+  const bonus = favorBonusText(favorBonusAt(lv, type), TYPES[type] && TYPES[type].guide);
+  const desc = (bonus ? '一起出勤時：' + bonus : '這一級還沒有出勤加成') + '<br>好感度 ' + pts + (next ? '／' + next.need + '（到「' + next.name + '」）' : '（最高等級）');
+  return '<span class="sq-favor" data-sq="text.favor" data-sq-tip="♥ 好感度「' + sqEsc(L.name) + '」" data-sq-tip-desc="' + sqEsc(desc) + '">♥ ' + sqEsc(L.name) + '</span>';
+}
 function squadProfileHtml(actor, safe) {
   const spec = TYPES[actor.type] || actor.profile || {}, ch = (typeof CHARACTERS !== 'undefined' && CHARACTERS[actor.type]) || {};
   const cond = typeof memberCondition === 'function' ? memberCondition(actor, safe) : { text: '', cls: '' };
   let h = '<section class="sq-profile" data-sq="panel.profile">' +
     (!actor.noncombat ? '<button type="button" class="sq-more" data-impression="' + actor.type + '" data-sq="btn.more">' + sqT('btn.more', '深入了解') + '</button>' : '') +
     '<div class="sq-portrait" data-sq="box.portrait"><img data-sq="img.portrait" src="' + sqSpriteOf(spec) + '" alt=""></div>' +
+    (!actor.noncombat ? squadFavorHtml(actor.type) : '') +   // 好感度小標籤（js/favor-bonus.js）
     (!actor.noncombat && typeof ROLE_ICON !== 'undefined' ? '<span class="sq-job" data-sq="box.job"><img data-sq="img.job" src="' + (spec.guide ? ROLE_ICON.guide : ROLE_ICON.sentinel) + '" alt="' + (spec.guide ? '嚮導' : '哨兵') + '"></span>' : '') +
     '<div class="sq-name-row"><b class="sq-name" data-sq="text.name">' + sqEsc(spec.name || actor.type) + '</b><em class="sq-status ' + cond.cls + '" data-sq="text.status">' + sqEsc(cond.text) + '</em></div>';
   if (actor.noncombat) return h + '<p class="sq-intro" data-sq="text.intro">' + sqT(sqIntroKey = 'intro:' + actor.type, ch.intro || (actor.profile && actor.profile.intro) || '') + '</p></section>';

@@ -34,6 +34,7 @@
 /* 角色資料 */
 .sq-more { position: absolute; right: 8px; top: 5px; padding: 2px 9px; border: 1px solid #59616c; border-radius: 7px; background: #202730; color: #dfe7ee; font-size: 11px; font-weight: 700; cursor: pointer; }   /* 跟舊版隊員卡的「深入了解」同一種 */
 .sq-more:hover { border-color: #c9d3dc; background: #2b3440; color: #fff; }
+.sq-favor { position: absolute; left: 8px; top: 5px; padding: 2px 8px; border: 1px solid rgba(255,140,190,.5); border-radius: 7px; background: rgba(255,120,180,.14); color: #ffb3d6; font-size: 11px; font-weight: 700; cursor: help; }   /* 好感度小標籤（js/squad-page.js 的 squadFavorHtml） */
 .sq-portrait { position: absolute; left: 33px; top: 30px; width: 170px; height: 150px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; background: radial-gradient(80% 70% at 50% 75%, rgba(120,170,230,.18), transparent 70%), #151b23; }
 .sq-portrait img { width: 128px; image-rendering: pixelated; margin-bottom: 4px; }
 .sq-job { position: absolute; left: 20px; top: 158px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #0b0e12; border: 2px solid rgba(255,255,255,.18); }

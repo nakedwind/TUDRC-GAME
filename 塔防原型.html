@@ -34,12 +34,12 @@
 <script src="js/tab-key.js?v=tab-20261022"></script>   <!-- Tab 鍵只用來開關 T-Pad：最先載入，擋掉瀏覽器的「Tab 切換焦點」 -->
 <script src="js/new-game.js?v=blog-20261201"></script>
 <!-- 樣式（畫面外觀）放在獨立檔案 -->
-<link rel="stylesheet" href="css/style.css?v=tpadsave1-20261210">
+<link rel="stylesheet" href="css/style.css?v=mealpop1-20261211">
 <link rel="stylesheet" href="css/tpad-map.css?v=detmap-20261204">   <!-- T-Pad「地圖」App（js/tpad-map.js） -->
 <link rel="stylesheet" href="css/ui-feedback.css">
 <link rel="stylesheet" href="css/level-up-fx.css?v=lvfx2-20261102">   <!-- 升級特效（js/level-up-fx.js） -->
 <link rel="stylesheet" href="css/party.css?v=party4-20261107">   <!-- 慶功宴的畫面 -->
-<link rel="stylesheet" href="css/squad-page.css?v=node12-20261111">   <!-- T-Pad「Y102隊員」頁（js/squad-page.js） -->
+<link rel="stylesheet" href="css/squad-page.css?v=favor1-20261211">   <!-- T-Pad「Y102隊員」頁（js/squad-page.js） -->
 <link rel="stylesheet" href="css/item-pickup-notice.css?v=item-pickup-rounded-20261013">
 <link rel="stylesheet" href="css/claw-machine.css?v=clawbanner-20261101">
 </head>
@@ -293,21 +293,21 @@
   <script src="js/level-up-fx.js?v=lvfx-20261102"></script>   <!-- 升級特效：開發、升級、製作、學技能的光效＋音效 -->
 
   <script src="data/characters.js?v=redult5-20261203"></script>  <!-- 集中管理所有角色 -->
-  <script src="data/gifts.js?v=ffore1-20261206"></script>   <!-- 送禮：角色喜好、台詞、好感度等級 -->
-  <script src="data/items.js?v=ffore1-20261206"></script>   <!-- 背包物品分類與其他物品 -->
+  <script src="data/gifts.js?v=favor8-20261211"></script>   <!-- 送禮：角色喜好、台詞、好感度等級 -->
+  <script src="data/items.js?v=favor8-20261211"></script>   <!-- 背包物品分類與其他物品 -->
   <script src="data/supplies.js?v=seekbase1-20261207"></script>   <!-- 溫特可購買、使用的個人補給 -->
   <script src="data/chickens.js?v=egg10-20261117"></script>   <!-- 森林的雞、鳥巢、雞蛋：數值設定 -->
   <script src="data/bullet-tuning.js?v=flashally-20261201"></script>   <!-- 特殊子彈的數值（🔫 彈藥編輯器；必須在 data/equipment.js 之前） -->
   <script src="data/equipment.js?v=selfheal-20261206"></script>   <!-- 部隊長裝備：裝備、武器升級的數值 -->
   <script>document.write('<script src="data/backpack-layout.js?t=' + Date.now() + '"><\/script><script src="data/item-texts.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 背包版面、物品文字（背包編輯器匯出）；每次都讀最新的 -->
   <script src="js/workshop-file.js?v=wstut-20261126"></script>   <!-- 開發工坊和背包的說明連通用的小工具（子彈、裝備、武器） -->
-  <script src="js/backpack-layout.js?v=helmetbat-20261126"></script>   <!-- 套用上面的背包版面、物品文字（必須在 items、supplies 之後） -->
+  <script src="js/backpack-layout.js?v=itemtexts-20261211"></script>   <!-- 套用上面的背包版面、物品文字（必須在 items、supplies 之後） -->
   <script>document.write('<script src="data/workshop.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 開發工坊：裝備文字、圖片與外觀（開發工坊編輯器、背包編輯器都會存）；每次都讀最新的，兩邊改的說明才會馬上連動 -->
   <script src="js/workshop-config.js?v=20261206b"></script>   <!-- 把上面的設定套用到裝備資料 -->
   <script src="data/quests.js?v=call1-20261207"></script>   <!-- 支線任務：角色委託 -->
   <script src="data/missions.js?v=fight-20261201"></script>   <!-- 任務：Y 區區域、作戰桌位置、通訊員台詞 -->
   <script src="data/rewards.js?v=final1-20261208"></script>   <!-- 獎勵：BOSS 特別獎金、區域控制獎勵、全區控制獎勵（🏅 獎勵編輯器） -->
-  <script src="data/dialogues.js?v=eldrinrpt1-20261210"></script>  <!-- 所有台詞（對話編輯器） -->
+  <script src="data/dialogues.js?v=favor5-20261211"></script>  <!-- 所有台詞（對話編輯器） -->
   <script src="data/balance.js?v=seekbase1-20261207"></script>    <!-- 2. 遊戲數值（最常調整） -->
   <script src="data/npc-locations.js?v=floornames-20261021"></script> <!-- 2a. 基地裡每個人平時在哪張地圖、哪一區（依章節） -->
   <script src="js/dialogue-data.js?v=winterlines-20261127"></script>
@@ -322,7 +322,7 @@
   <script src="data/base-floorplan.js?v=dorms-20261024"></script>  <!-- 4a-2. T-Pad 地圖：每層樓的房間怎麼排 -->
   <script src="data/story-maps.js?v=dream04-20261209"></script>      <!-- 4b. 劇情地圖資料（📖 劇情地圖編輯器匯出） -->
   <script src="js/map-data.js?v=story-20261021"></script>          <!-- 4c. 三份地圖合在一起給遊戲用（MAPS_DEFAULT） -->
-  <script src="data/doors.js?v=winterlines-20261127"></script> <!-- 可開關的門（哪些素材是門）-->
+  <script src="data/doors.js?v=memdoor1-20261211"></script> <!-- 可開關的門（哪些素材是門）-->
   <script src="data/chairs.js?v=dream13-20261208"></script> <!-- 可互動椅子的坐姿、深度與碰撞 -->
   <script src="js/chair-data.js?v=mrtseat-20261115"></script>
   <script src="data/elevators.js?v=passage-20261002"></script> <!-- 電梯開關門的擋路格與遮擋深度 -->
@@ -332,7 +332,7 @@
   <script src="data/tile-collisions.js?v=screendoor-20261125"></script>   <!-- 素材碰撞方框（物件編輯器「🧱 素材碰撞」匯出） -->
   <script src="js/tile-collisions.js?v=perf2-20261127"></script>   <!-- 素材碰撞方框：擋路、自動人物遮擋線 -->
   <script src="js/hide-zones.js?v=nofade-20261115"></script>   <!-- 🙈 完全遮住區：腳踩進去的角色不畫 -->
-  <script src="data/surface-tags.js?v=poolfloor1-20261124"></script>   <!-- 素材的牆／地板標記（🧱 牆地板編輯器匯出） -->
+  <script src="data/surface-tags.js?v=memdoor1-20261211"></script>   <!-- 素材的牆／地板標記（🧱 牆地板編輯器匯出） -->
   <script src="js/surface-tags.js?v=walltop2-20261118"></script>   <!-- 牆／地板標記：讀標記（含編輯器還沒存的修改） -->
   <script src="js/map-levels.js?v=no1fauto-20261118"></script>   <!-- 地圖的樓層資料規則（地圖編輯器共用） -->
   <script src="js/maploader.js?v=kitchensfx-20261208"></script>    <!-- 6. 把編輯器地圖接進遊戲 -->
@@ -349,8 +349,9 @@
   <script src="js/pool-platform.js?v=reach05-20261127"></script>   <!-- 深水裡的抽水機平台：坐救生圈「上岸」 -->
   <script src="js/field-generator.js?v=deeptest-20261126"></script>   <!-- 6d. 池核力場產生器：第一次走近的音效 -->
   <script src="js/wet-floor.js?v=wetfast1-20261127"></script>   <!-- 6e. 池核泳池旁的濕地板：水漬、走路有機會滑倒 -->
-  <script src="js/doors.js?v=doorpathfail-20261204"></script> <!-- 門：手動門／自動門 -->
-  <script src="js/memory-doors.js?v=kai-20261103"></script> <!-- 記憶之門：回憶鑰匙解鎖、鎖鏈碎掉、進入回憶劇情 -->
+  <script src="js/memory-door-editor.js?v=memdoor1-20261211"></script> <!-- 記憶之門：遊戲和編輯器共用的部分（回憶之門自帶的鎖鏈圖、門的種類）＋編輯器的設定選單 -->
+  <script src="js/doors.js?v=memdoor1-20261211"></script> <!-- 門：手動門／自動門 -->
+  <script src="js/memory-doors.js?v=favor8-20261211"></script> <!-- 記憶之門：回憶鑰匙解鎖、鎖鏈碎掉、進入回憶劇情 -->
   <script src="js/breakable-walls.js?v=boulderblast-20261122"></script>   <!-- 可以炸開的牆（裂痕 → 破洞） -->
   <script src="js/lighting.js?v=oreglow1-20261206"></script>     <!-- 7. 黑暗與光源系統 -->
   <script src="js/iron-gate.js?v=pullmerge2-20261115"></script>
@@ -399,8 +400,8 @@
   <script src="js/human-face-butterfly.js?v=seekbase1-20261207"></script> <!-- 9f10. 人面蝶：在空中慢慢飛、撒三色鱗粉（毒／混亂／睡眠）、粉塵爆炸、趨光 -->
   <script src="js/moth-boss.js?v=bigmob-20261206"></script> <!-- 9f10b. 菁英人面蝶「人面蝶后」：抱著核心在 B56 四個區域之間飛、築巢、大面積撒粉 -->
   <script src="js/milkfish-kid.js?v=blog-20261201"></script> <!-- 9f7. 虱目魚小子：吃隊友（卡在魚嘴）、吃一格的物品 -->
-  <script src="js/render.js?v=mapgrab-20261211"></script> <!-- 9g. 繪圖：各種角色物件的畫法與每幀繪製 -->
-  <script src="js/crisp-scale.js?v=crisp-20261026"></script> <!-- 9g2. 平滑放大：先整數倍放大再平滑縮回，減少 1.5 倍的鋸齒（F9 切換） -->
+  <script src="js/render.js?v=bedmate-20261211"></script> <!-- 9g. 繪圖：各種角色物件的畫法與每幀繪製 -->
+  <script src="js/crisp-scale.js?v=crisp-20261211"></script> <!-- 9g2. 平滑放大：先整數倍放大再平滑縮回，減少 1.5 倍的鋸齒（F9 切換） -->
   <script src="js/attack-fx.js?v=eldrin02f-20261204"></script> <!-- 9e. 攻擊特效：打擊感、火焰／雷電／揮砍／腐蝕／槍擊 -->
   <script src="js/blast-fx-v2.js?v=v2-20261105"></script> <!-- 9e2. 爆炸特效 V2：pixelfx 風格的煙霧、火星（BLAST_FX_VERSION 切換 1／2） -->
   <script src="js/fire-fx-v2.js?v=v2-20261105"></script> <!-- 9e3. 火焰特效 V2：原本的火舌＋營火風格的火光、火星、煙；火海炭床；燒傷（FIRE_FX_VERSION 切換 1／2） -->
@@ -438,7 +439,8 @@
   <script src="js/storage-cabinet.js?v=firsthint-20261115"></script> <!-- 置物櫃：指定的櫃子打開放東西（借用物資箱視窗） -->
   <script>document.write('<script src="data/squad-gear.js?t=' + Date.now() + '"><\/script>');</script>   <!-- Y102隊員裝備資料（Y102隊員裝備／技能編輯器匯出） -->
   <script src="js/squad-gear.js?v=taintregen-20261203"></script>   <!-- Y102隊員裝備：買、穿、數值（必須在 backpack、skills 之後、save 之前） -->
-  <script src="js/gifts.js?v=reqkey1-20261206"></script> <!-- 9l. 送禮與好感度 -->
+  <script src="js/favor-bonus.js?v=favor6-20261211"></script> <!-- 9l0. 好感度等級的出勤加成（好感編輯器也用這份） -->
+  <script src="js/gifts.js?v=favor8-20261211"></script> <!-- 9l. 送禮與好感度 -->
   <script src="data/costumes.js?v=misc-20261125"></script> <!-- 服裝資料：skin、配件 -->
   <script src="data/costume-placement.js?v=bday-20261108"></script> <!-- 配件戴在每個角色身上的位置（服裝編輯器匯出） -->
   <script src="js/costume-draw.js?v=dismantle-20261109"></script> <!-- 配件怎麼畫（和服裝編輯器共用） -->
@@ -446,7 +448,7 @@
   <script src="js/gacha.js?v=gachadress-20261118"></script> <!-- 扭蛋機：花異質碎片轉服裝 -->
   <script src="data/claw-machine.js?v=firstaid-area-20261129"></script> <!-- 夾娃娃機設定：價錢、獎品、夾力、保夾 -->
   <script src="js/claw-machine.js?v=firstaid-area-20261129"></script> <!-- 夾娃娃機：花經費下爪夾道具 -->
-  <script src="js/sortie-supply.js?v=sortie1-20261204"></script> <!-- 9l2. 出勤補給：隊員帶零食飲料出勤，戰鬥中加成 -->
+  <script src="js/sortie-supply.js?v=favor4-20261211"></script> <!-- 9l2. 出勤補給：隊員帶零食飲料出勤，戰鬥中加成 -->
   <script src="js/powered-lights.js?v=bluewhite1-20261125"></script>
   <script src="js/storage-lockers.js?v=dynamoresume-20261204"></script>
   <script src="data/prop-collisions.js?v=pshield-20261206"></script>   <!-- 販賣機、營地箱子自帶的擋路格（物件編輯器設定） -->
@@ -457,16 +459,16 @@
   <script src="js/food.js?v=monstercfg-20261127"></script>   <!-- 怪物掉的食物：火烤、吃了補血＋buff -->
   <script src="js/chickens.js?v=chickwall-20261130"></script>   <!-- 森林的雞：閒晃、下蛋、抱起來；鳥巢長蛋（數值在 data/chickens.js） -->
   <script src="js/cooking.js?v=wspages-20261109"></script>   <!-- 烹飪：廚房工作台的爐灶把生食煮熟 -->
-  <script src="js/meal.js?v=winterlines-20261127"></script>   <!-- 餐廳吃飯：拿餐盤、打飯、坐下吃、回收（NPC 也會） -->
+  <script src="js/meal.js?v=mealpop1-20261211"></script>   <!-- 餐廳吃飯：拿餐盤、打飯、坐下吃、回收（NPC 也會） -->
   <script src="js/meal-invite.js?v=dlgicon-20261210"></script>   <!-- 邀請隊員一起去餐廳吃飯：跟著溫特、吃完走回原本的地方 -->
   <script src="js/base-follow.js?v=rooms2f-20261104"></script>   <!-- 雷德在基地裡跟著溫特換地圖（不進溫特辦公室、別人寢室） -->
   <script src="js/ball-poses.js?v=ballwake2-20261207"></script>
   <script src="js/bed-zzz.js?v=20261026"></script> <!-- 躺床睡覺：頭上飄 ZZZ -->
   <script src="js/first-hints.js?v=partynoah-20261206"></script> <!-- 首次遊玩：基地裡諾亞、置物櫃、衣櫃、防具箱頭上飄提示，用過就不再出現 -->
-  <script src="js/missions.js?v=task1-20261210"></script> <!-- 9l3. 任務流程：作戰桌、返回應變中心、通訊員報告 -->
-  <script src="js/quests.js?v=task1-20261210"></script> <!-- 9l4. 支線任務：委託、回憶任務（作戰桌的支線分頁） -->
-  <script src="js/task-card.js?v=task3-20261210"></script> <!-- 承接任務資訊卡：接到主線任務／支線指令後右邊跳卡，點了打開作戰桌 -->
-  <script src="js/save.js?v=firstaid-area-20261129"></script> <!-- 9k. 存檔、設定選單 -->
+  <script src="js/missions.js?v=reward1-20261211"></script> <!-- 9l3. 任務流程：作戰桌、返回應變中心、通訊員報告 -->
+  <script src="js/quests.js?v=favor8-20261211"></script> <!-- 9l4. 支線任務：委託、回憶任務（作戰桌的支線分頁） -->
+  <script src="js/task-card.js?v=reward1-20261211"></script> <!-- 承接任務資訊卡：接到主線任務／支線指令後右邊跳卡，點了打開作戰桌 -->
+  <script src="js/save.js?v=favor8-20261211"></script> <!-- 9k. 存檔、設定選單 -->
   <script src="js/boss-music.js?v=20261207slime4"></script> <!-- 9k1. BOSS 音樂：鳥頭大隊長追玩家、異質核心甦醒時淡入，結束淡出 -->
   <script src="js/ambience.js?v=fend1-20261206"></script> <!-- 9k2. 環境背景音：Y 區地圖循環播放白噪音、忽大忽小 -->
   <script src="js/map-ambient.js?v=deeptest-20261126"></script> <!-- 9k3. 地圖專屬環境背景音：池核的滴水聲 -->
@@ -495,17 +497,17 @@
   <script src="js/under-map.js?v=bosslag-20261125"></script>   <!-- 地圖底下透出另一張地圖：壓暗、模糊後畫在黑色的地方 -->
   <script>document.write('<script src="data/ui-layout.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 遊戲畫面 UI 的位置、大小（UI編輯器匯出）；每次都讀最新的，存完不用清快取 -->
   <script src="js/fund-card.js?v=fundcard2-20261115"></script>   <!-- 作戰經費提示卡：第一次到達戰鬥地圖時右邊跳卡 -->
-  <script src="js/ui-layout.js?v=task3-20261210"></script>   <!-- 套用上面的 UI 版面 -->
+  <script src="js/ui-layout.js?v=reward1-20261211"></script>   <!-- 套用上面的 UI 版面 -->
   <script src="js/save-restore.js?v=restore2-20261114"></script>   <!-- 設定→存檔：匯出／匯入存檔、找回進度 -->
   <script src="js/boss-core-link.js?v=corelink4-20261129"></script>   <!-- BOSS 守護的核心：BOSS 活著打不破、核心護盾、核心血越低 BOSS 越脆（在各 BOSS 之後、game.js 之前） -->
-  <script src="js/game.js?v=hospeye-20261211"></script>         <!-- 10. 遊戲主邏輯（啟動遊戲，必須最後） -->
+  <script src="js/game.js?v=bedmate-20261211"></script>         <!-- 10. 遊戲主邏輯（啟動遊戲，必須最後） -->
   <script src="js/leader-skills.js?v=firstaid-area-20261129"></script>   <!-- 艾德林帶隊：範圍補血疏導、隊長的補給（兵分兩路） -->
   <script src="js/dialogue-click.js?v=sqask-20261210"></script>   <!-- 對話框：點畫面任何地方都能換下一句 -->
   <script src="js/core-clear.js?v=final1-20261208"></script>   <!-- 核心全破：異質鑰匙、結算、留下來清場、徹底控制 -->
   <script src="js/graffiti.js?v=rcwhy-20261206"></script>   <!-- 塗鴉筆：在牆上、地板、物品上畫記號 -->
   <script src="js/quick-slots.js?v=healfirst-20261206"></script>   <!-- 下方快捷欄 1～0：把背包的道具拖進去（必須在 shop、backpack、equipment、graffiti 之後） -->
   <script src="js/hover-tip.js?v=hovertip-20261023"></script>   <!-- 懸停提示：快捷欄、建造欄的小道具，游標停 0.2 秒出現（上方框＝效果、下方＝名稱） -->
-  <script src="js/item-intro.js?v=hosprows-20261029"></script>   <!-- 第一次拿到新東西：說明視窗 -->
+  <script src="js/item-intro.js?v=mealpop1-20261211"></script>   <!-- 第一次拿到新東西：說明視窗 -->
   <script src="js/tutorial.js?v=aidlines-20261129"></script>   <!-- 新手區教學：開場劇情（爆炸、無線電）、要不要看教學、動畫教學 -->
   <script src="js/workshop-tutorial.js?v=wstutclick-20261126"></script>   <!-- 開發工坊新手教學：第一次跟諾亞說話時帶玩家看製作、升級、隊友裝備、彈藥、建築（台詞在 js/workshop-config.js，開發工坊編輯器可以改） -->
   <script src="js/story-triggers.js?v=keepteam-20261101"></script>   <!-- 走進某張地圖時先播劇情（新手區→Y25區地下街：救雷德），依選項換隊伍或回應變中心 -->
@@ -539,11 +541,11 @@
   <script src="js/tpad-missions.js?v=issuer1-20261207"></script>   <!-- T-Pad 的「任務」App：主線、角色委託、回憶 -->
   <script src="data/map-marks.js?v=mapmarks-20261130"></script>   <!-- 自己做的地圖標記有哪幾種（必須在 js/tpad-map.js 之前） -->
   <script src="js/tpad-map.js?v=detcap-20261204"></script>   <!-- T-Pad 的「地圖」App：基地樓層示意圖、出入口、NPC 位置 -->
-  <script src="js/tpad-memories.js?v=endres1-20261207"></script>   <!-- T-Pad 的「回憶」App：還沒解鎖的回憶、重看解鎖過的回憶 -->
+  <script src="js/tpad-memories.js?v=memdoor1-20261211"></script>   <!-- T-Pad 的「回憶」App：還沒解鎖的回憶、重看解鎖過的回憶 -->
   <script src="js/tpad-battle-log.js?v=blog-20261201"></script>   <!-- T-Pad 的「作戰紀錄」App：溫特和隊友倒下的紀錄（必須在 tpad-missions.js 之後、tpad.js 之前） -->
   <script src="js/tpad.js?v=tpadsave1-20261210"></script>   <!-- 📱 T-Pad：隊員、任務、成就、怪物圖鑑…（按 Tab）；出勤配置請到作戰桌 -->
   <script src="js/base-minimap.js?v=mmdrag-20261109"></script>   <!-- 基地右下角小地圖：目前樓層＋溫特位置；按鈕打開 T-Pad 地圖、收起（必須在 tpad-map.js、tpad.js 之後） -->
   <script>document.write('<script src="data/squad-layout.js?t=' + Date.now() + '"><\/script>');</script>   <!-- Y102隊員頁的版面（Y102隊員裝備／技能編輯器匯出） -->
-  <script src="js/squad-page.js?v=gearinst-20261112"></script>   <!-- T-Pad「Y102隊員」頁：技能樹頁、裝備頁（必須在 tpad.js 之後） -->
+  <script src="js/squad-page.js?v=favor4-20261211"></script>   <!-- T-Pad「Y102隊員」頁：技能樹頁、裝備頁（必須在 tpad.js 之後） -->
 </body>
 </html>

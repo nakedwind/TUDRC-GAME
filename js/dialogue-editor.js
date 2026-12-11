@@ -8,10 +8,15 @@ const clone = v => JSON.parse(JSON.stringify(v));
 // ---- 情境說明：遊戲在什麼時候用這組台詞 ----
 // ordered：找他說話時依序一句一句說完；name：可用 {name}；item：可用 {item}。每一格都只用自己的台詞：沒填就不說話（不會借用別格或「通用台詞」）
 // 遊戲裡角色說的每一句話都從這裡來（程式裡不寫台詞）
+// 對話第二、三階段的好感度門檻（data/gifts.js 的 FAVOR_TALK_TIERS，好感編輯器改）
+const favorTalkTier = k => (typeof FAVOR_TALK_TIERS !== 'undefined' && FAVOR_TALK_TIERS[k] != null) ? FAVOR_TALK_TIERS[k] : (k === 'talk2' ? 35 : 75);
 const SITUATIONS = [
   // 找他說話：有填「第一次見面／平常說話／偶爾閒聊」任何一格，就只用這三格；三格都空才用「找他說話（舊）」（js/game.js 的 openDialogue）
   { group: '找他說話', key: 'firstTalk', label: '第一次見面', ordered: true, when: '第一次走到他旁邊按 <b>Space</b>，會<b>依序</b>一句一句說完（只說一次）。' },
   { group: '找他說話', key: 'talk', label: '平常說話（隨機一句）', when: '見過面之後，每次找他說話<b>隨機說一句</b>。大約<b>四次有一次</b>改抽「偶爾閒聊」。' },
+  { group: '找他說話', key: 'talk2', label: '平常說話・第二階段（好感度 ' + favorTalkTier('talk2') + ' 以上）', when: '好感度到 <b>' + favorTalkTier('talk2') + '</b> 以上，「平常說話」<b>大部分</b>從這裡抽，偶爾也會說以前階段的台詞（門檻、比例在好感編輯器改）。<b>沒填</b>就照舊說「平常說話」。' },
+  { group: '找他說話', key: 'talk3', label: '平常說話・第三階段（好感度 ' + favorTalkTier('talk3') + ' 以上）', when: '好感度到 <b>' + favorTalkTier('talk3') + '</b> 以上，「平常說話」<b>大部分</b>從這裡抽，偶爾也會說第一、二階段的台詞（門檻、比例在好感編輯器改）。<b>沒填</b>就跳過這一格。' },
+  { group: '找他說話', key: 'talk4', label: '平常說話・第四階段（角色專屬等級）', when: '只有在好感編輯器「⭐ 角色專屬等級」設了多一級的角色才有這格（例如雷德的「特別」）。升到那一級後，「平常說話」<b>大部分</b>從這裡抽，偶爾也會說以前階段的台詞；<b>沒填</b>就跳過這一格。' },
   { group: '找他說話', key: 'chat', label: '偶爾閒聊（隨機一句）', warnEmpty: true,
     when: '見過面之後找他說話，大約<b>四次有一次</b>改說這裡的一句。',
     emptyText: '⚠ 還沒有台詞：抽到這一格（大約四次一次）時他不會說話，在基地裡只會回「……」。' },
@@ -30,8 +35,8 @@ const SITUATIONS = [
   { group: '送禮與委託', key: 'giftAfter', label: '收到禮物後會說的台詞', item: true, when: '<b>備用台詞</b>：收到禮物時，如果上面對應的反應（最愛、喜歡、普通、不喜歡、服裝）<b>沒有填台詞</b>，才改說這句（隨機）。有填就不會說，一次送禮只說一句。沒填就不說。' },
   { group: '送禮與委託', key: 'giftRefuse', label: '拒收禮物', item: true, when: '送他<b>不收</b>的東西時（data/gifts.js 喜好裡的 refuse，例如塔納不收熊熊頭套），他說這句拒絕，東西留在你身上、不算送禮次數。沒填就只顯示「不收」的系統訊息。' },
   { group: '送禮與委託', key: 'requestAsk', label: '委託：想吃東西', item: true, when: '回到基地時他想吃某樣東西（頭上冒圖示），找他說話時<b>先說這一句</b>。沒填就不說（禮物選單裡還是會標「想吃！」）。' },
-  { group: '送禮與委託', key: 'requestKey', label: '委託：交給你回憶鑰匙', when: '<b>第一次</b>照他想吃的送了之後，把那段回憶的鑰匙交給溫特時說的話（隨機一句）。只有會給鑰匙的人才用得到（希奧妮、雷德、諾亞、阿瓦倫、路德、柯林、亞許、艾德林）；沒填就用「委託：完成時交給你東西」那句。' },
-  { group: '送禮與委託', key: 'requestReward', label: '委託：完成時交給你東西', when: '照他想吃的送了之後，交給溫特異質碎片時說的話（隨機一句）。會給鑰匙的人：第一次說「委託：交給你回憶鑰匙」那句，鑰匙拿過之後才說這句。' },
+  { group: '送禮與委託', key: 'requestKey', label: '委託：交給你回憶鑰匙', when: '好感度跨過門檻（好感編輯器「🔑 回憶鑰匙」，例如 15、30、45、60、75），把回憶鑰匙交給溫特時說的話（隨機一句）。只有好感編輯器裡設定會給鑰匙的人才用得到；沒填就用「委託：完成時交給你東西」那句。' },
+  { group: '送禮與委託', key: 'requestReward', label: '委託：完成時交給你東西', when: '照他想吃的送了之後，交給溫特禮物或異質碎片時說的話（隨機一句）。給什麼在好感編輯器「🍙 今日想吃委託」設定。' },
   { group: '戰鬥中', key: 'battle', label: '出勤時的頭上泡泡', when: '戰鬥地圖中，每隔 <b>11～22 秒</b>隨機冒出一句。' },
   { group: '戰鬥中', key: 'lowSp', label: '嚮導 SP 偏低・頭暈', when: '嚮導 SP 低於 <b>40</b> 時說一句；恢復到 45 以上後可再次觸發。' },
   { group: '戰鬥中', key: 'askFirstAid', label: '嚮導：跟部隊長要急救包', when: '嚮導身上的<b>急救包用完</b>、部隊長背包裡有，而且物資箱沒有（或部隊長比較近）時，走到部隊長旁邊說一句；等著的時候每 <b>9 秒</b>再說一次（js/camp-supply.js 的 CAMP_SUPPLY.ask）。<b>克莉思不說這句</b>，她直接拿（見下面）。' },
@@ -126,13 +131,14 @@ function subOf(s) {
 }
 // 每一格的一句話短說明（長的說明收在「詳細說明」裡，就是上面 SITUATIONS 的 when）
 const SHORT = {
-  firstTalk: '第一次找他說話時，依序說完（只說一次）。', talk: '平常找他說話，隨機說一句。', chat: '找他說話時，偶爾（大約四次一次）改說這裡的。',
+  firstTalk: '第一次找他說話時，依序說完（只說一次）。', talk: '平常找他說話，隨機說一句（第一階段：好感度還不高時）。',
+  talk4: '升到專屬等級後，平常說話大部分說這裡的（偶爾說以前的）。', talk2: '好感度 ' + favorTalkTier('talk2') + ' 以上時，平常說話大部分說這裡的（偶爾說以前的）。', talk3: '好感度 ' + favorTalkTier('talk3') + ' 以上時，平常說話大部分說這裡的（偶爾說以前的）。', chat: '找他說話時，偶爾（大約四次一次）改說這裡的。',
   npc: '舊的格子：上面三格都沒填才會用到。',
   idle: '在基地閒晃時，頭上偶爾冒一句。', idleMeal: '在食堂閒晃、吃飯時頭上冒的話。', mealInvite: '答應一起去吃飯時說的話。',
   idleSoothe: '負荷太高、被送到疏導室時頭上冒的話。', idleHospital: '受傷住院時頭上冒的話。', talkHospital: '住院時找他說話（他在睡覺）。',
   giftLove: '送他最愛的東西時說。', giftLike: '送他喜歡的東西時說。', giftNormal: '送他普通的東西時說。', giftDislike: '送他不喜歡的東西時說。',
   giftCostume: '送他扭蛋轉到的服裝時說。', giftAfter: '備用：上面的反應沒填時才說這裡的。', giftRefuse: '送他不收的東西時，拒絕的話。',
-  requestAsk: '他想吃東西時，找他說話先說這句。', requestKey: '第一次完成委託、交出回憶鑰匙時說。', requestReward: '完成委託、交出異質碎片時說。',
+  requestAsk: '他想吃東西時，找他說話先說這句。', requestKey: '好感度到門檻、交出回憶鑰匙時說。', requestReward: '完成委託、交出禮物或異質碎片時說。',
   battle: '出勤時頭上偶爾冒一句。', lowSp: '嚮導 SP 太低、頭暈時說。', askFirstAid: '急救包用完，跑來跟部隊長要。', askAlmond: '杏仁水用完，跑來跟部隊長要。',
   askThanks: '部隊長給了補給時道謝。', grabBag: '只有克莉思會用：直接從部隊長背包拿東西。', ultimate: '放大招的那一刻喊的話。',
   bitten: '在黑暗中被 Smiler 咬到時。', fogThick: '森林的霧變濃時。', guard: '衝過去保護部隊長時。',
@@ -252,7 +258,7 @@ if (typeof GIFT_PREFS !== 'undefined') for (const id of Object.keys(GIFT_PREFS))
 for (const [id, entry] of Object.entries(draft.characters)) {
   if (!entry) continue;
   const inFile = (typeof DIALOGUES !== 'undefined' && DIALOGUES.characters && DIALOGUES.characters[id]) || {};
-  for (const k of ['firstTalk', 'talk', 'chat', 'reserve', ...(charInfo(id).kind === 'player' ? PLAYER_SITUATIONS : [])]) {
+  for (const k of ['firstTalk', 'talk', ...(charInfo(id).kind === 'player' ? [] : ['talk2', 'talk3']), ...(typeof FAVOR_EXTRA_LEVELS !== 'undefined' && (FAVOR_EXTRA_LEVELS[id] || []).length ? ['talk4'] : []), 'chat', 'reserve', ...(charInfo(id).kind === 'player' ? PLAYER_SITUATIONS : [])]) {   // talk2、talk3：好感度對話（溫特是玩家，沒有好感度）；talk4：有角色專屬等級的人才有
     if (k in entry) continue;
     entry[k] = inFile[k] ? clone(inFile[k]) : [];   // 暫存是舊的：用正式檔案裡的台詞
     if (!(k in inFile)) autoAdded.add(id + '.' + k);

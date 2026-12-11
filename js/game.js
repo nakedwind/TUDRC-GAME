@@ -392,7 +392,8 @@ const TALK_SEEN_KEY = 'tudrc_talk_seen_v1', TALK_CHAT_CHANCE = .25;
 function specialTalkLines(actor) {
   const d = typeof DIALOGUES !== 'undefined' && DIALOGUES.characters?.[dialogueKey(actor)];
   if (!d) return null;
-  const first = d.firstTalk || [], talk = d.talk || [], chat = d.chat || [];
+  const first = d.firstTalk || [], chat = d.chat || [];
+  const talk = typeof favorTalkPool === 'function' ? favorTalkPool(d, dialogueKey(actor)) : (d.talk || []);   // 平常說話照好感度分三階段（js/favor-bonus.js）
   if (!first.length && !talk.length && !chat.length) return null;
   let seen = {}; try { seen = JSON.parse(localStorage.getItem(TALK_SEEN_KEY) || '{}') || {}; } catch (_) {}
   const id = dialogueKey(actor);
@@ -726,8 +727,9 @@ window.addEventListener('keydown', e => {
     else if (typeof shopCounterNearPlayer === 'function' && shopCounterNearPlayer()) openSupplyShop();   // HOME Mart 結帳櫃台：商店
     else {
       const actor = interactionNearPlayer();
-      if (actor?.kind === 'tower' && !MAP_SAFE) {}   // 戰鬥區的隊員：C＝疏導、F＝急救（js/equipment.js、js/shop.js）
-      else if (actor && canTalk(actor)) openDialogue(actor);   // 沒有台詞的人：空白鍵照樣可以坐下、擦塗鴉
+      // 戰鬥區的隊員：空白鍵對他們沒作用（C＝疏導、F＝急救，js/equipment.js、js/shop.js），
+      // 所以旁邊站著（或躺在隔壁行軍床上）的隊員不擋空白鍵：照樣可以擦塗鴉、坐下、躺床
+      if (actor && !(actor.kind === 'tower' && !MAP_SAFE) && canTalk(actor)) openDialogue(actor);   // 沒有台詞的人：空白鍵照樣可以坐下、擦塗鴉
       else if (typeof graffitiNearPlayer === 'function' && graffitiNearPlayer()) startGraffitiErase(graffitiNearPlayer());   // 擦掉塗鴉（js/graffiti.js）
       else toggleSit();                   // 附近沒有角色才判定座位
     }

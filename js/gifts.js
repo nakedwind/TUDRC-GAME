@@ -1,17 +1,21 @@
 // ============================================================
 //  送禮與好感度
 //  ・在基地裡和角色對話時，按「🎁 送禮」（或 G）打開禮物選單，選背包裡的零食飲料送出。
-//  ・每個人每次回到基地最多收 GIFTS_PER_VISIT（data/gifts.js）次禮物（出勤一次之後才能再送）。
-//  ・今日想吃委託：回到基地時有幾個人想吃某樣東西（頭上冒圖示），照著送好感度加倍，還會直接給那段回憶的鑰匙（已經有了就給異質碎片）。
+//  ・送一次禮之後，同一個人要等 GIFT_COOLDOWN 秒（data/gifts.js，預設 300＝5 分鐘）才能再收下一份；用現實時間算，關掉遊戲也會繼續倒數。
+//  ・今日想吃委託：回到基地時有幾個人想吃某樣東西（頭上冒圖示），照著送好感度加倍，再給禮物或異質碎片（REQUEST_RULES.giftChance）。
+//  ・回憶鑰匙：好感度每跨過 KEY_FAVOR_STEPS 的一個門檻，KEY_GIVERS 裡的人就交給溫特一把鑰匙（giveFavorKeys）；開一扇記憶之門用掉一把（js/memory-doors.js）。
 //  ・以前是給回憶碎片、3 片拼成鑰匙；舊存檔手上的碎片會自動換成鑰匙（checkMemoryKeys）。
-//  ・喜好、點數、等級在 data/gifts.js；收禮、委託時說的話在「對話編輯器」的「送禮與委託」（data/dialogues.js），沒寫就不說。好感度會存檔（js/save.js）。
+//  ・喜好、點數、等級、每一級的出勤加成在 data/gifts.js（用「💗 好感編輯器」改；加成怎麼算在 js/favor-bonus.js）；收禮、委託時說的話在「對話編輯器」的「送禮與委託」（data/dialogues.js），沒寫就不說。好感度會存檔（js/save.js）。
 //  ・服裝（扭蛋轉到的配件、skin）也能送：送出後收進對方的衣櫃，要穿＝對話裡按「👗 推薦穿搭」（js/costumes.js 的 costumeGive；規則在 data/costumes.js 的 COSTUME_GIFT）。
 // ============================================================
 const favorPoints = {};        // 角色 id → 好感點數
 const giftKnown = {};          // 角色 id → { 物品 id: 反應 }（送過才知道對方喜不喜歡）
-const giftedThisVisit = new Map();   // 這次回基地收過幾次禮：角色 id → 次數
-const giftsGiven = id => giftedThisVisit.get(id) || 0;
-const giftLimitReached = id => giftsGiven(id) >= GIFTS_PER_VISIT;
+const favorKeysGiven = {};   // 角色 id → 已經因為好感度交過幾把鑰匙（會存進存檔，同一個門檻不會給兩次）
+const giftCooldownUntil = new Map();   // 送禮冷卻：角色 id → 什麼時候可以再送（現實時間的毫秒數，會存進存檔）
+const giftCooldownLeft = id => Math.max(0, Math.ceil(((giftCooldownUntil.get(id) || 0) - Date.now()) / 1000));   // 還要等幾秒
+const giftLimitReached = id => giftCooldownLeft(id) > 0;   // 冷卻中＝現在不能送
+const giftStartCooldown = id => giftCooldownUntil.set(id, Date.now() + (typeof GIFT_COOLDOWN === 'number' ? GIFT_COOLDOWN : 300) * 1000);
+const giftClock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');   // 秒數 → 4:59 這種寫法
 const giftPicker = document.getElementById('giftPicker');
 let giftPickerOpen = false, giftTarget = null;
 const giftRequests = {};       // 今日想吃：角色 id → 想吃的物品 id
@@ -37,14 +41,10 @@ function refuseGift(actor, id, itemId, itemName) {
   flash(GIFT_REACTION.refuse.icon, actor.x, actor.y - 46, '#c9d3dc', 1.4); sfx('error');
   document.getElementById('dialogueNext').focus();
 }
-function favorLevel(points) {
-  let lv = 0;
-  FAVOR_LEVELS.forEach((level, i) => { if (points >= level.need) lv = i; });
-  return lv;
-}
+// favorLevel（點數 → 第幾級）在 js/favor-bonus.js，好感編輯器也用同一份
 function favorInfo(id) {
-  const points = favorPoints[id] || 0, lv = favorLevel(points), next = FAVOR_LEVELS[lv + 1];
-  return { points, lv, name: FAVOR_LEVELS[lv].name, next, pct: next ? (points - FAVOR_LEVELS[lv].need) / (next.need - FAVOR_LEVELS[lv].need) : 1 };
+  const L = favorLevelsOf(id), points = favorPoints[id] || 0, lv = favorLevel(points, id), next = L[lv + 1];   // 有專屬等級的角色（例如雷德）等級表比較長
+  return { points, lv, name: L[lv].name, next, pct: next ? (points - L[lv].need) / (next.need - L[lv].need) : 1 };
 }
 function giftReaction(id, itemId) {
   const prefs = GIFT_PREFS[id] || {};
@@ -64,18 +64,27 @@ function renderDialogueFavor() {
   const f = favorInfo(id);
   box.classList.remove('hidden');
   box.innerHTML = `<b>♥ ${f.name}</b><i><u style="width:${Math.round(f.pct * 100)}%"></u></i>`;
-  box.title = f.next ? `好感度 ${f.points}／${f.next.need}` : `好感度 ${f.points}（最高等級）`;
+  const bonus = typeof favorBonusText === 'function' ? favorBonusText(favorBonusAt(f.lv, id), TYPES[id] && TYPES[id].guide) : '';   // 這一級的出勤加成（js/favor-bonus.js）
+  box.title = (f.next ? `好感度 ${f.points}／${f.next.need}` : `好感度 ${f.points}（最高等級）`) + (bonus ? `\n出勤加成：${bonus}` : '');
   btn.classList.toggle('hidden', !MAP_SAFE || !!dialogueState.giftReply);   // 送禮只在基地；送完這句就先藏起來
   // ↑ 一定要是 true／false：還沒送過禮時 giftReply 是 undefined，toggle 收到 undefined 會變成「切換」，按鈕就會一次有、一次沒有
-  const done = giftLimitReached(id);
-  btn.disabled = done;
-  btn.innerHTML = done ? '這次已送完' : '<i class="dlg-ic dlg-ic-gift"></i>送禮 <span>G</span>';
+  const left = giftCooldownLeft(id);
+  btn.disabled = left > 0;
+  btn.innerHTML = left > 0 ? '送禮冷卻 ' + giftClock(left) : '<i class="dlg-ic dlg-ic-gift"></i>送禮 <span>G</span>';
+  btn.title = left > 0 ? '剛送過禮物，等冷卻結束才能再送' : '';
 }
+// 對話框開著、送禮按鈕在冷卻時，每秒更新一次倒數；倒數到 0 就變回可以按
+setInterval(() => {
+  const btn = document.getElementById('dialogueGift'), actor = dialogueState && dialogueState.actor;
+  if (!btn || !actor || btn.classList.contains('hidden') || !btn.disabled) return;
+  renderDialogueFavor();
+}, 1000);
 function onDialogueOpened(actor) {
   const id = giftableId(actor), want = MAP_SAFE && giftRequests[id] && !giftLimitReached(id) ? itemById(giftRequests[id]) : null;
   const ask = want && dialogueState ? giftLine(id, 'requestAsk', want.name) : null;   // 有委託：先說想吃什麼（沒寫就不說，想吃的東西在禮物選單裡會標「想吃！」）
-  if (ask) {
-    dialogueState.lines = [ask, ...dialogueState.lines];
+  const keyLines = MAP_SAFE && dialogueState ? giveFavorKeys(id) : [];   // 好感度早就到了、上次背包滿沒給成的鑰匙：一開口先交給你
+  if (ask || keyLines.length) {
+    dialogueState.lines = [...keyLines, ...(ask ? [ask] : []), ...dialogueState.lines];
     dialogueState.index = 0; renderDialogueLine();
   }
   renderDialogueFavor();
@@ -116,7 +125,7 @@ function closeGiftPicker(silent = false) {
 function renderGiftPicker() {
   const id = giftableId(giftTarget), profile = dialogueProfile(giftTarget) || { name: '？？？' };
   document.getElementById('giftPickerTitle').textContent = `送給 ${profile.name}`;
-  document.getElementById('giftPickerLeft').textContent = `這次回基地還能送 ${GIFTS_PER_VISIT - giftsGiven(id)} 次`;
+  document.getElementById('giftPickerLeft').textContent = `送出後要等 ${giftClock(typeof GIFT_COOLDOWN === 'number' ? GIFT_COOLDOWN : 300)} 才能再送`;
   const want = giftRequests[id], known = giftKnown[id] || {}, wantItem = want && itemById(want);
   document.getElementById('giftTabs').innerHTML = GIFT_TABS.map(t => {
     const n = giftTabCells(id, t.id).length, wants = wantItem && giftTabOf(wantItem) === t.id;
@@ -150,11 +159,6 @@ function giveGift(itemId) {
   const actor = giftTarget, id = giftableId(actor), item = itemById(itemId), count = supplyInventory.get(itemId) || 0;
   if (!actor || !item || count <= 0 || giftLimitReached(id) || !giftAccepts(id, itemId)) { sfx('error'); return; }
   if (giftRefuses(id, itemId)) { refuseGift(actor, id, itemId, item.name); return; }
-  const rewardShard = giftRequests[id] === itemId && REQUEST_SHARDS[id];
-  const rewardKey = rewardShard && MEMORY_KEYS.find(m => m.shard === rewardShard);
-  if (rewardKey && !(supplyInventory.get(rewardKey.key) > 0) && !bagCanApply([[itemId, -1], [rewardKey.key, 1]])) {
-    sfx('error'); systemNotice('背包空間不足，請先留出一格領取回憶鑰匙', true); return;
-  }
   // 東西從背包拿走
   if (count <= 1) supplyInventory.delete(itemId); else supplyInventory.set(itemId, count - 1);
   // 反應與好感
@@ -163,16 +167,17 @@ function giveGift(itemId) {
   const gain = GIFT_POINTS[reaction] * (wanted ? REQUEST_RULES.favorMul : 1);
   favorPoints[id] = Math.max(0, (favorPoints[id] || 0) + gain);
   (giftKnown[id] = giftKnown[id] || {})[itemId] = reaction;
-  giftedThisVisit.set(id, giftsGiven(id) + 1);
+  giftStartCooldown(id);   // 開始冷卻
   if (typeof addStat === 'function') { addStat('gifts'); addStat('giftsTo:' + id); if (id === 'ball') addStat('ballInteracts'); }   // 成就：送禮次數（全部、送給這個人）；送球球也算跟球球互動
   const after = favorInfo(id), profile = dialogueProfile(actor) || { name: '' };
   closeGiftPicker(true);
   // 對話框換成收到禮物的反應
   const said = giftLine(id, GIFT_LINE_KEY[reaction], item.name) || giftAfterLine(id, item.name);   // 只說一句：先用這個反應的台詞，沒有才用備用台詞；都沒寫就只顯示系統訊息
   const lines = [said || { speaker: '系統', text: `${profile.name}收下了「${item.name}」。` }];
-  const reward = wanted ? fulfillRequest(id) : null;   // 委託完成：回憶鑰匙或異質碎片
+  const reward = wanted ? fulfillRequest(id) : null;   // 委託完成：禮物或異質碎片
   if (reward) { if (reward.line) lines.push(reward.line); lines.push({ speaker: '系統', text: reward.text }); }
-  if (after.lv > before.lv) lines.push({ speaker: '系統', text: `和${profile.name}的好感度提升到「${after.name}」了！` });
+  lines.push(...giveFavorKeys(id));   // 好感度跨過門檻：交出回憶鑰匙
+  if (after.lv > before.lv) lines.push({ speaker: '系統', text: `和${profile.name}的好感度提升到「${after.name}」了！` + favorUpBonusText(id, after.lv) });
   dialogueState.lines = lines; dialogueState.index = 0; dialogueState.giftReply = true;
   renderDialogueLine(); renderDialogueFavor();
   // 頭上冒出反應
@@ -195,13 +200,14 @@ function giveCostumeGift(costumeId) {
   const before = favorInfo(id), gain = GIFT_POINTS[reaction] + (reaction === 'dislike' ? 0 : COSTUME_GIFT.rarityBonus[item.rarity || 'N'] || 0);
   favorPoints[id] = Math.max(0, (favorPoints[id] || 0) + gain);
   (giftKnown[id] = giftKnown[id] || {})[costumeId] = reaction;
-  giftedThisVisit.set(id, giftsGiven(id) + 1);
+  giftStartCooldown(id);   // 開始冷卻
   if (typeof addStat === 'function') { addStat('gifts'); addStat('giftsTo:' + id); if (id === 'ball') addStat('ballInteracts'); }   // 成就：送禮次數（全部、送給這個人）；送球球也算跟球球互動
   const after = favorInfo(id), profile = dialogueProfile(actor) || { name: '' };
   closeGiftPicker(true);
   const said = giftLine(id, reaction === 'dislike' ? 'giftDislike' : 'giftCostume', item.name) || giftAfterLine(id, item.name);   // 「收到服裝」；不喜歡的服裝說「收到不喜歡的禮物」；沒寫才用備用台詞
   const lines = [...(said ? [said] : []), { speaker: '系統', text: `${profile.name}收下了「${item.name}」！按「👗 推薦穿搭」可以幫${profile.name}換上。` }];
-  if (after.lv > before.lv) lines.push({ speaker: '系統', text: `和${profile.name}的好感度提升到「${after.name}」了！` });
+  lines.push(...giveFavorKeys(id));   // 好感度跨過門檻：交出回憶鑰匙
+  if (after.lv > before.lv) lines.push({ speaker: '系統', text: `和${profile.name}的好感度提升到「${after.name}」了！` + favorUpBonusText(id, after.lv) });
   dialogueState.lines = lines; dialogueState.index = 0; dialogueState.giftReply = true;
   renderDialogueLine(); renderDialogueFavor();
   flash(`${GIFT_REACTION[reaction].icon} ${gain >= 0 ? '+' : ''}${gain}`, actor.x, actor.y - 46, reaction === 'dislike' ? '#c9d3dc' : '#ff9ccf', 1.6);
@@ -209,6 +215,11 @@ function giveCostumeGift(costumeId) {
   if (after.lv > before.lv) { SFX.play('favorUp', .8, 'favor-up'); systemNotice(`💗 ${profile.name}：好感度「${after.name}」`); }
   const box = document.getElementById('dialogueFavor'); box.classList.remove('pulse'); void box.offsetWidth; box.classList.add('pulse');
   document.getElementById('dialogueNext').focus();
+}
+// 好感度升級時，系統訊息後面接上新的出勤加成（例：「出勤時 ⚔️ 攻擊 +5%」）；這一級沒有加成就不接
+function favorUpBonusText(id, lv) {
+  const text = typeof favorBonusText === 'function' ? favorBonusText(favorBonusAt(lv, id), TYPES[id] && TYPES[id].guide) : '';
+  return text ? `一起出勤時：${text}` : '';
 }
 // ---- 今日想吃委託 ----
 const giftItemList = () => allItems().filter(item => item.kind === 'snack' || item.kind === 'drink');
@@ -228,23 +239,39 @@ function generateRequests() {
   }
 }
 function fulfillRequest(id) {
-  const lineFor = pickDialogueLine(id, 'requestReward');   // 對話編輯器「委託：完成時交給你東西」（給異質碎片時說）；沒寫就不說
-  const shard = REQUEST_SHARDS[id], mk = shard && MEMORY_KEYS.find(m => m.shard === shard);
-  if (mk && !(supplyInventory.get(mk.key) > 0)) {   // 直接給那段回憶的鑰匙（還沒有的話）
-    if (!supplyGain(mk.key, 1)) return { text: '背包已滿，這次委託保留，整理背包後可以再完成。' };
-    delete giftRequests[id];
-    if (supplyInventory.get(shard) > 0) supplyInventory.delete(shard);   // 舊存檔留下的同一種碎片用不到了
-    const key = itemById(mk.key);
-    systemNotice(`🔑 獲得「${key.name}」！`);
-    SFX.play('favorUp', .8, 'key-made');
-    if (typeof showKeyToast === 'function') showKeyToast(key);
-    const keyLine = pickDialogueLine(id, 'requestKey') || lineFor;   // 對話編輯器「委託：交給你回憶鑰匙」；沒寫就用「完成時交給你東西」那句
-    return { line: keyLine, text: `獲得了「${key.name}」！可以打開某扇記憶之門。` };
-  }
+  const lineFor = pickDialogueLine(id, 'requestReward');   // 對話編輯器「委託：完成時交給你東西」；沒寫就不說
   delete giftRequests[id];
-  earnCrystals(REQUEST_RULES.crystals);   // 其他人：給異質碎片
+  // 一部分機率給禮物：REQUEST_GIFTS 有寫的人固定給那樣，沒寫的從 REQUEST_GIFT_POOL 隨機抽；背包放不下就改給異質碎片
+  const pool = typeof REQUEST_GIFT_POOL !== 'undefined' ? REQUEST_GIFT_POOL : [];
+  const giftId = (typeof REQUEST_GIFTS !== 'undefined' && REQUEST_GIFTS[id]) || pool[Math.floor(Math.random() * pool.length)];
+  const gift = giftId && itemById(giftId);
+  if (gift && Math.random() < (REQUEST_RULES.giftChance ?? 0.5) && supplyGain(gift.id, 1, true)) {
+    const name = (dialogueProfile({ type: id, npcId: id }) || {}).name || '';
+    systemNotice(`🎁 獲得「${gift.name}」！`); SFX.play('favorUp', .6, 'request-gift');
+    return { line: lineFor, text: `${name ? name + '給了你' : '獲得了'}「${gift.name}」！` };
+  }
+  earnCrystals(REQUEST_RULES.crystals);   // 給異質碎片
   if (typeof showPickupToast === 'function') showPickupToast(REQUEST_RULES.crystals);
   return { line: lineFor, text: `獲得了 ${REQUEST_RULES.crystals} 個異質碎片！` };
+}
+// 回憶鑰匙：好感度跨過幾個門檻（KEY_FAVOR_STEPS），就該交出幾把；還沒交的現在補給（背包滿了就等下次）
+// 回傳要加進對話框的幾行（交鑰匙的台詞＋系統訊息）；沒有要給就回傳空的
+function giveFavorKeys(id) {
+  const keyId = typeof KEY_GIVERS !== 'undefined' && KEY_GIVERS[id], key = keyId && itemById(keyId);
+  if (!key) return [];
+  const steps = typeof KEY_FAVOR_STEPS !== 'undefined' ? KEY_FAVOR_STEPS : [];
+  const due = steps.filter(n => (favorPoints[id] || 0) >= n).length - (favorKeysGiven[id] || 0);
+  if (due <= 0) return [];
+  let got = 0;
+  while (got < due && supplyGain(key.id, 1, true)) got++;
+  if (!got) { systemNotice('背包滿了，整理出空位後再找他說話，就能拿到「' + key.name + '」', true); return []; }
+  favorKeysGiven[id] = (favorKeysGiven[id] || 0) + got;
+  systemNotice(`🔑 獲得「${key.name}」${got > 1 ? ' ×' + got : ''}！`);
+  SFX.play('favorUp', .8, 'key-made');
+  if (typeof showKeyToast === 'function') showKeyToast(key);
+  const line = pickDialogueLine(id, 'requestKey') || pickDialogueLine(id, 'requestReward');   // 對話編輯器「委託：交給你回憶鑰匙」
+  const text = `獲得了「${key.name}」${got > 1 ? ' ×' + got : ''}！（第 ${favorKeysGiven[id]} 把，可以打開一扇記憶之門）` + (got < due ? '　背包滿了，剩下的整理背包後再找他拿。' : '');
+  return [...(line ? [line] : []), { speaker: '系統', text }];
 }
 // 舊存檔：手上有回憶碎片（以前要拼鑰匙用的）就直接換成那把鑰匙；已經有鑰匙的，碎片直接收掉
 // （開遊戲、每次回到基地都檢查一次，見下面的 load 和 generateRequests）
@@ -293,9 +320,9 @@ function drawRequestBubbles(ctx) {
     ctx.restore();
   }
 }
-// 每次出勤（載入戰鬥地圖）後，大家都可以再收禮；回到基地時重新抽「今日想吃」
+// 每次出勤（載入戰鬥地圖）後，回到基地時重新抽「今日想吃」（送禮冷卻照時間算，出勤不會重置）
 function onGiftNewGame() {
-  if (!MAP_SAFE) { giftedThisVisit.clear(); requestsStale = true; return; }
+  if (!MAP_SAFE) { requestsStale = true; return; }
   // 等這張地圖的角色都出現之後再抽（newGame 一開始就會呼叫這裡，那時角色還沒生出來）
   if (requestsStale) setTimeout(() => { if (MAP_SAFE && G && requestsStale) { generateRequests(); requestsStale = false; } }, 0);
 }

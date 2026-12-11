@@ -1,6 +1,8 @@
 /* ===== 記憶之門（地圖編輯器的門種類「記憶之門」，data/doors.js 的 memory）=====
    - 每扇門在編輯器選取後設定：memoryKey＝用哪把回憶鑰匙（data/items.js 的 MEMORY_KEYS）、memoryScene＝播哪段劇情（data/story-scenes.js）。
-   - 鎖著：疊在門上的鎖鏈圖（素材名稱、檔名或 id 有 chain／鎖鏈）就是鎖；沒有疊圖就用程式畫的鎖鏈（js/doors.js）。
+   - 鎖著：獨立的「回憶之門」物件（data/doors.js 的 DOOR_TILES 有寫 chain 的，例如 tile_memory_door_red）自己就帶鎖鏈圖，蓋在門上；
+     舊的做法（一般的門再疊一張鎖鏈圖：素材名稱、檔名或 id 有 chain／鎖鏈）也照樣能用；兩種都沒有就用程式畫的鎖鏈（js/doors.js）。
+   - 回憶之門沒另外選鑰匙時，用那個顏色預設的鑰匙（DOOR_TILES 的 memoryKey）。
    - 帶著鑰匙按 Space：鎖鏈碎成一塊一塊掉下來消失、門打開。鑰匙是重要物品，不會用掉。
      解開過的門記在 tudrc_memory_doors_v1（開新遊戲會重設，js/new-game.js）。
    - 打開後按 Space：問要不要進入回憶；進入就在遊戲裡直接播劇情（js/story-scene.js），看完回到門前。
@@ -17,11 +19,15 @@ function rememberMemoryDoor(d) {
 }
 const memoryScene = d => (typeof STORY_SCENES !== 'undefined' && d.memoryScene && STORY_SCENES[d.memoryScene])
   || (typeof STORY_KAI !== 'undefined' && d.memoryScene && STORY_KAI[d.memoryScene]) || null;   // 也可以是「劇情編輯器（改）」做的劇情（data/story-kai.js）
+// 自帶鎖鏈圖的畫法 memoryChainImage／drawMemoryChain 在 js/memory-door-editor.js（遊戲和編輯器共用，塔防原型.html 也有載入）
+const memoryDoorRect = d => { const s = d.stamp, t = mapTileById(s.id);
+  return { x: OX + s.c * CELL + (s.ox || 0), y: OY + s.r * CELL + (s.oy || 0), w: mapStampW(s, t) * CELL, h: mapStampH(s, t) * CELL }; };
+function drawMemoryDoorChain(ctx, d) { const r = memoryDoorRect(d); drawMemoryChain(ctx, d.stamp, r.x, r.y, r.w, r.h); }
 const isChainArt = t => !!t && /chain|鎖鏈/i.test([String(t.file || '').startsWith('data:') ? '' : t.file, t.name, t.id].join(' '));
 
 // ---- 開局時（js/doors.js 的 setupDoors）：讀設定、找疊在門上的鎖鏈圖、解開過就直接開著 ----
 function setupMemoryDoor(d) {
-  d.memoryKey = d.stamp.memoryKey || null; d.memoryScene = d.stamp.memoryScene || null;
+  d.memoryKey = d.stamp.memoryKey || (memoryDoorTileOf(d.stamp) || {}).memoryKey || null; d.memoryScene = d.stamp.memoryScene || null;
   d.unlocked = memoryDoorsOpened().has(memoryDoorKey(d));
   if (d.unlocked) { d.open = true; hideChainArt(d); }
 }
@@ -44,11 +50,14 @@ function memoryDoorInteract(d) {
   const say = text => lockedNeedKey(d.x, d.y, text, d.top);   // 溫特在對話框說「需要特定的鑰匙」（js/doors.js）
   if (!key) { say('被鎖鏈鎖住了，打不開'); return; }
   if (!((supplyInventory.get(key.id) || 0) > 0)) { say('被鎖鏈鎖住了，需要' + key.name); return; }
+  // 開一扇門用掉一把鑰匙（鑰匙靠好感度拿：data/gifts.js 的 KEY_FAVOR_STEPS）
+  const left = (supplyInventory.get(key.id) || 0) - 1;
+  if (left > 0) supplyInventory.set(key.id, left); else supplyInventory.delete(key.id);
   d.unlocked = true; rememberMemoryDoor(d);
   shatterDoorChains(d);
   setDoorOpen(d, true, true);
   if (typeof sfxAt === 'function') { sfxAt('chainUnlock', d.x, d.y, .6, 'door-unlock'); sfxAt(d.sound, d.x, d.y, .6, 'door'); }
-  systemNotice('用' + key.name + '解開了記憶之門的鎖鏈');
+  systemNotice('用掉一把' + key.name + '，解開了記憶之門的鎖鏈' + (left > 0 ? '（還剩 ' + left + ' 把）' : ''));
   if (typeof saveGame === 'function') saveGame();
   setTimeout(() => { if (typeof doorNearPlayer === 'function' && doorNearPlayer() === d) openMemoryChoice(d); }, MEMORY_CHOICE_DELAY);
 }
@@ -57,6 +66,7 @@ function memoryDoorInteract(d) {
 function shatterDoorChains(d) {
   const arts = (d.chainArt || []).map(s => { const t = mapTileById(s.id);
     return { s, img: tileImage(t), x: OX + s.c * CELL + (s.ox || 0), y: OY + s.r * CELL + (s.oy || 0), w: mapStampW(s, t) * CELL, h: mapStampH(s, t) * CELL }; });
+  if (memoryChainImage(d.stamp)) arts.push({ s: d.stamp, img: memoryChainImage(d.stamp), ...memoryDoorRect(d) });   // 回憶之門自帶的鎖鏈圖也一起碎
   let x0 = d.left, y0 = d.y0, x1 = d.right, y1 = d.y;
   for (const a of arts) { x0 = Math.min(x0, a.x); y0 = Math.min(y0, a.y); x1 = Math.max(x1, a.x + a.w); y1 = Math.max(y1, a.y + a.h); }
   const W = Math.ceil(x1 - x0), H = Math.ceil(y1 - y0), src = document.createElement('canvas');

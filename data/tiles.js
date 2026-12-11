@@ -4419,6 +4419,46 @@ const SHARED_TILES = [
     "h": 2
   },
   {
+    "id": "tile_memory_door_red",
+    "name": "回憶之門（雷德・淡紅）",
+    "role": "floor",
+    "file": "images/background/memory-doors/memory-door-red.png",
+    "w": 2,
+    "h": 2
+  },
+  {
+    "id": "tile_memory_door_winter",
+    "name": "回憶之門（溫特・藍）",
+    "role": "floor",
+    "file": "images/background/memory-doors/memory-door-winter.png",
+    "w": 2,
+    "h": 2
+  },
+  {
+    "id": "tile_memory_door_eldrin",
+    "name": "回憶之門（艾德林・淡黃綠）",
+    "role": "floor",
+    "file": "images/background/memory-doors/memory-door-eldrin.png",
+    "w": 2,
+    "h": 2
+  },
+  {
+    "id": "tile_memory_door_avaren",
+    "name": "回憶之門（阿瓦倫・灰黑）",
+    "role": "floor",
+    "file": "images/background/memory-doors/memory-door-avaren.png",
+    "w": 2,
+    "h": 2
+  },
+  {
+    "id": "tile_memory_door_col",
+    "name": "回憶之門（柯林・米黃）",
+    "role": "floor",
+    "file": "images/background/memory-doors/memory-door-col.png",
+    "w": 2,
+    "h": 2
+  },
+  {
     "id": "tile_bg_extra_floor02_extra",
     "name": "後室地板（變化 02）",
     "role": "floor",

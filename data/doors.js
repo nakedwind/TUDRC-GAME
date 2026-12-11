@@ -7,7 +7,16 @@
    knock：溫特走近關著的門時，有這個機率聽到門後傳來敲門聲（0.2＝20%；有沒有上鎖都一樣，音效「敲門」）。
    tryOpen：門設成「只是圖片」時，溫特在門前按 Space 播這個音效（音效編輯器的名稱；沒寫就沒聲音）。
    hug：門關著時，擋路的下緣在門圖下緣往上幾像素，角色可以走到貼著門（沒寫＝js/doors.js 的 DOOR.hug，所有門都適用）。 */
+// 回憶之門：每個人一種顏色的獨立物件（圖＝tools/recolor-memory-door.py 把後室木門換色，放在 images/background/memory-doors/）。
+//   擺上去就是「記憶之門」（mode）、預設用那個人的回憶鑰匙（memoryKey，編輯器裡還是可以改）；
+//   chain＝自動蓋在門上的鎖鏈圖（不用另外擺鎖鏈圖），解開時碎掉（js/memory-doors.js）。
+const MEMORY_DOOR_CHAIN = 'images/background/Back-room-door-chained.png';
 const DOOR_TILES = {
+  tile_memory_door_red: { panel: [19, 61], sound: 'backroomDoor', mode: 'memory', memoryKey: 'pure-key', chain: MEMORY_DOOR_CHAIN },   // 雷德（淡紅）
+  tile_memory_door_winter: { panel: [19, 61], sound: 'backroomDoor', mode: 'memory', memoryKey: 'spirit-key', chain: MEMORY_DOOR_CHAIN },   // 溫特（藍）
+  tile_memory_door_eldrin: { panel: [19, 61], sound: 'backroomDoor', mode: 'memory', memoryKey: 'regret-key', chain: MEMORY_DOOR_CHAIN },   // 艾德林（淡黃綠）
+  tile_memory_door_avaren: { panel: [19, 61], sound: 'backroomDoor', mode: 'memory', memoryKey: 'black-key', chain: MEMORY_DOOR_CHAIN },   // 阿瓦倫（灰黑）
+  tile_memory_door_col: { panel: [19, 61], sound: 'backroomDoor', mode: 'memory', memoryKey: 'devotion-key', chain: MEMORY_DOOR_CHAIN },   // 柯林（米黃）
   tile_bg_backroom_door_wood: { panel: [19, 61], sound: 'backroomDoor', knock: 0.2 },
   tile_mvfonrdd: { panel: [0, 80], mode: 'practice' },
   tile_mvobex5o: { panel: [0, 40], tryOpen: 'TryingToOpenDoor', cutout: { frame: 2, frameFile: 'images/Poolcore/Poolcore_door_frame.png' } },   // 池核的門（Poolcore_door.png，1×2 格，整片都是門板）：打開時挖空門洞、留外框

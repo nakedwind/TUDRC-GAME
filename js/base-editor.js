@@ -962,7 +962,10 @@ function drawStamp(s) {
 function drawStampRaw(s) {
   const t = tileById(s.id); if (!t) return;
   const x = OX + s.c * CELL + (s.ox || 0), y = OY + s.r * CELL + (s.oy || 0);
-  withStampTransform(ctx, s, x, y, stampW(s, t) * CELL, stampH(s, t) * CELL, () => drawStampPlain(s, t, x, y));   // 大小、角度（js/stamp-transform.js）
+  withStampTransform(ctx, s, x, y, stampW(s, t) * CELL, stampH(s, t) * CELL, () => {
+    drawStampPlain(s, t, x, y);   // 大小、角度（js/stamp-transform.js）
+    if (typeof drawMemoryChainInEditor === 'function') drawMemoryChainInEditor(ctx, s, x, y, stampW(s, t) * CELL, stampH(s, t) * CELL, draw);   // 回憶之門：疊上鎖鏈（js/memory-door-editor.js）
+  });
 }
 function drawStampPlain(s, t, x, y) {
   const drawW = stampW(s, t) * CELL, drawH = stampH(s, t) * CELL;
@@ -2461,7 +2464,7 @@ function refreshDoorControl() {
   if (!select.options.length) for (const [value, label] of Object.entries(DOOR_MODES)) {
     const o = document.createElement('option'); o.value = value; o.textContent = label; select.appendChild(o);
   }
-  select.value = DOOR_MODES[s.doorMode] ? s.doorMode : 'manual';
+  select.value = typeof doorModeOf === 'function' ? doorModeOf(s) : (DOOR_MODES[s.doorMode] ? s.doorMode : 'manual');   // 回憶之門預設＝記憶之門（js/memory-door-editor.js）
   if (typeof refreshMemoryDoorFields === 'function') refreshMemoryDoorFields(s, (field, value) => {   // 記憶之門：鑰匙、劇情（js/memory-door-editor.js）
     pushUndo();
     if (value) s[field] = value; else delete s[field];
@@ -2479,7 +2482,8 @@ document.getElementById('selDoorDark')?.addEventListener('change', e => {   // �
 document.getElementById('selDoorMode').addEventListener('change', e => {
   const s = selectedDoorStamp(); if (!s) return;
   pushUndo();
-  if (e.target.value !== 'manual') s.doorMode = e.target.value; else delete s.doorMode;   // 自由開關是預設，不另外存
+  if (typeof setDoorModeOn === 'function') setDoorModeOn(s, e.target.value);   // 跟素材預設一樣就不另外存（一般的門＝自由開關、回憶之門＝記憶之門）
+  else if (e.target.value !== 'manual') s.doorMode = e.target.value; else delete s.doorMode;
   saveMaps(); draw(); refreshDoorControl();
   setStatus('已設為「' + DOOR_MODES[e.target.value] + '」', '#7ee0c0');
 });

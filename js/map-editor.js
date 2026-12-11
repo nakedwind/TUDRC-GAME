@@ -1109,7 +1109,10 @@ function drawStampRaw(s) {
   let t = tileById(s.id); if (!t) return;
   if (isPowerSwitchTile(t) && stampIsValve(curMap(), s)) t = valveTileInEditor(t);   // 抽水閥：畫紅色的開關圖（跟遊戲一樣）
   const x = OX + s.c * CELL + (s.ox || 0), y = OY + s.r * CELL + (s.oy || 0);
-  withStampTransform(ctx, s, x, y, stampW(s, t) * CELL, stampH(s, t) * CELL, () => drawStampPlain(s, t, x, y));   // 大小、角度（js/stamp-transform.js）
+  withStampTransform(ctx, s, x, y, stampW(s, t) * CELL, stampH(s, t) * CELL, () => {
+    drawStampPlain(s, t, x, y);   // 大小、角度（js/stamp-transform.js）
+    if (typeof drawMemoryChainInEditor === 'function') drawMemoryChainInEditor(ctx, s, x, y, stampW(s, t) * CELL, stampH(s, t) * CELL, draw);   // 回憶之門：疊上鎖鏈（js/memory-door-editor.js）
+  });
 }
 function drawStampPlain(s, t, x, y) {
   const drawW = stampW(s, t) * CELL, drawH = stampH(s, t) * CELL;
@@ -3466,7 +3469,7 @@ function refreshDoorControl() {
     }
   }
   if (mrt) select.value = MRT_EXIT_KEYS[s.lockItem] ? s.lockItem : 'anomaly-key';
-  else select.value = DOOR_MODES[s.doorMode] ? s.doorMode : 'manual';
+  else select.value = typeof doorModeOf === 'function' ? doorModeOf(s) : (DOOR_MODES[s.doorMode] ? s.doorMode : 'manual');   // 回憶之門預設＝記憶之門（js/memory-door-editor.js）
   if (typeof refreshMemoryDoorFields === 'function') refreshMemoryDoorFields(s, (field, value) => {   // 記憶之門：鑰匙、劇情（js/memory-door-editor.js）
     pushUndo();
     if (value) s[field] = value; else delete s[field];
@@ -3490,7 +3493,8 @@ document.getElementById('selDoorMode').addEventListener('change', e => {
     setStatus('捷運入口：' + MRT_EXIT_KEYS[e.target.value], '#7ee0c0');
     return;
   }
-  if (e.target.value !== 'manual') s.doorMode = e.target.value; else delete s.doorMode;   // 自由開關是預設，不另外存
+  if (typeof setDoorModeOn === 'function') setDoorModeOn(s, e.target.value);   // 跟素材預設一樣就不另外存（一般的門＝自由開關、回憶之門＝記憶之門）
+  else if (e.target.value !== 'manual') s.doorMode = e.target.value; else delete s.doorMode;
   saveMaps(); draw(); refreshDoorControl();
   setStatus('已設為「' + DOOR_MODES[e.target.value] + '」', '#7ee0c0');
 });

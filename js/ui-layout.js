@@ -26,8 +26,14 @@ const UI_ELEMENTS = [
       P('self', '卡片', '#fundCard', ['w', 'radius']),
       P('title', '標題（作戰經費 +$金額）', '#fundCard .fund-card-title', ['font']),
       P('body', '說明文字', '#fundCard .fund-card-body', ['font']) ] },
+  { key: 'cardStack',     group: '畫面右邊', label: '右上角卡片欄（獎勵卡＋任務卡一起移動）', sel: '#rightCardStack', origin: 'right top', parts: [P('self', '整欄', '#rightCardStack', ['w', 'gap'])] },
+  { key: 'rewardCard',    group: '畫面右邊', label: '獲得獎勵卡（艾德林報告完獎勵）', sel: '#rewardCard', origin: 'right center', parts: [
+      P('self', '卡片', '#rewardCard', ['radius']),
+      P('title', '標題（獲得獎勵）', '#rewardCard .reward-card-title', ['font']),
+      P('source', '哪一筆獎勵', '#rewardCard .reward-card-source', ['font']),
+      P('chip', '經費／碎片／物品標籤', '#rewardCard .reward-card-chips em', ['font']) ] },
   { key: 'questCard',     group: '畫面右邊', label: '承接任務資訊卡（接到主線任務／支線指令）', sel: '#questCard', origin: 'right center', parts: [
-      P('self', '卡片', '#questCard', ['w', 'radius']),
+      P('self', '卡片', '#questCard', ['radius']),
       P('title', '標題（承接主線任務／支線指令）', '#questCard .quest-card-title', ['font']),
       P('name', '任務名稱', '#questCard .quest-card-name', ['font']),
       P('goal', '目標文字', '#questCard .quest-card-goal', ['font']),

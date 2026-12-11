@@ -2,6 +2,11 @@
    { 素材 id: 'wall'（牆）| 'floor'（地板）| 'none'（不是牆：門、閘門、欄杆…） }，沒列出來的素材＝沒標，照圖層判斷。 */
 const SURFACE_TAGS = {
   "tile_bg_backroom_door_wood": "none",
+  "tile_memory_door_red": "none",
+  "tile_memory_door_winter": "none",
+  "tile_memory_door_eldrin": "none",
+  "tile_memory_door_avaren": "none",
+  "tile_memory_door_col": "none",
   "tile_bg_backroom_pillar3": "wall",
   "tile_bg_backroom_wall02": "wall",
   "tile_bg_backroom_wall02_breakable": "wall",

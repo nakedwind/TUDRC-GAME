@@ -391,6 +391,7 @@ function drawMealFx(ctx) {
 //  ・從吃完開始，到「下一次出勤結束、回到基地」才消失（不是幾秒）：在基地慢慢整理裝備再出發也來得及；再吃一盤＝換成新的
 //  ・存在瀏覽器（tudrc_meal_buff_v1）；效果接到 js/food.js 的 foodBuff（減傷、射速、移速）
 //  ・HP／SP 條右邊的「↑↑BUFF」按鈕：有加成才出現，點了跳出這餐吃了什麼、加了多少
+//  ・吃完時跳出「飯後加成」彈窗（showMealBuffPopup，跟住院通知同一個視窗），列出每道菜加了什麼和合計，要按「確定」才關
 // ============================================================
 const MEAL_BUFF_KEY = 'tudrc_meal_buff_v1';
 let mealBuff = null;   // { dishes: [{ name, eff, file, rect }], active（出勤中了沒） }
@@ -407,6 +408,7 @@ function grantMealBuff(foods) {
   if (!dishes.length) return;
   mealBuff = { dishes, active: false }; saveMealBuff(); renderMealBuffButton();
   if (G && G.player) G.player.mealSay = { text: MEAL.fullLine, t: 0 };   // 「吃飽了！」消失之後，頭上才冒泡泡說一句（加成的數字看 BUFF 按鈕）
+  clearTimeout(mealBuffPopupTimer); mealBuffPopupTimer = setTimeout(showMealBuffPopup, MEAL_BUFF_POPUP.delay * 1000);   // 跳出「飯後加成」彈窗，按確定才關
 }
 // 進入地圖時（js/game.js 的 begin 呼叫）：進戰鬥地圖＝開始用；出勤完回到基地＝用完了（劇情地圖是出勤途中，不算）
 function mealBuffOnMap() {
@@ -431,14 +433,36 @@ function renderMealBuffButton() {
   if (!mealBuff) closeMealBuffPanel();
   else if (document.getElementById('mealBuffPanel')) fillMealBuffPanel();
 }
-function fillMealBuffPanel() {
-  const box = document.getElementById('mealBuffPanel'); if (!box || !mealBuff) return;
+// 這餐吃了什麼、各加多少、合計（BUFF 小框、飯後加成卡共用）
+function mealBuffHtml() {
   const pct = v => '+' + Math.round(v * 100) + '%';
   const effHtml = eff => Object.keys(eff).map(k => '<span style="color:' + MEAL_EFF[k].color + '">' + MEAL_EFF[k].name + ' ' + pct(eff[k]) + '</span>').join('');
   const thumb = d => { const [x, y, w, h] = d.rect || [0, 0, 0, 0]; return '<i class="mbp-thumb" style="background-image:url(\'' + encodeURI(d.file) + '\');background-position:-' + x + 'px -' + y + 'px;width:' + w + 'px;height:' + h + 'px"></i>'; };   // 菜的小圖：打飯台圖上那一盤
-  box.innerHTML = '<header><b>' + MEAL_UP_ICON + '飯後加成</b><small>' + (mealBuff.active ? '出勤中・回到基地就結束' : '有效到下一次出勤結束') + '</small></header>' +
+  return '<header><b>' + MEAL_UP_ICON + '飯後加成</b><small>' + (mealBuff.active ? '出勤中・回到基地就結束' : '有效到下一次出勤結束') + '</small></header>' +
     '<ul>' + mealBuff.dishes.map(d => '<li>' + thumb(d) + '<b>' + d.name + '</b><em>' + effHtml(d.eff) + '</em></li>').join('') + '</ul>' +
     '<footer><span>合計</span><em>' + effHtml(mealBuffTotal()) + '</em></footer>';
+}
+function fillMealBuffPanel() {
+  const box = document.getElementById('mealBuffPanel'); if (!box || !mealBuff) return;
+  box.innerHTML = mealBuffHtml();
+}
+// ---- 吃完時跳出的「飯後加成」彈窗（借用住院通知那個說明視窗，js/item-intro.js 的 itemIntro；要按「確定」才關）----
+const MEAL_BUFF_POPUP = {
+  delay: 1.2,   // 吃完後幾秒才跳（等頭上的「吃飽了！」消失）
+  desc: '從現在到下一次出勤結束、回到基地前都有效。之後可以點 HP／SP 旁邊的 BUFF 按鈕再看一次。',
+};
+let mealBuffPopupTimer = 0;
+function showMealBuffPopup() {
+  if (!mealBuff || typeof itemIntro !== 'function') return;
+  const pct = v => '+' + Math.round(v * 100) + '%';
+  const effHtml = eff => Object.keys(eff).map(k => '<span style="color:' + MEAL_EFF[k].color + '">' + MEAL_EFF[k].name + ' ' + pct(eff[k]) + '</span>').join('');
+  const thumb = d => { const [x, y, w, h] = d.rect || [0, 0, 0, 0]; return d.file ? '<i class="mbp-thumb" style="background-image:url(\'' + encodeURI(d.file) + '\');background-position:-' + x + 'px -' + y + 'px;width:' + w + 'px;height:' + h + 'px"></i>' : ''; };
+  itemIntro({ key: 'meal-buff', always: true, headline: '飯後加成', sound: 'noticePopup', okLabel: '確定',
+    imageHtml: '<span class="meal-pop-dishes">' + mealBuff.dishes.map(thumb).join('') + '</span>',   // 圖：這一餐的菜（打飯台圖上那幾盤）
+    name: '吃飽了！獲得飯後加成',
+    desc: MEAL_BUFF_POPUP.desc,
+    extraHtml: '<div class="meal-pop-list">' + mealBuff.dishes.map(d => '<div><b>' + d.name + '</b><em>' + effHtml(d.eff) + '</em></div>').join('') +
+      '<div class="meal-pop-total"><b>合計</b><em>' + effHtml(mealBuffTotal()) + '</em></div></div>' });
 }
 function toggleMealBuffPanel() {
   if (document.getElementById('mealBuffPanel')) { closeMealBuffPanel(); return; }

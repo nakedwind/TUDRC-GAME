@@ -77,7 +77,7 @@ const BACKPACK_LAYOUT = {
       "align": "center"
     },
     "text.desc": {
-      "y": -30,
+      "y": -36,
       "font": 15,
       "align": "left"
     },
@@ -222,6 +222,9 @@ const BACKPACK_LAYOUT = {
     },
     "item:corn-snack": {
       "y": 3
+    },
+    "panel.grid": {
+      "x": 6
     }
   },
   "texts": {

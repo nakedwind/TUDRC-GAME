@@ -44,7 +44,8 @@ function showNextItemIntro() {
     (info.tag ? '<span class="item-intro-tag">' + esc(info.tag) + '</span>' : '') +
     (info.desc ? '<p>' + esc(info.desc) + '</p>' : '') +
     (info.stat ? '<p class="item-intro-stat">' + esc(info.stat).replace(/\n/g, '<br>') + '</p>' : '') +   // stat 裡的換行（\n）＝分排
-    '<button type="button" class="item-intro-ok">知道了 <kbd>Enter</kbd></button></section>';
+    (info.extraHtml || '') +   // 自己排好的一塊（例如飯後加成：每道菜的加成，有顏色；js/meal.js）
+    '<button type="button" class="item-intro-ok">' + esc(info.okLabel || '知道了') + ' <kbd>Enter</kbd></button></section>';   // okLabel：按鈕的字（預設「知道了」）
   const img = el.querySelector('.item-intro-image img');   // 很小的圖（最長邊 ≤ 48 像素，例如急救包、鑰匙）放大 2 倍
   if (img && !img.classList.contains('ui-icon')) { const big = () => { const w = img.naturalWidth, h = img.naturalHeight; if (w && Math.max(w, h) <= 48) { img.style.width = w * 2 + 'px'; img.style.height = h * 2 + 'px'; } }; if (img.complete) big(); else img.onload = big; }
   el.classList.remove('hidden');

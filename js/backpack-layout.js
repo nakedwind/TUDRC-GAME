@@ -368,6 +368,47 @@ if (/[?&]bagedit=1(&|$)/.test(location.search)) (() => {
     const it = backpackCurrentItem();
     post({ type: 'info', key, visible: !!el, count: list.length, values, text: textInfo(key), item: it ? it.name : '' });
   }
+  // ---- 「📝 全部物品說明」頁要用的：每個物品的名稱、說明、效果標籤，一次全部給編輯器 ----
+  // 格式跟上面 textInfo 給的一樣（store: 'items'），編輯器改字用同一套 setText，存的地方、跟開發工坊連通的規則都一樣。
+  // 不用在背包畫面上選到它，所以「原本的字」是直接從資料算出來的（不是從畫面上讀）。
+  function itemTextList() {
+    const out = [];
+    const slot = (id, field, value, original, extra) => Object.assign({ store: 'items', id, field, value: (ITEM_TEXTS[id] || {})[field] || '', original: original || '', multiline: field === 'desc' }, extra || {});
+    // 一般物品（data/items.js、data/supplies.js）
+    for (const it of allItems()) {
+      // 防具（新版裝備放進物品清單的那幾個）在下面「跟開發工坊連通」那段
+      if (it.category === 'equip' || /#\d+$/.test(it.id)) continue;
+      const o = itemTextOriginal.get(it.id) || { name: it.name, desc: it.desc };
+      const eo = itemEffectOriginal.get(it.id) || {}, base = Object.assign({}, it, { buff: eo.buff || it.buff, restore: eo.restore != null ? eo.restore : it.restore });
+      const kind = base.use && typeof SUPPLY_KIND !== 'undefined' && SUPPLY_KIND[base.use];
+      // 效果標籤原本的字（跟 js/backpack.js 畫說明欄時的第一個效果標籤一樣）；沒有效果標籤的物品＝null
+      const eff = kind ? kind.icon + ' ' + supplyEffect(base) : base.effect ? base.effect : base.buff && typeof buffText === 'function' ? '出勤 ' + buffText(base.buff) : null;
+      const scope = '只改「' + o.name + '」這個物品（商店等其他地方也會跟著變）';
+      out.push({ id: it.id, group: categoryOf(it.category).name, name: it.name, image: it.image || '',
+        name_: slot(it.id, 'name', '', o.name, { scope }),
+        desc: slot(it.id, 'desc', '', itemDesc(Object.assign({}, it, { desc: o.desc })), { scope }),
+        effect: eff == null ? null : slot(it.id, 'effect', '', eff, { scope }) });
+    }
+    // 子彈、裝備、武器（開發工坊裡也有的）：說明跟開發工坊連通；裝備、武器的名稱要到開發工坊編輯器改
+    for (const [itemId, key, def] of bagWorkshopTextEntries()) {
+      if (def.removed) continue;
+      const o = bagWorkshopNow(itemId, key), bullet = itemId.startsWith('bullet:');
+      const scope = '「' + o.name + '」跟開發工坊連通：改的字也會改到開發工坊編輯器（換行只留在背包）';
+      out.push({ id: itemId, group: bullet ? '子彈（跟開發工坊連通）' : key.startsWith('w:') ? '武器（跟開發工坊連通）' : '防具／裝備（跟開發工坊連通）', name: o.name, image: def.image || '',
+        name_: bullet ? slot(itemId, 'name', '', o.name, { ws: key, scope }) : null,
+        desc: slot(itemId, 'desc', '', workshopNoBreaks(o.desc || ''), { ws: key, wsDesc: o.desc || '', scope }),
+        effect: null });
+    }
+    // 不在開發工坊的子彈（例如後室商店賣的）：直接改背包的字
+    if (typeof BULLETS !== 'undefined') for (const [bid, def] of Object.entries(BULLETS)) {
+      if (bid === 'pistol' || def.removed || isWorkshopBullet(def)) continue;
+      const id = 'bullet:' + bid, o = itemTextOriginal.get(id) || { name: def.name, desc: def.desc }, scope = '只改「' + o.name + '」這種子彈';
+      out.push({ id, group: '子彈', name: def.name, image: def.image || '', name_: slot(id, 'name', '', o.name, { scope }), desc: slot(id, 'desc', '', o.desc || '', { scope }), effect: null });
+    }
+    return out;
+  }
+  let wantList = false;   // 編輯器正在看「全部物品說明」頁：改了字之後重送一次（跟開發工坊連通的那些「原本的字」會跟著變）
+  const sendItemList = () => post({ type: 'itemList', list: itemTextList() });
   // 從清單選到看不到的東西時，把它叫出來（例如別的分頁的物品）
   function reveal(key) {
     if (els(key).length) return;
@@ -410,6 +451,7 @@ if (/[?&]bagedit=1(&|$)/.test(location.search)) (() => {
     if (texts !== lastTexts) { lastTexts = texts; applyItemTexts(); if (backpackOpen) renderBackpack(); }   // 改了字：重畫背包，拿掉的字才會變回原本的
     applyBackpackLayout();
     if (selKey) sendInfo(selKey);
+    if (wantList) sendItemList();
   }
   function center(key, axis) {   // 對齊外面那一層（它所在的框）的正中間
     const el = els(key)[0], parentEl = el && el.parentElement; if (!parentEl) return;
@@ -425,6 +467,7 @@ if (/[?&]bagedit=1(&|$)/.test(location.search)) (() => {
     else if (m.type === 'center') center(m.key, m.axis);
     else if (m.type === 'mode') { play = !!m.play; hoverKey = null; }
     else if (m.type === 'setup') setup();
+    else if (m.type === 'itemList') { wantList = !!m.on; if (wantList) sendItemList(); }   // 「📝 全部物品說明」頁打開／關掉
     else if (m.type === 'ping' && document.readyState !== 'loading') post({ type: 'ready' });   // 程式都載完就回答（不用等圖片下載完）
   });
 

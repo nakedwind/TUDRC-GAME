@@ -33,7 +33,7 @@ function migrateOldItems(list) {
   }
   return [...out];
 }
-const saveSnapshot = () => JSON.stringify({ inventory: [...supplyInventory], unlockedStorageLockers: [...unlockedStorageLockers], collectedStorageKeys: [...collectedStorageKeys], cart: [...shopCart], favor: favorPoints, giftKnown, gifted: [...giftedThisVisit], requests: giftRequests, requestsStale });
+const saveSnapshot = () => JSON.stringify({ inventory: [...supplyInventory], unlockedStorageLockers: [...unlockedStorageLockers], collectedStorageKeys: [...collectedStorageKeys], cart: [...shopCart], favor: favorPoints, giftKnown, giftCooldown: [...giftCooldownUntil], favorKeys: favorKeysGiven, requests: giftRequests, requestsStale });
 function saveGame(manual = false) {
   if (window.STORY_MODE || window.STORY_PREVIEW) return;
   try {
@@ -60,7 +60,8 @@ function loadGame() {
   (Array.isArray(data.collectedStorageKeys)?data.collectedStorageKeys:[]).filter(x=>typeof x==='string').forEach(x=>collectedStorageKeys.add(x));
   shopCart.clear(); migrateOldItems(data.cart).filter(valid).forEach(([id, n]) => shopCart.set(id, n));
   Object.assign(favorPoints, data.favor || {}); Object.assign(giftKnown, data.giftKnown || {});   // 好感度（js/gifts.js）
-  (data.gifted || []).forEach(g => Array.isArray(g) ? giftedThisVisit.set(g[0], g[1]) : giftedThisVisit.set(g, 1));   // 舊存檔只記誰收過（＝1 次）
+  for (const k of Object.keys(favorKeysGiven)) delete favorKeysGiven[k]; Object.assign(favorKeysGiven, data.favorKeys || {});   // 已經因為好感度給過幾把鑰匙
+  giftCooldownUntil.clear(); (data.giftCooldown || []).forEach(g => Array.isArray(g) && typeof g[1] === 'number' && giftCooldownUntil.set(g[0], g[1]));   // 送禮冷卻（舊存檔的「這次回基地送過幾次」不用了）
   for (const [id, item] of Object.entries(data.requests || {})) if (itemById(item)) giftRequests[id] = item;   // 今日想吃
   if (typeof data.requestsStale === 'boolean') requestsStale = data.requestsStale;
   lastSavedAt = data.savedAt || 0; lastSavedSnapshot = saveSnapshot();

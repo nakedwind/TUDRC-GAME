@@ -1,7 +1,7 @@
-/* 送禮與好感度資料
+/* 送禮與好感度資料（用「💗 好感編輯器」改，按「💾 存到專案」會整份重寫；手動改也可以，但註解會被編輯器蓋掉）
    ・在基地裡找角色說話（Space），對話框會出現「🎁 送禮」，把背包裡的零食、飲料送給他。
-   ・每次回到基地，每個人最多收 GIFTS_PER_VISIT 次禮物。
-   ・想改誰喜歡什麼，改這個檔案；收到禮物、委託時說的話在「對話編輯器」的「送禮與委託」（data/dialogues.js）。
+   ・送一次禮之後，同一個人要等 GIFT_COOLDOWN 秒才能再收（現實時間，關遊戲也會倒數）。
+   ・收到禮物、委託時說的話在「對話編輯器」的「送禮與委託」（data/dialogues.js）。
    ・商品 id 對照（data/supplies.js）：
      補給（不能送）：firstaid 急救包、almond-water 杏仁水
      零食：little-noodles 小學麵、cadina 卡迪這、corn-snack 可喜果、kuai-kuai 好乖、oyster-omelet 阿子煎、
@@ -11,14 +11,25 @@
            pure-tea 純喫茶、milk-tea MY香奶茶、tomato-soda 番茄西打 */
 
 // 好感度等級：達到 need 點就升到這一級
+// bonus：到這一級，這位隊員一起出勤時的加成（0.05＝5%；不是一級一級疊加，寫多少就是多少）
+//   atk 攻擊、spd 攻速、def 防禦、hp 生命上限、calm 負荷累積變慢（嚮導是疏導量增加）；怎麼算在 js/favor-bonus.js
 const FAVOR_LEVELS = [
-  { need: 0,   name: '陌生' },
-  { need: 20,  name: '熟悉' },
-  { need: 50,  name: '信任' },
-  { need: 100, name: '羈絆' },
+  { need: 0, name: "陌生", bonus: {} },
+  { need: 20, name: "熟悉", bonus: { atk: 0.03, hp: 0.05 } },
+  { need: 50, name: "信任", bonus: { atk: 0.05, spd: 0.03, def: 0.03, hp: 0.1 } },
+  { need: 75, name: "親近", bonus: { atk: 0.08, spd: 0.05, def: 0.05, hp: 0.15, calm: 0.05 } },
+  { need: 100, name: "羈絆", bonus: { atk: 0.1, spd: 0.1, def: 0.1, hp: 0.15, calm: 0.1 } },
 ];
+// 角色專屬等級：這些角色比別人多幾級（接在上面共用等級的後面），寫法跟上面一樣；例如雷德多一級「特別」
+// 升到專屬等級後，找他說話改說對話編輯器的「平常說話・第四階段」
+const FAVOR_EXTRA_LEVELS = {
+  red: [{ need: 130, name: "特別", bonus: { atk: 0.2, spd: 0.15, def: 0.15, hp: 0.15, calm: 0.15 } }],
+};
+const GIFT_COOLDOWN = 300;   // 送一次禮後，要等幾秒才能再送給同一個人（300＝5 分鐘；0＝不用等）
+// 找他說話的「平常說話」分階段：好感度 talk2 以上說「平常說話・第二階段」、talk3 以上說「第三階段」（台詞在對話編輯器）
+//   newChance：升階後有多少機率說「目前這一階段」的台詞（0.7＝70%），其他時候混著說以前階段的；沒寫台詞的階段會跳過
+const FAVOR_TALK_TIERS = { talk2: 35, talk3: 75, newChance: 0.7 };
 // 每種反應加幾點好感
-const GIFTS_PER_VISIT = 3;   // 每次回到基地，每個人能收幾次禮物
 const GIFT_POINTS = { love: 10, like: 6, normal: 3, dislike: -2 };
 const GIFT_REACTION = {
   love:    { label: '最愛',   icon: '💖' },
@@ -30,67 +41,41 @@ const GIFT_REACTION = {
 
 // ---- 今日想吃委託 ----
 // 每次從戰鬥回到基地，從整個基地（每一層樓）的人裡隨機 min～max 位，說想吃某樣零食飲料（頭上冒出圖示）。
-// 只收某幾樣的人（GIFT_PREFS 的 only）只會想要那幾樣：塔納＝少喝水、柯林＝好乖。
-// 照他說的送：好感度 ×favorMul，還會給那段回憶的鑰匙（REQUEST_SHARDS 裡的人，第一次）或異質碎片（其他人、或鑰匙已經拿過了，數量 crystals）。
-const REQUEST_RULES = { min: 1, max: 3, favorMul: 2, crystals: 15 };
-// 誰給哪一段回憶（寫的是碎片 id，對應的鑰匙在 data/items.js 的 MEMORY_KEYS）：完成委託直接給鑰匙；鑰匙已經有了就改給異質碎片
-const REQUEST_SHARDS = {
-  theonie: 'burning-shard', red: 'pure-shard', noah: 'warm-shard', avaren: 'black-shard', luther: 'power-shard',
-  colyn: 'devotion-shard', ash: 'quiet-shard', eldrin: 'regret-shard',
-  // 克莉思不給回憶碎片，完成委託給異質碎片
-  // 溫特（精神的鑰匙）是玩家自己，不會透過委託拿到：捷運入口都解封後打破異質核心才會掉（js/core-clear.js）
-};
-// 想吃的時候說的話、完成委託把鑰匙交給溫特時說的話：在「對話編輯器」的「送禮與委託」（requestAsk、requestReward）
+// 只收某幾樣的人（GIFT_PREFS 的 only）只會想要那幾樣。
+// 照他說的送：好感度 ×favorMul，再給一樣獎勵：giftChance 的機率給禮物（下面的 REQUEST_GIFTS／REQUEST_GIFT_POOL），其他時候給 crystals 個異質碎片。
+// 背包放不下禮物時改給異質碎片。
+const REQUEST_RULES = { min: 1, max: 3, favorMul: 2, crystals: 30, giftChance: 0.5 };
+// 完成委託給的禮物：寫在這裡的人固定給這一樣（物品 id，data/items.js、data/supplies.js）；沒寫的人從 REQUEST_GIFT_POOL 隨機抽一樣
+const REQUEST_GIFTS = { eldrin: "firstaid", noah: "toolbox", avaren: "storage-locker-key", red: "battery", taana: "almond-water", colyn: "adrenaline" };
+const REQUEST_GIFT_POOL = ["eye-drops","graffiti","grilled-milkfish-belly","grilled-fish-slice","grilled-banana","grilled-loofah","roasted-egg"];
+// 想吃的時候說的話、完成委託交給溫特東西時說的話：在「對話編輯器」的「送禮與委託」（requestAsk、requestReward）
+
+// ---- 回憶鑰匙 ----
+// 好感度每跨過一個門檻，那個人就交給溫特一把他的回憶鑰匙（送禮、委託都算；每個門檻只給一次）。開一扇記憶之門會用掉一把鑰匙。
+// 鑰匙交出時說的話：對話編輯器「送禮與委託」的 requestKey。溫特是玩家自己，不在這裡（精神的鑰匙另外拿，見 js/core-clear.js）。
+const KEY_FAVOR_STEPS = [15,30,45,60,75];
+// 誰給哪一把鑰匙（鑰匙 id 在 data/items.js 的 MEMORY_KEYS）
+const KEY_GIVERS = { eldrin: "regret-key", red: "pure-key", avaren: "black-key", colyn: "devotion-key" };
 
 // 每個角色的喜好。沒列在 love／like／dislike 裡的東西都算「普通」。
 // only：零食飲料只收這幾樣（禮物選單只列出這些；沒寫＝什麼都收；服飾不受影響）。
 // refuse：不收的東西（服飾也可以）：送了他會拒收（說「對話編輯器」的「拒收禮物」台詞），東西留在你身上、不算次數。沒列在這裡的角色也能送禮（全部算普通），溫特（玩家）除外。
-// 收到禮物時說的話在「對話編輯器」的「送禮與委託」（giftLove／giftLike／giftNormal／giftDislike／giftCostume）；沒寫就不說。
+// note：給開發者看的備註（遊戲不會用到）。
 const GIFT_PREFS = {
-  red: {
-    love: ['kuai-kuai', 'cola', 'spicy-snack'], like: ['little-noodles', 'corn-snack', 'tomato-soda', 'cadina'], dislike: ['asparagus-juice'],
-  },
-  theonie: {
-    love: ['tea-collection', 'papaya-milk'], like: ['pure-tea', 'cream-puff', 'tea'], dislike: ['little-noodles', 'kuai-kuai'],
-  },
-  amber: {
-    love: ['water'], like: ['pure-tea', 'vegetable-juice', 'corn-snack'], dislike: ['cola', 'spicy-snack'],
-  },
-  avaren: {
-    love: ['cream-puff', 'papaya-milk'], like: ['kuai-kuai', 'milk-tea'], dislike: ['sarsaparilla', 'tomato-soda'],
-  },
-  luther: {
-    love: ['spicy-snack', 'oyster-omelet'], like: ['shrimp-snack', 'cola'], dislike: ['cream-puff'],
-  },
-  eldrin: {
-    love: ['vegetable-juice', 'asparagus-juice'], like: ['water', 'pure-tea'], dislike: ['cola', 'spicy-snack'],
-  },
-  chris: {
-    love: ['milk-tea', 'cadina'], like: ['cola', 'corn-snack', 'shrimp-snack'], dislike: ['water', 'asparagus-juice'],
-  },
-  tino: {
-    love: ['fish-snack'], like: ['milk-tea', 'papaya-milk', 'shrimp-snack'], dislike: ['sarsaparilla', 'tomato-soda'],
-  },
-  claire: {
-    love: ['cream-puff', 'tea-collection'], like: ['milk-tea', 'papaya-milk', 'kuai-kuai'], dislike: ['sarsaparilla'],
-  },
-  muomn: {   // 2026-11-27 問卷選「Claude 決定」：忙到沒空吃飯的文書＋疏導，愛甜的奶茶、方便吃的點心
-    love: ['milk-tea', 'cream-puff'], like: ['papaya-milk', 'corn-snack', 'tea'], dislike: ['spicy-snack'],
-  },
-  noah: {
-    love: ['pure-tea', 'tea'], like: ['oyster-omelet'], dislike: ['spicy-snack'],
-  },
-  ash: {
-    // 亞許總是說「都可以」，其實偷偷喜歡木瓜牛奶（連他自己都沒發現）
-    love: ['papaya-milk'], like: [], dislike: [],
-  },
-  taana: {
-    only: ['water'], love: ['water'], like: [], dislike: [], refuse: ['bear-hood', 'minnie-ribbon'],   // 塔納只收少喝水；服飾都收，除了熊熊頭套、鼠耳蝴蝶結
-  },
-  colyn: {
-    only: ['kuai-kuai'], love: ['kuai-kuai'], like: [], dislike: [],   // 柯林只收好乖
-  },
-  // 以下還沒設定喜好（全部算普通）
+  red: { love: ["kuai-kuai","cola","spicy-snack","oyster-omelet","tomato-soda"], like: ["little-noodles","corn-snack","cadina"], dislike: ["asparagus-juice"] },
+  theonie: { love: ["tea-collection","papaya-milk","tea"], like: ["pure-tea","cream-puff"], dislike: ["little-noodles","kuai-kuai","tomato-soda"] },
+  amber: { love: ["water","tea-collection","milk-tea"], like: ["pure-tea","vegetable-juice","corn-snack"], dislike: ["cola","spicy-snack"] },
+  avaren: { love: ["cream-puff","papaya-milk","little-noodles"], like: ["kuai-kuai","milk-tea"], dislike: ["sarsaparilla","tomato-soda"] },
+  luther: { love: ["spicy-snack","oyster-omelet"], like: ["shrimp-snack","cola"], dislike: ["cream-puff"] },
+  eldrin: { love: ["asparagus-juice","water","tea"], like: ["pure-tea","kuai-kuai"], dislike: ["cola","spicy-snack","tomato-soda"] },
+  chris: { love: ["milk-tea","cadina"], like: ["cola","corn-snack","shrimp-snack"], dislike: ["water","asparagus-juice"] },
+  tino: { love: ["fish-snack"], like: ["milk-tea","papaya-milk","shrimp-snack"], dislike: ["sarsaparilla","tomato-soda"] },
+  claire: { love: ["cream-puff","tea-collection"], like: ["milk-tea","papaya-milk","kuai-kuai"], dislike: ["sarsaparilla"] },
+  muomn: { love: ["milk-tea","cream-puff"], like: ["papaya-milk","corn-snack","tea"], dislike: ["spicy-snack"], note: "2026-11-27 問卷選「Claude 決定」：忙到沒空吃飯的文書＋疏導，愛甜的奶茶、方便吃的點心" },
+  noah: { love: ["pure-tea","tea"], like: ["oyster-omelet"], dislike: ["spicy-snack"] },
+  ash: { love: ["papaya-milk"], like: [], dislike: [], note: "亞許總是說「都可以」，其實偷偷喜歡木瓜牛奶（連他自己都沒發現）" },
+  taana: { only: ["water"], love: ["water"], like: [], dislike: [], refuse: ["bear-hood","minnie-ribbon"], note: "塔納只收少喝水；服飾都收，除了熊熊頭套、鼠耳蝴蝶結" },
+  colyn: { only: ["kuai-kuai"], love: ["kuai-kuai"], like: [], dislike: [], note: "柯林只收好乖" },
   eden: { love: [], like: [], dislike: [] },
   salem: { love: [], like: [], dislike: [] },
   ball: { love: [], like: [], dislike: [] },

@@ -48,6 +48,30 @@
   #status.err { color:#ff9c9c }
   .hint { margin-top:10px; font-size:12px; color:#9eb2c4; line-height:1.7 }
   .empty { color:#7d8996; font-size:13px }
+  .views { display:flex; gap:6px; margin-bottom:8px }
+  .views button { font-weight:700 }
+  body.tv-on .layout { grid-template-columns:minmax(0,1fr) 290px } body.tv-on .layout > .panel:first-child { display:none }   /* 物品說明頁：左邊清單用不到，讓表格寬一點 */
+  body.tv-on .stage-only, body.tv-on #modeHint { display:none }
+  .tv-bar { display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap }
+  .tv-bar #tvSearch { flex:1; min-width:200px }
+  .tv-bar select { background:#101923; border:1px solid #536b80; border-radius:7px; color:#edf5ff; font:inherit; padding:5px 7px }
+  .tv-check { font-size:13px; color:#c8d6e3; display:flex; gap:4px; align-items:center; white-space:nowrap }
+  #tvCount { font-size:12px; color:#9fb1c2; white-space:nowrap }
+  #tvList { max-height:calc(100vh - 230px); overflow:auto; padding-right:4px; scrollbar-width:thin }
+  .tv-group { font-size:13px; font-weight:700; color:#ffe3a1; margin:14px 0 6px; padding-bottom:3px; border-bottom:1px solid #3a4d60 }
+  .tv-group:first-child { margin-top:0 }
+  .tv-row { display:grid; grid-template-columns:56px 180px minmax(0,1fr); gap:10px; padding:9px; border:1px solid #2f4152; border-radius:9px; background:#15202b; margin-bottom:6px }
+  .tv-row.changed { border-color:#4f9b82 }
+  .tv-img { width:56px; height:56px; object-fit:contain; background:#0d141b; border-radius:7px }
+  .tv-name { display:grid; gap:3px; align-content:start; font-size:11px; color:#9fb1c2 }
+  .tv-name b { font-size:14px; color:#edf5ff; font-weight:700 }
+  .tv-fields { display:grid; gap:6px; min-width:0 }
+  .tv-field { display:grid; gap:2px; font-size:11px; color:#9fb1c2 }
+  .tv-field .tv-head { display:flex; align-items:center; gap:6px }
+  .tv-field .tv-head .sp { flex:1 }
+  .tv-field .tv-head em { font-style:normal; color:#8be0c2 }
+  .tv-field textarea { min-height:52px }
+  .tv-field .orig { margin-top:0 }
   kbd { padding:0 4px; border:1px solid #57718b; border-radius:4px; font-size:11px }
 </style>
 </head>
@@ -67,14 +91,28 @@
       <div class="hint">綠字＝調整過。<br>「整個面板」也可以在畫面上點它的空白處選到。</div>
     </section>
     <section class="panel">
+      <div class="views">
+        <button type="button" data-view="stage" class="on">🖼️ 背包畫面</button>
+        <button type="button" data-view="texts">📝 全部物品說明</button>
+      </div>
       <div class="modes">
-        <button type="button" data-mode="edit" class="on">🖱️ 編輯模式</button>
-        <button type="button" data-mode="play">🎮 試玩模式</button>
+        <button type="button" data-mode="edit" class="on stage-only">🖱️ 編輯模式</button>
+        <button type="button" data-mode="play" class="stage-only">🎮 試玩模式</button>
         <button type="button" id="undoBtn" title="Ctrl+Z">↶ 上一步</button>
         <button type="button" id="redoBtn" title="Ctrl+Y">↷ 下一步</button>
         <span id="modeHint">點一下選取、拖曳移動；點道具格會順便換下面的說明</span>
       </div>
       <div class="stage-wrap" id="stageWrap"><iframe id="game" src="塔防原型.html?bagedit=1" title="背包畫面預覽"></iframe></div>
+      <!-- 📝 全部物品說明：所有物品的名稱、說明、效果標籤列成一張表，直接在這裡改（存的地方跟在背包畫面上改一樣） -->
+      <div id="textsView" hidden>
+        <div class="tv-bar">
+          <input type="text" id="tvSearch" placeholder="🔍 搜尋物品名稱或說明">
+          <select id="tvGroup"><option value="">全部分類</option></select>
+          <label class="tv-check"><input type="checkbox" id="tvChanged"> 只看改過的</label>
+          <span id="tvCount"></span>
+        </div>
+        <div id="tvList"><p class="empty">讀取物品中…</p></div>
+      </div>
     </section>
     <section class="panel">
       <h2>調整</h2>
@@ -93,10 +131,10 @@
   <script>document.write('<script src="data/workshop.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 開發工坊的設定：子彈的名稱、說明跟開發工坊連通 -->
   <script src="js/workshop-file.js?v=wstut-20261126"></script>   <!-- data/workshop.js 的存檔文字（跟開發工坊編輯器共用） -->
   <script src="js/draft-sync.js?v=listpick-20261203"></script>
-  <script src="js/backpack-layout.js?v=helmetbat-20261126"></script>   <!-- 可以調整的東西清單（BACKPACK_PARTS），跟遊戲共用 -->
+  <script src="js/backpack-layout.js?v=itemtexts-20261211"></script>   <!-- 可以調整的東西清單（BACKPACK_PARTS），跟遊戲共用 -->
   <script src="js/ui-feedback.js"></script>
   <script src="js/project-save.js?v=savepath-20261207"></script>
-  <script src="js/backpack-editor.js?v=saveguard-20261130"></script>
-  <script src="js/editor-nav.js?v=fedit1-20261206"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
+  <script src="js/backpack-editor.js?v=itemtexts-20261211"></script>
+  <script src="js/editor-nav.js?v=favor1-20261211"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
 </body>
 </html>

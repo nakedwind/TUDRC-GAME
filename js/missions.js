@@ -145,7 +145,12 @@ function payBossBounties() {
   G.money += total; walletSet(G.money);
   if (shards > 0) earnCrystals(shards);   // 異質碎片
   missionState.bossBounty = []; missionState.zoneReward = []; saveMissions();
-  updateHUD(); sfx('blip'); systemNotice('💰 ' + (list.length && zones.length ? '獎金 ' : list.length ? '特別獎金 ' : '控制獎勵 ') + rewardText(total, shards));
+  updateHUD(); sfx('blip');
+  // 右上角的「獲得獎勵」卡：對話框關掉（報告說完）才跳，每一筆一行（js/task-card.js）
+  if (typeof rewardCardQueue === 'function') {
+    list.forEach(b => rewardCardQueue({ title: '討伐' + b.name + '・特別獎金', money: b.money, crystals: b.crystals }));
+    zones.forEach(z => rewardCardQueue({ title: z.id === 'all' ? z.name + '・全區控制獎勵' : '控制' + z.name + '・區域獎勵', money: z.money, crystals: z.crystals }));
+  } else systemNotice('💰 ' + (list.length && zones.length ? '獎金 ' : list.length ? '特別獎金 ' : '控制獎勵 ') + rewardText(total, shards));
   const call = brieferId() === 'winter' ? '艾德林，' : '隊長，';   // 艾德林稱呼溫特「隊長」
   const saidOf = b => [b.money > 0 ? b.money + ' 元' : '', b.crystals > 0 ? '異質碎片 ' + b.crystals + ' 個' : ''].filter(Boolean).join('，還有');
   const fill = b => s => s.replace(/\{money\}/g, b.money).replace(/\{crystals\}/g, b.crystals);   // {money}＝經費、{crystals}＝異質碎片
