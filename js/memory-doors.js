@@ -27,7 +27,7 @@ const isChainArt = t => !!t && /chain|鎖鏈/i.test([String(t.file || '').starts
 
 // ---- 開局時（js/doors.js 的 setupDoors）：讀設定、找疊在門上的鎖鏈圖、解開過就直接開著 ----
 function setupMemoryDoor(d) {
-  d.memoryKey = d.stamp.memoryKey || (memoryDoorTileOf(d.stamp) || {}).memoryKey || null; d.memoryScene = d.stamp.memoryScene || null;
+  d.memoryKey = d.stamp.memoryKey || (memoryDoorTileOf(d.stamp) || {}).memoryKey || null; d.memoryScene = d.stamp.memoryScene ? storyChainStart(d.stamp.memoryScene) : null;   // 分好幾段的劇情：設成中間那段也從第一段播（js/memory-door-editor.js）
   d.unlocked = memoryDoorsOpened().has(memoryDoorKey(d));
   if (d.unlocked) { d.open = true; hideChainArt(d); }
 }
@@ -133,7 +133,7 @@ function openMemoryChoice(d) {
   box.id = 'memoryChoice'; box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'memoryChoiceTitle');
   box.innerHTML = '<small>記憶之門</small><h2 id="memoryChoiceTitle"></h2><p class="sub"></p><p>要進入這段回憶嗎？</p>' +
     '<div><button type="button" data-memory="cancel">取消</button><button type="button" data-memory="enter" class="go">進入</button></div>';
-  box.querySelector('h2').textContent = scene.title || d.memoryScene;
+  box.querySelector('h2').textContent = storyWholeTitle(d.memoryScene);   // 分好幾段的劇情顯示整段的名字（不寫 -1）
   box.querySelector('.sub').textContent = scene.subtitle || '';
   document.getElementById('wrap').appendChild(box);
   memoryChoice = { box, door: d };

@@ -21,7 +21,7 @@ function memoryDoorList() {
   const out = [];
   for (const m of (typeof mapList === 'function' ? mapList() : [])) for (const s of m.stamps || [])
     if (doorModeOf(s) === 'memory' && s.memoryScene)   // 回憶之門物件沒選種類也算記憶之門、沒選鑰匙就用那個顏色的鑰匙（js/memory-door-editor.js）
-      out.push({ map: m, stamp: s, key: s.memoryKey || (memoryDoorTileOf(s) || {}).memoryKey, scene: s.memoryScene });
+      out.push({ map: m, stamp: s, key: s.memoryKey || (memoryDoorTileOf(s) || {}).memoryKey, scene: storyChainStart(s.memoryScene) });   // 分好幾段的劇情一律從第一段算（js/memory-door-editor.js）
   return out;
 }
 const memorySceneData = id => (typeof STORY_SCENES !== 'undefined' && STORY_SCENES[id]) || (typeof STORY_KAI !== 'undefined' && STORY_KAI[id]) || null;   // 舊劇情或「劇情編輯器（改）」做的（data/story-kai.js）
@@ -35,7 +35,7 @@ function memoryEntries() {
     if (!mine.length) { list.push({ ...base, id: 'k:' + mk.key, noDoor: true, state: base.locked === 'none' ? 'closed' : base.locked }); continue; }   // 這把鑰匙還沒有記憶之門：照樣顯示碎片進度
     for (const d of mine) {
       const unlocked = opened.has(d.map.id + '@' + d.stamp.c + ',' + d.stamp.r);
-      list.push({ ...base, id: 'd:' + d.map.id + '@' + d.stamp.c + ',' + d.stamp.r, scene: d.scene, data: memorySceneData(d.scene), mapName: d.map.name,
+      list.push({ ...base, id: 'd:' + d.map.id + '@' + d.stamp.c + ',' + d.stamp.r, scene: d.scene, data: memorySceneData(d.scene), title: storyWholeTitle(d.scene), mapName: d.map.name,
         state: unlocked ? 'open' : base.locked });
     }
   }
