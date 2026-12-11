@@ -41,6 +41,7 @@
     'tudrc_minigame_stats_v1',   // 每款小遊戲玩了幾局、花了多少時間（js/pc-stats.js）
     'tudrc_arcade_best_v1',   // 電腦裡貪食蛇、俄羅斯方塊、彈珠檯的最高分（js/pc-arcade.js）
     'tudrc_difficulty_v1',   // 開新遊戲時選的難度：簡單／普通／困難（js/monster-data.js 的 DIFFICULTY_CHOICE_KEY、js/difficulty.js）
+    'tudrc_portal_came_from_v1',   // ↩️ 出口要送回哪裡：從哪張地圖的哪個門口走進時間混亂的房間這類地圖（js/maploader.js 的 PORTAL_CAME_FROM_KEY）
     'tudrc_battle_log_v1',   // T-Pad「作戰紀錄」：溫特和隊友倒下的紀錄（js/tpad-battle-log.js）
   ];
   window.GAME_PROGRESS_KEYS = Object.freeze([...progressKeys]);

@@ -785,7 +785,7 @@ function portalLockedSay(pt) {
   if (typeof winterSay === 'function' && winterSay(pt.lockText || (typeof lockedDoorText === 'function' ? lockedDoorText() : '……'))) return;
   flash('鎖住了', x, y - 30, '#ffcf89', 1.8);   // 沒有對話框（不應該發生）：至少飄字
 }
-function portalTargetName(pt) { const i = mapIndexById(pt.to), list = mapList(); return (i >= 0 && list[i] && list[i].name) || '另一張地圖'; }
+function portalTargetName(pt) { const i = mapIndexById(pt.back && typeof portalDestination === 'function' ? portalDestination(pt).to : pt.to), list = mapList(); return (i >= 0 && list[i] && list[i].name) || '另一張地圖'; }
 function placePlayerNearPortal(portal) {
   if (!portal || !G.player) return;
   // 編輯器「🎯 出入口微調」設了 🦶 落地點（portal.land＝從出入口中心往右、往下幾像素）：直接站在那裡；被擋住就從那一格往外找空位
@@ -881,9 +881,12 @@ function enterPortal(pt) {
   if (mapTransitioning) return;
   if (pt.locked) { portalLockedSay(pt); return; }   // 鎖住的出入口（基地編輯器🎯出入口微調勾「鎖住」）：人留在原地，溫特說一句
   if (pt.at && pt.to === MAP.id) { teleportInMap(pt); return; }   // 同一張地圖裡的傳送點
-  if (mapIndexById(pt.to) < 0) { flash('地圖不存在', G.player.x, G.player.y - 30, '#ff8f8f'); return; }
+  // ↩️ 回到進來的地方的出口：改送回當初進來的那張地圖（js/maploader.js 的 portalDestination）
+  const dest = typeof portalDestination === 'function' ? portalDestination(pt) : { to: pt.to }, toId = dest.to;
+  if (mapIndexById(toId) < 0) { flash('地圖不存在', G.player.x, G.player.y - 30, '#ff8f8f'); return; }
   const fromId = MAP.id;
-  const pauseHere = !MAP_SAFE && !!mapList()[mapIndexById(pt.to)]?.story;   // 戰鬥地圖 → 劇情地圖：這裡的戰場暫停保存（js/combat-progress.js）
+  if (typeof rememberPortalCameFrom === 'function') rememberPortalCameFrom(fromId, pt, toId);   // 要去的地圖有 ↩️ 出口：記下從哪個門口進去
+  const pauseHere = !MAP_SAFE && !!mapList()[mapIndexById(toId)]?.story;   // 戰鬥地圖 → 劇情地圖：這裡的戰場暫停保存（js/combat-progress.js）
   const source = { map: MAP, c: pt.c, r: pt.r, cols: MAP.cols, rows: MAP.rows,
     stair: !pt.elevator && typeof stairPortalDir === 'function' ? stairPortalDir(pt) : null };
   mapTransitioning = true;
@@ -899,11 +902,12 @@ function enterPortal(pt) {
       setTimeout(() => {
         if (pauseHere) pauseBattleForStory();
         else if (typeof suspendLeavingBattle === 'function') suspendLeavingBattle();   // 走去別張地圖：這裡的戰場暫停，走回來接著打（js/combat-progress.js）
-        if (pauseHere || !resumePausedBattle(pt.to)) {       // 從劇情地圖走回暫停中的戰場：原樣接著打
-          switchMap(mapIndexById(pt.to));       // 全黑維持半秒後換地圖
+        if (pauseHere || !resumePausedBattle(toId)) {       // 從劇情地圖走回暫停中的戰場：原樣接著打
+          switchMap(mapIndexById(toId));       // 全黑維持半秒後換地圖
           begin(false);                         // 重建並進入遊玩狀態，不播放開始按鈕聲
         }
-        const back = pt.elevator ? null : returnPortalCell(fromId, source);
+        let back = pt.elevator ? null : returnPortalCell(fromId, source);
+        if (dest.c != null) back = mapPortals.find(q => q.c === dest.c && q.r === dest.r) || back;   // ↩️ 回原處：站回當初走進去的那個門口
         let arrivalElevator = null;
         if (pt.elevator) {
           arrivalElevator = (MAP.stamps || []).find(isElevatorStamp) || null;
