@@ -28,10 +28,10 @@ const FAVOR_EXTRA_LEVELS = {
 const GIFT_COOLDOWN = 300;   // 送一次禮後，要等幾秒才能再送給同一個人（300＝5 分鐘；0＝不用等）
 // 找他說話的「平常說話」分階段：好感度 talk2 以上說「平常說話・第二階段」、talk3 以上說「第三階段」（台詞在對話編輯器）
 //   newChance：升階後有多少機率說「目前這一階段」的台詞（0.7＝70%），其他時候混著說以前階段的；沒寫台詞的階段會跳過
-const FAVOR_TALK_TIERS = { talk2: 35, talk3: 75, newChance: 0.7 };
+const FAVOR_TALK_TIERS = { talk2: 35, talk3: 75, newChance: 0.6 };
 // 好感度解鎖技能：技能樹右下角的兩格輔助技能，好感度到這個點數才解鎖（解鎖後一樣要花異質碎片培養）；解鎖時右上角跳提示卡
 //   aux-1＝輔助技能 1、aux-2＝輔助技能 2
-const FAVOR_SKILL_UNLOCK = {"aux-1":50,"aux-2":100};
+const FAVOR_SKILL_UNLOCK = {"aux-1":50,"aux-2":80};
 // 每種反應加幾點好感
 const GIFT_POINTS = { love: 10, like: 6, normal: 3, dislike: -2 };
 const GIFT_REACTION = {
@@ -47,10 +47,10 @@ const GIFT_REACTION = {
 // 只收某幾樣的人（GIFT_PREFS 的 only）只會想要那幾樣。
 // 照他說的送：好感度 ×favorMul，再給一樣獎勵：giftChance 的機率給禮物（下面的 REQUEST_GIFTS／REQUEST_GIFT_POOL），其他時候給 crystals 個異質碎片。
 // 背包放不下禮物時改給異質碎片。
-const REQUEST_RULES = { min: 1, max: 3, favorMul: 2, crystals: 30, giftChance: 0.5 };
+const REQUEST_RULES = { min: 3, max: 8, favorMul: 2, crystals: 30, giftChance: 0.5 };
 // 完成委託給的禮物：寫在這裡的人固定給這一樣（物品 id，data/items.js、data/supplies.js）；沒寫的人從 REQUEST_GIFT_POOL 隨機抽一樣
 const REQUEST_GIFTS = { eldrin: "firstaid", noah: "toolbox", avaren: "storage-locker-key", red: "battery", taana: "almond-water", colyn: "adrenaline" };
-const REQUEST_GIFT_POOL = ["eye-drops","graffiti","grilled-milkfish-belly","grilled-fish-slice","grilled-banana","grilled-loofah","roasted-egg"];
+const REQUEST_GIFT_POOL = ["eye-drops","graffiti","grilled-milkfish-belly","grilled-fish-slice","grilled-banana","grilled-loofah","roasted-egg","battery","youyou-card","toolbox","almond-water","firstaid","adrenaline"];
 // 想吃的時候說的話、完成委託交給溫特東西時說的話：在「對話編輯器」的「送禮與委託」（requestAsk、requestReward）
 
 // ---- 回憶鑰匙 ----
