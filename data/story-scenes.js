@@ -3985,8 +3985,10 @@ const STORY_SCENES = {
         "screen": "black",
         "screenFade": 0.1,
         "drift": true,
-        "loops": { "storyClockTick": 0.04, "storyEerie": 0.5 },
-        "circle": "images/德林小屋/time_circle_drift.png"
+        "loops": { "storyClockTick": 0.04 },
+        "circle": "images/德林小屋/time_circle_drift.png",
+        "bgm": "music/戰鬥地圖音樂/dkfilms-horror-dark-silence-ambience-383321.mp3",
+        "bgmVol": 0.25
       },
       { "speaker": "", "text": "", "wait": 0.3, "auto": 2.6, "spell": "Tempus ligo, animam ligo;" },
       { "speaker": "", "text": "", "wait": 0.2, "auto": 2.4, "spell": "omne pretium solvo," },
@@ -4010,10 +4012,11 @@ const STORY_SCENES = {
         "sfx": "timeRewind",
         "sfxVolume": 0.9,
         "shake": 3,
-        "loops": { "storyClockTick": 0, "storyEerie": 0 },
+        "loops": { "storyClockTick": 0 },
         "drift": false,
         "circle": "",
-        "end": 3.4
+        "end": 3.4,
+        "bgmLevel": { "vol": 0, "secs": 3 }
       }
     ]
   },
@@ -4160,12 +4163,12 @@ const STORY_SCENES = {
       [56, 10.6, 4.5, "#ffe2b0", 0.6, "multiply"]
     ],
     "cameras": { "走廊": [50.5, 11, 2.8], "對峙": [49.1, 11, 3.2], "全景": [48.7, 11.2, 2.8], "事後": [50.8, 11.2, 3.4] },
-    "portraits": { "溫特": "winter_A", "雷德": "red_A", "哨兵": "mob_B" },
+    "portraits": { "溫特": "winter_A", "雷德": "red_A", "可疑的哨兵": "mobbab_C" },
     "actors": [
       { "id": "winter", "sprite": "winter_A", "name": "溫特", "at": [55.5, 11.4], "dir": "left", "speed": 48 },
-      { "id": "stalker", "sprite": "mob_B", "name": "哨兵", "at": [59, 11.4], "dir": "left", "speed": 48, "hidden": true },
-      { "id": "stalkerDown", "image": "images/character/mob_B/mobB_down-blood.png", "name": "哨兵", "at": [52.5, 12.3], "hidden": true },
-      { "id": "red", "sprite": "red_A", "name": "雷德", "at": [50.9, 11.4], "dir": "left", "hidden": true },
+      { "id": "stalker", "sprite": "mobbab_C", "name": "可疑的哨兵", "at": [59, 11.4], "dir": "left", "speed": 48, "hidden": true },
+      { "id": "stalkerDown", "image": "images/character/mobbab_C/mobbabC_down-blood.png", "name": "可疑的哨兵", "at": [52.5, 12.3], "hidden": true },
+      { "id": "red", "sprite": "red_A", "name": "雷德", "at": [50.9, 12.1], "dir": "left", "hidden": true },
       {
         "id": "knFloor",
         "image": "images/character/winter_A/winterA_knuckles_item-small-blood.png",
@@ -4204,7 +4207,7 @@ const STORY_SCENES = {
       { "speaker": "溫特", "text": "你是怎樣？", "wait": 0.4, "face": { "winter": "right" } },
       { "speaker": "溫特", "text": "跟了我3天，你到底想幹嘛？", "wait": 0.6 },
       {
-        "speaker": "哨兵",
+        "speaker": "可疑的哨兵",
         "text": "部、部隊長……\n我、我不是……我只是……",
         "wait": 0.3,
         "camera": "對峙",
@@ -4214,7 +4217,7 @@ const STORY_SCENES = {
       { "speaker": "溫特", "text": "退後。\n離我遠一點。", "wait": 0.6, "emote": { "stalker": "" } },
       { "speaker": "", "text": "哨兵沒有退後。\n反而，還更往前了一步", "wait": 0.6 },
       {
-        "speaker": "哨兵",
+        "speaker": "可疑的哨兵",
         "text": "我、我喜歡你很久了！\n從你第一天來中心，我就——",
         "wait": 0.2,
         "speed": { "stalker": 150 },
@@ -4231,7 +4234,7 @@ const STORY_SCENES = {
         "warp": 0.6,
         "bgmLevel": { "vol": 0, "secs": 0.5 }
       },
-      { "speaker": "哨兵", "text": "我一直都看著你！ 我喜歡你！部隊長！", "wait": 0.6, "warp": 0.85, "loops": { "heartbeat": 0.8 }, "tremble": { "winter": true } },
+      { "speaker": "可疑的哨兵", "text": "我一直都看著你！ 我喜歡你！部隊長！", "wait": 0.6, "warp": 0.85, "loops": { "heartbeat": 0.8 }, "tremble": { "winter": true } },
       {
         "speaker": "溫特",
         "text": "（噁心....）",
@@ -4259,12 +4262,12 @@ const STORY_SCENES = {
         "screenFade": 0.4,
         "loops": { "heartbeat": 1, "storyEerie": 0.6 }
       },
-      { "speaker": "哨兵", "text": "嗚——！", "wait": 0.6, "sfx": "storyHit", "shake": 6, "bloodSplat": 1, "sfxVolume": 1.2, "redFlash": true },
+      { "speaker": "可疑的哨兵", "text": "嗚——！", "wait": 0.6, "sfx": "storyHit", "shake": 6, "bloodSplat": 1, "sfxVolume": 1.2, "redFlash": true },
       { "speaker": "", "text": "", "wait": 0.1, "auto": 0.4, "sfx": "storyHit", "shake": 7, "bloodSplat": 1, "redFlash": true },
-      { "speaker": "哨兵", "text": "對、對不起……部隊長……對不……", "wait": 0.6, "sfx": "storyHit", "shake": 5, "bloodSplat": 1, "redFlash": true },
+      { "speaker": "可疑的哨兵", "text": "對、對不起……部隊長……對不……", "wait": 0.6, "sfx": "storyHit", "shake": 5, "bloodSplat": 1, "redFlash": true },
       { "speaker": "溫特", "text": "去死...去死去死去死去死！", "wait": 0.6 },
       { "speaker": "溫特", "text": "這種噁心的垃圾......快點去死！", "wait": 0.6 },
-      { "speaker": "哨兵", "text": "……咳、咳……", "wait": 0.6, "sfx": "storyHit", "shake": 6, "bloodSplat": 1, "redFlash": true },
+      { "speaker": "可疑的哨兵", "text": "……咳、咳……", "wait": 0.6, "sfx": "storyHit", "shake": 6, "bloodSplat": 1, "redFlash": true },
       { "speaker": "溫特", "text": "令人作嘔的傢伙！", "wait": 0.6 },
       { "speaker": "溫特", "text": "為什麼聽不懂人話？為什麼總是想碰我？", "wait": 0.6, "sfx": "storyHit", "shake": 6, "bloodSplat": 1, "redFlash": true },
       {
@@ -4604,11 +4607,11 @@ const STORY_SCENES = {
     "opening": { "black": 1, "fade": 1.5 },
     "next": "winter_cocoa_05_1",
     "cameras": { "休息區": [35, 8, 3], "辦公室": [39.6, 31.8, 3.2], "垃圾桶": [42.2, 35.3, 3.2], "走廊": [45, 11.2, 2.8] },
-    "portraits": { "溫特": "winter_A", "雷德": "red_A", "哨兵": "mob_B" },
+    "portraits": { "溫特": "winter_A", "雷德": "red_A", "可疑的哨兵": "mobbab_C" },
     "actors": [
       { "id": "winter", "sprite": "winter_A", "name": "溫特", "at": [31.5, 7.2], "bed": [31, 6], "speed": 50 },
       { "id": "docPapers", "image": "images/scene-props/doc-papers-side.png", "imageScale": 1, "at": [32.9, 7.2], "onTop": true },
-      { "id": "stalker", "sprite": "mob_B", "name": "哨兵", "at": [36, 11.1], "dir": "left", "speed": 110 },
+      { "id": "stalker", "sprite": "mobbab_C", "name": "可疑的哨兵", "at": [36, 11.1], "dir": "left", "speed": 110 },
       { "id": "cup", "image": "images/scene-props/coffee-cup-note.png", "imageScale": 1, "at": [40.4, 31.3], "onTop": true, "hidden": true },
       { "id": "red", "sprite": "red_A", "name": "雷德", "at": [35, 11.4], "dir": "right", "speed": 100, "hidden": true }
     ],

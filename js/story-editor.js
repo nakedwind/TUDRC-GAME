@@ -35,8 +35,8 @@ const dirName = d => (DIRS.find(x => x[0] === d) || [d, d])[1];
 const storyMaps = typeof STORY_MAPS !== 'undefined' ? STORY_MAPS : [];
 const monsterTypes = (typeof MONSTERS_DEFAULT !== 'undefined' ? MONSTERS_DEFAULT : []).map(m => [m.id, m.name || m.id]);
 const monsterSpec = id => (typeof MONSTERS_DEFAULT !== 'undefined' ? MONSTERS_DEFAULT : []).find(m => m.id === id);
-// 角色圖資料夾：角色資料頁的人（戰鬥服 _B、便服 _A）＋路人（mob_A 嚮導、mob_B 哨兵）
-const SPRITES = [...new Set([...Object.values(typeof CHARACTERS !== 'undefined' ? CHARACTERS : {}).flatMap(c => c.sprite ? [c.sprite, c.sprite.replace(/_[A-Z]$/, '_A')] : []), 'mob_A', 'mob_B',
+// 角色圖資料夾：角色資料頁的人（戰鬥服 _B、便服 _A）＋路人（mob_A 嚮導、mob_B 哨兵、mobbab_C 帽子壓很低的哨兵＝熱可可事件的可疑的哨兵）
+const SPRITES = [...new Set([...Object.values(typeof CHARACTERS !== 'undefined' ? CHARACTERS : {}).flatMap(c => c.sprite ? [c.sprite, c.sprite.replace(/_[A-Z]$/, '_A')] : []), 'mob_A', 'mob_B', 'mobbab_C',
   'avaren_small', 'avarensmall_C', 'eldrinmoonlake_A', 'avarenmoonlake_A'])].sort();   // 劇情專用的角色圖：小時候的阿瓦倫（avarensmall_C＝夢裡的）、長頭髮的艾德林（月湖・前世）、長大的阿瓦倫（avarenmoonlake_A＝夢裡的，月湖・前世）
 document.body.append(h('datalist', { id: 'spriteList' }, SPRITES.map(s => h('option', { value: s }))));
 // 每頁的音效：js/sfx.js 的音效名字（音效編輯器裡看得到全部）；選單先列劇情常用的
