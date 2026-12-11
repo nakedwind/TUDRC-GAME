@@ -1,6 +1,7 @@
 /* ===== 🔍 查看編輯器（查看編輯器.html）=====
    寫遊戲裡「查看」物件時跳出來的文案，存到 data/posters.js（遊戲讀的就是這一份，見 js/posters.js）。
-   一種物件圖（素材 id）一筆：title＝標題、text＝內文（一行一句）、art＝大圖（可不填）。
+   一種物件圖（素材 id）一筆：title＝標題、text＝內文（一行一句）、art＝大圖（可不填）、
+   who＝誰說話（'winter'＝溫特說，不填＝物件說明）、maps＝只在這幾張地圖能查看（地圖 id，不填＝擺這個物件的地圖都能看）。
    預覽是嵌一個真的遊戲畫面（iframe：塔防原型.html?inspectedit=1），用遊戲同一套對話框顯示，
    遊戲那邊的接收程式在 js/posters.js 的最下面。 */
 
@@ -13,7 +14,9 @@ const fromFile = () => copy(typeof POSTERS !== 'undefined' ? POSTERS : {});
 let fileData = fromFile();
 let data = (typeof DraftSync !== 'undefined' ? DraftSync.load(INSPECT_DRAFT_KEY, fileData, { label: '查看文案' }) : null) || fromFile();
 let selId = Object.keys(data)[0] || null;
-let places = {};   // 物件圖 → 擺在哪些地圖（遊戲畫面載好後由 js/posters.js 回報）
+let places = {};   // 物件圖 → 擺在哪些地圖的 id（遊戲畫面載好後由 js/posters.js 回報）
+let mapNames = {};   // 地圖 id → 地圖名字（一樣由遊戲畫面回報）
+const mapName = id => mapNames[id] || id;
 
 // 素材庫裡的物件圖（data/tiles.js）
 const TILE_LIST = typeof SHARED_TILES !== 'undefined' ? SHARED_TILES : [];
@@ -28,11 +31,14 @@ function exportSource() {
   return '/* 可以查看的海報、告示（js/posters.js）——用「🔍 查看編輯器」（查看編輯器.html）編輯\n' +
     '   素材 id → title＝視窗標題、text＝說明文字（\\n＝換行）、art＝原始海報的大圖（查看時從畫面中間滑上來；沒寫就不顯示）。\n' +
     '   走到海報前面按空白鍵 查看，會跳出放大的海報圖和這段文字。\n' +
-    '   想讓別的素材也能看，在查看編輯器按「＋ 新增可查看的物件」挑物件圖就好（或照格式加一行；素材 id 在地圖編輯器的素材資訊裡看得到）。 */\n' +
+    '   想讓別的素材也能看，在查看編輯器按「＋ 新增可查看的物件」挑物件圖就好（或照格式加一行；素材 id 在地圖編輯器的素材資訊裡看得到）。\n' +
+    '   who: \'winter\'＝改成溫特說話（對話框左邊是溫特頭像，內文就是溫特說的話）；maps＝只在這幾張地圖可以查看（地圖 id），不寫＝擺這個物件圖的地圖都能看。 */\n' +
     'const POSTERS = {\n' +
     Object.keys(data).map(id => {
       const e = data[id], parts = ['title: ' + jsStr(e.title || ''), 'text: ' + jsStr(e.text || '')];
       if (e.art) parts.push('art: ' + jsStr(e.art));
+      if (e.who) parts.push('who: ' + jsStr(e.who));
+      if (e.maps && e.maps.length) parts.push('maps: [' + e.maps.map(jsStr).join(', ') + ']');
       return '  ' + jsKey(id) + ': { ' + parts.join(', ') + ' },';
     }).join('\n') + '\n' +
     '};\n';
@@ -47,7 +53,8 @@ function saveDraft() {
   catch (e) { setStatus('瀏覽器暫存失敗：' + e.message, true); }
   updateDirty();
 }
-const sameEntry = (a, b) => !!a && !!b && (a.title || '') === (b.title || '') && (a.text || '') === (b.text || '') && (a.art || '') === (b.art || '');
+const sameEntry = (a, b) => !!a && !!b && (a.title || '') === (b.title || '') && (a.text || '') === (b.text || '') && (a.art || '') === (b.art || '') &&
+  (a.who || '') === (b.who || '') && (a.maps || []).join() === (b.maps || []).join();
 function changedCount() {
   let n = 0;
   for (const id in data) if (!sameEntry(data[id], fileData[id])) n++;
@@ -62,21 +69,32 @@ function updateDirty() {
   if (!$('exportOut').hidden) $('exportOut').value = exportSource();
 }
 const thumb = (id, cls = 'thumb') => '<span class="' + cls + '">' + (tileFile(id) ? '<img src="' + esc(tileFile(id)) + '" alt="">' : '❔') + '</span>';
-const placeText = id => places[id] ? (places[id].length ? '擺在：' + places[id].join('、') : '') : '';
+const placeText = id => places[id] ? (places[id].length ? '擺在：' + places[id].map(mapName).join('、') : '') : '';
 
 function renderList() {
   $('list').innerHTML = Object.keys(data).map(id => {
     const e = data[id];
     return '<button type="button" class="item' + (id === selId ? ' sel' : '') + (!sameEntry(e, fileData[id]) ? ' changed' : '') + '" data-id="' + esc(id) + '" title="' + esc(id + (placeText(id) ? '\n' + placeText(id) : '')) + '">' +
-      thumb(id) + '<span class="t"><b>' + esc(e.title || '（沒有標題）') + (e.art ? '<span class="art-tag">大圖</span>' : '') + '</b><small>' + esc(tileName(id)) + '</small></span></button>';
+      thumb(id) + '<span class="t"><b>' + esc(e.title || '（沒有標題）') + (e.art ? '<span class="art-tag">大圖</span>' : '') + (e.who === 'winter' ? '<span class="art-tag">溫特說</span>' : '') + '</b><small>' + esc(tileName(id)) + '</small></span></button>';
   }).join('') || '<p class="empty">還沒有可以查看的物件</p>';
 }
 $('list').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) select(b.dataset.id); });
 
-function field(key, label, hint, html) {
-  const e = data[selId], f = fileData[selId], changed = f ? (e[key] || '') !== (f[key] || '') : !!e[key];
-  return '<label class="field' + (changed ? ' changed' : '') + '" data-field="' + key + '"><span class="f-label">' + label + '<em>' + hint + '</em></span>' + html +
-    (changed && f ? '<span class="was">專案檔：' + esc(f[key] || '（空白）') + '</span>' : '') + '</label>';
+// 欄位跟專案檔比：maps 是清單，比的是「哪幾張地圖」；顯示專案檔原本的值時，誰說話、地圖都翻成看得懂的字
+const fieldVal = (o, key) => key === 'maps' ? ((o && o.maps) || []).join() : ((o && o[key]) || '');
+const fieldShow = (o, key) => key === 'who' ? (o.who === 'winter' ? '溫特說' : '物件說明') : key === 'maps' ? ((o.maps || []).map(mapName).join('、') || '擺這個物件的地圖都能看') : (o[key] || '（空白）');
+function field(key, label, hint, html, tag = 'label') {
+  const e = data[selId], f = fileData[selId], changed = f ? fieldVal(e, key) !== fieldVal(f, key) : !!fieldVal(e, key);
+  return '<' + tag + ' class="field' + (changed ? ' changed' : '') + '" data-field="' + key + '"><span class="f-label">' + label + '<em>' + hint + '</em></span>' + html +
+    (changed && f ? '<span class="was">專案檔：' + esc(fieldShow(f, key)) + '</span>' : '') + '</' + tag + '>';
+}
+// 「只在這些地圖能查看」：列出擺了這個物件圖的地圖（加上已經勾了、但地圖上已經沒擺的），每張一個勾選框
+function mapsField(e) {
+  const ids = [...new Set((places[selId] || []).concat(e.maps || []))];
+  const boxes = ids.map(id => '<label class="map-check"><input type="checkbox" data-map="' + esc(id) + '"' + ((e.maps || []).includes(id) ? ' checked' : '') + '> ' + esc(mapName(id)) +
+    (places[selId] && !places[selId].includes(id) ? '<small>（這張地圖已經沒擺這個物件）</small>' : '') + '</label>').join('');
+  return field('maps', '只在這些地圖能查看', '都不勾＝擺這個物件圖的地圖都能查看；勾了就只有勾的地圖能看（同一個物件圖別處也有擺時用）',
+    '<span class="map-checks">' + (boxes || '<small>' + (Object.keys(places).length ? '目前沒有地圖擺這個物件圖' : '遊戲畫面載入中…') + '</small>') + '</span>', 'div');
 }
 function renderEditor() {
   const box = $('editor');
@@ -87,8 +105,11 @@ function renderEditor() {
       (!fileData[selId] ? '　<b style="color:#f0a05a">（新增的，還沒存到專案）</b>' : '') + '<br>' + esc(where || (Object.keys(places).length ? '⚠ 目前沒有任何地圖擺這個物件圖（遊戲裡看不到）' : '')) + '</div></div>' +
       '<button type="button" class="danger small del" id="delBtn">刪掉這筆（變回不能查看）</button></div>' +
     '<div class="fields">' +
-      field('title', '標題', '對話框上方的名稱，遊戲裡靠近時也會顯示「查看＋標題」', '<input id="fTitle" value="' + esc(e.title || '') + '">') +
+      field('title', '標題', '遊戲裡靠近時顯示「查看＋標題」；物件說明時也是對話框上方的名稱', '<input id="fTitle" value="' + esc(e.title || '') + '">') +
+      field('who', '誰說話', '物件說明＝左邊放物件圖；溫特說＝左邊放溫特頭像、名字寫溫特，內文就是溫特說的話',
+        '<select id="fWho"><option value=""' + (e.who ? '' : ' selected') + '>物件說明</option><option value="winter"' + (e.who === 'winter' ? ' selected' : '') + '>溫特說</option></select>') +
       field('text', '內文', '每一行＝按一下出現的下一句', '<textarea id="fText" spellcheck="false">' + esc(e.text || '') + '</textarea>') +
+      mapsField(e) +
       field('art', '大圖', '可不填；查看時從畫面中間滑上來的大張海報圖', '<span class="art-row"><input id="fArt" list="artList" placeholder="例如 images/posters/xxx.png（不填＝不顯示大圖）" value="' + esc(e.art || '') + '"><button type="button" class="small" id="pickArt">📁 從遊戲資料夾挑圖</button><button type="button" class="small" id="clearArt">清掉</button></span>' +
         (e.art ? '<img class="art-thumb" src="' + esc(e.art) + '" alt="大圖預覽">' : '')) +
     '</div><datalist id="artList">' + [...new Set(Object.values(data).concat(Object.values(fileData)).map(x => x.art).filter(Boolean))].map(a => '<option value="' + esc(a) + '">').join('') + '</datalist>';
@@ -97,10 +118,12 @@ function renderEditor() {
 // 改欄位：存暫存、更新列表和預覽（不整個重畫表單，打字游標才不會跑掉）
 function setField(key, value) {
   const e = data[selId]; if (!e) return;
-  if (key === 'art' && !value) delete e.art; else e[key] = value;
+  if (['art', 'who'].includes(key) && !value) delete e[key];
+  else if (key === 'maps' && !value.length) delete e.maps;
+  else e[key] = value;
   saveDraft(); renderList();
   const f = fileData[selId], lab = document.querySelector('[data-field="' + key + '"]');
-  if (lab) lab.classList.toggle('changed', f ? (e[key] || '') !== (f[key] || '') : !!e[key]);
+  if (lab) lab.classList.toggle('changed', f ? fieldVal(e, key) !== fieldVal(f, key) : !!fieldVal(e, key));
   if (key === 'title') { const h = document.querySelector('.ed-head h2'); if (h) h.textContent = value || '（沒有標題）'; }
   setStatus('已自動儲存在這台瀏覽器（還沒存到專案）');
   previewSoon();
@@ -110,7 +133,11 @@ $('editor').addEventListener('input', e => {
   else if (e.target.id === 'fText') setField('text', e.target.value);
   else if (e.target.id === 'fArt') setField('art', e.target.value.trim());
 });
-$('editor').addEventListener('change', e => { if (e.target.id === 'fArt') renderEditor(); });   // 打完路徑：更新大圖縮圖
+$('editor').addEventListener('change', e => {
+  if (e.target.id === 'fArt') renderEditor();   // 打完路徑：更新大圖縮圖
+  else if (e.target.id === 'fWho') { setField('who', e.target.value); renderEditor(); }
+  else if (e.target.dataset.map) setField('maps', [...document.querySelectorAll('[data-map]')].filter(b => b.checked).map(b => b.dataset.map));
+});
 // 游標移到內文的第幾行，預覽就跳到第幾句
 let lastLine = 0;
 function caretLine() {
@@ -206,6 +233,7 @@ window.addEventListener('message', e => {
   if (m.type === 'ready') { if (!gameReady) { gameReady = true; toGame({ type: 'setup' }); } }
   else if (m.type === 'places') {
     places = m.places || {}; $('pvLoading').hidden = true;
+    mapNames = {}; for (const x of m.maps || []) mapNames[x.id] = x.name;
     renderList(); renderEditor(); setTimeout(preview, 300);
   }
 });

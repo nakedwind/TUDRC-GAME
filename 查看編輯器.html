@@ -47,6 +47,12 @@
     .field textarea { min-height:130px; resize:vertical; line-height:1.7 }
     .field input:focus, .field textarea:focus { border-color:#5ac8f0; box-shadow:0 0 0 2px #5ac8f033 }
     .field.changed input, .field.changed textarea { border-color:#f0a05a; background:#231a10 }
+    .field select { align-self:flex-start; color:#edf7ff; background:#0e1822; border:1px solid #3d596e; border-radius:8px; padding:7px 10px; font-size:15px }
+    .field.changed select { border-color:#f0a05a; background:#231a10 }
+    .map-checks { display:flex; flex-wrap:wrap; gap:6px 16px }
+    .map-checks small { color:#8fa6b6 }
+    .map-check { display:flex; align-items:center; gap:6px; font-size:14px; color:#edf7ff; cursor:pointer }
+    .field .map-check input { width:auto; padding:0 }
     .was { color:#f0a05a; font-size:12px; white-space:pre-wrap }
     .art-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap } .art-row input { flex:1; min-width:220px }
     .art-thumb { max-height:110px; max-width:180px; border-radius:6px; border:1px solid #344d61; display:block; margin-top:4px }
@@ -118,7 +124,7 @@
   <script src="js/draft-sync.js?v=listpick-20261203"></script>   <!-- 編輯器暫存和專案檔自動合併（多人協作不掉資料） -->
   <script src="js/ui-feedback.js"></script>
   <script src="js/project-save.js?v=savepath-20261207"></script>   <!-- 一鍵存到專案 -->
-  <script src="js/inspect-editor.js?v=inspect-20261201"></script>
+  <script src="js/inspect-editor.js?v=inspect-20261212"></script>
   <script src="js/editor-nav.js?v=favor1-20261211"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
 </body>
 </html>

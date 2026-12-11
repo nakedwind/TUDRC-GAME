@@ -1,13 +1,16 @@
 // ============================================================
 //  查看海報：走到海報前面按空白鍵，跳出放大的海報和說明（說明文字在 data/posters.js，用「🔍 查看編輯器」改）
 //  外觀跟 NPC 對話一樣（js/game.js 的 openTextDialogue）：左邊是海報圖，說明一句一句顯示。
+//  who: 'winter' 的物件改成溫特說話（左邊是溫特頭像）；maps 有填的只在那幾張地圖能查看（例如時間混亂的房間裡的代表物品）。
 // ============================================================
 const POSTER_REACH = 1.4;   // 站在海報前幾格內可以看
+// 有填 maps（只在這幾張地圖能查看）的物件：別張地圖擺同一個物件圖就不能查看（例如慶功宴的炸雞不會被查看）
+const posterOnThisMap = cfg => !cfg.maps || !cfg.maps.length || (MAP && cfg.maps.includes(MAP.id));
 function posterSpots() {
   if (typeof POSTERS === 'undefined' || !MAP) return [];
   const spots = [];
   const add = (id, c, r, s) => {
-    const cfg = POSTERS[id], t = cfg && mapTileById(id); if (!t) return;
+    const cfg = POSTERS[id], t = cfg && mapTileById(id); if (!t || !posterOnThisMap(cfg)) return;
     const x0 = OX + c * CELL + (s?.ox || 0), y0 = OY + r * CELL + (s?.oy || 0), w = mapTileW(t) * CELL, h = mapTileH(t) * CELL;
     spots.push({ id, cfg, tile: t, x: x0 + w / 2, bottom: y0 + h, top: y0 });
   };
@@ -34,7 +37,12 @@ function viewPoster(spot) {
 // 真正把查看畫面打開的地方：遊戲裡查看、查看編輯器的預覽都用這一個（cfg＝data/posters.js 的一筆，image＝物件圖）
 function showPosterDialogue(cfg, image) {
   if (!cfg || typeof openTextDialogue !== 'function') return false;
-  openTextDialogue({ name: cfg.title, image: String(image || ''), lines: String(cfg.text || '').split('\n').filter(Boolean), kind: 'poster' });
+  const lines = String(cfg.text || '').split('\n').filter(Boolean);
+  if (cfg.who === 'winter') {   // 溫特說話：對話框左邊放溫特（艾德林帶隊時是艾德林）的頭像、名稱欄寫他的名字，內文就是他說的話
+    const face = typeof playerSprites !== 'undefined' && playerSprites.front && playerSprites.front[0];
+    openTextDialogue({ name: typeof playerName === 'function' ? playerName() : '溫特', image: face ? face.src : '', lines,
+      kind: typeof PLAYER_CHARACTER !== 'undefined' ? PLAYER_CHARACTER : 'winter' });
+  } else openTextDialogue({ name: cfg.title, image: String(image || ''), lines, kind: 'poster' });
   if (cfg.art) showPosterArt(cfg.art);
   else if (posterArtEl) { cancelAnimationFrame(posterArtRaf); posterArtEl.hidden = true; }   // 這一張沒有大圖：上一張的大圖要收起來
   return true;
@@ -81,14 +89,14 @@ if (/[?&]inspectedit=1(&|$)/.test(location.search)) (() => {
       G.running = true;
       const editors = document.getElementById('editors'); if (editors) editors.style.display = 'none';
     } catch (e) { console.warn('查看編輯器預覽：準備畫面失敗', e); }
-    post({ type: 'places', places: posterPlaces() });
+    post({ type: 'places', places: posterPlaces(), maps: (typeof mapList === 'function' ? mapList() : []).map(m => ({ id: m.id, name: m.name || m.id })) });
   }
-  // 每種物件圖擺在哪些地圖（編輯器列表上顯示「擺在：…」，方便知道去哪裡看）
+  // 每種物件圖擺在哪些地圖（編輯器列表上顯示「擺在：…」，方便知道去哪裡看）：回傳地圖 id 的清單，名字另外用 maps 傳
   function posterPlaces() {
     const out = {};
     const note = (id, name) => { const l = out[id] = out[id] || []; if (!l.includes(name)) l.push(name); };
     for (const m of (typeof mapList === 'function' ? mapList() : [])) {
-      const name = m.name || m.id || '（沒有名字的地圖）';
+      const name = m.id;
       for (const s of m.stamps || []) note(s.id, name);
       for (const layer of Object.values(m.layers || {})) for (const id of Object.values(layer)) note(id, name);
     }

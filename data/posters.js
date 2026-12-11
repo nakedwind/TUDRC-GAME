@@ -1,7 +1,8 @@
 /* 可以查看的海報、告示（js/posters.js）——用「🔍 查看編輯器」（查看編輯器.html）編輯
    素材 id → title＝視窗標題、text＝說明文字（\n＝換行）、art＝原始海報的大圖（查看時從畫面中間滑上來；沒寫就不顯示）。
    走到海報前面按空白鍵 查看，會跳出放大的海報圖和這段文字。
-   想讓別的素材也能看，在查看編輯器按「＋ 新增可查看的物件」挑物件圖就好（或照格式加一行；素材 id 在地圖編輯器的素材資訊裡看得到）。 */
+   想讓別的素材也能看，在查看編輯器按「＋ 新增可查看的物件」挑物件圖就好（或照格式加一行；素材 id 在地圖編輯器的素材資訊裡看得到）。
+   who: 'winter'＝改成溫特說話（對話框左邊是溫特頭像，內文就是溫特說的話）；maps＝只在這幾張地圖可以查看（地圖 id），不寫＝擺這個物件圖的地圖都能看。 */
 const POSTERS = {
   tile_new_decor_poster: { title: '宣導海報', text: '「尊重彼此，拒絕騷擾。」\n應變中心到處都貼著這張海報，聽說是溫特部隊長親自印、親自一張一張貼上去的。', art: 'images/posters/anti-harassment-poster-art.png' },
   tile_eoc_distance_poster: { title: '安全距離海報', text: '「請與他人保持 1.5 公尺安全距離。」\n溫特親自製作的文宣海報，用色之大膽驚艷了應變中心的所有隊員。', art: 'images/posters/winter-ugly-poster-art.jpg' },
@@ -15,4 +16,5 @@ const POSTERS = {
   tile_hq_corkboard: { title: '軟木公告欄', text: '公告欄上釘滿了值班表和便條紙，最上面那張寫著「記得補充急救包」。' },
   tile_restaurant_waste_sorting_station: { title: '餐盤回收區', text: '用餐完畢記得要把餐盤拿來這裡回收。' },
   tile_restaurant_storage_cabinet: { title: '冰箱', text: '裡面有很多食材，不可以偷吃。' },
+  tile_restaurant_party_dish_fried_chicken: { title: '鹽酥雞', text: '即使受重傷也要吃得香噴噴鹽酥雞', who: 'winter', maps: ['map_mvnjr2ze'] },
 };
