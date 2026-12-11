@@ -1275,6 +1275,50 @@ const SQUAD_SKILLS = {
           }
         ],
         "cost": 80
+      },
+      "a-1": {
+        "name": "群體補血",
+        "desc": "為全隊送上溫柔的治癒。",
+        "effect": "",
+        "effect2": "",
+        "note": "",
+        "icon": "images/ui/skills/eldrin/group-heal.png",
+        "mods": [],
+        "active": {
+          "when": "hpBelow",
+          "at": 0.5,
+          "heal": 15,
+          "cast": 2.5,
+          "sp": 10,
+          "cd": 20,
+          "range": 5
+        },
+        "say": [
+          "群體補血！"
+        ],
+        "cost": 40
+      },
+      "b-1": {
+        "name": "守護祝福",
+        "desc": "讓隊友更能撐住攻擊。",
+        "effect": "",
+        "effect2": "",
+        "note": "",
+        "icon": "images/ui/skills/eldrin/guardian-blessing.png",
+        "mods": [],
+        "active": {
+          "when": "combat",
+          "buff": {
+            "def": 0.15
+          },
+          "time": 5,
+          "cd": 30,
+          "range": 5
+        },
+        "say": [
+          "守護祝福！"
+        ],
+        "cost": 40
       }
     },
     "chris": {
@@ -1346,6 +1390,71 @@ const SQUAD_SKILLS = {
           }
         ],
         "cost": 80
+      },
+      "a-1": {
+        "name": "緊急疏導",
+        "desc": "邊打邊顧，搶先穩住快失控的人。",
+        "effect": "",
+        "effect2": "",
+        "note": "",
+        "icon": "images/ui/skills/chris/emergency-soothing.png",
+        "mods": [],
+        "active": {
+          "when": "taintAbove",
+          "at": 70,
+          "soothe": 25,
+          "one": true,
+          "cast": 0,
+          "sp": 10,
+          "cd": 25
+        },
+        "say": [
+          "緊急疏導！"
+        ],
+        "cost": 40
+      },
+      "ult": {
+        "name": "戰術指揮",
+        "desc": "戰場指揮全開，全隊火力全面提升。",
+        "effect": "",
+        "effect2": "",
+        "note": "",
+        "icon": "images/ui/skills/chris/tactical-command.png",
+        "mods": [],
+        "active": {
+          "when": "combat",
+          "buff": {
+            "atk": 0.15,
+            "spd": 0.15
+          },
+          "time": 8,
+          "cd": 60
+        },
+        "say": [
+          "戰術指揮！"
+        ],
+        "cost": 250
+      },
+      "b-1": {
+        "name": "火力支援",
+        "desc": "指揮隊友集中火力。",
+        "effect": "",
+        "effect2": "",
+        "note": "",
+        "icon": "images/ui/skills/chris/fire-support.png",
+        "mods": [],
+        "active": {
+          "when": "combat",
+          "buff": {
+            "atk": 0.15
+          },
+          "time": 5,
+          "cd": 30
+        },
+        "say": [
+          "火力支援！"
+        ],
+        "cost": 40
       }
     },
     "taana": {
@@ -1454,6 +1563,27 @@ const SQUAD_SKILLS = {
           "sp": 15,
           "cd": 20
         },
+        "cost": 40
+      },
+      "b-1": {
+        "name": "加快腳步",
+        "desc": "讓隊友的動作更俐落。",
+        "effect": "",
+        "effect2": "",
+        "note": "",
+        "icon": "images/ui/skills/taana/quick-steps.png",
+        "mods": [],
+        "active": {
+          "when": "combat",
+          "buff": {
+            "spd": 0.15
+          },
+          "time": 5,
+          "cd": 30
+        },
+        "say": [
+          "加快腳步。"
+        ],
         "cost": 40
       }
     }
