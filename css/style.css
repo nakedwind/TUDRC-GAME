@@ -4051,13 +4051,13 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 @media (max-width: 560px) { .difficulty-options { grid-template-columns:1fr; } .difficulty-option { flex-direction:row; flex-wrap:wrap; justify-content:center; text-align:left; } }
 
 /* ===== 對話框的胸像立繪（js/portrait-bust.js）=====
-   頭像框 130×130（images/character/_portrait/frame.png 底色＋frame_line.png 框線，框線在胸像底下）；
+   頭像框 130×130（images/character/portrait/frame.png 底色＋frame_line.png 框線，框線在胸像底下）；
    胸像 1:1 顯示、下緣對齊框底、左右置中；超出框的地方不裁切、不被框蓋住 */
 
 #dialogueBox.has-bust #dialoguePortraitFrame {
   width: 130px; height: 130px; overflow: visible; border: 0; border-radius: 0;
-  background: url(../images/character/_portrait/frame_line.png) 0 0 / 130px 130px no-repeat,
-              url(../images/character/_portrait/frame.png) 0 0 / 130px 130px no-repeat;
+  background: url(../images/character/portrait/frame_line.png) 0 0 / 130px 130px no-repeat,
+              url(../images/character/portrait/frame.png) 0 0 / 130px 130px no-repeat;
 }
 #dialogueBox.has-bust #dialoguePortrait {
   left: 50%; top: auto; bottom: 0; width: auto; height: auto; max-width: none;

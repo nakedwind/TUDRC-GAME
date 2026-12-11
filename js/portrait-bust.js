@@ -1,5 +1,5 @@
 // ============================================================
-//  對話框的胸像立繪（images/character/_portrait/）
+//  對話框的胸像立繪（images/character/portrait/）
 //  ・有胸像的角色：對話框左邊的頭像框換成 130×130 的框（frame.png 底色＋frame_line.png 框線），
 //    胸像疊在框上面，下緣對齊框的底邊；框頂邊以上（頭）可以探出去、不被框遮住，
 //    頂邊以下（肩膀、身體）裁在框裡面（bustClipPath）。
@@ -10,7 +10,7 @@
 //    穿扭蛋、衣櫃的衣服時不換，照這個規則用制服的胸像。
 // ============================================================
 const PORTRAIT_BUST = {
-  dir: 'images/character/_portrait/',
+  dir: 'images/character/portrait/',
   frame: 130,         // 頭像框幾 px（正方形，frame.png 的大小）
   radius: 7,          // 頭像框的圓角（肩膀照這個圓角裁）
   blinkEvery: 5,      // 幾秒眨一次眼
