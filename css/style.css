@@ -2636,6 +2636,9 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 #overlay.result #ov-text { display: block; padding: 14px 20px 0; color: #8c9aa8; font-size: 15px; line-height: 1.6; }
 #overlay.result .core-clear-note { margin: 0 0 4px; color: #ffd479; font-size: 16px; font-weight: 700; }
 #overlay.result .core-clear-note.full { color: #7ee0a8; }
+/* 結算畫面的好感度那一行（js/core-clear.js 的 coreClearFavorNote） */
+.core-favor-note { margin: 0 0 8px; color: #ff9ec4; font-size: 14px; }
+#overlay.result .core-favor-note { margin: 0 0 6px; font-size: 15px; }
 #overlay.result .br-stat { border: 1px solid rgba(255,255,255,.12); border-radius: 10px; background: rgba(23,32,42,.6); padding: 10px 6px; }
 #overlay.result .br-stat small { color: #8c9aa8; font-size: 14px; }
 #overlay.result .br-stat b { color: #f2f8ff; font-size: 22px; }

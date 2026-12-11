@@ -65,7 +65,8 @@
       <div class="modes">
         <button type="button" data-mode="combat" class="on">⚔️ 戰鬥區畫面</button>
         <button type="button" data-mode="base">🏠 基地畫面</button>
-        <span>戰鬥區才看得到左上隊員資訊、建造列、彈藥</span>
+        <button type="button" data-mode="result">🏁 結算畫面</button>
+        <span>戰鬥區才看得到左上隊員資訊、建造列、彈藥；結算畫面是範例（數字是假的）</span>
       </div>
       <div class="stage-wrap" id="stageWrap"><iframe id="game" src="塔防原型.html?uiedit=1" title="遊戲畫面預覽"></iframe></div>
     </section>
@@ -84,10 +85,10 @@
   <script src="data/asset-moves.js?v=init-20261106"></script><script src="js/asset-moves.js?v=init-20261106"></script>   <!-- 素材搬家：瀏覽器暫存裡的舊路徑換成新路徑（必須最先載入） -->
   <script>document.write('<script src="data/ui-layout.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 每次都讀最新的版面設定 -->
   <script src="js/draft-sync.js?v=listpick-20261203"></script>
-  <script src="js/ui-layout.js?v=skillcard1-20261211"></script>
+  <script src="js/ui-layout.js?v=resultui-20261211"></script>
   <script src="js/ui-feedback.js"></script>
   <script src="js/project-save.js?v=savepath-20261207"></script>
-  <script src="js/ui-editor.js?v=5"></script>
+  <script src="js/ui-editor.js?v=resultui-20261211"></script>
   <script src="js/editor-nav.js?v=favor1-20261211"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
 </body>
 </html>

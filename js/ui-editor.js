@@ -93,7 +93,12 @@ function partsHtml(d) {   // 細節：每個零件一列，各自的 寬／高�
   return '<h3>細節（px，空白＝原本的大小）</h3>' + d.parts.map(part => '<div class="part"><b>' + part.label + '</b><div class="part-props">' +
     part.props.map(k => '<label>' + UI_PROP_NAMES[k] + '<input type="number" min="0" step="1" data-part="' + part.key + '" data-prop="' + k + '"></label>').join('') + '</div></div>').join('');
 }
-function select(key) { selKey = key; renderList(); renderProps(); toGame({ type: 'select', key }); }
+function select(key) {
+  selKey = key; renderList(); renderProps();
+  const d = elDef(key);   // 從清單選「結算畫面」的元素：自動切到結算畫面，才看得到
+  if (d && d.group === '結算畫面' && mode !== 'result') { const b = document.querySelector('[data-mode="result"]'); if (b) { b.click(); return; } }
+  toGame({ type: 'select', key });
+}
 
 // ---- 中間：遊戲畫面（iframe）----
 const frame = $u('game'), stageWrap = $u('stageWrap');

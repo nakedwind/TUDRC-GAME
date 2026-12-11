@@ -133,6 +133,7 @@ function checkCoreClear(dt = 0) {
     G.coreClearShown = true;
     if (G.battle) G.battle.coreClearTime = G.battle.time;   // 記下核心全破時用了多久（結算畫面顯示）
     if (G.enemies.length === 0 && !hiddenEnemiesLeft()) markFullControl(true);
+    coreClearFavor(G.fullControl ? ['zone', 'full'] : ['zone']);   // 區域控制（一次清光的話連徹底控制一起）：出勤隊員加好感，寫在結算畫面上
     win();                            // 記勝利、任務完成、結算畫面（js/game.js、js/missions.js）
     addCoreClearChoices();
     return;
@@ -150,6 +151,7 @@ function showFullControlResult() {
   G.over = true; G.won = true; G.running = false; G.phase = 'won';
   if (typeof setPaused === 'function') setPaused(false);
   const inMission = typeof missionOfMap === 'function' && missionOfMap(MAP && MAP.id);
+  coreClearFavor(['full']);   // 徹底控制：出勤隊員加好感，寫在結算畫面上
   const got = (G.fullControlRewards || []).map(t => '<br>🏅 <b>' + t + '</b>').join('');   // 區域控制獎勵（markFullControl 時記下的）
   showOverlay('✅ ' + coreClearMapName() + ' 已徹底控制', '異質核心和殘存的異質體全部清除了！' + got, inMission ? '返回應變中心' : '再玩一次');
   if (typeof appendBattleResult === 'function') appendBattleResult();
@@ -166,6 +168,22 @@ function markFullControl(quiet) {
   systemNotice('✓ ' + coreClearMapName() + ' 已徹底控制');
   if (typeof sfx === 'function') sfx('win');
 }
+// 結算時出勤隊員加好感（點數在 data/gifts.js 的 FAVOR_BATTLE：zone＝區域控制、full＝徹底控制；js/gifts.js 的 battleFavor）
+// 測試模式、不是任務的地圖（測試地圖）不加，跟區域控制獎勵一樣；加了多少記在 G.favorResult，addCoreClearChoices 寫在結算畫面上
+function coreClearFavor(kinds) {
+  G.favorResult = null;
+  if (window.TEST_MODE || typeof battleFavor !== 'function' || !(typeof missionOfMap === 'function' && missionOfMap(MAP && MAP.id))) return;
+  G.favorResult = battleFavor(G.towers.map(t => t.type), kinds, { quiet: true });
+}
+// 結算畫面上的好感度那一行：「💗 好感度 +5（區域控制 +2、徹底控制 +3）：艾德林、阿瓦倫…」，有人升級再寫升到哪一級
+function coreClearFavorNote() {
+  const r = G.favorResult; if (!r || !r.n) return null;
+  const el = document.createElement('p'); el.className = 'core-favor-note';
+  const how = r.parts.length > 1 ? '（' + r.parts.map(([k, v]) => BATTLE_FAVOR_LABEL[k] + ' +' + v).join('、') + '）' : '（' + BATTLE_FAVOR_LABEL[r.parts[0][0]] + '）';
+  el.innerHTML = '💗 好感度 <b>+' + r.n + '</b>' + how + '：' + r.names.join('、')
+    + r.ups.map(([name, lv]) => '<br>　💗 <b>' + name + '</b> 升到「<b>' + lv + '</b>」').join('');
+  return el;
+}
 // 躲起來、還沒現身的異質體：地底的老鼠（js/burrowing-mouse.js）＋還沒打開的順順宮帽（裡面藏著夯吉寶，js/hangi-bao.js）
 // 勝利條件（js/game.js）、徹底控制、還剩幾隻都要算進去
 function hiddenEnemiesLeft() {
@@ -174,6 +192,19 @@ function hiddenEnemiesLeft() {
 // 這張地圖還剩幾隻異質體（活著的怪物＋躲起來的）：結算畫面、右下角小地圖（帶異質探測器時，js/tpad-map.js）共用這一個算法
 function fieldEnemiesLeft() {
   return G.enemies.filter(e => !e.dead && e.hp > 0).length + hiddenEnemiesLeft();
+}
+// UI 編輯器（?uiedit=1）的「🏁 結算畫面」：用上面同一套程式畫一張範例結算畫面，數字是假的、不會存檔也不會加任何東西
+function coreClearUiPreview() {
+  const b = G.battle; if (!b) return;
+  Object.assign(b, { time: 754, coreClearTime: 754, cores: 2, crystals: 120, kills: { '史萊姆': 12, '鳥頭人': 5, '夯吉寶': 2 }, got: [{ name: '異質急救包', n: 1 }, { name: '杏仁水', n: 2 }] });
+  G.fullControl = false; G.coreClearShown = true;
+  const names = G.towers.map(t => (CHARACTERS[t.type] && CHARACTERS[t.type].name) || (TYPES[t.type] && TYPES[t.type].name) || t.type);
+  G.favorResult = { n: 2, parts: [['zone', 2]], names, ups: names.length ? [[names[0], '信任']] : [] };
+  showOverlay('✅ ' + coreClearMapName() + ' 已控制', '所有異質核心已清除！（UI 編輯器的範例畫面，數字都是假的）<br>🏅 <b>區域控制獎勵：經費 +$3000</b>', '返回應變中心');
+  if (typeof appendBattleResult === 'function') appendBattleResult();
+  if (typeof enterResultMode === 'function') enterResultMode();
+  addCoreClearChoices();
+  if (typeof enterResultMode === 'function') enterResultMode();   // 把「留下來繼續探索」也搬進卡片底部
 }
 // 結算畫面：統計最上面寫剩幾隻異質體；「返回應變中心」旁邊多一個「留下來繼續探索」
 function addCoreClearChoices() {
@@ -188,6 +219,7 @@ function addCoreClearChoices() {
     : G.fullControl ? '✓ 異質體也全部清除了：<b>' + coreClearMapName() + ' 已徹底控制</b>' + times
     : '還有 <b>' + left + '</b> 隻異質體在這一區。留下來清光，就能<b>徹底控制</b>這一區' + (typeof missionOfMap === 'function' && missionOfMap(MAP && MAP.id) ? '，領到控制獎勵。' : '。') + times;
   box.prepend(note);
+  const fav = coreClearFavorNote(); if (fav) note.after(fav);   // 好感度加了多少（coreClearFavor 記的）
   document.getElementById('coreStay')?.remove();
   if (G.finalFight) return;   // 台北車站大廳（最終關卡）：大廳崩塌、搭列車逃出來了，不能留下來，只有「繼續」（js/final-fight.js）
   const stay = document.createElement('button'); stay.type = 'button'; stay.id = 'coreStay'; stay.className = 'core-stay'; stay.textContent = '留下來繼續探索';

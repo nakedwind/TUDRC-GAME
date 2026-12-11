@@ -87,6 +87,20 @@ const UI_ELEMENTS = [
   { key: 'crystal',       group: '下方資訊條', label: '異質碎片',       sel: '#hud .stat.crystal',       origin: 'center', parts: [
       P('self', '整塊', '#hud .stat.crystal', ['w']), P('icon', '碎片圖示', '#hud .stat.crystal .hud-stat-icon', ['w', 'h']),
       P('label', '標題「異質碎片」', '#hud .stat.crystal small', ['font']), P('num', '數字', '#hud .stat.crystal b', ['font']) ] },
+  // 結算畫面（打贏、打輸都是同一張卡片）：在 UI 編輯器按「🏁 結算畫面」才看得到（範例畫面在 js/core-clear.js 的 coreClearUiPreview）
+  { key: 'resultCard',    group: '結算畫面', label: '結算畫面（打贏、打輸都套用）', sel: '#overlay.result .overlay-card', origin: 'center top', parts: [
+      P('self', '卡片', '#overlay.result .overlay-card', ['w', 'radius']),
+      P('title', '標題（○○ 已控制）', '#overlay.result h2', ['font']),
+      P('text', '說明文字', '#overlay.result #ov-text', ['font']),
+      P('note', '剩幾隻／已徹底控制那一行', '#overlay.result .core-clear-note', ['font']),
+      P('favor', '好感度那一行', '#overlay.result .core-favor-note', ['font']),
+      P('stat', '數字格（作戰時間…）', '#overlay.result .br-stat', ['h', 'radius']),
+      P('statLabel', '數字格的小標', '#overlay.result .br-stat small', ['font']),
+      P('statNum', '數字格的數字', '#overlay.result .br-stat b', ['font']),
+      P('block', '下面兩欄的框', '#overlay.result .br-block', ['radius']),
+      P('blockTitle', '兩欄標題（打倒的異質體／本次取得）', '#overlay.result .br-block h4', ['font']),
+      P('chip', '兩欄裡的項目標籤', '#overlay.result .br-chip', ['font']),
+      P('btn', '按鈕（返回應變中心／留下來繼續探索）', '#overlay.result .result-actions button', ['font', 'h', 'radius']) ] },
   { key: 'tpadBtn',       group: '下方資訊條', label: 'T-Pad 按鈕',     sel: '#hudTpadButton',           origin: 'center', parts: [
       P('self', '按鈕框', '#hudTpadButton', ['w', 'h', 'font', 'radius']), P('key', '快捷鍵 T', '#hudTpadButton kbd', ['font']) ] },
 ];
@@ -128,7 +142,7 @@ applyUiLayout(typeof UI_LAYOUT !== 'undefined' ? UI_LAYOUT : null);
 // ---- UI 編輯器裡的預覽（?uiedit=1）：在遊戲畫面這邊處理選取、拖曳，用訊息跟編輯器溝通 ----
 // （直接雙擊 HTML 打開時，瀏覽器不准編輯器直接碰 iframe 裡的畫面，所以一律用 postMessage）
 if (/[?&]uiedit=1(&|$)/.test(location.search)) (() => {
-  let layout = { items: {} }, selKey = null, drag = null, outline = null;
+  let layout = { items: {} }, selKey = null, drag = null, outline = null, curMode = null;
   const post = m => parent.postMessage(Object.assign({ src: 'uiedit-game' }, m), '*');
   const itemOf = key => Object.assign({}, UI_ITEM_DEFAULT, (layout.items || {})[key] || {});
   const elDef = key => UI_ELEMENTS.find(e => e.key === key);
@@ -137,16 +151,20 @@ if (/[?&]uiedit=1(&|$)/.test(location.search)) (() => {
     for (let i = UI_ELEMENTS.length - 1; i >= 0; i--) { const e = UI_ELEMENTS[i]; if (e.key !== 'hud' && target.closest(e.sel)) return e.key; }
     return target.closest('#hud') ? 'hud' : null;
   }
-  function setup(mode) {   // 停在看得到所有 UI 的畫面：戰鬥區（暫停）或基地
+  function setup(mode) {   // 停在看得到所有 UI 的畫面：戰鬥區（暫停）、基地，或結算畫面（範例）
     try {
-      const list = mapList(), combat = mode !== 'base';
-      const idx = combat ? list.findIndex(m => !m.safe) : list.findIndex(m => /應變中心/.test(m.name));
+      curMode = mode;
+      const list = mapList(), combat = mode !== 'base', result = mode === 'result';
+      const mission = m => !m.safe && !/新手/.test(m.name || '') && typeof missionOfMap === 'function' && missionOfMap(m.id);   // 結算畫面用任務地圖（才有「返回應變中心」）；新手區的結算長得不一樣，跳過
+      let idx = combat ? list.findIndex(m => !m.safe) : list.findIndex(m => /應變中心/.test(m.name));
+      if (result && list.some(mission)) idx = list.findIndex(mission);
       switchMap(Math.max(0, idx)); newGame();
       const ov = document.getElementById('overlay'); if (ov) ov.style.display = 'none';
       G.running = true;
       if (combat && typeof setPaused === 'function') setPaused(true);
       document.querySelectorAll('#itemIntro, #pauseBadge').forEach(el => el.classList.add('hidden'));
       const editors = document.getElementById('editors'); if (editors) editors.style.display = 'none';
+      if (result && typeof coreClearUiPreview === 'function') setTimeout(() => { if (curMode !== 'result') return; coreClearUiPreview(); if (ov) ov.style.display = ''; }, 600);   // 用遊戲真的結算程式畫一張範例（等地圖載完的提示跑完再畫，才不會被蓋掉）
     } catch (e) { console.warn('UI編輯器預覽：準備畫面失敗', e); }
   }
   window.addEventListener('message', e => {
