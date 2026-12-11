@@ -39,7 +39,8 @@ function cleanFavor(d) {
   const cleanLevel = l => {
     const bonus = {};
     for (const c of BONUS_COLS) { const v = pct(l && l.bonus && l.bonus[c.key]); if (v) bonus[c.key] = v; }
-    return { need: int(l && l.need), name: String((l && l.name) || '').trim() || '未命名', bonus };
+    const color = l && /^#[0-9a-f]{6}$/i.test(l.color || '') ? l.color.toLowerCase() : FAVOR_DEFAULT_COLOR;   // 這一級的顏色（遊戲對話框的好感度用）
+    return { need: int(l && l.need), name: String((l && l.name) || '').trim() || '未命名', color, bonus };
   };
   let levels = (Array.isArray(src.levels) && src.levels.length ? src.levels : FILE_FAVOR.levels).map(cleanLevel).sort((a, b) => a.need - b.need);
   // 角色專屬等級：角色 id → 多出來的等級（排在共用等級後面）
@@ -90,6 +91,7 @@ function exportGiftsSource(raw) {
     '           pure-tea 純喫茶、milk-tea MY香奶茶、tomato-soda 番茄西打 */',
     '',
     '// 好感度等級：達到 need 點就升到這一級',
+    '// color：這一級在遊戲裡顯示的顏色（對話框的好感度名稱、進度條）',
     '// bonus：到這一級，這位隊員一起出勤時的加成（0.05＝5%；不是一級一級疊加，寫多少就是多少）',
     '//   atk 攻擊、spd 攻速、def 防禦、hp 生命上限、calm 負荷累積變慢（嚮導是疏導量增加）；怎麼算在 js/favor-bonus.js',
     'const FAVOR_LEVELS = [',
@@ -169,13 +171,23 @@ const thingName = id => { const t = SNACKS.find(s => s.id === id) || COSTUMES.fi
 const charName = id => (typeof CHARACTERS !== 'undefined' && CHARACTERS[id] && CHARACTERS[id].name) || id;
 
 // ---- 等級與加成 ----
+// 顏色格：選顏色＋旁邊用這個顏色寫出等級名稱，看起來跟遊戲對話框一樣
+function colorInput(l, rerender) {
+  const inp = el('input', { type: 'color', value: favorColorOf(l), title: '「' + l.name + '」在遊戲裡的顏色' });
+  const tag = el('span', { className: 'favor-tag', textContent: '♥ ' + l.name });
+  const paint = () => tag.style.setProperty('--favor-color', inp.value);
+  paint();
+  inp.oninput = paint;
+  inp.onchange = () => { l.color = inp.value; save(); rerender(); };
+  return el('span', { className: 'color-cell' }, inp, tag);
+}
 function renderLevels() {
   const body = $('levelRows'); body.replaceChildren();
   data.levels.forEach((l, i) => {
     const tr = el('tr');
     const name = el('input', { type: 'text', value: l.name, className: 'name' }); name.onchange = () => { l.name = name.value; save(); renderAll(); };
     const need = numInput(l.need, inp => { l.need = int(inp.value); save(); renderAll(); }, 5, { min: 0, disabled: i === 0, title: i === 0 ? '第一級一定從 0 點開始' : '' });
-    tr.append(el('td', {}, name), el('td', {}, need));
+    tr.append(el('td', {}, name), el('td', {}, need), el('td', {}, colorInput(l, renderAll)));
     for (const c of BONUS_COLS) {
       const inp = numInput(Math.round((l.bonus[c.key] || 0) * 1000) / 10, x => { l.bonus[c.key] = pct(Number(x.value) / 100); save(); renderAll(); }, 1, { min: 0, className: 'pct' });
       inp.setAttribute('aria-label', l.name + ' ' + c.label);
@@ -353,7 +365,7 @@ function renderExtra() {
     who.onchange = () => { list.splice(i, 1); if (!list.length) delete data.extra[id]; (data.extra[who.value] = data.extra[who.value] || []).push(l); save(); renderExtra(); };
     const name = el('input', { type: 'text', value: l.name, className: 'name' }); name.onchange = () => { l.name = name.value; save(); renderExtra(); };
     const need = numInput(l.need, inp => { l.need = int(inp.value); save(); renderExtra(); }, 5, { min: 0 });
-    tr.append(el('td', {}, who), el('td', {}, name), el('td', {}, need));
+    tr.append(el('td', {}, who), el('td', {}, name), el('td', {}, need), el('td', {}, colorInput(l, renderExtra)));
     for (const c of BONUS_COLS) {
       const inp = numInput(Math.round((l.bonus[c.key] || 0) * 1000) / 10, x => { l.bonus[c.key] = pct(Number(x.value) / 100); save(); renderExtra(); }, 1, { min: 0, className: 'pct' });
       inp.setAttribute('aria-label', charName(id) + ' ' + l.name + ' ' + c.label);
@@ -368,7 +380,7 @@ function renderExtra() {
     tr.append(el('td', { className: 'preview' }, favorBonusText(l.bonus, false) || '（沒有加成）', ...(warn.length ? [el('div', { className: 'warn', textContent: '⚠ ' + warn.join('；') })] : [])), el('td', { className: 'tools' }, del));
     body.append(tr);
   });
-  if (!body.children.length) body.append(el('tr', {}, el('td', { colSpan: 10, className: 'empty', textContent: '還沒有角色專屬等級。' })));
+  if (!body.children.length) body.append(el('tr', {}, el('td', { colSpan: 11, className: 'empty', textContent: '還沒有角色專屬等級。' })));
 }
 $('addExtra').onclick = () => {
   const top = data.levels[data.levels.length - 1], id = prefIds()[0];

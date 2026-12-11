@@ -44,7 +44,7 @@ function refuseGift(actor, id, itemId, itemName) {
 // favorLevel（點數 → 第幾級）在 js/favor-bonus.js，好感編輯器也用同一份
 function favorInfo(id) {
   const L = favorLevelsOf(id), points = favorPoints[id] || 0, lv = favorLevel(points, id), next = L[lv + 1];   // 有專屬等級的角色（例如雷德）等級表比較長
-  return { points, lv, name: L[lv].name, next, pct: next ? (points - L[lv].need) / (next.need - L[lv].need) : 1 };
+  return { points, lv, level: L[lv], name: L[lv].name, next, pct: next ? (points - L[lv].need) / (next.need - L[lv].need) : 1 };
 }
 function giftReaction(id, itemId) {
   const prefs = GIFT_PREFS[id] || {};
@@ -63,9 +63,17 @@ function renderDialogueFavor() {
   if (!actor || !canReceiveGifts(id)) { box.classList.add('hidden'); btn.classList.add('hidden'); return; }
   const f = favorInfo(id);
   box.classList.remove('hidden');
-  box.innerHTML = `<b>♥ ${f.name}</b><i><u style="width:${Math.round(f.pct * 100)}%"></u></i>`;
   const bonus = typeof favorBonusText === 'function' ? favorBonusText(favorBonusAt(f.lv, id), TYPES[id] && TYPES[id].guide) : '';   // 這一級的出勤加成（js/favor-bonus.js）
-  box.title = (f.next ? `好感度 ${f.points}／${f.next.need}` : `好感度 ${f.points}（最高等級）`) + (bonus ? `\n出勤加成：${bonus}` : '');
+  // 滑鼠移上去跳出的小框：現在幾點、還差幾點升級、這一級的加成、下一把回憶鑰匙要幾點
+  const keyStep = typeof KEY_GIVERS !== 'undefined' && KEY_GIVERS[id] && typeof KEY_FAVOR_STEPS !== 'undefined' ? KEY_FAVOR_STEPS.find(n => n > f.points) : null;   // 不會給鑰匙的人不顯示
+  const tip = [
+    f.next ? `好感度 <b>${f.points}</b>／${f.next.need}<small>再 ${f.next.need - f.points} 點升到「${f.next.name}」</small>` : `好感度 <b>${f.points}</b><small>已經是最高等級</small>`,
+    bonus ? `出勤加成：${bonus}` : '',
+    keyStep ? `下一把回憶鑰匙：${keyStep} 點` : '',
+  ].filter(Boolean);
+  box.style.setProperty('--favor-color', favorColorOf(f.level));   // 每一級不同顏色（data/gifts.js 的 color）
+  box.innerHTML = `<b>♥ ${f.name}</b><i><u style="width:${Math.round(f.pct * 100)}%"></u></i><em class="favor-tip">${tip.map(t => `<span>${t}</span>`).join('')}</em>`;
+  box.removeAttribute('title');   // 改用上面的小框，不用瀏覽器內建的提示（要停很久才出現）
   btn.classList.toggle('hidden', !MAP_SAFE || !!dialogueState.giftReply);   // 送禮只在基地；送完這句就先藏起來
   // ↑ 一定要是 true／false：還沒送過禮時 giftReply 是 undefined，toggle 收到 undefined 會變成「切換」，按鈕就會一次有、一次沒有
   const left = giftCooldownLeft(id);

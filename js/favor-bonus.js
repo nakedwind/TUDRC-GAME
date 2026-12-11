@@ -20,6 +20,9 @@ function favorLevel(points, id) {
   favorLevelsOf(id).forEach((level, i) => { if ((points || 0) >= level.need) lv = i; });
   return lv;
 }
+// 某一級的顏色（data/gifts.js 每一級的 color，好感編輯器改）；沒寫顏色就用粉紅色
+const FAVOR_DEFAULT_COLOR = '#ff9ccf';
+const favorColorOf = level => (level && /^#[0-9a-f]{6}$/i.test(level.color || '') ? level.color : FAVOR_DEFAULT_COLOR);
 // 第幾級的加成（沒寫＝沒有加成）
 const favorBonusAt = (lv, id) => { const L = favorLevelsOf(id)[lv]; return (L && L.bonus) || {}; };
 // 某位隊員現在的加成（照他目前的好感度；溫特是玩家自己，沒有）
