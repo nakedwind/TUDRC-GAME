@@ -6,17 +6,22 @@
 # 每個角色用固定的亂數，重跑結果一樣；畫好的圖之後可以直接用繪圖軟體再修（重跑會覆蓋，修過的話記得別再跑）。
 #
 # 產生的檔名：原本檔名後面加 -blood，例如 redA_0000_Front.png → redA_0000_Front-blood.png
-# 另外產生路人哨兵倒在地上的圖 mobB_down-blood.png（閉眼有血的圖轉 90 度躺平）。
-# 用法：python tools/make-blood-look.py
+# 另外產生路人哨兵倒在地上的圖 mobB_down-blood.png、mobbabC_down-blood.png（側面有血的圖轉 90 度躺平）。
+# 用法：python tools/make-blood-look.py            → 全部重做（會蓋掉手修過的圖！）
+#       python tools/make-blood-look.py mobbab_C   → 只做指定的角色資料夾（可以寫好幾個），指虎不動
 from PIL import Image
-import os, random
+import os, random, sys
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BLOOD = (124, 28, 22, 255)       # 血
 DARK = (89, 14, 5, 255)          # 暗一點的邊、乾掉的地方
 WET = (163, 38, 28, 255)         # 剛流出來、比較亮的地方
 # 要畫的角色：資料夾、檔名開頭、亂數種子
-CHARS = [('red_A', 'redA_', 7), ('mob_B', 'mobB_', 11)]
+CHARS = [('red_A', 'redA_', 7), ('mob_B', 'mobB_', 11),
+         ('mobbab_C', 'mobbabC_', 13)]   # 熱可可事件的「可疑的哨兵」（帽子壓得很低的路人哨兵）
+ONLY = set(sys.argv[1:])   # 有寫資料夾名字就只做那幾個
+if ONLY:
+    CHARS = [c for c in CHARS if c[0] in ONLY]
 # 要做有血版本的圖（背面看不到臉，不做）
 FRAMES = ['0000_Front', '0001_Front-Walking01', '0002_Front-Walking02', '0003_Leftside', '0004_Leftside-walking01', '0005_Leftside-walking02',
           '0006_right-side', '0007_right-side-walking01', '0008_right-side-walking02', '0012_closeeyes03', '0013_closeeyes02', '0014_closeeyes01']
@@ -87,14 +92,19 @@ for folder, prefix, seed in CHARS:
     print('ok', folder)
 
 # 路人哨兵倒在地上：側面（面向左）有血的圖順時針轉 90 度 → 頭朝右、臉朝上的側躺，腳底對齊原本站的位置
-d = os.path.join(root, 'images', 'character', 'mob_B')
-lie = Image.open(os.path.join(d, 'mobB_0003_Leftside-blood.png')).rotate(-90, expand=True)
-bb = lie.getbbox()
-body = lie.crop(bb)
-out = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
-out.alpha_composite(body, ((64 - body.width) // 2, 64 - 14 - body.height))   # 角色圖的腳底大約在下面 14 像素的地方
-out.save(os.path.join(d, 'mobB_down-blood.png'))
-print('ok down')
+for folder, prefix, _ in CHARS:
+    if not folder.startswith('mob'):
+        continue
+    d = os.path.join(root, 'images', 'character', folder)
+    lie = Image.open(os.path.join(d, prefix + '0003_Leftside-blood.png')).rotate(-90, expand=True)
+    bb = lie.getbbox()
+    body = lie.crop(bb)
+    out = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+    out.alpha_composite(body, ((64 - body.width) // 2, 64 - 14 - body.height))   # 角色圖的腳底大約在下面 14 像素的地方
+    out.save(os.path.join(d, prefix + 'down-blood.png'))
+    print('ok down', folder)
+if ONLY:
+    sys.exit()
 
 # 沾血的指虎：在使用者畫的小張指虎 images/character/winter_A/winterA_knuckles_item-small.png（40×40）上把一部分染紅、往下滴一點
 # 劇情裡溫特手上拿的（每頁 carry），打完人之後換成這張 winterA_knuckles_item-small-blood.png

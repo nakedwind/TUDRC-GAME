@@ -20,6 +20,9 @@
   th { text-align:left; color:#91a3b8; font-weight:500; font-size:12px; padding:4px 6px; vertical-align:bottom }
   td { padding:6px; border-top:1px solid #29384a }
   td input { width:72px; text-align:right } td input.name { width:90px; text-align:left }
+  .color-cell { display:flex; align-items:center; gap:6px; white-space:nowrap }
+  .color-cell input[type=color] { width:30px; height:24px; padding:0; border:0; background:none; cursor:pointer }
+  .favor-tag { --favor-color:#ff9ccf; padding:1px 7px; border:1px solid color-mix(in srgb, var(--favor-color) 45%, transparent); border-radius:99px; background:color-mix(in srgb, var(--favor-color) 10%, transparent); color:var(--favor-color); font-size:12px; font-weight:700 }
   td.preview { color:#ffb3d6; font-size:12.5px; font-weight:700; min-width:180px }
   td .warn { color:#ffcf7a; font-weight:500; margin-top:4px } td.empty { color:#7f92a8 } td select { max-width:110px }
   td.tools { white-space:nowrap }
@@ -54,7 +57,7 @@
   <section class="panel"><h2>♥ 好感度等級與出勤加成</h2>
     <small class="note">好感度點數到「需要點數」就升到那一級。<b>加成</b>：這位隊員跟溫特一起出勤時變強多少（%）。不是一級一級疊加，到哪一級就是那一級寫的數字。會跟出勤補給的加成加在一起。遊戲裡在「出勤配置」、戰鬥中的隊員資料、對話框的好感度上（滑鼠移過去）看得到。</small>
     <table>
-      <thead><tr><th>名稱</th><th>需要點數</th><th>⚔️ 攻擊 +%</th><th>⚡ 攻速 +%</th><th>🛡️ 防禦 +%</th><th>❤️ 生命 +%</th><th>🍃 負荷累積 −%<br>（嚮導：疏導量 +%）</th><th>遊戲裡顯示</th><th></th></tr></thead>
+      <thead><tr><th>名稱</th><th>需要點數</th><th>顏色</th><th>⚔️ 攻擊 +%</th><th>⚡ 攻速 +%</th><th>🛡️ 防禦 +%</th><th>❤️ 生命 +%</th><th>🍃 負荷累積 −%<br>（嚮導：疏導量 +%）</th><th>遊戲裡顯示</th><th></th></tr></thead>
       <tbody id="levelRows"></tbody>
     </table>
     <div class="toolbar" style="margin-top:10px"><button id="addLevel" type="button">＋ 加一級</button></div>
@@ -63,7 +66,7 @@
   <section class="panel"><h2>⭐ 角色專屬等級</h2>
     <small class="note">讓某些角色比別人多幾級（例如雷德多一級「特別」），接在上面共用等級的後面。點數要比共用的最高一級多；加成一樣不疊加，所以每一項最好都不要比最高一級低。升到專屬等級後，找他說話會改說對話編輯器裡的「平常說話・第四階段」。</small>
     <table>
-      <thead><tr><th>角色</th><th>名稱</th><th>需要點數</th><th>⚔️ 攻擊 +%</th><th>⚡ 攻速 +%</th><th>🛡️ 防禦 +%</th><th>❤️ 生命 +%</th><th>🍃 負荷 −%</th><th>遊戲裡顯示</th><th></th></tr></thead>
+      <thead><tr><th>角色</th><th>名稱</th><th>需要點數</th><th>顏色</th><th>⚔️ 攻擊 +%</th><th>⚡ 攻速 +%</th><th>🛡️ 防禦 +%</th><th>❤️ 生命 +%</th><th>🍃 負荷 −%</th><th>遊戲裡顯示</th><th></th></tr></thead>
       <tbody id="extraRows"></tbody>
     </table>
     <div class="toolbar" style="margin-top:10px"><button id="addExtra" type="button">＋ 加角色專屬等級</button></div>
@@ -108,11 +111,11 @@
   <script src="data/characters.js?v=redult5-20261203"></script>   <!-- 角色名字 -->
   <script src="data/items.js?v=favor8-20261211"></script><script src="data/supplies.js?v=seekbase1-20261207"></script>   <!-- 零食飲料名字、加成種類（SORTIE_BUFF_KINDS） -->
   <script src="data/costumes.js?v=misc-20261125"></script>   <!-- 服裝名字 -->
-  <script src="data/gifts.js?v=zonefavor-20261211"></script>   <!-- 目前存在檔案裡的好感度設定 -->
-  <script src="js/favor-bonus.js?v=favor6-20261211"></script>   <!-- 好感度加成怎麼算（跟遊戲同一份） -->
+  <script src="data/gifts.js?v=favorcolor-20261212"></script>   <!-- 目前存在檔案裡的好感度設定 -->
+  <script src="js/favor-bonus.js?v=favorcolor-20261212"></script>   <!-- 好感度加成怎麼算（跟遊戲同一份） -->
   <script src="js/draft-sync.js?v=listpick-20261203"></script>   <!-- 編輯器暫存和專案檔自動合併（多人協作不掉資料） -->
   <script src="js/sfx.js?v=cocoa15-20261210"></script><script src="js/ui-feedback.js"></script>
-  <script src="js/favor-editor.js?v=zonefavor-20261211"></script>
+  <script src="js/favor-editor.js?v=favorcolor-20261212"></script>
   <script src="js/project-save.js?v=savepath-20261207"></script>   <!-- 一鍵存到專案 -->
   <script>ProjectSave.attach({ after: ['download'], files: [{ path: 'data/gifts.js?v=skillunlock1-20261211', label: '好感度', text: () => exportGiftsSource(data) }], status: (m, e) => setStatus(m, e) });</script>
   <script src="js/editor-nav.js?v=favor1-20261211"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->

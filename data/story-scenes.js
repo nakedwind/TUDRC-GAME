@@ -3985,8 +3985,10 @@ const STORY_SCENES = {
         "screen": "black",
         "screenFade": 0.1,
         "drift": true,
-        "loops": { "storyClockTick": 0.04, "storyEerie": 0.5 },
-        "circle": "images/德林小屋/time_circle_drift.png"
+        "loops": { "storyClockTick": 0.04 },
+        "circle": "images/德林小屋/time_circle_drift.png",
+        "bgm": "music/戰鬥地圖音樂/dkfilms-horror-dark-silence-ambience-383321.mp3",
+        "bgmVol": 0.25
       },
       { "speaker": "", "text": "", "wait": 0.3, "auto": 2.6, "spell": "Tempus ligo, animam ligo;" },
       { "speaker": "", "text": "", "wait": 0.2, "auto": 2.4, "spell": "omne pretium solvo," },
@@ -4010,10 +4012,11 @@ const STORY_SCENES = {
         "sfx": "timeRewind",
         "sfxVolume": 0.9,
         "shake": 3,
-        "loops": { "storyClockTick": 0, "storyEerie": 0 },
+        "loops": { "storyClockTick": 0 },
         "drift": false,
         "circle": "",
-        "end": 3.4
+        "end": 3.4,
+        "bgmLevel": { "vol": 0, "secs": 3 }
       }
     ]
   },
@@ -4160,18 +4163,28 @@ const STORY_SCENES = {
       [56, 10.6, 4.5, "#ffe2b0", 0.6, "multiply"]
     ],
     "cameras": { "走廊": [50.5, 11, 2.8], "對峙": [49.1, 11, 3.2], "全景": [48.7, 11.2, 2.8], "事後": [50.8, 11.2, 3.4] },
-    "portraits": { "溫特": "winter_A", "雷德": "red_A", "哨兵": "mob_B" },
+    "portraits": { "溫特": "winter_A", "雷德": "red_A", "可疑的哨兵": "mobbab_C" },
     "actors": [
-      { "id": "winter", "sprite": "winter_A", "name": "溫特", "at": [55.5, 11.4], "dir": "left", "speed": 48 },
-      { "id": "stalker", "sprite": "mob_B", "name": "哨兵", "at": [59, 11.4], "dir": "left", "speed": 48, "hidden": true },
-      { "id": "stalkerDown", "image": "images/character/mob_B/mobB_down-blood.png", "name": "哨兵", "at": [52.5, 12.3], "hidden": true },
-      { "id": "red", "sprite": "red_A", "name": "雷德", "at": [50.9, 11.4], "dir": "left", "hidden": true },
+      {
+        "id": "winter",
+        "sprite": "winter_A",
+        "name": "溫特",
+        "at": [55.5, 11.4],
+        "dir": "left",
+        "speed": 48,
+        "carryFlipY": true,
+        "carrySideDx": -5,
+        "carrySideDy": 4
+      },
+      { "id": "stalker", "sprite": "mobbab_C", "name": "可疑的哨兵", "at": [59, 11.4], "dir": "left", "speed": 48, "hidden": true },
+      { "id": "stalkerDown", "image": "images/character/mobbab_C/mobbabC_down-blood.png", "name": "可疑的哨兵", "at": [52.5, 12.4], "hidden": true },
+      { "id": "red", "sprite": "red_A", "name": "雷德", "at": [50.9, 12.1], "dir": "left", "hidden": true },
       {
         "id": "knFloor",
         "image": "images/character/winter_A/winterA_knuckles_item-small-blood.png",
         "imageScale": 0.6,
         "name": "指虎",
-        "at": [48.5, 11.75],
+        "at": [47.9, 12.3],
         "hidden": true
       }
     ],
@@ -4204,7 +4217,7 @@ const STORY_SCENES = {
       { "speaker": "溫特", "text": "你是怎樣？", "wait": 0.4, "face": { "winter": "right" } },
       { "speaker": "溫特", "text": "跟了我3天，你到底想幹嘛？", "wait": 0.6 },
       {
-        "speaker": "哨兵",
+        "speaker": "可疑的哨兵",
         "text": "部、部隊長……\n我、我不是……我只是……",
         "wait": 0.3,
         "camera": "對峙",
@@ -4214,7 +4227,7 @@ const STORY_SCENES = {
       { "speaker": "溫特", "text": "退後。\n離我遠一點。", "wait": 0.6, "emote": { "stalker": "" } },
       { "speaker": "", "text": "哨兵沒有退後。\n反而，還更往前了一步", "wait": 0.6 },
       {
-        "speaker": "哨兵",
+        "speaker": "可疑的哨兵",
         "text": "我、我喜歡你很久了！\n從你第一天來中心，我就——",
         "wait": 0.2,
         "speed": { "stalker": 150 },
@@ -4231,7 +4244,7 @@ const STORY_SCENES = {
         "warp": 0.6,
         "bgmLevel": { "vol": 0, "secs": 0.5 }
       },
-      { "speaker": "哨兵", "text": "我一直都看著你！ 我喜歡你！部隊長！", "wait": 0.6, "warp": 0.85, "loops": { "heartbeat": 0.8 }, "tremble": { "winter": true } },
+      { "speaker": "可疑的哨兵", "text": "我一直都看著你！ 我喜歡你！部隊長！", "wait": 0.6, "warp": 0.85, "loops": { "heartbeat": 0.8 }, "tremble": { "winter": true } },
       {
         "speaker": "溫特",
         "text": "（噁心....）",
@@ -4251,7 +4264,7 @@ const STORY_SCENES = {
         "fist": { "winter": "hit" },
         "tremble": { "winter": false },
         "sfx": "storyHit",
-        "sfxVolume": 1.2,
+        "sfxVolume": 2.5,
         "shake": 12,
         "redFlash": true,
         "bloodSplat": 1,
@@ -4259,14 +4272,23 @@ const STORY_SCENES = {
         "screenFade": 0.4,
         "loops": { "heartbeat": 1, "storyEerie": 0.6 }
       },
-      { "speaker": "哨兵", "text": "嗚——！", "wait": 0.6, "sfx": "storyHit", "shake": 6, "bloodSplat": 1, "sfxVolume": 1.2, "redFlash": true },
-      { "speaker": "", "text": "", "wait": 0.1, "auto": 0.4, "sfx": "storyHit", "shake": 7, "bloodSplat": 1, "redFlash": true },
-      { "speaker": "哨兵", "text": "對、對不起……部隊長……對不……", "wait": 0.6, "sfx": "storyHit", "shake": 5, "bloodSplat": 1, "redFlash": true },
+      { "speaker": "可疑的哨兵", "text": "嗚——！", "wait": 0.6, "sfx": "storyHit", "shake": 6, "bloodSplat": 1, "sfxVolume": 1.9, "redFlash": true },
+      { "speaker": "", "text": "", "wait": 0.1, "auto": 0.4, "sfx": "storyHit", "shake": 7, "bloodSplat": 1, "redFlash": true, "sfxVolume": 1.4 },
+      {
+        "speaker": "可疑的哨兵",
+        "text": "對、對不起……部隊長……對不……",
+        "wait": 0.6,
+        "sfx": "storyHit",
+        "shake": 5,
+        "bloodSplat": 1,
+        "redFlash": true,
+        "sfxVolume": 1.5
+      },
       { "speaker": "溫特", "text": "去死...去死去死去死去死！", "wait": 0.6 },
       { "speaker": "溫特", "text": "這種噁心的垃圾......快點去死！", "wait": 0.6 },
-      { "speaker": "哨兵", "text": "……咳、咳……", "wait": 0.6, "sfx": "storyHit", "shake": 6, "bloodSplat": 1, "redFlash": true },
+      { "speaker": "可疑的哨兵", "text": "……咳、咳……", "wait": 0.6, "sfx": "storyHit", "shake": 6, "bloodSplat": 1, "redFlash": true, "sfxVolume": 2 },
       { "speaker": "溫特", "text": "令人作嘔的傢伙！", "wait": 0.6 },
-      { "speaker": "溫特", "text": "為什麼聽不懂人話？為什麼總是想碰我？", "wait": 0.6, "sfx": "storyHit", "shake": 6, "bloodSplat": 1, "redFlash": true },
+      { "speaker": "溫特", "text": "為什麼聽不懂人話？為什麼總是想碰我？", "wait": 0.6, "sfx": "storyHit", "shake": 6, "bloodSplat": 1, "redFlash": true, "sfxVolume": 2 },
       {
         "speaker": "",
         "text": "",
@@ -4285,24 +4307,33 @@ const STORY_SCENES = {
       { "speaker": "雷德", "text": "冷...冷靜一點！", "wait": 0.4, "face": { "red": "left" } },
       { "speaker": "溫特", "text": "不要碰我.....！", "wait": 0.6 },
       { "speaker": "溫特", "text": "該死的人渣們，我要殺了你們！", "wait": 0.6, "loops": { "heartbeat": 1, "storyEerie": 0.75 } },
-      { "speaker": "雷德", "text": "啊！部隊長！是我！是我啦！\n你最忠誠的小隊長喔！", "wait": 0.4, "redFlash": true, "bloodSplat": 1, "sfx": "storyHit" },
+      { "speaker": "雷德", "text": "啊！部隊長！是我！是我啦！\n你最忠誠的小隊長喔！", "wait": 0.4, "redFlash": true, "bloodSplat": 1, "sfx": "storyHit", "sfxVolume": 1.6 },
       { "speaker": "溫特", "text": "去死吧！你們通通都去死！", "wait": 0.4, "shake": 5 },
-      { "speaker": "", "text": "", "wait": 0.1, "auto": 0.5, "sfx": "storyHit", "shake": 8, "bloodSplat": 1, "redFlash": true },
+      { "speaker": "", "text": "", "wait": 0.1, "auto": 0.5, "sfx": "storyHit", "shake": 8, "bloodSplat": 1, "redFlash": true, "sfxVolume": 2 },
       { "speaker": "雷德", "text": "……唔！", "wait": 0.6, "look": { "red": "blood" } },
-      { "speaker": "雷德", "text": "……沒關係！打我吧！想打多久都沒關係！", "wait": 0.8, "sfx": "storyHit", "shake": 6, "bloodSplat": 1, "redFlash": true },
+      {
+        "speaker": "雷德",
+        "text": "……沒關係！打我吧！想打多久都沒關係！",
+        "wait": 0.8,
+        "sfx": "storyHit",
+        "shake": 6,
+        "bloodSplat": 1,
+        "redFlash": true,
+        "sfxVolume": 1.6
+      },
       {
         "speaker": "雷德",
         "text": "呃！好痛！啊！\n但可以打小力一點嗎？",
         "wait": 0.8,
         "sfx": "storyHit",
-        "sfxVolume": 0.7,
+        "sfxVolume": 1.5,
         "shake": 4,
         "bloodSplat": 1,
         "redFlash": true
       },
       {
         "speaker": "雷德",
-        "text": "唔....！沒事......沒事的......\n部隊長......請你放鬆......",
+        "text": "唔....！沒事......沒事的......\n部隊長......請你放心......",
         "wait": 1,
         "warp": 0.5,
         "loops": { "heartbeat": 0.4, "storyEerie": 0.3 }
@@ -4316,7 +4347,7 @@ const STORY_SCENES = {
         "screenFade": 2,
         "camera": "事後",
         "fist": { "winter": false },
-        "place": { "red": [50.9, 11.4] },
+        "place": { "red": [50.9, 11.8] },
         "face": { "red": "left" },
         "carry": { "winter": "images/character/winter_A/winterA_knuckles_item-small-blood.png" },
         "hide": { "stalker": true },
@@ -4334,10 +4365,18 @@ const STORY_SCENES = {
         "speed": { "winter": 40 }
       },
       { "speaker": "溫特", "text": "呃......", "wait": 0.4, "move": { "winter": [47.9, 11.8] }, "backstep": { "winter": true } },
-      { "speaker": "", "text": "指虎從顫抖的手裡滑落。", "wait": 0.8, "carry": { "winter": false }, "show": { "knFloor": true }, "sfx": "storyKnucklesDrop" },
+      {
+        "speaker": "",
+        "text": "指虎從顫抖的手裡滑落。",
+        "wait": 0.8,
+        "carry": { "winter": false },
+        "show": { "knFloor": true },
+        "sfx": "storyKnucklesDrop",
+        "sfxVolume": 1
+      },
       { "speaker": "溫特", "text": "……我……", "wait": 1, "warp": true },
-      { "speaker": "溫特", "text": "......這裡是部隊長溫特。\n走廊有兩名哨兵受傷，需要醫療班立即支援。", "radio": true, "wait": 0.6, "tremble": { "winter": false }, "warp": false },
-      { "speaker": "溫特", "text": "是我……是我做的。", "radio": true, "wait": 1 },
+      { "speaker": "溫特", "text": "......這裡是部隊長溫特。\n走廊有兩名哨兵受傷，需要醫療班立即支援。", "radio": true, "wait": 0.6, "tremble": { "winter": false } },
+      { "speaker": "溫特", "text": "是我……是我做的。", "radio": true, "wait": 1, "warp": false },
       { "speaker": "雷德", "text": "部隊長......你......還好......", "wait": 0.2, "auto": 0.6 },
       { "speaker": "", "text": "還沒等雷德把話說完，溫特就轉身離開了走廊。", "wait": 0.4, "exit": { "winter": [43.6, 10.6] }, "speed": { "winter": 55 } },
       { "speaker": "", "text": "", "wait": 0.5, "screen": "black", "screenFade": 2, "end": 1.5 }
@@ -4604,12 +4643,12 @@ const STORY_SCENES = {
     "opening": { "black": 1, "fade": 1.5 },
     "next": "winter_cocoa_05_1",
     "cameras": { "休息區": [35, 8, 3], "辦公室": [39.6, 31.8, 3.2], "垃圾桶": [42.2, 35.3, 3.2], "走廊": [45, 11.2, 2.8] },
-    "portraits": { "溫特": "winter_A", "雷德": "red_A", "哨兵": "mob_B" },
+    "portraits": { "溫特": "winter_A", "雷德": "red_A", "可疑的哨兵": "mobbab_C" },
     "actors": [
       { "id": "winter", "sprite": "winter_A", "name": "溫特", "at": [31.5, 7.2], "bed": [31, 6], "speed": 50 },
-      { "id": "docPapers", "image": "images/scene-props/doc-papers-side.png", "imageScale": 1, "at": [32.9, 7.2], "onTop": true },
-      { "id": "stalker", "sprite": "mob_B", "name": "哨兵", "at": [36, 11.1], "dir": "left", "speed": 110 },
-      { "id": "cup", "image": "images/scene-props/coffee-cup-note.png", "imageScale": 1, "at": [40.4, 31.3], "onTop": true, "hidden": true },
+      { "id": "docPapers", "image": "images/scene-props/doc-papers-side.png", "imageScale": 1, "at": [32.9, 7.4], "onTop": true },
+      { "id": "stalker", "sprite": "mobbab_C", "name": "可疑的哨兵", "at": [36, 11.1], "dir": "left", "speed": 110 },
+      { "id": "cup", "image": "images/scene-props/coffee-cup-note.png", "imageScale": 1, "at": [40.3, 32.3], "onTop": true, "hidden": true },
       { "id": "red", "sprite": "red_A", "name": "雷德", "at": [35, 11.4], "dir": "right", "speed": 100, "hidden": true }
     ],
     "beats": [
@@ -4630,13 +4669,20 @@ const STORY_SCENES = {
         "screenFade": 1,
         "camera": "辦公室",
         "sit": { "winter": "" },
-        "place": { "winter": [36.2, 35.4] },
+        "place": { "winter": [42, 34.3] },
         "face": { "winter": "back" },
         "show": { "cup": true },
         "hide": { "docPapers": true },
         "caption": ["第二天　傍晚", "部隊長辦公室"]
       },
-      { "speaker": "", "text": "開完會回來，桌上多了一杯咖啡。\n杯子下面，壓著一張紙條。", "wait": 0.6, "sit": { "winter": [42, 30] } },
+      {
+        "speaker": "",
+        "text": "開完會回來，桌上多了一杯咖啡。\n杯子下面，壓著一張紙條。",
+        "wait": 0.6,
+        "sit": { "winter": [42, 30] },
+        "sitFrom": { "winter": "warp" },
+        "move": { "winter": [42.1, 33.2] }
+      },
       { "speaker": "", "text": "紙條上寫著——", "wait": 0.4, "paper": "images/回憶場景/note_sentinel.png", "paperInstant": true },
       { "speaker": "溫特", "text": "……", "wait": 1 },
       { "speaker": "溫特", "text": "（……他怎麼知道我開了三場。）", "wait": 0.8 },
@@ -4655,10 +4701,11 @@ const STORY_SCENES = {
         "wait": 0.3,
         "auto": 0.4,
         "camera": "垃圾桶",
-        "move": { "winter": [43.5, 35.4] },
-        "holdAt": { "winter": [43.5, 35.4] }
+        "move": { "winter": [42.9, 34.6] },
+        "holdAt": { "winter": [43.5, 35.4] },
+        "face": { "winter": "front" }
       },
-      { "speaker": "", "text": "連同紙條，一起丟進垃圾桶。", "wait": 0.8, "face": { "winter": "left" }, "carry": { "winter": false }, "sfx": "storyTrash" },
+      { "speaker": "", "text": "連同紙條，一起丟進垃圾桶。", "wait": 0.8, "carry": { "winter": false }, "sfx": "storyTrash" },
       { "speaker": "", "text": "", "wait": 0.3, "auto": 1.4, "screen": "black", "screenFade": 1 },
       {
         "speaker": "",

@@ -1584,12 +1584,18 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 /* ===== 送禮與好感度 ===== */
 .dialogue-head { justify-content:flex-start; }
 #dialogueProgress { margin-left:auto; }
-#dialogueFavor { display:flex; align-items:center; gap:6px; padding:2px 8px; border:1px solid rgba(255,156,207,.35); border-radius:99px; background:rgba(255,120,190,.08); font-size: 13px; cursor:default; }
-#dialogueFavor b { color:#ff9ccf; font-weight:700; }
+/* 好感度：顏色跟著等級變（--favor-color 由 js/gifts.js 依 data/gifts.js 每一級的 color 設定） */
+#dialogueFavor { --favor-color:#ff9ccf; position:relative; display:flex; align-items:center; gap:6px; padding:2px 8px; border:1px solid color-mix(in srgb, var(--favor-color) 45%, transparent); border-radius:99px; background:color-mix(in srgb, var(--favor-color) 10%, transparent); font-size: 13px; cursor:help; }
+#dialogueFavor b { color:var(--favor-color); font-weight:700; }
 #dialogueFavor i { width:46px; height:5px; overflow:hidden; border-radius:9px; background:rgba(255,255,255,.12); }
-#dialogueFavor u { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#ff7ab8,#ffb3d9); transition:width .5s ease; }
+#dialogueFavor u { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg, var(--favor-color), color-mix(in srgb, var(--favor-color) 55%, #fff)); transition:width .5s ease; }
+/* 滑鼠移上去：跳出現在的好感度數值 */
+#dialogueFavor .favor-tip { display:none; position:absolute; left:0; top:calc(100% + 6px); z-index:5; min-width:180px; padding:8px 10px; border:1px solid color-mix(in srgb, var(--favor-color) 55%, transparent); border-radius:9px; background:rgba(14,20,30,.96); box-shadow:0 6px 18px rgba(0,0,0,.45); color:#dce6f0; font-style:normal; font-size:12.5px; line-height:1.55; white-space:nowrap; pointer-events:none; }
+#dialogueFavor:hover .favor-tip { display:flex; flex-direction:column; gap:2px; }
+#dialogueFavor .favor-tip b { color:var(--favor-color); font-size:15px; }
+#dialogueFavor .favor-tip small { margin-left:8px; color:#9fb0c2; font-size:12px; }
 #dialogueFavor.pulse { animation:favor-pulse .6s ease-out; }
-@keyframes favor-pulse { 40% { transform:scale(1.12); box-shadow:0 0 14px rgba(255,140,200,.6); } }
+@keyframes favor-pulse { 40% { transform:scale(1.12); box-shadow:0 0 14px color-mix(in srgb, var(--favor-color) 60%, transparent); } }
 .dialogue-actions { display:flex; justify-content:flex-end; align-items:center; gap:8px; }
 .dialogue-actions #dialogueNext { margin-left:0; }
 /* 右邊的選項欄：左邊對話、右邊選項（有選項時才出現，對話框跟著變寬；js/game.js 的 updateDialogueOptions） */

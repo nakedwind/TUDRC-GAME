@@ -35,8 +35,8 @@ const dirName = d => (DIRS.find(x => x[0] === d) || [d, d])[1];
 const storyMaps = typeof STORY_MAPS !== 'undefined' ? STORY_MAPS : [];
 const monsterTypes = (typeof MONSTERS_DEFAULT !== 'undefined' ? MONSTERS_DEFAULT : []).map(m => [m.id, m.name || m.id]);
 const monsterSpec = id => (typeof MONSTERS_DEFAULT !== 'undefined' ? MONSTERS_DEFAULT : []).find(m => m.id === id);
-// 角色圖資料夾：角色資料頁的人（戰鬥服 _B、便服 _A）＋路人（mob_A 嚮導、mob_B 哨兵）
-const SPRITES = [...new Set([...Object.values(typeof CHARACTERS !== 'undefined' ? CHARACTERS : {}).flatMap(c => c.sprite ? [c.sprite, c.sprite.replace(/_[A-Z]$/, '_A')] : []), 'mob_A', 'mob_B',
+// 角色圖資料夾：角色資料頁的人（戰鬥服 _B、便服 _A）＋路人（mob_A 嚮導、mob_B 哨兵、mobbab_C 帽子壓很低的哨兵＝熱可可事件的可疑的哨兵）
+const SPRITES = [...new Set([...Object.values(typeof CHARACTERS !== 'undefined' ? CHARACTERS : {}).flatMap(c => c.sprite ? [c.sprite, c.sprite.replace(/_[A-Z]$/, '_A')] : []), 'mob_A', 'mob_B', 'mobbab_C',
   'avaren_small', 'avarensmall_C', 'eldrinmoonlake_A', 'avarenmoonlake_A'])].sort();   // 劇情專用的角色圖：小時候的阿瓦倫（avarensmall_C＝夢裡的）、長頭髮的艾德林（月湖・前世）、長大的阿瓦倫（avarenmoonlake_A＝夢裡的，月湖・前世）
 document.body.append(h('datalist', { id: 'spriteList' }, SPRITES.map(s => h('option', { value: s }))));
 // 每頁的音效：js/sfx.js 的音效名字（音效編輯器裡看得到全部）；選單先列劇情常用的
@@ -863,6 +863,7 @@ function renderObj() {
       ac.steam && field('熱氣往上／往下幾像素（負＝往上）', num(ac, 'steamDy', { optional: true, step: 1, placeholder: '0' })),
       field('一開始手上拿著（圖片，例如遺物箱；空白＝沒拿東西）', txt(ac, 'carry', { optional: true, placeholder: 'images/回憶場景/relics.png' })),
       field('坐著時拿著的東西往左／往右幾像素（負＝往左；站起來就回原位）', num(ac, 'carrySitDx', { optional: true, step: 1, placeholder: '0' })),
+      field('拿著的東西上下翻轉', chk(ac, 'carryFlipY', '上下翻轉（例如溫特拿指虎）')),
       field('拿著的東西往上／往下幾像素（負＝往上）', num(ac, 'carryDy', { optional: true, step: 1, placeholder: '0' })),
       field('側面拿東西時往前／往身體幾像素（負＝往身體；面向左右會自動對調）', num(ac, 'carrySideDx', { optional: true, step: 1, placeholder: '0' })),
       field('側面拿東西時往上／往下幾像素（負＝往上）', num(ac, 'carrySideDy', { optional: true, step: 1, placeholder: '0' })),
