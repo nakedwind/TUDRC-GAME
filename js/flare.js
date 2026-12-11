@@ -109,7 +109,7 @@ function switchWeapon(step, toIndex) {
   if (next === (p.weaponIndex || 0)) return;
   p.weaponIndex = next; p.atkCd = Math.max(p.atkCd || 0, .15);
   const w = WEAPONS[next];
-  G.effects.push(w.image ? { text: w.name, iconImage: w.image, x: p.x, y: p.y - 70, life: .9, life0: .9, color: w.color, vy: -22 }   // 頭上飄子彈圖＋名稱（跟以前換槍一樣）
+  G.effects.push(w.image ? { text: w.name, iconImage: w.image, iconScale: 2, x: p.x, y: p.y - 70, life: .9, life0: .9, color: w.color, vy: -22 }   // 頭上飄子彈圖＋名稱（跟以前換槍一樣）
     : { text: w.icon + ' ' + w.name, x: p.x, y: p.y - 70, life: .9, life0: .9, color: w.color, vy: -22 });
   sfx('switch'); updateAmmoHud();
 }

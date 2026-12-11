@@ -807,22 +807,22 @@ function drawTextEffects() {
     ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';   // 字小一點（12px），上下置中在黑底標籤裡
     // 黑底標籤：讓提示字在任何背景上都看得清楚
     const tw = ctx.measureText(f.text).width;
-    const iconSpace=f.iconImage?34:0,totalWidth=tw+iconSpace;
+    // 小圖：iconScale＝放大幾倍（換子彈的提示是 2，js/flare.js）；圖大過標籤時，黑底跟著變高
+    let img = null, iw = 0, ih = 0;
+    const k = f.iconScale || 1, iconW = 28 * k, iconH = 24 * k;
+    if (f.iconImage) {
+      img = textEffectIconImages[f.iconImage];
+      if (!img) { img = new Image(); img.src = f.iconImage; textEffectIconImages[f.iconImage] = img; }
+      if (img.complete && img.naturalWidth) { const s = Math.min(iconW / img.naturalWidth, iconH / img.naturalHeight); iw = img.naturalWidth * s; ih = img.naturalHeight * s; } else img = null;
+    }
+    const iconSpace=f.iconImage?iconW+6:0,totalWidth=tw+iconSpace;
     const textX=f.x+iconSpace/2;
     ctx.globalAlpha = alpha * 0.72; ctx.fillStyle = '#000';
-    const boxH = f.iconImage ? 30 : 19, cy = ty - (f.iconImage ? 5 : 4.5);   // 標籤的正中間（跟原本的位置一樣）
+    const boxH = f.iconImage ? Math.max(30, ih + 8) : 19, cy = ty - (f.iconImage ? 5 : 4.5);   // 標籤的正中間（跟原本的位置一樣）
     roundRect(f.x - totalWidth / 2 - 8, cy - boxH / 2, totalWidth + 16, boxH, 6); ctx.fill();
     ctx.globalAlpha = alpha; ctx.fillStyle = f.color;
     ctx.fillText(f.text, textX, cy + 1);   // +1：中文字的視覺中心稍微偏上，往下補一點
-    if(f.iconImage){
-      let img=textEffectIconImages[f.iconImage];
-      if(!img){img=new Image();img.src=f.iconImage;textEffectIconImages[f.iconImage]=img;}
-      if(img.complete&&img.naturalWidth){
-        const scale=Math.min(28/img.naturalWidth,24/img.naturalHeight);
-        const w=img.naturalWidth*scale,h=img.naturalHeight*scale;
-        ctx.imageSmoothingEnabled=false;ctx.drawImage(img,f.x-totalWidth/2+(28-w)/2,ty-5-h/2,w,h);
-      }
-    }
+    if (img) { ctx.imageSmoothingEnabled = false; ctx.drawImage(img, f.x - totalWidth / 2 + (iconW - iw) / 2, ty - 5 - ih / 2, iw, ih); }
     ctx.globalAlpha = 1; ctx.textBaseline = 'alphabetic';
   }
 }
