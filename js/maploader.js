@@ -326,13 +326,42 @@ function initMap() {
   });
   campCells = new Set(baseTargets.length ? baseTargets : ((MAP.camp && MAP.camp.length) ? MAP.camp : []));    // 空＝預設最下排
   mapBreakable = (MAP.breakable || []).map(k => k.split(',').map(Number));
-  mapPortals = (MAP.portals || []).map(p => ({ c: p.c, r: p.r, to: p.to, ...(p.hidden ? { hidden: true } : {}), ...(p.to === MAP.id && Array.isArray(p.at) ? { at: [p.at[0], p.at[1]] } : {}), ...(p.ox ? { ox: p.ox } : {}), ...(p.oy ? { oy: p.oy } : {}), ...(p.radius > 0 ? { radius: p.radius } : {}), ...(Array.isArray(p.land) ? { land: [p.land[0], p.land[1]] } : {}), ...(p.locked ? { locked: true, lockText: p.lockText || '' } : {}) }));   // land＝🦶 落地點（從別處來到這個出入口時站的位置，js/game.js 的 placePlayerNearPortal）；hidden＝隱藏地道（js/rescue-dog.js）；locked＝鎖住的出入口（走到／按空白鍵只會說「鎖住了」，基地編輯器🎯出入口微調設定）；at＝同地圖傳送點送到哪一格（js/game.js 的 teleportInMap）   // 出入口：走到門旁按鍵可換地圖
+  mapPortals = (MAP.portals || []).map(p => ({ c: p.c, r: p.r, to: p.to, ...(p.hidden ? { hidden: true } : {}), ...(p.to === MAP.id && Array.isArray(p.at) ? { at: [p.at[0], p.at[1]] } : {}), ...(p.ox ? { ox: p.ox } : {}), ...(p.oy ? { oy: p.oy } : {}), ...(p.radius > 0 ? { radius: p.radius } : {}), ...(Array.isArray(p.land) ? { land: [p.land[0], p.land[1]] } : {}), ...(p.locked ? { locked: true, lockText: p.lockText || '' } : {}), ...(p.back ? { back: true } : {}) }));   // back＝↩️ 回到進來的地方（portalDestination）   // land＝🦶 落地點（從別處來到這個出入口時站的位置，js/game.js 的 placePlayerNearPortal）；hidden＝隱藏地道（js/rescue-dog.js）；locked＝鎖住的出入口（走到／按空白鍵只會說「鎖住了」，基地編輯器🎯出入口微調設定）；at＝同地圖傳送點送到哪一格（js/game.js 的 teleportInMap）   // 出入口：走到門旁按鍵可換地圖
 }
 // 出入口查詢
 function mapIndexById(id) { const list = mapList(); return list.findIndex(m => m && m.id === id); }
 let lastPortalTrip = null;
+// ---- ↩️「回到進來的地方」出入口（例如時間混亂的房間的出口）----
+// 好幾張地圖的隱藏入口都通到同一個房間；房間的出口在編輯器「🎯 出入口微調」勾「↩️ 回到進來的地方」（portal.back）。
+// 走進一張「有 ↩️ 出口的地圖」時，記下是從哪張地圖、哪個門口進來的；走 ↩️ 出口時就送回那張地圖的那個門口。
+// 沒有記錄（例如舊存檔）或那張地圖已經刪掉：照編輯器設的「通往」地圖（portal.to）走。
+// 記錄存在瀏覽器（PORTAL_CAME_FROM_KEY），有加進存檔清單（js/new-game.js），在房間裡存檔讀檔也回得去。
+const PORTAL_CAME_FROM_KEY = 'tudrc_portal_came_from_v1';
+function portalCameFromAll() {
+  try { const v = JSON.parse(localStorage.getItem(PORTAL_CAME_FROM_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; }
+}
+// 這張地圖有沒有「↩️ 回到進來的地方」的出口
+function mapHasBackPortal(mapId) {
+  const i = mapIndexById(mapId), m = i >= 0 ? mapList()[i] : null;
+  return !!(m && (m.portals || []).some(p => p.back));
+}
+// 從 fromId 這張地圖的 pt 出入口走進去之前呼叫：目的地有 ↩️ 出口才記
+function rememberPortalCameFrom(fromId, pt, toId) {
+  if (!pt || pt.elevator || !toId || toId === fromId || !mapHasBackPortal(toId)) return;
+  const all = portalCameFromAll(); all[toId] = { map: fromId, c: pt.c, r: pt.r };
+  try { localStorage.setItem(PORTAL_CAME_FROM_KEY, JSON.stringify(all)); } catch (e) {}
+}
+// 走這個出入口實際要去哪張地圖、到了站哪個門口：↩️ 出口且有記錄＝回原處；其他照 portal.to
+function portalDestination(pt) {
+  if (pt && pt.back && typeof MAP !== 'undefined' && MAP) {
+    const rec = portalCameFromAll()[MAP.id];
+    if (rec && rec.map && rec.map !== MAP.id && mapIndexById(rec.map) >= 0) return { to: rec.map, c: rec.c, r: rec.r };
+  }
+  return { to: pt ? pt.to : null };
+}
 function returnPortalCell(fromId, source = null) {
-  const reciprocal = mapPortals.filter(p => p.to === fromId);
+  let reciprocal = mapPortals.filter(p => p.to === fromId);
+  if (!reciprocal.length) reciprocal = mapPortals.filter(p => p.back);   // 沒有通回原地圖的門：站到 ↩️ 出口前面（例如從 F307 走進時間混亂的房間）
   if (!source) return reciprocal[0] || null;
   const stairDir = p => typeof stairPortalDir === 'function' ? stairPortalDir(p) : null;
   let candidates = reciprocal;

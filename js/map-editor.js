@@ -1191,6 +1191,12 @@ const PORTAL_LAND_HTML = '<span style="display:flex;align-items:center;gap:6px;p
   '<label style="display:flex;align-items:center;gap:4px">落地 左右<input type="number" data-pl="x" min="-' + PORTAL_LAND_LIMIT + '" max="' + PORTAL_LAND_LIMIT + '" placeholder="自動" style="width:62px"></label>' +
   '<label style="display:flex;align-items:center;gap:4px">上下<input type="number" data-pl="y" min="-' + PORTAL_LAND_LIMIT + '" max="' + PORTAL_LAND_LIMIT + '" placeholder="自動" style="width:62px"></label>' +
   '<button type="button" class="btn" data-pl-reset title="落地點改回自動（照舊站在門前的空位）">↺ 自動</button></span>';
+// ↩️ 回到進來的地方：存在 portal 的 back＝true（遊戲：js/maploader.js 的 portalDestination）
+//   好幾張地圖的隱藏入口都通到同一個房間（例如時間混亂的房間）時，房間的出口勾這個：從哪張地圖的哪個門口進來，出去就回到那裡
+//   沒有記錄（舊存檔、記錄的地圖被刪了）才照「通往」的地圖走；別張地圖走進來、而這裡沒有通回去的門時，人會站在這個出口前面
+const PORTAL_BACK_HTML = '<label style="display:flex;align-items:center;gap:4px;padding-left:8px;border-left:1px solid #6a5a2c" title="從哪張地圖的哪個門口進來，走這個出入口就回到那裡；沒有記錄時才去「通往」的地圖">' +
+  '<input type="checkbox" data-pn-back>↩️ 回到進來的地方</label>';
+const portalToName = p => (maps.find(mm => mm.id === p.to) || {}).name || '（目標已刪除）';
 function setPortalLand(p, xy) {
   pushUndo();
   if (!xy) delete p.land;
@@ -1242,7 +1248,7 @@ function syncPortalNudgePanel(m) {
     box = document.createElement('div'); box.id = 'portalNudgePanel';
     box.style.cssText = 'flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px;padding:6px 8px;border:1px solid #6a5a2c;border-radius:6px;background:#2a2618;font-size:12px;color:#ffe3a1';
     const num = (id, label, min, max) => '<label style="display:flex;align-items:center;gap:4px">' + label + '<input type="number" data-pn="' + id + '" min="' + min + '" max="' + max + '" style="width:62px"></label>';
-    box.innerHTML = '<b data-pn-name></b>' + num('ox', '左右', -PORTAL_NUDGE_LIMIT, PORTAL_NUDGE_LIMIT) + num('oy', '上下', -PORTAL_NUDGE_LIMIT, PORTAL_NUDGE_LIMIT) + num('radius', '範圍', 10, 300) + '<button type="button" class="btn" data-pn-reset>↺ 重設</button>' + PORTAL_LAND_HTML;
+    box.innerHTML = '<b data-pn-name></b>' + num('ox', '左右', -PORTAL_NUDGE_LIMIT, PORTAL_NUDGE_LIMIT) + num('oy', '上下', -PORTAL_NUDGE_LIMIT, PORTAL_NUDGE_LIMIT) + num('radius', '範圍', 10, 300) + '<button type="button" class="btn" data-pn-reset>↺ 重設</button>' + PORTAL_LAND_HTML + PORTAL_BACK_HTML;
     tool.parentElement.appendChild(box);
     box.addEventListener('change', e => {   // 🦶 落地點的數字欄
       const d = e.target.dataset || {}, p = portalNudgeTarget(curMap()); if (!p || !d.pl) return;
@@ -1254,6 +1260,11 @@ function syncPortalNudgePanel(m) {
       else if (e.target.closest('[data-pl-reset]')) setPortalLand(p, null);
     });
     box.addEventListener('change', e => { const f = e.target.dataset && e.target.dataset.pn, p = portalNudgeTarget(curMap()); if (f && p) setPortalNudge(p, { [f]: e.target.value }); });
+    box.addEventListener('change', e => {   // ↩️ 回到進來的地方
+      const p = portalNudgeTarget(curMap()); if (!p || !e.target.matches('[data-pn-back]')) return;
+      pushUndo(); if (e.target.checked) p.back = true; else delete p.back; saveMaps(); draw();
+      setStatus(p.back ? '↩️ 這個出入口會送回「當初從哪張地圖進來」的那個門口；沒有記錄時才去「' + portalToName(p) + '」' : '這個出入口照舊通往「' + portalToName(p) + '」', '#9fe0ff');
+    });
     box.addEventListener('click', e => { const p = portalNudgeTarget(curMap()); if (p && e.target.closest('[data-pn-reset]')) setPortalNudge(p, { ox: 0, oy: 0, radius: PORTAL_RADIUS_DEFAULT }); });
   }
   const p = brush.mode === 'portalnudge' ? portalNudgeTarget(m) : null;
@@ -1262,6 +1273,8 @@ function syncPortalNudgePanel(m) {
   const modeBtn = box.querySelector('[data-pl-mode]'); modeBtn.textContent = portalLandMode ? '🦶 調落地點中（再按回出入口）' : '🦶 調落地點';
   modeBtn.style.outline = portalLandMode ? '2px solid #9fe0ff' : '';
   box.querySelectorAll('[data-pl]').forEach(i => { if (document.activeElement !== i) i.value = p.land ? p.land[i.dataset.pl === 'x' ? 0 : 1] : ''; });
+  const backBox = box.querySelector('[data-pn-back]'); backBox.checked = !!p.back;
+  backBox.closest('label').style.display = isSameMapPortal(p, m) ? 'none' : 'flex';   // 同地圖傳送點用不到
   const vals = { ox: p.ox || 0, oy: p.oy || 0, radius: p.radius || PORTAL_RADIUS_DEFAULT };
   box.querySelectorAll('[data-pn]').forEach(i => { if (document.activeElement !== i) i.value = vals[i.dataset.pn]; });
 }
@@ -1776,7 +1789,7 @@ function draw() {
     ctx.strokeStyle = hid ? '#d9a55a' : warp ? '#5ae6e6' : '#b58cff'; ctx.lineWidth = 2; if (hid) ctx.setLineDash([5, 3]); ctx.strokeRect(x + 2, y + 2, CELL - 4, CELL - 4); ctx.setLineDash([]);
     ctx.fillStyle = '#fff'; ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(hid ? '🕳️' : warp ? '🌀' : '🚪', x + CELL / 2, y + CELL / 2);
-    const target = warp ? '傳送 (' + pt.at[0] + ',' + pt.at[1] + ')' : (maps.find(mm => mm.id === pt.to) || {}).name || '（目標已刪除）';
+    const target = warp ? '傳送 (' + pt.at[0] + ',' + pt.at[1] + ')' : pt.back ? '↩️回進來的地方（沒記錄：' + portalToName(pt) + '）' : portalToName(pt);
     ctx.font = 'bold 10px sans-serif'; ctx.textBaseline = 'top';
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText('→' + target, x + CELL / 2, y + CELL + 1);
     ctx.fillStyle = warp ? '#a8f4f4' : '#d9c6ff'; ctx.fillText('→' + target, x + CELL / 2, y + CELL + 1);
