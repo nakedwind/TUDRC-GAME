@@ -64,12 +64,10 @@ function renderDialogueFavor() {
   const f = favorInfo(id);
   box.classList.remove('hidden');
   const bonus = typeof favorBonusText === 'function' ? favorBonusText(favorBonusAt(f.lv, id), TYPES[id] && TYPES[id].guide) : '';   // 這一級的出勤加成（js/favor-bonus.js）
-  // 滑鼠移上去跳出的小框：現在幾點、還差幾點升級、這一級的加成、下一把回憶鑰匙要幾點
-  const keyStep = typeof KEY_GIVERS !== 'undefined' && KEY_GIVERS[id] && typeof KEY_FAVOR_STEPS !== 'undefined' ? KEY_FAVOR_STEPS.find(n => n > f.points) : null;   // 不會給鑰匙的人不顯示
+  // 滑鼠移上去跳出的小框：現在幾點、還差幾點升級、這一級的加成
   const tip = [
     f.next ? `好感度 <b>${f.points}</b>／${f.next.need}<small>再 ${f.next.need - f.points} 點升到「${f.next.name}」</small>` : `好感度 <b>${f.points}</b><small>已經是最高等級</small>`,
     bonus ? `出勤加成：${bonus}` : '',
-    keyStep ? `下一把回憶鑰匙：${keyStep} 點` : '',
   ].filter(Boolean);
   box.style.setProperty('--favor-color', favorColorOf(f.level));   // 每一級不同顏色（data/gifts.js 的 color）
   box.innerHTML = `<b>♥ ${f.name}</b><i><u style="width:${Math.round(f.pct * 100)}%"></u></i><em class="favor-tip">${tip.map(t => `<span>${t}</span>`).join('')}</em>`;
