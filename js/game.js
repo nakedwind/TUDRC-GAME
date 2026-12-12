@@ -951,7 +951,8 @@ function handleMapClick(e, isLeft) {
   const hitR = t => (t.berserk || (t.taint || 0) >= 70 ? 12 : 0) + (sentrySprites[t.type] ? 28 : 22);   // 暴走中的哨兵點擊範圍放大，比較好點到
   const dog = !isLeft && typeof dogAt === 'function' && dogAt(x, y);   // 右鍵點球球：選他要跟誰（js/rescue-dog.js）
   if (dog) { closeGroundMenu(); closeSentryMenu(); openDogFollowMenu(e.clientX + 12, e.clientY - 20); return false; }
-  const hit = !isLeft && G.towers.find(t => Math.hypot(t.x - x, t.y - (sentrySprites[t.type] ? 14 : 0) - y) <= hitR(t));
+  // 基地裡（應變中心等安全區）右鍵點隊員不開選單：巡邏指令只在戰鬥地圖、訓練室用得到；要聊天走過去按空白鍵
+  const hit = !isLeft && !MAP_SAFE && G.towers.find(t => Math.hypot(t.x - x, t.y - (sentrySprites[t.type] ? 14 : 0) - y) <= hitR(t));
   if (hit) { closeGroundMenu(); openSentryMenu(hit); return false; }
   const campBase = !isLeft && !MAP_SAFE && campBaseAt(x, y);
   if (campBase) { closeSentryMenu(); openCampMenu(campBase, e.clientX, e.clientY); return false; }
