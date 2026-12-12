@@ -187,7 +187,23 @@ function payOneReward(kind, r) {
 }
 // 有沒有東西要報告：新任務、獎金、應變中心的支線（完成回報或派發新指令，js/quests.js）
 const sideReportReady = () => typeof questReportReady === 'function' && questReportReady();
-const briefAnything = () => !!briefPending() || bossBountyReady() || sideReportReady();
+// 入口還封著的提醒（對話編輯器艾德林「報告任務」的 brief_sealed）：沒有新區域可以出擊、而且下一區被前一區還封著的捷運入口擋住時，
+// 回基地提醒一次「要用異質鑰匙解封入口」（每個擋住的區域只提醒一次，記在 briefed 的 'sealed_區域id'；沒填台詞就不提醒）
+//   台詞裡 {from}＝有封鎖入口的那一區、{area}＝被擋住的下一區（好幾區用「、」接起來）
+const sealedBriefKey = g => 'sealed_' + g.id;
+const sealedBriefLines = () => (typeof dialogueLines === 'function' && dialogueLines(brieferId(), 'brief_sealed')) || [];
+function sealedBriefPending() {
+  if (nextMission()) return null;   // 還有區域可以出擊：照常報告那一區就好
+  const from = missionSealedHint(); if (!from || missionState.briefed.includes(sealedBriefKey(from)) || !sealedBriefLines().length) return null;
+  return { from, areas: MISSIONS.filter(m => missionSealedBy(m) === from) };
+}
+function briefListenSealed() {
+  const it = sealedBriefPending(); if (!it) { briefSay([]); return; }
+  missionState.briefed.push(sealedBriefKey(it.from)); saveMissions();
+  const area = it.areas.map(missionName).join('、'), fill = t => t.replace(/\{from\}/g, it.from.name).replace(/\{area\}/g, area);
+  briefSay(sealedBriefLines().map(fill));
+}
+const briefAnything = () => !!briefPending() || !!sealedBriefPending() || bossBountyReady() || sideReportReady();
 const missionBriefReady = actor => isBriefer(actor) && briefAnything();
 // 頭上打「！」、回應變中心時走過來報告的那一位：通訊員本人；他住院時改成諾亞（諾亞不在才找離作戰桌最近的其他人）
 const brieferNpc = () => {
@@ -207,6 +223,7 @@ function briefNextItem() {
     const z = zoneRewardsPending()[0]; if (z) return { kind: 'zone', r: z };
   }
   const m = briefPending(); if (m) return { kind: 'main', m };
+  if (sealedBriefPending()) return { kind: 'sealed' };   // 入口還封著的提醒（主線的一部分，排在支線前面）
   if (sideReportReady()) {
     const done = typeof questReadyList === 'function' ? questReadyList()[0] : null; if (done) return { kind: 'sideDone', q: done };
     const fresh = typeof questsToDispatch === 'function' ? questsToDispatch()[0] : null; if (fresh) return { kind: 'sideNew', q: fresh };
@@ -225,6 +242,7 @@ function briefAskLine() {
   const go = (label, kind, pick) => [{ label, kind, pick }, later];
   if (it.kind === 'bounty') return { text: call + '討伐' + it.r.name + '的特別獎金撥下來了，要現在領取嗎？', choices: go('領取獎勵', 'main', () => briefSay(payOneReward('bounty', it.r))) };
   if (it.kind === 'zone') return { text: call + (it.r.id === 'all' ? it.r.name + '的過關獎勵' : '控制' + it.r.name + '的獎勵') + '撥下來了，要現在領取嗎？', choices: go('領取獎勵', 'main', () => briefSay(payOneReward('zone', it.r))) };
+  if (it.kind === 'sealed') return { text: call + '主要任務那邊有點狀況，要聽我說明嗎？', choices: go('聽取主要任務', 'main', briefListenSealed) };
   if (it.kind === 'main') return { text: call + '應變中心下達了新的主要任務，要聽我報告嗎？', choices: go('聽取主要任務', 'main', briefListenMain) };
   if (it.kind === 'sideDone') return { text: call + '支線「' + it.q.name + '」有結果了，要聽我回報嗎？', choices: go('聽取支線回報', 'side', () => briefSay(questReportOne(it.q))) };
   return { text: call + '應變中心派了新的支線指令，要聽我報告嗎？', choices: go('聽取支線指令', 'side', () => briefSay(questDispatchOne(it.q))) };
@@ -251,7 +269,8 @@ function missionHudText() {
   if (MAP_SAFE) {
     if (bossBountyReady()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽' + standInName() + '代為報告獎金' : '聽' + brieferName() + '報告獎金');
     const m = nextMission();
-    if (!briefPending() && sideReportReady()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽' + standInName() + '代為報告支線' : '聽' + brieferName() + '報告支線');
+    if (!briefPending() && !sealedBriefPending() && sideReportReady()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽' + standInName() + '代為報告支線' : '聽' + brieferName() + '報告支線');
+    if (!m && sealedBriefPending()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽' + standInName() + '代為報告主要任務' : '聽' + brieferName() + '報告主要任務');
     if (!m) { const g = missionSealedHint(); return g ? '目前任務：用異質鑰匙解封捷運入口｜' + g.name : '目前任務：Y 區已全部控制'; }   // 還有封著的入口擋住下一區：不能說全部控制
     if (briefPending()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽' + standInName() + '代為報告下一個任務' : '聽' + brieferName() + '報告下一個任務');
     if (!m.map) return '目前任務：等待「' + m.name + '」的情報';
@@ -334,7 +353,7 @@ function drawMissionMarks(ctx) {
     ctx.restore();
   };
   const ash = brieferNpc();
-  if (ash && briefAnything()) { const sideOnly = !briefPending() && !bossBountyReady(); mark(ash.x, ash.y - 70 + bob, sideOnly ? '📋' : '！', sideOnly ? '#8ee08a' : '#ffd479'); }   // 只剩支線：綠色📋；主線、獎金：黃色！
+  if (ash && briefAnything()) { const sideOnly = !briefPending() && !sealedBriefPending() && !bossBountyReady(); mark(ash.x, ash.y - 70 + bob, sideOnly ? '📋' : '！', sideOnly ? '#8ee08a' : '#ffd479'); }   // 只剩支線：綠色📋；主線、獎金：黃色！
   else if (((nextMission() && nextMission().map) || missionSealedHint()) && !missionTableNear()) { const t = missionTablePos(); mark(t.x, t.top + 11 + bob, '作戰', '#ffd479', 6); }   // 往下 15px（原本 t.top - 4）、加上向下的小三角形
 }
 
@@ -387,7 +406,7 @@ function sortieTo(m) {
 // 基地裡隊員的台詞都是對部隊長（溫特）說的，所以艾德林只留到聽完報告；沒有要報告的話，一回來就是溫特（js/game.js 的 syncPlayerCharacter）。
 // 以後補了「艾德林帶隊時」的基地台詞，再改成可以用艾德林在基地走動。
 // （支線不算：支線要按按鈕才聽，換回溫特之後再由艾德林報告，不然玩家沒按按鈕就一直換不回溫特）
-const leaderWaitingBrief = () => typeof PLAYER_CHARACTER !== 'undefined' && PLAYER_CHARACTER !== 'winter' && onBaseMap() && (!!briefPending() || bossBountyReady());
+const leaderWaitingBrief = () => typeof PLAYER_CHARACTER !== 'undefined' && PLAYER_CHARACTER !== 'winter' && onBaseMap() && (!!briefPending() || !!sealedBriefPending() || bossBountyReady());
 function afterLeaderBrief(actor) {
   if (PLAYER_CHARACTER === 'winter' || !actor || actorId(actor) !== 'winter' || !onBaseMap() || leaderWaitingBrief()) return;
   setActiveSquad('winter');
