@@ -33,22 +33,23 @@ const GUIDE_SKILL_LAYOUT = SKILL_LAYOUT.filter(n => !GUIDE_SKILL_DROP.includes(n
 const isGuideTree = type => !!(typeof TYPES !== 'undefined' && TYPES[type] && TYPES[type].guide);
 // ---- 球球（搜救犬）的技能樹：只有 5 格 ----
 //   🐾 嗅覺（一開始就會：找地上的東西叼給溫特）
-//   → 👃 搜尋範圍加大、💨 移動速度加快（兩條都接在嗅覺後面）
+//   → 🦴 一趟叼好幾樣、🎁 叼回更多（兩條都接在嗅覺後面；2026-12-13 取代原本的「靈敏鼻子：搜尋範圍加大」「飛奔：移動速度加快」）
 //   → 🔍 找到隱藏的物品（先學上面其中一個）→ 🕳️ 找到隱藏的地道、隱藏區的牆、裂縫牆
-//   效果寫在 js/rescue-dog.js（dogSearchCells、dogSpeedMul、dogFindsHidden、dogFindsTunnels）；數字在下面的 DOG_SKILL
+//   效果寫在 js/rescue-dog.js（dogCarryMax、dogBonusQty、dogFindsHidden、dogFindsTunnels）；數字在下面的 DOG_SKILL
 const isDogTree = type => type === 'ball';
 const DOG_SKILL_LAYOUT = [
   { id: 'trait-1', group: 'trait', req: null, tag: '嗅覺' },
-  { id: 'a-1', group: 'a', req: 'trait-1', tag: '搜尋' },
-  { id: 'b-1', group: 'b', req: 'trait-1', tag: '敏捷' },
+  { id: 'a-1', group: 'a', req: 'trait-1', tag: '多叼' },
+  { id: 'b-1', group: 'b', req: 'trait-1', tag: '加量' },
   { id: 'core-1', group: 'core', req: null, reqAny: ['a-1', 'b-1'], tag: '搜救技能' },
   { id: 'ult', group: 'ult', req: 'core-1', tag: '終極搜救技能' },
 ];
-const DOG_SKILL = { searchMul: 1.6, speedMul: 1.35 };   // 搜尋範圍 ×1.6、移動速度 ×1.35
+// carryMax：學了「一口叼好幾樣」一趟最多叼幾樣才回來；bonusQty：學了「叼回更多」每樣變成幾個（隨機挑最小～最大之間）
+const DOG_SKILL = { carryMax: 3, bonusQty: [2, 3] };
 const DOG_SKILL_TEXTS = {
   'trait-1': { name: '嗅覺', icon: 'images/ui/skills/ball/scent.png', cost: 0, desc: '球球會自己找附近地上的東西（異質碎片、拾取亮點、怪物掉的道具），叼回來給隊長。', effect: '初始技能' },
-  'a-1': { name: '靈敏鼻子', icon: 'images/ui/skills/ball/keen-nose.png', cost: 40, desc: '鼻子更靈，聞得到更遠的東西。', effect: '搜尋物品的範圍 ×1.6' },
-  'b-1': { name: '飛奔', icon: 'images/ui/skills/ball/sprint.png', cost: 40, desc: '跑得更快，跟隊伍、去撿東西都更快。', effect: '移動速度 ×1.35' },
+  'a-1': { name: '一口叼好幾樣', icon: 'images/ui/skills/ball/keen-nose.png', cost: 40, desc: '撿到東西不急著跑回來，先把附近的也一起叼著，再一次交給隊長。', effect: '一趟最多叼 ' + DOG_SKILL.carryMax + ' 樣再回來' },
+  'b-1': { name: '叼回更多', icon: 'images/ui/skills/ball/sprint.png', cost: 40, desc: '球球很會找，原本只撿到 1 個的地方，總能多翻出幾個一起叼回來。', effect: '叼回來的道具、異質碎片變成 ' + DOG_SKILL.bonusQty.join('～') + ' 倍（裝備不算）' },
   'core-1': { name: '尋寶犬', icon: 'images/ui/skills/ball/treasure-search.png', cost: 80, desc: '找得到沒有光點、藏在地上的隱藏物品，叼回來給隊長。', effect: '可以撿到隱藏的物品' },
   'ult': { name: '密道搜索', icon: 'images/ui/skills/ball/secret-passage.png', cost: 150, desc: '聞得出藏起來的地道、牆後面的隱藏區域、牆上的裂縫：走到那裡坐下汪汪叫，地道就會出現、可以進去；找到的牆會被標出來，用爆炸就能炸開。', effect: '可以找到隱藏的地道、隱藏區的牆、裂縫牆' },
 };

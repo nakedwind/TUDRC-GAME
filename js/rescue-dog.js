@@ -5,8 +5,15 @@
 const DOG_PICKUP = { searchCells: 16, leashCells: 16, reach: 30, speed: 170, interval: .65, scanInterval: .4, timeout: 8 };   // searchCells：找地上東西的範圍；leashCells：離領犬員多遠以內的才去撿（要跟 searchCells 一樣大，不然遠的撿不到）；speed：去撿東西、叼給嚮導時跑多快（平常跟著走是 110）
 // ---- 球球的技能（T-Pad「Y102隊員」→ 球球的技能樹；js/skills.js 的 DOG_SKILL_LAYOUT）----
 const dogSkill = id => typeof hasSkill === 'function' && hasSkill('ball', id);
-const dogSearchCells = () => DOG_PICKUP.searchCells * (dogSkill('a-1') ? DOG_SKILL.searchMul : 1);   // 👃 搜尋範圍加大（牽繩距離跟著變大）
-const dogSpeedMul = () => dogSkill('b-1') ? DOG_SKILL.speedMul : 1;                                    // 💨 移動速度加快
+// 2026-12-13：原本的「靈敏鼻子（搜尋範圍加大）」「飛奔（移動速度加快）」換成下面兩個，搜尋範圍、速度固定不變
+const dogSearchCells = () => DOG_PICKUP.searchCells;
+const dogSpeedMul = () => 1;
+const dogCarryMax = () => dogSkill('a-1') ? DOG_SKILL.carryMax : 1;   // 🦴 一口叼好幾樣：一趟最多叼幾樣才回來
+const dogBonusQty = () => { if (!dogSkill('b-1')) return 1; const [lo, hi] = DOG_SKILL.bonusQty; return lo + Math.floor(Math.random() * (hi - lo + 1)); };   // 🎁 叼回更多：每樣變成幾個
+// 嘴裡叼著的全部東西（第一樣是 dog.carryItem，學了「一口叼好幾樣」之後多叼的放在 dog.carryMore）
+const dogCarried = dog => dog.carryItem ? [dog.carryItem, ...(dog.carryMore || [])] : [];
+// 還要不要再去多叼一樣：學了技能、叼的是要給溫特的（給嚮導的急救包、杏仁水照舊一次送一個）、還沒叼滿、附近還找得到
+const dogWantsMore = dog => { const c = dog.carryItem; return !!c && c.to === 'player' && !c.gatherDone && dogCarried(dog).length < dogCarryMax(); };
 const dogFindsHidden = () => dogSkill('core-1');                                                      // 🔍 撿得到隱藏的物品（沒有光點的）
 const dogFindsTunnels = () => dogSkill('ult');                                                        // 🕳️ 找得到隱藏的地道、隱藏區的牆、裂縫牆
 
@@ -36,9 +43,9 @@ function dogPickupApproach(dog, position) {
   return null;
 }
 function findDogPickup(dog, anchor) {
-  const candidates = [];
+  const candidates = [], forPlayer = !!dog.carryItem;   // 已經叼著東西（一口叼好幾樣）：只多撿要給溫特的，不撿要給嚮導的
   for (const shard of G.oreShards || []) if (!shard.picked && shard.z <= 0 && shard.t >= SHARD.delay) candidates.push({ kind: 'shard', shard });
-  for (const prop of storagePropEntries()) if (isPickupProp(prop) && !(prop.hidden && !dogFindsHidden()) && (prop.kind !== 'ground-item' || groundItemGuide(prop.drop.id, prop))) candidates.push({ kind: 'prop', prop });   // 溫特放在地上的：只撿嚮導用得到、還沒帶滿的（js/ground-items.js）
+  for (const prop of storagePropEntries()) if (isPickupProp(prop) && !(prop.hidden && !dogFindsHidden()) && (prop.kind !== 'ground-item' || (!forPlayer && groundItemGuide(prop.drop.id, prop)))) candidates.push({ kind: 'prop', prop });   // 溫特放在地上的：只撿嚮導用得到、還沒帶滿的（js/ground-items.js）
   const nearby = candidates.filter(target => {
     const pos = dogPickupPosition(target);
     const ignored = (dog.pickupIgnored || []).some(entry => entry.key === (target.shard || target.prop.drop || target.prop.token));
@@ -68,12 +75,15 @@ function updateRescueDogPickup(dog, anchor, dt) {
   dog.pickupCooldown = Math.max(0, (dog.pickupCooldown || 0) - dt);
   dog.pickupScan = Math.max(0, (dog.pickupScan || 0) - dt);
   dog.pickupIgnored = (dog.pickupIgnored || []).filter(entry => (entry.remaining -= dt) > 0);
-  if (dog.carryItem) return dogCarryStep(dog, dt);   // 嘴裡叼著要給嚮導的東西：先送過去（不受牽繩距離限制）
+  if (dog.carryItem && !dogWantsMore(dog)) return dogCarryStep(dog, dt);   // 嘴裡叼著東西：先送過去（不受牽繩距離限制）
+  const gathering = !!dog.carryItem;   // 一口叼好幾樣：叼著東西，繼續找附近的
+  if (gathering && (dog.carryItem.gatherT = (dog.carryItem.gatherT || 0) + dt) > DOG_PICKUP.timeout) { dog.carryItem.gatherDone = true; clearDogPickup(dog); return true; }   // 找太久：先送回去
   if (Math.hypot(dog.x - anchor.x, dog.y - anchor.y) > dogSearchCells() * CELL) {
     if (dog.pickupTarget) clearDogPickup(dog);
+    if (gathering) { dog.carryItem.gatherDone = true; return true; }   // 跑太遠了：先把叼著的送回去
     return false;
   }
-  if (dog.pickupCooldown > 0) return false;
+  if (!gathering && dog.pickupCooldown > 0) return false;
   let target = dog.pickupTarget;
   if (target) {
     const pos = dogPickupPosition(target);
@@ -87,6 +97,7 @@ function updateRescueDogPickup(dog, anchor, dt) {
   if (!target && dog.pickupScan <= 0) {
     dog.pickupScan = DOG_PICKUP.scanInterval;
     dog.pickupTarget = target = findDogPickup(dog, anchor);
+    if (!target && gathering) { dog.carryItem.gatherDone = true; return true; }   // 附近沒有了：把叼著的送回去
     if (target) { dog.navPath = target.approach.path; dog.navGoal = cellAt(target.approach.x, target.approach.y).join(','); dog.navTimer = .75; }
   }
   if (!target) return false;
@@ -95,7 +106,8 @@ function updateRescueDogPickup(dog, anchor, dt) {
     const carry = dogTakePickup(dog, target);
     clearDogPickup(dog);
     if (!carry) { ignoreDogPickup(dog, target); return true; }   // 撿不起來（例如溫特已達持有上限）：先不要再去撿這個
-    dog.carryItem = { ...carry, age: 0 };
+    if (gathering) (dog.carryMore = dog.carryMore || []).push(carry);   // 一口叼好幾樣：多叼一樣
+    else { dog.carryItem = { ...carry, age: 0 }; dog.carryMore = []; }
     if (typeof sfxAt === 'function') sfxAt('pop', dog.x, dog.y, .5, 'dog-carry');
     return true;
   }
@@ -139,8 +151,8 @@ function dogCarryStep(dog, dt) {
   } else who = G.player && G.player.hp > 0 ? G.player : null;
   if (!who || c.age > DOG_PICKUP.timeout * 2.5) { dogDropCarry(dog); return false; }
   if (Math.hypot(dog.x - who.x, dog.y - who.y) < CELL * 1.1) {
-    if (c.to === 'guide') giveGuideItem(who, c.id); else dogGivePlayer(dog, c);
-    dog.carryItem = null; clearDogPickup(dog); dog.pickupCooldown = DOG_PICKUP.interval;
+    if (c.to === 'guide') giveGuideItem(who, c.id); else for (const one of dogCarried(dog)) dogGivePlayer(dog, one);   // 一口叼好幾樣：叼著的一起交出去
+    dog.carryItem = null; dog.carryMore = []; clearDogPickup(dog); dog.pickupCooldown = DOG_PICKUP.interval;
     return true;
   }
   moveSentryWithPath(dog, who.x, who.y, DOG_PICKUP.speed * dogSpeedMul(), dt);
@@ -148,25 +160,33 @@ function dogCarryStep(dog, dt) {
   return true;
 }
 // 走到溫特旁邊：交給溫特（拿不下的放在溫特腳邊，自己走過去撿）
+// 🎁 叼回更多：道具、碎片變成 2～3 倍（dogBonusQty）；裝備只有一件，不會變多
 function dogGivePlayer(dog, c) {
-  const p = G.player;
+  const p = G.player, n = c.equip ? 1 : dogBonusQty();
+  if (n > 1) flash('🐾 ×' + n, dog.x, dog.y - 34, '#ffd479', 1.4);
   if (c.shard) {
-    earnCrystals(c.shard.value); showPickupToast(c.shard.value);
-    flash('+' + c.shard.value, p.x, p.y - 50, '#d69bff', .9); SFX.play('crystalGet', .7, 'shard-pickup');
+    const value = c.shard.value * n;
+    earnCrystals(value); showPickupToast(value);
+    flash('+' + value, p.x, p.y - 50, '#d69bff', .9); SFX.play('crystalGet', .7, 'shard-pickup');
   } else if (c.equip) {
     if (grantEquipment(c.equip, '球球叼來了')) sfx('itemPickup');
-  } else if (supplyGain(c.id, 1)) {
-    sfx('itemPickup'); showItemPickupNotice(c.id, 1);
-  } else { (G.groundItems = G.groundItems || []).push({ id: c.id, qty: 1, x: p.x, y: p.y + 6 }); }
+  } else {
+    const got = supplyGain(c.id, n);   // 拿不下的放在溫特腳邊
+    if (got) { sfx('itemPickup'); showItemPickupNotice(c.id, got); }
+    if (got < n) (G.groundItems = G.groundItems || []).push({ id: c.id, qty: n - got, x: p.x, y: p.y + 6 });
+  }
   updateHUD(); saveGame();
 }
 // 送不出去：放在球球腳邊
 function dogDropCarry(dog) {
-  const c = dog.carryItem, x = dog.x, y = dog.y + 4;
+  const all = dogCarried(dog), x = dog.x, y = dog.y + 4;
+  for (const c of all) dogDropOne(c, x, y);
+  dog.carryItem = null; dog.carryMore = []; clearDogPickup(dog); dog.pickupCooldown = DOG_PICKUP.interval;
+}
+function dogDropOne(c, x, y) {
   if (c.shard) (G.oreShards = G.oreShards || []).push({ x, y, z: 0, vx: 0, vy: 0, vz: 0, value: c.shard.value, rare: c.shard.rare, t: SHARD.delay, spin: Math.random() * 6 });
   else if (c.equip) (G.equipmentDrops = G.equipmentDrops || []).push({ id: c.equip, x, y });
   else (G.groundItems = G.groundItems || []).push({ id: c.id, qty: 1, x, y });
-  dog.carryItem = null; clearDogPickup(dog); dog.pickupCooldown = DOG_PICKUP.interval;
 }
 
 // ---- 球球跟誰：右鍵點球球、或點左邊隊員欄球球的頭像，選要跟哪位隊員或溫特 ----
