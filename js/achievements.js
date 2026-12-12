@@ -63,7 +63,7 @@ const achieveHas = (set, keys) => { const got = new Set(achieveData.sets[set] ||
 const achieveBaseMaps = () => (typeof BASE_MAPS !== 'undefined' ? BASE_MAPS : []);
 // 「說到坐到」要坐過哪幾張地圖的椅子（地圖名稱）；空的＝基地全部地圖的椅子都要坐過
 const ACHIEVE_CHAIR_MAPS = [];
-// 座位編號：地圖 id:素材 id@格子（跟 js/game.js 的 mapSeats 一樣；床不算椅子）
+// 座位編號：地圖 id:素材 id@格子（跟 js/sit.js 的 mapSeats 一樣；床不算椅子）
 function achieveAllChairKeys() {
   const out = new Set();
   for (const m of achieveBaseMaps().filter(m => !ACHIEVE_CHAIR_MAPS.length || ACHIEVE_CHAIR_MAPS.includes(String(m.name || '').trim()))) {
@@ -95,7 +95,7 @@ function achieveAllWear(accId) {
 }
 
 // ---- 遊戲各處呼叫的地方（計算都寫在這裡，其他檔案只多一行呼叫）----
-// 坐下、躺下（js/game.js 的 toggleSit）
+// 坐下、躺下（js/sit.js 的 toggleSit）
 function achieveOnSit(seat) {
   if (!seat || typeof MAP_SAFE === 'undefined' || !MAP_SAFE || !MAP) return;
   if (seat.bed) {
@@ -105,7 +105,7 @@ function achieveOnSit(seat) {
   }
   if (seat.key) achieveRemember('chairs', MAP.id + ':' + seat.key, 'allChairs');
 }
-// 換地圖（js/game.js 的 enterPortal）：kind＝'stair' 樓梯、'elevator' 電梯
+// 換地圖（js/portals.js 的 enterPortal）：kind＝'stair' 樓梯、'elevator' 電梯
 function achieveOnTravel(kind) {
   if (kind === 'stair') { addStat('stairFloors'); achieveData.stats.elevatorRun = 0; saveAchievements(); }
   else if (kind === 'elevator') { achieveData.stats.elevatorRun = (achieveData.stats.elevatorRun || 0) + 1; saveAchievements(); achieveMax('elevatorStreak', achieveData.stats.elevatorRun); }

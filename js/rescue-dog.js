@@ -221,7 +221,7 @@ const DOG_TUNNEL = { barkTime: 2.2, barkEvery: .75, scanInterval: .6 };   // 叫
 const tunnelsFound = (() => { try { return new Set(JSON.parse(localStorage.getItem(TUNNEL_FOUND_KEY) || '[]')); } catch (_) { return new Set(); } })();
 const tunnelKey = pt => (MAP && (MAP.id || MAP_INDEX)) + '|' + pt.c + ',' + pt.r;
 function tunnelFound(pt) { return tunnelsFound.has(tunnelKey(pt)); }
-// 這個出入口現在能不能用：一般出入口都可以；隱藏地道要先被球球找到（js/game.js 的 portalNearPlayer、T-Pad 地圖用）
+// 這個出入口現在能不能用：一般出入口都可以；隱藏地道要先被球球找到（js/portals.js 的 portalNearPlayer、T-Pad 地圖用）
 function portalUsable(pt) { return !pt.hidden || tunnelFound(pt); }
 function revealTunnel(pt, dog) {
   tunnelsFound.add(tunnelKey(pt));

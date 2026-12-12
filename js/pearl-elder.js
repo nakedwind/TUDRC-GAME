@@ -695,7 +695,7 @@ function bigPearlPlayerPush(p, nx, ny, ux, uy) {
   }
   return pushing;
 }
-// ---- 溫特開槍：大珍珠也能瞄準，打中就往子彈的方向推（game.js 的 updatePlayerAttack 呼叫）----
+// ---- 溫特開槍：大珍珠也能瞄準，打中就往子彈的方向推（player-attack.js 的 updatePlayerAttack 呼叫）----
 // 回傳 { x, y, bigPearlRef, d, onBody } 或 null；bestD、bestOnBody＝目前選到的怪物
 const bigPearlBody = bp => ({ x: bp.x, y: bp.y - bp.r * .6 });   // 畫面上球心的位置（地上的圓往上抬）
 function bigPearlShotTarget(p, aim, aimAng, bestD, bestOnBody) {

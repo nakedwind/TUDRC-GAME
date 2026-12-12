@@ -403,7 +403,7 @@ function drawAcidWarnings(ctx) {
     if (a <= 0) continue;
     const pulse = .5 + .5 * Math.sin(now * 5 + p.x * .05);
     ctx.globalAlpha = a;
-    const ry = p.r * ACID_SQUASH;   // 貼地的橢圓，跟扣血範圍一樣（js/game.js 的 acidPoolDist）
+    const ry = p.r * ACID_SQUASH;   // 貼地的橢圓，跟扣血範圍一樣（js/ground-menu.js 的 acidPoolDist）
     ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1, ACID_SQUASH);   // 漸層跟著壓扁
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, p.r);   // 中間淡、靠邊緣越亮
     // 顏色 #180061（深靛紫）

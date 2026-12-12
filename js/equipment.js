@@ -146,7 +146,7 @@ const squadAcidMul = t => { const v = t && squadEquipLv(t.type, 'mask'); return 
 const equipSootheMul = (guide, sentry) => 1 + braceletBoost(guide) + braceletBoost(sentry);
 // 戰術手套：溫特的攻擊力（手槍、特殊子彈；艾德林帶隊時不算溫特的裝備）
 const equipAtkMul = () => { if (leaderSpec()) return 1; const v = equipLv('gloves'); return v && v.atk ? 1 + v.atk : 1; };
-// 戰術瞄準鏡：溫特的手槍射程多幾格（js/game.js 的 playerGun；艾德林帶隊時不算溫特的裝備）
+// 戰術瞄準鏡：溫特的手槍射程多幾格（js/player-attack.js 的 playerGun；艾德林帶隊時不算溫特的裝備）
 const equipRangeAdd = () => { if (leaderSpec()) return 0; const v = equipLv('scope'); return (v && v.winterRange) || 0; };
 // 急救腰包：溫特每秒回復的 HP（js/game.js 的 updatePlayer）
 const equipHpRegen = () => { if (leaderSpec()) return 0; const v = equipLv('pouch'); return (v && v.hpRegen) || 0; };
@@ -1182,7 +1182,7 @@ function closeWorkshop(silent = false) {
   if (!silent) sfx('switch');
 }
 window.addEventListener('keydown', e => { if (workshopOpen && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeWorkshop(); } }, true);
-// 和諾亞對話時，對話框多四個選項：製作裝備、升級裝備、彈藥、開發建築物（.dialogue-ws，game.js 的 openDialogue／closeDialogue 呼叫）
+// 和諾亞對話時，對話框多四個選項：製作裝備、升級裝備、彈藥、開發建築物（.dialogue-ws，dialogue.js 的 openDialogue／closeDialogue 呼叫）
 function onDialogueOpenedWorkshop(actor) {
   for (const btn of document.querySelectorAll('.dialogue-ws')) btn.classList.toggle('hidden', !(actor && actor.id === 'noah' && MAP_SAFE));
   if (actor && actor.id === 'noah' && MAP_SAFE && typeof wsTutorialMaybeStart === 'function') wsTutorialMaybeStart();   // 第一次跟諾亞說話：開發工坊新手教學（js/workshop-tutorial.js）

@@ -85,7 +85,7 @@ function drawBulletV2(ctx, f) {   // render.js 的 f.bullet 呼叫
 }
 
 // ---------- 柯林突擊連刺 ----------
-function colynStabV2(x1, y1, x2, y2, color, last) {   // game.js 的 colynStabStep 呼叫
+function colynStabV2(x1, y1, x2, y2, color, last) {   // player-attack.js 的 colynStabStep 呼叫
   const L = mfxList(), c = mfxHex(color), ang = Math.atan2(y2 - y1, x2 - x1);
   L.stabs.push({ x1, y1, x2: x2 + Math.cos(ang) * (last ? 18 : 10), y2: y2 + Math.sin(ang) * (last ? 18 : 10), c, t: 0, life: last ? .22 : .15, w: last ? 7 : 4.5 });
   L.flashes.push({ x: x2, y: y2, r: last ? 22 : 13, c, t: 0, life: last ? .16 : .1 });

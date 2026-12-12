@@ -749,7 +749,7 @@ function lqShieldCore() {
     if (now > (G.lqShieldNoteAt || 0)) { G.lqShieldNoteAt = now + 2500; flash('核心護盾', core.x, core.y - CORE.h - 14, '#d9f5b8'); }   // 偶爾提示一下（不說護盾跟她有關）
   }
 }
-// ---- 溫特開槍打吊著核心的藤蔓（js/game.js 的 updatePlayerAttack 呼叫）----
+// ---- 溫特開槍打吊著核心的藤蔓（js/player-attack.js 的 updatePlayerAttack 呼叫）----
 // 游標點在吊著的核心、或核心上面那一段藤蔓上，在槍的射程內、看得到：這一槍打藤蔓
 function loofahCoreShotTarget(aim) {
   const p = G && G.player; if (!p) return null;

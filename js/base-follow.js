@@ -37,7 +37,7 @@ function baseFollowStep(t) {
   baseFollow.off[t.type] = t.mode !== 'free';
   if (baseFollow.came[t.type] && G.player) { baseFollow.came[t.type] = false; placeGuestNearPlayer(t, 0); t.inviteJoined = false; }   // 溫特已經站到這張地圖的門口了
 }
-// 換地圖時溫特一站到門口就呼叫（js/game.js 的 enterPortal，畫第一幀之前）：跟過來的雷德、被邀請吃飯的人馬上放到溫特旁邊
+// 換地圖時溫特一站到門口就呼叫（js/portals.js 的 enterPortal，畫第一幀之前）：跟過來的雷德、被邀請吃飯的人馬上放到溫特旁邊
 // 不然過場淡入時會先在平常出生的地方出現，等遊戲開始動才瞬移到溫特身邊
 function placeArrivedFollowers(byElevator) {   // byElevator：溫特搭電梯來的＝雷德一起搭，電梯門一開就跟溫特一起站在電梯前（不會等電梯關了才突然冒出來）
   if (!G.player || !MAP) return;

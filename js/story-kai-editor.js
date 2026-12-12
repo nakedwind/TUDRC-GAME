@@ -265,7 +265,7 @@ function mapDoorSpots(m) {
     const t = tileMap.get(s.id) || {}; return { stamp: s, at: [s.c + (s.ox || 0) / C + (t.w || 1) / 2, s.r + (s.oy || 0) / C + (t.h || 1) / 2] };
   });
 }
-// 「坐下」附近的椅子：算法跟遊戲一樣（js/game.js 的 mapSeats、seatNearPlayer），回傳座位的格子座標和面向；床不算
+// 「坐下」附近的椅子：算法跟遊戲一樣（js/sit.js 的 mapSeats、seatNearPlayer），回傳座位的格子座標和面向；床不算
 const SIT_RADIUS = 28 / C;   // data/balance.js 的 SIT.radius
 function nearSeat(m, p, taken) {
   let best = null, bd = SIT_RADIUS, bSeat = Infinity;

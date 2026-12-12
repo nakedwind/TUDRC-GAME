@@ -53,7 +53,7 @@ function stopPortraitBust() {
   const pic = document.getElementById('dialoguePortrait'); if (pic) pic.style.clipPath = '';
   const box = document.getElementById('dialogueBox'); if (box) box.classList.remove('has-bust');
 }
-// 打開對話時呼叫（js/game.js 的 openDialogue）：id＝角色 id；有胸像就換上，沒有就維持小人頭像
+// 打開對話時呼叫（js/dialogue.js 的 openDialogue）：id＝角色 id；有胸像就換上，沒有就維持小人頭像
 function applyPortraitBust(id) {
   stopPortraitBust();
   const key = bustKeyOf(id), imgs = key && bustImages[key];

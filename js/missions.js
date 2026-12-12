@@ -214,7 +214,7 @@ const brieferNpc = () => {
   return subs.reduce((a, b) => Math.hypot(a.x - t.x, a.y - t.y) <= Math.hypot(b.x - t.x, b.y - t.y) ? a : b);
 };
 
-// ---- 和通訊員對話：一次只報告一件事，每件都先問、按按鈕確定了才說（game.js 的 openDialogue 呼叫）----
+// ---- 和通訊員對話：一次只報告一件事，每件都先問、按按鈕確定了才說（dialogue.js 的 openDialogue 呼叫）----
 // 順序：BOSS 特別獎金 → 區域控制獎勵 → 主線任務 → 支線回報（完成的）→ 新的支線指令（js/quests.js）。
 // 說完一件，有下一件就接著問下一件；選「等一下再說」就關掉，頭上的符號留著，下次找他說話從還沒說的那件繼續問。
 function briefNextItem() {

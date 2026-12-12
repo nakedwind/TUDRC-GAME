@@ -168,7 +168,8 @@ function renderSupplyShop() {
     const left2 = isEocVending() ? (eocVendingState()[vendingColor] || {})[item.id] || 0 : null, owned = supplyInventory.get(item.id) || 0;
     const limitTxt = [left2 != null ? (left2 ? '剩 ' + left2 + ' 個' : '售完') : '', carryMax(item) < Infinity && owned ? '持有 ' + owned + ' 個' : ''].filter(Boolean).join('・');   // 持有 0 個：不寫；放在效果下面第二行
     const have = item.bullet ? bulletCount(item.bullet) + ' 發' : owned + ' 個';   // 滑鼠移到商品上才浮出來的「背包裡有幾個」（子彈算發數），樣式 .shop-have 在 css/style.css
-    const fullTag = left2 === 0 ? '售完' : '已達上限';
+    // 買不了更多時，圖片右上角的小標籤：應變中心販賣機剩下的都在購物車裡（或賣完了）＝售完；其他都是背包放不下（js/backpack.js 的 carryRoom）
+    const fullTag = left2 != null && inCart >= left2 ? '售完' : '背包已滿';
     const effectLines = String(item.effect || '').split('・'), line2 = [...effectLines.slice(1), limitTxt].filter(Boolean).join('・');   // 效果文字有「・」（子彈：每份 1 發・持有 0 / 6）：點刪掉、後半段換到第二行   // 買滿：圖片右上角的小標籤
     return `<article class="shop-item ${item.kind} ${item.use || 'gift'}${full ? ' maxed' : ''}" data-item="${item.id}">
       ${full ? `<span class="shop-full-tag">${fullTag}</span>` : ''}

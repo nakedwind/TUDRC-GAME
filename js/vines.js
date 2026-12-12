@@ -239,7 +239,7 @@ function vineScorch(v) {
 }
 
 // ---- 倒吊藤蔓：溫特開槍打斷 ----
-// 游標點在被倒吊的隊友（或他上面那一段藤蔓）身上、在手槍射程內、看得到：這一槍打藤蔓（js/game.js 的 updatePlayerAttack 呼叫）
+// 游標點在被倒吊的隊友（或他上面那一段藤蔓）身上、在手槍射程內、看得到：這一槍打藤蔓（js/player-attack.js 的 updatePlayerAttack 呼叫）
 function vineHangShotTarget(aim) {
   const p = G && G.player; if (!p || !G.vineCaps) return null;
   for (const cap of G.vineCaps) {

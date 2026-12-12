@@ -141,7 +141,7 @@ function mergeHintSpots(spots, gap = FIRST_HINT_STYLE.merge) {
 }
 function drawFirstHints(ctx) {
   if (typeof MAP_SAFE === 'undefined' || !MAP_SAFE || !G || !G.player || G.over) return;
-  // 醫院病床：溫特在醫院躺上病床就算用過（躺床是 js/game.js 的 toggleSit，這裡每幀看一下就好）
+  // 醫院病床：溫特在醫院躺上病床就算用過（躺床是 js/sit.js 的 toggleSit，這裡每幀看一下就好）
   if (!firstHintSeen[firstHintKeyOf('hospital')] && G.player.sitting && G.player.sitting.bed && typeof onHospitalMap === 'function' && onHospitalMap()) firstHintDone('hospital');
   const ids = Object.keys(FIRST_HINTS).filter(id => firstHintAlways(id) || !firstHintSeen[firstHintKeyOf(id)]);
   if (!ids.length) return;

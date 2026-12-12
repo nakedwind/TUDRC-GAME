@@ -63,9 +63,9 @@ function mealInviteAte(a) {   // 吃完一盤（js/meal.js 的 updateMeal 呼叫
   try { localStorage.setItem(MEAL_INVITE_CD_KEY, JSON.stringify(mealAteAt)); } catch (_) {}
 }
 // 對話框右邊要不要出現「一起去吃飯」這個選項：在基地裡、可以邀請（或已經邀請了，可以取消）的人才有
-// （js/game.js 的 canTalk 也問這裡：沒有台詞、但可以邀請吃飯的人，靠近一樣能按空白鍵打開對話框）
+// （js/dialogue.js 的 canTalk 也問這裡：沒有台詞、但可以邀請吃飯的人，靠近一樣能按空白鍵打開對話框）
 const mealInviteOffered = a => !!(a && MAP_SAFE && (mealGuest(a) || canMealInvite(a)));
-// 打開對話框時（js/game.js 的 openDialogue 呼叫）：設定「一起去吃飯」按鈕的字、要不要顯示
+// 打開對話框時（js/dialogue.js 的 openDialogue 呼叫）：設定「一起去吃飯」按鈕的字、要不要顯示
 function onDialogueOpenedMealInvite(a) {
   const b = document.getElementById('dialogueMealInvite'); if (!b) return;
   const show = mealInviteOffered(a);
@@ -128,7 +128,7 @@ function homeExit(a, homeName) {
       for (const pt of (m && m.portals) || []) if (!pt.hidden && !pt.locked && !pt.elevator && !first.has(pt.to) && pt.to !== MAP.id) { first.set(pt.to, first.get(queue[i])); queue.push(pt.to); }
     }
     if (first.has(goal.id)) return near(doors.filter(d => d.to === first.get(goal.id)));
-    const lift = (MAP.stamps || []).find(s => typeof isElevatorStamp === 'function' && isElevatorStamp(s));   // 要搭電梯：走到電梯門口（跟 js/game.js 的 enterPortal 出電梯的位置一樣）
+    const lift = (MAP.stamps || []).find(s => typeof isElevatorStamp === 'function' && isElevatorStamp(s));   // 要搭電梯：走到電梯門口（跟 js/portals.js 的 enterPortal 出電梯的位置一樣）
     if (lift) return { x: OX + (lift.c + 1.5) * CELL + (lift.ox || 0), y: OY + (lift.r + 3.5) * CELL + (lift.oy || 0) };
   }
   return near(doors);

@@ -22,7 +22,7 @@ const CAMP_BED = {
   cooldown: 60,         // 躺滿起床後，幾秒內不會再去躺（躺到一半被打斷不算）
   popEvery: 1,          // 隊員躺著回血：每幾秒在頭旁跳一次「+數字 HP」（照這段時間實際補了多少；滿血不跳）
 };
-// 這張地圖上的行軍床座位（js/game.js 的 mapSeats 裡，位置對得上行軍床素材的那幾個）
+// 這張地圖上的行軍床座位（js/sit.js 的 mapSeats 裡，位置對得上行軍床素材的那幾個）
 let campBedCache = { map: null, list: [] };
 function campBedSeats() {
   if (campBedCache.map === MAP && campBedCache.seats === mapSeats()) return campBedCache.list;

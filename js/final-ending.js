@@ -333,7 +333,7 @@ function feLoop(now) {
   FE.raf = requestAnimationFrame(feLoop);
 }
 // ---- 溫特走路的腳步聲：跟遊戲一樣循環播（安全場景那個 footsteps02），停下來、坐下就停；按住 Shift 跑步時播快一點 ----
-// 音量跟著設定裡的音效音量＋音效編輯器「footsteps」的倍率（跟 js/game.js 的 updateFootsteps 一樣）
+// 音量跟著設定裡的音效音量＋音效編輯器「footsteps」的倍率（跟 js/footsteps.js 的 updateFootsteps 一樣）
 function feFootStep() {
   const p = FE.p, walking = !!(p && p.moving && !p.seat && !FE.finishing);
   if (!FE.foot) { if (!walking) return; FE.foot = new Audio('Sound effects/環境/腳步/footsteps02.mp3'); FE.foot.loop = true; }

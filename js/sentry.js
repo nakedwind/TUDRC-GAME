@@ -494,7 +494,7 @@ function sentryCellWalkable(c, r, ignoreFire = false, allowDark = false) {
   const [x, y] = lane || center(c, r);
   if (sentryBlocked(x, y)) return false;
   if (!ignoreFire && typeof oilFireAt === 'function' && oilFireAt(x, y, 6, sentryFireWalker)   // 燒著的火海：找路時繞開（js/oil-barrels.js）；只看同一層的火
-      && !(typeof sentryFireTrait === 'function' && sentryFireTrait(sentryFireWalker))) return false;   // 希奧妮、雷德不繞（js/game.js 的 SENTRY_FIRE_TRAITS）
+      && !(typeof sentryFireTrait === 'function' && sentryFireTrait(sentryFireWalker))) return false;   // 希奧妮、雷德不繞（js/ground-menu.js 的 SENTRY_FIRE_TRAITS）
   if (!ignoreFire && typeof acidHazardAt === 'function' && acidHazardAt(sentryFireWalker, x, y, 6)) return false;   // 腐蝕池、吐酸史萊姆的酸液：找路時也繞開（js/game.js）
   if (!allowDark && !personnelInLight(x, y)) return false;
   return true;
@@ -1110,7 +1110,7 @@ function updateSentryMain(t, dt) {
     // 站在打開的門裡（門口只有一格寬）：就算已經在身邊也不要停在門裡，再往跟隨的人靠近一點、走出門口（不然會把後面的人堵住）
     const inDoorway = (typeof mapDoors !== 'undefined' && mapDoors.some(d => d.open && d.cells.includes(cellAt(t.x, t.y).join(','))))
       || (!!doorLanePoint(...cellAt(t.x, t.y)) && sentryBlocked(...center(...cellAt(t.x, t.y))));   // 沒對齊格子的門洞通道（格子正中間是牆、只能走門洞正中線的那幾格）也算門口，不要停在裡面（js/pathfinding.js）
-    // 部隊長傳送到隊員跟不過去的地方（例如池核泳池中間的祕密小島）時被留下來的隊員（js/game.js 的 teleportInMap）：
+    // 部隊長傳送到隊員跟不過去的地方（例如池核泳池中間的祕密小島）時被留下來的隊員（js/portals.js 的 teleportInMap）：
     // 站在原地安靜等（看到怪照樣打），不一直說去不了；每秒看一次，部隊長回到走得到的地方就恢復跟隨
     if (t.leftBehind && t.mode === 'escort') {
       t.leftBehindT = (t.leftBehindT || 0) - dt;

@@ -1,6 +1,6 @@
 /* ===== 艾德林當隊長（玩家操作艾德林）時的能力 =====
    兵分兩路（js/team.js）時，艾德林隊由玩家操作艾德林。技能樹、隊員裝備照樣有用：
-   ・槍、防禦、移動速度用他自己的數值：js/game.js 的 playerGun、js/equipment.js 的 leaderSpec。
+   ・槍、防禦、移動速度用他自己的數值：js/player-attack.js 的 playerGun、js/equipment.js 的 leaderSpec。
    ・補血、疏導（急救包、疏導）是範圍的，但比較慢、補比較少：data/balance.js 的 CARE_STYLE。
    ・技能樹的嚮導技能（群體補血、守護祝福、生命之泉）和隨身疏導光環，當隊長時都沒有（只有當隊員時才有），免得比溫特還強。
    ・出勤配置裡隊長卡也有補給格，出勤時吃掉，效果加在玩家身上（leaderOnSpawn）。 */

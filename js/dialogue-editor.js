@@ -11,7 +11,7 @@ const clone = v => JSON.parse(JSON.stringify(v));
 // 對話第二、三階段的好感度門檻（data/gifts.js 的 FAVOR_TALK_TIERS，好感編輯器改）
 const favorTalkTier = k => (typeof FAVOR_TALK_TIERS !== 'undefined' && FAVOR_TALK_TIERS[k] != null) ? FAVOR_TALK_TIERS[k] : (k === 'talk2' ? 35 : 75);
 const SITUATIONS = [
-  // 找他說話：有填「第一次見面／平常說話／偶爾閒聊」任何一格，就只用這三格；三格都空才用「找他說話（舊）」（js/game.js 的 openDialogue）
+  // 找他說話：有填「第一次見面／平常說話／偶爾閒聊」任何一格，就只用這三格；三格都空才用「找他說話（舊）」（js/dialogue.js 的 openDialogue）
   { group: '找他說話', key: 'firstTalk', label: '第一次見面', ordered: true, when: '第一次走到他旁邊按 <b>Space</b>，會<b>依序</b>一句一句說完（只說一次）。' },
   { group: '找他說話', key: 'talk', label: '平常說話（隨機一句）', when: '見過面之後，每次找他說話<b>隨機說一句</b>。大約<b>四次有一次</b>改抽「偶爾閒聊」。' },
   { group: '找他說話', key: 'talk2', label: '平常說話・第二階段（好感度 ' + favorTalkTier('talk2') + ' 以上）', when: '好感度到 <b>' + favorTalkTier('talk2') + '</b> 以上，「平常說話」<b>大部分</b>從這裡抽，偶爾也會說以前階段的台詞（門檻、比例在好感編輯器改）。<b>沒填</b>就照舊說「平常說話」。' },

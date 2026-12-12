@@ -173,7 +173,7 @@ function costumeSpotNearPlayer(spots) {   // 溫特旁邊 30px 內最近的一�
 let wardrobeOpen = false;
 const wardrobeSpots = () => costumeSpots((id, t, s) => (WARDROBE_TILES.includes(id) || /衣櫃/.test(t.name || '')) && !(typeof cabinetDefFor === 'function' && cabinetDefFor(s)));   // 設成置物櫃的那一個（js/storage-cabinet.js）不當衣櫃
 // 衣櫃旁邊有床／椅子，而且床比衣櫃近（或一樣近）時，空白鍵讓給床：躺床、坐下優先，不會被「換裝」搶走（例如 2F 哨兵休息室）
-// 外緣距離的算法跟 seatNearPlayer（js/game.js）一樣；作戰桌也是同一套讓位規則（missionTableUsable）
+// 外緣距離的算法跟 seatNearPlayer（js/sit.js）一樣；作戰桌也是同一套讓位規則（missionTableUsable）
 function wardrobeNearPlayer() {
   const w = costumeSpotNearPlayer(wardrobeSpots()); if (!w) return null;
   const p = G.player, s = typeof seatNearPlayer === 'function' ? seatNearPlayer() : null;
@@ -328,7 +328,7 @@ function closeWardrobe() {
   if (typeof gachaOpen !== 'undefined' && gachaOpen && typeof renderGacha === 'function') renderGacha();   // 從扭蛋機打開的：回到扭蛋機時碎片數、收藏跟著更新（衣櫃裡可能分解過）
   if (typeof sfx === 'function') sfx('switch');
 }
-// ---- 跟角色對話：多一個「👗 推薦穿搭」按鈕（game.js 的 openDialogue 呼叫），只在基地 ----
+// ---- 跟角色對話：多一個「👗 推薦穿搭」按鈕（dialogue.js 的 openDialogue 呼叫），只在基地 ----
 // 有角色圖的人都可以（以前只有 ROSTER 隊員，諾亞、亞許、克萊兒…收了服裝卻沒地方換）；溫特自己用衣櫃
 const outfitTargetOf = actor => { const id = actor && (actor.kind === 'tower' ? actor.type : actor.id);
   return id && id !== 'winter' && id !== (typeof PLAYER_CHARACTER !== 'undefined' && PLAYER_CHARACTER) && CHARACTERS[id] && CHARACTERS[id].sprite ? id : null; };

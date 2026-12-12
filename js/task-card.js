@@ -1,6 +1,6 @@
 /* ===== 承接任務資訊卡：接到主線任務或支線指令後，畫面右邊滑出一張卡，點一下打開作戰桌 =====
    ・什麼時候跳：跟艾德林說話選了「聽取主要任務」「聽取支線指令」（js/missions.js 的 briefListenMain、
-     js/quests.js 的 questDispatchOne）先記下來（taskCardQueue），對話框關掉時才跳（js/game.js 的 closeDialogue 呼叫 taskCardFlush）。
+     js/quests.js 的 questDispatchOne）先記下來（taskCardQueue），對話框關掉時才跳（js/dialogue.js 的 closeDialogue 呼叫 taskCardFlush）。
    ・顏色：主線黃色、支線綠色（圖案用艾德林名字前那個任務板 images/ui/ash-clipboard.svg，上色在 css/style.css 的 .task-kind-icon）。
    ・點卡片：打開作戰桌，切到第一張的分頁（主線／支線），選好那個任務。
    ・位置、大小、文字大小：UI編輯器（js/ui-layout.js 的 questCard），編輯器裡會一直擺一張範例卡方便調整。
@@ -14,7 +14,7 @@ const TASK_CARD = {
   stay: 9,   // 停留幾秒（滑鼠移上去時不會消失）
 };
 let taskCardEl = null, taskCardTimer = 0, taskCardPinned = false, taskCardList = [], taskCardWaiting = [];
-// 先記下來，對話框關掉才跳（js/game.js 的 closeDialogue 呼叫 taskCardFlush：獎勵卡、任務卡一起）
+// 先記下來，對話框關掉才跳（js/dialogue.js 的 closeDialogue 呼叫 taskCardFlush：獎勵卡、任務卡一起）
 function taskCardQueue(entry) { taskCardWaiting.push(entry); }
 function taskCardFlush() {
   if (rewardCardWaiting.length) { const r = rewardCardWaiting; rewardCardWaiting = []; showRewardCard(r); }

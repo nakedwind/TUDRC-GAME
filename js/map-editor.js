@@ -556,7 +556,7 @@ function fixMap(m) {
   m.cols = m.cols || 32; m.rows = m.rows || 18;   // 地圖大小（舊地圖沒存就用預設）
   return m;
 }
-// 同地圖傳送點：出入口通往自己這張地圖，at 記著要送到哪一格（遊戲裡 js/game.js 的 teleportInMap）
+// 同地圖傳送點：出入口通往自己這張地圖，at 記著要送到哪一格（遊戲裡 js/portals.js 的 teleportInMap）
 const isSameMapPortal = (p, m) => !!(p && m && p.to === m.id && Array.isArray(p.at));
 let solidSize = 1, solidPaintAdd = true;   // 🧱 不可穿透筆刷大小（1＝1×1、2＝2×2、3＝3×3，按 🧱 跳出選單選）；按下那一格決定這一筆是「畫」還是「擦」
 let fkLeapFrom = null;   // 正在畫魚頭王海豚躍路線：已點了起跳那一格、等點落水那一格 { mapId, key }
@@ -1153,7 +1153,7 @@ let showGrid = true;    // 格線開關（可用工具列按鈕切換）
 let showSolid = false;       // 不可穿透紅格的顯示開關（只影響顯示，設定本身不變）；載入／重新整理時預設關著
 let showTileBox = false;     // 🟧 橘框（素材碰撞方框）自己的顯示開關：跟紅格分開，才選得清楚是紅格還是橘框；用 🟧 橘框工具時一定顯示
 // ---- 🎯 出入口微調：點出入口選取，方向鍵移動位置、[ ] 調判定範圍（存在 portal 的 ox、oy、radius；沒調過就不寫，跟原本一樣）----
-const PORTAL_RADIUS_DEFAULT = 52;   // 遊戲預設的判定範圍（js/game.js 的 PORTAL_RADIUS）
+const PORTAL_RADIUS_DEFAULT = 52;   // 遊戲預設的判定範圍（js/portals.js 的 PORTAL_RADIUS）
 const PORTAL_NUDGE_LIMIT = 200;     // 位移最多幾像素
 let portalNudgeKey = null;          // 選中的出入口（'c,r'）
 const portalNudgeTarget = m => portalNudgeKey ? (m.portals || []).find(p => p.c + ',' + p.r === portalNudgeKey) || null : null;
@@ -1178,7 +1178,7 @@ function setPortalNudge(p, patch) {
   saveMaps(); draw(); portalNudgeStatus(p);
 }
 // ---- 🦶 落地點：從別的出入口（別張地圖、同地圖傳送點）來到這個出入口時，溫特站的位置 ----
-//   存在 portal 的 land＝[往右, 往下]（從出入口中心算起的像素；沒設＝照舊自動找門前的空位，js/game.js 的 placePlayerNearPortal）
+//   存在 portal 的 land＝[往右, 往下]（從出入口中心算起的像素；沒設＝照舊自動找門前的空位，js/portals.js 的 placePlayerNearPortal）
 //   同一張地圖的傳送點（有 at）：land 是「傳送過去站在哪」，從送到的那格（at）中心算起
 const PORTAL_LAND_LIMIT = 400;        // 落地點離出入口最多幾像素
 const PORTAL_LAND_DEFAULT = [0, 40];  // 還沒設時，從「出入口下面一格」開始調（遊戲自動找位置時也是優先站在門前）

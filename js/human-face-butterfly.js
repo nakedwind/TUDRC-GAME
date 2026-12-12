@@ -555,7 +555,7 @@ function mothSleepHeal(a, isPlayer, dt) {
   a.hp = Math.min(a.maxhp, a.hp + (isPlayer ? CAMP_BED.winterRegen : CAMP_BED.regen) * dt);
   if (!isPlayer && typeof campBedHealPop === 'function') campBedHealPop(a, a.sleepHealPop = a.sleepHealPop || {}, a.hp - hp0, dt);
 }
-// ---- 開槍把睡著的隊友打醒（js/game.js 的 updatePlayerAttack 呼叫）：不扣血，子彈打在身上就醒 ----
+// ---- 開槍把睡著的隊友打醒（js/player-attack.js 的 updatePlayerAttack 呼叫）：不扣血，子彈打在身上就醒 ----
 // 游標點在哪位睡著的隊友身上：站著時是一個人高的範圍；倒在地上時身體橫躺在腳底往旁邊那一側
 function mothSleepMateAt(x, y) {
   return G.towers.find(t => {

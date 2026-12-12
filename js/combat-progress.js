@@ -116,7 +116,7 @@ function keepBattleMoney() {
   G.moneySettled = true; walletSet(Math.max(0, Math.floor(G.money || 0)));
 }
 // 溫特回到營地站好（跟剛部署時同一套出生點：有營地站營地、有燈照到的優先）。
-// 接續作戰、戰敗撤退都用這個；走出入口回來的，之後會再被放到入口旁邊（js/game.js 的 enterPortal）
+// 接續作戰、戰敗撤退都用這個；走出入口回來的，之後會再被放到入口旁邊（js/portals.js 的 enterPortal）
 function playerBackToCamp() {
   const p = G.player; if (!p) return;
   if (typeof releaseFromCaptors === 'function') releaseFromCaptors(p);   // 被怪物吞著、藤蔓吊著、老鼠王抓著的：先放開（不然又被拉回去）
@@ -135,7 +135,7 @@ function suspendDefeatedBattle() {
   playerBackToCamp();
   try { suspendCombatProgress(); } catch (_) { systemNotice('無法儲存作戰進度，請確認儲存空間', true); }
 }
-// 走出入口離開戰鬥地圖（js/game.js 的 enterPortal）：這張地圖一樣暫停，走回來接著打
+// 走出入口離開戰鬥地圖（js/portals.js 的 enterPortal）：這張地圖一樣暫停，走回來接著打
 function suspendLeavingBattle() {
   if (MAP_SAFE || !MAP || !G || G.over || isNewbieMap() || !missionOfMap(MAP.id)) return;
   try { suspendCombatProgress(); } catch (_) { systemNotice('無法儲存作戰進度，請確認儲存空間', true); }
@@ -269,7 +269,7 @@ function dropPausedBattle() {   // 不回原地圖了：暫停的戰場作廢，
   if (!g || g.moneySettled || window.TEST_MODE || typeof walletSet !== 'function') return;
   g.moneySettled = true; walletSet(Math.max(0, Math.floor(g.money || 0)));
 }
-// 從劇情地圖走出入口時呼叫（js/game.js 的 enterPortal）：要去的正是暫停中的那張地圖，就換過去並把戰場放回去；回傳有沒有接續
+// 從劇情地圖走出入口時呼叫（js/portals.js 的 enterPortal）：要去的正是暫停中的那張地圖，就換過去並把戰場放回去；回傳有沒有接續
 function resumePausedBattle(toId) {
   if (!pausedBattle) return false;
   if (!MAP_STORY || toId !== pausedBattle.mapId || mapIndexById(toId) < 0) { dropPausedBattle(); return false; }
