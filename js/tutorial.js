@@ -597,7 +597,8 @@ function drawTutMarks(show) {
 let tutOpeningPending = false;
 // 開新遊戲：一進新手區就要切去播開場，載入完到劇情接手之間會先露出新手區幾幀。
 // 要播開場的話，一開頁就用黑幕蓋住遊戲畫面（「載入中」畫面在它上面照樣看得到），劇情開始畫了才拿掉
-(function tutOpeningCover() {
+// 由 js/boot.js 在開機（換到上次玩到的地圖）之後呼叫：這時候才判斷得出現在是不是在新手區
+function tutOpeningCover() {
   const id = TUTORIAL.openingScene;
   if (!id || tutorialSeen('opening') || window.TEST_MODE || typeof STORY_SCENES === 'undefined' || !STORY_SCENES[id]) return;
   const toNewbie = window.NEW_GAME_START_MAP === NEWBIE_START.mapId || (typeof isNewbieMap === 'function' && isNewbieMap());   // 開新遊戲：頁面載入完才換到新手區（js/new-game.js）
@@ -611,7 +612,7 @@ let tutOpeningPending = false;
     if (frames >= 3 || performance.now() - t0 > 20000) { el.remove(); return; }   // 劇情畫了幾幀（本身從全黑淡入）就拿掉；萬一沒播成，20 秒後也拿掉
     requestAnimationFrame(watch);
   })();
-})();
+}
 function tutorialOpeningScene() {
   const id = TUTORIAL.openingScene;
   if (tutOpeningPending) return true;
