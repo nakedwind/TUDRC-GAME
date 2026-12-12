@@ -29,7 +29,7 @@ function mapSeats() {
     if (s.fy && (dir === 'front' || dir === 'back')) dir = dir === 'front' ? 'back' : 'front';
     const sy = y0 + (s.fy ? h - spot.y : spot.y);
     seats.push({
-      floor: typeof stampDrawFloor === 'function' ? stampDrawFloor(s) : 1,   // 椅子在幾樓：照那張圖的樓層（js/maploader.js）
+      floor: stampDrawFloor(s),   // 椅子在幾樓：照那張圖的樓層（js/maploader.js）
       x: x0 + (s.fx ? w - spot.x : spot.x),
       y: sy,
       top: multi ? sy - 50 : y0, dir, x0, y0, w, h, multi,
@@ -58,7 +58,7 @@ function seatNearPlayer() {
   const p = G.player; if (!p) return null;
   let best = null, bd = SIT.radius, bSeat = Infinity;
   for (const s of mapSeats()) {
-    if (typeof seatTaken === 'function' && seatTaken(s, G.player)) continue;   // NPC 坐著的位子
+    if (seatTaken(s, G.player)) continue;   // NPC 坐著的位子
     // 大床中央可能被碰撞格包住；互動距離要從家具外緣算，不能只量床中央。
     const dx = Math.max(s.x0 - p.x, 0, p.x - (s.x0 + s.w));
     const dy = Math.max(s.y0 - p.y, 0, p.y - (s.y0 + s.h));
@@ -76,7 +76,7 @@ function toggleSit() {
   p.x = seat.x; p.y = seat.y; p.dir = seat.dir;
   p.moving = false; p.anim = 0; p.blinkTime = -1;
   sfx('button');
-  if (typeof achieveOnSit === 'function') achieveOnSit(seat);   // 成就：坐過的椅子、躺過的床
+  achieveOnSit(seat);   // 成就：坐過的椅子、躺過的床
 }
 function standUp() {
   const p = G.player; if (!p || !p.sitting) return;

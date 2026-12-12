@@ -31,9 +31,9 @@ function assignSentryToGround(t, guard = false) {
   if (t.berserk) { sfx('error'); flash(TYPES[t.type].name + '暴走中', x, y, '#ff8f8f'); return; }
   if (!isLit(x, y)) { sfx('error'); flash('太黑了', x, y, '#ffd24a'); return; }
   if (isWall(c, r) || isEntrance(c, r) || G.grid[c + ',' + r]) { sfx('error'); flash('不能巡邏', x, y, '#ff8f8f'); return; }
-  const blocked = typeof sentryBlockReason === 'function' && sentryBlockReason(t, x, y, { dark: true, where: '巡邏點' });   // 走不到：說原因，不要寫「正前往」（js/sentry-blocked.js）
+  const blocked = sentryBlockReason(t, x, y, { dark: true, where: '巡邏點' });   // 走不到：說原因，不要寫「正前往」（js/sentry-blocked.js）
   if (blocked) { sfx('error'); sayBlocked(t, '巡邏點', blocked); return; }
-  if (typeof leaveCampBed === 'function') leaveCampBed(t);   // 正在走去／躺在行軍床上：先下床（js/camp-beds.js）
+  leaveCampBed(t);   // 正在走去／躺在行軍床上：先下床（js/camp-beds.js）
   t.mode = 'goto'; t.target = { x, y }; t.anchor = null; t.waitT = 0; t.navPath = null; t.navGoal = null;
   t.summonDark = true;   // 召喚：途中遇到黑暗也照走（js/sentry.js 的 escapeDarkness）
   t.guardSummoned = guard;
@@ -48,7 +48,7 @@ function summonAllSentriesToGround() {
   let count = 0;
   for (const t of G.towers) {
     if (t.hp <= 0 || t.berserk) continue;   // 嚮導也一起
-    if (typeof leaveCampBed === 'function') leaveCampBed(t);   // 躺在行軍床上：先下床（js/camp-beds.js）
+    leaveCampBed(t);   // 躺在行軍床上：先下床（js/camp-beds.js）
     setSentryEscort(t);
     count++;
   }
@@ -99,12 +99,12 @@ function demolishPlayerBuilding(o) {
   sfx('demolish'); flash(refund ? '已拆除 +$' + refund : '已拆除', fx, fy - 20, '#ffd479');
   spawnHammerHit(fx, fy, o);   // 槌子敲下去＋碎片＋煙塵（js/attack-fx.js）
   closeGroundMenu(); updateHUD();
-  if (typeof rememberStoryBuilds === 'function') rememberStoryBuilds();   // 劇情地圖：拆掉的也記下來
+  rememberStoryBuilds();   // 劇情地圖：拆掉的也記下來
   return true;
 }
 function renderBuildingActions(o) {
   if (!groundTarget || !o || !G.obstacles.includes(o)) { closeGroundMenu(); return; }
-  const data = typeof buildableById === 'function' ? buildableById(o.type) : null;
+  const data = buildableById(o.type);
   groundMenu.innerHTML = '<div class="gm-title">' + (data?.name || '建築') + '</div>';
   addGroundCloseButton();
   const demolish = document.createElement('button');
@@ -201,7 +201,7 @@ function acidHazardAt(t, x, y, pad = 0) {
   if (!t || t.berserk) return false;
   if (t.type !== 'avaren') for (const pool of G.acidPools || []) if (pool.t > 0 && fieldHits(pool.floor, t) && acidPoolDist(pool, x, y) < pool.r + pad) return true;
   for (const pool of G.spitPools || []) if (pool.t > 0 && fieldHits(pool.floor, t) && acidPoolDist(pool, x, y) < pool.r + pad) return true;
-  if (typeof ffVenomAt === 'function' && ffVenomAt(x, y, pad)) return true;   // 最終 BOSS 的毒液池（js/final-fight.js）
+  if (ffVenomAt(x, y, pad)) return true;   // 最終 BOSS 的毒液池（js/final-fight.js）
   return false;
 }
 // 隊友避開酸液：站在裡面／貼邊時，照 sentryFireExit 找最近走得出去的格子走出去（跟火海一樣；暴走中不避）
@@ -294,7 +294,7 @@ function updateChaosSentry(t, spec, dt) {
   for (const o of G.towers) if (o !== t && o.hp > 0 && !chaosSpares(t, o)) consider(o, o.x, o.y);   // chaosSpares：暴走時也不打的人（data/balance.js 的 CHAOS_SPARE，例如阿瓦倫不打艾德林）
   if (G.player && G.player.hp > 0) consider(G.player, G.player.x, G.player.y);
   for (const o of G.obstacles) if (o.isBase && o.hp > 0) consider(o, (o.artX ?? OX + o.c * CELL) + o.w * CELL / 2, (o.artY ?? OY + o.r * CELL) + o.h * CELL / 2);
-  for (const c of G.cores) if (!c.dead && c.awake && !c.hidden && !c.carried && !(typeof poolCoreSubmerged === 'function' && poolCoreSubmerged(c))) consider(c, c.x, c.y);   // carried：抱在珍珠大童身上（js/pearl-elder.js）
+  for (const c of G.cores) if (!c.dead && c.awake && !c.hidden && !c.carried && !(poolCoreSubmerged(c))) consider(c, c.x, c.y);   // carried：抱在珍珠大童身上（js/pearl-elder.js）
   if (!best) return;
   const range = spec.range * CELL;
   const canSee = hasLineOfSight(t.x, t.y, best.x, best.y);
@@ -314,11 +314,11 @@ function applyChaosDamage(t, best, spec) {
   const rageMul = sentryDamageMul(t), o = best.o, dmg = spec.dmg * rageMul;   // 暴走時汙染 100：路德的亂打也是最痛的
   const heavy = spec.ability === '怪力' || spec.ability === '自癒' || spec.ability === '雷電';   // 近戰、雷電＝重擊，震退比較遠
   spawnAttackVisual(t, { x: best.x, y: best.y, hp: 1, maxhp: 1 }, rageMul > 1 ? { ...spec, dmg, rage: rageMul } : spec, [], { x: best.x, y: best.y });
-  if (typeof sentryHitOre === 'function') sentryHitOre(t, { x: best.x, y: best.y }, (spec.splash || 0) * CELL);   // 暴走亂打也可能波及礦物
+  sentryHitOre(t, { x: best.x, y: best.y }, (spec.splash || 0) * CELL);   // 暴走亂打也可能波及礦物
   if (G.enemies.includes(o)) { o.hp -= dmg; enemyHitReact(o, t.x, t.y, heavy); }
   else if (G.cores.includes(o)) { o.hp -= dmg; }
   else if (o === G.player) {
-    o.hp = Math.max(0, o.hp - (typeof equipPlayerDamage === 'function' ? equipPlayerDamage(dmg) : dmg)); o.hitT = .3; G.damageVignetteT = Math.max(G.damageVignetteT, .3);
+    o.hp = Math.max(0, o.hp - (equipPlayerDamage(dmg))); o.hitT = .3; G.damageVignetteT = Math.max(G.damageVignetteT, .3);
     playPlayerHit();   // 被暴走的隊員打到
     friendlyHitReact(o, t.x, t.y, dmg, heavy, t);   // 閃紅、震退、傷害數字
     if (o.hp <= 0 && !G.over) { if (typeof addStat === 'function' && achieveNotPractice()) addStat('downedBy:' + t.type); flash('部隊長失去戰鬥能力', o.x, o.y - 58, '#ff5b6e'); lose('player', '被暴走的' + (TYPES[t.type]?.name || '隊員') + '攻擊'); }

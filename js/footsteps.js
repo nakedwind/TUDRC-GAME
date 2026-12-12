@@ -22,7 +22,7 @@ function footSoundFile(name) {
 function footstepWant(p) {
   const cfg = typeof MAP !== 'undefined' && MAP && !MAP_SAFE && MAP_FOOTSTEPS[MAP.id];
   if (cfg) {
-    const wet = p && (p.swimRing || (typeof wadeInfo === 'function' && wadeInfo(p, 'char')));   // 在水裡（js/water.js）
+    const wet = p && (p.swimRing || (wadeInfo(p, 'char')));   // 在水裡（js/water.js）
     const name = wet ? cfg.water : cfg.walk;
     if (FOOT.cache?.name !== name) FOOT.cache = { name, file: footSoundFile(name) };
     if (FOOT.cache.file) return { file: FOOT.cache.file, gain: name };
