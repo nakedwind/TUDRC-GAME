@@ -10,6 +10,7 @@
 //    穿扭蛋、衣櫃的衣服時不換，照這個規則用制服的胸像。
 // ============================================================
 const PORTRAIT_BUST = {
+  enabled: false,     // 總開關：false＝先關掉胸像（還在測試），對話一律用原本的小人頭像；要開回來改成 true
   dir: 'images/character/portrait/',
   frame: 130,         // 頭像框幾 px（正方形，frame.png 的大小）
   radius: 7,          // 頭像框的圓角（肩膀照這個圓角裁）
@@ -56,7 +57,7 @@ function stopPortraitBust() {
 function applyPortraitBust(id) {
   stopPortraitBust();
   const key = bustKeyOf(id), imgs = key && bustImages[key];
-  if (!imgs || !bustAllowedHere()) return false;
+  if (!PORTRAIT_BUST.enabled || !imgs || !bustAllowedHere()) return false;
   const pic = document.getElementById('dialoguePortrait');
   bustNow = key;
   pic.src = imgs.normal.src;
