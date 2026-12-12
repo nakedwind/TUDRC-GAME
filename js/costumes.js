@@ -173,7 +173,7 @@ function costumeSpotNearPlayer(spots) {   // 溫特旁邊 30px 內最近的一�
 let wardrobeOpen = false;
 const wardrobeSpots = () => costumeSpots((id, t, s) => (WARDROBE_TILES.includes(id) || /衣櫃/.test(t.name || '')) && !(typeof cabinetDefFor === 'function' && cabinetDefFor(s)));   // 設成置物櫃的那一個（js/storage-cabinet.js）不當衣櫃
 // 衣櫃旁邊有床／椅子，而且床比衣櫃近（或一樣近）時，空白鍵讓給床：躺床、坐下優先，不會被「換裝」搶走（例如 2F 哨兵休息室）
-// 外緣距離的算法跟 seatNearPlayer（js/game.js）一樣；作戰桌也是同一套讓位規則（missionTableUsable）
+// 外緣距離的算法跟 seatNearPlayer（js/sit.js）一樣；作戰桌也是同一套讓位規則（missionTableUsable）
 function wardrobeNearPlayer() {
   const w = costumeSpotNearPlayer(wardrobeSpots()); if (!w) return null;
   const p = G.player, s = typeof seatNearPlayer === 'function' ? seatNearPlayer() : null;
