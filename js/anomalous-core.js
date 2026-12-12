@@ -105,7 +105,7 @@ function darkMonsterSpawnCells() {
   const candidates = [], fallback = [];
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     const key = c + ',' + r;
-    if (isWall(c, r) || G.grid[key] || spawnInDeepWater(c, r)) continue;
+    if (isWall(c, r) || G.grid[key] || spawnInDeepWater(c, r) || (typeof escalatorNoMonsterCell === 'function' && escalatorNoMonsterCell(c, r))) continue;   // 手扶梯和旁邊 1 格不生怪（js/escalators.js）
     // 要走得到營地才生怪：被牆圍死的區塊不生；門（開著關著都一樣）、鐵門、可打破的牆、障礙物都算走得過去
     if (!reach.has(key)) continue;
     if (!floor.has(key)) continue;   // 沒鋪地板的黑色空白區（地圖邊緣）不生怪
@@ -425,7 +425,7 @@ function zoneSpawnCells(zone) {
   const dark = [], lit = [], any = [];
   for (const key of zone) {
     const [c, r] = key.split(',').map(Number);
-    if (!inGrid(c, r) || spawnWallAt(c, r) || G.grid[key] || spawnInDeepWater(c, r)) continue;   // 出生區畫在 2 樓的格子：照 2 樓的牆判斷，不是一律看一樓（js/pathfinding.js）
+    if (!inGrid(c, r) || spawnWallAt(c, r) || G.grid[key] || spawnInDeepWater(c, r) || (typeof escalatorNoMonsterCell === 'function' && escalatorNoMonsterCell(c, r))) continue;   // 手扶梯和旁邊 1 格不生怪（js/escalators.js）；出生區畫在 2 樓的格子：照 2 樓的牆判斷，不是一律看一樓（js/pathfinding.js）
     const [x, y] = center(c, r);
     if (typeof inHiddenArea === 'function' && inHiddenArea(x, y)) continue;   // 出生區畫到隱藏區裡也不生，免得露餡；炸開後才算（js/breakable-walls.js）
     any.push([c, r]);

@@ -414,6 +414,7 @@ function doorLaneX(d, mid, r0, r1) {
 const cellStandPoint = (c, r) => doorLanePoint(c, r) || center(c, r);
 // 怪物尋路、流場看的「這格是不是牆」：格子中心被（微調後的）牆擋住才算（門洞通道上的格子看門洞正中線）。二樓沒有微調，照原本
 function enemyWallCell(c, r, f = floorCtx) {
+  if (typeof escalatorNoMonsterCell === 'function' && escalatorNoMonsterCell(c, r)) return true;   // 怪物不走手扶梯，也離它 1 格遠（js/escalators.js）
   const [x, y] = f === 2 ? center(c, r) : cellStandPoint(c, r);
   if (f === 2) return nudgedWallAt(x, y, (cc, rr) => wallOnFloor(2, cc, rr), solid2OffsetAt);   // 2 樓：照 2 樓的像素微調
   return nudgedWallAt(x, y, (cc, rr) => wallOnFloor(1, cc, rr, true));

@@ -405,6 +405,30 @@ function escalatorBigBlockedCell(c, r) {
   }
   return escalatorBigCellCache.cells.has(c + ',' + r);
 }
+// ---- 所有怪物都不走手扶梯（2026-12-12 決定：怪物在手扶梯上太常出問題）----
+// 手扶梯的格子（跟上面大型怪物的同一份：側面的整張圖、正面的兩條階梯，不會動的也算），再往外 ESCALATOR.monsterGap 格（斜的也算），
+// 怪物都不能走進去、找路會繞開、也不會生在那裡（js/pathfinding.js 的 enemyWallCell、js/enemy-ai.js 的 enemyBlocked、js/anomalous-core.js 的出生點）。
+// 會飛的人面蝶不受影響。已經站在裡面的（例如被撞飛進去）可以走出來。
+ESCALATOR.monsterGap = 1;
+let escalatorNoMonsterCache = { map: null, n: -1, gap: -1, cells: new Set() };
+function escalatorNoMonsterCell(c, r) {
+  if (typeof MAP === 'undefined' || !MAP) return false;
+  const n = (MAP.stamps || []).length, gap = ESCALATOR.monsterGap | 0, C = escalatorNoMonsterCache;
+  if (C.map !== MAP || C.n !== n || C.gap !== gap) {
+    const lanes = escalatorSideLanes(), front = escalatorFrontBigRects(), cells = new Set();
+    escalatorBigBlockedCell(0, 0);   // 先把手扶梯本身的格子算好
+    for (const k of escalatorBigCellCache.cells) {
+      const [kc, kr] = k.split(',').map(Number);
+      for (let dc = -gap; dc <= gap; dc++) for (let dr = -gap; dr <= gap; dr++) cells.add((kc + dc) + ',' + (kr + dr));
+    }
+    // 正面手扶梯的圖片還沒載好（範圍還不準）就先不記，下一次再算
+    const ready = escalatorFrontBigCache.map === MAP || !front.length;
+    if (ready) escalatorNoMonsterCache = { map: MAP, n, gap, cells };
+    if (!lanes.length && !front.length) escalatorNoMonsterCache = { map: MAP, n, gap, cells };
+    return cells.has(c + ',' + r);
+  }
+  return C.cells.has(c + ',' + r);
+}
 // 階梯往哪邊帶（世界 x 的方向）：沒翻轉的圖右邊高，往上＝往右；左右翻轉、勾了「往下」各反一次
 const escalatorSideDir = L => (L.fx ? -1 : 1) * (L.stamp.escDown ? -1 : 1);
 // 站在側面手扶梯上的角色：左右走跟著斜坡上下、被階梯帶著走、不能超出扶手。回傳這一幀有沒有被會動的階梯帶著
