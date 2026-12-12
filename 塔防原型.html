@@ -69,7 +69,7 @@
           </nav>
           <div class="settings-content"><section id="settings-save" class="set-group settings-page" role="tabpanel" aria-labelledby="settings-tab-save">
               <div class="save-overview"><div class="save-heading"><h3>存檔</h3><p class="set-hint">自動存檔：開啟</p></div><span id="saveInfo">尚未存檔</span></div>
-              <div class="save-actions"><button class="set-btn" type="button" data-new-game>開始新遊戲</button><button id="restoreBeforeNewGame" class="set-btn" type="button" hidden>還原新遊戲前備份</button><button id="saveNow" class="set-btn primary" type="button">💾 立即存檔</button></div>
+              <div class="save-actions"><button id="restoreBeforeNewGame" class="set-btn" type="button" hidden>還原新遊戲前備份</button></div>   <!-- 「開始新遊戲」「💾 立即存檔」「🛠 備份／找回進度」2026-12-12 先拿掉（程式還在：data-new-game、id="saveNow"、js/save-restore.js 的 SAVE_TOOLS_BUTTON）；還原備份只有開過新遊戲才出現 -->
               <button id="exitTestMode" class="set-btn" type="button" hidden>離開測試模式</button>
             <div id="saveSlots" class="save-slots"></div></section>
 <section id="settings-sound" class="set-group settings-page" role="tabpanel" aria-labelledby="settings-tab-sound" hidden><h3>聲音</h3>
@@ -474,7 +474,7 @@
   <script src="js/missions.js?v=noahbrief-20261212"></script> <!-- 9l3. 任務流程：作戰桌、返回應變中心、通訊員報告 -->
   <script src="js/quests.js?v=memicon1-20261212"></script> <!-- 9l4. 支線任務：委託、回憶任務（作戰桌的支線分頁） -->
   <script src="js/task-card.js?v=skillcard2-20261211"></script> <!-- 承接任務資訊卡：接到主線任務／支線指令後右邊跳卡，點了打開作戰桌 -->
-  <script src="js/save.js?v=startpage3-20261212"></script> <!-- 9k. 存檔、設定選單 -->
+  <script src="js/save.js?v=savebtns1-20261212"></script> <!-- 9k. 存檔、設定選單 -->
   <script src="js/boss-music.js?v=20261207slime4"></script> <!-- 9k1. BOSS 音樂：鳥頭大隊長追玩家、異質核心甦醒時淡入，結束淡出 -->
   <script src="js/ambience.js?v=fend1-20261206"></script> <!-- 9k2. 環境背景音：Y 區地圖循環播放白噪音、忽大忽小 -->
   <script src="js/map-ambient.js?v=deeptest-20261126"></script> <!-- 9k3. 地圖專屬環境背景音：池核的滴水聲 -->
@@ -504,7 +504,7 @@
   <script>document.write('<script src="data/ui-layout.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 遊戲畫面 UI 的位置、大小（UI編輯器匯出）；每次都讀最新的，存完不用清快取 -->
   <script src="js/fund-card.js?v=fundcard2-20261115"></script>   <!-- 作戰經費提示卡：第一次到達戰鬥地圖時右邊跳卡 -->
   <script src="js/ui-layout.js?v=resultui-20261211"></script>   <!-- 套用上面的 UI 版面 -->
-  <script src="js/save-restore.js?v=restore2-20261114"></script>   <!-- 設定→存檔：匯出／匯入存檔、找回進度 -->
+  <script src="js/save-restore.js?v=savebtns1-20261212"></script>   <!-- 設定→存檔：匯出／匯入存檔、找回進度 -->
   <script src="js/boss-core-link.js?v=corekey1-20261211"></script>   <!-- BOSS 守護的核心：BOSS 活著打不破、核心護盾、核心血越低 BOSS 越脆（在各 BOSS 之後、game.js 之前） -->
   <script src="js/portrait-bust.js?v=bustoff-202612121200"></script> <!-- 對話框的胸像立繪（應變中心） -->
   <script src="js/resume-map.js?v=startpage3-20261212"></script>   <!-- 記住上次玩到哪張地圖，開頁面直接載那張（要在 game.js 之前） -->

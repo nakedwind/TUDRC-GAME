@@ -9,6 +9,7 @@
 //  ・都用遊戲本身的存檔函式寫入（saveEquipment、saveMissions、saveTraining、walletSet、saveGame…），格式跟正常玩的存檔一樣。
 // ============================================================
 const SAVE_BACKUP_PREFIXES = ['tudrc', 'sentinel'];
+const SAVE_TOOLS_BUTTON = false;   // 設定存檔頁的「🛠 備份／找回進度」按鈕：2026-12-12 先拿掉，改成 true 就會再出現（只在自己的電腦上）
 const SAVE_TOOLS_ON = location.protocol === 'file:' || ['127.0.0.1', 'localhost', '[::1]', '::1'].includes(location.hostname);   // 只在自己的電腦上開放
 const saveBackupKeys = () => Object.keys(localStorage).filter(k => SAVE_BACKUP_PREFIXES.some(p => k.startsWith(p)));
 // 重新整理前：不要讓「關掉網頁前自動存檔」把剛寫進去的資料蓋掉
@@ -145,7 +146,7 @@ function openSaveRestore() {
 function closeSaveRestore() { if (saveRestoreEl) saveRestoreEl.classList.add('hidden'); }
 // 設定 →「💾 存檔」頁的按鈕
 (() => {
-  const row = document.querySelector('#settings-save .save-actions'); if (!row || !SAVE_TOOLS_ON) return;   // 玩家的網址：連按鈕都不放
+  const row = document.querySelector('#settings-save .save-actions'); if (!row || !SAVE_TOOLS_ON || !SAVE_TOOLS_BUTTON) return;   // 玩家的網址：連按鈕都不放
   const b = document.createElement('button'); b.type = 'button'; b.className = 'set-btn'; b.id = 'openSaveRestore'; b.textContent = '🛠 備份／找回進度';
   b.addEventListener('click', openSaveRestore); row.appendChild(b);
 })();

@@ -239,7 +239,7 @@ function autoSaveRow() {
 document.getElementById('settingsButton')?.addEventListener('click', () => settingsOpen ? closeSettings() : openSettings());   // 設定按鈕已拿掉（改在 T-Pad 裡開）
 document.getElementById('settingsClose').addEventListener('click', () => closeSettings());
 settingsMenu.addEventListener('click', e => { if (e.target === settingsMenu) closeSettings(); });
-document.getElementById('saveNow').addEventListener('click', () => saveGame(true));
+document.getElementById('saveNow')?.addEventListener('click', () => saveGame(true));   // 「💾 立即存檔」按鈕先拿掉了（遊戲每 5 秒自動存）；按鈕加回 HTML 就會接上
 for (const key of ['music', 'sfx']) {
   const input = document.getElementById(key + 'Vol');
   input.addEventListener('input', () => { SETTINGS[key] = Number(input.value); applySettings(); renderSettings(); });
