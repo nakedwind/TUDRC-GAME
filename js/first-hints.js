@@ -13,6 +13,8 @@
        餐廳＝js/meal.js 從餐盤架拿餐盤、病床＝溫特在醫院躺上病床（這個檔的 drawFirstHints 自己檢查）
    ・記在瀏覽器存檔 tudrc_first_hints_v1（js/new-game.js 的 progressKeys 有它：開新遊戲會重設、存檔欄位會一起存）
    ・提示的位置跟著物件／諾亞走，所以在基地編輯器搬動物件、改 NPC 站位，提示也會跟著過去
+   ・提示固定在物件頭上，不會跟著鏡頭（溫特走動）移來移去；物件在畫面外，提示也就在畫面外
+   ・溫特走到旁邊換成「按空白鍵」的互動提示時，互動提示也畫在同一個位置（firstHintPromptAt，js/render.js 的 drawInteractPrompt 呼叫）
    ・物件的提示對準「圖片上真的有畫東西的地方」：素材圖四周常有透明空白（例如櫃子只畫在圖的左下角），
      照整張圖的框放會偏一邊、飄太高，所以第一次用到時讀一次圖片的透明度，找出看得到的範圍（hintArtFrac）
    ・要新增一個提示：在 FIRST_HINTS 加一項（label＝顯示的字、spots＝回傳要畫在哪些位置），再在「打開它」的函式裡呼叫 firstHintDone('那一項的名字')
@@ -21,12 +23,12 @@ const FIRST_HINT_KEY = 'tudrc_first_hints_v1';
 const FIRST_HINT_STYLE = {
   color: null,          // 泡泡顏色：null＝跟隊友頭上的對話泡泡一樣（js/render.js 的 BUBBLE_DEFAULT）；要換色就寫 { bg: 底色, bd: 邊框和小三角形, tx: 字 }
   hideNear: 64,         // 溫特離物件幾像素內就先不畫（那時候會出現互動提示）
-  screenTop: 40,        // 提示最高只到畫面頂端往下幾像素（遊戲座標），免得跑出畫面或被「目前任務」那行字蓋住
   merge: 60,           // 同一種東西靠得很近（例如並排的 3 個衣櫃）：左右幾像素內合成一個提示，不要擠成一排
   persistent: false,    // true＝所有地方的提示都常駐；false＝只有下面兩種常駐，其他用過一次就不再飄
   alwaysMaps: ['2F應變中心'],   // 這些地圖（地圖名稱）的提示一直都在
   alwaysIds: ['meal'],          // 這些提示不管在哪都一直在（meal＝餐廳的拿餐盤）
   gap: 2,               // 泡泡下面小三角形的尖端離物件（看得到的部分）頂端幾像素
+  apart: 6,             // 兩個提示靠太近時，框和框之間至少留幾像素（會往左右推開）
 };
 let firstHintSeen = {};
 try { firstHintSeen = JSON.parse(localStorage.getItem(FIRST_HINT_KEY) || '{}') || {}; } catch (_) { firstHintSeen = {}; }
@@ -55,7 +57,7 @@ const FIRST_HINTS = {
   wardrobe: { label: '衣櫃', spots: () => typeof wardrobeSpots === 'function' ? wardrobeSpots().map(rectHintSpot) : [] },
   computer: { label: '電腦', spots: () => typeof bestiarySpots === 'function' ? bestiarySpots().map(rectHintSpot) : [] },   // 電腦桌面：怪物圖鑑、音樂、小遊戲
   target: { label: '射擊練習', spots: () => typeof targetTableSpots === 'function' ? targetTableSpots().map(rectHintSpot) : [] },
-  vending: { label: '販賣機', spots: () => typeof VENDING !== 'undefined' ? shopHintSpots(VENDING, id => vendingColorOf(id) !== 'purple') : [] },   // 紫色＝後室販賣機，不飄
+  vending: { label: '販賣機', spots: () => typeof VENDING !== 'undefined' ? shopHintSpots(VENDING, id => vendingColorOf(id) !== 'purple').map(s => Object.assign(s, { label: vendingLabelOf(s.stamp.id) })) : [] },   // 紫色＝後室販賣機，不飄；每台各自的名字（2F應變中心：零食販賣機、飲料販賣機，js/shop.js 的 vendingLabelOf）
   drinkshop: { label: '飲料店', spots: () => typeof DRINK_SHOP !== 'undefined' ? shopHintSpots(DRINK_SHOP) : [] },
   shop: { label: '商店', spots: () => typeof SHOP_COUNTER !== 'undefined' ? shopHintSpots(SHOP_COUNTER) : [] },   // HOME Mart 結帳櫃台
   meal: { label: '拿餐盤吃飯', spots: () => typeof mealMapReady === 'function' && mealMapReady()   // 餐廳：從餐盤架開始
@@ -72,8 +74,8 @@ const FIRST_HINTS = {
 const rectHintSpot = w => {
   const near = { left: w.x0, right: w.x1, top: w.y0, bottom: w.y1 };
   const a = w.stamp && stampArtBox(w.stamp);
-  return a ? { x: (a.x0 + a.x1) / 2, y: a.y0 - FIRST_HINT_STYLE.gap - 17, artBottom: a.y1, near }
-    : { x: w.x, y: w.top - 16, near };
+  return a ? { x: (a.x0 + a.x1) / 2, y: a.y0 - FIRST_HINT_STYLE.gap - 17, artBottom: a.y1, near, stamp: w.stamp, obj: true }
+    : { x: w.x, y: w.top - 16, near, stamp: w.stamp, obj: true };   // obj：是地圖上的物件（不是 NPC），互動提示可以對齊這個位置
 };
 // 素材圖上真的有畫東西的範圍（比例 0～1：[左, 上, 右, 下]）；圖還沒載好回傳 null（先用整張圖的框）
 const hintArtCache = {};
@@ -132,14 +134,27 @@ function boxHintSpots(kind) {
 function mergeHintSpots(spots, gap = FIRST_HINT_STYLE.merge) {
   const out = [];
   for (const s of spots.slice().sort((a, b) => a.x - b.x)) {
-    const g = out.find(o => Math.abs(o.y - s.y) < 20 && s.x - o.xr < gap);
-    if (!g) { out.push({ xl: s.x, xr: s.x, y: s.y, artBottom: s.artBottom, near: Object.assign({}, s.near) }); continue; }
+    const g = out.find(o => o.label === s.label && Math.abs(o.y - s.y) < 20 && s.x - o.xr < gap);   // 名字不一樣的（零食販賣機、飲料販賣機）不合併
+    if (!g) { out.push({ xl: s.x, xr: s.x, y: s.y, artBottom: s.artBottom, near: Object.assign({}, s.near), label: s.label, obj: s.obj }); continue; }
     g.xr = s.x; g.y = Math.min(g.y, s.y); if (s.artBottom != null) g.artBottom = Math.max(g.artBottom ?? -Infinity, s.artBottom);
     g.near = { left: Math.min(g.near.left, s.near.left), right: Math.max(g.near.right, s.near.right), top: Math.min(g.near.top, s.near.top), bottom: Math.max(g.near.bottom, s.near.bottom) };
   }
-  return out.map(g => ({ x: (g.xl + g.xr) / 2, y: g.y, artBottom: g.artBottom, near: g.near }));
+  return out.map(g => ({ x: (g.xl + g.xr) / 2, y: g.y, artBottom: g.artBottom, near: g.near, label: g.label, obj: g.obj }));
+}
+// 這一幀畫了（或因為溫特在旁邊先藏起來）的物件提示位置：互動提示要對齊它們（firstHintPromptAt）
+let firstHintPlaced = [];
+// 互動提示要畫在 (cx, topY) 時：如果那個物件頭上本來就有飄名字，改畫在名字那個位置（互動提示框的底邊＝泡泡本體的底邊）
+function firstHintPromptAt(cx, topY) {
+  let best = null, bestD = Infinity;
+  for (const s of firstHintPlaced) {
+    const b = s.near;
+    if (cx < b.left - 8 || cx > b.right + 8 || topY < b.top - 80 || topY > b.bottom + 10) continue;   // 互動提示不是這個物件的
+    const d = Math.abs(s.x - cx); if (d < bestD) { bestD = d; best = s; }
+  }
+  return best && { x: best.x, topY: best.y + 17 - 4 };
 }
 function drawFirstHints(ctx) {
+  firstHintPlaced = [];
   if (typeof MAP_SAFE === 'undefined' || !MAP_SAFE || !G || !G.player || G.over) return;
   // 醫院病床：溫特在醫院躺上病床就算用過（躺床是 js/sit.js 的 toggleSit，這裡每幀看一下就好）
   if (!firstHintSeen[firstHintKeyOf('hospital')] && G.player.sitting && G.player.sitting.bed && typeof onHospitalMap === 'function' && onHospitalMap()) firstHintDone('hospital');
@@ -147,17 +162,34 @@ function drawFirstHints(ctx) {
   if (!ids.length) return;
   const p = G.player, now = performance.now() / 1000;
   ctx.save();
+  // 先排好每個提示的位置（溫特在旁邊、暫時藏起來的也算進去，這樣靠不靠近位置都一樣）
+  const list = [];
   ids.forEach((id, k) => {
     const hint = FIRST_HINTS[id];
     for (const s of mergeHintSpots(hint.spots(), hint.merge)) {
-      const b = s.near, d = Math.hypot(Math.max(b.left - p.x, 0, p.x - b.right), Math.max(b.top - p.y, 0, p.y - b.bottom));
-      if (d < FIRST_HINT_STYLE.hideNear) continue;   // 溫特已經在旁邊：讓位給互動提示
-      // 貼著上面牆壁的東西（商店櫃台、衣櫃…）：提示放在物件上方會跑出畫面、或被左上角的「目前任務」蓋住，就往下移到物件身上
-      const top = typeof cam !== 'undefined' ? cam.y + FIRST_HINT_STYLE.screenTop : -Infinity;
-      const baseY = Math.min(Math.max(s.y, top), (s.artBottom ?? b.bottom) - 14);
-      const y = Math.round(baseY + Math.sin(now * 3 + k) * 2.5);   // 上下輕輕飄（每一項錯開一點）
-      drawSpeechBubble(s.x, y + 17, hint.label, FIRST_HINT_STYLE.color);   // 跟隊友的對話泡泡同一個畫法；y＝泡泡中間，y+17＝下面小三角形的尖端
+      const b = s.near, label = s.label || hint.label;
+      const baseY = Math.min(s.y, (s.artBottom ?? b.bottom) - 14);   // 固定在物件頭上（圖很矮時不要飄到物件下面去）；不跟著鏡頭移動
+      ctx.font = 'bold 14px sans-serif';
+      const w = Math.ceil((ctx.measureText(label).width + 24) / 2) * 2;   // 泡泡寬度（跟 js/render.js 的 drawSpeechBubble 同一個算法）
+      list.push({ s, k, label, baseY, w, bx: s.x });
     }
   });
+  // 兩個提示太近、框會疊在一起（例如並排的零食販賣機、飲料販賣機）：框往左右推開，下面的小三角形還是指著原本的物件
+  for (let pass = 0; pass < 4; pass++) {
+    list.sort((a, b) => a.bx - b.bx);
+    for (let i = 1; i < list.length; i++) {
+      const a = list[i - 1], c = list[i];
+      if (Math.abs(a.baseY - c.baseY) > 26) continue;   // 高度差很多就不會疊到
+      const over = (a.w + c.w) / 2 + FIRST_HINT_STYLE.apart - (c.bx - a.bx);
+      if (over > 0) { a.bx -= over / 2; c.bx += over / 2; }
+    }
+  }
+  for (const { s, k, label, baseY, bx } of list) {
+    const b = s.near, d = Math.hypot(Math.max(b.left - p.x, 0, p.x - b.right), Math.max(b.top - p.y, 0, p.y - b.bottom));
+    if (s.obj) firstHintPlaced.push({ x: bx, y: baseY, near: b });
+    if (d < FIRST_HINT_STYLE.hideNear) continue;   // 溫特已經在旁邊：讓位給互動提示（互動提示會畫在同一個位置）
+    const y = Math.round(baseY + Math.sin(now * 3 + k) * 2.5);   // 上下輕輕飄（每一項錯開一點）
+    drawSpeechBubble(bx, y + 17, label, FIRST_HINT_STYLE.color, s.x);   // 跟隊友的對話泡泡同一個畫法；y＝泡泡中間，y+17＝下面小三角形的尖端（指著物件 s.x）
+  }
   ctx.restore();
 }

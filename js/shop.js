@@ -53,12 +53,17 @@ function backroomBulletStock() {
 // ---- 2F應變中心的兩台販賣機：紅＝零食、綠＝飲料 ----
 // slots＝每台賣幾種（每次補貨時從全部的零食／飲料裡隨機抽）；max＝每種補滿時有幾個；refillMin＝幾分鐘（現實時間）補一次貨
 // 庫存存在瀏覽器（store），關掉遊戲時間也照算；開新遊戲會重設（js/new-game.js）
-const EOC_VENDING = { map: '2F應變中心', kinds: { red: 'snack', green: 'drink' }, slots: 6, max: 3, refillMin: 10, store: 'tudrc_vending_stock_v1' };
+const EOC_VENDING = { map: '2F應變中心', kinds: { red: 'snack', green: 'drink' }, names: { red: '零食販賣機', green: '飲料販賣機' }, slots: 6, max: 3, refillMin: 10, store: 'tudrc_vending_stock_v1' };   // names：頭上的提示、互動提示、購物視窗標題都用這個名字
 let vendingColor = null;   // 目前打開的是哪一台（red／green／purple；紅綠只賣飲料，2F應變中心的紅綠見 EOC_VENDING；purple＝後室販賣機，只賣杏仁水）
 function vendingColorOf(id) {
   const file = String((mapTileById(id) || {}).file || '');
   return /vending_purple|vending-machine-purple/.test(id + ' ' + file) ? 'purple'
     : /vending_red|vending-machine-red/.test(id + ' ' + file) ? 'red' : /vending_green|vending-machine-green/.test(id + ' ' + file) ? 'green' : null;
+}
+// 販賣機要顯示的名字：2F應變中心的紅＝零食販賣機、綠＝飲料販賣機（EOC_VENDING.names），其他地方的都叫「販賣機」
+function vendingLabelOf(id) {
+  const onEoc = typeof MAP_SAFE !== 'undefined' && MAP_SAFE && MAP && String(MAP.name || '').trim() === EOC_VENDING.map;
+  return (onEoc && EOC_VENDING.names[vendingColorOf(id)]) || '販賣機';
 }
 const isEocVending = () => !!vendingColor && typeof MAP_SAFE !== 'undefined' && MAP_SAFE && MAP && String(MAP.name || '').trim() === EOC_VENDING.map;
 function eocVendingState() {
@@ -288,7 +293,7 @@ function setShopMode(mode) {
   const eoc = vendingMode && isEocVending();
   const purple = vendingMode && vendingColor === 'purple';
   const smallTitle = backroomMode ? '後室・便利商店' : eoc ? '自動販賣機・' + eocVendingMinutesLeft() + ' 分鐘後補貨' : purple ? '後室・自動販賣機' : vendingMode ? '自動販賣機' : drinkShopMode ? '飲料店' : '便利商店';
-  const title = backroomMode ? '後室商店' : eoc ? (vendingColor === 'red' ? '零食販賣機' : '飲料販賣機') : purple ? '後室販賣機' : vendingMode ? '販賣機' : drinkShopMode ? '飲料店' : '商店';
+  const title = backroomMode ? '後室商店' : eoc ? (EOC_VENDING.names[vendingColor] || '販賣機') : purple ? '後室販賣機' : vendingMode ? '販賣機' : drinkShopMode ? '飲料店' : '商店';
   supplyShop.querySelector('.shop-title small').textContent = smallTitle;
   document.getElementById('supplyShopTitle').textContent = title;
   supplyShop.querySelector('.shop-sign').textContent = eoc && vendingColor === 'red' ? '🍘' : vendingMode || drinkShopMode ? '🥤' : '24H';

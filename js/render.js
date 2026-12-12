@@ -642,7 +642,7 @@ const BUBBLE_COLORS = {
   ash:     { bg: '#e6e8ee', bd: '#5b6478', tx: '#242a36' },   // 墨灰
 };
 const BUBBLE_DEFAULT = { bg: '#eef2f7', bd: '#5a6a86', tx: '#232a36' };
-function drawSpeechBubble(cx, bottomY, text, col) {
+function drawSpeechBubble(cx, bottomY, text, col, tailX) {   // tailX：下面小三角形要指的位置（沒給＝框的正中間；js/first-hints.js 兩個提示推開時用）
   const c = !col ? BUBBLE_DEFAULT : typeof col === 'string' ? { ...BUBBLE_DEFAULT, bd: col } : col, tail = 6, rad = 9;   // 只給一個色碼：當作框的顏色
   ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   const lines = wrapBubbleText(text), lineH = 18;
@@ -652,7 +652,8 @@ function drawSpeechBubble(cx, bottomY, text, col) {
   ctx.fillStyle = c.bg; roundRect(x, y, w, h, rad); ctx.fill();
   ctx.strokeStyle = c.bd; ctx.lineWidth = 1.2; roundRect(x, y, w, h, rad); ctx.stroke();
   ctx.fillStyle = c.bd;                                       // 向下小三角尾巴（同邊框色）
-  ctx.beginPath(); ctx.moveTo(cx - 5, y + h); ctx.lineTo(cx + 5, y + h); ctx.lineTo(cx, y + h + tail); ctx.closePath(); ctx.fill();
+  const tx = tailX == null ? cx : Math.round(Math.max(x + rad + 5, Math.min(x + w - rad - 5, tailX)));   // 小三角形不超出框的圓角
+  ctx.beginPath(); ctx.moveTo(tx - 5, y + h); ctx.lineTo(tx + 5, y + h); ctx.lineTo(tx, y + h + tail); ctx.closePath(); ctx.fill();
   ctx.fillStyle = c.tx; lines.forEach((l, i) => ctx.fillText(l, cx, y + 18 + i * lineH));    // 角色色文字
   return y;   // 泡泡頂端：互動提示會排到它上面，不會蓋住
 }
@@ -842,6 +843,8 @@ function drawDemolishPreview() {
   ctx.restore();
 }
 function drawInteractPrompt(cx, topY, label) {
+  // 這個物件頭上本來就有飄名字（js/first-hints.js）：互動提示放在同一個位置，靠近時才不會跳到別的地方
+  if (typeof firstHintPromptAt === 'function') { const at = firstHintPromptAt(cx, topY); if (at) { cx = at.x; topY = at.topY; } }
   ctx.textBaseline='alphabetic';ctx.font='bold 13px sans-serif';
   const pad=9,boxW=ctx.measureText(label).width+pad*2,boxH=24;
   const x=Math.round(cx-boxW/2),y=Math.round(topY-boxH-3);
@@ -1282,7 +1285,7 @@ function draw() {
     else if (typeof practiceDoorNear === 'function' && practiceDoorNear()) { const d = practiceDoorNear(); drawInteractPrompt(d.x, d.top - 6, practiceDoorPrompt()); }   // 訓練室的門（js/practice.js）
     else if (doorNearPlayer()) { const d = doorNearPlayer(); drawInteractPrompt(d.x, d.top - 6, typeof doorPrompt === 'function' ? doorPrompt(d) : d.open ? '關門' : '開門'); }
     else if (typeof missionTableUsable === 'function' && missionTableUsable()) { const t = missionTableUsable(); drawInteractPrompt(t.x, t.top, t.label || '作戰桌'); }   // 作戰桌／作戰螢幕（js/missions.js）
-    else if (typeof vendingNearPlayer === 'function' && vendingNearPlayer()) { const v = vendingNearPlayer(); drawInteractPrompt(v.x, v.top, '販賣機'); }   // 販賣機（js/shop.js）
+    else if (typeof vendingNearPlayer === 'function' && vendingNearPlayer()) { const v = vendingNearPlayer(); drawInteractPrompt(v.x, v.top, vendingLabelOf(v.id)); }   // 販賣機（js/shop.js）
     else if (typeof drinkShopNearPlayer === 'function' && drinkShopNearPlayer()) { const s = drinkShopNearPlayer(); drawInteractPrompt(s.x, s.top, '飲料店'); }   // 飲料店（js/shop.js）
     else if (typeof mealPrompt === 'function' && mealPrompt()) { const m = mealPrompt(); drawInteractPrompt(m.x, m.y, m.label); }   // 餐廳：拿餐盤、裝菜、坐下用餐、回收（js/meal.js）
     else if (typeof backroomShopNearPlayer === 'function' && backroomShopNearPlayer()) { const s = backroomShopNearPlayer(); drawInteractPrompt(s.x, s.top, '後室商店'); }   // 後室商店（js/shop.js）
