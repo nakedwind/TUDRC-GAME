@@ -13,5 +13,8 @@ tools/normalize_image_canvases.py
 # Zk 自己的原檔、修圖資料夾（已搬到 D:\TUDRC_Z暫放，不上 GitHub）
 Z暫放/
 
+# 自動檢查（tools/smoke-test.py）的截圖：只留在跑檢查的那台電腦，報告和結果.json 才上 GitHub
+docs/檢查紀錄/*/截圖/
+
 # 瀏覽器下載的重複檔
 data/maps (*).js
