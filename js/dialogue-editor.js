@@ -77,17 +77,17 @@ const SITUATIONS = [
   // 報告任務（通訊員）：每個任務一格，任務清單在 data/missions.js
   ...(typeof MISSIONS !== 'undefined' ? MISSIONS : []).map(m => ({
     group: '報告任務（通訊員）', key: 'brief_' + m.id, label: '報告任務：' + m.name, ordered: true,
-    when: '「' + m.name + '」開放後，回到應變中心時他會走過來，<b>依序</b>一句一句報告這個任務（只報告一次）。',
+    when: '「' + m.name + '」開放後，回到應變中心時他會走過來，先問要不要聽，玩家按「聽取主線任務」才<b>依序</b>一句一句報告這個任務（只報告一次；一次只報告一件事）。',
   })),
   // 報告 BOSS 特別獎金（通訊員）：每隻 BOSS 一格，名單、經費、異質碎片在 data/rewards.js（🏅 獎勵編輯器）
   ...(typeof BOSS_BOUNTIES !== 'undefined' ? BOSS_BOUNTIES : []).map(b => ({
     group: '報告任務（通訊員）', key: 'bounty_' + b.id, label: '特別獎金：' + b.name, ordered: true,
-    when: '討伐' + b.name + '後回到應變中心，他會走過來<b>依序</b>報告（每次討伐都會報告，排在報告任務前面）。<b>{money}</b> 會換成經費（' + b.money + '）、<b>{crystals}</b> 會換成異質碎片（' + (b.crystals || 0) + '）。金額在 🏅 獎勵編輯器改。',
+    when: '討伐' + b.name + '後回到應變中心，他會走過來先問要不要領，玩家按「領取獎勵」才<b>依序</b>報告（每次討伐都會報告，一筆一筆問，排在報告任務前面）。<b>{money}</b> 會換成經費（' + b.money + '）、<b>{crystals}</b> 會換成異質碎片（' + (b.crystals || 0) + '）。金額在 🏅 獎勵編輯器改。',
   })),
   // 報告區域控制獎勵（通訊員）：作戰桌上每一區一格＋全區一格，經費、異質碎片在 data/rewards.js（🏅 獎勵編輯器）
   ...(typeof MISSIONS !== 'undefined' ? MISSIONS : []).filter(m => m.map).map(m => ({
     group: '報告任務（通訊員）', key: 'zoneReward_' + m.id, label: '控制獎勵：' + m.name, ordered: true,
-    when: '<b>徹底控制</b>「' + m.name + '」（核心全破＋異質體清光）後回到應變中心，他會走過來<b>依序</b>報告（每次徹底控制都會報告，排在特別獎金後面）。<b>{money}</b> 會換成經費、<b>{crystals}</b> 會換成異質碎片（控制好幾次會加總）。金額在 🏅 獎勵編輯器改。沒填就用預設的一句。',
+    when: '<b>徹底控制</b>「' + m.name + '」（核心全破＋異質體清光）後回到應變中心，他會走過來先問要不要領，玩家按「領取獎勵」才<b>依序</b>報告（每次徹底控制都會報告，一區一區問，排在特別獎金後面）。<b>{money}</b> 會換成經費、<b>{crystals}</b> 會換成異質碎片（控制好幾次會加總）。金額在 🏅 獎勵編輯器改。沒填就用預設的一句。',
   })),
   { group: '報告任務（通訊員）', key: 'zoneReward_all', label: '台北車站大廳過關獎勵', ordered: true,
     when: '每次<b>打完台北車站大廳</b>（🏅 獎勵編輯器選的最後一區）回到應變中心，他會報告過關獎勵（固定金額，每次都給）。<b>{money}</b>、<b>{crystals}</b> 會換成經費、異質碎片。金額在 🏅 獎勵編輯器改。沒填就用預設的一句。' },

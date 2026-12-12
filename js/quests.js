@@ -1,12 +1,12 @@
 // ============================================================
 //  支線任務：應變中心派發的指令（清單在 data/quests.js，「🏅 獎勵編輯器」的「📋 應變中心支線」改）
 //  ・派發：回到應變中心時，有空的欄位（最多 SIDE_QUEST_RULES.maxActive 個）通訊員頭上會有「！」、走過來找溫特；
-//    跟他說話時，獎金說完，最後一句問要不要聽（主線、支線各一顆按鈕＋「等一下再說」，js/missions.js 的 briefAskLine），
-//    選了「聽取支線指令」才報告支線（平常的台詞不會混進支線）。只剩支線時頭上是綠色「📋」，有主線時是黃色「！」。
+//    跟他說話時一次只問一件事（獎金、主線、支線一件一件來，js/missions.js 的 briefNextItem／briefAskLine），
+//    每一件都要選「聽取支線指令」才報告（平常的台詞不會混進支線）。只剩支線時頭上是綠色「📋」，有主線時是黃色「！」。
 //    接到新指令後，畫面右邊跳出資訊卡（js/task-card.js），點卡片直接打開作戰桌的「支線」分頁。
 //    照清單順序派；after 那一區控制了才派；退回的指令排到最後，其他都派過了才會再派。
 //  ・進度：出擊時自動算（questEvent）。
-//  ・完成：回到應變中心，一樣選「聽取支線回報」：通訊員先報告完成、直接發獎勵，再派新指令（questReportLines）。
+//  ・完成：回到應變中心，一樣選「聽取支線回報」：一次回報一件、直接發獎勵（questReportOne）；派新指令也是一次一件（questDispatchOne）。
 //  ・作戰桌的「支線」分頁、T-Pad 只能看，進行中的可以「退回指令」。
 //  ・回憶任務：拿到某人的第一片回憶碎片後出現「○○的回憶」，顯示碎片進度；集滿拼成鑰匙後提示前往記憶之門。
 //  ・進度存在瀏覽器（localStorage）。
@@ -148,44 +148,31 @@ function payQuestReward(q) {
   if (r.items && typeof checkMemoryKeys === 'function') setTimeout(checkMemoryKeys, 600);   // 獎勵裡有回憶碎片時，換成鑰匙
   return got;
 }
-// 通訊員開口報告：先報告完成的（馬上發獎勵），再派新的指令；回傳要說的台詞
-function questReportLines() {
-  const lines = [], got = [];
-  for (const q of questList().filter(q => questStatus(q) === 'ready')) {
-    if (q.goal.type === 'deliver') supplyInventory.set(q.goal.item, questHeld(q) - q.goal.count);   // 繳交：從背包扣掉
-    delete questState.active[q.id]; questState.done.push(q.id);
-    got.push(...payQuestReward(q));
-    const reward = questRewardText(q);
-    lines.push(...questLinesOf(q, 'done', '{call}支線「{name}」完成了，應變中心撥下獎勵' + (reward ? '：' + reward : '') + '。'));
-  }
-  const fresh = questsToDispatch();
-  for (const q of fresh) {
-    questState.active[q.id] = 0;
-    questState.returned = questState.returned.filter(id => id !== q.id);
-    lines.push(...questLinesOf(q, 'brief', '{call}應變中心派了新的支線：「{name}」——' + (q.goal.text || '目標') + ' {count}。'));
-  }
+// ---- 通訊員一次只報告一件支線（js/missions.js 的 briefNextItem／briefAskLine 先問，玩家按了按鈕才呼叫）----
+const questReadyList = () => questList().filter(q => questStatus(q) === 'ready');   // 完成、等著回報的
+// 「聽取支線回報」：回報這一件完成的指令，馬上發獎勵；回傳要說的台詞
+function questReportOne(q) {
+  if (!q || questStatus(q) !== 'ready') return [];
+  if (q.goal.type === 'deliver') supplyInventory.set(q.goal.item, questHeld(q) - q.goal.count);   // 繳交：從背包扣掉
+  delete questState.active[q.id]; questState.done.push(q.id);
+  const got = payQuestReward(q);
   saveQuests();
   if (got.length) {
     if (typeof SFX !== 'undefined') SFX.play('crystalGet', .7, 'quest-claim');
     if (typeof rewardCardQueue !== 'function') systemNotice('📋 支線獎勵：' + got.join('、'));   // 有獎勵卡就不另外跳系統訊息
-    if (typeof updateHUD === 'function') updateHUD();
   }
-  return lines;
+  if (typeof updateHUD === 'function') updateHUD();
+  const reward = questRewardText(q);
+  return questLinesOf(q, 'done', '{call}支線「{name}」完成了，應變中心撥下獎勵' + (reward ? '：' + reward : '') + '。');
 }
-
-// ---- 對話裡問要不要聽支線（js/missions.js 的 briefAskLine 把主線、支線的選擇合在一句裡問）----
-// 問句裡講支線的那一段（also＝前面已經講了主線，改用「也」接著說）、按鈕上的字
-const questAskText = (also = false) => { const n = readyCount(), fresh = questsToDispatch().length;
-  if (also) return n && fresh ? '支線指令也有結果了，還有新的支線指令' : n ? '支線指令也有結果了' : '也派了新的支線指令';
-  return n && fresh ? '支線指令有結果了，應變中心也派了新的指令' : n ? '支線指令有結果了' : '應變中心派了新的支線指令'; };
-const questChoiceLabel = () => readyCount() ? '聽取支線回報' : '聽取支線指令';
-// 選了「聽取支線」：先報告完成、發獎勵，再派新指令；新接的指令記下來，對話框關掉時跳資訊卡（js/task-card.js）
-function questListenLines() {
-  const before = new Set(Object.keys(questState.active));
-  const lines = questReportLines();
-  const fresh = Object.keys(questState.active).filter(id => !before.has(id)).map(questById).filter(Boolean);
-  if (typeof taskCardQueue === 'function') fresh.forEach(q => taskCardQueue({ kind: 'side', id: q.id, name: q.name, goal: (q.goal.text || '目標') + ' 0 / ' + q.goal.count }));
-  return lines;
+// 「聽取支線指令」：派這一件新的指令；對話框關掉時跳資訊卡（js/task-card.js）；回傳要說的台詞
+function questDispatchOne(q) {
+  if (!q || questStatus(q) !== 'waiting') return [];
+  questState.active[q.id] = 0;
+  questState.returned = questState.returned.filter(id => id !== q.id);
+  saveQuests();
+  if (typeof taskCardQueue === 'function') taskCardQueue({ kind: 'side', id: q.id, name: q.name, goal: (q.goal.text || '目標') + ' 0 / ' + q.goal.count });
+  return questLinesOf(q, 'brief', '{call}應變中心派了新的支線：「{name}」——' + (q.goal.text || '目標') + ' {count}。');
 }
 
 // ---- 退回指令：作戰桌、T-Pad 都看得到，只有作戰桌能按 ----

@@ -56,7 +56,7 @@ const partyFundReady = () => !window.TEST_MODE;
 // ---- 區域控制獎勵、全區控制獎勵（金額在 data/rewards.js，「🏅 獎勵編輯器」改）----
 // 每次「徹底控制」（核心全破＋異質體全部清光）都給，只打破核心不給；重新出擊再徹底控制一次可以再領；全區控制獎勵只給一次。
 // 新手區例外：看完救援劇情離開就算（markMissionMapCleared）。
-// 控制當下只記下來（missionState.zoneReward），回應變中心時由通訊員（艾德林）跟 BOSS 特別獎金一起報告、存進錢包
+// 控制當下只記下來（missionState.zoneReward），回應變中心時由通訊員（艾德林）一筆一筆問、按「領取獎勵」才存進錢包（briefAskLine）
 // 回傳要顯示在結算畫面的文字（沒有獎勵＝空陣列）；測試模式不給
 const rewardText = (money, crystals) => [money > 0 ? '經費 +$' + money.toLocaleString() : '', crystals > 0 ? '異質碎片 +' + crystals : ''].filter(Boolean).join('、');
 function payReward(r) {
@@ -143,30 +143,26 @@ const bossBountiesPending = () => window.TEST_MODE ? [] : BOSS_BOUNTIES.filter(b
   .filter(b => b.money > 0 || b.crystals > 0);
 // 有獎金要發（BOSS 特別獎金或區域控制獎勵）：基地裡才入帳（戰鬥地圖的錢是作戰經費，劇情地圖不動錢包）
 const bossBountyReady = () => MAP_SAFE && !MAP_STORY && (bossBountiesPending().length > 0 || zoneRewardsPending().length > 0);
-// 通訊員開口報告：獎金馬上入帳，回傳要說的台詞（這格台詞被清空也要交代錢是哪來的）；BOSS 特別獎金先說，再說區域控制獎勵
-function payBossBounties() {
-  const list = bossBountiesPending(), zones = zoneRewardsPending(), every = [...list, ...zones];
-  const total = every.reduce((sum, b) => sum + b.money, 0), shards = every.reduce((sum, b) => sum + b.crystals, 0);
-  G.money += total; walletSet(G.money);
-  if (shards > 0) earnCrystals(shards);   // 異質碎片
-  missionState.bossBounty = []; missionState.zoneReward = []; saveMissions();
-  updateHUD(); sfx('blip');
-  // 右上角的「獲得獎勵」卡：對話框關掉（報告說完）才跳，每一筆一行（js/task-card.js）
-  if (typeof rewardCardQueue === 'function') {
-    list.forEach(b => rewardCardQueue({ title: '討伐' + b.name + '・特別獎金', money: b.money, crystals: b.crystals }));
-    zones.forEach(z => rewardCardQueue({ title: z.id === 'all' ? z.name + '・全區控制獎勵' : '控制' + z.name + '・區域獎勵', money: z.money, crystals: z.crystals }));
-  } else systemNotice('💰 ' + (list.length && zones.length ? '獎金 ' : list.length ? '特別獎金 ' : '控制獎勵 ') + rewardText(total, shards));
-  const call = brieferId() === 'winter' ? '艾德林，' : '隊長，';   // 艾德林稱呼溫特「隊長」
-  const saidOf = b => [b.money > 0 ? b.money + ' 元' : '', b.crystals > 0 ? '異質碎片 ' + b.crystals + ' 個' : ''].filter(Boolean).join('，還有');
-  const fill = b => s => s.replace(/\{money\}/g, b.money).replace(/\{crystals\}/g, b.crystals);   // {money}＝經費、{crystals}＝異質碎片
-  const zoneLines = zones.flatMap(z => {   // 區域控制獎勵的台詞：對話編輯器「報告任務」的 zoneReward_<區域 id>／zoneReward_all
-    const lines = dialogueLines(brieferId(), 'zoneReward_' + z.id);
-    return (lines && lines.length ? lines : [call + (z.id === 'all' ? z.name + '打下來了，上面撥了獎勵，' : '控制' + z.name + '的獎勵撥下來了，') + saidOf(z) + '。']).map(fill(z));
-  });
-  return list.flatMap(b => {
-    const lines = dialogueLines(brieferId(), 'bounty_' + b.id);
-    return (lines && lines.length ? lines : [call + '討伐' + b.name + '的特別獎金撥下來了，' + saidOf(b) + '。']).map(fill(b));
-  }).concat(zoneLines);
+// 通訊員報告一筆獎金（BOSS 特別獎金 kind='bounty' 或區域控制獎勵 kind='zone'）：玩家按了「領取獎勵」才入帳，回傳要說的台詞
+// （這格台詞被清空也要交代錢是哪來的）。同一隻 BOSS／同一區好幾次的，金額已經加總成一筆（bossBountiesPending／zoneRewardsPending）
+const briefCall = () => brieferId() === 'winter' ? '艾德林，' : '隊長，';   // 艾德林稱呼溫特「隊長」；溫特代報時叫「艾德林」
+function payOneReward(kind, r) {
+  G.money += r.money; walletSet(G.money);
+  if (r.crystals > 0) earnCrystals(r.crystals);   // 異質碎片
+  if (kind === 'bounty') missionState.bossBounty = missionState.bossBounty.filter(id => id !== r.id);
+  else missionState.zoneReward = missionState.zoneReward.filter(id => id !== r.id);
+  saveMissions(); updateHUD(); sfx('blip');
+  // 右上角的「獲得獎勵」卡：對話框關掉才跳（js/task-card.js）
+  const title = kind === 'bounty' ? '討伐' + r.name + '・特別獎金' : r.id === 'all' ? r.name + '・全區控制獎勵' : '控制' + r.name + '・區域獎勵';
+  if (typeof rewardCardQueue === 'function') rewardCardQueue({ title, money: r.money, crystals: r.crystals });
+  else systemNotice('💰 ' + title + ' ' + rewardText(r.money, r.crystals));
+  const call = briefCall();
+  const saidOf = [r.money > 0 ? r.money + ' 元' : '', r.crystals > 0 ? '異質碎片 ' + r.crystals + ' 個' : ''].filter(Boolean).join('，還有');
+  const fill = s => s.replace(/\{money\}/g, r.money).replace(/\{crystals\}/g, r.crystals);   // {money}＝經費、{crystals}＝異質碎片
+  const lines = dialogueLines(brieferId(), (kind === 'bounty' ? 'bounty_' : 'zoneReward_') + r.id);   // 對話編輯器「報告任務」的 bounty_<BOSS id>／zoneReward_<區域 id>／zoneReward_all
+  const fallback = kind === 'bounty' ? call + '討伐' + r.name + '的特別獎金撥下來了，' + saidOf + '。'
+    : call + (r.id === 'all' ? r.name + '打下來了，上面撥了獎勵，' : '控制' + r.name + '的獎勵撥下來了，') + saidOf + '。';
+  return (lines && lines.length ? lines : [fallback]).map(fill);
 }
 // 有沒有東西要報告：新任務、獎金、應變中心的支線（完成回報或派發新指令，js/quests.js）
 const sideReportReady = () => typeof questReportReady === 'function' && questReportReady();
@@ -181,33 +177,42 @@ const brieferNpc = () => {
   return subs.reduce((a, b) => Math.hypot(a.x - t.x, a.y - t.y) <= Math.hypot(b.x - t.x, b.y - t.y) ? a : b);
 };
 
-// ---- 和通訊員對話：有特別獎金先報告獎金，有新任務接著報告任務（game.js 的 openDialogue 呼叫）----
-// 獎金照常直接報告；主線任務、支線不直接說：最後一句問要不要聽（briefAskLine），選了才報告
+// ---- 和通訊員對話：一次只報告一件事，每件都先問、按按鈕確定了才說（game.js 的 openDialogue 呼叫）----
+// 順序：BOSS 特別獎金 → 區域控制獎勵 → 主線任務 → 支線回報（完成的）→ 新的支線指令（js/quests.js）。
+// 說完一件，有下一件就接著問下一件；選「等一下再說」就關掉，頭上的符號留著，下次找他說話從還沒說的那件繼續問。
+function briefNextItem() {
+  if (bossBountyReady()) {
+    const b = bossBountiesPending()[0]; if (b) return { kind: 'bounty', r: b };
+    const z = zoneRewardsPending()[0]; if (z) return { kind: 'zone', r: z };
+  }
+  const m = briefPending(); if (m) return { kind: 'main', m };
+  if (sideReportReady()) {
+    const done = typeof questReadyList === 'function' ? questReadyList()[0] : null; if (done) return { kind: 'sideDone', q: done };
+    const fresh = typeof questsToDispatch === 'function' ? questsToDispatch()[0] : null; if (fresh) return { kind: 'sideNew', q: fresh };
+  }
+  return null;
+}
 function missionDialogueLines(actor) {
   if (!missionBriefReady(actor)) return null;
-  const bounty = bossBountyReady() ? payBossBounties() : [];
-  const ask = briefPending() || sideReportReady() ? [briefAskLine()] : [];
-  const lines = [...bounty, ...ask];
-  return lines.length ? lines : null;
+  const ask = briefAskLine();
+  return ask ? [ask] : null;
 }
-// 問句＋選擇按鈕（js/game.js 的對話選擇）：有主線一顆「聽取主線任務」、有支線一顆「聽取支線指令／回報」、再加「等一下再說」
-// 聽完一邊、另一邊還有的話，最後再問一次。選「等一下再說」：頭上的符號留著，下次找他說話還會問。
+// 問句＋選擇按鈕（js/game.js 的對話選擇）：「領取獎勵」／「聽取主線任務」／「聽取支線回報」／「聽取支線指令」其中一顆，再加「等一下再說」
 function briefAskLine() {
-  const call = brieferId() === 'winter' ? '艾德林，' : '隊長，';
-  const m = briefPending(), side = sideReportReady();
-  const sideText = side && typeof questAskText === 'function' ? questAskText(!!m) : '';
-  const text = call + (m && side ? '應變中心下達了新的主線任務，' + sideText + '，要先聽哪一個？'
-    : m ? '應變中心下達了新的主線任務，要聽我報告嗎？' : sideText + '，要聽我報告嗎？');
-  const choices = [];
-  if (m) choices.push({ label: '聽取主線任務', kind: 'main', pick: briefListenMain });
-  if (side) choices.push({ label: typeof questChoiceLabel === 'function' ? questChoiceLabel() : '聽取支線', kind: 'side', pick: briefListenSide });
-  choices.push({ label: '等一下再說', pick: () => closeDialogue() });
-  return { text, choices };
+  const it = briefNextItem(); if (!it) return null;
+  const call = briefCall(), later = { label: '等一下再說', pick: () => closeDialogue() };
+  const go = (label, kind, pick) => [{ label, kind, pick }, later];
+  if (it.kind === 'bounty') return { text: call + '討伐' + it.r.name + '的特別獎金撥下來了，要現在領取嗎？', choices: go('領取獎勵', 'main', () => briefSay(payOneReward('bounty', it.r))) };
+  if (it.kind === 'zone') return { text: call + (it.r.id === 'all' ? it.r.name + '的過關獎勵' : '控制' + it.r.name + '的獎勵') + '撥下來了，要現在領取嗎？', choices: go('領取獎勵', 'main', () => briefSay(payOneReward('zone', it.r))) };
+  if (it.kind === 'main') return { text: call + '應變中心下達了新的主線任務，要聽我報告嗎？', choices: go('聽取主線任務', 'main', briefListenMain) };
+  if (it.kind === 'sideDone') return { text: call + '支線「' + it.q.name + '」有結果了，要聽我回報嗎？', choices: go('聽取支線回報', 'side', () => briefSay(questReportOne(it.q))) };
+  return { text: call + '應變中心派了新的支線指令，要聽我報告嗎？', choices: go('聽取支線指令', 'side', () => briefSay(questDispatchOne(it.q))) };
 }
-// 選了之後：對話框換成那一邊的台詞，從第一句開始說；另一邊還有東西要報告，最後接一句再問
+// 選了之後：對話框換成這件事的台詞，從第一句開始說；還有下一件的話，最後接一句再問
 function briefSay(lines) {
   if (typeof dialogueState === 'undefined' || !dialogueState) return;
-  if (briefPending() || sideReportReady()) lines = [...lines, briefAskLine()];
+  const next = briefAskLine();
+  if (next) lines = [...lines, next];
   if (!lines.length) { closeDialogue(true); return; }
   dialogueState.lines = lines; dialogueState.index = 0;
   renderDialogueLine();
@@ -219,7 +224,6 @@ function briefListenMain() {
   if (typeof taskCardQueue === 'function') taskCardQueue({ kind: 'main', id: m.id, name: missionName(m), goal: m.map ? (metroLocked(m) ? metroRideHint() : '到作戰桌出擊') : '等待情報' });
   briefSay(briefLines(m));
 }
-function briefListenSide() { briefSay(sideReportReady() && typeof questListenLines === 'function' ? questListenLines() : []); }
 
 // ---- 左上角「目前任務」（game.js 的 updateHUD 呼叫）----
 function missionHudText() {
