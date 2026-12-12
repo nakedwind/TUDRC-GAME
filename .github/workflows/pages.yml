@@ -1,9 +1,10 @@
 # ===== 自動發佈網路版（GitHub Pages）=====
 # 推上 main 之後自動跑：
 #   1. 抓下最新的 main
-#   2. 跑 tools/stamp-versions.py：幫每個 HTML 的 <script src>、<link href> 加上檔案指紋 ?v=…
+#   2. 跑 tools/build-index.py：把 README.md 轉成首頁 index.html（打網站網址時看到的介紹頁＋「開始遊戲」按鈕）
+#   3. 跑 tools/stamp-versions.py：幫每個 HTML 的 <script src>、<link href> 加上檔案指紋 ?v=…
 #      （專案裡的 HTML 不寫版本號，只有放上網的那份有）
-#   3. 放上 https://nakedwind.github.io/TUDRC-GAME/
+#   4. 放上 https://nakedwind.github.io/TUDRC-GAME/
 # 失敗的話網路版會停在上一版（不會壞掉），原因看 GitHub 的「Actions」頁面。
 # 需要：GitHub 的 Settings → Pages →「Build and deployment」的 Source 選「GitHub Actions」。
 name: 發佈網路版
@@ -36,6 +37,9 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+
+      - name: 把 README.md 轉成網站首頁 index.html
+        run: python tools/build-index.py
 
       - name: 幫 js、css 加上檔案指紋（?v=）
         run: python tools/stamp-versions.py
