@@ -243,6 +243,69 @@ const BESTIARY_CONFIG = {
         "粉塵爆炸：鱗粉碰到火會連鎖爆炸，連自己都會炸到。",
         "趨光：會飛去停在露營燈、探照燈上休息，停著的時候不撒粉。"
       ]
+    },
+    "slime:elite": {
+      "stars": 6,
+      "abilities": [
+        "核心護體：把核心包在肚子裡，要先打掉身體才打得到核心。",
+        "分段縮小：每掉一段血就縮小一圈，噴出好幾隻小史萊姆。",
+        "壓扁震地：有人靠近就壓扁蓄力，彈起來震傷紅圈裡的人。",
+        "吐酸球：朝遠處的人吐酸液，落地留下會傷人的酸池。"
+      ]
+    },
+    "pearl_kid:elite": {
+      "stars": 7,
+      "abilities": [
+        "珍珠散射：張開貝殼飄在空中，扇形噴出一大片珍珠。",
+        "閉殼降珍珠：被打中就閉殼變硬，天上一直砸下大小珍珠。",
+        "閉殼滾動：整顆殼朝人滾過去，撞飛路上的人、撞爛建築。",
+        "大珍珠：用手槍推大珍珠去撞牠，能撞開貝殼、讓牠暈眩。"
+      ]
+    },
+    "hangi_bao:elite": {
+      "stars": 5,
+      "abilities": [
+        "藏身宮帽：躲在順順宮主的大宮帽裡，打開帽子才會跳出來。",
+        "三連迴力帽：一次丟出三頂帽子散開，飛回來時也會打到人。",
+        "沉重腳步：體型巨大，每走一步都震動地面。",
+        "保持距離：靠太近會往後退開。"
+      ]
+    },
+    "fish_head:elite": {
+      "stars": 7,
+      "abilities": [
+        "潛水游擊：大多潛在水裡打不到，游到岸邊才浮上來。",
+        "高壓水砲：噴出粗水柱橫掃岸上，把人沖進水裡。",
+        "水柱衝天：泡在水裡的人腳下冒泡後，會被水柱擊飛。",
+        "擱淺導電：推上岸會露出背面；在水裡被電會電到整池。"
+      ]
+    },
+    "loofah_lady:elite": {
+      "stars": 6,
+      "abilities": [
+        "踏地垂藤：每次踏地，天上垂下藤蔓，有的會瞄準我方。",
+        "捲走倒吊：被捲走會摔回地上；隊友被倒吊要開槍射斷救下。",
+        "吊起核心：核心吊在半空打不到，要先射斷吊著它的藤蔓。",
+        "纏人農田：農田長滿會纏人的絲瓜藤，用火燒可以暫時清掉。"
+      ]
+    },
+    "milkfish_king": {
+      "stars": 7,
+      "abilities": [
+        "吞核心：把核心吞進肚子保護，攻擊變高、腳下留腐蝕池。",
+        "吃建築：吞下附近的燈、地雷、油桶，再吐出來砸人。",
+        "吃隊友：把隊友含在嘴裡，過一陣子再吐出去摔傷別人。",
+        "連續衝撞：蓄力後連衝好幾次，撞飛路上的人。"
+      ]
+    },
+    "golden_banana_king:elite": {
+      "stars": 7,
+      "abilities": [
+        "魔法陣：舉杖時腳下出現魔法陣，敲地後陣裡怪物變強、我方變弱。",
+        "六色法術：綠補血、紅攻擊、藍防禦、紫速度、黃香蕉皮、白狂風。",
+        "裂地：每敲一次地面就裂開，踩在裂痕上走得很慢。",
+        "大王的隊伍：帶著大鳥頭人、大史萊姆、大生命體和金蕉王守陣。"
+      ]
     }
   },
   "order": [
@@ -252,19 +315,26 @@ const BESTIARY_CONFIG = {
     "slime:spitter",
     "slime:bomber",
     "slime:giant",
+    "slime:elite",
     "bird_head",
     "bird_head:elite",
     "pearl_kid",
+    "pearl_kid:elite",
     "lifeform",
     "hangi_bao",
+    "hangi_bao:elite",
     "fish_head",
+    "fish_head:elite",
     "loofah_lady",
+    "loofah_lady:elite",
     "milkfish_kid",
     "milkfish_kid_small",
+    "milkfish_king",
     "burrowing_mouse",
     "clownfish",
     "clownfish_small",
     "golden_banana_king",
+    "golden_banana_king:elite",
     "gourd_monkey",
     "human_face_butterfly"
   ]

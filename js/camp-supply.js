@@ -415,9 +415,11 @@ function openCampSupply(mode = 'supply') {
 }
 function closeCampSupply() { if (!campSupplyOpen) return; campSupplyOpen = false; campSupplyEl.classList.add('hidden'); sfx('switch'); }
 // 點格子：選它，並搬到另一邊（物資一次 1 個；子彈：箱子→補滿、背包→全部放回去）
+// 選取框留在點的那一邊，所以說明列的「＋」最多只能加到那一邊有的數量（例如點箱子的急救包，最多就是箱子裡急救包的數量）；
+// 那一邊搬空了才會自動換到另一邊（renderCampSupply 開頭）
 function campBoxClickCell(side, id) {
   const B = campBoxDef();
-  campBoxSel = { side: side === 'box' ? 'bag' : 'box', id };   // 搬過去之後，選取跟著到另一邊
+  campBoxSel = { side, id };
   campBoxMove(id, side === 'box' ? 'take' : 'put', side === 'box' ? B.clickTake(id) : B.clickPut(id));
 }
 // 拖過去：物資箱一次搬一整格（最多 20 個，跟背包「同種物品每 20 個佔一格」一樣）；彈藥箱跟點一下一樣（補滿／全部放回去）

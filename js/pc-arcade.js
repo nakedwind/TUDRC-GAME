@@ -220,6 +220,10 @@ const PCT_PIECES = {
   L: { color: '#f08a2c', m: [[0, 0, 1], [1, 1, 1], [0, 0, 0]] },
 };
 const PCT_LINE_PTS = [0, 100, 300, 500, 800];
+// 落地緩衝：方塊碰到底之後再等 0.5 秒才鎖住，這段時間左右移動或旋轉成功會重新計時（同一個高度最多重新計時 15 次，避免一直拖著不落）
+const PCT_LOCK_MS = 500, PCT_LOCK_RESETS = 15;
+// 新方塊出現時，按住 ↓ 的加速先停 0.15 秒，免得上一個方塊還按著 ↓，下一個一出來就直接衝下去
+const PCT_SOFT_SPAWN_PAUSE = 150;
 const pctRotate = (m, dir) => m[0].map((_, i) => dir > 0 ? m.map(r => r[i]).reverse() : m.map(r => r[r.length - 1 - i]));   // 1＝順時針、-1＝逆時針
 
 function initPcTetris(body) {
@@ -242,15 +246,23 @@ function initPcTetris(body) {
   pcaLoop('tetris', g, dt => {
     stepPcTetrisFx(dt);
     if (g.clearing) {   // 消排的閃一下動畫
+      if (g.held.dir) g.held.t += dt;   // 消排時按住左右：照樣蓄力，下一個方塊一出來就能直接快速移動
       g.clearing.t -= dt;
       if (g.clearing.t <= 0) { finishPcTetrisClear(); }
       renderPcTetris(); return;
     }
     stepPcTetrisHold(dt);
     if (!g.cur) { renderPcTetris(); return; }
-    g.acc += dt;
-    const ms = Math.max(70, 800 - (g.level - 1) * 75);   // 等級越高掉越快
-    if (g.acc >= ms) { g.acc = 0; if (!movePcTetris(0, 1)) lockPcTetris(); }
+    const c = g.cur;
+    if (c.y > g.lowY) { g.lowY = c.y; g.lockResets = 0; }   // 掉到更低的地方：可以重新「左右移動／旋轉延後鎖定」
+    if (pcTetrisHits(c.m, c.x, c.y + 1)) {   // 已經碰到底：不馬上鎖住，等一小段時間（PCT_LOCK_MS）讓玩家還能左右移動、旋轉
+      g.acc = 0; g.lockT += dt;
+      if (g.lockT >= PCT_LOCK_MS) lockPcTetris();
+    } else {
+      g.lockT = 0; g.acc += dt;
+      const ms = Math.max(70, 800 - (g.level - 1) * 75);   // 等級越高掉越快
+      if (g.acc >= ms) { g.acc = 0; movePcTetris(0, 1); }
+    }
     renderPcTetris();   // 特效每一格都要重畫
   });
 }
@@ -276,7 +288,12 @@ function makePcPiece(type) {
 function spawnPcTetris(type) {
   const g = pcd.tetris;
   if (!type) { type = g.queue.shift(); fillPcTetrisQueue(); }
-  g.cur = makePcPiece(type); g.acc = 0;
+  g.cur = makePcPiece(type); g.acc = 0; g.lockT = 0; g.lockResets = 0; g.lowY = g.cur.y;
+  const h = g.held; if (h) {
+    if (h.D) h.dacc = -PCT_SOFT_SPAWN_PAUSE;
+    if (h.pend && h.dir) movePcTetris(h.dir, 0);   // 消排時按下的左右：新方塊一出來就先移一格
+    h.pend = false;
+  }
   if (pcTetrisHits(g.cur.m, g.cur.x, g.cur.y)) {   // 出生的地方就被擋住＝堆到頂了
     g.state = 'over'; g.newBest = pcaSaveBest('tetris', g.score); sfx('error');
   }
@@ -294,13 +311,17 @@ function pcTetrisHits(m, px, py) {
 function movePcTetris(dx, dy) {
   const c = pcd.tetris.cur;
   if (pcTetrisHits(c.m, c.x + dx, c.y + dy)) return false;
-  c.x += dx; c.y += dy; return true;
+  c.x += dx; c.y += dy; if (dx) pcTetrisLockReset(); return true;
+}
+function pcTetrisLockReset() {   // 碰到底時左右移動或旋轉成功：落地緩衝重新計時
+  const g = pcd.tetris;
+  if (g.lockT > 0 && g.lockResets < PCT_LOCK_RESETS) { g.lockT = 0; g.lockResets++; }
 }
 function rotatePcTetris(dir) {
   const c = pcd.tetris.cur; if (c.type === 'O') return;
   const m = pctRotate(c.m, dir);
   for (const [dx, dy] of [[0, 0], [-1, 0], [1, 0], [-2, 0], [2, 0], [0, -1]]) {   // 轉了卡牆：左右推一推看能不能塞進去
-    if (!pcTetrisHits(m, c.x + dx, c.y + dy)) { c.m = m; c.x += dx; c.y += dy; sfx('switch'); return; }
+    if (!pcTetrisHits(m, c.x + dx, c.y + dy)) { c.m = m; c.x += dx; c.y += dy; sfx('switch'); pcTetrisLockReset(); return; }
   }
 }
 function pcTetrisGhostY() {   // 直接落到底會停在哪一排（畫半透明的影子用）
@@ -448,7 +469,15 @@ function pcTetrisKey(e) {
   if (g.state === 'over') return true;
   if (g.state === 'ready') { g.state = 'run'; minigameRound('tetris'); renderPcTetris(); return true; }   // 第一下只是開始
   if (g.state === 'pause') { if (!e.repeat) { g.state = 'run'; g.autoPaused = false; renderPcTetris(); } return true; }
-  if (g.clearing || !g.cur) return true;
+  if (g.clearing || !g.cur) {   // 消排動畫中：先記住按了左右／↓，下一個方塊一出現就照著動
+    if (e.repeat) return true;
+    const h = g.held;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'ArrowRight' || k === 'd') {
+      const dir = k === 'ArrowLeft' || k === 'a' ? -1 : 1;
+      h[dir < 0 ? 'L' : 'R'] = true; h.dir = dir; h.t = 0; h.acc = 0; h.pend = true;
+    } else if (k === 'ArrowDown' || k === 's') { h.D = true; h.dacc = 0; }
+    return true;
+  }
   if (k === 'ArrowLeft' || k === 'a' || k === 'ArrowRight' || k === 'd') {
     if (e.repeat) return true;   // 瀏覽器自己的連發太慢，不用；按住改由 stepPcTetrisHold 處理
     const dir = k === 'ArrowLeft' || k === 'a' ? -1 : 1, h = g.held;

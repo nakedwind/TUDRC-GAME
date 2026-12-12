@@ -493,7 +493,7 @@ function fillMealBuffPanel() {
 }
 // ---- 吃完時跳出的「飯後加成」彈窗（借用住院通知那個說明視窗，js/item-intro.js 的 itemIntro；要按「確定」才關）----
 const MEAL_BUFF_POPUP = {
-  delay: 1.2,   // 吃完後幾秒才跳（等頭上的「吃飽了！」消失）
+  delay: 0.2,   // 吃完後幾秒才跳（早一點跳，免得收髒盤時不小心按掉）
   desc: '從現在到下一次出勤結束、回到基地前都有效。之後可以點 HP／SP 旁邊的 BUFF 按鈕再看一次。',
 };
 let mealBuffPopupTimer = 0;
