@@ -1636,7 +1636,7 @@ function drawCampAttackBanner(ctx, cv) {   // js/render.js 在水位提醒之後
 
 // ---- HUD / 狀態畫面 ----
 function updateHUD() {
-  document.getElementById('npcArrangeToolbar').classList.toggle('hidden', !MAP_SAFE || MAP_STORY);
+  document.getElementById('npcArrangeToolbar').classList.toggle('hidden', !MAP_SAFE || MAP_STORY || !ON_DEV_PC);   // 「移動 NPC」是製作用的：GitHub 線上版（玩家玩的）不出現（js/config.js 的 ON_DEV_PC）
   // 下方資訊條（HP／SP、補給、背包、經費、碎片）安全區域也顯示；只有「建築」按鈕在安全區收起來
   const hud = document.getElementById('hud');
   if (hud) hud.classList.remove('hidden');

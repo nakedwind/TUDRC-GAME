@@ -249,7 +249,9 @@
     <button id="hudTpadButton" class="hud-menu-button" type="button" aria-haspopup="dialog" title="打開 T-Pad（Tab）；Esc＝直接打開設定"><svg class="tpad-button-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2.6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7" y="5.4" width="10" height="11.6" rx=".8" fill="currentColor" opacity=".55"/><circle cx="12" cy="19.4" r="1.1" fill="currentColor"/></svg>T-Pad<kbd>Tab</kbd></button>
   </div>
 
-  <div id="editors">
+  <!-- 下面這排編輯器入口：只在自己的電腦上（localhost／127.0.0.1／直接開檔案）出現（js/config.js 的 ON_DEV_PC 打開它）；
+       放到 GitHub Pages 給玩家玩的版本預設藏起來，玩家才不會點進編輯器。編輯器檔案本身都還在，製作方照常用 -->
+  <div id="editors" hidden>
     <a href="地圖編輯器.html">🗺️ 地圖編輯器</a>
     <a href="基地編輯器.html">🏠 基地編輯器</a>
     <a href="劇情地圖編輯器.html">📖 劇情地圖編輯器</a>
