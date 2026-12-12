@@ -131,7 +131,7 @@ const playerSprites = {};
 const sentrySprites = {};   // 哨兵類型 → 精靈圖（data/balance.js 的 TYPES 有填 sprite 才有）
 const wandererSprites = {};
 function applyOutfits() {   // 每次開始遊戲／換地圖時呼叫；在衣櫃換了服裝也會呼叫（js/costumes.js）
-  const costume = (id, folder) => typeof costumeOutfit === 'function' ? costumeOutfit(id, folder) : null;   // 衣櫃指定的服裝（沒指定＝照原本）
+  const costume = (id, folder) => costumeOutfit(id, folder);   // 衣櫃指定的服裝（沒指定＝照原本）
   syncPlayerCharacter();
   const player = costume(PLAYER_CHARACTER, `${PLAYER_CHARACTER}_${PLAYER_OUTFIT}`) || outfitSet(`${PLAYER_CHARACTER}_${PLAYER_OUTFIT}`);
   for (const k of Object.keys(playerSprites)) delete playerSprites[k];   // 換穿的那套沒有持槍圖時，不要留著上一套的
@@ -240,7 +240,7 @@ function sfxMonsterHit(e, gain, sourceId, fallback = 'monsterHit') {
     const now = performance.now();
     if (now < (e.hitSoundAt || -Infinity) + MONSTER_HIT_SOUND_CD * 1000) return;
     e.hitSoundAt = now;
-    sfxAt(e.hitSound, e.x, e.y, gain, sourceId, typeof isBossVoice === 'function' && isBossVoice(e) && (typeof bossVoiceKey === 'function' && bossVoiceKey(e) || true));   // 照是哪一隻 BOSS 的嗓音   // BOSS：低沉、大聲、有回音（js/sfx.js 的 BOSS_VOICE）
+    sfxAt(e.hitSound, e.x, e.y, gain, sourceId, typeof isBossVoice === 'function' && isBossVoice(e) && (bossVoiceKey(e) || true));   // 照是哪一隻 BOSS 的嗓音   // BOSS：低沉、大聲、有回音（js/sfx.js 的 BOSS_VOICE）
   } else sfxAt(fallback, e.x, e.y, gain, sourceId);
 }
 function playAttackSprite(kind, x, y, duration = .32, angle = 0, scale = 1) {   // scale＝放大倍數（列車撞人用 2 倍多）
@@ -291,7 +291,7 @@ const TWO_FRAME_WALK = new Set(['ball']);   // 走路只輪流用 Walking01、02
 function pickCharacterFrame(set, who) {
   if (who.kind === 'tower' && who.hp <= 0 && set.fail && set.fail.complete && set.fail.naturalWidth) return set.fail;   // 失去戰鬥能力：倒地圖
   if (who.poolDownT > 0 && set.fail && set.fail.complete && set.fail.naturalWidth) return set.fail;   // 從抽水機平台跳下來摔在地上（js/pool-platform.js）
-  const drownFrame = typeof poolFallFrame === 'function' ? poolFallFrame(set, who) : null;   // 掉進深水、溺水掙扎：>< 表情（js/pool-fall.js）
+  const drownFrame = poolFallFrame(set, who);   // 掉進深水、溺水掙扎：>< 表情（js/pool-fall.js）
   if (drownFrame) return drownFrame;
   const mothFrame = (who.mothSleep || who.mothWakeT > 0) && typeof mothSleepFrame === 'function' ? mothSleepFrame(set, who) : null;   // 吸了人面蝶的睡眠鱗粉：半閉眼 → 閉眼（js/human-face-butterfly.js）
   if (mothFrame) return mothFrame;
@@ -428,7 +428,7 @@ window.addEventListener('keydown', e => {
   if (typeof missionBoardOpen !== 'undefined' && missionBoardOpen) return;
   if (typeof workshopOpen !== 'undefined' && workshopOpen) return;   // 開發工坊打開時，按鍵不控制角色   // 作戰桌打開時，按鍵不控制角色（Esc／Enter 在 js/missions.js）
   if (supplyShopOpen || backpackOpen || settingsOpen) {   // 商店、背包、設定打開時：Esc 關閉，其他按鍵不控制角色
-    if (k === 'escape') { e.preventDefault(); if (supplyShopOpen) closeSupplyShop(); else if (!(typeof armorScrapCloseConfirm === 'function' && armorScrapCloseConfirm())) closeBackpack(); }   // 防具箱的分解確認視窗開著：先只關它（js/backpack.js）
+    if (k === 'escape') { e.preventDefault(); if (supplyShopOpen) closeSupplyShop(); else if (!(armorScrapCloseConfirm())) closeBackpack(); }   // 防具箱的分解確認視窗開著：先只關它（js/backpack.js）
     else if (k.startsWith('arrow') || ((k === ' ' || k === 'enter') && !(e.target instanceof HTMLButtonElement))) e.preventDefault();   // 按鈕上按 Enter／空白鍵照常可以按
     return;
   }
@@ -450,7 +450,7 @@ window.addEventListener('keydown', e => {
   if(isInteractKey(k) && G && G.running && !G.over)e.preventDefault();
   if (k.startsWith('arrow') || k === ' ') e.preventDefault();   // 方向鍵／空白鍵不要捲動網頁
   if (!e.repeat && k === 'r' && G && G.running && !G.over && MAP_GUN && G.player && G.player.hp > 0) {
-    if (typeof repairKeyTargets === 'function' && repairKeyTargets()) startToolboxRepair();   // 旁邊有受損的建築、身上有工具箱：R＝修理（js/equipment.js）
+    if (repairKeyTargets()) startToolboxRepair();   // 旁邊有受損的建築、身上有工具箱：R＝修理（js/equipment.js）
     else startReload(G.player);   // 平常：手動裝填手槍的彈匣（特殊子彈不用裝填）
   }
   if (npcArrangeMode) return;
@@ -461,10 +461,10 @@ window.addEventListener('keydown', e => {
     // 互動優先順序：① 拾取（異質碎片、地上的道具）→ ② 地圖物件（電梯、門、置物櫃…）
     // 隊員的疏導改成 C、急救是 F（js/equipment.js、js/shop.js），空白鍵不會再撿東西撿到一半變成疏導
     if (typeof poolPlayerDrowning === 'function' && poolPlayerDrowning() && useSwimRingNearPlayer()) {}   // 溺水中：空白鍵＝原地坐上救生圈（js/pool-tide.js、js/swim-ring.js），最優先
-    else if (typeof pickShardsNearPlayer === 'function' && pickShardsNearPlayer()) {}   // 撿起地上的異質碎片（js/ore.js）
+    else if (pickShardsNearPlayer()) {}   // 撿起地上的異質碎片（js/ore.js）
     else if (typeof pickupPropNearPlayer === 'function' && pickupPropNearPlayer() && useStoragePropNearPlayer(isPickupProp)) {}   // 拾取地上的道具（js/storage-lockers.js）
-    else if (typeof useChickenNearPlayer === 'function' && useChickenNearPlayer()) {}   // 放下雞／撿鳥巢的蛋／抱起雞（js/chickens.js）
-    else if (typeof useMealNearPlayer === 'function' && useMealNearPlayer()) {}   // 餐廳：拿餐盤、裝菜、坐下用餐、吃、回收（js/meal.js）
+    else if (useChickenNearPlayer()) {}   // 放下雞／撿鳥巢的蛋／抱起雞（js/chickens.js）
+    else if (useMealNearPlayer()) {}   // 餐廳：拿餐盤、裝菜、坐下用餐、吃、回收（js/meal.js）
     else if (elevator) {
       if (elevator.mode === 'closed') {
         startElevatorOpen(elevator.stamp);
@@ -474,45 +474,45 @@ window.addEventListener('keydown', e => {
       } else if (elevator.mode === 'inside') openElevatorMenu();
     }
     else if (near) enterPortal(near.portal);   // 靠近出入口→進入另一張地圖
-    else if (typeof useLadderNearPlayer === 'function' && useLadderNearPlayer()) {}   // 坐救生圈到梯子底下：收起救生圈爬上去（js/swim-ring.js）
-    else if (typeof useTrackJump === 'function' && useTrackJump()) {}   // 站在捷運軌道邊：跳下去／跳上來（js/mrt-track.js）
-    else if (typeof useCrackJump === 'function' && useCrackJump()) {}   // 站在最終 BOSS 戰的地板裂縫邊：跳過裂縫（js/crack-jump.js）
-    else if (typeof usePoolPlatformJump === 'function' && usePoolPlatformJump()) {}   // 站在抽乾的平台邊上：跳下去（js/pool-platform.js）
-    else if (typeof usePoolPlatformNearPlayer === 'function' && usePoolPlatformNearPlayer()) {}   // 坐救生圈到抽水機平台旁邊（深水時）：上岸（js/pool-platform.js）
-    else if (typeof useSwimRingShore === 'function' && useSwimRingShore()) {}   // 坐救生圈划到深水區邊上：收起泳圈、站到岸上（js/swim-ring.js）
-    else if (typeof useSwimRingNearPlayer === 'function' && useSwimRingNearPlayer()) {}   // 深水區岸邊：坐上救生圈下水（js/swim-ring.js）
-    else if (typeof pickShardsNearPlayer === 'function' && pickShardsNearPlayer()) {}   // 撿起地上的異質碎片（js/ore.js）
+    else if (useLadderNearPlayer()) {}   // 坐救生圈到梯子底下：收起救生圈爬上去（js/swim-ring.js）
+    else if (useTrackJump()) {}   // 站在捷運軌道邊：跳下去／跳上來（js/mrt-track.js）
+    else if (useCrackJump()) {}   // 站在最終 BOSS 戰的地板裂縫邊：跳過裂縫（js/crack-jump.js）
+    else if (usePoolPlatformJump()) {}   // 站在抽乾的平台邊上：跳下去（js/pool-platform.js）
+    else if (usePoolPlatformNearPlayer()) {}   // 坐救生圈到抽水機平台旁邊（深水時）：上岸（js/pool-platform.js）
+    else if (useSwimRingShore()) {}   // 坐救生圈划到深水區邊上：收起泳圈、站到岸上（js/swim-ring.js）
+    else if (useSwimRingNearPlayer()) {}   // 深水區岸邊：坐上救生圈下水（js/swim-ring.js）
+    else if (pickShardsNearPlayer()) {}   // 撿起地上的異質碎片（js/ore.js）
     else if (useStoragePropNearPlayer()) {}      // 鑰匙拾取與置物箱解鎖
     else if (useCampInteractionNearPlayer(true)) {}
     else if (useAmmoRefillNearPlayer()) {}      // 靠近營地的補彈藥箱→照明彈、螢光漆彈補到 20 發（js/flare.js）
     else if (useAmmoCrateNearPlayer()) {}       // 靠近彈藥箱→打開拿裡面的東西（只能開一次）
     else if (toggleIronGateNearPlayer()) {}
-    else if (typeof usePracticeDoorNearPlayer === 'function' && usePracticeDoorNearPlayer()) {}   // 訓練室的門：訓練選單（js/practice.js）
+    else if (usePracticeDoorNearPlayer()) {}   // 訓練室的門：訓練選單（js/practice.js）
     else if (toggleDoorNearPlayer()) {}         // 靠近手動門→開門／關門
-    else if (typeof useMrtLockNearPlayer === 'function' && useMrtLockNearPlayer()) {}   // 捷運閘門刷卡、入口解封（js/mrt-locks.js）
-    else if (typeof useNpcChatNearPlayer === 'function' && useNpcChatNearPlayer()) {}   // 有人在閒聊：聽閒聊（js/npc-chats.js）
-    else if (typeof useWardrobeNearPlayer === 'function' && useWardrobeNearPlayer()) {}   // 衣櫃：服裝介面（js/costumes.js）
-    else if (typeof useGachaNearPlayer === 'function' && useGachaNearPlayer()) {}   // 扭蛋機（js/gacha.js）
-    else if (typeof useClawNearPlayer === 'function' && useClawNearPlayer()) {}   // 夾娃娃機（js/claw-machine.js）
-    else if (typeof useBestiaryNearPlayer === 'function' && useBestiaryNearPlayer()) {}   // 2F應變中心的電腦：電腦桌面（音樂、踩地雷、新接龍、怪物圖鑑；js/pc-desktop.js）
-    else if (typeof useStoveNearPlayer === 'function' && useStoveNearPlayer()) {}   // 廚房工作台的爐灶：煮生食（js/cooking.js）
-    else if (typeof useCabinetNearPlayer === 'function' && useCabinetNearPlayer()) {}   // 置物櫃：放東西（js/storage-cabinet.js）
-    else if (typeof useArmorChestNearPlayer === 'function' && useArmorChestNearPlayer()) {}   // 裝備箱：防具視窗（js/backpack.js）
-    else if (typeof useTargetTableNearPlayer === 'function' && useTargetTableNearPlayer()) {}   // 射擊訓練室的桌子：練習射擊（js/target-practice.js）
+    else if (useMrtLockNearPlayer()) {}   // 捷運閘門刷卡、入口解封（js/mrt-locks.js）
+    else if (useNpcChatNearPlayer()) {}   // 有人在閒聊：聽閒聊（js/npc-chats.js）
+    else if (useWardrobeNearPlayer()) {}   // 衣櫃：服裝介面（js/costumes.js）
+    else if (useGachaNearPlayer()) {}   // 扭蛋機（js/gacha.js）
+    else if (useClawNearPlayer()) {}   // 夾娃娃機（js/claw-machine.js）
+    else if (useBestiaryNearPlayer()) {}   // 2F應變中心的電腦：電腦桌面（音樂、踩地雷、新接龍、怪物圖鑑；js/pc-desktop.js）
+    else if (useStoveNearPlayer()) {}   // 廚房工作台的爐灶：煮生食（js/cooking.js）
+    else if (useCabinetNearPlayer()) {}   // 置物櫃：放東西（js/storage-cabinet.js）
+    else if (useArmorChestNearPlayer()) {}   // 裝備箱：防具視窗（js/backpack.js）
+    else if (useTargetTableNearPlayer()) {}   // 射擊訓練室的桌子：練習射擊（js/target-practice.js）
     else if (typeof usePosterNearPlayer === 'function' && usePosterNearPlayer()) {}   // 查看海報（js/posters.js）
-    else if (typeof tryLockedDoorNearPlayer === 'function' && tryLockedDoorNearPlayer()) {}   // 鎖住的房門：溫特說「好像被鎖住了」（js/locked-doors.js）
-    else if (typeof tryPictureDoorNearPlayer === 'function' && tryPictureDoorNearPlayer()) {}   // 「只是圖片」的門（例如池核的門）：播打不開的音效（js/doors.js）
-    else if (typeof missionTableUsable === 'function' && missionTableUsable()) openMissionBoard();   // 作戰桌／作戰螢幕（js/missions.js；旁邊的椅子或人更近時讓給它們）
-    else if (typeof vendingNearPlayer === 'function' && vendingNearPlayer()) openVendingMachine();   // 販賣機：只賣飲料（js/shop.js）
-    else if (typeof drinkShopNearPlayer === 'function' && drinkShopNearPlayer()) openDrinkShop();   // 飲料店：只賣飲料（js/shop.js）
-    else if (typeof backroomShopNearPlayer === 'function' && backroomShopNearPlayer()) openBackroomShop();   // 後室商店：杏仁水、賣東西（js/shop.js）
-    else if (typeof shopCounterNearPlayer === 'function' && shopCounterNearPlayer()) openSupplyShop();   // HOME Mart 結帳櫃台：商店
+    else if (tryLockedDoorNearPlayer()) {}   // 鎖住的房門：溫特說「好像被鎖住了」（js/locked-doors.js）
+    else if (tryPictureDoorNearPlayer()) {}   // 「只是圖片」的門（例如池核的門）：播打不開的音效（js/doors.js）
+    else if (missionTableUsable()) openMissionBoard();   // 作戰桌／作戰螢幕（js/missions.js；旁邊的椅子或人更近時讓給它們）
+    else if (vendingNearPlayer()) openVendingMachine();   // 販賣機：只賣飲料（js/shop.js）
+    else if (drinkShopNearPlayer()) openDrinkShop();   // 飲料店：只賣飲料（js/shop.js）
+    else if (backroomShopNearPlayer()) openBackroomShop();   // 後室商店：杏仁水、賣東西（js/shop.js）
+    else if (shopCounterNearPlayer()) openSupplyShop();   // HOME Mart 結帳櫃台：商店
     else {
       const actor = interactionNearPlayer();
       // 戰鬥區的隊員：空白鍵對他們沒作用（C＝疏導、F＝急救，js/equipment.js、js/shop.js），
       // 所以旁邊站著（或躺在隔壁行軍床上）的隊員不擋空白鍵：照樣可以擦塗鴉、坐下、躺床
       if (actor && !(actor.kind === 'tower' && !MAP_SAFE) && canTalk(actor)) openDialogue(actor);   // 沒有台詞的人：空白鍵照樣可以坐下、擦塗鴉
-      else if (typeof graffitiNearPlayer === 'function' && graffitiNearPlayer()) startGraffitiErase(graffitiNearPlayer());   // 擦掉塗鴉（js/graffiti.js）
+      else if (graffitiNearPlayer()) startGraffitiErase(graffitiNearPlayer());   // 擦掉塗鴉（js/graffiti.js）
       else toggleSit();                   // 附近沒有角色才判定座位
     }
   }
@@ -533,8 +533,8 @@ function spawnGroundRipple(clientX, clientY) {
 // ---- 鏡頭（相框位置）：跟著玩家，碰到地圖邊緣就停 ----
 let cam = { x: 0, y: 0 };
 function updateCamera() {
-  if (typeof vineCameraHold === 'function' && vineCameraHold()) return;   // 被藤蔓吊走：鏡頭停在原地（js/vines.js）
-  if (typeof mothCameraEase === 'function' && mothCameraEase()) return;   // 被人面蝶后丟下來：鏡頭慢慢跟過去，不要一下子切換（js/moth-boss.js）
+  if (vineCameraHold()) return;   // 被藤蔓吊走：鏡頭停在原地（js/vines.js）
+  if (mothCameraEase()) return;   // 被人面蝶后丟下來：鏡頭慢慢跟過去，不要一下子切換（js/moth-boss.js）
   const p = G && G.player;
   const mapW = COLS * CELL, mapH = ROWS * CELL;
   const vw = viewW(), vh = viewH();                  // 相框換算成世界座標的大小（含縮放）
@@ -542,14 +542,14 @@ function updateCamera() {
   cam.y = p ? Math.max(0, Math.min(mapH - vh, p.y - vh / 2)) : 0;
   if (mapW <= vw) cam.x = (mapW - vw) / 2;           // 地圖比畫面小 → 置中
   if (mapH <= vh) cam.y = (mapH - vh) / 2;
-  if (typeof bossCinemaCamera === 'function') bossCinemaCamera();   // BOSS 出場演出：鏡頭滑到出場的地方（js/boss-cinema.js）
+  bossCinemaCamera();   // BOSS 出場演出：鏡頭滑到出場的地方（js/boss-cinema.js）
 }
 
 // ---- 遊戲狀態 ----
 let G;
 function newGame() {
   if (StoryScene.active()) { StoryScene.prepare(); return; }
-  if (typeof resetBossCinema === 'function') resetBossCinema();   // 上一場還在演 BOSS 出場：收掉（js/boss-cinema.js）
+  resetBossCinema();   // 上一場還在演 BOSS 出場：收掉（js/boss-cinema.js）
   StoryScene.leave();
   document.getElementById('screenShade').classList.remove('player-dying');   // 溫特陣亡動畫的變暗效果
   applyOutfits();   // 依這張地圖是安全區或戰鬥區，換成 A／B 造型
@@ -557,10 +557,10 @@ function newGame() {
   closeSupplyShop(true); closeBackpack(true); closeSettings(true);
   if (!MAP_STORY && typeof pausedBattle !== 'undefined' && pausedBattle) dropPausedBattle();   // 不是走回暫停中的戰場：那場作戰作廢（js/combat-progress.js）
   if (typeof onGiftNewGame === 'function' && !MAP_STORY && !(typeof practiceOn === 'function' && practiceOn())) onGiftNewGame();   // 出勤後大家又可以收禮
-  if (typeof rememberSanitySP === 'function') rememberSanitySP();   // 換地圖前先記住目前的 SP（js/sanity.js）
-  if (typeof rememberGuideSP === 'function') rememberGuideSP();
-  if (typeof rememberVitals === 'function') rememberVitals();   // 換地圖前記住溫特和隊員的 HP、負荷（js/vitals.js）
-  if (typeof resetSmilers === 'function') resetSmilers();   // 黑暗中的笑臉（js/smiler.js）
+  rememberSanitySP();   // 換地圖前先記住目前的 SP（js/sanity.js）
+  rememberGuideSP();
+  rememberVitals();   // 換地圖前記住溫特和隊員的 HP、負荷（js/vitals.js）
+  resetSmilers();   // 黑暗中的笑臉（js/smiler.js）
   if (typeof onSortieNewGame === 'function' && !MAP_STORY && !(typeof practiceOn === 'function' && practiceOn())) onSortieNewGame();   // 出勤時吃掉補給、回基地清掉效果（js/sortie-supply.js）
   setNpcArrangeMode(false);
   setPaused(false);
@@ -585,7 +585,7 @@ function newGame() {
     // 第一次進新手區：只用地圖編輯器設的作戰經費，不疊加基地錢包
     if ((moneyGiven || !isNewbieMap()) && typeof walletGet === 'function') G.money += walletGet();
   }
-  if (typeof renderBuildQuickSlots === 'function') renderBuildQuickSlots();   // 下方建築欄：這張地圖能蓋的（新手區只有幾種，js/build.js）
+  renderBuildQuickSlots();   // 下方建築欄：這張地圖能蓋的（新手區只有幾種，js/build.js）
   if (isNewbieMap() && !window.TEST_MODE) {   // 新手區：照明彈裝好在彈匣、防護頭盔放在裝備箱（data/balance.js 的 NEWBIE_START）
     const bullets = bulletState(), mag = magState();
     bullets.owned.flare = true; bullets.n.flare = NEWBIE_START.flares;
@@ -598,48 +598,48 @@ function newGame() {
   computeFlow();
   seedMapObstacles();   // 把地圖裡預設的「可破壞障礙物」擺上場
   setupStorageBoxWalls();
-  if (typeof setupPropCollisions === 'function') setupPropCollisions();   // 販賣機、營地箱子自帶的擋路格（js/prop-collisions.js）
+  setupPropCollisions();   // 販賣機、營地箱子自帶的擋路格（js/prop-collisions.js）
   setupDoors();        // 門一開始都關著（js/doors.js）
-  if (typeof setupMrtLocks === 'function') setupMrtLocks();   // 捷運閘門、封鎖的入口（js/mrt-locks.js）
-  if (typeof setupBreakableWalls === 'function') setupBreakableWalls();   // 可炸開的牆：一開始都是完整的（js/breakable-walls.js）
-  if (typeof setupMrtTrains === 'function') setupMrtTrains();   // 捷運列車到站、離站（js/mrt-train.js）
-  if (typeof setupStreetVehicles === 'function') setupStreetVehicles();   // K56 路邊會暴衝的機車、腳踏車（js/street-vehicles.js）
-  if (typeof restoreStoryBuilds === 'function') restoreStoryBuilds();   // 劇情地圖：上次蓋的建築擺回去（js/combat-progress.js）
+  setupMrtLocks();   // 捷運閘門、封鎖的入口（js/mrt-locks.js）
+  setupBreakableWalls();   // 可炸開的牆：一開始都是完整的（js/breakable-walls.js）
+  setupMrtTrains();   // 捷運列車到站、離站（js/mrt-train.js）
+  setupStreetVehicles();   // K56 路邊會暴衝的機車、腳踏車（js/street-vehicles.js）
+  restoreStoryBuilds();   // 劇情地圖：上次蓋的建築擺回去（js/combat-progress.js）
   computeFlow();        // 地圖障礙物接管舊固定碰撞後，重算可走路線
   seedCores();
-  if (typeof seedFinalStage === 'function') seedFinalStage();   // 最終關卡（台北車站大廳）的塔防波次（js/final-stage.js）
-  if (typeof seedFinalFight === 'function') seedFinalFight();   // 最終 BOSS 戰：登場、地板裂開（js/final-fight.js）
-  if (typeof seedFogTrees === 'function') seedFogTrees();   // 霧樹：燒掉就散掉那一區的霧（js/fog.js）
-  if (typeof seedVines === 'function') seedVines();   // 森林的垂吊藤蔓（js/vines.js）
-  if (typeof seedLeafPiles === 'function') seedLeafPiles();   // 森林的樹葉堆：燒掉露出道具或小史萊姆（js/leaf-piles.js）
-  if (typeof seedChickens === 'function') seedChickens();   // 森林的鳥巢和雞（js/chickens.js）
-  if (typeof seedEliteGuards === 'function') seedEliteGuards();   // 守在核心旁的菁英怪（js/elite-bird-head.js）
-  if (typeof seedCapKing === 'function') seedCapKing();   // 順順宮主：核心躲在 9 頂大宮帽其中一頂（js/elite-cap-king.js）
-  if (typeof seedMothBoss === 'function') seedMothBoss();   // 抱著核心換區飛的人面蝶后（js/moth-boss.js）
-  if (typeof seedMilkfishKing === 'function') seedMilkfishKing();   // 守在核心旁的虱目魚王（js/milkfish-king.js）
-  if (typeof seedPearlElder === 'function') seedPearlElder();   // 抱著自己的核心閒晃的珍珠大童（js/pearl-elder.js）
-  if (typeof seedBigSlime === 'function') seedBigSlime();   // Y25 地下街：肚子裡包著核心、待在原地的大史萊姆（js/big-slime.js）
-  if (typeof seedPoolBoss === 'function') seedPoolBoss();   // 池核：守在深水區核心旁的巨大比基尼小丑魚（js/pool-boss.js）
-  if (typeof seedFishKing === 'function') seedFishKing();   // W118區 地下水池右上角的魚頭王（js/fish-king.js）
-  if (typeof seedLoofahQueen === 'function') seedLoofahQueen();
-  if (typeof seedRatKing === 'function') seedRatKing();   // 花蓮老鼠王：躲在鐵軌底下，核心醒了就冒出來（js/rat-king.js）
-  if (typeof seedGourdKing === 'function') seedGourdKing();   // 葫蘆猴王：躲在 BOSS 牆後面，核心醒了就撞牆出來（js/gourd-king.js）
-  if (typeof seedBananaEmperor === 'function') seedBananaEmperor();   // 金蕉大王：守在核心旁邊、大隻隊員＋兩隻金蕉王（js/banana-emperor.js）   // 絲瓜女王：核心吊在她頭上、農田長藤蔓、3 隻絲瓜小姐守著（js/loofah-queen.js）
+  seedFinalStage();   // 最終關卡（台北車站大廳）的塔防波次（js/final-stage.js）
+  seedFinalFight();   // 最終 BOSS 戰：登場、地板裂開（js/final-fight.js）
+  seedFogTrees();   // 霧樹：燒掉就散掉那一區的霧（js/fog.js）
+  seedVines();   // 森林的垂吊藤蔓（js/vines.js）
+  seedLeafPiles();   // 森林的樹葉堆：燒掉露出道具或小史萊姆（js/leaf-piles.js）
+  seedChickens();   // 森林的鳥巢和雞（js/chickens.js）
+  seedEliteGuards();   // 守在核心旁的菁英怪（js/elite-bird-head.js）
+  seedCapKing();   // 順順宮主：核心躲在 9 頂大宮帽其中一頂（js/elite-cap-king.js）
+  seedMothBoss();   // 抱著核心換區飛的人面蝶后（js/moth-boss.js）
+  seedMilkfishKing();   // 守在核心旁的虱目魚王（js/milkfish-king.js）
+  seedPearlElder();   // 抱著自己的核心閒晃的珍珠大童（js/pearl-elder.js）
+  seedBigSlime();   // Y25 地下街：肚子裡包著核心、待在原地的大史萊姆（js/big-slime.js）
+  seedPoolBoss();   // 池核：守在深水區核心旁的巨大比基尼小丑魚（js/pool-boss.js）
+  seedFishKing();   // W118區 地下水池右上角的魚頭王（js/fish-king.js）
+  seedLoofahQueen();
+  seedRatKing();   // 花蓮老鼠王：躲在鐵軌底下，核心醒了就冒出來（js/rat-king.js）
+  seedGourdKing();   // 葫蘆猴王：躲在 BOSS 牆後面，核心醒了就撞牆出來（js/gourd-king.js）
+  seedBananaEmperor();   // 金蕉大王：守在核心旁邊、大隻隊員＋兩隻金蕉王（js/banana-emperor.js）   // 絲瓜女王：核心吊在她頭上、農田長藤蔓、3 隻絲瓜小姐守著（js/loofah-queen.js）
   if (typeof arriveVitals === 'function' && !MAP_STORY) arriveVitals();   // 剛回應變中心：暴走的降回邊緣、重傷的住院（js/vitals.js）
   if (!MAP_STORY) {     // 劇情地圖：只有溫特一個人，隊友和場景 NPC 都不會跟進來
     spawnSentries();      // 三位哨兵開場就在基地（隨機位置）
-    if (typeof achieveOnSortie === 'function') achieveOnSortie();   // 成就：同時帶著○○出勤
+    achieveOnSortie();   // 成就：同時帶著○○出勤
     spawnWanderers();     // 場景 NPC 只會在亮處自由走動
-    if (typeof spawnBaseWinter === 'function') spawnBaseWinter();   // 艾德林帶隊回來：溫特在應變中心（js/missions.js）
+    spawnBaseWinter();   // 艾德林帶隊回來：溫特在應變中心（js/missions.js）
   }
   const [px, py] = playerSpawnPos();
   const playerMaxHp = PLAYER_CHARACTER !== 'winter' && TYPES[PLAYER_CHARACTER] ? TYPES[PLAYER_CHARACTER].hp : PLAYER.hp ?? 100;   // 操作艾德林：用艾德林自己的 HP
   G.player = { char: PLAYER_CHARACTER, x: px, y: py, hp: playerMaxHp, maxhp: playerMaxHp, hitT: 0, underAttackT: 0, dir: 'front', moving: false, anim: 0, blinkWait: 2 + Math.random() * 3, blinkTime: -1 };
   if (PREVIEW) placePreviewSpawn();   // 地圖編輯器「▶ 預覽遊戲」：測試用的出生點（PREVIEW_SPAWN）
-  if (typeof leaderOnSpawn === 'function') leaderOnSpawn();   // 艾德林帶隊：出勤補給的效果（js/leader-skills.js）
-  if (typeof afterVitalsSpawn === 'function') afterVitalsSpawn();   // 溫特的 HP 帶到這張地圖、住院的隊員躺上病床（js/vitals.js）
+  leaderOnSpawn();   // 艾德林帶隊：出勤補給的效果（js/leader-skills.js）
+  afterVitalsSpawn();   // 溫特的 HP 帶到這張地圖、住院的隊員躺上病床（js/vitals.js）
   updateCamera();
-  if (typeof restoreSanitySP === 'function') restoreSanitySP();   // SP 帶到這張地圖，不補滿（js/sanity.js）
+  restoreSanitySP();   // SP 帶到這張地圖，不補滿（js/sanity.js）
   updateHUD();
   updateBuildToggle();
 }
@@ -674,7 +674,7 @@ function playerSpawnPos() {
       }
     }
   }
-  const camp = typeof campSpawnCells === 'function' ? campSpawnCells() : [];   // 有營地：站在營地裡（js/sentry.js），有燈照到的優先
+  const camp = campSpawnCells();   // 有營地：站在營地裡（js/sentry.js），有燈照到的優先
   // 照那一格「站上去會在幾樓」判斷擋不擋（營地在 2 樓的地圖，用 1 樓的規則看會整片被擋，就跑去站地圖中間了）
   const spawnBlocked = (c, r) => { const [x, y] = center(c, r); return playerBlocked(x, y, { x, y, floor: spawnFloorAt(c, r) }); };
   const campOk = camp.filter(([c, r]) => !spawnBlocked(c, r));
@@ -717,15 +717,15 @@ function playerBlocked(x, y, who = null) {
     const px = x + sx, py = y + sy;
     const [c, rr] = cellAt(px, py);
     if (!inGrid(c, rr) || gridAtPointForWalker(px, py)) return true;   // 建築只擋同一層的人；微調過位置的照微調後的範圍（js/build.js）
-    if (solidBlocksPoint(px, py) && !(typeof escalatorSideSolidIgnored === 'function' && escalatorSideSolidIgnored(x, y, px, py))) return true;      // 不可穿透（含像素微調）；踩在側面手扶梯走道上時，手扶梯底下的紅格不擋（js/escalators.js）
-    if (typeof deepWaterBlocksPlayer === 'function' && deepWaterBlocksPlayer(px, py)) return true;   // 深水區：沒坐救生圈走不進去（js/swim-ring.js）
-    if (typeof poolPlatformBlocksPlayer === 'function' && poolPlatformBlocksPlayer(px, py)) return true;   // 深水裡的抽水機平台：用走的上不去，只能從救生圈上岸（js/pool-platform.js）
+    if (solidBlocksPoint(px, py) && !(escalatorSideSolidIgnored(x, y, px, py))) return true;      // 不可穿透（含像素微調）；踩在側面手扶梯走道上時，手扶梯底下的紅格不擋（js/escalators.js）
+    if (deepWaterBlocksPlayer(px, py)) return true;   // 深水區：沒坐救生圈走不進去（js/swim-ring.js）
+    if (poolPlatformBlocksPlayer(px, py)) return true;   // 深水裡的抽水機平台：用走的上不去，只能從救生圈上岸（js/pool-platform.js）
   }
   // 邊緣碰撞（薄牆，js/pathfinding.js）：四個角再加四邊的中點，薄牆的一端剛好卡在身體中間也擋得到
   for (const [sx, sy] of [[-r, -r], [r, -r], [-r, r], [r, r], [0, -r], [0, r], [-r, 0], [r, 0]]) if (edgeWallBlocksPoint(x + sx, y + sy)) return true;
-  if (typeof escalatorSideBlocks === 'function' && escalatorSideBlocks(x, y + ESCALATOR.footDy)) return true;   // 側面手扶梯的扶手、外殼（看腳的位置，js/escalators.js）
-  if (typeof bigPearlBlocksPlayer === 'function' && bigPearlBlocksPlayer(x, y)) return true;   // 珍珠大童的大珍珠（js/pearl-elder.js）
-  if (!who && typeof poolBossBlocksPlayer === 'function' && poolBossBlocksPlayer(x, y)) return true;   // 池核 BOSS 巨大比基尼小丑魚的身體（js/pool-boss.js）
+  if (escalatorSideBlocks(x, y + ESCALATOR.footDy)) return true;   // 側面手扶梯的扶手、外殼（看腳的位置，js/escalators.js）
+  if (bigPearlBlocksPlayer(x, y)) return true;   // 珍珠大童的大珍珠（js/pearl-elder.js）
+  if (!who && poolBossBlocksPlayer(x, y)) return true;   // 池核 BOSS 巨大比基尼小丑魚的身體（js/pool-boss.js）
   return false;
   });
 }
@@ -777,7 +777,7 @@ function startDashIfPressed(p, dt) {
   if (!fresh || p.dashCd > 0 || p.hp <= 0) return;   // 冷卻中：沒反應
   if (p.swimRing) return;   // 坐在救生圈上：只能慢慢划水，不能衝刺（js/swim-ring.js）
   p.dashPart = Math.min(1, DASH.time / dt); p.dashT = Math.max(0, DASH.time - dt); p.dashCd = DASH.cd - dt; p.dashTrail = [];   // 這一格就開始衝
-  if (typeof sfxAt === 'function') sfxAt('swordSwing', p.x, p.y, .32, 'dash');   // 咻一聲
+  sfxAt('swordSwing', p.x, p.y, .32, 'dash');   // 咻一聲
 }
 function updatePlayer(dt) {
   const p = G.player; if (!p) return;
@@ -788,7 +788,7 @@ function updatePlayer(dt) {
   if (npcArrangeMode) { p.moving = false; p.anim = 0; return; }
   if (p.mrtRide || p.rkHeld || p.escRush) { p.moving = false; p.anim = 0; return; }   // 搭捷運：跟著列車動（js/mrt-train.js）；escRush：陷阱手扶梯往下衝（js/escalators.js）
   if (p.vineCap || p.vineDazeT > 0) { p.moving = false; p.anim = 0; return; }   // 被藤蔓吊走、摔下來頭暈（js/vines.js）
-  if (typeof updateLeader === 'function' && updateLeader(p, dt)) { p.moving = false; p.anim = 0; p.dir = 'front'; return; }   // 艾德林帶隊：治癒光環、技能冷卻；詠唱中站著不動（js/leader-skills.js）
+  if (updateLeader(p, dt)) { p.moving = false; p.anim = 0; p.dir = 'front'; return; }   // 艾德林帶隊：治癒光環、技能冷卻；詠唱中站著不動（js/leader-skills.js）
   if (p.soothingT > 0) {                // 疏導中：站定、正面閉眼（按移動鍵會中斷疏導、急救，js/channel-actions.js）
     p.soothingT = Math.max(0, p.soothingT - dt);
     p.moving = false; p.anim = 0; p.dir = 'front';
@@ -798,13 +798,13 @@ function updatePlayer(dt) {
     if (!anyMoveKey()) { p.moving = false; p.anim = 0; updateBlink(p, dt); return; }
     standUp();
   }
-  if (typeof poolJumpUpdate === 'function' && poolJumpUpdate(p, dt)) { p.moving = false; p.anim = 0; return; }
-  if (typeof trackJumpUpdate === 'function' && trackJumpUpdate(p, dt)) { p.moving = false; p.anim = 0; return; }   // 跳下、跳上捷運軌道中（js/mrt-track.js）
-  if (p.poolFall && typeof poolFallStep === 'function' && poolFallStep(p, dt)) { p.dashT = 0; p.dashPart = 0; return; }   // 失足掉進深水：搖晃、掉下去、掙扎往岸邊游（js/pool-fall.js）   // 從抽水機平台跳下去、摔在地上頭暈（js/pool-platform.js）
+  if (poolJumpUpdate(p, dt)) { p.moving = false; p.anim = 0; return; }
+  if (trackJumpUpdate(p, dt)) { p.moving = false; p.anim = 0; return; }   // 跳下、跳上捷運軌道中（js/mrt-track.js）
+  if (p.poolFall && poolFallStep(p, dt)) { p.dashT = 0; p.dashPart = 0; return; }   // 失足掉進深水：搖晃、掉下去、掙扎往岸邊游（js/pool-fall.js）   // 從抽水機平台跳下去、摔在地上頭暈（js/pool-platform.js）
   rescueStuck(p, playerBlocked);          // 被卡住時自動移到可走位置，不顯示除錯符號
   if (p.rootT > 0) { p.moving = false; p.anim = 0; p.knockT = 0; return; }   // 被絲瓜藤纏住：不能移動（js/loofah-lady.js）
   // 被撞飛、滑倒的滑行：碰撞優先——跟走路一樣，除了「這個位置有沒有被擋」，也檢查有沒有穿過邊緣碰撞（薄牆）
-  const knockBlocked = (x, y) => playerBlocked(x, y) || (typeof edgeWallCrossed === 'function' && edgeWallCrossed(p.x, p.y, x, y, PLAYER.r));
+  const knockBlocked = (x, y) => playerBlocked(x, y) || (edgeWallCrossed(p.x, p.y, x, y, PLAYER.r));
   if (p.sleepT > 0 || p.mothWakeT > 0) { p.moving = false; p.anim = 0; stepActorKnock(p, dt, knockBlocked); return; }   // 吸了人面蝶的睡眠鱗粉：睡著、正在爬起來都不能動（js/human-face-butterfly.js）
   if (stepActorKnock(p, dt, knockBlocked)) { p.moving = false; p.anim = 0; return; }   // 被鳥頭人撞飛：滑行中不能走（js/bird-head.js）
   if (p.slipDizzyT > 0) { p.moving = false; p.anim = 0; return; }   // 踩香蕉皮滑去撞到東西：頭暈不能動（js/golden-banana-king.js）
@@ -828,9 +828,9 @@ function updatePlayer(dt) {
   else if (dy) p.dir = dy < 0 ? 'back' : 'front';
   p.anim += dt;
   const len = Math.hypot(dx, dy), step = PLAYER.speed * (typeof equipSpeedMul === 'function' ? equipSpeedMul() : 1) * dashMul(p) * dt   // 輕量跑鞋、腎上腺素（js/equipment.js）× 衝刺
-    * (typeof slowFactorAt === 'function' ? slowFactorAt(p.x, p.y, 'ally', p) : 1);   // 走在鐵絲網上變慢（給 p：別層的坑洞、黏膠不算）
+    * (slowFactorAt(p.x, p.y, 'ally', p));   // 走在鐵絲網上變慢（給 p：別層的坑洞、黏膠不算）
   const nx = p.x + dx / len * step, ny = p.y + dy / len * step;
-  const pushing = typeof bigPearlPlayerPush === 'function' && bigPearlPlayerPush(p, nx, ny, dx / len, dy / len);   // 頂到大珍珠：往前推，不自動往旁邊滑開（js/pearl-elder.js）
+  const pushing = bigPearlPlayerPush(p, nx, ny, dx / len, dy / len);   // 頂到大珍珠：往前推，不自動往旁邊滑開（js/pearl-elder.js）
   // edgeWallCrossed：一步走太遠（衝刺、畫面卡一下）時，不會直接跳過薄牆（js/pathfinding.js）
   const px0 = p.x, py0 = p.y;   // 走之前的位置（看有沒有被擋住，js/pool-platform.js 的「跳下去」）
   const xBlocked = !!dx && (playerBlocked(nx, p.y) || edgeWallCrossed(p.x, p.y, nx, p.y, PLAYER.r));
@@ -844,9 +844,9 @@ function updatePlayer(dt) {
     if (xBlocked && (!dy || yBlocked)) slideIntoGap(p, 'x', nx - p.x, step);
     else if (yBlocked && (!dx || xBlocked)) slideIntoGap(p, 'y', ny2 - p.y, step);
   }
-  if (typeof swimRingAfterMove === 'function') swimRingAfterMove(p, dx, dy);   // 撞到深水跳提示、划上岸收起救生圈（js/swim-ring.js）
-  if (typeof poolFallAfterMove === 'function') poolFallAfterMove(p, dx, dy, dt, px0, py0);   // 太靠近水邊、硬往深水走：失足掉下去（js/pool-fall.js）
-  if (typeof poolPlatformAfterMove === 'function') poolPlatformAfterMove(p, dx, dy, px0, py0);   // 抽乾的平台上往邊上走被擋住：出現「跳下去」（js/pool-platform.js）
+  swimRingAfterMove(p, dx, dy);   // 撞到深水跳提示、划上岸收起救生圈（js/swim-ring.js）
+  poolFallAfterMove(p, dx, dy, dt, px0, py0);   // 太靠近水邊、硬往深水走：失足掉下去（js/pool-fall.js）
+  poolPlatformAfterMove(p, dx, dy, px0, py0);   // 抽乾的平台上往邊上走被擋住：出現「跳下去」（js/pool-platform.js）
   if (p.dashPart > 0) {   // 衝刺中：身後留殘影（js/render.js 的 drawDashTrail）
     const now = performance.now() / 1000, tr = p.dashTrail || (p.dashTrail = []);
     if (!tr.length || now - tr[tr.length - 1].t >= DASH.trailGap) tr.push({ x: p.x, y: p.y, t: now });
@@ -928,7 +928,7 @@ function handleMapClick(e, isLeft) {
     const t = assigning;
     if (!isLit(x, y)) { sfx('error'); flash('太黑了', x, y, '#ffd24a'); return false; }
     if (isWall(c, r) || isEntrance(c, r) || G.grid[c + ',' + r]) { sfx('error'); flash('不能巡邏', x, y, '#ff8f8f'); return false; }
-    const blocked = typeof sentryBlockReason === 'function' && sentryBlockReason(t, x, y, { dark: !!(t.summonDark || t.followDark), where: '巡邏點' });   // 走不到：說原因（js/sentry-blocked.js）
+    const blocked = sentryBlockReason(t, x, y, { dark: !!(t.summonDark || t.followDark), where: '巡邏點' });   // 走不到：說原因（js/sentry-blocked.js）
     if (blocked) { sfx('error'); assigning = null; sayBlocked(t, '巡邏點', blocked); return false; }
     t.mode = 'goto'; t.guardSummoned = false; t.guardBase = null; t.target = { x, y }; t.anchor = null; t.waitT = 0; t.navPath = null; t.navGoal = null; assigning = null;
     sfx('button'); flash(TYPES[t.type].name + '：前往巡邏點', t.x, t.y - 24, '#8fd3ff', 3); systemNotice(TYPES[t.type].name + '正前往巡邏點');
@@ -949,7 +949,7 @@ function handleMapClick(e, isLeft) {
 
   // ── 哨兵／營地／自己蓋的建築：只有右鍵開選單（左鍵照常開槍）；哨兵站在營地裡時哨兵優先 ──
   const hitR = t => (t.berserk || (t.taint || 0) >= 70 ? 12 : 0) + (sentrySprites[t.type] ? 28 : 22);   // 暴走中的哨兵點擊範圍放大，比較好點到
-  const dog = !isLeft && typeof dogAt === 'function' && dogAt(x, y);   // 右鍵點球球：選他要跟誰（js/rescue-dog.js）
+  const dog = !isLeft && dogAt(x, y);   // 右鍵點球球：選他要跟誰（js/rescue-dog.js）
   if (dog) { closeGroundMenu(); closeSentryMenu(); openDogFollowMenu(e.clientX + 12, e.clientY - 20); return false; }
   const hit = !isLeft && G.towers.find(t => Math.hypot(t.x - x, t.y - (sentrySprites[t.type] ? 14 : 0) - y) <= hitR(t));
   if (hit) { closeGroundMenu(); openSentryMenu(hit); return false; }
@@ -1001,14 +1001,14 @@ function pickSentryTarget(t, R) {
   let best = null, bestScore = Infinity;
   for (const e of G.enemies) {
     if (e.dead || !sameFloor(e, t)) continue;   // 不同樓層的打不到（js/pathfinding.js）
-    if (e.finalPillar && !(typeof finalPillarSquadOn === 'function' && finalPillarSquadOn())) continue;   // 最終關卡的核心柱：溫特還沒開始打之前隊員不主動打；溫特打了之後大家一起打（js/final-pillar.js）
-    if (typeof eliteHoldFire === 'function' && eliteHoldFire(e)) continue;   // 還在站崗的鳥頭大隊長與手下：等溫特先開槍（js/elite-bird-head.js）
+    if (e.finalPillar && !(finalPillarSquadOn())) continue;   // 最終關卡的核心柱：溫特還沒開始打之前隊員不主動打；溫特打了之後大家一起打（js/final-pillar.js）
+    if (eliteHoldFire(e)) continue;   // 還在站崗的鳥頭大隊長與手下：等溫特先開槍（js/elite-bird-head.js）
     if (e.fkPeek && TYPES[t.type]?.ability !== '雷電') continue;   // 魚頭王開戰前冒頭偷看：隊員不打（只有安柏的雷電會電牠，js/fish-king.js）
     const spot = foeSpot(e, t), distance = Math.hypot(spot.x - t.x, spot.y - t.y);   // 核心柱：量到柱子身上最近的那一點
     if (distance > R) continue;
     if (!hasLineOfSight(t.x, t.y, spot.x, spot.y)) continue;   // 隔著牆看不到就不能打
     const urgent = (e.attackingObstacle && e.attackingObstacle.isBase) || (p && p.underAttackT > 0 && p.lastAttacker === e);
-    const score = (urgent ? distance - 100000 : distance) + (typeof ratKingTargetBias === 'function' ? ratKingTargetBias(e) : 0);   // 花蓮老鼠王：先清小怪、先救被抓的人（js/rat-king.js）
+    const score = (urgent ? distance - 100000 : distance) + (ratKingTargetBias(e));   // 花蓮老鼠王：先清小怪、先救被抓的人（js/rat-king.js）
     if (score < bestScore) { best = e; bestScore = score; }
   }
   if (best || t.guardSummoned) return best;
@@ -1018,7 +1018,7 @@ function pickSentryTarget(t, R) {
       if (distance <= R && distance < bestScore && hasLineOfSight(t.x, t.y, f.x, f.y)) { best = f; bestScore = distance; }
     }
   for (const core of G.cores) {
-    if (core.dead || !core.awake || core.hidden || core.carried || (typeof poolCoreSubmerged === 'function' && poolCoreSubmerged(core))) continue;   // 泡在深水裡的也打不到（js/pool-tide.js）；沉睡的核心不打（只有溫特開槍或阿瓦倫靠近才會叫醒）；躲在順順宮帽裡、抱在珍珠大童身上的也打不到（js/elite-cap-king.js、js/pearl-elder.js）
+    if (core.dead || !core.awake || core.hidden || core.carried || (poolCoreSubmerged(core))) continue;   // 泡在深水裡的也打不到（js/pool-tide.js）；沉睡的核心不打（只有溫特開槍或阿瓦倫靠近才會叫醒）；躲在順順宮帽裡、抱在珍珠大童身上的也打不到（js/elite-cap-king.js、js/pearl-elder.js）
     const distance = Math.hypot(core.x - t.x, core.y - t.y);
     if (distance <= R + CORE_HIT_PAD && distance < bestScore && hasLineOfSight(t.x, t.y, core.x, core.y)) { best = core; bestScore = distance; }
   }
@@ -1045,19 +1045,19 @@ window.addEventListener('keydown', e => {
 // 溫特的子彈打中異質核心：叫醒它並扣血，不吸仇恨、不擊退（一般子彈、分裂彈、雷電彈都用這一個，js/special-guns.js）
 // critMul：爆擊倍率（沒爆擊＝0／undefined）；color：沒爆擊時跳的數字顏色
 function playerShootCore(p, core, shotDmg, critMul, color = '#d69bff') {
-  if (typeof finalStageCoreLocked === 'function' && finalStageCoreLocked(core)) { finalStageShieldHit(core); return; }   // 最終關卡還沒輪到的暗核心：閃一下防護罩，不扣血（js/final-stage.js）
+  if (finalStageCoreLocked(core)) { finalStageShieldHit(core); return; }   // 最終關卡還沒輪到的暗核心：閃一下防護罩，不扣血（js/final-stage.js）
   wakeCore(core); core.lastHp = core.hp;
   core.lastHitBy = p; core.lastHitAt = performance.now() / 1000;   // 誰打的：魚頭王會記仇（js/fish-king.js 的 fkGrudgeStep）
-  if (typeof milkfishKingCoreShot === 'function') milkfishKingCoreShot(core);   // 虱目魚王還躲在水池裡：開始登場表演（js/milkfish-king.js）
+  milkfishKingCoreShot(core);   // 虱目魚王還躲在水池裡：開始登場表演（js/milkfish-king.js）
   core.hp -= shotDmg; markHit(critMul);
-  if (typeof addStat === 'function') addStat('pistolDamage', shotDmg);   // 成就：手槍累計傷害
+  addStat('pistolDamage', shotDmg);   // 成就：手槍累計傷害
   if (critMul) flashCrit('-' + shotDmg, core.x, core.y - 60, true); else flashDmg('-' + shotDmg, core.x, core.y - 56, color);
 }
 function targetBodyBox(t) {
   if (t && t.finalPillar && typeof finalPillarBox === 'function') return finalPillarBox(t);   // 大廳的核心柱（js/final-pillar.js）
   if (t && t.finalBoss && typeof finalBossBox === 'function') return finalBossBox(t);   // 最終 BOSS：飄在空中的身體（js/final-fight.js）
   if (G.cores && G.cores.includes(t)) {
-    const lift = typeof coreLift === 'function' ? coreLift(t) : 0;
+    const lift = coreLift(t);
     const x0 = t.x - CORE.w / 2, y1 = t.y + 20 - lift, y0 = y1 - CORE.h;
     return { x0, y0, x1: x0 + CORE.w, y1, cx: t.x, cy: y0 + CORE.h * .5 };
   }
@@ -1118,24 +1118,24 @@ function frame(ts) {
     || (typeof workshopOpen !== 'undefined' && workshopOpen)   // 諾亞的開發工坊（js/equipment.js）
     || (typeof tpadOpen !== 'undefined' && tpadOpen);   // T-Pad（js/tpad.js）
   if (menuOpen && G.cameraShakeT) G.cameraShakeT = 0;   // 暫停中（教學、對話、選單…）：被打到的鏡頭震動倒數在 update 裡跑、不會減少，不歸零畫面會一直抖
-  if (typeof updateGrab === 'function') updateGrab(dt, menuOpen || frozen || mapTransitioning);   // 右鍵抓隊友／NPC（js/grab.js）
+  updateGrab(dt, menuOpen || frozen || mapTransitioning);   // 右鍵抓隊友／NPC（js/grab.js）
   if (!menuOpen && !frozen && typeof updateBallBark === 'function') updateBallBark(dt);   // 球球偶爾叫一下（js/ball-poses.js）
   // 剛出現、還沒決定在幾樓的人（剛進地圖的溫特、隊員、NPC）：先照站的格子決定樓層，才開始走路、檢查有沒有卡在牆裡。
   // 不然第一幀會照 1 樓的規則判斷：站在只有 2 樓的地板上＝卡在牆裡，被推到最近的 1 樓空格（樓梯旁的洞、柱子裡、黑色的地方），
   // 之後一直找不到路回 2 樓，每次找路都把整張地圖搜一遍，遊戲就會一頓一頓的（B56 出過）
   if (hasFloors) for (const a of [G.player, ...(G.towers || []), ...(G.npcs || [])]) if (a && a.floor == null) updateActorFloor(a);
   const cinema = typeof bossCinemaActive === 'function' && bossCinemaActive();   // BOSS 出場演出中：時間停住、溫特不能動（js/boss-cinema.js）
-  if (!menuOpen && !frozen && !cinema) { setFloorCtx(G.player); updatePlayer(sdt * (typeof timeScaleAt === 'function' ? timeScaleAt(G.player.x, G.player.y, false, true) : 1)); updateActorFloor(G.player); clearFloorCtx(); autoStairTravel(); holdPickupTick(dt); }   // 對話、商店或轉場時暫停玩家與戰場；走到樓梯盡頭自動上下樓；按住空白鍵連續拾取
+  if (!menuOpen && !frozen && !cinema) { setFloorCtx(G.player); updatePlayer(sdt * (timeScaleAt(G.player.x, G.player.y, false, true))); updateActorFloor(G.player); clearFloorCtx(); autoStairTravel(); holdPickupTick(dt); }   // 對話、商店或轉場時暫停玩家與戰場；走到樓梯盡頭自動上下樓；按住空白鍵連續拾取
   updateFootsteps(!!menuOpen && !mapTransitioning);   // 走路腳步聲：打開選單時停掉（命中頓格很短，不停）；走樓梯、進門換地圖的過場中照樣響，跟樓梯音效一起聽起來才像在走樓梯
   updateCamera();
-  if (typeof tutorialFrame === 'function') tutorialFrame(dt);   // 新手教學的動畫提示：畫面變暗、目標發光（暫停中也要跟著畫，js/tutorial.js）
+  tutorialFrame(dt);   // 新手教學的動畫提示：畫面變暗、目標發光（暫停中也要跟著畫，js/tutorial.js）
   // 衣櫃／推薦穿搭開著也要停（以前只停住溫特，被換衣服的人會自己走掉）
   if (!paused && !introOpen && G.running && !G.over && !dialogueState && !elevatorMenuOpen && !supplyShopOpen && !backpackOpen && !(typeof tpadOpen !== 'undefined' && tpadOpen) && !(typeof clawOpen !== 'undefined' && clawOpen) && !(typeof gachaOpen !== 'undefined' && gachaOpen) && !(typeof wardrobeOpen !== 'undefined' && wardrobeOpen) && !(typeof workshopOpen !== 'undefined' && workshopOpen) && !settingsOpen && !campPlanOpen && !campArmorOpen && !campSupplyOpen && !mapTransitioning && !frozen) {
     // 遊戲邏輯出錯只記錄、不影響畫面：畫面照常畫，不會整片黑掉（畫面本身出錯才由 recoverFrame 重設畫布）
     if (cinema) { try { bossCinemaTick(sdt); } catch (err) { reportFrameError(err, 'BOSS 出場演出'); } }   // BOSS 出場演出：只有出場動畫和特效在動，戰場其他東西、作戰計時都停住（js/boss-cinema.js）
     else {
     try { update(sdt); } catch (err) { reportFrameError(err, '遊戲邏輯'); }
-    if (typeof battleTick === 'function') battleTick(sdt);   // 結算畫面的作戰時間（js/battle-result.js）
+    battleTick(sdt);   // 結算畫面的作戰時間（js/battle-result.js）
     }
   }
   if (shakeAmt > 0) shakeAmt = Math.max(0, shakeAmt - dt * 40);   // 畫面震動線性衰減
@@ -1150,47 +1150,47 @@ function frame(ts) {
   const armed = MAP_GUN && G.running && !menuOpen && !!G.player && G.player.hp > 0 && playerWeapon(G.player).id !== 'none'
     && !insideWarningLine(G.player.x, G.player.y) && !placingThing;
   if (armed !== cv.classList.contains('cursor-crosshair')) cv.classList.toggle('cursor-crosshair', armed);
-  if (typeof sanityAfterDraw === 'function') sanityAfterDraw();   // SP 低於 20：殘影（js/sanity.js）
+  sanityAfterDraw();   // SP 低於 20：殘影（js/sanity.js）
   if (!MAP_SAFE && typeof updateFieldCdRings === 'function') updateFieldCdRings();   // 隊員頭像大招冷卻環
 }
 function update(dt) {
   G.navClock = (G.navClock || 0) + dt;   // 遊戲時間（秒）：隊員找路「找不到等一下再找」用（js/sentry.js 的 sentryNavClock）
   floorAudit(dt);   // 樓層體檢：測試模式下，場上有東西沒記樓層就在主控台提醒（js/pathfinding.js）
-  if (typeof updateBurrowingMouseFx === 'function') updateBurrowingMouseFx(dt);
-  if (typeof updateMothBossAway === 'function') updateMothBossAway(dt);   // 人面蝶后飛到畫面外時不在怪物清單裡：倒數、飛回來（js/moth-boss.js）
-  if (typeof updateRatKing === 'function') updateRatKing(dt);   // 花蓮老鼠王：冒出來、手、搬核心、列車撞飛（js/rat-king.js）
-  if(typeof updateMrtGateAnimations==='function')updateMrtGateAnimations(dt);
+  updateBurrowingMouseFx(dt);
+  updateMothBossAway(dt);   // 人面蝶后飛到畫面外時不在怪物清單裡：倒數、飛回來（js/moth-boss.js）
+  updateRatKing(dt);   // 花蓮老鼠王：冒出來、手、搬核心、列車撞飛（js/rat-king.js）
+  updateMrtGateAnimations(dt);
   updateCores(dt);
-  if (typeof updateMapMiasma === 'function') updateMapMiasma(dt);   // 地圖設定「整張地圖飄黑霧」（js/map-miasma.js）
-  if (typeof updateFinalStage === 'function') updateFinalStage(dt);   // 最終關卡：準備時間、倒數、核心倒帶長回來（js/final-stage.js）
-  if (typeof updateFinalFight === 'function') updateFinalFight(dt);   // 最終 BOSS 戰：出招、地板裂開、打倒（js/final-fight.js）
-  if (typeof updateTutorial === 'function') updateTutorial(dt);   // 新手區教學提示（js/tutorial.js）
-  if (typeof updateCoreFrenzy === 'function') updateCoreFrenzy(dt);   // 核心醒著：異質體狂暴化（js/core-frenzy.js）
-  if (typeof updatePoolTide === 'function') updatePoolTide(dt);   // 池核的抽水、漲潮、溺水（js/pool-tide.js）
-  if (typeof updateWetFloor === 'function') updateWetFloor(dt);   // 池核泳池旁的濕地板：走路有機會滑倒（js/wet-floor.js）
+  updateMapMiasma(dt);   // 地圖設定「整張地圖飄黑霧」（js/map-miasma.js）
+  updateFinalStage(dt);   // 最終關卡：準備時間、倒數、核心倒帶長回來（js/final-stage.js）
+  updateFinalFight(dt);   // 最終 BOSS 戰：出招、地板裂開、打倒（js/final-fight.js）
+  updateTutorial(dt);   // 新手區教學提示（js/tutorial.js）
+  updateCoreFrenzy(dt);   // 核心醒著：異質體狂暴化（js/core-frenzy.js）
+  updatePoolTide(dt);   // 池核的抽水、漲潮、溺水（js/pool-tide.js）
+  updateWetFloor(dt);   // 池核泳池旁的濕地板：走路有機會滑倒（js/wet-floor.js）
   if (G.player) {
     G.player.hitT = Math.max(0, (G.player.hitT || 0) - dt);
     G.player.underAttackT = Math.max(0, (G.player.underAttackT || 0) - dt);
-    setFloorCtx(G.player); updatePlayerAttack(dt * (typeof timeScaleAt === 'function' ? timeScaleAt(G.player.x, G.player.y, false, true) : 1)); clearFloorCtx();   // 玩家自動開槍射擊附近可見的怪物（低傷害、吸引仇恨）；照明彈、特殊彈照溫特在幾樓判斷牆（js/pathfinding.js）
+    setFloorCtx(G.player); updatePlayerAttack(dt * (timeScaleAt(G.player.x, G.player.y, false, true))); clearFloorCtx();   // 玩家自動開槍射擊附近可見的怪物（低傷害、吸引仇恨）；照明彈、特殊彈照溫特在幾樓判斷牆（js/pathfinding.js）
   }
   G.damageVignetteT = Math.max(0, (G.damageVignetteT || 0) - dt);
   G.cameraShakeT = Math.max(0, (G.cameraShakeT || 0) - dt);
   if (typeof SANITY === 'undefined' || SANITY.autoRegen) G.guide = Math.min(G.guideMax, G.guide + G.guideRegen * dt);   // SP 不會自己恢復，要喝杏仁水（js/sanity.js）
   // 怪物移動
-  for (const e of G.enemies) { setFloorCtx(e); stepEnemy(e, dt * (typeof timeScaleAt === 'function' ? timeScaleAt(e.x, e.y, true) : 1)); updateActorFloor(e); } clearFloorCtx();   // 每隻怪物照自己在幾樓的規則走（js/pathfinding.js）
-  if (typeof mateHurtTick === 'function') mateHurtTick(dt);   // 隊友被打、快沒血、倒下時頭上冒泡泡（js/mate-hurt-talk.js）
+  for (const e of G.enemies) { setFloorCtx(e); stepEnemy(e, dt * (timeScaleAt(e.x, e.y, true))); updateActorFloor(e); } clearFloorCtx();   // 每隻怪物照自己在幾樓的規則走（js/pathfinding.js）
+  mateHurtTick(dt);   // 隊友被打、快沒血、倒下時頭上冒泡泡（js/mate-hurt-talk.js）
   // 雷德：偵測最近怪物，3 格內進入「舉盾衝撞」模式（供移動衝刺、撞擊、繪製共用）
   for (const t of G.towers) {
     if (t.type !== 'red') continue;
     let nd = Infinity, near = null;
-    if (!MAP_SAFE && !t.berserk && t.hp > 0 && !t.eatenBy && !(t.sleepT > 0)) for (const e of G.enemies) { if (e.dead || e.finalPillar || !sameFloor(e, t) || (typeof eliteHoldFire === 'function' && eliteHoldFire(e))) continue; const d = Math.hypot(e.x - t.x, e.y - t.y); if (d < nd) { nd = d; near = e; } }   // 被虱目魚小子吃掉、睡著時不舉盾（不然會一直撞吃掉他的虱目魚小子）
+    if (!MAP_SAFE && !t.berserk && t.hp > 0 && !t.eatenBy && !(t.sleepT > 0)) for (const e of G.enemies) { if (e.dead || e.finalPillar || !sameFloor(e, t) || (eliteHoldFire(e))) continue; const d = Math.hypot(e.x - t.x, e.y - t.y); if (d < nd) { nd = d; near = e; } }   // 被虱目魚小子吃掉、睡著時不舉盾（不然會一直撞吃掉他的虱目魚小子）
     t.shieldMode = nd <= 3 * CELL;
     t.ramTarget = t.shieldMode ? near : null;
     t.nearestEnemyDist = nd;
     if (t.ramCd > 0) t.ramCd -= dt;
   }
   // 哨兵走動（巡邏）
-  if (typeof baseFollowTick === 'function') baseFollowTick(dt);   // 每幀看溫特換了地圖沒（出勤時雷德不在隊上也要知道：回基地就回平常的位置）；跟過來的雷德晚一點從樓梯走出來（js/base-follow.js）
+  baseFollowTick(dt);   // 每幀看溫特換了地圖沒（出勤時雷德不在隊上也要知道：回基地就回平常的位置）；跟過來的雷德晚一點從樓梯走出來（js/base-follow.js）
   for (const t of G.towers) {
     const ox = t.x, oy = t.y;
     setFloorCtx(t);   // 隊員在幾樓就照幾樓的規則走（js/pathfinding.js）
@@ -1203,11 +1203,11 @@ function update(dt) {
     else if (t.mothWakeT > 0 && t.hp > 0) { t.moving = false; t.navPath = null; }   // 吸了睡眠鱗粉剛醒：正在爬起來（js/human-face-butterfly.js）
     else if (t.slipDizzyT > 0 && t.hp > 0) { t.moving = false; t.navPath = null; }   // 踩香蕉皮滑去撞到東西：頭暈（js/golden-banana-king.js 倒數）
     else if (t.soothingT > 0 && t.hp > 0 && !t.berserk) t.dir = 'front';   // 疏導中：站定、面向鏡頭（原本的指令保留，施法完繼續）
-    else if (!MAP_SAFE && typeof campBedStep === 'function' && campBedStep(t, dt)) {}   // 殘血：走回營地、躺行軍床休息（js/camp-beds.js）
-    else if ((!t.meleeSwing && !t.gunSwing) || t.hp <= 0 || t.berserk) { sentryFireWalker = t; updateSentry(t, dt * (typeof timeScaleAt === 'function' ? timeScaleAt(t.x, t.y, false, true) : 1)); sentryFireWalker = null; }   // 時間泥沼：走路變慢
+    else if (!MAP_SAFE && campBedStep(t, dt)) {}   // 殘血：走回營地、躺行軍床休息（js/camp-beds.js）
+    else if ((!t.meleeSwing && !t.gunSwing) || t.hp <= 0 || t.berserk) { sentryFireWalker = t; updateSentry(t, dt * (timeScaleAt(t.x, t.y, false, true))); sentryFireWalker = null; }   // 時間泥沼：走路變慢
     avoidAcidPools(t, dt);   // 走出腐蝕池、酸液（阿瓦倫只躲酸液，自己的腐蝕免疫）
     avoidOilFires(t, dt, Math.hypot(t.x - ox, t.y - oy) > .3);    // 被火海推開（js/oil-barrels.js 的火）；這幀有沒有在走
-    animateSentry(t, t.x - ox, t.y - oy, dt * (typeof timeScaleAt === 'function' ? timeScaleAt(t.x, t.y, false, true) : 1));
+    animateSentry(t, t.x - ox, t.y - oy, dt * (timeScaleAt(t.x, t.y, false, true)));
   }
   clearFloorCtx();
   // 雷德衝撞：舉盾模式下撞到怪物 → 擊退＋少量傷害（有冷卻，避免連續觸發）
@@ -1239,9 +1239,9 @@ function update(dt) {
   if (hasFloors) { for (const t of G.towers) updateActorFloor(t); for (const n of G.npcs) updateActorFloor(n); }   // 走出樓層出入口就換樓層（js/pathfinding.js）
   // 哨兵攻擊
   for (const t of G.towers) {
-    const tdt = dt * (typeof timeScaleAt === 'function' ? timeScaleAt(t.x, t.y, false, true) : 1);   // 時間泥沼（js/final-fight.js）：站在裡面的隊員攻擊變慢
+    const tdt = dt * (timeScaleAt(t.x, t.y, false, true));   // 時間泥沼（js/final-fight.js）：站在裡面的隊員攻擊變慢
     const spec = TYPES[t.type];
-    if (typeof tickSkillBuffs === 'function') tickSkillBuffs(t, tdt);   // 嚮導技能給的增益倒數（js/guide-skills.js）
+    tickSkillBuffs(t, tdt);   // 嚮導技能給的增益倒數（js/guide-skills.js）
     if (t.gsCast && (t.hp <= 0 || t.grabbed || t.grabFall || t.vineCap || t.vineDazeT > 0 || t.eatenBy || t.sleepT > 0 || t.dazeT > 0 || t.frozenT > 0)) cancelGuideCast(t);   // 嚮導詠唱中被打斷：技能取消
     if (t.hp <= 0 || t.grabbed || t.grabFall || t.vineCap || t.vineDazeT > 0) { t.meleeSwing = null; t.gunSwing = null; continue; }   // 坐泳圈也能攻擊（攻速、命中率變差，js/water-monsters.js）   // 倒下、被抓著（js/grab.js）、被藤蔓吊走（js/vines.js）：不攻擊
     if (t.gunT > 0) t.gunT -= tdt;   // 持槍攻擊圖計時
@@ -1269,14 +1269,14 @@ function update(dt) {
       if (!t.resting) { t.resting = true; sendSentryRest(t); }
     } else if (t.taint <= 80) t.resting = false;
     // 應變中心（安全區）裡嚮導不幫人補血、疏導：負荷高的哨兵要叫去 2F疏導室，由溫特（C）或亞許疏導（js/vitals.js）；受傷的去醫院休養
-    if (spec.aura && !t.berserk && !t.gsCast && !inHospital && !MAP_SAFE && !(typeof mrtSeparated === 'function' && mrtSeparated(t))) {   // 坐在溫特沒坐的捷運上被載走：不疏導。嚮導隨身疏導（嚮導技能詠唱中不做）：改成「冷卻一到就一次清一批」，不再每幀連續疏導
+    if (spec.aura && !t.berserk && !t.gsCast && !inHospital && !MAP_SAFE && !(mrtSeparated(t))) {   // 坐在溫特沒坐的捷運上被載走：不疏導。嚮導隨身疏導（嚮導技能詠唱中不做）：改成「冷卻一到就一次清一批」，不再每幀連續疏導
       t.auraCd = Math.max(0, (t.auraCd || 0) - tdt);
       if (t.auraCd <= 0) {
         const AURA_CD = SOOTHE_AURA_CD, sc = SOOTHE_COLORS[t.type] || SOOTHE_COLORS.eldrin;
         const soothed = [];
         let usedSP = false, usedMedkit = false;   // 同一次範圍疏導只扣一次 SP；治療消耗一個急救包
         for (const o of G.towers) {
-          if (o.hp <= 0 || (o !== t && TYPES[o.type].guide) || Math.hypot(o.x - t.x, o.y - t.y) > spec.aura.r * CELL || (typeof mrtSeparated === 'function' && mrtSeparated(o))) continue;   // 被捷運載走的人補不到
+          if (o.hp <= 0 || (o !== t && TYPES[o.type].guide) || Math.hypot(o.x - t.x, o.y - t.y) > spec.aura.r * CELL || (mrtSeparated(o))) continue;   // 被捷運載走的人補不到
           // 疏導消耗 SP；補血消耗急救包，兩項資源各自檢查。
           const needSoothe = !TYPES[o.type].guide && (o.berserk || (o.taint || 0) >= (typeof CAMP_SUPPLY !== 'undefined' ? CAMP_SUPPLY.minTaint : 1));
           const needHeal = (spec.aura.heal || 0) > 0 && o.maxhp - o.hp >= (typeof CAMP_SUPPLY !== 'undefined' ? CAMP_SUPPLY.minHeal : 1) && !(typeof hospitalResting === 'function' && hospitalResting(o));   // 住院的人不靠嚮導補血
@@ -1300,7 +1300,7 @@ function update(dt) {
           spawnSootheCast(t, sc, spec.aura.r * CELL);   // 疏導表演：法陣、光波
           t.soothingT = SOOTHE_CHANNEL; t.gunSwing = null; t.gunT = 0; t.dir = 'front'; t.moving = false;   // 停下來閉眼疏導
           t.sootheTargets = soothed.filter(o => o !== t);   // 施法者的光點已另外加入，避免自我治療時重複
-          if (typeof sfxAt === 'function') sfxAt('soothe', t.x, t.y, 0.42, t.type);
+          sfxAt('soothe', t.x, t.y, 0.42, t.type);
         }
       }
     }
@@ -1339,7 +1339,7 @@ function update(dt) {
         sw.fired = true;
         if (GUIDE_GUN_TYPES.has(t.type)) spawnGuideGunshot(t, sw);
         else { playSentryAttackSound(t); spawnSentryShotVisual(t, sw, spec); }
-        if (typeof ringRecoil === 'function') ringRecoil(t, sw.angle);   // 坐泳圈開槍：往後飄一點（js/water-monsters.js）
+        ringRecoil(t, sw.angle);   // 坐泳圈開槍：往後飄一點（js/water-monsters.js）
         const foe = sw.target;
         if (foe && !foe.dead && foe.hp > 0 && (!G.enemies.includes(foe) || sameFloor(foe, t)) && (sp => Math.hypot(sp.x - t.x, sp.y - t.y))(foeSpot(foe, t)) <= spec.range * CELL + 12 + (G.cores.includes(foe) ? CORE_HIT_PAD : 0)) swingTarget = foe;   // 開槍時怪物已經換樓層：打空
       }
@@ -1347,7 +1347,7 @@ function update(dt) {
       if (!swingTarget) continue;
     } else if (t.cd > 0) continue;
     if (GUIDE_GUN_TYPES.has(t.type) && t.gunReloadT > 0 && !swingTarget) continue;
-    const R = spec.range * CELL * (typeof fogRangeMul === 'function' ? fogRangeMul(t) : 1);   // 站在霧裡：鎖敵距離變短（js/fog.js）
+    const R = spec.range * CELL * (fogRangeMul(t));   // 站在霧裡：鎖敵距離變短（js/fog.js）
     let target = swingTarget;
     if (!target) target = t.mode === 'goto' ? null : campAttackerFor(t, R);
     if (target && target !== swingTarget && !hasLineOfSight(t.x, t.y, target.x, target.y)) target = null;   // 隔牆看不到
@@ -1397,9 +1397,9 @@ function update(dt) {
         if (U.healTaint) t.taint = Math.max(0, t.taint - U.healTaint);
         spawnUltShockwave(t.x, t.y, r, col);
         if (hitEnemy) sfxMonsterHit(hitEnemy, 0.48, t.type + '-ult');
-      } else if (typeof mothDodgesMelee === 'function' && mothDodgesMelee(t, target)) {   // 近戰打飛在空中的人面蝶：有一半打不到（js/human-face-butterfly.js）
+      } else if (mothDodgesMelee(t, target)) {   // 近戰打飛在空中的人面蝶：有一半打不到（js/human-face-butterfly.js）
         flashDmg('打不到', target.x, target.y - 26 - (target.slimeLift || 0), '#c6d1dd');
-      } else if (!G.enemies.includes(target) || Math.random() < spec.accuracy * (typeof fogHitMul === 'function' ? fogHitMul(t) : 1) * (t.swimRing && typeof WATER_COMBAT !== 'undefined' ? WATER_COMBAT.hitMul : 1)) {   // 霧裡命中率下降（js/fog.js）；坐泳圈命中率下降（js/water-monsters.js）
+      } else if (!G.enemies.includes(target) || Math.random() < spec.accuracy * (fogHitMul(t)) * (t.swimRing && typeof WATER_COMBAT !== 'undefined' ? WATER_COMBAT.hitMul : 1)) {   // 霧裡命中率下降（js/fog.js）；坐泳圈命中率下降（js/water-monsters.js）
         const impactPoint = { x: target.x, y: target.y };
         const critMul = U ? 0 : rollCrit('sentry');   // 一般攻擊才會爆擊（js/combat-feel.js 的 CRIT）
         const rageMul = sentryDamageMul(t);   // 路德：汙染越高打越痛
@@ -1409,7 +1409,7 @@ function update(dt) {
         target.hp -= atkDmg * elemMul(target);
         if (spec.ability === '火焰' && typeof addFlameMark === 'function') addFlameMark(impactPoint.x, impactPoint.y, (atkSplash || 0) * CELL);   // 希奧妮：打中的地方短暫算有火（絲瓜藤怕火，js/oil-barrels.js）
         onSentryHitOil(t, target, atkDmg, impactPoint, (atkSplash || 0) * CELL);
-        if (typeof sentryHitOre === 'function') sentryHitOre(t, impactPoint, (atkSplash || 0) * CELL);   // 路德：拳頭剛好波及礦物（js/ore.js）   // 安柏／希奧妮：不小心波及附近的油桶、油汙
+        sentryHitOre(t, impactPoint, (atkSplash || 0) * CELL);   // 路德：拳頭剛好波及礦物（js/ore.js）   // 安柏／希奧妮：不小心波及附近的油桶、油汙
         const affected = target.maxhp && G.enemies.includes(target) ? [target] : [];
         if (atkSplash > 0) for (const e of G.enemies) if (e !== target && !e.dead && sameFloor(e, target) && Math.hypot(e.x - target.x, e.y - target.y) <= atkSplash * CELL && hasLineOfSight(target.x, target.y, e.x, e.y)) { e.hp -= atkDmg * .6 * elemMul(e); affected.push(e); }
         for (const e of affected) {
@@ -1430,7 +1430,7 @@ function update(dt) {
           }
         }
         spawnAttackVisual(t, target, (U || critMul || rageMul > 1) ? { ...spec, dmg: atkDmg, splash: atkSplash, crit: !!critMul, rage: rageMul } : spec, affected, impactPoint, U ? U.scale : 1);
-      } else { flashDmg('MISS', target.x, target.y - 26, '#c6d1dd'); if (typeof strayBoltOre === 'function') strayBoltOre(t, target); }   // 安柏打偏：可能劈中附近的礦物（js/ore.js）
+      } else { flashDmg('MISS', target.x, target.y - 26, '#c6d1dd'); strayBoltOre(t, target); }   // 安柏打偏：可能劈中附近的礦物（js/ore.js）
       addSentryTaint(t, spec.taint);   // 每次攻擊增加精神負荷（到 100 暴走）
     }
   }
@@ -1502,29 +1502,29 @@ function update(dt) {
     for (const m of G.scorchMarks) m.t -= dt;
     G.scorchMarks = G.scorchMarks.filter(m => m.t > 0);
   }
-  if (typeof fishHeadArmor === 'function') fishHeadArmor();
-  if (typeof mothBossArmor === 'function') mothBossArmor();   // 人面蝶后：飛行中難打、停在燈上好打、同一區打不死（js/moth-boss.js）
-  if (typeof bigSlimeArmor === 'function') bigSlimeArmor();   // 大史萊姆：掉一階段就縮小分裂、身體打光後傷害改打露出來的核心（js/big-slime.js）
-  if (typeof pearlShellArmor === 'function') pearlShellArmor();   // 珍珠小童：被打就閉殼、閉著防禦變高（js/pearl-kid.js）   // 魚頭君：正面減傷、斜後加傷（js/fish-head.js）
+  fishHeadArmor();
+  mothBossArmor();   // 人面蝶后：飛行中難打、停在燈上好打、同一區打不死（js/moth-boss.js）
+  bigSlimeArmor();   // 大史萊姆：掉一階段就縮小分裂、身體打光後傷害改打露出來的核心（js/big-slime.js）
+  pearlShellArmor();   // 珍珠小童：被打就閉殼、閉著防禦變高（js/pearl-kid.js）   // 魚頭君：正面減傷、斜後加傷（js/fish-head.js）
   // 柯林大招的破甲：破甲期間受到的傷害（所有人、所有來源）×ULTIMATES.colyn.breakMul；在死亡判定前統一算
   for (const e of G.enemies) {
     if (e.breakT > 0) { e.breakT -= dt; if (e.prevHp != null && e.hp < e.prevHp) e.hp = e.prevHp - (e.prevHp - e.hp) * ULTIMATES.colyn.breakMul; }
     e.prevHp = e.hp;
   }
-  if (typeof bossCoreDefense === 'function') bossCoreDefense();   // 核心血越多，守它的 BOSS 受到的傷害越少（js/boss-core-link.js）
+  bossCoreDefense();   // 核心血越多，守它的 BOSS 受到的傷害越少（js/boss-core-link.js）
   if (typeof applyEnemyDifficulty === 'function') for (const e of G.enemies) if (!e.difficultyDone) applyEnemyDifficulty(e);   // BOSS 出場：血量、攻擊力換成難度的 BOSS 倍率（js/monster-data.js）
-  for (const e of G.enemies) { if (e.hp <= 0 && !e.dead) { if (e.finalPillar) continue;   /* 核心柱：打破由 js/final-pillar.js 處理 */ if ((e.ratKing || e.ratKingHand) && typeof ratKingHoldDeath === 'function' && ratKingHoldDeath(e)) continue;   /* 花蓮老鼠王：先照核心護甲算、沒血了等列車撞飛；抓人的手被打掉只放人（js/rat-king.js） */ if (e.undying && typeof lifeformCollapse === 'function' && lifeformCollapse(e)) continue;   /* 生命體：沒被火燒就只是碎掉（js/lifeform.js） */ e.dead = true; if ((typeof practiceOn === 'function' && practiceOn())) {} else if (typeof dropShard === 'function') dropShard(e.x, e.y, e.crystals ?? 3, actorFloor(e)); else earnCrystals(e.crystals ?? 3);   /* 打怪不加錢；掉一顆碎片要走過去撿（js/ore.js） */ if (G.battle) { const nm = monsterNameOf(e); G.battle.kills[nm] = (G.battle.kills[nm] || 0) + 1; } onEnemyDeath(e); if (typeof questEvent === 'function') questEvent('kill', { monster: e.type }); if (e.deathSound && typeof sfxAt === 'function') sfxAt(e.deathSound, e.x, e.y, 0.8, 'monster-death', typeof isBossVoice === 'function' && isBossVoice(e) && (typeof bossVoiceKey === 'function' && bossVoiceKey(e) || true));   /* BOSS 死掉：低沉、大聲、有回音（js/sfx.js 的 BOSS_VOICE） */ else if (e.type === 'slime' && typeof sfxAt === 'function') sfxAt('monsterDown', e.x, e.y, 0.58, 'slime-death'); else sfx('kill'); } }
-  if (typeof eliteShieldCores === 'function') eliteShieldCores();   // 這一幀打在核心上的傷害先套護盾，再判定破掉（js/elite-bird-head.js）
-  if (typeof capKingShieldCore === 'function') capKingShieldCore();   // 大夯吉寶活著：核心少受傷（js/elite-cap-king.js）
-  if (typeof mothBossShieldCore === 'function') mothBossShieldCore();   // 人面蝶后活著：牠的核心少受傷（js/moth-boss.js）
-  if (typeof lqShieldCore === 'function') lqShieldCore();   // 絲瓜女王活著：掉在地上的核心少受傷（js/loofah-queen.js）
-  if (typeof mkShieldCore === 'function') mkShieldCore();   // 虱目魚王活著：吐出來的核心少受傷（js/milkfish-king.js）
-  if (typeof ratKingShieldCore === 'function') ratKingShieldCore();   // 花蓮老鼠王：核心每露出來一次最多被打掉幾成、被打到就震動叫手來搬（js/rat-king.js）
-  if (typeof bossCoreShieldCores === 'function') bossCoreShieldCores();   // 有 BOSS 守的核心：補護盾、BOSS 活著就最少留 1 滴血打不破（js/boss-core-link.js）
+  for (const e of G.enemies) { if (e.hp <= 0 && !e.dead) { if (e.finalPillar) continue;   /* 核心柱：打破由 js/final-pillar.js 處理 */ if ((e.ratKing || e.ratKingHand) && ratKingHoldDeath(e)) continue;   /* 花蓮老鼠王：先照核心護甲算、沒血了等列車撞飛；抓人的手被打掉只放人（js/rat-king.js） */ if (e.undying && lifeformCollapse(e)) continue;   /* 生命體：沒被火燒就只是碎掉（js/lifeform.js） */ e.dead = true; if ((typeof practiceOn === 'function' && practiceOn())) {} else if (typeof dropShard === 'function') dropShard(e.x, e.y, e.crystals ?? 3, actorFloor(e)); else earnCrystals(e.crystals ?? 3);   /* 打怪不加錢；掉一顆碎片要走過去撿（js/ore.js） */ if (G.battle) { const nm = monsterNameOf(e); G.battle.kills[nm] = (G.battle.kills[nm] || 0) + 1; } onEnemyDeath(e); questEvent('kill', { monster: e.type }); if (e.deathSound && typeof sfxAt === 'function') sfxAt(e.deathSound, e.x, e.y, 0.8, 'monster-death', typeof isBossVoice === 'function' && isBossVoice(e) && (bossVoiceKey(e) || true));   /* BOSS 死掉：低沉、大聲、有回音（js/sfx.js 的 BOSS_VOICE） */ else if (e.type === 'slime' && typeof sfxAt === 'function') sfxAt('monsterDown', e.x, e.y, 0.58, 'slime-death'); else sfx('kill'); } }
+  eliteShieldCores();   // 這一幀打在核心上的傷害先套護盾，再判定破掉（js/elite-bird-head.js）
+  capKingShieldCore();   // 大夯吉寶活著：核心少受傷（js/elite-cap-king.js）
+  mothBossShieldCore();   // 人面蝶后活著：牠的核心少受傷（js/moth-boss.js）
+  lqShieldCore();   // 絲瓜女王活著：掉在地上的核心少受傷（js/loofah-queen.js）
+  mkShieldCore();   // 虱目魚王活著：吐出來的核心少受傷（js/milkfish-king.js）
+  ratKingShieldCore();   // 花蓮老鼠王：核心每露出來一次最多被打掉幾成、被打到就震動叫手來搬（js/rat-king.js）
+  bossCoreShieldCores();   // 有 BOSS 守的核心：補護盾、BOSS 活著就最少留 1 滴血打不破（js/boss-core-link.js）
   for (const core of G.cores) if(core.hp<=0 && !core.dead) {
     core.dead=true; breakCore(core);
     SFX.play('glassBreak3', .85, 'core-break-3'); SFX.play('glassBreak4', .85, 'core-break-4');   // 核心碎裂：兩種玻璃碎裂聲疊在一起
-    const fsReward = typeof finalStageCoreReward === 'function' ? finalStageCoreReward(core) : null;   // 最終關卡：被打破的核心獎勵比較多、時間到自己碎掉的沒有（js/final-stage.js）
+    const fsReward = finalStageCoreReward(core);   // 最終關卡：被打破的核心獎勵比較多、時間到自己碎掉的沒有（js/final-stage.js）
     const coreReward = Math.round((fsReward != null ? fsReward : (typeof CORE_DROPS !== 'undefined' ? CORE_DROPS.shards : 100)) * difficultyOf('crystals'));   // × 難度的結晶倍率；一般核心固定 CORE_DROPS.shards 個（data/core-keys.js）
     if (G.battle) G.battle.cores++;
     if (coreReward > 0 && fsReward != null && typeof finalStageCoreLoot === 'function') finalStageCoreLoot(core, coreReward);   // 最終關卡：碎片掉在地上、自己收進背包，不跳提示
@@ -1540,60 +1540,60 @@ function update(dt) {
     }
     if (o.hitT > 0) o.hitT -= dt;
   }
-  if (typeof updateSlowBuildingWear === 'function') updateSlowBuildingWear(dt);   // 鐵絲網被踩著的怪物慢慢磨壞（js/build.js）
+  updateSlowBuildingWear(dt);   // 鐵絲網被踩著的怪物慢慢磨壞（js/build.js）
   updateWorldEffects(dt);
   updateLightFlashes(dt);   // 攻擊閃光逐漸熄滅
   updateCombatFeel(dt);   // 屍體、黏液、地上痕跡
   updateBerserkFx(dt);    // 瀕臨暴走黑霧、暴走瞬間、疏導吹散
   updateOil(dt);          // 油汙、火海（js/oil-barrels.js）
-  if (typeof updateFogTrees === 'function') updateFogTrees(dt);   // 霧樹被火燒、火海周圍暫時散霧（js/fog.js）
-  if (typeof updateLeafPiles === 'function') updateLeafPiles(dt);   // 樹葉堆被火燒（js/leaf-piles.js）
-  if (typeof updateChickens === 'function') updateChickens(dt);   // 雞閒晃、下蛋，鳥巢長蛋（js/chickens.js）
+  updateFogTrees(dt);   // 霧樹被火燒、火海周圍暫時散霧（js/fog.js）
+  updateLeafPiles(dt);   // 樹葉堆被火燒（js/leaf-piles.js）
+  updateChickens(dt);   // 雞閒晃、下蛋，鳥巢長蛋（js/chickens.js）
   updateLandmines(dt);    // 地雷（js/landmine.js）
-  if (typeof updateNpcChats === 'function') updateNpcChats(dt);   // 基地裡的 NPC 閒聊小表演（js/npc-chats.js）
-  if (typeof updateFishEggs === 'function') updateFishEggs(dt);   // 比基尼小丑魚的魚卵（js/clownfish.js）
+  updateNpcChats(dt);   // 基地裡的 NPC 閒聊小表演（js/npc-chats.js）
+  updateFishEggs(dt);   // 比基尼小丑魚的魚卵（js/clownfish.js）
   updateOre(dt);          // 礦物碎片：噴飛、撿起（js/ore.js）
   updateLifePiles(dt);    // 生命體碎掉的那堆：復活、被火燒（js/lifeform.js）
   updateFlickerLights(dt);   // 不穩定的日光燈（js/flicker-light.js）
   if (typeof updateRandomDoors === 'function') { updateRandomDoors(dt); updateDoorFx(dt); }   // 隨機開關的門、解開掉落的鎖鏈（js/doors.js）
-  if (typeof updateSmilers === 'function') updateSmilers(dt);
-  if (typeof updateGraffiti === 'function') updateGraffiti(dt);   // 塗鴉：擦掉的進度（js/graffiti.js）
-  if (typeof updateEquipment === 'function') updateEquipment(dt);   // 頭燈耗電（js/equipment.js）   // Smiler：黑暗中注視、咬人（js/smiler.js）
+  updateSmilers(dt);
+  updateGraffiti(dt);   // 塗鴉：擦掉的進度（js/graffiti.js）
+  updateEquipment(dt);   // 頭燈耗電（js/equipment.js）   // Smiler：黑暗中注視、咬人（js/smiler.js）
   updateFlares(dt);          // 照明彈的飛行與燃燒（js/flare.js）
-  if (typeof updateSpecialGuns === 'function') updateSpecialGuns(dt);   // 燃燒彈、麻醉針（js/special-guns.js）
-  if (typeof updateEscalators === 'function') updateEscalators(dt);   // 手扶梯：階梯動畫、站在上面被帶著走（js/escalators.js）
-  if (typeof updateDarkDrain === 'function') updateDarkDrain(dt);   // 站在全黑的地方：SP 慢慢下降（js/sanity.js）
-  if (typeof updateChannel === 'function') updateChannel(dt);   // 疏導、急救、包紮的進度條（js/channel-actions.js）
-  if (typeof updateVitals === 'function') updateVitals(dt);   // 應變中心：HP、SP 慢慢恢復，醫院病床上恢復得快（js/vitals.js）
-  if (typeof updateCampRaid === 'function') updateCampRaid(dt);   // 定時突襲營地：每隔幾分鐘派幾隻怪物衝營地（js/camp-raid.js）
-  if (typeof updateCampBeds === 'function') updateCampBeds(dt);   // 戰鬥地圖：殘血的隊員回營地躺行軍床、溫特躺床（js/camp-beds.js）
-  if (typeof updatePractice === 'function') updatePractice(dt);   // 訓練室：不扣血、不耗物資、補史萊姆（js/practice.js）
+  updateSpecialGuns(dt);   // 燃燒彈、麻醉針（js/special-guns.js）
+  updateEscalators(dt);   // 手扶梯：階梯動畫、站在上面被帶著走（js/escalators.js）
+  updateDarkDrain(dt);   // 站在全黑的地方：SP 慢慢下降（js/sanity.js）
+  updateChannel(dt);   // 疏導、急救、包紮的進度條（js/channel-actions.js）
+  updateVitals(dt);   // 應變中心：HP、SP 慢慢恢復，醫院病床上恢復得快（js/vitals.js）
+  updateCampRaid(dt);   // 定時突襲營地：每隔幾分鐘派幾隻怪物衝營地（js/camp-raid.js）
+  updateCampBeds(dt);   // 戰鬥地圖：殘血的隊員回營地躺行軍床、溫特躺床（js/camp-beds.js）
+  updatePractice(dt);   // 訓練室：不扣血、不耗物資、補史萊姆（js/practice.js）
   updatePearls(dt);          // 珍珠小童噴出的珍珠（js/pearl-kid.js）
-  if (typeof updatePearlElder === 'function') updatePearlElder(dt);   // 珍珠大童降下的珍珠、場上的大珍珠（js/pearl-elder.js）
-  if (typeof updateMrtTrains === 'function') updateMrtTrains(dt);   // 捷運列車到站、離站（js/mrt-train.js）
-  if (typeof updateStreetVehicles === 'function') updateStreetVehicles(dt);   // K56 路邊會暴衝的機車、腳踏車（js/street-vehicles.js）
-  if (typeof updateFishHead === 'function') updateFishHead(dt);
-  if (typeof updateMilkfish === 'function') updateMilkfish(dt);   // 虱目魚小子：嘴裡的隊友跟著走、消化扣血、打死救出來（js/milkfish-kid.js）
-  if (typeof updateRocks === 'function') updateRocks(dt);   // 石頭被打中的閃白倒數（js/rocks.js）
-  if (typeof updateLoofahVines === 'function') updateLoofahVines(dt);   // 絲瓜藤（js/loofah-lady.js）   // 魚頭君的水柱、地上的水（js/fish-head.js）
-  if (typeof updateLoofahQueen === 'function') updateLoofahQueen(dt);
-  if (typeof updateBananaEmperor === 'function') updateBananaEmperor(dt);   // 金蕉大王的 BUFF：計時、防禦減傷（js/banana-emperor.js）   // 絲瓜女王：垂下來的藤蔓收回、吊著的核心、農田藤蔓怕火（js/loofah-queen.js）
-  if (typeof updateHangi === 'function') updateHangi(dt);
-  if (typeof updateHurtGrace === 'function') updateHurtGrace(dt);   // 溫特、隊友被打後的短暫無敵倒數（js/combat-feel.js）
-  if (typeof updateCapKing === 'function') updateCapKing(dt);   // 順順宮主：大宮帽打開、蓋回、蓋杯子洗牌（js/elite-cap-king.js）
-  if (typeof updateGourd === 'function') updateGourd(dt);   // 葫蘆猴拖行的刮痕、砸出來的地裂（js/gourd-monkey.js）
-  if (typeof updateMoths === 'function') updateMoths(dt);   // 人面蝶的鱗粉霧、吸入、中毒／混亂／睡眠、粉塵爆炸（js/human-face-butterfly.js）
-  if (typeof updateCooking === 'function') updateCooking(dt);   // 爐灶上正在煮的東西（js/cooking.js）
-  if (typeof updateMeal === 'function') updateMeal(dt);   // 餐廳：桌上的餐盤吃掉的進度（js/meal.js）
-  if (typeof updateFood === 'function') updateFood(dt);   // 地上的食物在火裡烤熟、吃到的 buff 倒數（js/food.js）
-  if (typeof updateBananaKing === 'function') updateBananaKing(dt);   // 金蕉王的測試生成（js/golden-banana-king.js）   // 順順宮帽、夯吉寶的迴力鏢帽子（js/hangi-bao.js）
+  updatePearlElder(dt);   // 珍珠大童降下的珍珠、場上的大珍珠（js/pearl-elder.js）
+  updateMrtTrains(dt);   // 捷運列車到站、離站（js/mrt-train.js）
+  updateStreetVehicles(dt);   // K56 路邊會暴衝的機車、腳踏車（js/street-vehicles.js）
+  updateFishHead(dt);
+  updateMilkfish(dt);   // 虱目魚小子：嘴裡的隊友跟著走、消化扣血、打死救出來（js/milkfish-kid.js）
+  updateRocks(dt);   // 石頭被打中的閃白倒數（js/rocks.js）
+  updateLoofahVines(dt);   // 絲瓜藤（js/loofah-lady.js）   // 魚頭君的水柱、地上的水（js/fish-head.js）
+  updateLoofahQueen(dt);
+  updateBananaEmperor(dt);   // 金蕉大王的 BUFF：計時、防禦減傷（js/banana-emperor.js）   // 絲瓜女王：垂下來的藤蔓收回、吊著的核心、農田藤蔓怕火（js/loofah-queen.js）
+  updateHangi(dt);
+  updateHurtGrace(dt);   // 溫特、隊友被打後的短暫無敵倒數（js/combat-feel.js）
+  updateCapKing(dt);   // 順順宮主：大宮帽打開、蓋回、蓋杯子洗牌（js/elite-cap-king.js）
+  updateGourd(dt);   // 葫蘆猴拖行的刮痕、砸出來的地裂（js/gourd-monkey.js）
+  updateMoths(dt);   // 人面蝶的鱗粉霧、吸入、中毒／混亂／睡眠、粉塵爆炸（js/human-face-butterfly.js）
+  updateCooking(dt);   // 爐灶上正在煮的東西（js/cooking.js）
+  updateMeal(dt);   // 餐廳：桌上的餐盤吃掉的進度（js/meal.js）
+  updateFood(dt);   // 地上的食物在火裡烤熟、吃到的 buff 倒數（js/food.js）
+  updateBananaKing(dt);   // 金蕉王的測試生成（js/golden-banana-king.js）   // 順順宮帽、夯吉寶的迴力鏢帽子（js/hangi-bao.js）
   // 波次（安全場景沒有波次，也不會有勝負）
   // 核心全部打破就結算（可以留下來清場、徹底控制；js/core-clear.js）
   if (G.baseLostT > 0 && !G.over) { G.baseLostT -= dt; if (G.baseLostT <= 0) { showCampLostBanner(false); lose('base'); } }   // 基地被打壞：等一下才跳失敗，跳的時候收起橫幅
-  if (typeof updateCoreKeyDrops === 'function') updateCoreKeyDrops(dt);   // 核心掉出的異質鑰匙：落地、幾秒後自動收進背包（js/core-clear.js）
+  updateCoreKeyDrops(dt);   // 核心掉出的異質鑰匙：落地、幾秒後自動收進背包（js/core-clear.js）
   if (typeof checkCoreClear === 'function') checkCoreClear(dt);
-  else if (!MAP_SAFE && G.cores.length && G.cores.every(c=>c.dead) && G.enemies.length===0 && !(typeof hiddenEnemiesLeft === 'function' ? hiddenEnemiesLeft() : 0)) win();   // 地底的老鼠、還沒打開的順順宮帽也要清掉（js/core-clear.js）
-  if (typeof updateVines === 'function') updateVines(dt);   // 垂吊藤蔓：抓人、拉上去、丟回地面（js/vines.js；放最後，被吊著時扣的血補回來）
+  else if (!MAP_SAFE && G.cores.length && G.cores.every(c=>c.dead) && G.enemies.length===0 && !(hiddenEnemiesLeft())) win();   // 地底的老鼠、還沒打開的順順宮帽也要清掉（js/core-clear.js）
+  updateVines(dt);   // 垂吊藤蔓：抓人、拉上去、丟回地面（js/vines.js；放最後，被吊著時扣的血補回來）
   updateHUD();
 }
 const FLASH_LIFE = 1.5;   // 提示字停留時間（秒）；想更久／更短改這裡
@@ -1630,7 +1630,7 @@ function drawCampAttackBanner(ctx, cv) {   // js/render.js 在水位提醒之後
   const b = G && !G.over ? G.campBanner : null; if (!b) return;
   const t = (performance.now() - b.at) / 1000, out = t > CAMP_ATTACK_BANNER.stay ? t - CAMP_ATTACK_BANNER.stay : 0;
   if (out > .35) { G.campBanner = null; return; }
-  if (typeof drawSmallBanner === 'function') drawSmallBanner(ctx, cv, CAMP_ATTACK_BANNER.text, t, out, CAMP_ATTACK_BANNER.y, CAMP_ATTACK_BANNER.color);   // js/pool-tide.js
+  drawSmallBanner(ctx, cv, CAMP_ATTACK_BANNER.text, t, out, CAMP_ATTACK_BANNER.y, CAMP_ATTACK_BANNER.color);   // js/pool-tide.js
 }
 
 // ---- HUD / 狀態畫面 ----
@@ -1641,7 +1641,7 @@ function updateHUD() {
   if (hud) hud.classList.remove('hidden');
   const buildToolbar = document.getElementById('buildToolbar');
   if (buildToolbar) buildToolbar.classList.toggle('hidden', !MAP_FIELD);   // 劇情地圖也有建築按鈕（自己放燈）
-  if (typeof updateTeamButton === 'function') updateTeamButton();   // 安全場景才顯示「出勤編隊」按鈕
+  updateTeamButton();   // 安全場景才顯示「出勤編隊」按鈕
   if (!MAP_FIELD && typeof buildBar !== 'undefined' && buildBar) buildBar.classList.add('hidden');
   document.getElementById('money').textContent = Math.floor(G.money);
   if (MAP_SAFE && !(MAP_STORY && typeof pausedBattle !== 'undefined' && pausedBattle) && !window.TEST_MODE && typeof walletSet === 'function' && walletGet() !== Math.floor(G.money)) walletSet(G.money);   // 基地裡花錢：存回錢包
@@ -1666,7 +1666,7 @@ function updateHUD() {
   const mission = document.getElementById('missionText');
   if (mission) {
     if (MAP_SAFE) {
-      const text = (typeof missionHudText === 'function' && missionHudText()) || '目前任務：休息一下（安全區域）';   // js/missions.js
+      const text = (missionHudText()) || '目前任務：休息一下（安全區域）';   // js/missions.js
       if (mission.dataset.mode !== 'safe' || mission.textContent !== text) mission.textContent = text;
       mission.dataset.mode = 'safe';
     } else {
@@ -1695,7 +1695,7 @@ function showTitleScreen() {
     '後室<b>一片漆黑</b>——只有營地和你身上的燈是亮的。<br><b>哨兵已在基地待命</b>：點擊哨兵可下指令（巡邏／指派位置／疏導）。<br>異質體會成群出現在<b>不同的黑暗角落</b>並四處遊蕩；進入感知範圍後會優先追擊哨兵，若被建築擋住就會先破壞建築。<br>放置<b>探照燈</b>與防禦設施控制戰場，在哨兵<b>暴走</b>前記得<b>疏導</b>。破壞所有異質核心並清除異質體即可控制 Y 區。<br>戰鬥中按 <b>P</b> 可以暫停。',
     '開始防禦');
 }
-function winOverlay() { if (typeof missionWinOverlay === 'function' && missionWinOverlay()) { if (typeof appendBattleResult === 'function') appendBattleResult(); return; } showOverlay('✅ Y 區已控制', '所有異質核心與殘存異質體已清除！異質結晶已儲存，可用於哨兵培養。', '再玩一次'); if (typeof appendBattleResult === 'function') appendBattleResult(); }
+function winOverlay() { if (missionWinOverlay()) { if (typeof appendBattleResult === 'function') appendBattleResult(); return; } showOverlay('✅ Y 區已控制', '所有異質核心與殘存異質體已清除！異質結晶已儲存，可用於哨兵培養。', '再玩一次'); if (typeof appendBattleResult === 'function') appendBattleResult(); }
 // 失敗原因 → 標題與提示（player＝部隊長倒下、base＝地圖上的營地物件被摧毀）
 const LOSE_TEXT = {
   player: ['💀 部隊長倒下', '溫特失去了戰鬥能力。<br>別離哨兵太遠，被異質體包圍時先退回亮處或營地。'],
@@ -1706,7 +1706,7 @@ function loseOverlay(reason, cause) {
   let [title, text] = LOSE_TEXT[reason] || LOSE_TEXT.base;
   if (reason === 'player' && PLAYER_CHARACTER !== 'winter') { title = '💀 隊長倒下'; text = text.replace('溫特', playerName()); }   // 艾德林帶隊
   const causeLine = cause ? '<span class="lose-cause">倒下原因：<b>' + cause + '</b></span>' : '';
-  showOverlay(title, causeLine + text, typeof missionLoseButton === 'function' ? missionLoseButton() : '重新部署');   // 有應變中心可回時，大按鈕＝撤退回應變中心（js/missions.js）
+  showOverlay(title, causeLine + text, missionLoseButton());   // 有應變中心可回時，大按鈕＝撤退回應變中心（js/missions.js）
 }
 // 怪物的中文名稱（怪物編輯器裡的名字）
 function monsterNameOf(e) { if (e && (e.ratKing || e.capKing || e.pearlBoss || e.bigSlime || e.poolBoss || e.fishKing || e.loofahQueen || e.bananaEmperor || e.gourdKing || e.mothBoss || e.finalBoss) && e.eliteName) return e.eliteName;   /* 大夯吉寶（js/elite-cap-king.js）、珍珠大童（js/pearl-elder.js）：擊殺統計、死因顯示自己的名字 */ const spec = e && ACTIVE_MONSTERS.find(m => m.id === e.type); return (spec && spec.name) || '異質體'; }
@@ -1728,8 +1728,8 @@ function prepareMonsterPreview() {
   if (note) note.textContent = '🔍 ' + (spec?.name || '怪物') + '測試場 · WASD 移動，滑鼠射擊；不會寫入正式存檔';
   updateCamera(); updateHUD();
 }
-function begin(playSound = true) { if (StoryScene.active()) { StoryScene.start(); return; } if (playSound) sfx('button'); closeElevatorMenu(); closeSupplyShop(true); closeBackpack(true); closeDialogue(true); closeSentryMenu(); closeGroundMenu(); assigning = null; setPaused(false); if (!(typeof restoreSlotScene === 'function' && restoreSlotScene()) && !restoreCombatProgress()) newGame();   /* 讀存檔欄位：先放回存檔當下的現場（js/combat-progress.js） */ const fundFirst = typeof fundCardDue === 'function' && fundCardDue();   /* 第一次到達：等一下右邊跳作戰經費提示卡（js/fund-card.js），要在記下「給過了」之前問 */ if (typeof markMissionMapReached === 'function' && !PREVIEW) markMissionMapReached(MAP && MAP.id); if (fundFirst) showFundCard(START.money); if (typeof mealBuffOnMap === 'function' && !PREVIEW) mealBuffOnMap();   /* 飯後加成：真的進到戰鬥地圖才開始用、出勤完回基地就結束（js/meal.js）；開始畫面背景載入的地圖不算 */ if (typeof mrtAwayOnBegin === 'function') mrtAwayOnBegin();   /* 搭下班車、不小心搭上捷運的隊員先不出現；回應變中心全員歸隊（js/mrt-train.js） */ prepareMonsterPreview(); G.phase = 'playing'; hideOverlay(); showCampLostBanner(false);   /* 重新開打：營地被摧毀的橫幅收起來 */  G.running = true; G.betweenWaves = 0.01; if (typeof updateBurrowMouseTestSpawn === 'function') updateBurrowMouseTestSpawn(BURROW_MOUSE_TEST.delay, true); }
-function win() { G.over = true; G.won = true; G.running = false; G.phase = 'won'; setPaused(false); sfx('win'); addStat('wins'); achieveOnBattleEnd('win'); if (typeof questEvent === 'function') questEvent('win'); winOverlay(); }
+function begin(playSound = true) { if (StoryScene.active()) { StoryScene.start(); return; } if (playSound) sfx('button'); closeElevatorMenu(); closeSupplyShop(true); closeBackpack(true); closeDialogue(true); closeSentryMenu(); closeGroundMenu(); assigning = null; setPaused(false); if (!(restoreSlotScene()) && !restoreCombatProgress()) newGame();   /* 讀存檔欄位：先放回存檔當下的現場（js/combat-progress.js） */ const fundFirst = fundCardDue();   /* 第一次到達：等一下右邊跳作戰經費提示卡（js/fund-card.js），要在記下「給過了」之前問 */ if (typeof markMissionMapReached === 'function' && !PREVIEW) markMissionMapReached(MAP && MAP.id); if (fundFirst) showFundCard(START.money); if (typeof mealBuffOnMap === 'function' && !PREVIEW) mealBuffOnMap();   /* 飯後加成：真的進到戰鬥地圖才開始用、出勤完回基地就結束（js/meal.js）；開始畫面背景載入的地圖不算 */ mrtAwayOnBegin();   /* 搭下班車、不小心搭上捷運的隊員先不出現；回應變中心全員歸隊（js/mrt-train.js） */ prepareMonsterPreview(); G.phase = 'playing'; hideOverlay(); showCampLostBanner(false);   /* 重新開打：營地被摧毀的橫幅收起來 */  G.running = true; G.betweenWaves = 0.01; updateBurrowMouseTestSpawn(BURROW_MOUSE_TEST.delay, true); }
+function win() { G.over = true; G.won = true; G.running = false; G.phase = 'won'; setPaused(false); sfx('win'); addStat('wins'); achieveOnBattleEnd('win'); questEvent('win'); winOverlay(); }
 // 基地被打壞：畫面中間跳出「營地被摧毀」橫幅，讓玩家看到壞掉的營地，BASE_LOSE_DELAY 秒後才跳結算畫面
 const BASE_LOSE_DELAY = 4;
 function baseLost() { if (!G.over && !(G.baseLostT > 0)) { G.baseLostT = BASE_LOSE_DELAY; systemNotice('營地被摧毀了……', true); showCampLostBanner(true); } }
@@ -1743,7 +1743,7 @@ function lose(reason, cause) {
   if (reason === 'player' && G.player && !G.over) {
     G.over = true; G.running = false; G.phase = 'lost'; setPaused(false);
     const run = G, death = G.playerDeath = { at: performance.now() };
-    if (typeof updateHUD === 'function') updateHUD();   // 戰場定格前先刷新一次：HUD 的 HP 顯示 0
+    updateHUD();   // 戰場定格前先刷新一次：HUD 的 HP 顯示 0
     G.cameraShakeT = 0; shakeAmt = 0;   // 不要震動（戰場定格後鏡頭震動的倒數也停了，不歸零會一直抖）
     document.getElementById('screenShade').classList.add('player-dying');   // 畫面慢慢變灰變暗（css/style.css 的 #screenShade；不動畫布的濾鏡，理智值變灰還在用）
     setTimeout(() => {
@@ -1755,7 +1755,7 @@ function lose(reason, cause) {
   }
   G.over = true; G.running = false; G.phase = 'lost'; setPaused(false); sfx('lose'); loseOverlay(reason, cause);
 }
-ovBtn.addEventListener('click', () => { if (typeof openContinuePicker === 'function' && openContinuePicker()) return; if (typeof onOverlayButton === 'function' && onOverlayButton()) return; begin(); });   // 開始畫面的「繼續遊戲」＝打開存檔頁讓玩家選要讀哪個進度（js/save.js）   // 打贏任務＝返回應變中心（js/missions.js）
+ovBtn.addEventListener('click', () => { if (openContinuePicker()) return; if (onOverlayButton()) return; begin(); });   // 開始畫面的「繼續遊戲」＝打開存檔頁讓玩家選要讀哪個進度（js/save.js）   // 打贏任務＝返回應變中心（js/missions.js）
 
 // （開始畫面的「選擇地圖」選單已拿掉 2026-12-12：要換地圖請用作戰桌，或地圖編輯器的 ▶ 預覽遊戲）
 
@@ -1763,18 +1763,18 @@ ovBtn.addEventListener('click', () => { if (typeof openContinuePicker === 'funct
 
 // 特效的移動與壽命；劇情播放器也會呼叫（js/story-scene.js）
 function updateWorldEffects(dt) {
-  if (typeof updateBlastsV2 === 'function') updateBlastsV2(dt);   // 爆炸特效 V2（js/blast-fx-v2.js）
-  if (typeof updateFiresV2 === 'function') updateFiresV2(dt);   // 火焰特效 V2（js/fire-fx-v2.js）
-  if (typeof updateLightningV2 === 'function') updateLightningV2(dt);   // 雷電特效 V2（js/lightning-fx-v2.js）
-  if (typeof updateMeleeV2 === 'function') updateMeleeV2(dt);   // 近戰特效 V2（js/melee-fx-v2.js）
-  if (typeof updateSootheV2 === 'function') updateSootheV2(dt);   // 疏導特效 V2（js/soothe-fx-v2.js）
-  if (typeof updateWaterV2 === 'function') updateWaterV2(dt);   // 水柱特效 V2（js/water-fx-v2.js）
-  if (typeof updateFogV2 === 'function') updateFogV2(dt);   // 起霧 V2：螢火蟲、落葉（js/fog-fx-v2.js）
-  if (typeof updateLootV2 === 'function') updateLootV2(dt);   // 挖礦／撿東西／核心碎掉 V2（js/loot-fx-v2.js）
-  if (typeof updateMiscV2 === 'function') updateMiscV2(dt);   // 槍、連刺、集氣等其他 V2（js/misc-fx-v2.js）
+  updateBlastsV2(dt);   // 爆炸特效 V2（js/blast-fx-v2.js）
+  updateFiresV2(dt);   // 火焰特效 V2（js/fire-fx-v2.js）
+  updateLightningV2(dt);   // 雷電特效 V2（js/lightning-fx-v2.js）
+  updateMeleeV2(dt);   // 近戰特效 V2（js/melee-fx-v2.js）
+  updateSootheV2(dt);   // 疏導特效 V2（js/soothe-fx-v2.js）
+  updateWaterV2(dt);   // 水柱特效 V2（js/water-fx-v2.js）
+  updateFogV2(dt);   // 起霧 V2：螢火蟲、落葉（js/fog-fx-v2.js）
+  updateLootV2(dt);   // 挖礦／撿東西／核心碎掉 V2（js/loot-fx-v2.js）
+  updateMiscV2(dt);   // 槍、連刺、集氣等其他 V2（js/misc-fx-v2.js）
   if (typeof updateCorrosionV2 === 'function' && typeof CORROSION_FX_VERSION !== 'undefined' && CORROSION_FX_VERSION === 2) updateCorrosionV2(dt);   // 腐蝕特效 V2（js/corrosion-fx-v2.js）
   for (const f of G.effects) {
-    const fdt = dt * (typeof timeScaleAt === 'function' ? timeScaleAt(f.x, f.y) : 1);   // 時間泥沼（js/final-fight.js）：飛進泥沼的特效、子彈變慢
+    const fdt = dt * (timeScaleAt(f.x, f.y));   // 時間泥沼（js/final-fight.js）：飛進泥沼的特效、子彈變慢
     f.life -= fdt;
     if (f.coreMote) updateCoreMote(f, fdt);   // 異質核心的黑紫粒子
     else if (f.shell) {   // 彈殼：拋出、受重力落地彈一下，之後躺在地上淡出

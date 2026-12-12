@@ -38,7 +38,7 @@ function portalNearPlayer() {
   const p = G.player; if (!p || typeof mapPortals === 'undefined') return null;
   let best = null, bd = Infinity;
   for (const pt of mapPortals) {
-    if (typeof mrtPortalBlocked === 'function' && mrtPortalBlocked(pt)) continue;   // 封鎖中的捷運入口裡面的出入口不作用
+    if (mrtPortalBlocked(pt)) continue;   // 封鎖中的捷運入口裡面的出入口不作用
     if (typeof portalUsable === 'function' && !portalUsable(pt)) continue;   // 隱藏地道：要先被球球找到（js/rescue-dog.js）
     const [x, y] = portalXY(pt), d = Math.hypot(x - p.x, y - p.y);
     if (d < (pt.radius || PORTAL_RADIUS) && d < bd) { bd = d; best = { portal: pt, x, y }; }
@@ -48,7 +48,7 @@ function portalNearPlayer() {
 // 鎖住的出入口：轉一下門把的聲音＋溫特說話（沒寫台詞就用對話編輯器裡溫特的「門鎖住了」，js/locked-doors.js 的 lockedDoorText）
 function portalLockedSay(pt) {
   const [x, y] = portalXY(pt);
-  if (typeof sfxAt === 'function') sfxAt('lockedDoor', x, y, .35, 'locked-door');
+  sfxAt('lockedDoor', x, y, .35, 'locked-door');
   if (typeof winterSay === 'function' && winterSay(pt.lockText || (typeof lockedDoorText === 'function' ? lockedDoorText() : '……'))) return;
   flash('鎖住了', x, y - 30, '#ffcf89', 1.8);   // 沒有對話框（不應該發生）：至少飄字
 }
@@ -83,7 +83,7 @@ function holdPickupTick(dt) {
   if (!(keys[' '] || keys.enter) || npcArrangeMode || !G.running || G.over || dialogueState || elevatorMenuOpen || !G.player || G.player.sitting) return;
   if ((holdPickupT -= dt) > 0) return;
   holdPickupT = HOLD_PICKUP.every;   // 旁邊沒東西也一直檢查：按著走過去就會撿起來
-  if (typeof pickShardsNearPlayer === 'function' && pickShardsNearPlayer()) {}   // 異質碎片（js/ore.js）
+  if (pickShardsNearPlayer()) {}   // 異質碎片（js/ore.js）
   else if (typeof pickupPropNearPlayer === 'function' && pickupPropNearPlayer()) useStoragePropNearPlayer(isPickupProp);   // 地上的道具（js/storage-lockers.js）
 }
 // ---- 逃生樓梯：溫特走到樓梯盡頭（出入口那一格）就自動上／下樓（黑幕淡入淡出），不用再按空白鍵 ----
@@ -93,7 +93,7 @@ function autoStairTravel() {
   const p = G.player;
   if (!p || p.sitting || mapTransitioning || !G.running || G.over || dialogueState || elevatorMenuOpen || typeof mapPortals === 'undefined' || typeof stairPortalDir !== 'function') return;
   const c = Math.floor((p.x - OX) / CELL), r = Math.floor((p.y - OY) / CELL);
-  const pt = mapPortals.find(q => q.c === c && q.r === r && !q.elevator && !(typeof mrtPortalBlocked === 'function' && mrtPortalBlocked(q)) && stairPortalDir(q));
+  const pt = mapPortals.find(q => q.c === c && q.r === r && !q.elevator && !(mrtPortalBlocked(q)) && stairPortalDir(q));
   if (!pt) { stairArmed = true; return; }
   if (stairArmed && anyMoveKey()) { stairArmed = false; enterPortal(pt); }   // 要是自己走進去的（按著移動鍵）才會觸發
 }
@@ -130,7 +130,7 @@ function teleportInMap(pt) {
         const spot = spots.shift();
         if (!spot) {   // 對面太擠（例如池核泳池中間的祕密小島，只站得下一個人）：這位隊員留在原地，安靜等部隊長回來（js/sentry.js 的 leftBehind）
           t.leftBehind = true; t.leftBehindT = 0; t.navPath = null; t.navGoal = null;
-          if (typeof sentryStatus === 'function') sentryStatus(t, '在這裡等' + (typeof leaderLabel === 'function' ? leaderLabel().replace('身邊', '') : '部隊長') + '回來');
+          sentryStatus(t, '在這裡等' + (typeof leaderLabel === 'function' ? leaderLabel().replace('身邊', '') : '部隊長') + '回來');
           continue;
         }
         t.leftBehind = false;
@@ -149,18 +149,18 @@ function enterPortal(pt) {
   if (pt.locked) { portalLockedSay(pt); return; }   // 鎖住的出入口（基地編輯器🎯出入口微調勾「鎖住」）：人留在原地，溫特說一句
   if (pt.at && pt.to === MAP.id) { teleportInMap(pt); return; }   // 同一張地圖裡的傳送點
   // ↩️ 回到進來的地方的出口：改送回當初進來的那張地圖（js/maploader.js 的 portalDestination）
-  const dest = typeof portalDestination === 'function' ? portalDestination(pt) : { to: pt.to }, toId = dest.to;
+  const dest = portalDestination(pt), toId = dest.to;
   if (mapIndexById(toId) < 0) { flash('地圖不存在', G.player.x, G.player.y - 30, '#ff8f8f'); return; }
   const fromId = MAP.id;
-  if (typeof rememberPortalCameFrom === 'function') rememberPortalCameFrom(fromId, pt, toId);   // 要去的地圖有 ↩️ 出口：記下從哪個門口進去
+  rememberPortalCameFrom(fromId, pt, toId);   // 要去的地圖有 ↩️ 出口：記下從哪個門口進去
   const pauseHere = !MAP_SAFE && !!mapList()[mapIndexById(toId)]?.story;   // 戰鬥地圖 → 劇情地圖：這裡的戰場暫停保存（js/combat-progress.js）
   const source = { map: MAP, c: pt.c, r: pt.r, cols: MAP.cols, rows: MAP.rows,
     stair: !pt.elevator && typeof stairPortalDir === 'function' ? stairPortalDir(pt) : null };
   mapTransitioning = true;
-  if (typeof achieveOnTravel === 'function') achieveOnTravel(pt.elevator ? 'elevator' : source.stair ? 'stair' : 'door');   // 成就：爬樓梯、只搭電梯
+  achieveOnTravel(pt.elevator ? 'elevator' : source.stair ? 'stair' : 'door');   // 成就：爬樓梯、只搭電梯
   Object.keys(keys).forEach(key => { keys[key] = false; });
   if (!pt.elevator) {   // 上／下樓梯、走進捷運入口：腳步聲；其他出入口：開門聲
-    const stair = source.stair || (typeof mrtStairPortal === 'function' && mrtStairPortal(pt) ? 'down' : null);
+    const stair = source.stair || (mrtStairPortal(pt) ? 'down' : null);
     sfx(stair === 'down' ? 'stairsDown' : stair === 'up' ? 'stairsUp' : 'door');
   }
   requestAnimationFrame(() => {
@@ -168,7 +168,7 @@ function enterPortal(pt) {
     setTimeout(() => {
       setTimeout(() => {
         if (pauseHere) pauseBattleForStory();
-        else if (typeof suspendLeavingBattle === 'function') suspendLeavingBattle();   // 走去別張地圖：這裡的戰場暫停，走回來接著打（js/combat-progress.js）
+        else suspendLeavingBattle();   // 走去別張地圖：這裡的戰場暫停，走回來接著打（js/combat-progress.js）
         if (pauseHere || !resumePausedBattle(toId)) {       // 從劇情地圖走回暫停中的戰場：原樣接著打
           switchMap(mapIndexById(toId));       // 全黑維持半秒後換地圖
           begin(false);                         // 重建並進入遊玩狀態，不播放開始按鈕聲
@@ -185,7 +185,7 @@ function enterPortal(pt) {
             if (!playerBlocked(x, y)) { G.player.x = x; G.player.y = y; }
           }
         } else placePlayerNearPortal(back);
-        if (typeof placeArrivedFollowers === 'function') placeArrivedFollowers(!!pt.elevator);   // 跟過來的雷德、被邀請吃飯的人：馬上站到溫特旁邊（不會先出現在別的地方再瞬移，js/base-follow.js）
+        placeArrivedFollowers(!!pt.elevator);   // 跟過來的雷德、被邀請吃飯的人：馬上站到溫特旁邊（不會先出現在別的地方再瞬移，js/base-follow.js）
         stairArmed = false;   // 剛到的位置如果剛好在樓梯出入口上，不要馬上又被送回去
         updateCamera(); draw();
         requestAnimationFrame(() => mapTransition.classList.remove('visible'));

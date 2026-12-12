@@ -19,7 +19,7 @@ function rcWallReason(c, r) {
   const k = c + ',' + r;
   if (typeof trackCells !== 'undefined' && trackCells.has(k)) return '捷運軌道';
   if (typeof floor1Auto !== 'undefined' && floor1Auto.has(k)) return '2 樓下面（1 樓是牆）';
-  if (typeof tileBoxCoversCellFast === 'function' && tileBoxCoversCellFast(c, r)) return '物件的碰撞框（地圖編輯器的橘框）';
+  if (tileBoxCoversCellFast(c, r)) return '物件的碰撞框（地圖編輯器的橘框）';
   if (mapWalls.has(k)) return '牆（地圖編輯器的紅格）';
   return '牆';
 }
@@ -51,7 +51,7 @@ window.addEventListener('pointerup', e => {
       : typeof memoryChoice !== 'undefined' && memoryChoice ? '回憶選擇視窗開著'
       : typeof StoryScene !== 'undefined' && StoryScene.active && StoryScene.active() ? '劇情演出中'
       : '被其他畫面攔下來了';
-    const p = typeof clientToWorld === 'function' ? clientToWorld(e.clientX, e.clientY) : null;
+    const p = clientToWorld(e.clientX, e.clientY);
     rcWhy(who, p && p.x, p && p.y);
   }, 80);
 });

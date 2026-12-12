@@ -171,11 +171,11 @@ function openDialogue(actor) {
   // 通訊員也一樣：他住院時改由諾亞代為報告任務（js/missions.js 的 isBriefStandIn）
   if (actor.kind === 'tower' && typeof isHospitalized === 'function' && isHospitalized(actor.type)) { openHospitalDialogue(actor); return; }
   const key = dialogueKey(actor), profile = dialogueProfile(actor);
-  let lines = (typeof missionDialogueLines === 'function' && missionDialogueLines(actor))   // 通訊員有新任務要報告（js/missions.js）
+  let lines = (missionDialogueLines(actor))   // 通訊員有新任務要報告（js/missions.js）
     || (hasSpecialTalk(actor) ? specialTalkLines(actor) : [pickDialogueLine(key, talkKeyOf(actor))].filter(Boolean));   // 第一次見面／平常說話／偶爾閒聊（例如塔納），或「找他說話（基地）」：每次隨機抽一句
   if ((!lines || !lines.length) && typeof mealInviteOffered === 'function' && mealInviteOffered(actor)) lines = ['……'];   // 沒台詞、但可以邀請吃飯：照樣打開對話框（說「……」），右邊有「一起去吃飯」
   if (!lines || !lines.length) return;   // 這一格沒填：不說話
-  if (typeof achieveRemember === 'function') achieveRemember('talked', key, 'talkedAll');   // 成就：跟每一位角色說過話
+  achieveRemember('talked', key, 'talkedAll');   // 成就：跟每一位角色說過話
   if (key === 'ball' && typeof addStat === 'function') addStat('ballInteracts');   // 成就：跟球球互動（說話）
   dialogueState = { actor, lines, index: 0 };
   actor.target = null; actor.say = null; actor.sayWait = 2;
@@ -187,16 +187,16 @@ function openDialogue(actor) {
   dialoguePortrait.src = portrait ? portrait.src : '';
   dialoguePortrait.alt = profile ? profile.name : 'NPC';
   dialoguePortrait.parentElement.dataset.char = actor.kind === 'tower' ? actor.type : actor.id;   // 個別角色的頭像裁切（css/style.css，例如球球）
-  if (typeof applyPortraitBust === 'function') applyPortraitBust(dialogueKey(actor));   // 有胸像立繪的角色：換成胸像（只在應變中心，js/portrait-bust.js）
+  applyPortraitBust(dialogueKey(actor));   // 有胸像立繪的角色：換成胸像（只在應變中心，js/portrait-bust.js）
   dialogueBox.classList.remove('hidden');
   renderDialogueLine(); sfx('menu');
-  if (typeof onDialogueOpened === 'function') onDialogueOpened(actor);
-  if (typeof onDialogueOpenedPractice === 'function') onDialogueOpenedPractice(actor);   // 塔納：開始訓練按鈕（js/practice.js）
-  if (typeof onDialogueOpenedWorkshop === 'function') onDialogueOpenedWorkshop(actor);   // 諾亞：開發工坊按鈕（js/equipment.js）   // 好感度、送禮按鈕（js/gifts.js）
-  if (typeof onDialogueOpenedOutfit === 'function') onDialogueOpenedOutfit(actor);   // 隊友：推薦穿搭按鈕（js/costumes.js）
-  if (typeof onDialogueOpenedGear === 'function') onDialogueOpenedGear(actor);   // 隊友：隊員資訊按鈕（js/squad-page.js）
-  if (typeof onDialogueOpenedVitals === 'function') onDialogueOpenedVitals(actor);   // 受傷的隊員：去醫院休息；疏導室的亞許：請亞許疏導（js/vitals.js）
-  if (typeof onDialogueOpenedMealInvite === 'function') onDialogueOpenedMealInvite(actor);   // 基地裡：一起去吃飯（js/meal-invite.js）
+  onDialogueOpened(actor);
+  onDialogueOpenedPractice(actor);   // 塔納：開始訓練按鈕（js/practice.js）
+  onDialogueOpenedWorkshop(actor);   // 諾亞：開發工坊按鈕（js/equipment.js）   // 好感度、送禮按鈕（js/gifts.js）
+  onDialogueOpenedOutfit(actor);   // 隊友：推薦穿搭按鈕（js/costumes.js）
+  onDialogueOpenedGear(actor);   // 隊友：隊員資訊按鈕（js/squad-page.js）
+  onDialogueOpenedVitals(actor);   // 受傷的隊員：去醫院休息；疏導室的亞許：請亞許疏導（js/vitals.js）
+  onDialogueOpenedMealInvite(actor);   // 基地裡：一起去吃飯（js/meal-invite.js）
 }
 // 住院中的隊員：打開對話框，他在睡覺，先說一句（對話編輯器「住院中找他說話（睡覺）」talkHospital，隨機一句；沒填就不說），
 // 下一句由系統說還要幾分鐘出院；沒有送禮、穿搭等按鈕
@@ -215,7 +215,7 @@ function openTextDialogue({ name, image, lines, kind = 'text' }) {
   dialogueState = { actor: null, name, lines: lines && lines.length ? lines : ['……'], index: 0 };
   MOVE_KEYS.forEach(key => { keys[key] = false; });
   closeSentryMenu(); closeGroundMenu(); closeBuildMenu();
-  if (typeof stopPortraitBust === 'function') stopPortraitBust();   // 海報、住院…：用一般的頭像框
+  stopPortraitBust();   // 海報、住院…：用一般的頭像框
   dialoguePortrait.src = image || ''; dialoguePortrait.alt = name || '';
   dialoguePortrait.parentElement.dataset.char = kind;   // css：整張圖縮進框裡（不是裁半身像）
   document.querySelectorAll('.dialogue-ws').forEach(b => b.classList.add('hidden'));   // 諾亞的開發工坊四個選項（js/equipment.js）
@@ -238,10 +238,10 @@ function closeDialogue(silent = false) {
   if (actor) actor.waitT = 0.6;
   clearDialogueChoices();
   dialogueState = null; dialogueText.classList.remove('typing'); dialogueBox.classList.add('hidden');
-  if (typeof stopPortraitBust === 'function') stopPortraitBust();   // 停掉胸像的眨眼（js/portrait-bust.js）
-  if (typeof onDialogueClosed === 'function') onDialogueClosed();
-  if (typeof afterLeaderBrief === 'function') afterLeaderBrief(actor);   // 溫特對艾德林報告完：換回操作溫特（js/missions.js）
-  if (typeof taskCardFlush === 'function') taskCardFlush();   // 剛接了主線任務／支線指令：右邊跳資訊卡（js/task-card.js）
+  stopPortraitBust();   // 停掉胸像的眨眼（js/portrait-bust.js）
+  onDialogueClosed();
+  afterLeaderBrief(actor);   // 溫特對艾德林報告完：換回操作溫特（js/missions.js）
+  taskCardFlush();   // 剛接了主線任務／支線指令：右邊跳資訊卡（js/task-card.js）
   if (!silent) sfx('switch');
 }
 dialogueNext.addEventListener('click', advanceDialogue);
