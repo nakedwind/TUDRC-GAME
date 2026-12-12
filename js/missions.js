@@ -37,6 +37,13 @@ const missionPathOpen = (a, m) => {
 const missionOpen = m => !!window.TEST_MODE || missionState.reached.includes(m.id) || missionState.opened.includes(m.id) ||
   (!m.locked && m.map && typeof mrtAnyGateOpenTo === 'function' && mrtAnyGateOpenTo(m.map)) ||
   (!m.locked && (!m.after.length || m.after.some(id => { const a = missionById(id); return a ? missionPathOpen(a, m) : missionCleared({ id }); })));
+// 還沒開放、而且是被前一區「還封著的捷運入口」擋住的區域：回傳前一區（前一區要控制過或進去過才算，提示才有意義）
+const missionSealedBy = m => {
+  if (m.locked || !m.map || missionOpen(m) || typeof mrtGateOpenTo !== 'function') return null;
+  return m.after.map(missionById).find(a => a && a.map && (missionCleared(a) || missionState.reached.includes(a.id)) && mrtGateOpenTo(a.map, m.map) === false) || null;
+};
+// 下一步要去解封入口的那一區（沒有可以出擊的新區域時，左上角「目前任務」、作戰桌記號用）
+const missionSealedHint = () => MISSIONS.map(missionSealedBy).find(Boolean) || null;
 // 舊存檔：照舊規則（前一區控制了就開放）已經開放的區域記進 opened，之後一直開著
 if (missionOpenedMigrate) {
   missionState.opened = MISSIONS.filter(m => !m.locked && m.after.length && m.after.some(id => missionCleared(missionById(id) || { id }))).map(m => m.id);
@@ -245,7 +252,7 @@ function missionHudText() {
     if (bossBountyReady()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽' + standInName() + '代為報告獎金' : '聽' + brieferName() + '報告獎金');
     const m = nextMission();
     if (!briefPending() && sideReportReady()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽' + standInName() + '代為報告支線' : '聽' + brieferName() + '報告支線');
-    if (!m) return '目前任務：Y 區已全部控制';
+    if (!m) { const g = missionSealedHint(); return g ? '目前任務：用異質鑰匙解封捷運入口｜' + g.name : '目前任務：Y 區已全部控制'; }   // 還有封著的入口擋住下一區：不能說全部控制
     if (briefPending()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽' + standInName() + '代為報告下一個任務' : '聽' + brieferName() + '報告下一個任務');
     if (!m.map) return '目前任務：等待「' + m.name + '」的情報';
     return '目前任務：' + (metroLocked(m) ? metroRideHint() : '到作戰桌出擊') + '｜' + m.name;
@@ -328,7 +335,7 @@ function drawMissionMarks(ctx) {
   };
   const ash = brieferNpc();
   if (ash && briefAnything()) { const sideOnly = !briefPending() && !bossBountyReady(); mark(ash.x, ash.y - 70 + bob, sideOnly ? '📋' : '！', sideOnly ? '#8ee08a' : '#ffd479'); }   // 只剩支線：綠色📋；主線、獎金：黃色！
-  else if (nextMission() && nextMission().map && !missionTableNear()) { const t = missionTablePos(); mark(t.x, t.top + 11 + bob, '作戰', '#ffd479', 6); }   // 往下 15px（原本 t.top - 4）、加上向下的小三角形
+  else if (((nextMission() && nextMission().map) || missionSealedHint()) && !missionTableNear()) { const t = missionTablePos(); mark(t.x, t.top + 11 + bob, '作戰', '#ffd479', 6); }   // 往下 15px（原本 t.top - 4）、加上向下的小三角形
 }
 
 // ---- 換地圖（黑幕淡入淡出，和走門一樣）----
@@ -447,7 +454,8 @@ function onOverlayButton() {
 let missionBoard = null, missionBoardOpen = false, missionSel = null, boardTab = 'main';   // boardTab：main 主線／side 支線（js/quests.js）
 const STATUS_TEXT = { cleared: '已控制', available: '可出擊', locked: '未開放', soon: '情報收集中' };
 // 狀態文字：只能搭捷運去的區域，開放了顯示「搭捷運前往」而不是「可出擊」（T-Pad 也用這個）
-const missionStatusText = (m, s = missionStatus(m)) => metroLocked(m) && s === 'available' ? '搭捷運前往' : STATUS_TEXT[s];
+//   被前一區還封著的捷運入口擋住的：顯示「待解封入口」（missionSealedBy）
+const missionStatusText = (m, s = missionStatus(m)) => metroLocked(m) && s === 'available' ? '搭捷運前往' : s === 'locked' && missionSealedBy(m) ? '待解封入口' : STATUS_TEXT[s];
 function ensureMissionBoard() {
   if (missionBoard) return;
   missionBoard = document.createElement('div');
