@@ -1,5 +1,5 @@
 /* ===== 承接任務資訊卡：接到主線任務或支線指令後，畫面右邊滑出一張卡，點一下打開作戰桌 =====
-   ・什麼時候跳：跟艾德林說話選了「聽取主線任務」「聽取支線指令」（js/missions.js 的 briefListenMain、
+   ・什麼時候跳：跟艾德林說話選了「聽取主要任務」「聽取支線指令」（js/missions.js 的 briefListenMain、
      js/quests.js 的 questDispatchOne）先記下來（taskCardQueue），對話框關掉時才跳（js/game.js 的 closeDialogue 呼叫 taskCardFlush）。
    ・顏色：主線黃色、支線綠色（圖案用艾德林名字前那個任務板 images/ui/ash-clipboard.svg，上色在 css/style.css 的 .task-kind-icon）。
    ・點卡片：打開作戰桌，切到第一張的分頁（主線／支線），選好那個任務。

@@ -197,14 +197,14 @@ function missionDialogueLines(actor) {
   const ask = briefAskLine();
   return ask ? [ask] : null;
 }
-// 問句＋選擇按鈕（js/game.js 的對話選擇）：「領取獎勵」／「聽取主線任務」／「聽取支線回報」／「聽取支線指令」其中一顆，再加「等一下再說」
+// 問句＋選擇按鈕（js/game.js 的對話選擇）：「領取獎勵」／「聽取主要任務」／「聽取支線回報」／「聽取支線指令」其中一顆，再加「等一下再說」
 function briefAskLine() {
   const it = briefNextItem(); if (!it) return null;
   const call = briefCall(), later = { label: '等一下再說', pick: () => closeDialogue() };
   const go = (label, kind, pick) => [{ label, kind, pick }, later];
   if (it.kind === 'bounty') return { text: call + '討伐' + it.r.name + '的特別獎金撥下來了，要現在領取嗎？', choices: go('領取獎勵', 'main', () => briefSay(payOneReward('bounty', it.r))) };
   if (it.kind === 'zone') return { text: call + (it.r.id === 'all' ? it.r.name + '的過關獎勵' : '控制' + it.r.name + '的獎勵') + '撥下來了，要現在領取嗎？', choices: go('領取獎勵', 'main', () => briefSay(payOneReward('zone', it.r))) };
-  if (it.kind === 'main') return { text: call + '應變中心下達了新的主線任務，要聽我報告嗎？', choices: go('聽取主線任務', 'main', briefListenMain) };
+  if (it.kind === 'main') return { text: call + '應變中心下達了新的主線任務，要聽我報告嗎？', choices: go('聽取主要任務', 'main', briefListenMain) };
   if (it.kind === 'sideDone') return { text: call + '支線「' + it.q.name + '」有結果了，要聽我回報嗎？', choices: go('聽取支線回報', 'side', () => briefSay(questReportOne(it.q))) };
   return { text: call + '應變中心派了新的支線指令，要聽我報告嗎？', choices: go('聽取支線指令', 'side', () => briefSay(questDispatchOne(it.q))) };
 }

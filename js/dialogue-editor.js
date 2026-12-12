@@ -77,7 +77,7 @@ const SITUATIONS = [
   // 報告任務（通訊員）：每個任務一格，任務清單在 data/missions.js
   ...(typeof MISSIONS !== 'undefined' ? MISSIONS : []).map(m => ({
     group: '報告任務（通訊員）', key: 'brief_' + m.id, label: '報告任務：' + m.name, ordered: true,
-    when: '「' + m.name + '」開放後，回到應變中心時他會走過來，先問要不要聽，玩家按「聽取主線任務」才<b>依序</b>一句一句報告這個任務（只報告一次；一次只報告一件事）。',
+    when: '「' + m.name + '」開放後，回到應變中心時他會走過來，先問要不要聽，玩家按「聽取主要任務」才<b>依序</b>一句一句報告這個任務（只報告一次；一次只報告一件事）。',
   })),
   // 報告 BOSS 特別獎金（通訊員）：每隻 BOSS 一格，名單、經費、異質碎片在 data/rewards.js（🏅 獎勵編輯器）
   ...(typeof BOSS_BOUNTIES !== 'undefined' ? BOSS_BOUNTIES : []).map(b => ({
