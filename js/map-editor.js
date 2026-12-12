@@ -4406,6 +4406,12 @@ function loadRules() {
   if (safeField) safeField.checked = !!m.safe;
   const fogField = document.getElementById('f_fog');
   if (fogField) fogField.value = m.fog || '';
+  const gunField = document.getElementById('f_gun'), miasmaField = document.getElementById('f_miasma');   // 🔫 劇情地圖也能開槍（js/maploader.js 的 MAP_GUN）、🌑 飄黑霧（js/map-miasma.js）
+  if (gunField) gunField.checked = !!m.gun;
+  if (miasmaField) miasmaField.checked = !!m.miasma;
+  const noCoresField = document.getElementById('f_noCores'), maxEnemiesField = document.getElementById('f_maxEnemies');   // 不放核心、怪物上限（js/anomalous-core.js 的 updateCorelessSpawns／mapMaxEnemies）
+  if (noCoresField) noCoresField.checked = !!m.noCores;
+  if (maxEnemiesField) maxEnemiesField.value = m.maxEnemies > 0 ? m.maxEnemies : '';
   fillAmbientField(m);
   const wetField = document.getElementById('f_wetFloor'), wetRangeField = document.getElementById('f_wetRange');   // 💦 濕地板（js/wet-floor.js）：沒設定過的地圖顯示預設
   if (wetField) wetField.checked = typeof wetFloorOn === 'function' ? wetFloorOn(m) : !!m.wetFloor;
@@ -4663,6 +4669,20 @@ if (whiteNoiseField) whiteNoiseField.addEventListener('change', e => {
   const v = parseFloat(e.target.value), n = Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : 100;
   pushUndo(); curMap().whiteNoise = n; e.target.value = n; saveMaps();
   setStatus('這張地圖的白噪音音量：' + n + '%', '#8fd3ff');
+});
+// 勾選框類的地圖設定：勾了存 true、沒勾就刪掉欄位
+function bindMapFlag(id, key, onText, offText) {
+  const el = document.getElementById(id); if (!el) return;   // 有的編輯器沒有這一欄
+  el.addEventListener('change', e => { pushUndo(); if (e.target.checked) curMap()[key] = true; else delete curMap()[key]; saveMaps(); setStatus(e.target.checked ? onText : offText, '#8fd3ff'); });
+}
+bindMapFlag('f_gun', 'gun', '這張劇情地圖溫特可以開槍（要有勾「🎬 劇情地圖」）', '這張劇情地圖不能開槍');
+bindMapFlag('f_miasma', 'miasma', '這張地圖整張會飄黑霧', '這張地圖不飄黑霧了');
+bindMapFlag('f_noCores', 'noCores', '這張地圖不放異質核心：怪物照「場上怪物上限」慢慢冒（上限空白＝沒有怪物）', '這張地圖照常放異質核心');
+document.getElementById('f_maxEnemies')?.addEventListener('change', e => {
+  const v = Math.max(0, Math.min(99, Math.floor(Number(e.target.value) || 0)));
+  pushUndo(); if (v > 0) curMap().maxEnemies = v; else delete curMap().maxEnemies; saveMaps();
+  e.target.value = v > 0 ? v : '';
+  setStatus(v > 0 ? '這張地圖場上最多 ' + v + ' 隻怪物' : '這張地圖的怪物上限照預設', '#8fd3ff');
 });
 const fogField = document.getElementById('f_fog');
 if (fogField) fogField.addEventListener('change', e => {

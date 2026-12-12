@@ -33,6 +33,7 @@ function seedCores() {
   G.cores = []; G.coreShards = [];
   if (MAP_SAFE || (typeof practiceOn === 'function' && practiceOn())) return;   // 訓練室沒有異質核心
   const map = typeof MAP !== 'undefined' ? MAP : {};
+  if (map.noCores) return;   // 地圖設定「不放異質核心」：怪物改由 updateCorelessSpawns 慢慢冒（沒設怪物上限＝不生怪）
   const difficulty = Math.max(1, Math.min(5, Number(map.difficulty) || 1));
   const count = Math.max(1, Math.min(20, Math.floor(Number(map.coreCount) || difficulty)));
   // 從地圖編輯器指定的候選點抽取；沒畫候選點就從會生怪的黑暗處隨機挑
@@ -124,7 +125,9 @@ function coreSpawnRule(core) {
   const rate = difficultyOf('spawnRate');   // 難度的怪物出現量（怪物編輯器 🎚️ 難度）：召喚間隔跟著拉長
   return { ...rule, every: [rule.every[0] / rate, rule.every[1] / rate] };
 }
-const coreMaxEnemies = () => (typeof finalStageMaxEnemies === 'function' && finalStageMaxEnemies()) || (isNewbieMap() && NEWBIE_START.maxEnemies ? NEWBIE_START.maxEnemies : Math.max(4, Math.round(CORE.maxEnemies * difficultyOf('spawnRate'))));   // 最終關卡另外設上限（js/final-stage.js）   // 場上異質體上限（新手區另外設，data/balance.js 的 NEWBIE_START）
+// 地圖設定的「場上怪物上限」（MAP.maxEnemies，地圖編輯器填）：有填就照這張地圖的，不乘難度
+const mapMaxEnemies = () => (typeof MAP !== 'undefined' && MAP && Number(MAP.maxEnemies) > 0 ? Math.floor(Number(MAP.maxEnemies)) : 0);
+const coreMaxEnemies = () => (typeof finalStageMaxEnemies === 'function' && finalStageMaxEnemies()) || mapMaxEnemies() || (isNewbieMap() && NEWBIE_START.maxEnemies ? NEWBIE_START.maxEnemies : Math.max(4, Math.round(CORE.maxEnemies * difficultyOf('spawnRate'))));   // 最終關卡另外設上限（js/final-stage.js）   // 場上異質體上限（新手區另外設，data/balance.js 的 NEWBIE_START）
 function spawnCoreGroup(core) {
   const cells = (typeof finalStageSpawnCells === 'function' && finalStageSpawnCells(core)) || darkMonsterSpawnCells();   // 最終關卡：怪物從核心旁邊冒出來（js/final-stage.js）
   if (!cells.length) return;
@@ -200,7 +203,19 @@ function keepCoreScorch(core) {
   core.scorch.t = Math.max(core.scorch.t, st.life - .3);
 }
 
+// 不放異質核心的地圖（地圖設定「不放異質核心」MAP.noCores，例如 F307 的月湖）：
+// 有填怪物上限（MAP.maxEnemies）就照「還沒醒的核心」的速度從暗處慢慢冒怪（種類照這張地圖的怪物組合），最多那麼多隻、打掉了會再補；
+// 沒填上限＝完全不生怪。沒有核心，所以不會打完就結算。
+function updateCorelessSpawns(dt) {
+  if (MAP_SAFE || !MAP || !MAP.noCores || !mapMaxEnemies() || (typeof practiceOn === 'function' && practiceOn())) return;
+  const ghost = { awake: false, phase: 0 };   // 當成一顆沒醒的核心：用它的召喚間隔、一批幾隻
+  if (G.corelessT == null) G.corelessT = 1.5;   // 進地圖 1.5 秒後冒第一批
+  if ((G.corelessT -= dt) > 0) return;
+  if (G.enemies.length + (typeof burrowLurkerCount === 'function' ? burrowLurkerCount() : 0) < coreMaxEnemies()) spawnCoreGroup(ghost);
+  G.corelessT = randRange(coreSpawnRule(ghost).every);
+}
 function updateCores(dt) {
+  updateCorelessSpawns(dt);
   if (typeof eliteShieldCores === 'function') eliteShieldCores();   // 菁英怪活著：核心少受傷（js/elite-bird-head.js）
   if (typeof capKingShieldCore === 'function') capKingShieldCore();   // 大夯吉寶活著：核心少受傷（js/elite-cap-king.js）
   if (typeof lqShieldCore === 'function') lqShieldCore();   // 絲瓜女王活著：掉在地上的核心少受傷（js/loofah-queen.js）

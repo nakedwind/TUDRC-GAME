@@ -224,10 +224,13 @@ const StoryFx = (() => {
     grad.addColorStop(0, rgba(c, c[3] * alpha)); grad.addColorStop(.55, rgba(m, m[3] * alpha)); grad.addColorStop(1, rgba(m, 0));
     g.fillStyle = grad; g.fillRect(x - r, y - r, r * 2, r * 2);
   }
-  function drawMiasma(g) {
-    if (!puffs.length) return;
+  function drawMiasma(g) { drawPuffs(g, puffs, T); }
+  // 畫一堆黑霧團（list＝霧團、time＝這套特效跑了幾秒）：劇情的黑霧和地圖的黑霧（js/map-miasma.js）共用這一份畫法
+  function drawPuffs(g, list, time) {
+    if (!list.length) return;
+    const T = time;
     g.save();
-    for (const p of puffs) {
+    for (const p of list) {
       const k = p.t / p.life, grow = clamp(k / MIASMA.grow, 0, 1), fade = k < MIASMA.grow ? grow : 1 - (k - MIASMA.grow) / (1 - MIASMA.grow);
       const lift = k * MIASMA.rise * CELL, R = p.size / 2 * (.5 + .5 * grow);
       for (const b of p.blobs) {
@@ -280,5 +283,5 @@ const StoryFx = (() => {
     drawMarkFog(g, size);
     for (const a of actors || []) if (a.miasma && !a.hidden) drawAura(g, a, size);
   }
-  return { SHIMMER, MIASMA, AURA, CORRODE, SPOT, reset, fadeSpot, wake, burst, update, draw, drawMarks, darkFilter: () => `brightness(${AURA.dark}) saturate(.4)` };
+  return { SHIMMER, MIASMA, AURA, CORRODE, SPOT, reset, fadeSpot, wake, burst, update, draw, drawMarks, makePuff, drawPuffs, darkFilter: () => `brightness(${AURA.dark}) saturate(.4)` };
 })();

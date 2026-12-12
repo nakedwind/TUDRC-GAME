@@ -670,7 +670,7 @@ window.addEventListener('keydown', e => {
   keys[k] = true;
   if(isInteractKey(k) && G && G.running && !G.over)e.preventDefault();
   if (k.startsWith('arrow') || k === ' ') e.preventDefault();   // 方向鍵／空白鍵不要捲動網頁
-  if (!e.repeat && k === 'r' && G && G.running && !G.over && !MAP_SAFE && G.player && G.player.hp > 0) {
+  if (!e.repeat && k === 'r' && G && G.running && !G.over && MAP_GUN && G.player && G.player.hp > 0) {
     if (typeof repairKeyTargets === 'function' && repairKeyTargets()) startToolboxRepair();   // 旁邊有受損的建築、身上有工具箱：R＝修理（js/equipment.js）
     else startReload(G.player);   // 平常：手動裝填手槍的彈匣（特殊子彈不用裝填）
   }
@@ -1865,7 +1865,7 @@ cv.addEventListener('mousemove', e => { aimClient = { x: e.clientX, y: e.clientY
 cv.addEventListener('mousedown', e => {
   if (e.button !== 0) return;
   aimClient = { x: e.clientX, y: e.clientY };
-  if (e.ctrlKey && !MAP_SAFE && G?.running && !G.over && !dialogueState && !elevatorMenuOpen && !supplyShopOpen && !backpackOpen && !settingsOpen) {
+  if (e.ctrlKey && MAP_GUN && G?.running && !G.over && !dialogueState && !elevatorMenuOpen && !supplyShopOpen && !backpackOpen && !settingsOpen) {
     e.preventDefault();
     closeGroundMenu(); closeSentryMenu();
     aimHeld = true; shotQueuedAt = performance.now();
@@ -1915,7 +1915,7 @@ function handleMapClick(e, isLeft) {
   const [c, r] = cellAt(x, y);
   if (!G.running || dialogueState) { if (!isLeft) rcWhy(dialogueState ? '對話中' : '戰鬥沒有在進行', x, y); return false; }
   // 點在地圖外面（例如高個子怪物、異質核心的頭超出地圖上緣）：左鍵照樣朝游標開槍
-  if (!inGrid(c, r)) { if (!isLeft) rcWhy('地圖外面', x, y); return isLeft && !MAP_SAFE && !assigning && !G.selType; }
+  if (!inGrid(c, r)) { if (!isLeft) rcWhy('地圖外面', x, y); return isLeft && MAP_GUN && !assigning && !G.selType; }
 
   // ── 左鍵確認類動作 ──
   if (isLeft && assigning) {   // 指派巡邏點
@@ -2152,7 +2152,7 @@ function playerShotCheck(p, e, aim, angDiff) {
 }
 function updatePlayerAttack(dt) {
   const p = G.player;
-  if (!p || MAP_SAFE) { updateAmmoHud(); return; }
+  if (!p || !MAP_GUN) { updateAmmoHud(); return; }   // MAP_GUN：能開槍的地圖（js/maploader.js）
   if (p.ammo == null) p.ammo = playerGun().mag;
   if (p.gunT > 0) p.gunT -= dt;
   if (p.recoilT > 0) p.recoilT -= dt;
@@ -2323,7 +2323,7 @@ function buildAmmoHud() {
   document.getElementById('wrap').appendChild(ammoHudEl);
 }
 function updateAmmoHud() {
-  if (typeof MAP_SAFE !== 'undefined' && MAP_SAFE) { if (ammoHudEl) ammoHudEl.style.display = 'none'; return; }
+  if (typeof MAP_GUN !== 'undefined' && !MAP_GUN) { if (ammoHudEl) ammoHudEl.style.display = 'none'; return; }
   if (!ammoHudEl) buildAmmoHud();
   ammoHudEl.style.display = '';
   const p = G.player, mag = playerGun().mag, ammo = p ? (p.ammo ?? mag) : mag;
@@ -2503,7 +2503,7 @@ function frame(ts) {
   // 在警戒線裡面（基地內）、或正在放置建築／道具、拆除、放塗鴉時，就算拿著槍也是一般游標。樣式在 css/style.css 的 cursor-crosshair。
   const placingThing = !!(G.selType && (G.selType.startsWith('build:') || G.selType === 'demolish'))
     || (typeof graffitiPlace !== 'undefined' && !!graffitiPlace);
-  const armed = !MAP_SAFE && G.running && !menuOpen && !!G.player && G.player.hp > 0 && playerWeapon(G.player).id !== 'none'
+  const armed = MAP_GUN && G.running && !menuOpen && !!G.player && G.player.hp > 0 && playerWeapon(G.player).id !== 'none'
     && !insideWarningLine(G.player.x, G.player.y) && !placingThing;
   if (armed !== cv.classList.contains('cursor-crosshair')) cv.classList.toggle('cursor-crosshair', armed);
   if (typeof sanityAfterDraw === 'function') sanityAfterDraw();   // SP 低於 20：殘影（js/sanity.js）
@@ -2517,6 +2517,7 @@ function update(dt) {
   if (typeof updateRatKing === 'function') updateRatKing(dt);   // 花蓮老鼠王：冒出來、手、搬核心、列車撞飛（js/rat-king.js）
   if(typeof updateMrtGateAnimations==='function')updateMrtGateAnimations(dt);
   updateCores(dt);
+  if (typeof updateMapMiasma === 'function') updateMapMiasma(dt);   // 地圖設定「整張地圖飄黑霧」（js/map-miasma.js）
   if (typeof updateFinalStage === 'function') updateFinalStage(dt);   // 最終關卡：準備時間、倒數、核心倒帶長回來（js/final-stage.js）
   if (typeof updateFinalFight === 'function') updateFinalFight(dt);   // 最終 BOSS 戰：出招、地板裂開、打倒（js/final-fight.js）
   if (typeof updateTutorial === 'function') updateTutorial(dt);   // 新手區教學提示（js/tutorial.js）

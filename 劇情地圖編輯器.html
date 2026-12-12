@@ -171,6 +171,7 @@
 
         <div class="field col"><small>這裡只用來整理<b>劇情地圖</b>；素材與編輯功能和其他地圖編輯器共用，地圖資料獨立存放，方便分類。</small></div>
         <div class="field col"><label><input id="f_safe" type="checkbox"> 安全場景（不生怪、不套黑幕）</label><small>取消勾選時，這張劇情地圖會沿用完整戰鬥規則。</small></div>
+        <div class="field col"><label><input id="f_miasma" type="checkbox"> 🌑 整張地圖飄黑霧</label><small>畫面裡不時冒出一團團黑霧，慢慢往上飄再散掉（只是氣氛，不擋路、不扣血）。樣子跟劇情的黑霧一樣，多少在 js/map-miasma.js 的 MAP_MIASMA 調。</small></div>
         <div class="field col"><label><input id="f_npcs" type="checkbox"> 場景 NPC（克莉思、路德等人會走動並可對話）</label></div>
 
         <div class="subhead">地圖大小</div>
@@ -188,10 +189,12 @@
         <div class="field"><label>起始嚮導能量</label><input id="f_guide" type="number"></div>
         <div class="field"><label>嚮導能量/秒</label><input id="f_guideRegen" type="number"></div>
         <div class="subhead">異質核心</div>
+        <div class="field col"><label><input id="f_noCores" type="checkbox"> 不放異質核心</label><small>勾了：這張地圖沒有核心（也不會打完就結算）。怪物改成照下面的「場上怪物上限」從暗處慢慢冒、打掉會再補；上限空白＝完全沒有怪物。</small></div>
+        <div class="field"><label>場上怪物上限（空白＝照預設）</label><input id="f_maxEnemies" type="number" min="0" max="99" step="1" placeholder="預設"></div>
         <div class="field"><label>本局核心數量</label><input id="f_coreCount" type="number" min="1" max="20" step="1"></div>
         <div class="field"><small>先在地圖上標記候選點；每次進場會隨機抽取指定數量。</small></div>
-        <!-- 這張地圖的異質體（怪物權重）：劇情地圖一律是安全區、不會生怪，用不到，先藏起來（程式跟地圖編輯器共用，所以元素留著） -->
-        <div hidden>
+        <!-- 這張地圖的異質體（怪物權重）：沒勾「安全場景」的劇情地圖（例如 F307 的月湖）會生怪，在這裡選種類 -->
+        <div>
         <div class="subhead">這張地圖的異質體</div>
         <div class="field"><small>勾選會出現的種類，權重越高越常出現；怪物能力與圖片到 <a href="怪物編輯器.html">怪物編輯器</a> 調整。</small></div>
         <div id="monsterMixList" style="display:grid;gap:8px;margin:10px 0"></div>
@@ -209,7 +212,7 @@
   <script src="data/monsters.js?v=20261209move"></script>  <!-- 怪物種類與數值 -->
   <script src="js/monster-data.js?v=bigslime-20261207"></script>
   <script src="data/tiles.js?v=memdoor1-20261211"></script>        <!-- 素材庫（兩個編輯器共用） -->
-  <script src="data/story-maps.js?v=f307lake-202612121400"></script>        <!-- 劇情地圖資料（STORY_MAPS） -->
+  <script src="data/story-maps.js?v=mapmiasma-202612121500"></script>        <!-- 劇情地圖資料（STORY_MAPS） -->
   <script src="data/supplies.js?v=seekbase1-20261207"></script>
   <script src="data/items.js?v=favor8-20261211"></script>
   <script src="data/bullet-tuning.js?v=flashally-20261201"></script>   <!-- 特殊子彈的數值（🔫 彈藥編輯器；必須在 data/equipment.js 之前） -->
@@ -237,7 +240,7 @@
     };
   </script>
   <script src="js/map-editor-store.js?v=assetmove-20261106"></script>   <!-- 劇情地圖自己的暫存；素材暫存仍與其他編輯器共用 -->
-  <script>EditorStore.boot(["js/stamp-transform.js?v=merge4-20261115", "js/under-map.js?v=bosslag-20261125", "data/tile-collisions.js?v=screendoor-20261125", "js/tile-collisions.js?v=perf2-20261127", "data/surface-tags.js?v=memdoor1-20261211", "js/surface-tags.js?v=walltop2-20261118", "js/map-editor.js?v=corekeyfix-202612121300", "js/map-editor-hidezone.js?v=merge4-20261115", "js/map-editor-transform.js?v=merge4-20261115", "js/map-editor-save.js?v=merge4-20261115", "js/map-editor-tilebox.js?v=mapbox-20261120", "js/map-editor-copy.js?v=merge4-20261115", "js/map-editor-occlusion.js?v=pillarbox-20261120", "js/asset-finder.js?v=merge4-20261115"]);</script>
+  <script>EditorStore.boot(["js/stamp-transform.js?v=merge4-20261115", "js/under-map.js?v=bosslag-20261125", "data/tile-collisions.js?v=screendoor-20261125", "js/tile-collisions.js?v=perf2-20261127", "data/surface-tags.js?v=memdoor1-20261211", "js/surface-tags.js?v=walltop2-20261118", "js/map-editor.js?v=mapmiasma-202612121500", "js/map-editor-hidezone.js?v=merge4-20261115", "js/map-editor-transform.js?v=merge4-20261115", "js/map-editor-save.js?v=merge4-20261115", "js/map-editor-tilebox.js?v=mapbox-20261120", "js/map-editor-copy.js?v=merge4-20261115", "js/map-editor-occlusion.js?v=pillarbox-20261120", "js/asset-finder.js?v=merge4-20261115"]);</script>
   <script src="js/preview-mute.js?v=pmute-20261026"></script>   <!-- 「▶ 預覽遊戲」視窗的背景音開關 -->
   <script src="js/editor-nav.js?v=favor1-20261211"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
 </body>

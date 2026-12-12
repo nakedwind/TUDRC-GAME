@@ -48227,7 +48227,8 @@ const BATTLE_MAPS = [
         "id": "object3",
         "name": "鎖鏈"
       }
-    ]
+    ],
+    "gun": true
   },
   {
     "id": "map_a46c5e1a-9802-4db5-a3b9-486b4649c206",

@@ -156,6 +156,8 @@ let MAP_NPCS = false;
 let MAP_STORY = false;
 // 有黑幕、可以自己蓋建築放燈、頭燈和手電筒會亮的地方：戰鬥地圖，加上劇情地圖（劇情地圖一樣沒有怪物）
 let MAP_FIELD = false;
+// 能不能開槍：戰鬥地圖都可以；劇情地圖（時間暫停）平常不行，地圖編輯器勾了「🔫 劇情地圖也能開槍」（MAP.gun）才可以（例如時間混亂的房間）
+let MAP_GUN = false;
 const LIGHT_BASE_ENABLED = LIGHT.enabled;   // balance.js 的原始設定，離開安全場景要還原
 
 let MAP_INDEX = 0;   // 目前玩第幾張地圖（由開始畫面的地圖選單切換）
@@ -271,6 +273,7 @@ function initMap() {
   MAP_SAFE = (window.STORY_MODE || !!MAP.safe || MAP_STORY) && !(typeof practiceOn === 'function' && practiceOn());   // 訓練室練習中：暫時當成戰鬥區域（js/practice.js）
   MAP_NPCS = !!MAP.npcs;
   MAP_FIELD = !MAP_SAFE || MAP_STORY;
+  MAP_GUN = !MAP_SAFE || (MAP_STORY && !!MAP.gun);
   LIGHT.enabled = window.STORY_MODE ? !!StoryScene.config().darkness : LIGHT_BASE_ENABLED && MAP_FIELD;
 
   // 規則覆蓋數值（沒填的沿用 balance.js 預設）

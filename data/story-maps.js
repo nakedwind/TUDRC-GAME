@@ -41668,7 +41668,10 @@ const STORY_MAPS = [
         "id": "top",
         "name": "☁️ 上層"
       }
-    ]
+    ],
+    "noCores": true,
+    "maxEnemies": 10,
+    "miasma": true
   },
   {
     "id": "map_f307_delin_hut",
@@ -41834,7 +41837,7 @@ const STORY_MAPS = [
     ],
     "camp": [],
     "rules": {
-      "money": 5000,
+      "money": 0,
       "guide": 100,
       "guideRegen": 9,
       "speed": 44,
@@ -41930,7 +41933,7 @@ const STORY_MAPS = [
         -14
       ]
     },
-    "safe": true,
+    "safe": false,
     "npcs": false,
     "portals": [
       {
@@ -41951,7 +41954,9 @@ const STORY_MAPS = [
     ],
     "hiddenPickups": [],
     "cols": 14,
-    "rows": 10
+    "rows": 10,
+    "noCores": true,
+    "miasma": true
   },
   {
     "id": "map_f307_delin_room",
@@ -42086,14 +42091,14 @@ const STORY_MAPS = [
     ],
     "camp": [],
     "rules": {
-      "money": 5000,
+      "money": 0,
       "guide": 100,
       "guideRegen": 9,
       "speed": 44,
       "reward": 8
     },
     "solidOffsets": {},
-    "safe": true,
+    "safe": false,
     "npcs": false,
     "portals": [
       {
@@ -42109,7 +42114,8 @@ const STORY_MAPS = [
     ],
     "hiddenPickups": [],
     "cols": 11,
-    "rows": 9
+    "rows": 9,
+    "noCores": true
   },
   {
     "id": "map_story_2f_chicken",

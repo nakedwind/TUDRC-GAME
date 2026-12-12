@@ -98,7 +98,7 @@ function ensureFlareAmmo() {}   // 舊的：照明彈數量現在跟其他子彈
 let lastWeaponSwitch = 0;
 function switchWeapon(step, toIndex) {
   const p = G && G.player;
-  if (!p || MAP_SAFE || !G.running || G.over || p.hp <= 0) return;
+  if (!p || !MAP_GUN || !G.running || G.over || p.hp <= 0) return;
   const now = performance.now();
   if (toIndex == null && now - lastWeaponSwitch < 200) return;   // 滾一下不要連跳好幾種
   lastWeaponSwitch = now;
@@ -114,7 +114,7 @@ function switchWeapon(step, toIndex) {
   sfx('switch'); updateAmmoHud();
 }
 cv.addEventListener('wheel', e => {
-  if (!G || MAP_SAFE || !G.running) return;   // 安全區照常捲動網頁
+  if (!G || !MAP_GUN || !G.running) return;   // 安全區（不能開槍的地方）照常捲動網頁
   e.preventDefault();
   if (e.deltaY) switchWeapon(e.deltaY > 0 ? 1 : -1);
 }, { passive: false });
