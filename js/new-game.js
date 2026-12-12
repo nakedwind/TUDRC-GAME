@@ -181,8 +181,9 @@
   }
   // fromStart：從頭開始新遊戲＝進度重設，而且一定從新手區開始（開場劇情 → 新手區 → Y25區地下街的救援劇情都會重新播）
   function requestRestart(action, fromStart) {
+    const firstRun = !!document.querySelector('#overlay [data-first-run]');   // 還沒有存檔：不用提醒會重設進度
     const text = action === 'new'
-      ? (fromStart ? '從頭開始新遊戲？會從開場劇情和新手區重新開始。' : '開始新遊戲？') + '背包、裝備、養成、任務、成就與開櫃紀錄將重設。舊進度會先備份。'
+      ? (firstRun ? '開始遊戲？會從開場劇情開始。' : (fromStart ? '開始新遊戲？會從開場劇情和新手區重新開始。' : '開始新遊戲？') + '背包、裝備、養成、任務、成就與開櫃紀錄將重設。舊進度會先備份。')
       : '還原上次開始新遊戲前的備份？目前進度將被取代。';
     // 開新遊戲：先跳選難度畫面（js/difficulty.js），選好才重新開始；沒有選難度畫面（例如其他頁面）才用確認框
     if (action === 'new' && typeof window.pickDifficulty === 'function') { window.pickDifficulty(text, id => go(id)); return; }
@@ -240,13 +241,19 @@
   window.addEventListener('DOMContentLoaded', () => {
     if (!startedFresh && !(typeof PREVIEW !== 'undefined' && PREVIEW)) {
       const continueButton = document.getElementById('ov-btn');
-      if (continueButton) continueButton.textContent = localStorage.getItem('tudrc-save-v1') ? '繼續遊戲' : '開始遊戲';
+      const fromStartButton = document.querySelector('#overlay [data-new-game-from-start]');
+      if (localStorage.getItem('tudrc-save-v1')) { if (continueButton) continueButton.textContent = '繼續遊戲'; }
+      else if (continueButton && fromStartButton) {   // 還沒有存檔：沒東西可以繼續，只留一顆大的「開始遊戲」（從開場劇情開始）
+        continueButton.hidden = true;
+        fromStartButton.textContent = '開始遊戲'; fromStartButton.classList.remove('ov-secondary');
+        fromStartButton.dataset.firstRun = '1';
+      }
     }
     document.querySelectorAll('[data-new-game]').forEach(button => button.addEventListener('click', () => requestRestart('new')));
     document.querySelectorAll('[data-new-game-from-start]').forEach(button => button.addEventListener('click', () => requestRestart('new', true)));
     document.querySelectorAll('[data-test-mode]').forEach(button => button.addEventListener('click', () => {
       try {
-        if (typeof MAP !== 'undefined' && MAP?.id) sessionStorage.setItem(START_MAP, MAP.id); else sessionStorage.removeItem(START_MAP);   // 記住現在選的地圖（開始畫面的地圖選單）
+        if (typeof MAP !== 'undefined' && MAP?.id) sessionStorage.setItem(START_MAP, MAP.id); else sessionStorage.removeItem(START_MAP);   // 記住現在所在的地圖
         sessionStorage.setItem(REQUEST, 'test'); location.reload();
       }
       catch (error) { alert('無法開啟測試模式：' + error.message); }
@@ -274,7 +281,7 @@
       if (window.TEST_MODE) grantEverything();
       if (resumeScene && typeof MAPS_DEFAULT !== 'undefined' && !PREVIEW) {
         const index = MAPS_DEFAULT.findIndex(m => m.id === resumeScene.mapId);
-        if (index >= 0) { switchMap(index); const pick = document.getElementById('mapPick'); if (pick) pick.value = index; }
+        if (index >= 0) switchMap(index);
       }
       if (resumeScene?.battle && typeof queueSlotScene === 'function') queueSlotScene(resumeScene.battle);   // 存檔欄位記了當下的現場：進場時整份放回去
       if (typeof begin === 'function') begin(false);

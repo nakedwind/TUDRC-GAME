@@ -1087,6 +1087,10 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
   box-shadow: 0 10px 25px rgba(43,108,176,.35);
 }
 #overlay button:hover { transform: translateY(-1px); filter: brightness(1.08); }
+/* 開始畫面：「繼續遊戲」大顆、顯眼；「開始新遊戲」小顆、淡色外框，一眼看出哪顆是主要的 */
+#overlay:not(.result) #ov-btn, #overlay [data-first-run] { min-width: 220px; padding: 14px 40px; font-size: 18px; font-weight: 700; }
+#overlay button.ov-secondary { min-width: 0; padding: 8px 22px; font-size: 14px; font-weight: 400; background: transparent; color: #b8c7d8; border: 1px solid rgba(143,211,255,.35); box-shadow: none; }
+#overlay button.ov-secondary:hover { color: #fff; border-color: rgba(143,211,255,.7); background: rgba(62,142,208,.15); }
 #editors {
   text-align: center; margin-top: 12px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
 }
@@ -2624,7 +2628,7 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 .core-stay:hover { border-color: #e7c47c; }
 
 /* ===== 結算畫面版面（js/result-screen.js）：彈窗加寬、按鈕在彈窗裡、一頁看完 ===== */
-#overlay.result [data-new-game], #overlay.result [data-new-game-from-start], #overlay.result [data-test-mode], #overlay.result #mapPickRow { display: none !important; }
+#overlay.result [data-new-game-from-start] { display: none !important; }
 #overlay.result .overlay-card { width: min(820px, 96%); max-height: none; overflow: visible; flex-shrink: 0; margin-bottom: 0; padding: 22px 28px 20px; }
 #overlay.result .panel-kicker { display: none; }
 #overlay.result h2 { margin: 0 0 6px; font-size: 28px; }

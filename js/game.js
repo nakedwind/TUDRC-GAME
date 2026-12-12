@@ -3105,23 +3105,7 @@ function lose(reason, cause) {
 }
 ovBtn.addEventListener('click', () => { if (typeof onOverlayButton === 'function' && onOverlayButton()) return; begin(); });   // 打贏任務＝返回應變中心（js/missions.js）
 
-// ---- 地圖選單（有兩張以上地圖才顯示；在開始畫面切換要玩哪張）----
-const MAP_PICK_IDS = ['y1', NEWBIE_START.mapId, 'map_mu5ad7t2', 'map_mvtnqrs7'];   // 開始畫面「選擇地圖」只列這幾張（map_mvtnqrs7＝Y25區地下街）；Z62、F307 BOSS 測試場已拿掉（地圖本身還在，作戰桌照樣能去）；用固定 ID 篩選，編輯器改名稱不影響選單；清空＝全部地圖都能選。
-const mapPick = document.getElementById('mapPick');
-const mapPickRow = document.getElementById('mapPickRow');
-if (mapPick && mapPickRow && !PREVIEW && typeof MAPS_DEFAULT !== 'undefined' && MAPS_DEFAULT.length > 1) {
-  MAPS_DEFAULT.forEach((m, i) => {
-    if (MAP_PICK_IDS.length && !MAP_PICK_IDS.includes(m.id)) return;
-    const o = document.createElement('option'); o.value = i; o.textContent = m.name || ('地圖 ' + (i + 1)); mapPick.appendChild(o);
-  });
-  mapPick.value = MAP_INDEX;
-  mapPickRow.classList.remove('hidden');
-  mapPick.addEventListener('change', () => {
-    switchMap(Number(mapPick.value));   // 換地圖、重算尺寸與路徑
-    newGame();                          // 重新佈署哨兵、玩家、鏡頭
-    showStart(); draw();                // 回到開始畫面
-  });
-}
+// （開始畫面的「選擇地圖」選單已拿掉 2026-12-12：要換地圖請用作戰桌，或地圖編輯器的 ▶ 預覽遊戲）
 
 // ---- 啟動遊戲 ----
 newGame(); renderBuildBar();
