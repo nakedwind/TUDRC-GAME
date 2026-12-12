@@ -119,11 +119,12 @@ function tileImage(t) {
       setTimeout(() => { rec.img.src = t.file + (t.file.includes('?') ? '&' : '?') + 'retry=' + rec.tries; }, 400 * rec.tries);
     };
     rec.img.src = t.file;
-  }
+  } else if (!rec.loaded && typeof AssetGate !== 'undefined') AssetGate.need(rec.img);   // 還在背景排隊：要用了，插隊先下載（js/asset-gate.js）
   return rec.loaded ? rec.img : null;
 }
 // 預先下載素材：先只下載「這張地圖」用到的（載入畫面會等它們），
-// 其他地圖的素材等這批下載完，再安靜地在背景下載（不擋遊戲，見 js/asset-gate.js）
+// 其他地圖的素材排進背景隊伍，等這批下載完再幾張幾張慢慢下載（不擋遊戲，見 js/asset-gate.js）。
+// 換到別張地圖時，那張地圖要用的素材就算還在排隊，也會插隊到最前面（tileImage 裡的 AssetGate.need）
 function mapUsedTileIds(m) {
   const ids = new Set();
   if (!m) return ids;
@@ -140,9 +141,10 @@ function preloadMapTiles(m) {
   const used = mapUsedTileIds(m);
   if([...used].some(id=>String(mapTileById(id)?.file||'').endsWith('/storage-locker-closed.png')))used.add('tile_interactive_storage_locker_open');
   Object.values(TILE_REGISTRY).forEach(t => { if (t.file && used.has(t.id)) tileImage(t); });
-  const rest = () => Object.values(TILE_REGISTRY).forEach(t => { if (t.file) tileImage(t); });
+  if (typeof needMapMonsters === 'function') needMapMonsters(m);   // 這張地圖會出現的怪物也先載好（js/game.js）
+  const rest = () => Object.values(TILE_REGISTRY).forEach(t => { if (t.file && !mapImgCache[t.id]) tileImage(t); });
   if (typeof AssetGate === 'undefined') { rest(); return; }
-  AssetGate.whenIdle(() => setTimeout(() => AssetGate.quiet(rest), 500));
+  AssetGate.defer(rest);   // 其他地圖的素材：排進背景隊伍
 }
 
 // ---- 當前地圖 ----

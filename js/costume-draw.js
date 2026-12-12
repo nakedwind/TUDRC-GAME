@@ -68,8 +68,9 @@ function accLayer(acc) { const v = (COSTUME_PLACEMENT.layers || {})[acc.id]; ret
 const sortAccsByLayer = list => list.map((a, i) => [a, i]).sort((p, q) => accLayer(p[0]) - accLayer(q[0]) || p[1] - q[1]).map(p => p[0]);
 
 const accImgCache = {};
-function accImage(src) { if (!src) return null; let img = accImgCache[src]; if (!img) { img = accImgCache[src] = new Image(); img.src = src; } return img; }
-for (const a of COSTUME_ACCESSORIES) for (const src of [...Object.values(a.art || {}), ...Object.values(a.blink || {})]) if (typeof src === 'string') accImage(src);   // 先載好，第一次畫就看得到
+function accImage(src) { if (!src) return null; let img = accImgCache[src]; if (!img) { img = accImgCache[src] = new Image(); img.src = src; } else if (!img.naturalWidth && typeof AssetGate !== 'undefined') AssetGate.need(img); return img; }   // 還在背景排隊：要畫了，插隊先下載
+// 先載好，第一次畫就看得到；排進背景隊伍，不擋開場（js/asset-gate.js）
+(typeof AssetGate !== 'undefined' ? AssetGate.defer : fn => fn())(() => { for (const a of COSTUME_ACCESSORIES) for (const src of [...Object.values(a.art || {}), ...Object.values(a.blink || {})]) if (typeof src === 'string') accImage(src); });
 
 const pick3 = (o, a, b, c) => o && o[a] && o[a][b] && o[a][b][c];
 // 特別姿勢（目前只有球球坐下，js/ball-poses.js）：位置一樣存在 items／anchors，方向名稱用 sitLeft、sitRight

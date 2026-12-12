@@ -10,7 +10,7 @@
 const FP_TILES = { tile_mx5vbbzy: ['tile_mx5vbbzy', 'tile_pillar_core02', 'tile_pillar_core03'] };
 const FP_NAME = '異質核心柱';   // 血條上的名字
 // 畫面裂痕圖（透明底 1920×1080，跟遊戲畫面一樣 16:9，蓋滿整個畫面）：裂開第 1、2、3 階段
-const FP_CRACK_ART = ['images/01-station-hall/Crack01.png', 'images/01-station-hall/Crack02.png', 'images/01-station-hall/Crack03.png'].map(f => { const im = new Image(); im.src = f + '?v=1920'; return im; });   // ?v＝換過圖就改這個，瀏覽器才不會用舊圖
+const FP_CRACK_ART = (typeof AssetGate !== 'undefined' ? AssetGate.defer : fn => fn())(() => ['images/01-station-hall/Crack01.png', 'images/01-station-hall/Crack02.png', 'images/01-station-hall/Crack03.png'].map(f => { const im = new Image(); im.src = f + '?v=1920'; return im; }), 'late');   // 排在背景隊伍最後面（js/asset-gate.js）   // ?v＝換過圖就改這個，瀏覽器才不會用舊圖
 
 // ---- 換地圖、開新局（js/final-fight.js 的 seedFinalFight 呼叫）：找地圖上的核心柱 ----
 function seedFinalPillar() {

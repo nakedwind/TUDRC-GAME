@@ -399,4 +399,4 @@ function drawFinalOresFx(ctx) {
   ctx.restore();
 }
 // 先載好圖
-window.addEventListener('load', () => { if (typeof monsterImage === 'function') [FO_ORE_ART, ...Object.values(FO_ART).map(a => a.file)].forEach(f => monsterImage(f)); });
+window.addEventListener('load', () => { if (typeof monsterImage === 'function') (typeof AssetGate !== 'undefined' ? AssetGate.defer : fn => fn())(() => [FO_ORE_ART, ...Object.values(FO_ART).map(a => a.file)].forEach(f => monsterImage(f)), 'late'); });   // 排在背景隊伍最後面（js/asset-gate.js）

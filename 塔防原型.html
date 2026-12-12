@@ -289,7 +289,7 @@
   </div>
 
   <!-- ===== 程式檔案，順序很重要，要由上往下依序載入 ===== -->
-  <script src="js/asset-gate.js?v=bird-20261207"></script>   <!-- 0. 載入畫面：圖片還沒下載完先擋住（必須最先載入） -->
+  <script src="js/asset-gate.js?v=loadq-20261212"></script>   <!-- 0. 載入畫面：圖片還沒下載完先擋住（必須最先載入） -->
   <script src="js/config.js?v=cleanwaves-20261017"></script>       <!-- 1. 格線與座標設定 -->
   <script src="data/sound-settings.js?v=bgm06-20261206"></script> <!-- 1a. 音量、替換與自訂音效 -->
   <script src="js/sfx.js?v=endsong-20261212"></script>                    <!-- 1b. 音效（支援分類子資料夾、多檔疊加與隨機組） -->
@@ -341,7 +341,7 @@
   <script src="data/surface-tags.js?v=memdoor1-20261211"></script>   <!-- 素材的牆／地板標記（🧱 牆地板編輯器匯出） -->
   <script src="js/surface-tags.js?v=walltop2-20261118"></script>   <!-- 牆／地板標記：讀標記（含編輯器還沒存的修改） -->
   <script src="js/map-levels.js?v=no1fauto-20261118"></script>   <!-- 地圖的樓層資料規則（地圖編輯器共用） -->
-  <script src="js/maploader.js?v=mapmiasma-202612121500"></script>    <!-- 6. 把編輯器地圖接進遊戲 -->
+  <script src="js/maploader.js?v=loadq-20261212"></script>    <!-- 6. 把編輯器地圖接進遊戲 -->
   <script src="js/kelp-sway.js?v=kelp-20261126"></script>    <!-- 水草微微晃動（地圖上擺的水草物件圖） -->
   <script src="js/tile-anim.js?v=kitchen-20261208"></script>    <!-- 會動的物件圖（素材寫了 anim，例如小屋廚房的火爐） -->
   <script src="js/water.js?v=floatfast1-20261127"></script>   <!-- 6a. 水：角色泡在水裡（下半身半透明、走路變慢）；哪些素材是水在地圖／基地編輯器設定 -->
@@ -424,12 +424,12 @@
   <script src="js/oil-barrels.js?v=firelight-20261204"></script> <!-- 9h. 油桶／油箱：爆炸、漏油、燃燒 -->
   <script src="js/flicker-light.js?v=calmlight-20261203"></script> <!-- 9n. 不穩定的日光燈：閃爍、跳電、嗡嗡聲、火花 -->
   <script src="js/fog.js?v=fogglow-20261126"></script> <!-- 9n2. 起霧：遠處白茫茫、飄動的霧團（地圖編輯器設定） -->
-  <script src="js/final-boss.js?v=rename-20261210"></script> <!-- 9n3. 最終 BOSS：台北車站大廳中心飄著的雙蛇核心（目前只有外觀） -->
+  <script src="js/final-boss.js?v=loadq-20261212"></script> <!-- 9n3. 最終 BOSS：台北車站大廳中心飄著的雙蛇核心（目前只有外觀） -->
   <script src="js/final-stage.js?v=corekey1-20261211"></script> <!-- 9n4. 最終關卡：台北車站大廳的塔防波次（準備時間、倒數、核心倒帶長回來） -->
-  <script src="js/final-fight.js?v=cliffshot1-20261208"></script> <!-- 9n5. 最終 BOSS 戰：登場表演、招式、地板裂開、打倒 -->
-  <script src="js/final-ores.js?v=snakerock-20261207"></script> <!-- 9n5b. 蛇王大叫震下落石、異質礦、補給、特殊礦 -->
-  <script src="js/final-collapse.js?v=crush2-20261208"></script> <!-- 9n5c. 最終 BOSS 倒下（變暗閉眼、核心破掉）＋大廳崩塌（落石、柱子砸洞）＋倒數搭捷運逃出去 -->
-  <script src="js/final-pillar.js?v=fpspecial-20261207"></script> <!-- 9n5b. 最終關卡的核心柱：防護罩、打破時畫面碎掉、蛇王出現 -->
+  <script src="js/final-fight.js?v=loadq-20261212"></script> <!-- 9n5. 最終 BOSS 戰：登場表演、招式、地板裂開、打倒 -->
+  <script src="js/final-ores.js?v=loadq-20261212"></script> <!-- 9n5b. 蛇王大叫震下落石、異質礦、補給、特殊礦 -->
+  <script src="js/final-collapse.js?v=loadq-20261212"></script> <!-- 9n5c. 最終 BOSS 倒下（變暗閉眼、核心破掉）＋大廳崩塌（落石、柱子砸洞）＋倒數搭捷運逃出去 -->
+  <script src="js/final-pillar.js?v=loadq-20261212"></script> <!-- 9n5b. 最終關卡的核心柱：防護罩、打破時畫面碎掉、蛇王出現 -->
   <script src="js/vines.js?v=20261206b"></script> <!-- 9n3. 森林的垂吊藤蔓：碰到被拉上去、再丟回地面（地圖編輯器擺放） -->
   <script src="js/loofah-queen.js?v=orevine-20261207"></script> <!-- 9n4. 菁英絲瓜小姐「絲瓜女王」：踏地垂下藤蔓、核心吊在頭上、農田長藤蔓 -->
   <script src="js/milkfish-king.js?v=voice-20261201"></script> <!-- 9n5. 菁英 BOSS「虱目魚王」：吞核心保護、吃建築和隊友再吐出來砸人（G11區） -->
@@ -449,7 +449,7 @@
   <script src="js/gifts.js?v=favorcolor2-20261212"></script> <!-- 9l. 送禮與好感度 -->
   <script src="data/costumes.js?v=misc-20261125"></script> <!-- 服裝資料：skin、配件 -->
   <script src="data/costume-placement.js?v=bday-20261108"></script> <!-- 配件戴在每個角色身上的位置（服裝編輯器匯出） -->
-  <script src="js/costume-draw.js?v=dismantle-20261109"></script> <!-- 配件怎麼畫（和服裝編輯器共用） -->
+  <script src="js/costume-draw.js?v=loadq-20261212"></script> <!-- 配件怎麼畫（和服裝編輯器共用） -->
   <script src="js/costumes.js?v=hintfix-20261124"></script> <!-- 服裝系統：換 skin、戴配件、衣櫃的服裝介面 -->
   <script src="js/gacha.js?v=gachadress-20261118"></script> <!-- 扭蛋機：花異質碎片轉服裝 -->
   <script src="data/claw-machine.js?v=firstaid-area-20261129"></script> <!-- 夾娃娃機設定：價錢、獎品、夾力、保夾 -->
@@ -508,11 +508,11 @@
   <script src="js/boss-core-link.js?v=corekey1-20261211"></script>   <!-- BOSS 守護的核心：BOSS 活著打不破、核心護盾、核心血越低 BOSS 越脆（在各 BOSS 之後、game.js 之前） -->
   <script src="js/portrait-bust.js?v=bustoff-202612121200"></script> <!-- 對話框的胸像立繪（應變中心） -->
   <script src="js/resume-map.js?v=startpage3-20261212"></script>   <!-- 記住上次玩到哪張地圖，開頁面直接載那張（要在 game.js 之前） -->
-  <script src="js/game.js?v=startpage3-20261212"></script>         <!-- 10. 遊戲主邏輯（啟動遊戲，必須最後） -->
+  <script src="js/game.js?v=loadq-20261212"></script>         <!-- 10. 遊戲主邏輯（啟動遊戲，必須最後） -->
   <script src="js/leader-skills.js?v=firstaid-area-20261129"></script>   <!-- 艾德林帶隊：範圍補血疏導、隊長的補給（兵分兩路） -->
   <script src="js/dialogue-click.js?v=sqask-20261210"></script>   <!-- 對話框：點畫面任何地方都能換下一句 -->
   <script src="js/core-clear.js?v=noreward-20261211"></script>   <!-- 核心全破：異質鑰匙、結算、留下來清場、徹底控制 -->
-  <script src="js/graffiti.js?v=rcwhy-20261206"></script>   <!-- 塗鴉筆：在牆上、地板、物品上畫記號 -->
+  <script src="js/graffiti.js?v=loadq-20261212"></script>   <!-- 塗鴉筆：在牆上、地板、物品上畫記號 -->
   <script src="js/quick-slots.js?v=pinned-202612121230"></script>   <!-- 下方快捷欄 1～0：把背包的道具拖進去（必須在 shop、backpack、equipment、graffiti 之後） -->
   <script src="js/hover-tip.js?v=hovertip-20261023"></script>   <!-- 懸停提示：快捷欄、建造欄的小道具，游標停 0.2 秒出現（上方框＝效果、下方＝名稱） -->
   <script src="js/item-intro.js?v=mealpop1-20261211"></script>   <!-- 第一次拿到新東西：說明視窗 -->
@@ -541,7 +541,7 @@
   <script src="js/final-ending.js?v=car70-20261208"></script>   <!-- 結局：搭上列車後的車廂（跑工作人員名單、隊員閒聊）→ 回應變中心艾德林說話 → 成就 → 感謝視窗（必須在 game.js、missions.js 之後） -->
   <script src="js/practice.js?v=helmetbat-20261126"></script>   <!-- B-1 訓練室：練習模式（塔納、沙包） -->
   <script src="data/party.js?v=party18-20261204"></script>   <!-- 慶功宴設定：菜單、時間、台詞 -->
-  <script src="js/party.js?v=skillunlock1-20261211"></script>   <!-- 慶功宴：食堂出餐小遊戲 -->
+  <script src="js/party.js?v=loadq-20261212"></script>   <!-- 慶功宴：食堂出餐小遊戲 -->
   <script src="js/defeat-aid.js?v=defeataid-20261102"></script>   <!-- 連續失利補助：同一區連續兩次全滅，撥款 $10,000 -->
   <script src="js/difficulty.js?v=difftab1-20261212"></script>   <!-- 三段難度：開新遊戲選難度、簡單難度原地復活（要在 defeat-aid.js 之後） -->
   <script src="js/channel-actions.js?v=firstaid-area-20261129"></script>   <!-- 疏導、急救、包紮：站定跑進度條 -->
