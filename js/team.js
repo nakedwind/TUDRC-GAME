@@ -320,7 +320,10 @@ function basePatrolPoint(member) {
     spots.push({ x, y, score: Math.hypot(c - cx, r - cy) + crowd * 8 });
   }
   spots.sort((a, b) => a.score - b.score);
-  return spots.find(p => buildSentryPath(member, p.x, p.y) !== null) || nearestPatrolPoint(member.x, member.y);
+  // 找路時可以穿過黑暗（跟營地的「召喚」一樣，叫回基地途中遇到黑暗也照走，下面 commandFieldMember 會設 summonDark）。
+  // 以前只找亮的路：隊員站在暗處就一格都找不到，結果不是原地不動，就是被改成「走到自己腳下」看起來像原地巡邏
+  // 真的走不到基地就回傳 null（由 commandFieldMember 說走不到的原因），不要再退回隊員自己旁邊
+  return spots.find(p => buildSentryPath(member, p.x, p.y, true) !== null) || null;
 }
 function commandFieldMember(type, destination) {
   const member = G && G.towers && G.towers.find(t => t.type === type);
@@ -336,10 +339,19 @@ function commandFieldMember(type, destination) {
   const point = destination === 'player' && G.player
     ? nearestPatrolPoint(G.player.x, G.player.y)
     : basePatrolPoint(member);
-  if (!point) { if (typeof sfx === 'function') sfx('error'); closeFieldCommandMenu(); return; }
+  if (!point) {   // 找不到能去的位置：說原因（例如走不到基地），不要只響一聲、隊員照舊站著
+    if (typeof sfx === 'function') sfx('error');
+    const where = destination === 'player' ? leaderLabel() : '基地';
+    const cells = typeof campCells !== 'undefined' ? [...campCells].map(k => k.split(',').map(Number)) : [];
+    const goal = destination === 'player' && G.player ? G.player : cells.length ? { x: center(...cells[0])[0], y: center(...cells[0])[1] } : null;
+    const reason = (goal && typeof sentryBlockReason === 'function' && sentryBlockReason(member, goal.x, goal.y, { dark: true, where })) || (cells.length || destination === 'player' ? '找不到路' : '這裡沒有營地');
+    if (typeof sayBlocked === 'function') sayBlocked(member, where, reason);
+    closeFieldCommandMenu(); return;
+  }
   const blocked = typeof sentryBlockReason === 'function' && sentryBlockReason(member, point.x, point.y, { dark: true, where: destination === 'player' ? '部隊長' : '基地' });   // 走不到：說原因，不要寫「前往中」（js/sentry-blocked.js）
   if (blocked) { if (typeof sfx === 'function') sfx('error'); sayBlocked(member, destination === 'player' ? leaderLabel() : '基地', blocked); closeFieldCommandMenu(); return; }
   member.mode = 'goto'; member.target = point; member.anchor = null; member.waitT = 0; member.navPath = null; member.navGoal = null;
+  member.summonDark = true;   // 叫回來：途中遇到黑暗也照走（跟營地的「召喚」一樣，js/ground-menu.js；到了就恢復怕黑，js/sentry.js）
   // 返回基地巡邏：記住要守的營地（guardBase）。走到之後只要有怪在打營地，就會先衝過去打牠（js/sentry.js 的 campAttackerFor）；
   // 叫到部隊長身邊就不用守營地了
   member.guardSummoned = false;
