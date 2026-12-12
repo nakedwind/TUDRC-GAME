@@ -219508,7 +219508,7 @@ const BATTLE_MAPS = [
       "35,14",
       "36,14"
     ],
-    "seekBaseChance": 100,
+    "seekBaseChance": 20,
     "tileBoxes": {
       "tile_poolcore_pillar": [
         [
