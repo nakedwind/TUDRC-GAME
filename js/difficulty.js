@@ -3,7 +3,7 @@
 //  ・數值（每段難度的倍率）在 data/monsters.js 的 DIFFICULTY_SETTINGS_DEFAULT，「怪物編輯器 → 🎚️ 難度」調
 //  ・讀數值、玩家選了哪一段：js/monster-data.js 的 difficultyValue／currentDifficultyId
 //  ・選好的難度怎麼存進新遊戲：js/new-game.js（開新遊戲時呼叫這裡的 pickDifficulty）
-//  ・開新遊戲時選；之後可以在設定選單的存檔頁切換（只能在基地裡、獎金領完才能換）
+//  ・開新遊戲時選；之後可以在設定選單的「🎚️ 難度」分頁切換（只能在基地裡、獎金領完才能換）
 //  要在 js/defeat-aid.js 之後載入：原地復活要包在 lose 最外層，站起來就不算戰敗
 // ============================================================
 
@@ -29,7 +29,7 @@ function pickDifficulty(text, onPick) {
     b.addEventListener('click', () => { close(); onPick(level.id); });
     list.append(b);
   }
-  const note = document.createElement('p'); note.className = 'difficulty-note'; note.textContent = '之後回到基地，可以在設定選單的存檔頁隨時換難度。';
+  const note = document.createElement('p'); note.className = 'difficulty-note'; note.textContent = '之後回到基地，可以在設定選單的「🎚️ 難度」分頁隨時換難度。';
   const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'difficulty-cancel'; cancel.textContent = '取消';
   cancel.addEventListener('click', close);
   card.append(title, info, list, note, cancel);
@@ -74,7 +74,7 @@ lose = function (reason, cause) {
   return difficultyBaseLose.apply(this, arguments);
 };
 
-// ---- 設定選單的存檔頁：顯示目前難度，也可以中途切換 ----
+// ---- 設定選單的「🎚️ 難度」分頁：顯示目前難度，也可以中途切換 ----
 // 只能在基地（應變中心）裡換：戰場上的怪物血量、攻擊力是出生時就算好的，打到一半換會一半舊一半新
 // 還有沒領的 BOSS 獎金／區域獎勵時不能換：獎金是領的時候才乘難度倍率，先領完才公平
 function difficultyChangeBlocked() {
@@ -96,26 +96,28 @@ function setDifficulty(id) {
   if (typeof systemNotice === 'function') systemNotice('難度已換成：' + lv.icon + ' ' + lv.name);
   if (typeof sfx === 'function') sfx('blip');
 }
-// 存檔頁標題旁的「目前難度」和三顆切換按鈕（每次打開設定都重畫一次，按鈕能不能按跟著現在在哪裡）
+// 設定選單「🎚️ 難度」分頁：三張大卡片（跟開新遊戲的選難度畫面同一套樣式），目前的難度亮起來
+// 每次打開設定都重畫一次，卡片能不能按跟著現在在哪裡
 function renderDifficultySetting() {
-  const head = document.querySelector('#settings-save .save-heading');
-  if (!head) return;
-  let box = head.querySelector('.difficulty-setting');
-  if (!box) { box = document.createElement('div'); box.className = 'difficulty-setting'; head.append(box); }
+  const box = document.getElementById('difficultySetting');
+  if (!box) return;
   box.textContent = '';
-  const label = document.createElement('span'); label.className = 'set-hint'; label.textContent = '難度：';
-  box.append(label);
   const now = currentDifficultyId(), why = difficultyChangeBlocked();
   for (const level of DIFFICULTY_LEVELS) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'set-btn difficulty-switch difficulty-' + level.id;
-    b.textContent = level.icon + ' ' + level.name;
-    b.title = level.desc + (level.id !== now && why ? '（' + why + '）' : '');
-    if (level.id === now) { b.classList.add('active'); b.setAttribute('aria-pressed', 'true'); }
-    else { b.setAttribute('aria-pressed', 'false'); b.disabled = !!why; }
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'difficulty-option difficulty-' + level.id;
+    const icon = document.createElement('span'); icon.className = 'difficulty-icon'; icon.textContent = level.icon; icon.setAttribute('aria-hidden', 'true');
+    const name = document.createElement('strong'); name.textContent = level.name;
+    const desc = document.createElement('small'); desc.textContent = level.desc;
+    b.append(icon, name, desc);
+    if (level.id === now) {
+      b.classList.add('active'); b.setAttribute('aria-pressed', 'true');
+      const tag = document.createElement('em'); tag.className = 'difficulty-current'; tag.textContent = '目前難度'; b.append(tag);
+    } else { b.setAttribute('aria-pressed', 'false'); b.disabled = !!why; }
     b.addEventListener('click', () => setDifficulty(level.id));
     box.append(b);
   }
-  if (why) { const hint = document.createElement('span'); hint.className = 'set-hint difficulty-why'; hint.textContent = '（' + why + '）'; box.append(hint); }   // 不能換的原因直接寫出來
+  const hint = document.getElementById('difficultyWhy');   // 不能換的原因直接寫出來
+  if (hint) { hint.textContent = why ? '⚠️ ' + why : ''; hint.hidden = !why; }
 }
 // 設定選單每次重畫（js/save.js 的 renderSettings：打開設定、T-Pad 裡的設定頁都會呼叫）時，難度按鈕也跟著重畫
 if (typeof renderSettings === 'function') {

@@ -35,7 +35,7 @@
 <script src="js/tab-key.js?v=tab-20261022"></script>   <!-- Tab 鍵只用來開關 T-Pad：最先載入，擋掉瀏覽器的「Tab 切換焦點」 -->
 <script src="js/new-game.js?v=startpage3-20261212"></script>
 <!-- 樣式（畫面外觀）放在獨立檔案 -->
-<link rel="stylesheet" href="css/style.css?v=startpage6-202612121500">
+<link rel="stylesheet" href="css/style.css?v=difftab2-202612121500">
 <link rel="stylesheet" href="css/tpad-map.css?v=detmap-20261204">   <!-- T-Pad「地圖」App（js/tpad-map.js） -->
 <link rel="stylesheet" href="css/ui-feedback.css">
 <link rel="stylesheet" href="css/level-up-fx.css?v=lvfx2-20261102">   <!-- 升級特效（js/level-up-fx.js） -->
@@ -65,6 +65,7 @@
             <button id="settings-tab-save" type="button" role="tab" aria-selected="true" aria-controls="settings-save" data-settings-page="save">💾 存檔</button>
             <button id="settings-tab-sound" type="button" role="tab" aria-selected="false" aria-controls="settings-sound" data-settings-page="sound" tabindex="-1">🔊 聲音／畫面</button>
             <button id="settings-tab-keys" type="button" role="tab" aria-selected="false" aria-controls="settings-keys" data-settings-page="keys" tabindex="-1">⌨ 快捷鍵</button>
+            <button id="settings-tab-difficulty" type="button" role="tab" aria-selected="false" aria-controls="settings-difficulty" data-settings-page="difficulty" tabindex="-1">🎚️ 難度</button>
           </nav>
           <div class="settings-content"><section id="settings-save" class="set-group settings-page" role="tabpanel" aria-labelledby="settings-tab-save">
               <div class="save-overview"><div class="save-heading"><h3>存檔</h3><p class="set-hint">自動存檔：開啟</p></div><span id="saveInfo">尚未存檔</span></div>
@@ -100,6 +101,11 @@
               <dt><kbd>M</kbd></dt><dd>地圖（基地；戰鬥區域要裝備慣性導航記錄器）</dd>
               <dt><kbd>Esc</kbd></dt><dd>關閉視窗／設定</dd>
             </dl>
+          </section>
+<section id="settings-difficulty" class="set-group settings-page" role="tabpanel" aria-labelledby="settings-tab-difficulty" hidden><h3>難度</h3>   <!-- 內容由 js/difficulty.js 的 renderDifficultySetting 畫 -->
+            <p class="set-hint">換了之後下一場戰鬥開始套用，隨時可以換回來。</p>
+            <div id="difficultySetting" class="difficulty-options difficulty-setting"></div>
+            <p id="difficultyWhy" class="difficulty-note" hidden></p>
           </section></div>
         </div>
       </section>
@@ -537,7 +543,7 @@
   <script src="data/party.js?v=party18-20261204"></script>   <!-- 慶功宴設定：菜單、時間、台詞 -->
   <script src="js/party.js?v=skillunlock1-20261211"></script>   <!-- 慶功宴：食堂出餐小遊戲 -->
   <script src="js/defeat-aid.js?v=defeataid-20261102"></script>   <!-- 連續失利補助：同一區連續兩次全滅，撥款 $10,000 -->
-  <script src="js/difficulty.js?v=diffswitch2-20261212"></script>   <!-- 三段難度：開新遊戲選難度、簡單難度原地復活（要在 defeat-aid.js 之後） -->
+  <script src="js/difficulty.js?v=difftab1-20261212"></script>   <!-- 三段難度：開新遊戲選難度、簡單難度原地復活（要在 defeat-aid.js 之後） -->
   <script src="js/channel-actions.js?v=firstaid-area-20261129"></script>   <!-- 疏導、急救、包紮：站定跑進度條 -->
   <script src="js/grab.js?v=keeporder-20261212"></script>   <!-- 右鍵按住抓隊友／應變中心的 NPC，拖到別處放下 -->
   <script src="js/tpad-missions.js?v=issuer1-20261207"></script>   <!-- T-Pad 的「任務」App：主線、角色委託、回憶 -->
