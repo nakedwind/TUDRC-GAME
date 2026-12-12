@@ -28,4 +28,7 @@
     直接 commit 目前所有變更 → 拉遠端（`git pull --no-rebase`）合併 → 有衝突自己解好（版本號衝突就換新的版本號）→ push。
     沒說「推」就不要自己 commit 或 push。推完回報推了哪些東西，並說明哪些是別人（例如 Zk）的變更。
 - 素材要改資料夾或搬位置時，先 commit，再用 `素材搬家.bat` 更新路徑（說明在 `tools/asset-move.py` 開頭）。
+- **JS 搬家一律走 PR**：從 GitHub 標記 `js-pr-migration-start` 這個版本開始，JS 檔案要搬資料夾、改檔名、拆檔或合併時，
+  都要開一個獨立的分支做，做完發 PR（Pull Request），在 GitHub 上合併，不要直接 commit 或合併到 main。
+  這條優先於上面 nakedwind 的「推」例外：就算說了「推」，JS 搬家的變更也只推到自己的分支並發 PR。
 - 在預覽裡測試時要把遊戲靜音（`Howler.mute(true)`）。
