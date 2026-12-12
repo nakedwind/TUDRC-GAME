@@ -91,7 +91,9 @@ function renderPracticePanel() {
     body = '<p class="pr-tip">訓練進行中。要結束的話，按下面的「結束訓練」，大家會回到門外。</p>' + rules +
       '<div class="pr-actions"><button type="button" class="ws-btn pr-ghost" data-pr-cancel>繼續訓練</button><button type="button" class="ws-btn" data-pr="end">結束訓練</button></div>';
   } else {
-    const roster = (typeof ROSTER !== 'undefined' ? ROSTER : Object.keys(TYPES)).filter(id => TYPES[id]);
+    // 劇情上暫時不能出勤的人（js/team.js 的 MEMBER_UNAVAILABLE，例如負傷中的堤諾）不能帶去訓練；那邊拿掉就會自動回來
+    const roster = (typeof ROSTER !== 'undefined' ? ROSTER : Object.keys(TYPES)).filter(id => TYPES[id] && !(typeof MEMBER_UNAVAILABLE !== 'undefined' && MEMBER_UNAVAILABLE[id]));
+    practice.team = practice.team.filter(id => roster.includes(id));   // 以前存下來的選擇裡如果有他，也一起拿掉
     const cap = typeof TEAM_SIZE !== 'undefined' ? TEAM_SIZE : 4;
     const team = roster.map(id => {
       const img = sentrySprites[id]?.front?.[0]?.src, on = practice.team.includes(id);
