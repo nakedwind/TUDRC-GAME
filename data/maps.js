@@ -142775,6 +142775,16 @@ const BATTLE_MAPS = [
         "c": 16,
         "r": 22,
         "to": "map_mvnjr2ze"
+      },
+      {
+        "c": 41,
+        "r": 7,
+        "to": "map_f307_moonlake"
+      },
+      {
+        "c": 41,
+        "r": 8,
+        "to": "map_f307_moonlake"
       }
     ],
     "hiddenPickups": [
