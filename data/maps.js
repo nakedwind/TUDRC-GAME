@@ -63209,12 +63209,7 @@ const BATTLE_MAPS = [
         "id": "tile_field_ammo_crate",
         "c": 81,
         "r": 79,
-        "layer": "object6",
-        "lockerLoot": {
-          "kind": "bullet",
-          "id": "sticky",
-          "qty": 1
-        }
+        "layer": "object6"
       },
       {
         "id": "tile_field_ammo_crate",

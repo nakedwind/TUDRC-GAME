@@ -162,4 +162,11 @@ function drawDogCarry(ctx, npc) {
     if (img) { const sc = S / Math.max(img.naturalWidth, img.naturalHeight), w = img.naturalWidth * sc, h = img.naturalHeight * sc; ctx.drawImage(img, x - w / 2, y - h / 2, w, h); }
   }
   ctx.restore();
+  // 一口叼好幾樣（js/rescue-dog.js 的 carryMore）：嘴邊寫一共叼了幾樣
+  const n = 1 + ((npc.carryMore && npc.carryMore.length) || 0);
+  if (n > 1) {
+    ctx.save(); ctx.font = 'bold 10px "Microsoft JhengHei", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3; ctx.strokeStyle = '#1a1206'; ctx.strokeText('×' + n, x + S * .7, y - S * .55);
+    ctx.fillStyle = '#ffd479'; ctx.fillText('×' + n, x + S * .7, y - S * .55); ctx.restore();
+  }
 }

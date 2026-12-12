@@ -2253,6 +2253,15 @@ const BASE_MAPS = [
         "ox": 32
       },
       {
+        "id": "tile_mvma4ws7",
+        "c": 24,
+        "r": 14,
+        "layer": "object4",
+        "sortDepth": 1,
+        "oy": 18,
+        "ox": 0
+      },
+      {
         "id": "tile_new_bg_floor",
         "c": 32,
         "r": 10,
@@ -2275,14 +2284,6 @@ const BASE_MAPS = [
         "r": 9,
         "layer": "object2",
         "oy": 10
-      },
-      {
-        "id": "tile_prop_shelf_locker_unit_02",
-        "c": 23,
-        "r": 13,
-        "layer": "object3",
-        "ox": -8,
-        "oy": 22
       },
       {
         "id": "tile_eoc_locker",
@@ -2335,6 +2336,13 @@ const BASE_MAPS = [
         "layer": "object",
         "ox": 0,
         "oy": 16
+      },
+      {
+        "id": "tile_hq_server_rack",
+        "c": 23,
+        "r": 14,
+        "layer": "object3",
+        "oy": 20
       }
     ],
     "solid": [
@@ -8851,11 +8859,12 @@ const BASE_MAPS = [
       },
       {
         "id": "tile_restaurant_menu_board",
-        "c": 11,
-        "r": 10,
+        "c": 14,
+        "r": 5,
         "layer": "object2",
         "oy": 16,
-        "sortDepth": 0
+        "sortDepth": 0,
+        "ox": 20
       },
       {
         "id": "tile_new_decor_plant03",
@@ -8995,11 +9004,10 @@ const BASE_MAPS = [
       },
       {
         "id": "tile_eoc_hydrant_white",
-        "c": 15,
-        "r": 6,
+        "c": 2,
+        "r": 5,
         "layer": "object",
-        "ox": 20,
-        "oy": 0
+        "oy": 30
       },
       {
         "id": "tile_mufxpxnl",
@@ -9015,14 +9023,6 @@ const BASE_MAPS = [
         "r": 5,
         "layer": "object2",
         "ox": 0,
-        "oy": 14
-      },
-      {
-        "id": "tile_eoc_locker",
-        "c": 2,
-        "r": 5,
-        "layer": "object2",
-        "ox": -6,
         "oy": 14
       },
       {
@@ -9135,14 +9135,6 @@ const BASE_MAPS = [
         "c": 13,
         "r": 4,
         "layer": "object3"
-      },
-      {
-        "id": "tile_new_decor_poster",
-        "c": 13,
-        "r": 5,
-        "layer": "object2",
-        "ox": 36,
-        "oy": 16
       },
       {
         "id": "tile_new_bg_wall",

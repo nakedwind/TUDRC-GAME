@@ -1184,7 +1184,7 @@ const BOSS_SETTINGS_DEFAULT = {
     }
   },
   "BIG_SLIME": {
-    "hp": 3000,
+    "hp": 1500,
     "rewardMul": 6,
     "crystalMul": 6,
     "width": 152,
