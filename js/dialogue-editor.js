@@ -79,6 +79,9 @@ const SITUATIONS = [
     group: '報告任務（通訊員）', key: 'brief_' + m.id, label: '報告任務：' + m.name, ordered: true,
     when: '「' + m.name + '」開放後，回到應變中心時他會走過來，先問要不要聽，玩家按「聽取主要任務」才<b>依序</b>一句一句報告這個任務（只報告一次；一次只報告一件事）。',
   })),
+  // 入口還封著的提醒（通訊員）：js/missions.js 的 sealedBriefPending
+  { group: '報告任務（通訊員）', key: 'brief_sealed', label: '提醒：捷運入口還封著', ordered: true,
+    when: '打完一區回到應變中心，<b>沒有新區域可以出擊</b>、而且下一區被那一區<b>還封著的捷運入口</b>擋住時（要用異質鑰匙解封才會開放），他會走過來先問要不要聽，玩家按「聽取主要任務」才<b>依序</b>說完（每個被擋住的地方只提醒一次）。<b>{from}</b> 會換成有封鎖入口的那一區、<b>{area}</b> 會換成被擋住的下一區。沒填就不提醒。' },
   // 報告 BOSS 特別獎金（通訊員）：每隻 BOSS 一格，名單、經費、異質碎片在 data/rewards.js（🏅 獎勵編輯器）
   ...(typeof BOSS_BOUNTIES !== 'undefined' ? BOSS_BOUNTIES : []).map(b => ({
     group: '報告任務（通訊員）', key: 'bounty_' + b.id, label: '特別獎金：' + b.name, ordered: true,
@@ -149,6 +152,7 @@ const SHORT = {
   taintWarn: '汙染超過 85、快要暴走時。', berserk: '汙染到 100、暴走的那一刻。', relief: '快暴走時被疏導、降回 70 以下。', soothed: '從暴走被疏導、恢復清醒時。', friendlyHit: '被暴走的隊友打到時。',
   lockedDoor: '按鎖住的門時（下方對話框）。', lockedNeedKey: '身上沒有需要的鑰匙（卡）時。', mealTake: '在食堂拿餐盤時。', swimRingHint: '沒有泳圈還一直往深水走時。',
   drownStart: '開始溺水的那一刻。', tideSwitch: '水開始漲回來時自言自語。', valveNoPower: '發電機還沒開就按抽水閥時。',
+  brief_sealed: '下一區的入口還封著時，回基地提醒要用異質鑰匙解封（每處只提醒一次）。',
   zoneReward_all: '打完台北車站大廳，回基地報告過關獎勵。', endingReturn: '看完結局回到基地時，依序說完。',
   escapeTrain: '大廳崩塌時，在列車裡催溫特上車。', endingTrain: '結局車廂裡隨機閒聊。', reserve: '先收起來的台詞，遊戲不會用。',
 };
@@ -200,6 +204,7 @@ const BRIEFERS = typeof MISSION_BASE !== 'undefined' ? [MISSION_BASE.briefer, ..
 if (typeof MISSIONS !== 'undefined') for (const who of new Set(BRIEFERS)) {
   const entry = draft.characters[who]; if (!entry) continue;
   for (const m of MISSIONS) if (!(('brief_' + m.id) in entry)) entry['brief_' + m.id] = [];
+  if (!('brief_sealed' in entry)) entry.brief_sealed = [];   // 入口還封著的提醒
   for (const b of typeof BOSS_BOUNTIES !== 'undefined' ? BOSS_BOUNTIES : []) if (!(('bounty_' + b.id) in entry)) entry['bounty_' + b.id] = [];
   for (const k of [...MISSIONS.filter(m => m.map).map(m => 'zoneReward_' + m.id), 'zoneReward_all']) if (!(k in entry)) entry[k] = [];   // 區域控制獎勵
   if (who === MISSION_BASE.briefer && !('endingReturn' in entry)) entry.endingReturn = [];   // 結局：回到應變中心（只有通訊員艾德林說）
@@ -496,6 +501,7 @@ function renderSituation(parent, entry, s, q, prefix = '') {
   if (s.name) chips.push('可用 {name}');
   if (s.item) chips.push('可用 {item}');
   if (/^(bounty_|zoneReward_)/.test(s.key)) chips.push('可用 {money} {crystals}');
+  if (s.key === 'brief_sealed') chips.push('可用 {from} {area}');
   const head = document.createElement('div'); head.className = 'sit-head';
   head.innerHTML = '<h3>' + esc(prefix + s.label) + '</h3><span class="count' + (lines.length ? '' : ' none') + '">' + (lines.length ? lines.length + ' 句' : '未填') + '</span>' +
     chips.map(c => '<span class="hint-chip">' + esc(c) + '</span>').join('');
