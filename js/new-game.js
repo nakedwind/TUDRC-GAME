@@ -42,6 +42,7 @@
     'tudrc_arcade_best_v1',   // 電腦裡貪食蛇、俄羅斯方塊、彈珠檯的最高分（js/pc-arcade.js）
     'tudrc_difficulty_v1',   // 開新遊戲時選的難度：簡單／普通／困難（js/monster-data.js 的 DIFFICULTY_CHOICE_KEY、js/difficulty.js）
     'tudrc_portal_came_from_v1',   // ↩️ 出口要送回哪裡：從哪張地圖的哪個門口走進時間混亂的房間這類地圖（js/maploader.js 的 PORTAL_CAME_FROM_KEY）
+    'tudrc_last_scene_v1',   // 上次玩到哪張地圖、站在哪裡：開頁面直接載那張（js/resume-map.js）
     'tudrc_battle_log_v1',   // T-Pad「作戰紀錄」：溫特和隊友倒下的紀錄（js/tpad-battle-log.js）
   ];
   window.GAME_PROGRESS_KEYS = Object.freeze([...progressKeys]);
@@ -242,7 +243,7 @@
     if (!startedFresh && !(typeof PREVIEW !== 'undefined' && PREVIEW)) {
       const continueButton = document.getElementById('ov-btn');
       const fromStartButton = document.querySelector('#overlay [data-new-game-from-start]');
-      if (localStorage.getItem('tudrc-save-v1')) { if (continueButton) continueButton.textContent = '繼續遊戲'; }
+      if (localStorage.getItem('tudrc-save-v1')) { if (continueButton) continueButton.textContent = '繼續遊戲'; window.CONTINUE_PICKER = true; }   // 繼續遊戲＝先打開存檔頁選進度（js/save.js 的 openContinuePicker）
       else if (continueButton && fromStartButton) {   // 還沒有存檔：沒東西可以繼續，只留一顆大的「開始遊戲」（從開場劇情開始）
         continueButton.hidden = true;
         fromStartButton.textContent = '開始遊戲'; fromStartButton.classList.remove('ov-secondary');

@@ -95,6 +95,7 @@ function renderSaveSlots() {
   if (!saveSlotsLoaded) { refreshSaveSlots(); return; }
   const box = document.getElementById('saveSlots'); if (!box) return;
   box.replaceChildren();
+  if (continuePicking) box.append(autoSaveRow());   // 從開始畫面「繼續遊戲」打開：最上面多一列「自動存檔」
   for (let n = 1; n <= SAVE_SLOT_COUNT; n++) {
     const slot = readSaveSlot(n), row = document.createElement('article'); row.className = 'save-slot';
     if (slot) {
@@ -199,7 +200,41 @@ function openSettings() {
   renderSettings(); settingsMenu.classList.remove('hidden'); sfx('menu');
   document.getElementById('settingsClose').focus();
 }
-function closeSettings(silent = false) { if (!settingsOpen) return; settingsOpen = false; settingsMenu.classList.add('hidden'); if (!silent) sfx('switch'); }
+function closeSettings(silent = false) { if (!settingsOpen) return; settingsOpen = false; settingsMenu.classList.add('hidden'); if (!silent) sfx('switch'); endContinuePick(); }
+
+// ---------- 開始畫面的「繼續遊戲」：打開存檔頁，讓玩家選要讀哪個進度（2026-12-12）----------
+// ・用的就是設定裡的存檔頁（同一套畫面），只是切成「選進度」模式：只看得到讀取，存入／覆寫、立即存檔、其他分頁都藏起來（css/style.css 的 .continue-pick）
+// ・最上面多一列「自動存檔」＝上次玩到的地方（遊戲一直在自動存的那份），按「繼續」直接進場；下面是存檔 1～6，按「讀取」照原本的方式讀
+// ・js/new-game.js 有存檔時才把 window.CONTINUE_PICKER 打開；進場一次之後就關掉，之後的結算、戰敗畫面按鈕照舊
+let continuePicking = false;
+function openContinuePicker() {
+  if (!window.CONTINUE_PICKER) return false;
+  continuePicking = true; settingsMenu.classList.add('continue-pick');
+  document.getElementById('settingsTitle').textContent = '選擇要繼續的進度';
+  selectSettingsPage('save'); openSettings();
+  return true;
+}
+function endContinuePick() {
+  if (!continuePicking) return;
+  continuePicking = false; settingsMenu.classList.remove('continue-pick');
+  document.getElementById('settingsTitle').textContent = '設定';
+}
+function autoSaveRow() {
+  const row = document.createElement('article'); row.className = 'save-slot save-slot-auto';
+  const info = document.createElement('div'), title = document.createElement('strong'), detail = document.createElement('small');
+  title.textContent = '自動存檔（上次玩到的地方）';
+  const when = lastSavedAt ? new Date(lastSavedAt).toLocaleString('zh-TW', { hour12: false }) : '';
+  detail.textContent = [when, MAP?.name].filter(Boolean).join(' · ');
+  info.append(title, detail); row.append(info);
+  const button = document.createElement('button'); button.type = 'button'; button.className = 'set-btn primary'; button.textContent = '繼續';
+  button.addEventListener('click', () => {
+    window.CONTINUE_PICKER = false; closeSettings(true);
+    begin();
+    if (typeof applyResumePos === 'function') applyResumePos();   // 基地裡放回上次站的地方（js/resume-map.js）
+  });
+  row.append(button);
+  return row;
+}
 
 document.getElementById('settingsButton')?.addEventListener('click', () => settingsOpen ? closeSettings() : openSettings());   // 設定按鈕已拿掉（改在 T-Pad 裡開）
 document.getElementById('settingsClose').addEventListener('click', () => closeSettings());
