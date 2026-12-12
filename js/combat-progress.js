@@ -283,6 +283,9 @@ function resumePausedBattle(toId) {
   if (b.storageWalls) storageAddedWalls = b.storageWalls;
   poweredMap = MAP; mapPowerOn = b.power; openElevatorStamp = b.elevator;
   if (typeof dynamoRestore === 'function') dynamoRestore(b.dynamos);
+  // switchMap 重新讀地圖時把「2 樓碰撞」整份換回地圖原本的樣子，2 樓的閘門、2 樓物件自帶的擋路格就不見了（2 樓閘門直接走得過去）。
+  // 跟其他接續戰場的地方一樣，照放回來的戰場把這些擋路格重新補回去
+  reclaimAddedWalls();
   applyOutfits(); if (typeof syncSanitySP === 'function') syncSanitySP(); else sanitySP = G.guide; rememberGuideSP(); occCache = null; occCacheFor = null;
   computeFlow(); updateCamera(); updateHUD(); updateBuildToggle();
   return true;
