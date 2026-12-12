@@ -547,7 +547,9 @@ function mrtTrainUnstick(tr, toPlatform, type) {
     if (!walls.has(c + ',' + r)) continue;
     const upFirst = r - tr.topRow + 1 <= tr.bottomRow + 1 - r;   // 往上推出去比較近（一樣近也往上，人原本就是從上面走進來的）
     if (toPlatform || !floor.length) a.y = upFirst && free(a.x, topY) ? topY : platformY;
-    else if (type && type.get(c + ',' + r) === 'F' && r - tr.topRow + 1 <= tr.bottomRow - r && free(a.x, topY)) a.y = topY;   // 上方車門關上：推回上方月台
+    // 上方車門關上：只有站在最外面那排、而且還在靠月台那半格的人（腳才剛跨進來）推回上方月台；
+    // 再往裡面一點就算已經上車，推進車裡（以前整個通道前半都會被推出去，溫特站在車門裡面也被推下車）
+    else if (type && type.get(c + ',' + r) === 'F' && r === tr.topRow && a.y < OY + (r + .5) * CELL && free(a.x, topY)) a.y = topY;
     else {
       let best = floor[0], bd = Infinity;
       for (const f of floor) { const d = Math.abs(f[0] - c) * 1.5 + Math.abs(f[1] - r); if (d < bd) { bd = d; best = f; } }
@@ -557,12 +559,13 @@ function mrtTrainUnstick(tr, toPlatform, type) {
   }
 }
 // 車門關上：站在門檻上（車殼底邊那條線附近）的人，腳已經跨進去的推進車裡，還沒跨進去的推回月台（不然會卡在牆上）
-// 溫特站在門口那一格（車門 D 那格）：算還沒上車，推回月台；要整個走進車廂裡才會被載走（不然站在門口會被硬拉進車裡）
+// 溫特站在門口那一格（車門 D 那格）靠月台的那半格（腳才剛跨進來）：算還沒上車，推回月台；
+// 站到門口那格靠車裡的那半格以內就算上車了，不會被推下去（以前整格都算沒上車，站在車門裡面關門時會被推出去）
 function mrtTrainClearSill(tr, type) {
   const sill = OY + (tr.bottomRow + 1) * CELL, gap = 20;   // 車廂下緣（薄牆）
   for (const a of mrtTrainActors()) {
     const [c, r] = cellAt(a.x, a.y);
-    if (a === G.player && r === tr.bottomRow && type.get(c + ',' + r) === 'D') {
+    if (a === G.player && r === tr.bottomRow && type.get(c + ',' + r) === 'D' && a.y > OY + (r + .5) * CELL) {
       const out = [1, 2].find(d => inGrid(c, r + d) && !isWall(c, r + d));   // 門外第一格可能是月台門（關上了），就再往外一格
       if (out) { a.y = OY + (r + out + .5) * CELL; a.navPath = null; a.navGoal = null; continue; }
     }
