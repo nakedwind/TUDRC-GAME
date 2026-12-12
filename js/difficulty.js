@@ -1,9 +1,9 @@
 // ============================================================
-//  三段難度：開新遊戲時的選難度畫面、簡單難度的原地復活、設定選單顯示目前難度
+//  三段難度：開新遊戲時的選難度畫面、簡單難度的原地復活、設定選單顯示／切換目前難度
 //  ・數值（每段難度的倍率）在 data/monsters.js 的 DIFFICULTY_SETTINGS_DEFAULT，「怪物編輯器 → 🎚️ 難度」調
 //  ・讀數值、玩家選了哪一段：js/monster-data.js 的 difficultyValue／currentDifficultyId
 //  ・選好的難度怎麼存進新遊戲：js/new-game.js（開新遊戲時呼叫這裡的 pickDifficulty）
-//  ・難度只在開新遊戲時選，之後不能改
+//  ・開新遊戲時選；之後可以在設定選單的存檔頁切換（只能在基地裡、獎金領完才能換）
 //  要在 js/defeat-aid.js 之後載入：原地復活要包在 lose 最外層，站起來就不算戰敗
 // ============================================================
 
@@ -29,7 +29,7 @@ function pickDifficulty(text, onPick) {
     b.addEventListener('click', () => { close(); onPick(level.id); });
     list.append(b);
   }
-  const note = document.createElement('p'); note.className = 'difficulty-note'; note.textContent = '開始之後就不能再改難度，要換只能重新開新遊戲。';
+  const note = document.createElement('p'); note.className = 'difficulty-note'; note.textContent = '之後回到基地，可以在設定選單的存檔頁隨時換難度。';
   const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'difficulty-cancel'; cancel.textContent = '取消';
   cancel.addEventListener('click', close);
   card.append(title, info, list, note, cancel);
@@ -74,12 +74,52 @@ lose = function (reason, cause) {
   return difficultyBaseLose.apply(this, arguments);
 };
 
-// ---- 設定選單的存檔頁：顯示目前難度 ----
-window.addEventListener('DOMContentLoaded', () => {
+// ---- 設定選單的存檔頁：顯示目前難度，也可以中途切換 ----
+// 只能在基地（應變中心）裡換：戰場上的怪物血量、攻擊力是出生時就算好的，打到一半換會一半舊一半新
+// 還有沒領的 BOSS 獎金／區域獎勵時不能換：獎金是領的時候才乘難度倍率，先領完才公平
+function difficultyChangeBlocked() {
+  if (typeof MAP_SAFE === 'undefined' || !MAP_SAFE || (typeof MAP_STORY !== 'undefined' && MAP_STORY)) return '要回到基地（應變中心）才能換難度';
+  if (typeof practiceOn === 'function' && practiceOn()) return '訓練室裡不能換難度';
+  const pending = (typeof bossBountiesPending === 'function' && bossBountiesPending().length) || (typeof zoneRewardsPending === 'function' && zoneRewardsPending().length);
+  if (pending) return '還有獎金沒領，先找' + (typeof brieferName === 'function' ? brieferName() : '通訊員') + '領完再換難度';
+  return '';
+}
+function setDifficulty(id) {
+  if (!DIFFICULTY_LEVELS.some(l => l.id === id) || id === currentDifficultyId()) return;
+  const why = difficultyChangeBlocked();
+  if (why) { if (typeof systemNotice === 'function') systemNotice(why, true); if (typeof sfx === 'function') sfx('error'); return; }
+  const lv = DIFFICULTY_LEVELS.find(l => l.id === id);
+  if (!confirm('把難度換成「' + lv.name + '」？\n' + lv.desc + '\n\n下一場戰鬥開始套用，之後隨時可以在這裡換回來。')) return;
+  try { localStorage.setItem(DIFFICULTY_CHOICE_KEY, id); } catch (error) { alert('無法儲存難度：' + error.message); return; }
+  if (typeof rescaleBossDamage === 'function') rescaleBossDamage();   // BOSS 招式傷害照新難度重算（js/monster-data.js）
+  renderDifficultySetting();
+  if (typeof systemNotice === 'function') systemNotice('難度已換成：' + lv.icon + ' ' + lv.name);
+  if (typeof sfx === 'function') sfx('blip');
+}
+// 存檔頁標題旁的「目前難度」和三顆切換按鈕（每次打開設定都重畫一次，按鈕能不能按跟著現在在哪裡）
+function renderDifficultySetting() {
   const head = document.querySelector('#settings-save .save-heading');
   if (!head) return;
-  const tag = document.createElement('p'); tag.className = 'set-hint difficulty-tag';
-  const lv = currentDifficulty();
-  tag.textContent = '目前難度：' + lv.icon + ' ' + lv.name + '（開新遊戲時選）';
-  head.append(tag);
-});
+  let box = head.querySelector('.difficulty-setting');
+  if (!box) { box = document.createElement('div'); box.className = 'difficulty-setting'; head.append(box); }
+  box.textContent = '';
+  const label = document.createElement('span'); label.className = 'set-hint'; label.textContent = '難度：';
+  box.append(label);
+  const now = currentDifficultyId(), why = difficultyChangeBlocked();
+  for (const level of DIFFICULTY_LEVELS) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'set-btn difficulty-switch difficulty-' + level.id;
+    b.textContent = level.icon + ' ' + level.name;
+    b.title = level.desc + (level.id !== now && why ? '（' + why + '）' : '');
+    if (level.id === now) { b.classList.add('active'); b.setAttribute('aria-pressed', 'true'); }
+    else { b.setAttribute('aria-pressed', 'false'); b.disabled = !!why; }
+    b.addEventListener('click', () => setDifficulty(level.id));
+    box.append(b);
+  }
+  if (why) { const hint = document.createElement('span'); hint.className = 'set-hint difficulty-why'; hint.textContent = '（' + why + '）'; box.append(hint); }   // 不能換的原因直接寫出來
+}
+// 設定選單每次重畫（js/save.js 的 renderSettings：打開設定、T-Pad 裡的設定頁都會呼叫）時，難度按鈕也跟著重畫
+if (typeof renderSettings === 'function') {
+  const difficultyBaseRenderSettings = renderSettings;
+  renderSettings = function () { const r = difficultyBaseRenderSettings.apply(this, arguments); renderDifficultySetting(); return r; };
+}
+window.addEventListener('DOMContentLoaded', renderDifficultySetting);
