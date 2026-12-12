@@ -52,7 +52,7 @@ function grantBullets(id, n, how, x, y) {
   return got;
 }
 
-// ---- 開火（game.js 的 updatePlayerAttack 呼叫）----
+// ---- 開火（player-attack.js 的 updatePlayerAttack 呼叫）----
 function updateSpecialGun(id, p, dt, aim, canFire) {
   if (!canFire) return;
   if (!bulletReady(id)) { dryFire(p, aim, id); return; }
@@ -197,7 +197,7 @@ function lineEnterBox(p, ang, b) {
 const liveEnemies = () =>G.enemies.filter(e => !e.dead && e.hp > 0);
 const bodyPoint = o => o.hitPt ? o.hitPt : (G.enemies.includes(o) || G.cores.includes(o)) && typeof targetBodyBox === 'function' ? (b => ({ x: b.cx, y: b.cy }))(targetBodyBox(o)) : { x: o.x, y: o.y - 20 };
 
-// ---- 分裂彈、雷電彈也打得到「一般子彈打得到的東西」（js/game.js 的 updatePlayerAttack）----
+// ---- 分裂彈、雷電彈也打得到「一般子彈打得到的東西」（js/player-attack.js 的 updatePlayerAttack）----
 // 怪物以外：異質核心（躲在順順宮帽裡、被珍珠大童抱著、泡在深水裡的打不到，跟一般子彈一樣）、
 // 絲瓜女王吊在空中的核心（打的是吊著它的藤蔓）、油桶／油箱、異質礦、石頭、霧樹的紫水晶、珍珠大童的大珍珠
 function bulletShotTargets() {

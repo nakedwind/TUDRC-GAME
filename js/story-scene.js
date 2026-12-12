@@ -1214,7 +1214,7 @@ const StoryScene = (() => {
       if (beat.sitFrom?.[id] === 'warp') { a.sitOnArrive = seat; if (!a.target) sitDown(a); continue; }
       // sitFrom: { 角色id: 'below'｜'above'｜'left'｜'right' }：指定從椅子哪一邊走過去；沒寫＝照椅子的方向（坐的時候背對的那一邊）
       const [ox, oy] = SIT.side[beat.sitFrom?.[id]] || SIT.from[seat.dir] || [0, SIT.back], sx = seat.x / CELL, sy = seat.y / CELL;
-      walkTo(a, [sx + ox, sy + oy], beat.via?.[id]);   // 走到椅子旁邊就好；到了由 sitDown 直接移到座位上（跟遊戲 js/game.js 的 toggleSit 一樣）
+      walkTo(a, [sx + ox, sy + oy], beat.via?.[id]);   // 走到椅子旁邊就好；到了由 sitDown 直接移到座位上（跟遊戲 js/sit.js 的 toggleSit 一樣）
       a.sitOnArrive = seat;
       if (!a.target) sitDown(a);   // 本來就站在椅子旁邊：馬上坐下
     }

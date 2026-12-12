@@ -267,7 +267,7 @@ function loofahStruggle(p, dir) {
 }
 // ---- 幫隊友掙脫：隊友被纏住時，用手槍（一般子彈）朝他身上的藤蔓開槍，把藤蔓射斷 ----
 // 每打中一發少纏 struggleCut 秒（跟自己按一下方向鍵一樣），一樣至少要被纏 struggleMin 秒；溫特要在手槍射程內、看得到隊友（中間沒有牆、隊友不在黑暗裡）
-// 開槍照常：舉槍、槍口火光、彈殼、扣彈匣、要裝填，射速也跟平常一樣（js/game.js 的 updatePlayerAttack 呼叫 vineShotTarget、shootVine）
+// 開槍照常：舉槍、槍口火光、彈殼、扣彈匣、要裝填，射速也跟平常一樣（js/player-attack.js 的 updatePlayerAttack 呼叫 vineShotTarget、shootVine）
 // 換成特殊子彈時照特殊子彈的效果打，不會射斷藤蔓
 function rootedTeammateAt(x, y) {   // 滑鼠點到哪位被纏住的隊員（身體範圍：腳底往上約一個人高）
   return G.towers.find(t => t.rootT > 0 && t.hp > 0 && !t.eatenBy && !t.grabbed && Math.abs(x - t.x) <= 20 && y >= t.y - 44 && y <= t.y + 18) || null;
@@ -286,11 +286,11 @@ document.getElementById('cv').addEventListener('mousedown', e => {   // 這個�
   if ((typeof paused !== 'undefined' && paused) || dialogueState || G.selType) return;   // 暫停、對話中、正在放建築／拆除：照原本的處理
   if (playerWeapon(G.player).id !== 'pistol') return;   // 特殊子彈：照原本的效果
   const { x, y } = clientToWorld(e.clientX, e.clientY), t = rootedTeammateAt(x, y);
-  if (!t || canHelpFree(t)) return;   // 打得到藤蔓：交給平常的開槍（js/game.js 的 updatePlayerAttack → shootVine）
+  if (!t || canHelpFree(t)) return;   // 打得到藤蔓：交給平常的開槍（js/player-attack.js 的 updatePlayerAttack → shootVine）
   const now = performance.now();   // 太遠或看不到：照樣開槍（只是射不到藤蔓），旁邊提示一下（連點時不要一直疊字）
   if (now - (t.helpFarAt || 0) > 900) { t.helpFarAt = now; flash(helpInRange(t) ? '看不到' : '太遠了', t.x, t.y - 58, '#ffd479', .6); sfx('error'); }
 }, true);
-// 游標點在哪位被纏住、打得到的隊員身上（js/game.js 的 updatePlayerAttack 呼叫；沒有就回傳 null，照平常打怪）
+// 游標點在哪位被纏住、打得到的隊員身上（js/player-attack.js 的 updatePlayerAttack 呼叫；沒有就回傳 null，照平常打怪）
 function vineShotTarget(aim) {
   const t = rootedTeammateAt(aim.x, aim.y);
   return t && canHelpFree(t) ? t : null;

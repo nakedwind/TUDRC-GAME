@@ -788,7 +788,7 @@ if (/[?&]squadedit=1(&|$)/.test(location.search)) (() => {
   requestAnimationFrame(loop);
 })();
 
-// ---- 跟隊友對話：「🎽 隊員資訊」按鈕（js/game.js 的 openDialogue 呼叫），只在基地：直接打開 T-Pad 這位隊員的裝備頁 ----
+// ---- 跟隊友對話：「🎽 隊員資訊」按鈕（js/dialogue.js 的 openDialogue 呼叫），只在基地：直接打開 T-Pad 這位隊員的裝備頁 ----
 const gearTargetOf = actor => { const id = actor && (actor.kind === 'tower' ? actor.type : actor.id);
   return id && typeof ROSTER !== 'undefined' && ROSTER.includes(id) && TYPES[id] ? id : null; };
 function onDialogueOpenedGear(actor) {

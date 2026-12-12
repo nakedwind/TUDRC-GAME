@@ -20,7 +20,7 @@ const SFX = (() => {
     pcShutdown: '介面/windows-xp 關機.mp3',   // 2F應變中心的電腦：關機（js/pc-desktop.js 的 shutdownPcDesktop）
     place: '設施/放置.mp3',
     demolish: '設施/拆建築.mp3',
-    placeLight: '設施/放燈.mp3',   // 放置燈類建築（js/build.js）   // 拆除自己蓋的建築（js/game.js 的 demolishPlayerBuilding）
+    placeLight: '設施/放燈.mp3',   // 放置燈類建築（js/build.js）   // 拆除自己蓋的建築（js/ground-menu.js 的 demolishPlayerBuilding）
     itemPickup: '獎勵/拾取.mp3',
     noticePopup: '介面/提示彈窗.mp3',   // 提示彈窗（住院通知…）：js/item-intro.js 的 sound
     itemReveal: '獎勵/開置物櫃.mp3',   // 第一次拿到東西、開置物櫃開出東西：跳出說明視窗時（js/item-intro.js）
@@ -85,8 +85,8 @@ const SFX = (() => {
     kitchenDone: '環境/廚房/煮好.mp3',    // 湯煮好了
     kitchenPickup: '環境/廚房/拿東西.mp3',   // 拿起／放下東西（例如把湯碗放到桌上）
     kitchenEat: '環境/廚房/吃東西.mp3',   // 小口小口喝湯、吃東西
-    stairsDown: '環境/腳步/footsteps03 (mp3cut.net).mp3',   // 走逃生樓梯下樓（js/game.js 的 enterPortal）
-    stairsUp: '環境/腳步/footsteps03 (mp3cut.net).mp3',     // 走逃生樓梯上樓（js/game.js 的 enterPortal）
+    stairsDown: '環境/腳步/footsteps03 (mp3cut.net).mp3',   // 走逃生樓梯下樓（js/portals.js 的 enterPortal）
+    stairsUp: '環境/腳步/footsteps03 (mp3cut.net).mp3',     // 走逃生樓梯上樓（js/portals.js 的 enterPortal）
     gunshot: '戰鬥/槍械/開槍.mp3',   // 隊員開槍、劇情裡開槍（溫特的手槍用下面的 shotPistol）
     // 子彈：每種子彈各自的射擊聲（shot…）、打擊聲（hit…），音效編輯器「子彈」分類可以分開換。預設沿用原本的音檔；
     // 原本沒有聲音的（螢光漆彈打中、麻醉彈打中、雷電彈／治療彈射擊）在 data/sound-settings.js 設成 0%，調高才會響

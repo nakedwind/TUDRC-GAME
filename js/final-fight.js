@@ -342,7 +342,7 @@ function ffVenomSpawn(x0, y0) {
     if (typeof pushCorrosionMist === 'function') for (let k = 0; k < 4; k++) pushCorrosionMist(x + (Math.random() * 2 - 1) * R * .5, y + (Math.random() * 2 - 1) * R * .25, (Math.random() * 2 - 1) * 12, -10 - Math.random() * 10);
   }
 }
-// 站在哪一灘「已經冒好」的毒液裡（給隊員找路避開用：js/game.js 的 acidHazardAt）
+// 站在哪一灘「已經冒好」的毒液裡（給隊員找路避開用：js/ground-menu.js 的 acidHazardAt）
 function ffVenomAt(x, y, pad = 0) {
   const F = G && G.finalFight; if (!F || !F.venoms) return false;
   for (const v of F.venoms) if (v.t >= v.grow * .5 && v.t < v.grow + v.life && ffVenomDist(v, x, y) < v.r + pad) return true;

@@ -5,7 +5,7 @@
    - 照明彈：朝滑鼠方向打出去（最遠 FLARE.range 格，碰到牆會停在牆前），落地燃燒一段時間。
      是「真的光」：照亮的地方哨兵看得到怪、可以蓋建築、溫特的槍也能瞄準。怪物不會被它吸引。
    - 子彈打完：走到營地的彈藥箱按 Space 打開，補子彈、放子彈（AMMO_REFILL；介面在 js/camp-supply.js）。能打開的彈藥箱（ammo-crate）是另一種，開一次拿裡面的東西。
-   - 子彈數量存在 equipState.bullets（js/equipment.js，跟裝備一起存）；燃燒彈、麻醉彈的效果在 js/special-guns.js，漆彈在 js/game.js 的 updatePlayerAttack。
+   - 子彈數量存在 equipState.bullets（js/equipment.js，跟裝備一起存）；燃燒彈、麻醉彈的效果在 js/special-guns.js，漆彈在 js/player-attack.js 的 updatePlayerAttack。
    數值都在下面的表格。
 */
 const FLARE = {

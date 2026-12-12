@@ -321,7 +321,7 @@ function closeWardrobe() {
   if (typeof gachaOpen !== 'undefined' && gachaOpen && typeof renderGacha === 'function') renderGacha();   // 從扭蛋機打開的：回到扭蛋機時碎片數、收藏跟著更新（衣櫃裡可能分解過）
   if (typeof sfx === 'function') sfx('switch');
 }
-// ---- 跟角色對話：多一個「👗 推薦穿搭」按鈕（game.js 的 openDialogue 呼叫），只在基地 ----
+// ---- 跟角色對話：多一個「👗 推薦穿搭」按鈕（dialogue.js 的 openDialogue 呼叫），只在基地 ----
 // 有角色圖的人都可以（以前只有 ROSTER 隊員，諾亞、亞許、克萊兒…收了服裝卻沒地方換）；溫特自己用衣櫃
 const outfitTargetOf = actor => { const id = actor && (actor.kind === 'tower' ? actor.type : actor.id);
   return id && id !== 'winter' && id !== (typeof PLAYER_CHARACTER !== 'undefined' && PLAYER_CHARACTER) && CHARACTERS[id] && CHARACTERS[id].sprite ? id : null; };

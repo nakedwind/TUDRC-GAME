@@ -115,7 +115,7 @@ function damageFogCrystalsInBlast(x, y, radius, damage) {
   }
 }
 
-// ---- 溫特開槍瞄準用：跟油桶、異質礦一樣做一個「假目標」（js/game.js 的 updatePlayerAttack 讀）----
+// ---- 溫特開槍瞄準用：跟油桶、異質礦一樣做一個「假目標」（js/player-attack.js 的 updatePlayerAttack 讀）----
 function fogCrystalProxy(t) {
   const cp = fogCrystalPos(t);
   if (!t.proxy) t.proxy = { hp: 1, maxhp: 1, fogTreeRef: t };

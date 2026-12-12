@@ -995,7 +995,7 @@ let showGrid = true;    // 格線開關（可用工具列按鈕切換）
 let showSolid = true;        // 不可穿透紅格的顯示開關（只影響顯示，設定本身不變）
 let showTileBox = true;      // 🟧 橘框（素材碰撞方框）自己的顯示開關：跟紅格分開，才選得清楚是紅格還是橘框
 // ---- 🎯 出入口微調：點出入口選取，方向鍵移動位置、[ ] 調判定範圍（存在 portal 的 ox、oy、radius；沒調過就不寫，跟原本一樣）----
-const PORTAL_RADIUS_DEFAULT = 52;   // 遊戲預設的判定範圍（js/game.js 的 PORTAL_RADIUS）
+const PORTAL_RADIUS_DEFAULT = 52;   // 遊戲預設的判定範圍（js/portals.js 的 PORTAL_RADIUS）
 const PORTAL_NUDGE_LIMIT = 200;     // 位移最多幾像素
 let portalNudgeKey = null;          // 選中的出入口（'c,r'）
 const portalNudgeTarget = m => portalNudgeKey ? (m.portals || []).find(p => p.c + ',' + p.r === portalNudgeKey) || null : null;
@@ -1020,7 +1020,7 @@ function setPortalNudge(p, patch) {
   saveMaps(); draw(); portalNudgeStatus(p);
 }
 // ---- 🦶 落地點：從別的出入口（別張地圖、同地圖傳送點）來到這個出入口時，溫特站的位置 ----
-//   存在 portal 的 land＝[往右, 往下]（從出入口中心算起的像素；沒設＝照舊自動找門前的空位，js/game.js 的 placePlayerNearPortal）
+//   存在 portal 的 land＝[往右, 往下]（從出入口中心算起的像素；沒設＝照舊自動找門前的空位，js/portals.js 的 placePlayerNearPortal）
 //   同一張地圖的傳送點（有 at）：land 是「傳送過去站在哪」，從送到的那格（at）中心算起
 const PORTAL_LAND_LIMIT = 400;        // 落地點離出入口最多幾像素
 const PORTAL_LAND_DEFAULT = [0, 40];  // 還沒設時，從「出入口下面一格」開始調（遊戲自動找位置時也是優先站在門前）
@@ -1044,7 +1044,7 @@ function togglePortalLandMode() {
   portalLandMode = !portalLandMode; draw();
   setStatus(portalLandMode ? '🦶 調落地點：方向鍵移動、點地圖直接指定溫特從別處來到這個出入口時站的位置（Delete 改回自動）' : '🎯 調出入口本身：方向鍵移動、[ ] 調範圍', '#9fe0ff');
 }
-// 🔒 鎖住的出入口：存在 portal 的 locked、lockText（遊戲：js/game.js 的 enterPortal 只讓溫特說話、不換地圖）
+// 🔒 鎖住的出入口：存在 portal 的 locked、lockText（遊戲：js/portals.js 的 enterPortal 只讓溫特說話、不換地圖）
 function setPortalLock(p, patch) {
   pushUndo();
   if ('locked' in patch) { if (patch.locked) p.locked = true; else { delete p.locked; delete p.lockText; } }

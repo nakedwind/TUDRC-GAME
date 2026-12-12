@@ -145,7 +145,7 @@ function mrtStampHole(s) {
   const lock = mrtLockOf(s);
   return lock && lock.open ? cfg.hole : null;
 }
-// 捷運入口裡面的出入口：走進去播下樓梯的腳步聲（js/game.js 的 enterPortal）
+// 捷運入口裡面的出入口：走進去播下樓梯的腳步聲（js/portals.js 的 enterPortal）
 const MRT_STAIR_TILES = ['tile_mrt_exit_2', 'tile_mrt_exit_2_sealed', 'tile_mwgdrgpy', 'tile_mwgnngo0'];   // 後兩個是池核版
 function mrtStairPortal(pt) {
   return !!MAP && (MAP.stamps || []).some(s => {
@@ -154,7 +154,7 @@ function mrtStairPortal(pt) {
     return pt.c >= s.c && pt.c < s.c + mapTileW(t) && pt.r >= s.r && pt.r < s.r + mapTileH(t);
   });
 }
-// 封鎖中的入口裡面的出入口不作用（js/game.js 的 portalNearPlayer）
+// 封鎖中的入口裡面的出入口不作用（js/portals.js 的 portalNearPlayer）
 function mrtPortalBlocked(pt) {
   return (G && G.mrtLocks || []).some(l => !l.open && l.cfg.kind === 'exit' && pt.c >= l.c0 && pt.c <= l.c1 && pt.r >= l.r0 && pt.r <= l.r1);
 }

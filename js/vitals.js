@@ -305,7 +305,7 @@ function updateAshSoothe(dt) {
 // 疏導中的亞許：不要自己走開（js/sentry.js 的 updateWanderer 先問這裡）
 const ashBusy = npc => !!(ashJob && npc && npc.id === VITALS.ash);
 
-// ---- 對話框的按鈕（game.js 的 openDialogue 呼叫）----
+// ---- 對話框的按鈕（dialogue.js 的 openDialogue 呼叫）----
 function onDialogueOpenedVitals(actor) {
   const hosp = document.getElementById('dialogueHospital'), ash = document.getElementById('dialogueAshSoothe');
   if (hosp) hosp.classList.toggle('hidden', !canSendToHospital(actor));

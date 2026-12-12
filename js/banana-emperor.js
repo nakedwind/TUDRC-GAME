@@ -527,7 +527,7 @@ function beApplyDebuff(a, id) {
   flash(D.name, a.x, a.y - 58, beHex(col), .8);
   for (let i = 0; i < 8; i++) G.effects.push({ particle: true, x: a.x + (Math.random() - .5) * 26, y: a.y - 40 - Math.random() * 20, vx: (Math.random() - .5) * 16, vy: 40 + Math.random() * 30, r: 1.5 + Math.random() * 1.5, life: .7, life0: .7, color: beHex(col) });
 }
-// 攻擊下降的倍率（js/game.js 的 playerGun、js/sentry.js 的 sentryDamageMul 呼叫）
+// 攻擊下降的倍率（js/player-attack.js 的 playerGun、js/sentry.js 的 sentryDamageMul 呼叫）
 function bananaDebuffAtk(a) { return a && a.beDebuff && a.beDebuff.atk > 0 ? BANANA_EMPEROR.debuffs.atk.mul : 1; }
 // 香蕉皮雨：幾個瞄準我方站的地方，其他落在他身邊；落點先出現影子
 function bePeelRain(e, foe) {
