@@ -3035,10 +3035,14 @@ function showStart() {
   if (StoryScene.active()) { const sc = StoryScene.config() || {}; showOverlay(sc.title || MAP.name, (sc.subtitle ? sc.subtitle + '。<br>' : '') + '按 <b>Space／Enter</b> 或點擊畫面推進對話。', '觀看回憶'); return; }
   if (MAP_SAFE) {   // 安全場景（基地）：沒有怪物、沒有黑幕，純走動看場景
     showOverlay((MAP && MAP.name) || '安全區域',
-      '這裡是<b>安全區域</b>：<b>沒有怪物</b>，燈也全開著（<b>沒有黑幕</b>）。<br>用 <b>WASD／方向鍵</b>走動（<b>Shift</b> 衝刺），靠近 NPC 或哨兵按 <b>Space</b> 可以對話。<br>想回去防守，按上方的<b>地圖選單</b>換一張地圖。',
+      '這裡是<b>安全區域</b>：<b>沒有怪物</b>，燈也全開著（<b>沒有黑幕</b>）。<br>用 <b>WASD／方向鍵</b>走動（<b>Shift</b> 衝刺），靠近 NPC 或哨兵按 <b>Space</b> 可以對話。',
       '進入');
     return;
   }
+  showTitleScreen();
+}
+// 開頁面時的標題畫面（緊急簡報）：不管上次停在哪張地圖（js/resume-map.js），開頁面都先看到這個
+function showTitleScreen() {
   showOverlay('台北地下災害應變中心 · 塔防原型',
     '後室<b>一片漆黑</b>——只有營地和你身上的燈是亮的。<br><b>哨兵已在基地待命</b>：點擊哨兵可下指令（巡邏／指派位置／疏導）。<br>異質體會成群出現在<b>不同的黑暗角落</b>並四處遊蕩；進入感知範圍後會優先追擊哨兵，若被建築擋住就會先破壞建築。<br>放置<b>探照燈</b>與防禦設施控制戰場，在哨兵<b>暴走</b>前記得<b>疏導</b>。破壞所有異質核心並清除異質體即可控制 Y 區。<br>戰鬥中按 <b>P</b> 可以暫停。',
     '開始防禦');
@@ -3103,11 +3107,12 @@ function lose(reason, cause) {
   }
   G.over = true; G.running = false; G.phase = 'lost'; setPaused(false); sfx('lose'); loseOverlay(reason, cause);
 }
-ovBtn.addEventListener('click', () => { if (typeof onOverlayButton === 'function' && onOverlayButton()) return; begin(); });   // 打贏任務＝返回應變中心（js/missions.js）
+ovBtn.addEventListener('click', () => { if (typeof openContinuePicker === 'function' && openContinuePicker()) return; if (typeof onOverlayButton === 'function' && onOverlayButton()) return; begin(); });   // 開始畫面的「繼續遊戲」＝打開存檔頁讓玩家選要讀哪個進度（js/save.js）   // 打贏任務＝返回應變中心（js/missions.js）
 
 // （開始畫面的「選擇地圖」選單已拿掉 2026-12-12：要換地圖請用作戰桌，或地圖編輯器的 ▶ 預覽遊戲）
 
 // ---- 啟動遊戲 ----
+if (!PREVIEW && typeof resumeLastMap === 'function') resumeLastMap();   // 換到上次玩到的地圖（js/resume-map.js），不然開頁面一律是第一張（測試地圖）
 newGame(); renderBuildBar();
 if (PREVIEW) {                 // 從地圖編輯器來的預覽：直接進場，標題列標示是預覽
   const note = document.querySelector('.header-note');
@@ -3120,7 +3125,7 @@ if (PREVIEW) {                 // 從地圖編輯器來的預覽：直接進場�
     saveEquipment = () => {};
   }
   begin();
-} else showStart();
+} else if (StoryScene.active()) showStart(); else showTitleScreen();
 requestAnimationFrame(loop);
 
 // 特效的移動與壽命；劇情播放器也會呼叫（js/story-scene.js）

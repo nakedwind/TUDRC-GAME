@@ -4067,3 +4067,12 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
   left: 50%; top: auto; bottom: 0; width: auto; height: auto; max-width: none;
   transform: translateX(-50%); image-rendering: pixelated; pointer-events: none;
 }
+
+/* 開始畫面「繼續遊戲」打開的存檔頁（選進度模式，js/save.js 的 openContinuePicker）：只留讀取 */
+#settingsMenu.continue-pick .settings-nav,
+#settingsMenu.continue-pick .save-actions,
+#settingsMenu.continue-pick #exitTestMode,
+#settingsMenu.continue-pick .save-overview .set-hint,
+#settingsMenu.continue-pick [data-slot-action="save"] { display: none !important; }
+#settingsMenu .save-slot-auto { border-color: rgba(143,211,255,.55); background: rgba(62,142,208,.12); }
+#settingsMenu.continue-pick .settings-body.settings-layout { grid-template-columns: minmax(0,1fr); }   /* 左邊分頁藏起來了：內容佔滿整個寬度 */
