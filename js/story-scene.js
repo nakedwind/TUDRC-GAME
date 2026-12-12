@@ -145,6 +145,7 @@ const StoryScene = (() => {
   const box = () => el('dialogueBox');
   function showBox(on) {
     box().classList.toggle('hidden', !on);
+    if (on && typeof hideDialogueOptions === 'function') hideDialogueOptions();   // 收掉上一個對話留下的送禮、開發工坊…按鈕（js/game.js）
     if (on) { el('dialogueText').classList.remove('line-in'); void el('dialogueText').offsetWidth; el('dialogueText').classList.add('line-in'); }
   }
   function setSpeaker(beat) {   // 頭像用說話者的正面圖；旁白（沒有 speaker）不放頭像

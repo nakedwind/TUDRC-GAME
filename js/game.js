@@ -273,6 +273,12 @@ function updateDialogueOptions() {
   dialogueBox.classList.toggle('has-options', shown > 0);
   if (dialogueOptions) dialogueOptions.classList.toggle('two-col', shown >= 4);   // 選項有 4 個以上（例如隊友的送禮／穿搭／資訊／吃飯、諾亞）：分成左右兩排，4 個就是上下各兩顆（css/style.css 的 .dialogue-options.two-col）
 }
+// 把右邊選項欄的按鈕全部收起來（回憶劇情借用這個對話框時用：不然上一個說話的人的送禮、開發工坊…按鈕會留在劇情裡）
+function hideDialogueOptions() {
+  if (!dialogueOptions) return;
+  for (const b of dialogueOptions.children) b.classList.add('hidden');
+  updateDialogueOptions();
+}
 if (dialogueOptions) new MutationObserver(updateDialogueOptions).observe(dialogueOptions, { subtree: true, attributes: true, attributeFilter: ['class'] });
 let dialogueTypeTimer = null;
 
