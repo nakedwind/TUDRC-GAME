@@ -25,6 +25,7 @@
 - **版本號（`?v=`）不用再手動改**（架構整理階段 2 起）：HTML 的 `<script src>`、`<link href>` 不寫 `?v=`，改了 js 或 css 不用動任何 HTML。
   本機伺服器（`tools/editor-server.py`）會叫瀏覽器不要用舊檔；網路版由 GitHub 自動發佈（`.github/workflows/pages.yml`）時，`tools/stamp-versions.py` 會自動幫每個檔案加上指紋。
   新增 js、css 時照樣寫 `<script src="js/xxx.js">` 就好，**不要加 `?v=`**。想確認有沒有人又加回去：`python tools/stamp-versions.py --check`。
+- **新增 js 要放對位置**（架構整理階段 3 起）：`塔防原型.html` 最後一個檔案是 `js/boot.js`（開始遊戲），新檔案一律放在它前面；放在哪一層照 `docs/系統地圖.md` 的「程式分層」。開機時要多做的事寫進 `js/boot.js`，不要寫在 `js/game.js` 最後面。
 - 不要自己 commit 或 push，nakedwind 和 Zk 都用 Fork 自己 commit。（Js 和之後新加入的人照「多人協作規則」的 PR 流程，由 Claude 在自己的分支 commit、push、發 PR。）
   - **nakedwind 例外**（這台電腦的 `git config user.name` 是 nakedwind）：nakedwind 說「推」時，不用再問、不用提醒上面這條，
     直接 commit 目前所有變更 → 拉遠端（`git pull --no-rebase`）合併 → 有衝突自己解好（如果是舊分支帶來的 `?v=` 版本號衝突：HTML 已經不寫版本號，衝突裡的 `?v=` 拿掉就好）→ push。

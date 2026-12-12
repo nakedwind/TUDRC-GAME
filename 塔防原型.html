@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+<!-- ===== 最先載入（比 0. 載入畫面還早）：只放「一定要在所有程式之前做」的事，原因寫在每一行後面；其他檔案不要放這裡（docs/系統地圖.md「程式分層」） ===== -->
 <script src="data/asset-moves.js"></script><script src="js/asset-moves.js"></script>   <!-- 素材搬家：瀏覽器暫存裡的舊路徑換成新路徑（必須最先載入） -->
 <script src="data/story-scenes.js"></script>   <!-- 劇情（🎬 劇情編輯器）：要先載入，下面才知道哪些地圖是回憶劇情 -->
 <script>
@@ -9,19 +10,6 @@
     try { const id = JSON.parse(localStorage.getItem('tudrc_map_preview_v1') || 'null')?.map?.id; window.STORY_PREVIEW = Object.values(STORY_SCENES).some(s => s.map === id); } catch (_) {}
   }
 </script>
-<script src="js/story-route.js"></script>   <!-- 劇情找路（劇情編輯器也用同一份） -->
-<script src="js/story-walk.js"></script>   <!-- 劇情的自由行動、手電筒（js/story-scene.js 用；要在它前面） -->
-<script src="js/story-fx.js"></script>   <!-- 劇情的湖面閃爍、黑霧（js/story-scene.js 用；要在它前面） -->
-<script src="js/map-miasma.js"></script>   <!-- 地圖設定「整張地圖飄黑霧」：用 story-fx.js 的黑霧畫法 -->
-<script src="js/story-ambient.js"></script>   <!-- 劇情的循環音效、冒蒸氣、換物件圖（js/story-scene.js、js/maploader.js 用；要在它們前面） -->
-<script src="data/story-filters.js"></script>   <!-- 回憶濾鏡的顏色和效果（🎬 劇情編輯器「🎞️ 濾鏡」分頁調） -->
-<script src="js/story-filter-look.js"></script>   <!-- 回憶濾鏡的畫法（跟劇情編輯器預覽共用） -->
-<script src="js/story-drift.js"></script>
-<script src="js/story-warp.js"></script>   <!-- 劇情的畫面扭曲（流動紋路＋波浪＋晃動；js/story-scene.js 用；要在它前面） -->   <!-- 劇情的漂流畫面（灰色漩渦；js/story-scene.js 用；要在它前面） -->
-<script src="js/story-scene.js"></script>
-<script src="data/story-kai.js"></script>   <!-- 回憶劇情（改）（🎬 劇情編輯器（改）） -->
-<script src="js/story-kai-fx.js"></script>   <!-- 回憶劇情（改）的特效 -->
-<script src="js/story-kai.js"></script>   <!-- 回憶劇情（改）的播放器：要在 story-scene.js 後面、maploader.js 前面 -->
 <link rel="stylesheet" href="css/story-scene.css">
 <link rel="stylesheet" href="css/story-kai.css">
 <link rel="stylesheet" href="css/memory-doors.css">
@@ -341,6 +329,20 @@
   <script src="data/surface-tags.js"></script>   <!-- 素材的牆／地板標記（🧱 牆地板編輯器匯出） -->
   <script src="js/surface-tags.js"></script>   <!-- 牆／地板標記：讀標記（含編輯器還沒存的修改） -->
   <script src="js/map-levels.js"></script>   <!-- 地圖的樓層資料規則（地圖編輯器共用） -->
+  <!-- 劇情播放器（回憶劇情、改版劇情、劇情特效）：架構整理階段 3 從 <head> 搬來；只用到自己，js/maploader.js 和後面的檔案會用到 -->
+  <script src="js/story-route.js"></script>   <!-- 劇情找路（劇情編輯器也用同一份） -->
+  <script src="js/story-walk.js"></script>   <!-- 劇情的自由行動、手電筒（js/story-scene.js 用；要在它前面） -->
+  <script src="js/story-fx.js"></script>   <!-- 劇情的湖面閃爍、黑霧（js/story-scene.js 用；要在它前面） -->
+  <script src="js/map-miasma.js"></script>   <!-- 地圖設定「整張地圖飄黑霧」：用 story-fx.js 的黑霧畫法 -->
+  <script src="js/story-ambient.js"></script>   <!-- 劇情的循環音效、冒蒸氣、換物件圖（js/story-scene.js、js/maploader.js 用；要在它們前面） -->
+  <script src="data/story-filters.js"></script>   <!-- 回憶濾鏡的顏色和效果（🎬 劇情編輯器「🎞️ 濾鏡」分頁調） -->
+  <script src="js/story-filter-look.js"></script>   <!-- 回憶濾鏡的畫法（跟劇情編輯器預覽共用） -->
+  <script src="js/story-drift.js"></script>
+  <script src="js/story-warp.js"></script>   <!-- 劇情的畫面扭曲（流動紋路＋波浪＋晃動；js/story-scene.js 用；要在它前面） -->   <!-- 劇情的漂流畫面（灰色漩渦；js/story-scene.js 用；要在它前面） -->
+  <script src="js/story-scene.js"></script>
+  <script src="data/story-kai.js"></script>   <!-- 回憶劇情（改）（🎬 劇情編輯器（改）） -->
+  <script src="js/story-kai-fx.js"></script>   <!-- 回憶劇情（改）的特效 -->
+  <script src="js/story-kai.js"></script>   <!-- 回憶劇情（改）的播放器：要在 story-scene.js 後面、maploader.js 前面 -->
   <script src="js/maploader.js"></script>    <!-- 6. 把編輯器地圖接進遊戲 -->
   <script src="js/kelp-sway.js"></script>    <!-- 水草微微晃動（地圖上擺的水草物件圖） -->
   <script src="js/tile-anim.js"></script>    <!-- 會動的物件圖（素材寫了 anim，例如小屋廚房的火爐） -->
@@ -508,7 +510,8 @@
   <script src="js/boss-core-link.js"></script>   <!-- BOSS 守護的核心：BOSS 活著打不破、核心護盾、核心血越低 BOSS 越脆（在各 BOSS 之後、game.js 之前） -->
   <script src="js/portrait-bust.js"></script> <!-- 對話框的胸像立繪（應變中心） -->
   <script src="js/resume-map.js"></script>   <!-- 記住上次玩到哪張地圖，開頁面直接載那張（要在 game.js 之前） -->
-  <script src="js/game.js"></script>         <!-- 10. 遊戲主邏輯（啟動遊戲，必須最後） -->
+  <script src="js/game.js"></script>         <!-- 10. 遊戲主邏輯：主迴圈、狀態、HUD（開機在最後面的 js/boot.js） -->
+  <!-- 11. 介面與附加功能：T-Pad、電腦小遊戲、結局、教學…（可以用到 game.js 和前面所有檔案；新增的這類檔案放在 js/boot.js 前面） -->
   <script src="js/leader-skills.js"></script>   <!-- 艾德林帶隊：範圍補血疏導、隊長的補給（兵分兩路） -->
   <script src="js/dialogue-click.js"></script>   <!-- 對話框：點畫面任何地方都能換下一句 -->
   <script src="js/core-clear.js"></script>   <!-- 核心全破：異質鑰匙、結算、留下來清場、徹底控制 -->
@@ -555,5 +558,6 @@
   <script src="js/base-minimap.js"></script>   <!-- 基地右下角小地圖：目前樓層＋溫特位置；按鈕打開 T-Pad 地圖、收起（必須在 tpad-map.js、tpad.js 之後） -->
   <script>document.write('<script src="data/squad-layout.js?t=' + Date.now() + '"><\/script>');</script>   <!-- Y102隊員頁的版面（Y102隊員裝備／技能編輯器匯出） -->
   <script src="js/squad-page.js"></script>   <!-- T-Pad「Y102隊員」頁：技能樹頁、裝備頁（必須在 tpad.js 之後） -->
+  <script src="js/boot.js"></script>         <!-- 12. 開機：所有程式都載入好才開始遊戲（必須最後，新檔案一律放在它前面） -->
 </body>
 </html>
