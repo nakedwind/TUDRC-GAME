@@ -45,7 +45,6 @@ const PCD_TRACK_FALLBACK = [
   'soft-piano.mp3',
   'soft-piano02.mp3',
   'spring-day.mp3',
-  'spring-sunshine.mp3',
   'sunset-piano-music.mp3',
   'wiggle-until-you-giggle.mp3',
 ];
