@@ -4,8 +4,9 @@
 //  ・區域、台詞、作戰桌位置都在 data/missions.js。進度存在瀏覽器（localStorage）。
 // ============================================================
 const MISSION_STORE = 'tudrc_missions_v1';
-const missionState = { cleared: [], briefed: [], reached: [], bossBounty: [], fundedMaps: [], zonePaid: [], bossDown: [], zoneReward: [] };   // zoneReward：控制了、還沒領的區域控制獎勵（控制幾次就有幾筆；'all'＝最後一區（台北車站大廳）的過關獎勵），回應變中心由通訊員發放   // bossDown：打倒過的 BOSS（例如人面蝶后打倒後，B56 不再出現預兆影子）   // zonePaid：領過控制獎勵的區域（'all'＝最後一區的過關獎勵；獎勵每次都給）   // 已控制的區域、亞許已經報告過的任務、進去過的區域、討伐了還沒領特別獎金的 BOSS（打倒幾次就有幾筆）、給過作戰經費的非任務戰鬥地圖
-try { const saved = JSON.parse(localStorage.getItem(MISSION_STORE) || '{}'); for (const k of ['cleared', 'briefed', 'reached', 'bossBounty', 'fundedMaps', 'zonePaid', 'bossDown', 'zoneReward']) if (Array.isArray(saved[k])) missionState[k] = saved[k].filter(id => typeof id === 'string'); } catch (_) {}
+const missionState = { cleared: [], briefed: [], reached: [], bossBounty: [], fundedMaps: [], zonePaid: [], bossDown: [], zoneReward: [], opened: [] };   // opened：改規則前就開放的區域（舊存檔保留，見下面 missionOpen）   // zoneReward：控制了、還沒領的區域控制獎勵（控制幾次就有幾筆；'all'＝最後一區（台北車站大廳）的過關獎勵），回應變中心由通訊員發放   // bossDown：打倒過的 BOSS（例如人面蝶后打倒後，B56 不再出現預兆影子）   // zonePaid：領過控制獎勵的區域（'all'＝最後一區的過關獎勵；獎勵每次都給）   // 已控制的區域、亞許已經報告過的任務、進去過的區域、討伐了還沒領特別獎金的 BOSS（打倒幾次就有幾筆）、給過作戰經費的非任務戰鬥地圖
+let missionOpenedMigrate = false;   // 舊存檔還沒有 opened：等 MISSIONS 準備好後，把照舊規則已經開放的區域記進去（下面 missionOpen 那段）
+try { const saved = JSON.parse(localStorage.getItem(MISSION_STORE) || '{}'); for (const k of ['cleared', 'briefed', 'reached', 'bossBounty', 'fundedMaps', 'zonePaid', 'bossDown', 'zoneReward', 'opened']) if (Array.isArray(saved[k])) missionState[k] = saved[k].filter(id => typeof id === 'string'); missionOpenedMigrate = !Array.isArray(saved.opened); } catch (_) {}
 function saveMissions() { try { localStorage.setItem(MISSION_STORE, JSON.stringify(missionState)); } catch (_) {} }
 // 打倒過的 BOSS：一般模式記進存檔；測試模式只記到重新整理頁面為止（不改到存檔）
 const bossDownTest = new Set();
@@ -23,11 +24,24 @@ const missionOfMap = mapId => MISSIONS.find(m => sameMapId(m.map, mapId)) || nul
 // 後面的區域已經控制了，前面的也算（舊存檔：後來才在前面插進新的區域，例如新手區 Y25區入口）
 //   只看「前面只有一區」的：前面有兩條路的（例如池核＝Y25 或 R89），打完它不代表兩條路都走過
 const missionCleared = m => missionState.cleared.includes(m.id) || MISSIONS.some(x => x.after.length === 1 && x.after[0] === m.id && missionCleared(x));
-// 開放了沒：已經進去過（戰敗回來才能再出發、或從捷運搭過去），或前面連過來的區域「任一個」控制了
+// 開放了沒：已經進去過（戰敗回來才能再出發、或從捷運搭過去），或前面連過來的區域「任一個」打通了
+//   打通＝前一區有封鎖的捷運入口通往這一區的話，要用異質鑰匙「解封入口」才算（打破全部核心只算控制，不會自動開放下一區，
+//   不然異質鑰匙就沒用了；判斷在 js/mrt-locks.js 的 mrtGateOpenTo）；前一區沒有這種入口，照舊：控制了就開放
 //   locked: true＝路線圖上單獨的點，還沒決定怎麼解鎖；after 是空的＝一開始就開放（新手區）
+//   opened＝改成這個規則之前就已經開放的區域（舊存檔不會倒退回鎖住）
 //   測試模式（開始畫面的 🧪）：全部區域都算開放，方便直接測任何一張地圖
-const missionOpen = m => !!window.TEST_MODE || missionState.reached.includes(m.id) ||
-  (!m.locked && (!m.after.length || m.after.some(id => missionCleared(missionById(id) || { id }))));
+const missionPathOpen = (a, m) => {
+  const gate = typeof mrtGateOpenTo === 'function' && a.map && m.map ? mrtGateOpenTo(a.map, m.map) : null;
+  return gate === null ? missionCleared(a) : gate;
+};
+const missionOpen = m => !!window.TEST_MODE || missionState.reached.includes(m.id) || missionState.opened.includes(m.id) ||
+  (!m.locked && m.map && typeof mrtAnyGateOpenTo === 'function' && mrtAnyGateOpenTo(m.map)) ||
+  (!m.locked && (!m.after.length || m.after.some(id => { const a = missionById(id); return a ? missionPathOpen(a, m) : missionCleared({ id }); })));
+// 舊存檔：照舊規則（前一區控制了就開放）已經開放的區域記進 opened，之後一直開著
+if (missionOpenedMigrate) {
+  missionState.opened = MISSIONS.filter(m => !m.locked && m.after.length && m.after.some(id => missionCleared(missionById(id) || { id }))).map(m => m.id);
+  saveMissions();
+}
 // 顯示用的名字：hidden 的區域鎖著時顯示「？？？」
 const missionName = m => m.hidden && missionStatus(m) === 'locked' ? '？？？' : m.name;
 // 進入戰鬥（game.js 的 begin 呼叫）：開始畫面的地圖選單可以跳過前面的區域直接進來，記下來之後作戰桌才選得到
@@ -403,10 +417,12 @@ function missionWinOverlay() {
   const waiting = !full && !isFinal && !window.TEST_MODE && typeof REWARDS_DATA !== 'undefined' && hasReward(zoneRewardOf(m.id))
     ? '<br>🏅 把剩下的異質體清光（徹底控制），才會有<b>控制獎勵</b>。' : '';
   const next = nextMission();
+  const sealedNext = typeof mrtSealedNextMissions === 'function' && !window.TEST_MODE ? mrtSealedNextMissions(m.map) : [];   // 還封著、通往還沒開放的區域的入口（js/mrt-locks.js）
   showOverlay('✅ ' + m.name + ' 已控制',
     (first ? '所有異質核心已清除！' : '再次打破了這一區的異質核心！') + '異質結晶已儲存，可用於哨兵培養。' +
     waiting +
-    (first && next ? '<br>新區域開放：<b>' + next.name + '</b>' : ''), '返回應變中心');
+    (first && next && !sealedNext.length ? '<br>新區域開放：<b>' + next.name + '</b>' : '') +
+    (sealedNext.length ? '<br>🔑 用<b>異質鑰匙</b>解封捷運入口，才能前往下一區（' + sealedNext.map(missionName).join('、') + '）。' : ''), '返回應變中心');
   return true;
 }
 // 留下來把異質體清光（徹底控制）：給區域控制獎勵，回傳要寫在「已徹底控制」結算畫面的文字（js/core-clear.js 的 markFullControl 呼叫）
