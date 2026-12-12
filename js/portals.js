@@ -49,7 +49,7 @@ function portalNearPlayer() {
 function portalLockedSay(pt) {
   const [x, y] = portalXY(pt);
   sfxAt('lockedDoor', x, y, .35, 'locked-door');
-  if (typeof winterSay === 'function' && winterSay(pt.lockText || (typeof lockedDoorText === 'function' ? lockedDoorText() : '……'))) return;
+  if (typeof winterSay === 'function' && winterSay(pt.lockText || (lockedDoorText()))) return;
   flash('鎖住了', x, y - 30, '#ffcf89', 1.8);   // 沒有對話框（不應該發生）：至少飄字
 }
 function portalTargetName(pt) { const i = mapIndexById(pt.back && typeof portalDestination === 'function' ? portalDestination(pt).to : pt.to), list = mapList(); return (i >= 0 && list[i] && list[i].name) || '另一張地圖'; }
@@ -84,7 +84,7 @@ function holdPickupTick(dt) {
   if ((holdPickupT -= dt) > 0) return;
   holdPickupT = HOLD_PICKUP.every;   // 旁邊沒東西也一直檢查：按著走過去就會撿起來
   if (pickShardsNearPlayer()) {}   // 異質碎片（js/ore.js）
-  else if (typeof pickupPropNearPlayer === 'function' && pickupPropNearPlayer()) useStoragePropNearPlayer(isPickupProp);   // 地上的道具（js/storage-lockers.js）
+  else if (pickupPropNearPlayer()) useStoragePropNearPlayer(isPickupProp);   // 地上的道具（js/storage-lockers.js）
 }
 // ---- 逃生樓梯：溫特走到樓梯盡頭（出入口那一格）就自動上／下樓（黑幕淡入淡出），不用再按空白鍵 ----
 // 只有樓梯（render.js 的 stairPortalDir 認得的）會自動；門、電梯照舊按空白鍵

@@ -33,7 +33,7 @@ function dialogueProfile(actor) {
 }
 function interactionNearPlayer() {
   const p = G && G.player; if (!p || p.sitting) return null;
-  let best = null, bestDistance = NPC_TALK.radius * (typeof equipTalkReach === 'function' ? equipTalkReach() : 1);   // 無線電：戰鬥中疏導距離變遠
+  let best = null, bestDistance = NPC_TALK.radius * (equipTalkReach());   // 無線電：戰鬥中疏導距離變遠
   const actors = [...(G.npcs || []), ...(G.towers || [])];
   for (const actor of actors) {
     if (actor.kind === 'tower' && (actor.hp <= 0 || actor.eatenBy)) continue;   // 被虱目魚小子吃掉的不能互動
@@ -46,7 +46,7 @@ function interactionNearPlayer() {
 function urgentSootheTarget() {
   const p = G && G.player; if (!p || p.sitting || MAP_SAFE) return null;
   const warnAt = typeof BERSERK_FX !== 'undefined' ? BERSERK_FX.warnAt : 70;
-  let best = null, bestDistance = NPC_TALK.radius * (typeof equipTalkReach === 'function' ? equipTalkReach() : 1);
+  let best = null, bestDistance = NPC_TALK.radius * (equipTalkReach());
   for (const t of G.towers || []) {
     if (t.hp <= 0 || !(t.berserk || (t.taint || 0) >= warnAt)) continue;
     const distance = Math.hypot(t.x - p.x, t.y - p.y);
@@ -160,8 +160,8 @@ const hasSpecialTalk = actor => ['firstTalk', 'talk', 'chat'].some(k => (dialogu
 const fieldTalkBlocked = actor => !MAP_SAFE && (actor.kind === 'tower' || actor.id === 'ball');
 function canTalk(actor) {   // 有沒有可以說的台詞（沒有就不顯示「與○○對話」、選單也沒有「對話」）
   if (!actor || fieldTalkBlocked(actor)) return false;   // 戰鬥中的隊員與球球不對話；保留疏導、急救與跟隨指令。
-  if (typeof missionBriefReady === 'function' && missionBriefReady(actor)) return true;
-  if (typeof mealInviteOffered === 'function' && mealInviteOffered(actor)) return true;   // 基地裡可以邀請一起去吃飯：沒台詞也能打開對話框選「一起去吃飯」（js/meal-invite.js）
+  if (missionBriefReady(actor)) return true;
+  if (mealInviteOffered(actor)) return true;   // 基地裡可以邀請一起去吃飯：沒台詞也能打開對話框選「一起去吃飯」（js/meal-invite.js）
   return hasSpecialTalk(actor) || (dialogueLines(dialogueKey(actor), talkKeyOf(actor)) || []).length > 0;
 }
 function openDialogue(actor) {
@@ -169,11 +169,11 @@ function openDialogue(actor) {
   if (actor.berserk) { flash('無法對話', actor.x, actor.y - 32, '#ff8f8f'); sfx('error'); return; }
   // 住院中的隊員（躺在醫院病床上休養）：不能聊天，只告訴玩家還要幾分鐘出院（js/vitals.js）
   // 通訊員也一樣：他住院時改由諾亞代為報告任務（js/missions.js 的 isBriefStandIn）
-  if (actor.kind === 'tower' && typeof isHospitalized === 'function' && isHospitalized(actor.type)) { openHospitalDialogue(actor); return; }
+  if (actor.kind === 'tower' && isHospitalized(actor.type)) { openHospitalDialogue(actor); return; }
   const key = dialogueKey(actor), profile = dialogueProfile(actor);
   let lines = (missionDialogueLines(actor))   // 通訊員有新任務要報告（js/missions.js）
     || (hasSpecialTalk(actor) ? specialTalkLines(actor) : [pickDialogueLine(key, talkKeyOf(actor))].filter(Boolean));   // 第一次見面／平常說話／偶爾閒聊（例如塔納），或「找他說話（基地）」：每次隨機抽一句
-  if ((!lines || !lines.length) && typeof mealInviteOffered === 'function' && mealInviteOffered(actor)) lines = ['……'];   // 沒台詞、但可以邀請吃飯：照樣打開對話框（說「……」），右邊有「一起去吃飯」
+  if ((!lines || !lines.length) && mealInviteOffered(actor)) lines = ['……'];   // 沒台詞、但可以邀請吃飯：照樣打開對話框（說「……」），右邊有「一起去吃飯」
   if (!lines || !lines.length) return;   // 這一格沒填：不說話
   achieveRemember('talked', key, 'talkedAll');   // 成就：跟每一位角色說過話
   if (key === 'ball' && typeof addStat === 'function') addStat('ballInteracts');   // 成就：跟球球互動（說話）

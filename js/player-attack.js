@@ -35,7 +35,7 @@ function colynStabStep(t, spec, swing) {
     foe.hp -= dmg;
     swing.lungeAt = swing.age;   // 劍往前刺的動畫（js/render.js 的 drawColynSword）
     const a = Math.atan2(foe.y - t.y, foe.x - t.x);
-    if (typeof mfxOn === 'function' && mfxOn('stab')) colynStabV2(t.x + Math.cos(a) * 10, t.y - 8 + Math.sin(a) * 8, foe.x + Math.cos(a) * 8, foe.y - 6, col, swing.stabIdx === swing.stabs.length);   // V2：細長劍光、刀尖閃光、往前噴的火花（js/misc-fx-v2.js）
+    if (mfxOn('stab')) colynStabV2(t.x + Math.cos(a) * 10, t.y - 8 + Math.sin(a) * 8, foe.x + Math.cos(a) * 8, foe.y - 6, col, swing.stabIdx === swing.stabs.length);   // V2：細長劍光、刀尖閃光、往前噴的火花（js/misc-fx-v2.js）
     else {
     G.effects.push({ bullet: true, stab: true, x1: t.x + Math.cos(a) * 10, y1: t.y - 8 + Math.sin(a) * 8, x2: foe.x + Math.cos(a) * 8, y2: foe.y - 6, life: .12, life0: .12, color: col });   // 刺擊的劍光
     G.effects.push({ ring: true, x: foe.x, y: foe.y, r: 3, r2: 14, life: .16, life0: .16, color: col });
@@ -63,8 +63,8 @@ const LEADER_GUN = { aggro: 0.8 };
 function playerGun() {
   const s = PLAYER_CHARACTER !== 'winter' && TYPES[PLAYER_CHARACTER];
   const weak = bananaDebuffAtk(G && G.player);   // 金蕉大王紅色魔法陣：攻擊下降（js/banana-emperor.js）
-  const glove = typeof equipAtkMul === 'function' ? equipAtkMul() : 1;   // 戰術手套：攻擊力加成（js/equipment.js）
-  const scope = typeof equipRangeAdd === 'function' ? equipRangeAdd() : 0;   // 戰術瞄準鏡：射程多幾格（js/equipment.js）
+  const glove = equipAtkMul();   // 戰術手套：攻擊力加成（js/equipment.js）
+  const scope = equipRangeAdd();   // 戰術瞄準鏡：射程多幾格（js/equipment.js）
   if (!s) return weak * glove === 1 && !scope ? PLAYER_ATK : { ...PLAYER_ATK, dmg: PLAYER_ATK.dmg * weak * glove, range: PLAYER_ATK.range + scope };
   const p = G && G.player, buff = k => (p && typeof sortieBuff === 'function' ? sortieBuff(p, k) : 0);
   return { ...PLAYER_ATK, dmg: s.dmg * (1 + buff('atk')) * weak, range: s.range, rate: s.rate * (1 + buff('spd')), aggro: LEADER_GUN.aggro, mag: GUIDE_GUN.mag, reloadTime: GUIDE_GUN.reloadTime, double: 0 };
@@ -161,7 +161,7 @@ function updatePlayerAttack(dt) {
   else if (p.ammo <= 0) { startReload(p); return; }   // 空彈匣→自動裝填
   const adx = aim.x - p.x, ady = aim.y - p.y, aimAng = Math.atan2(ady, adx);
   if (paint) { p.atkCd = BULLETS.paint.gap; useBullet('paint'); }   // 漆彈：跟一般子彈一樣瞄準，打中的怪物被標記（不扣血）
-  else { p.atkCd = 1 / playerGun().rate / (typeof foodRateMul === 'function' ? foodRateMul() : 1) / (typeof ringRateMul === 'function' ? ringRateMul(p) : 1); p.ammo--; }   // ringRateMul：坐泳圈射速變慢   // 烤魚片：射速變快（js/food.js）
+  else { p.atkCd = 1 / playerGun().rate / (foodRateMul()) / (ringRateMul(p)); p.ammo--; }   // ringRateMul：坐泳圈射速變慢   // 烤魚片：射速變快（js/food.js）
   p.dir = Math.abs(adx) >= Math.abs(ady) ? (adx < 0 ? 'left' : 'right') : (ady < 0 ? 'back' : 'front');
   p.gunT = 0.45; p.recoilT = 0.12; p.recoilAng = aimAng;   // 持槍姿勢（每發刷新，連射時持續舉槍）＋後座力
   ringRecoil(p, aimAng);   // 坐泳圈：開一槍往後飄一點（js/water-monsters.js）
@@ -224,7 +224,7 @@ function updatePlayerAttack(dt) {
   }
   const wild = mothWildShot(p, aimAng);   // 吸了人面蝶的混亂鱗粉：八成打偏（js/human-face-butterfly.js）
   if (wild) { best = null; endX = wild.x; endY = wild.y; }
-  if (best && typeof ringShotMiss === 'function' && ringShotMiss(p)) {   // 坐泳圈開槍：命中率下降，這一槍打偏（js/water-monsters.js）
+  if (best && ringShotMiss(p)) {   // 坐泳圈開槍：命中率下降，這一槍打偏（js/water-monsters.js）
     const off = (Math.random() < .5 ? -1 : 1) * (.12 + Math.random() * .15), L = Math.hypot(endX - p.x, endY - p.y);
     best = null; endX = p.x + Math.cos(aimAng + off) * L; endY = p.y + Math.sin(aimAng + off) * L;
     flash('偏了', endX, endY - 20, '#c6d1dd', .5);

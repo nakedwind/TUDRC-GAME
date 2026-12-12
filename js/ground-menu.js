@@ -104,7 +104,7 @@ function demolishPlayerBuilding(o) {
 }
 function renderBuildingActions(o) {
   if (!groundTarget || !o || !G.obstacles.includes(o)) { closeGroundMenu(); return; }
-  const data = typeof buildableById === 'function' ? buildableById(o.type) : null;
+  const data = buildableById(o.type);
   groundMenu.innerHTML = '<div class="gm-title">' + (data?.name || '建築') + '</div>';
   addGroundCloseButton();
   const demolish = document.createElement('button');
@@ -318,7 +318,7 @@ function applyChaosDamage(t, best, spec) {
   if (G.enemies.includes(o)) { o.hp -= dmg; enemyHitReact(o, t.x, t.y, heavy); }
   else if (G.cores.includes(o)) { o.hp -= dmg; }
   else if (o === G.player) {
-    o.hp = Math.max(0, o.hp - (typeof equipPlayerDamage === 'function' ? equipPlayerDamage(dmg) : dmg)); o.hitT = .3; G.damageVignetteT = Math.max(G.damageVignetteT, .3);
+    o.hp = Math.max(0, o.hp - (equipPlayerDamage(dmg))); o.hitT = .3; G.damageVignetteT = Math.max(G.damageVignetteT, .3);
     playPlayerHit();   // 被暴走的隊員打到
     friendlyHitReact(o, t.x, t.y, dmg, heavy, t);   // 閃紅、震退、傷害數字
     if (o.hp <= 0 && !G.over) { if (typeof addStat === 'function' && achieveNotPractice()) addStat('downedBy:' + t.type); flash('部隊長失去戰鬥能力', o.x, o.y - 58, '#ff5b6e'); lose('player', '被暴走的' + (TYPES[t.type]?.name || '隊員') + '攻擊'); }

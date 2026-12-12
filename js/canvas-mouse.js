@@ -27,7 +27,7 @@ function rcBlockerName(o) {
   if (!o) return '障礙物';
   if (o.kind === 'hangiCap') return '帽子';
   if (o.isBase) return '營地';
-  const b = o.type && typeof buildableById === 'function' && buildableById(o.type);
+  const b = o.type && buildableById(o.type);
   return (b && b.name) || '障礙物';
 }
 // 右鍵＝開選單；左鍵＝確認/放建築/拆除，點空地則開槍（按住連射，朝游標方向）

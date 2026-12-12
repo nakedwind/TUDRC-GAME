@@ -240,7 +240,7 @@ function sfxMonsterHit(e, gain, sourceId, fallback = 'monsterHit') {
     const now = performance.now();
     if (now < (e.hitSoundAt || -Infinity) + MONSTER_HIT_SOUND_CD * 1000) return;
     e.hitSoundAt = now;
-    sfxAt(e.hitSound, e.x, e.y, gain, sourceId, typeof isBossVoice === 'function' && isBossVoice(e) && (bossVoiceKey(e) || true));   // 照是哪一隻 BOSS 的嗓音   // BOSS：低沉、大聲、有回音（js/sfx.js 的 BOSS_VOICE）
+    sfxAt(e.hitSound, e.x, e.y, gain, sourceId, isBossVoice(e) && (bossVoiceKey(e) || true));   // 照是哪一隻 BOSS 的嗓音   // BOSS：低沉、大聲、有回音（js/sfx.js 的 BOSS_VOICE）
   } else sfxAt(fallback, e.x, e.y, gain, sourceId);
 }
 function playAttackSprite(kind, x, y, duration = .32, angle = 0, scale = 1) {   // scale＝放大倍數（列車撞人用 2 倍多）
@@ -340,7 +340,7 @@ function animateSentry(t, mx, my, dt) {
   t.blinkTime = -1;
   const nd = Math.abs(mx) >= Math.abs(my) ? (mx < 0 ? 'left' : 'right') : (my < 0 ? 'back' : 'front');
   const sideways = (nd === 'left' || nd === 'right') !== (t.dir === 'left' || t.dir === 'right');   // 換成另一個軸（左右 ↔ 上下）
-  const keep = typeof mealGuest === 'function' && mealGuest(t) && sideways && Math.max(Math.abs(mx), Math.abs(my)) < Math.min(Math.abs(mx), Math.abs(my)) * 1.6;   // 被邀請吃飯的人斜著走時：明顯換方向才轉身（不然左、上一直跳，看起來在閃，js/meal-invite.js）
+  const keep = mealGuest(t) && sideways && Math.max(Math.abs(mx), Math.abs(my)) < Math.min(Math.abs(mx), Math.abs(my)) * 1.6;   // 被邀請吃飯的人斜著走時：明顯換方向才轉身（不然左、上一直跳，看起來在閃，js/meal-invite.js）
   if (!keep) t.dir = nd;
   t.anim = (t.anim || 0) + dt;
 }
@@ -460,9 +460,9 @@ window.addEventListener('keydown', e => {
     const near = (G.player && !G.player.sitting) ? portalNearPlayer() : null;
     // 互動優先順序：① 拾取（異質碎片、地上的道具）→ ② 地圖物件（電梯、門、置物櫃…）
     // 隊員的疏導改成 C、急救是 F（js/equipment.js、js/shop.js），空白鍵不會再撿東西撿到一半變成疏導
-    if (typeof poolPlayerDrowning === 'function' && poolPlayerDrowning() && useSwimRingNearPlayer()) {}   // 溺水中：空白鍵＝原地坐上救生圈（js/pool-tide.js、js/swim-ring.js），最優先
+    if (poolPlayerDrowning() && useSwimRingNearPlayer()) {}   // 溺水中：空白鍵＝原地坐上救生圈（js/pool-tide.js、js/swim-ring.js），最優先
     else if (pickShardsNearPlayer()) {}   // 撿起地上的異質碎片（js/ore.js）
-    else if (typeof pickupPropNearPlayer === 'function' && pickupPropNearPlayer() && useStoragePropNearPlayer(isPickupProp)) {}   // 拾取地上的道具（js/storage-lockers.js）
+    else if (pickupPropNearPlayer() && useStoragePropNearPlayer(isPickupProp)) {}   // 拾取地上的道具（js/storage-lockers.js）
     else if (useChickenNearPlayer()) {}   // 放下雞／撿鳥巢的蛋／抱起雞（js/chickens.js）
     else if (useMealNearPlayer()) {}   // 餐廳：拿餐盤、裝菜、坐下用餐、吃、回收（js/meal.js）
     else if (elevator) {
@@ -499,7 +499,7 @@ window.addEventListener('keydown', e => {
     else if (useCabinetNearPlayer()) {}   // 置物櫃：放東西（js/storage-cabinet.js）
     else if (useArmorChestNearPlayer()) {}   // 裝備箱：防具視窗（js/backpack.js）
     else if (useTargetTableNearPlayer()) {}   // 射擊訓練室的桌子：練習射擊（js/target-practice.js）
-    else if (typeof usePosterNearPlayer === 'function' && usePosterNearPlayer()) {}   // 查看海報（js/posters.js）
+    else if (usePosterNearPlayer()) {}   // 查看海報（js/posters.js）
     else if (tryLockedDoorNearPlayer()) {}   // 鎖住的房門：溫特說「好像被鎖住了」（js/locked-doors.js）
     else if (tryPictureDoorNearPlayer()) {}   // 「只是圖片」的門（例如池核的門）：播打不開的音效（js/doors.js）
     else if (missionTableUsable()) openMissionBoard();   // 作戰桌／作戰螢幕（js/missions.js；旁邊的椅子或人更近時讓給它們）
@@ -556,12 +556,12 @@ function newGame() {
   closeElevatorMenu();
   closeSupplyShop(true); closeBackpack(true); closeSettings(true);
   if (!MAP_STORY && typeof pausedBattle !== 'undefined' && pausedBattle) dropPausedBattle();   // 不是走回暫停中的戰場：那場作戰作廢（js/combat-progress.js）
-  if (typeof onGiftNewGame === 'function' && !MAP_STORY && !(typeof practiceOn === 'function' && practiceOn())) onGiftNewGame();   // 出勤後大家又可以收禮
+  if (typeof onGiftNewGame === 'function' && !MAP_STORY && !(practiceOn())) onGiftNewGame();   // 出勤後大家又可以收禮
   rememberSanitySP();   // 換地圖前先記住目前的 SP（js/sanity.js）
   rememberGuideSP();
   rememberVitals();   // 換地圖前記住溫特和隊員的 HP、負荷（js/vitals.js）
   resetSmilers();   // 黑暗中的笑臉（js/smiler.js）
-  if (typeof onSortieNewGame === 'function' && !MAP_STORY && !(typeof practiceOn === 'function' && practiceOn())) onSortieNewGame();   // 出勤時吃掉補給、回基地清掉效果（js/sortie-supply.js）
+  if (typeof onSortieNewGame === 'function' && !MAP_STORY && !(practiceOn())) onSortieNewGame();   // 出勤時吃掉補給、回基地清掉效果（js/sortie-supply.js）
   setNpcArrangeMode(false);
   setPaused(false);
   document.getElementById('systemNotices').replaceChildren();
@@ -580,7 +580,7 @@ function newGame() {
   if (MAP_STORY) G.money = typeof pausedBattle !== 'undefined' && pausedBattle ? pausedBattle.G.money : walletGet();   // 劇情地圖：只顯示暫停中那場作戰的經費（從基地來的就是錢包），不動錢包
   // 出勤：應變中心錢包裡的錢全部帶出來，加在這張地圖的作戰經費上（回基地時剩多少就帶回多少，js/progression.js）
   if (!MAP_SAFE && !window.TEST_MODE) {
-    const moneyGiven = typeof missionMoneyGiven === 'function' && missionMoneyGiven(MAP && MAP.id);
+    const moneyGiven = missionMoneyGiven(MAP && MAP.id);
     if (moneyGiven) G.money = 0;   // 這張地圖的作戰經費只給一次，新手區也一樣（js/missions.js）
     // 第一次進新手區：只用地圖編輯器設的作戰經費，不疊加基地錢包
     if ((moneyGiven || !isNewbieMap()) && typeof walletGet === 'function') G.money += walletGet();
@@ -689,7 +689,7 @@ function playerSpawnPos() {
   const nearest = (c0, r0, list) => list.slice().sort((a, b) => Math.hypot(a[0] - c0, a[1] - r0) - Math.hypot(b[0] - c0, b[1] - r0))[0];
   const cells = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (ok(c, r)) cells.push([c, r]);
   if (cells.length) {
-    const elevator = (MAP && MAP.stamps || []).find(s => typeof isElevatorStamp === 'function' && isElevatorStamp(s));
+    const elevator = (MAP && MAP.stamps || []).find(s => isElevatorStamp(s));
     if (elevator) { const t = mapTileById(elevator.id); return center(...nearest(elevator.c + mapStampW(elevator, t) / 2 - .5, elevator.r + mapStampH(elevator, t), cells)); }   // 有電梯：站在電梯門口
     const mc = cells.reduce((s, [c]) => s + c, 0) / cells.length, mr = cells.reduce((s, [, r]) => s + r, 0) / cells.length;
     return center(...nearest(mc, mr, cells));   // 不然站在地板範圍的中間附近
@@ -783,7 +783,7 @@ function updatePlayer(dt) {
   const p = G.player; if (!p) return;
   p.dashPart = dt > 0 ? Math.min(dt, p.dashT || 0) / dt : 0;   // 衝刺剩下的時間、冷卻
   p.dashT = Math.max(0, (p.dashT || 0) - dt); p.dashCd = Math.max(0, (p.dashCd || 0) - dt);
-  if (p.hp > 0 && p.hp < p.maxhp && typeof equipHpRegen === 'function' && equipHpRegen()) p.hp = Math.min(p.maxhp, p.hp + equipHpRegen() * dt);   // 急救腰包：慢慢回血（js/equipment.js）
+  if (p.hp > 0 && p.hp < p.maxhp && equipHpRegen()) p.hp = Math.min(p.maxhp, p.hp + equipHpRegen() * dt);   // 急救腰包：慢慢回血（js/equipment.js）
   if (p.swimRing) { p.dashPart = 0; p.dashT = 0; }   // 衝刺到一半坐上救生圈：衝刺立刻停掉
   if (npcArrangeMode) { p.moving = false; p.anim = 0; return; }
   if (p.mrtRide || p.rkHeld || p.escRush) { p.moving = false; p.anim = 0; return; }   // 搭捷運：跟著列車動（js/mrt-train.js）；escRush：陷阱手扶梯往下衝（js/escalators.js）
@@ -827,7 +827,7 @@ function updatePlayer(dt) {
   if (Math.abs(dx) >= Math.abs(dy) && dx) p.dir = dx < 0 ? 'left' : 'right';
   else if (dy) p.dir = dy < 0 ? 'back' : 'front';
   p.anim += dt;
-  const len = Math.hypot(dx, dy), step = PLAYER.speed * (typeof equipSpeedMul === 'function' ? equipSpeedMul() : 1) * dashMul(p) * dt   // 輕量跑鞋、腎上腺素（js/equipment.js）× 衝刺
+  const len = Math.hypot(dx, dy), step = PLAYER.speed * (equipSpeedMul()) * dashMul(p) * dt   // 輕量跑鞋、腎上腺素（js/equipment.js）× 衝刺
     * (slowFactorAt(p.x, p.y, 'ally', p));   // 走在鐵絲網上變慢（給 p：別層的坑洞、黏膠不算）
   const nx = p.x + dx / len * step, ny = p.y + dy / len * step;
   const pushing = bigPearlPlayerPush(p, nx, ny, dx / len, dy / len);   // 頂到大珍珠：往前推，不自動往旁邊滑開（js/pearl-elder.js）
@@ -1107,7 +1107,7 @@ function frame(ts) {
   const frozen = hitstop > 0; if (frozen) hitstop = Math.max(0, hitstop - dt);   // 命中頓格：短暫凍結戰場
   const sdt = dt * battleTimeScale(dt);   // 哨兵暴走瞬間的慢動作（js/berserk-fx.js）
   const introOpen = (typeof itemIntroOpen !== 'undefined' && itemIntroOpen) || (typeof tutorialAskOpen !== 'undefined' && tutorialAskOpen)
-    || (typeof tutorialPaused === 'function' && tutorialPaused());   // 第一次拿到新東西的說明視窗（js/item-intro.js）、新手區問要不要看教學（js/tutorial.js）
+    || (tutorialPaused());   // 第一次拿到新東西的說明視窗（js/item-intro.js）、新手區問要不要看教學（js/tutorial.js）
   const menuOpen = paused || introOpen || G.over || dialogueState || elevatorMenuOpen || supplyShopOpen || backpackOpen || settingsOpen || campPlanOpen || campArmorOpen || campSupplyOpen || mapTransitioning
     || (typeof targetPracticeOpen !== 'undefined' && targetPracticeOpen)   // 射擊練習（js/target-practice.js）
     || (typeof wardrobeOpen !== 'undefined' && wardrobeOpen)   // 衣櫃的服裝介面（js/costumes.js）
@@ -1124,7 +1124,7 @@ function frame(ts) {
   // 不然第一幀會照 1 樓的規則判斷：站在只有 2 樓的地板上＝卡在牆裡，被推到最近的 1 樓空格（樓梯旁的洞、柱子裡、黑色的地方），
   // 之後一直找不到路回 2 樓，每次找路都把整張地圖搜一遍，遊戲就會一頓一頓的（B56 出過）
   if (hasFloors) for (const a of [G.player, ...(G.towers || []), ...(G.npcs || [])]) if (a && a.floor == null) updateActorFloor(a);
-  const cinema = typeof bossCinemaActive === 'function' && bossCinemaActive();   // BOSS 出場演出中：時間停住、溫特不能動（js/boss-cinema.js）
+  const cinema = bossCinemaActive();   // BOSS 出場演出中：時間停住、溫特不能動（js/boss-cinema.js）
   if (!menuOpen && !frozen && !cinema) { setFloorCtx(G.player); updatePlayer(sdt * (timeScaleAt(G.player.x, G.player.y, false, true))); updateActorFloor(G.player); clearFloorCtx(); autoStairTravel(); holdPickupTick(dt); }   // 對話、商店或轉場時暫停玩家與戰場；走到樓梯盡頭自動上下樓；按住空白鍵連續拾取
   updateFootsteps(!!menuOpen && !mapTransitioning);   // 走路腳步聲：打開選單時停掉（命中頓格很短，不停）；走樓梯、進門換地圖的過場中照樣響，跟樓梯音效一起聽起來才像在走樓梯
   updateCamera();
@@ -1253,7 +1253,7 @@ function update(dt) {
     if (t.eatenBy || t.rkHeld) { t.meleeSwing = null; t.gunSwing = null; continue; }   // rkHeld：被老鼠王的手抓住（js/rat-king.js）   // 被虱目魚小子吃掉：不攻擊（js/milkfish-kid.js）
     if (t.sleepT > 0 || t.mothWakeT > 0 || t.dazeT > 0 || t.slipDizzyT > 0) { t.meleeSwing = null; t.gunSwing = null; continue; }   // 睡著、剛醒爬起來、暈眩：不攻擊
     if (t.frozenT > 0) { t.meleeSwing = null; t.gunSwing = null; continue; }   // 正在被疏導／急救：不攻擊（暴走中也一樣）
-    if (typeof campBedResting === 'function' && campBedResting(t)) { t.meleeSwing = null; t.gunSwing = null; continue; }   // 躺在行軍床上休息：不攻擊、不疏導（js/camp-beds.js）
+    if (campBedResting(t)) { t.meleeSwing = null; t.gunSwing = null; continue; }   // 躺在行軍床上休息：不攻擊、不疏導（js/camp-beds.js）
     if (spec.guide) updateGuideSP(t, tdt);
     if (spec.guide && typeof updateGuideSkills === 'function') updateGuideSkills(t, tdt);   // 嚮導技能樹學會的技能：自動發動（js/guide-skills.js）
     if (t.soothingT > 0) {   // 疏導施法計時；期間嚮導和被疏導的隊員身邊飄出嚮導顏色的小光點（js/attack-fx.js）
@@ -1261,7 +1261,7 @@ function update(dt) {
       if (typeof spawnSootheMotes === 'function' && SOOTHE_MOTE_COLORS[t.type]) spawnSootheMotes([t, ...(t.sootheTargets || []).filter(o => o.hp > 0)], SOOTHE_MOTE_COLORS[t.type], tdt, t);
     }
     if (t.ultCd > 0) t.ultCd -= tdt;   // 大招冷卻
-    const inHospital = typeof hospitalResting === 'function' && hospitalResting(t);   // 住院中：HP 只照 js/vitals.js 的住院速度回，不能自己補血、也不幫別人治療
+    const inHospital = hospitalResting(t);   // 住院中：HP 只照 js/vitals.js 的住院速度回，不能自己補血、也不幫別人治療
     if (spec.hpRegen && !inHospital) t.hp = Math.min(t.maxhp, t.hp + spec.hpRegen * tdt);
     if (!inHospital && sentryAtBase(t)) t.hp = Math.min(t.maxhp, t.hp + (10 / 60) * tdt);   // 在營地緩慢回 HP（1分鐘+10），污染不恢復
     if (spec.taintRegen && !t.berserk) t.taint = Math.max(0, t.taint - spec.taintRegen * tdt);
@@ -1279,13 +1279,13 @@ function update(dt) {
           if (o.hp <= 0 || (o !== t && TYPES[o.type].guide) || Math.hypot(o.x - t.x, o.y - t.y) > spec.aura.r * CELL || (mrtSeparated(o))) continue;   // 被捷運載走的人補不到
           // 疏導消耗 SP；補血消耗急救包，兩項資源各自檢查。
           const needSoothe = !TYPES[o.type].guide && (o.berserk || (o.taint || 0) >= (typeof CAMP_SUPPLY !== 'undefined' ? CAMP_SUPPLY.minTaint : 1));
-          const needHeal = (spec.aura.heal || 0) > 0 && o.maxhp - o.hp >= (typeof CAMP_SUPPLY !== 'undefined' ? CAMP_SUPPLY.minHeal : 1) && !(typeof hospitalResting === 'function' && hospitalResting(o));   // 住院的人不靠嚮導補血
+          const needHeal = (spec.aura.heal || 0) > 0 && o.maxhp - o.hp >= (typeof CAMP_SUPPLY !== 'undefined' ? CAMP_SUPPLY.minHeal : 1) && !(hospitalResting(o));   // 住院的人不靠嚮導補血
           const doSoothe = needSoothe && (typeof guideCanSoothe !== 'function' || guideCanSoothe(t));
           const doHeal = needHeal && (typeof guideCanHeal !== 'function' || guideCanHeal(t));
           if (!doSoothe && !doHeal) continue;   // 不需要、或身上沒東西可用就跳過
           if (doSoothe) usedSP = true; if (doHeal) usedMedkit = true;
           const taintBefore = o.taint || 0;
-          if (doSoothe) o.taint = Math.max(0, taintBefore - spec.aura.rate * (1 + sortieBuff(t, 'calm')) * AURA_CD * (typeof CAMP_SUPPLY !== 'undefined' ? CAMP_SUPPLY.sootheMul : 1) * (typeof equipSootheMul === 'function' ? equipSootheMul(t.type, o.type) : 1));   // 共感手環：嚮導、哨兵戴著都降更多   // 嚮導吃了鎮定類補給：疏導量增加          // 一次清一批（平均速率不變）
+          if (doSoothe) o.taint = Math.max(0, taintBefore - spec.aura.rate * (1 + sortieBuff(t, 'calm')) * AURA_CD * (typeof CAMP_SUPPLY !== 'undefined' ? CAMP_SUPPLY.sootheMul : 1) * (equipSootheMul(t.type, o.type)));   // 共感手環：嚮導、哨兵戴著都降更多   // 嚮導吃了鎮定類補給：疏導量增加          // 一次清一批（平均速率不變）
           if (doHeal) o.hp = Math.min(o.maxhp, o.hp + (FIRST_AID.guideHeal || FIRST_AID.heal));   // 用一個急救包：嚮導補的量在 data/equipment.js 的 FIRST_AID.guideHeal
           if (o.berserk && o.taint < 60) o.berserk = false;
           spawnSootheEffect(o.x, o.y - 8, sc, o);
@@ -1356,7 +1356,7 @@ function update(dt) {
     if (target && G.enemies.includes(target) && !sameFloor(target, t)) target = null;   // 保險：不同樓層（陸橋上／下）的怪物打不到（不管是怎麼選到的）
     if (!target) target = pickSentryTarget(t, R);
     if (target) {
-      if (!swingTarget) t.cd = 1 / (spec.rate * (1 + sortieBuff(t, 'spd')) * (t.taint > 85 && !t.berserk ? 0.5 : 1) * (typeof ringRateMul === 'function' ? ringRateMul(t) : 1));   // 瀕臨暴走：攻速減半；坐泳圈：攻速變慢（js/water-monsters.js）
+      if (!swingTarget) t.cd = 1 / (spec.rate * (1 + sortieBuff(t, 'spd')) * (t.taint > 85 && !t.berserk ? 0.5 : 1) * (ringRateMul(t)));   // 瀕臨暴走：攻速減半；坐泳圈：攻速變慢（js/water-monsters.js）
       if ((t.type === 'red' || t.type === 'luther' || t.type === 'avaren' || t.type === 'colyn') && !swingTarget) {
         const heavy = t.type === 'luther', dx = target.x - t.x, dy = target.y - t.y;
         t.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'back' : 'front');
@@ -1405,7 +1405,7 @@ function update(dt) {
         const rageMul = sentryDamageMul(t);   // 路德：汙染越高打越痛
         const atkDmg = spec.dmg * (U ? U.dmgMul * (1 + (spec.ultDmgBonus || 0)) : 1) * (critMul || 1) * rageMul, atkSplash = U ? U.splash : spec.splash;
         // 屬性相剋：火系角色打水系怪物 −20%（data/balance.js 的 ELEMENT_RULES；範圍波及、燃燒也一樣）
-        const elemMul = e => typeof elementDamageMul === 'function' ? elementDamageMul(spec, e) : 1;
+        const elemMul = e => elementDamageMul(spec, e);
         target.hp -= atkDmg * elemMul(target);
         if (spec.ability === '火焰' && typeof addFlameMark === 'function') addFlameMark(impactPoint.x, impactPoint.y, (atkSplash || 0) * CELL);   // 希奧妮：打中的地方短暫算有火（絲瓜藤怕火，js/oil-barrels.js）
         onSentryHitOil(t, target, atkDmg, impactPoint, (atkSplash || 0) * CELL);
@@ -1423,7 +1423,7 @@ function update(dt) {
             e.stunT=Math.max(e.stunT||0,spec.stun);
             if (spec.ability === '雷電') e.shockT = Math.max(e.shockT || 0, spec.stun);   // 安柏的雷擊：麻痺（停住＋微微顫抖）
           }
-          if (spec.confuse && !(typeof confuseImmune === 'function' && confuseImmune(e))) e.confuseT=Math.max(e.confuseT||0,spec.confuse);   // 不會混亂的（BOSS、不會被停住的怪物）跟混亂彈一樣免疫（js/special-guns.js 的 confuseImmune）
+          if (spec.confuse && !(confuseImmune(e))) e.confuseT=Math.max(e.confuseT||0,spec.confuse);   // 不會混亂的（BOSS、不會被停住的怪物）跟混亂彈一樣免疫（js/special-guns.js 的 confuseImmune）
           if (spec.knockback && !e.unpushable) {
             const dx=e.x-t.x,dy=e.y-t.y;
             displaceEnemy(e,dx,dy,CELL*spec.knockback);
@@ -1471,7 +1471,7 @@ function update(dt) {
       const dmgAmt = acidTick(t);
       if (!dmgAmt) continue;
       const def = sentryDefense(t);
-      const hurt = dmgAmt * (1 - def) * (typeof squadAcidMul === 'function' ? squadAcidMul(t) : 1);   // 隊員戴防毒面具也減傷（js/equipment.js）
+      const hurt = dmgAmt * (1 - def) * (squadAcidMul(t));   // 隊員戴防毒面具也減傷（js/equipment.js）
       t.hp = Math.max(0, t.hp - hurt);
       t.hitT = Math.max(t.hitT || 0, .2); t.hitColor = '#b060ff';
       flashDmg('-' + Math.round(hurt), t.x, t.y - 30, '#c58aff');
@@ -1479,9 +1479,9 @@ function update(dt) {
     }
     // 玩家（溫特）
     const p = G.player;
-    const playerAcid = p && p.hp > 0 ? acidTick(p) * (typeof equipAcidMul === 'function' ? equipAcidMul() : 1) : 0;   // 防毒面具（js/equipment.js）
+    const playerAcid = p && p.hp > 0 ? acidTick(p) * (equipAcidMul()) : 0;   // 防毒面具（js/equipment.js）
     if (playerAcid) {
-      p.hp = Math.max(0, p.hp - (typeof equipPlayerDamage === 'function' ? equipPlayerDamage(playerAcid) : playerAcid));
+      p.hp = Math.max(0, p.hp - (equipPlayerDamage(playerAcid)));
       playPlayerHit(.55);   // 阿瓦倫的腐蝕：每燙一次小聲響一下
       p.hitT = Math.max(p.hitT || 0, .3); G.damageVignetteT = Math.max(G.damageVignetteT, .35);
       flashDmg('-' + Math.round(playerAcid), p.x, p.y - 46, '#c58aff');
@@ -1513,7 +1513,7 @@ function update(dt) {
   }
   bossCoreDefense();   // 核心血越多，守它的 BOSS 受到的傷害越少（js/boss-core-link.js）
   if (typeof applyEnemyDifficulty === 'function') for (const e of G.enemies) if (!e.difficultyDone) applyEnemyDifficulty(e);   // BOSS 出場：血量、攻擊力換成難度的 BOSS 倍率（js/monster-data.js）
-  for (const e of G.enemies) { if (e.hp <= 0 && !e.dead) { if (e.finalPillar) continue;   /* 核心柱：打破由 js/final-pillar.js 處理 */ if ((e.ratKing || e.ratKingHand) && ratKingHoldDeath(e)) continue;   /* 花蓮老鼠王：先照核心護甲算、沒血了等列車撞飛；抓人的手被打掉只放人（js/rat-king.js） */ if (e.undying && lifeformCollapse(e)) continue;   /* 生命體：沒被火燒就只是碎掉（js/lifeform.js） */ e.dead = true; if ((typeof practiceOn === 'function' && practiceOn())) {} else if (typeof dropShard === 'function') dropShard(e.x, e.y, e.crystals ?? 3, actorFloor(e)); else earnCrystals(e.crystals ?? 3);   /* 打怪不加錢；掉一顆碎片要走過去撿（js/ore.js） */ if (G.battle) { const nm = monsterNameOf(e); G.battle.kills[nm] = (G.battle.kills[nm] || 0) + 1; } onEnemyDeath(e); questEvent('kill', { monster: e.type }); if (e.deathSound && typeof sfxAt === 'function') sfxAt(e.deathSound, e.x, e.y, 0.8, 'monster-death', typeof isBossVoice === 'function' && isBossVoice(e) && (bossVoiceKey(e) || true));   /* BOSS 死掉：低沉、大聲、有回音（js/sfx.js 的 BOSS_VOICE） */ else if (e.type === 'slime' && typeof sfxAt === 'function') sfxAt('monsterDown', e.x, e.y, 0.58, 'slime-death'); else sfx('kill'); } }
+  for (const e of G.enemies) { if (e.hp <= 0 && !e.dead) { if (e.finalPillar) continue;   /* 核心柱：打破由 js/final-pillar.js 處理 */ if ((e.ratKing || e.ratKingHand) && ratKingHoldDeath(e)) continue;   /* 花蓮老鼠王：先照核心護甲算、沒血了等列車撞飛；抓人的手被打掉只放人（js/rat-king.js） */ if (e.undying && lifeformCollapse(e)) continue;   /* 生命體：沒被火燒就只是碎掉（js/lifeform.js） */ e.dead = true; if ((practiceOn())) {} else if (typeof dropShard === 'function') dropShard(e.x, e.y, e.crystals ?? 3, actorFloor(e)); else earnCrystals(e.crystals ?? 3);   /* 打怪不加錢；掉一顆碎片要走過去撿（js/ore.js） */ if (G.battle) { const nm = monsterNameOf(e); G.battle.kills[nm] = (G.battle.kills[nm] || 0) + 1; } onEnemyDeath(e); questEvent('kill', { monster: e.type }); if (e.deathSound && typeof sfxAt === 'function') sfxAt(e.deathSound, e.x, e.y, 0.8, 'monster-death', isBossVoice(e) && (bossVoiceKey(e) || true));   /* BOSS 死掉：低沉、大聲、有回音（js/sfx.js 的 BOSS_VOICE） */ else if (e.type === 'slime' && typeof sfxAt === 'function') sfxAt('monsterDown', e.x, e.y, 0.58, 'slime-death'); else sfx('kill'); } }
   eliteShieldCores();   // 這一幀打在核心上的傷害先套護盾，再判定破掉（js/elite-bird-head.js）
   capKingShieldCore();   // 大夯吉寶活著：核心少受傷（js/elite-cap-king.js）
   mothBossShieldCore();   // 人面蝶后活著：牠的核心少受傷（js/moth-boss.js）
@@ -1738,7 +1738,7 @@ function showCampLostBanner(on) { const el = document.getElementById('campLostBa
 // 溫特倒下的陣亡動畫：踉蹌 → 倒地（倒地圖）→ 畫面慢慢變灰變暗，戰場定格；PLAYER_DEATH.total 秒後才跳結算畫面（動畫在 js/render.js 的 drawPlayerDeath）
 const PLAYER_DEATH = { stagger: .3, fall: .25, dark: .4, total: 2.4 };
 function lose(reason, cause) {
-  if ((typeof practiceOn === 'function' && practiceOn())) return;
+  if ((practiceOn())) return;
   if (reason === 'player' && G.player && !G.over && typeof battleLogAdd === 'function') battleLogAdd(PLAYER_CHARACTER, cause);   // T-Pad 作戰紀錄（js/tpad-battle-log.js）
   if (reason === 'player' && G.player && !G.over) {
     G.over = true; G.running = false; G.phase = 'lost'; setPaused(false);

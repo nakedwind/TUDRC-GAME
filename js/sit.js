@@ -29,7 +29,7 @@ function mapSeats() {
     if (s.fy && (dir === 'front' || dir === 'back')) dir = dir === 'front' ? 'back' : 'front';
     const sy = y0 + (s.fy ? h - spot.y : spot.y);
     seats.push({
-      floor: typeof stampDrawFloor === 'function' ? stampDrawFloor(s) : 1,   // 椅子在幾樓：照那張圖的樓層（js/maploader.js）
+      floor: stampDrawFloor(s),   // 椅子在幾樓：照那張圖的樓層（js/maploader.js）
       x: x0 + (s.fx ? w - spot.x : spot.x),
       y: sy,
       top: multi ? sy - 50 : y0, dir, x0, y0, w, h, multi,
