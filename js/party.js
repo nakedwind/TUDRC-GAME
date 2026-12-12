@@ -17,7 +17,7 @@ const partyPick = list => list[Math.floor(Math.random() * list.length)];
 const partyRand = ([a, b]) => a + Math.random() * (b - a);
 const partyLine = (table, id) => partyPick(table[id] || table.default);
 const partyImgs = {};
-function partyImg(src) { if (!partyImgs[src]) { partyImgs[src] = new Image(); partyImgs[src].src = src; } return partyImgs[src]; }
+function partyImg(src) { if (!partyImgs[src]) { partyImgs[src] = new Image(); partyImgs[src].src = src; } else if (!partyImgs[src].naturalWidth && typeof AssetGate !== 'undefined') AssetGate.need(partyImgs[src]); return partyImgs[src]; }   // 還在排隊：要畫了，插隊
 const partySay = (a, text) => { if (a) a.say = { text, life: 3.2 }; };
 const partyFood = id => PARTY.foods[id];
 
@@ -977,5 +977,4 @@ window.onDialogueOpenedVitals = function (actor) {
 };
 const partyOrigTextDialogue = window.openTextDialogue;
 window.openTextDialogue = function (...args) { document.getElementById('dialogueParty')?.classList.add('hidden'); return partyOrigTextDialogue.apply(this, args); };
-Object.values(PARTY.foods).forEach(f => partyImg(f.img));
-partyImg(PARTY.stoveImg);
+(typeof AssetGate !== 'undefined' ? AssetGate.defer : fn => fn())(() => { Object.values(PARTY.foods).forEach(f => partyImg(f.img)); partyImg(PARTY.stoveImg); });   // 排進背景隊伍，不擋開場（js/asset-gate.js）

@@ -47,11 +47,11 @@ const FINAL_BOSS = applyBossSettings('FINAL_BOSS', {
   moteSpeed: 1,      // 光點往上飄的速度（1＝原本的速度，越大越快）
 });
 
-// ---- 圖片 ----
-const finalBossImgs = FINAL_BOSS.layers.map(l => { const im = new Image(); im.src = FINAL_BOSS.dir + l.file; return im; });
+// ---- 圖片 ----（最後才會遇到：排在背景隊伍最後面，進最終戰的地圖時 js/final-fight.js 的 seedFinalFight 叫它們插隊）
+const finalBossImgs = (typeof AssetGate !== 'undefined' ? AssetGate.defer : fn => fn())(() => FINAL_BOSS.layers.map(l => { const im = new Image(); im.src = FINAL_BOSS.dir + l.file; return im; }), 'late');
 const fbReady = im => im && im.complete && im.naturalWidth > 0;
 const fbFaceImgs = {};   // 表情圖：檔名 → 圖
-for (const f of Object.values(FINAL_BOSS.faces || {})) for (const file of [...(f.look || []), f.blink, f.attack]) if (file && !fbFaceImgs[file]) { const im = new Image(); im.src = FINAL_BOSS.dir + file; fbFaceImgs[file] = im; }
+(typeof AssetGate !== 'undefined' ? AssetGate.defer : fn => fn())(() => { for (const f of Object.values(FINAL_BOSS.faces || {})) for (const file of [...(f.look || []), f.blink, f.attack]) if (file && !fbFaceImgs[file]) { const im = new Image(); im.src = FINAL_BOSS.dir + file; fbFaceImgs[file] = im; } }, 'late');
 
 // ---- 表情：張嘴威嚇／閉眼／眼睛看不同方向 ----
 const fbThreatUntil = { dark: 0, light: 0 };   // 張嘴到什麼時候（秒，performance.now）

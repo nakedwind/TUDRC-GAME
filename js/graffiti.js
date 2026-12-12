@@ -42,9 +42,9 @@ const graffitiHere = () => graffitiData[graffitiMapId()] || (graffitiData[graffi
 
 // ---- 圖片：原圖＋換色後的版本 ----
 const graffitiImgs = {}, graffitiTinted = {};
-for (const s of GRAFFITI.symbols) { const img = new Image(); img.src = GRAFFITI.dir + s.id + '.png'; graffitiImgs[s.id] = img; }
+(typeof AssetGate !== 'undefined' ? AssetGate.defer : fn => fn())(() => { for (const s of GRAFFITI.symbols) { const img = new Image(); img.src = GRAFFITI.dir + s.id + '.png'; graffitiImgs[s.id] = img; } });   // 排進背景隊伍，不擋開場（js/asset-gate.js）
 function graffitiImage(sym, color) {
-  const img = graffitiImgs[sym]; if (!img || !img.complete || !img.naturalWidth) return null;
+  const img = graffitiImgs[sym]; if (img && !img.naturalWidth && typeof AssetGate !== 'undefined') AssetGate.need(img); if (!img || !img.complete || !img.naturalWidth) return null;
   const tint = GRAFFITI.colors[color]; if (!tint) return img;
   const key = sym + ':' + color; if (graffitiTinted[key]) return graffitiTinted[key];
   const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;

@@ -79,7 +79,7 @@ const fcRand = (a, b) => a + Math.random() * (b - a);
 const fcImg = f => typeof monsterImage === 'function' ? monsterImage(f) : null;
 const fcReady = im => im && im.complete && im.naturalWidth > 0;
 window.addEventListener('load', () => {
-  [FC_PILLAR_ART, FC_HOLE_ART, FC_CRATER_ART, ...FC_PILE_ART].forEach(fcImg);   // 先載好，第一次砸下來才不會閃空白
+  (typeof AssetGate !== 'undefined' ? AssetGate.defer : fn => fn())(() => [FC_PILLAR_ART, FC_HOLE_ART, FC_CRATER_ART, ...FC_PILE_ART].forEach(fcImg), 'late');   // 先載好，第一次砸下來才不會閃空白（排在背景隊伍最後面，js/asset-gate.js）
   if (typeof obstacleImgs !== 'undefined') obstacleImgs.fcPillar = { h: fcImg(FC_PILLAR_ART) };   // 落地擋路的柱子：render.js 的 drawObstacle 照 type 找圖，整張畫滿 2×8 格
 });
 

@@ -117,7 +117,8 @@ function outfitRecord(folder) {
   if (declared !== 'A' && declared !== 'B') return rec;   // 只有一套的造型（C…）：不用找另一套
   const other = declared === 'A' ? 'B' : 'A';
   const probe = new Image();   // 先確認另一套存在再載入，避免對沒有該造型的角色發出一堆 404
-  probe.onload = () => { rec[other] = loadCharacterSprites(base + '_' + other); };
+  // 另一套先排進背景隊伍（js/asset-gate.js）；換到要穿它的地圖時，applyOutfits 會叫它插隊
+  probe.onload = () => { rec[other] = typeof AssetGate !== 'undefined' ? AssetGate.defer(() => loadCharacterSprites(base + '_' + other)) : loadCharacterSprites(base + '_' + other); };
   probe.src = `images/character/${base}_${other}/${base}${other}_0000_Front.png` + (base === 'chris' && other === 'A' ? '?v=chris-a-20261021-2' : '');
   return rec;
 }
@@ -138,6 +139,7 @@ function applyOutfits() {   // 每次開始遊戲／換地圖時呼叫；在衣�
   for (const type of Object.keys(TYPES)) if (TYPES[type].sprite) sentrySprites[type] = costume(type, TYPES[type].sprite) || outfitSet(TYPES[type].sprite);
   for (const profile of WANDERERS) wandererSprites[profile.id] = costume(profile.id, profile.sprite) || (RANDOM_OUTFITS.includes(profile.id) ? randomOutfitSet(profile.sprite) : outfitSet(profile.sprite));
   if (PLAYER_CHARACTER !== 'winter') wandererSprites.winter = costume('winter', CHARACTERS.winter.sprite) || outfitSet(CHARACTERS.winter.sprite);   // 艾德林帶隊時，溫特在基地當 NPC（js/missions.js 的 spawnBaseWinter）
+  if (typeof AssetGate !== 'undefined') AssetGate.need([playerSprites, sentrySprites, wandererSprites]);   // 這次要穿的造型還在背景排隊的話，插隊先下載
 }
 // 每次進地圖隨機穿 A 或 B（各 50%），名單在 data/balance.js 的 RANDOM_OUTFITS
 function randomOutfitSet(folder) {
@@ -169,10 +171,24 @@ function monsterImage(file) {
   if (!monsterImageCache.has(file)) {
     const image = new Image(); image.src = file;
     monsterImageCache.set(file, image);
+    return image;
   }
-  return monsterImageCache.get(file);
+  const image = monsterImageCache.get(file);
+  if (!image.naturalWidth && typeof AssetGate !== 'undefined') AssetGate.need(image);   // 還在背景排隊：要畫了，插隊先下載（js/asset-gate.js）
+  return image;
 }
-ACTIVE_MONSTERS.forEach(monster => [monster.sprite, ...monsterFrameFiles(monster), ...Object.values(monster.art || {})].forEach(monsterImage));
+const monsterImageFiles = monster => [monster.sprite, ...monsterFrameFiles(monster), ...Object.values(monster.art || {})].filter(f => typeof f === 'string');
+// 所有怪物的圖先排進背景隊伍（不擋開場）；進到有這些怪物的地圖時再叫它們插隊（needMapMonsters）
+(typeof AssetGate !== 'undefined' ? AssetGate.defer : fn => fn())(() => ACTIVE_MONSTERS.forEach(monster => monsterImageFiles(monster).forEach(file => {
+  if (!monsterImageCache.has(file)) { const image = new Image(); image.src = file; monsterImageCache.set(file, image); }
+})));
+// 換地圖時呼叫（js/maploader.js 的 preloadMapTiles）：這張地圖 monsterMix 裡的怪物圖插隊先下載，載入畫面會等它們
+function needMapMonsters(m) {
+  if (!m || m.safe || m.story) return;
+  const mix = Array.isArray(m.monsterMix) && m.monsterMix.length ? m.monsterMix.filter(x => Number(x.weight) > 0).map(x => x.id) : ['slime'];
+  for (const monster of ACTIVE_MONSTERS) if (mix.includes(monster.id)) monsterImageFiles(monster).forEach(monsterImage);
+}
+if (typeof MAP !== 'undefined') needMapMonsters(MAP);   // 開場的這張地圖（maploader.js 先載入，那時這個函式還不存在）
 function createMonster(spec, x, y, variant) {
   if (spec.behavior === 'burrow') Object.values(burrowMouseArt(spec)).forEach(monsterImage);
   const legacy = !Array.isArray(MAP?.monsterMix) || !MAP.monsterMix.length;

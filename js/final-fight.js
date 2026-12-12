@@ -77,6 +77,9 @@ function seedFinalFight() {
   ffAddedWalls = new Set();
   G.finalFight = null; G.finalPillar = null;
   if (!ffOn()) return;
+  // 最終戰的圖平常排在背景隊伍最後面：進到這張地圖就叫它們插隊，載入畫面會等它們（js/asset-gate.js）
+  if (typeof AssetGate !== 'undefined') AssetGate.need([typeof finalBossImgs !== 'undefined' ? finalBossImgs : null, typeof fbFaceImgs !== 'undefined' ? fbFaceImgs : null,
+    typeof FP_CRACK_ART !== 'undefined' ? FP_CRACK_ART : null, ffTimeImgs, ffPhImgs, typeof monsterImageCache !== 'undefined' ? [...monsterImageCache.values()] : null]);
   const p = finalBossSpotRaw();
   G.finalFight = { floodCellsDone: false, phase: 'wait', t: 0, pos: p ? { ...p } : null, cracked: false, crackK: 0, sinkK: 0, boss: null, atkT: 2,
     shots: [], warns: [], falls: [], rubble: [], dust: [], ascentT: 0, floodHoldT: 0, cliffOpen: false, rwHist: [], rwT: 0, rw: null, phantoms: [], pearls: [], roots: [], hats: [], circles: [], dustz: [], fists: [], lobs: [], floodMobsDone: false, phT: 0, elT: 0, gather: [], gray: 0, dark: 0, eyes: 0, clock: 0, deathT: 0 };
@@ -450,8 +453,8 @@ const FF_TIME_PAL = {
   fast: { line: [242, 226, 255], gear: [186, 140, 255], glow: '#c27bff', ring: '#e8cdff', base: ['rgba(80,30,130,.25)', 'rgba(150,70,230,.35)', 'rgba(228,186,255,.6)'], under: 'rgba(34,12,58,.85)', motes: ['#ecd4ff', '#b98bff'], roar: '#d6a8ff' },
 };
 const ffTimeImgs = {}, ffTimeTinted = {};
-function ffTimeImg(f) { if (!ffTimeImgs[f]) { const im = new Image(); im.src = FF_TIME_DIR + f; ffTimeImgs[f] = im; } return ffTimeImgs[f]; }
-[FF_TIME_ART.face, FF_TIME_ART.hour, FF_TIME_ART.minute, FF_TIME_ART.hub].forEach(ffTimeImg);   // 先載好
+function ffTimeImg(f) { if (!ffTimeImgs[f]) { const im = new Image(); im.src = FF_TIME_DIR + f; ffTimeImgs[f] = im; } else if (!ffTimeImgs[f].naturalWidth && typeof AssetGate !== 'undefined') AssetGate.need(ffTimeImgs[f]); return ffTimeImgs[f]; }
+(typeof AssetGate !== 'undefined' ? AssetGate.defer : fn => fn())(() => [FF_TIME_ART.face, FF_TIME_ART.hour, FF_TIME_ART.minute, FF_TIME_ART.hub].forEach(ffTimeImg), 'late');   // 先載好（排在背景隊伍最後面，js/asset-gate.js）
 // 上好色的圖（第一次要用時才做，做好就存起來）；col＝黑色部分要變的顏色
 function ffTimeTint(f, col) {
   const key = f + col.join(',');
@@ -1289,7 +1292,7 @@ const FF_PHANTOM_ART = {
 };
 const FF_PEARL_IMG = 'images/monster/pearl-elder/pearl.png';
 const ffPhImgs = {};
-function ffPhImg(src) { if (!ffPhImgs[src]) { const im = new Image(); im.src = src; ffPhImgs[src] = im; } return ffPhImgs[src]; }
+function ffPhImg(src) { if (!ffPhImgs[src]) { const im = new Image(); im.src = src; ffPhImgs[src] = im; } else if (!ffPhImgs[src].naturalWidth && typeof AssetGate !== 'undefined') AssetGate.need(ffPhImgs[src]); return ffPhImgs[src]; }   // 還在排隊：要畫了，插隊
 // 紫色半透明的剪影（每張圖做一次存起來）
 const ffGhostCache = new Map();
 function ffGhost(src) {
@@ -1301,7 +1304,7 @@ function ffGhost(src) {
   ffGhostCache.set(src, cv);
   return cv;
 }
-Object.values(FF_PHANTOM_ART).forEach(a => { ffPhImg(a.img); if (a.stomp) ffPhImg(a.stomp); }); ffPhImg(FF_PEARL_IMG);
+(typeof AssetGate !== 'undefined' ? AssetGate.defer : fn => fn())(() => { Object.values(FF_PHANTOM_ART).forEach(a => { ffPhImg(a.img); if (a.stomp) ffPhImg(a.stomp); }); ffPhImg(FF_PEARL_IMG); }, 'late');
 
 // 幻影放招時播原本那隻 BOSS 的音效（音檔、音量在音效編輯器；叫聲用那隻 BOSS 的嗓音）
 function phSfx(ph, name, gain = 1, voice = false, x = ph.x, y = ph.y) { if (typeof sfxAt === 'function') sfxAt(name, x, y, gain, 'ff-ph-' + name + '-' + Math.round(ph.seed * 100), voice); }
@@ -1727,7 +1730,7 @@ function ffPhWalkFrame(ph) {
   if (back) return { src, flip: ph.flip === (S.backFacing === 'left'), natural: true };   // 背面圖比正面窄：照原圖比例畫
   return { src, flip: S.walkFacing ? ph.flip === (S.walkFacing === 'left') : false };   // 走路圖朝左的（金蕉大王）往右走才翻；正面走路圖不翻
 }
-Object.values(FF_PHANTOM_ART).forEach(a => { ffPhImg(a.img); if (a.cast) ffPhImg(a.cast); if (a.squash) ffPhImg(a.squash); (a.flap || []).forEach(ffPhImg); }); ffPhImg(FF_CAP_IMG);
+(typeof AssetGate !== 'undefined' ? AssetGate.defer : fn => fn())(() => { Object.values(FF_PHANTOM_ART).forEach(a => { ffPhImg(a.img); if (a.cast) ffPhImg(a.cast); if (a.squash) ffPhImg(a.squash); (a.flap || []).forEach(ffPhImg); }); ffPhImg(FF_CAP_IMG); }, 'late');
 const FF_RAT_ART = { crack: 'images/monster/burrowing-mouse/hole-appear.png', hole: 'images/monster/burrowing-mouse/hole.png' };   // 老鼠王的土堆裂開、地洞（跟花蓮老鼠一樣的圖）
 Object.values(FF_RAT_ART).forEach(ffPhImg);
 
@@ -1996,7 +1999,7 @@ Object.assign(FF_PHANTOM_ART, {
   pb: { img: 'images/monster/clownfish/clownfish-front.png', air: 'images/monster/clownfish/clownfish-hop-air.png', w: 198, h: 242, name: '巨大比基尼小丑魚', water: true },
   fk: { img: 'images/monster/fish-king/fish-head-front.png', w: 232, h: 232, name: '魚頭王', water: true },
 });
-Object.values(FF_PHANTOM_ART).forEach(a => { ffPhImg(a.img); if (a.attack) ffPhImg(a.attack); if (a.air) ffPhImg(a.air); });
+(typeof AssetGate !== 'undefined' ? AssetGate.defer : fn => fn())(() => Object.values(FF_PHANTOM_ART).forEach(a => { ffPhImg(a.img); if (a.attack) ffPhImg(a.attack); if (a.air) ffPhImg(a.air); }), 'late');
 const FF_WATER_KINDS = ['pb', 'fk'];   // 虱目魚王改在陸地上（ffMkTick）
 const FF_FLOOD_MOBS = ['fish_head', 'milkfish_kid', 'milkfish_kid_small', 'clownfish'];
 const ffFlooded = () => ffTideOn() && poolTide().deep >= .5;
@@ -2690,4 +2693,4 @@ function ffDrawBigClock(ctx, x, y, R, a, now) {
   ctx.restore();
 }
 
-window.addEventListener('load', () => { if (typeof monsterImage === 'function') FF_ROCK_ART.big.concat(FF_ROCK_ART.small, FF_VOLLEY_ART, FF_FALL_ROCK_ART.files).forEach(f => monsterImage(f)); });   // 先載好落石圖
+window.addEventListener('load', () => { if (typeof monsterImage === 'function') (typeof AssetGate !== 'undefined' ? AssetGate.defer : fn => fn())(() => FF_ROCK_ART.big.concat(FF_ROCK_ART.small, FF_VOLLEY_ART, FF_FALL_ROCK_ART.files).forEach(f => monsterImage(f)), 'late'); });   // 先載好落石圖
