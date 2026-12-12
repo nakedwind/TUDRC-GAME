@@ -28,7 +28,8 @@ const charName = id => (CHARACTERS[id] && CHARACTERS[id].name) || id;
 const charFace = id => CHARACTERS[id] && CHARACTERS[id].sprite ? memberPortraitPath({ sprite: CHARACTERS[id].sprite }) : '';
 // 派發單位的圖示和顏色（data/quests.js 的 SIDE_QUEST_ISSUERS；沒列到的單位用📋）
 const questIssuer = q => { const all = typeof SIDE_QUEST_ISSUERS !== 'undefined' ? SIDE_QUEST_ISSUERS : {}; return all[q && q.from] || all['應變中心'] || { icon: '📋', color: '#8fd3ff' }; };
-const questIconHtml = (q, big = false) => { const s = questIssuer(q); return '<span class="side-face-empty side-face-icon' + (big ? ' big' : '') + '" style="--issuer:' + s.color + '" title="' + (q.from || '應變中心') + '">' + s.icon + '</span>'; };
+// q 可以是空的（回憶任務查不到是誰的、沒有頭像時用這個），空的就當成應變中心
+const questIconHtml = (q, big = false) => { const s = questIssuer(q); return '<span class="side-face-empty side-face-icon' + (big ? ' big' : '') + '" style="--issuer:' + s.color + '" title="' + ((q && q.from) || '應變中心') + '">' + s.icon + '</span>'; };
 // 繳交物品的指令：帶在身上的數量就是進度（回報時才扣掉）
 const questHeld = q => Math.max(0, (typeof supplyInventory !== 'undefined' && supplyInventory.get(q.goal.item)) || 0);
 // 目前進度（0～目標數量）
@@ -66,7 +67,9 @@ function memoryQuests() {
   }
   return MEMORY_KEYS.filter(mk => questState.memSeen.includes(mk.shard)).map(mk => {
     const owner = memoryOwner(mk.shard), hasKey = (supplyInventory.get(mk.key) || 0) > 0;
-    return { id: 'mem:' + mk.shard, mk, owner, hasKey, have: hasKey ? mk.need : Math.min(mk.need, supplyInventory.get(mk.shard) || 0), name: charName(owner) + '的回憶' };
+    // 查不到是誰的回憶（data/gifts.js 的 KEY_GIVERS 還沒寫）：標題改用碎片名稱，例如「熾熱的回憶」，不會顯示成「null的回憶」
+    const title = owner ? charName(owner) + '的回憶' : (itemById(mk.shard)?.name || '').replace(/的碎片$/, '') + '的回憶';
+    return { id: 'mem:' + mk.shard, mk, owner, hasKey, have: hasKey ? mk.need : Math.min(mk.need, supplyInventory.get(mk.shard) || 0), name: title };
   });
 }
 
