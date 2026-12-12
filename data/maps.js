@@ -99362,7 +99362,7 @@ const BATTLE_MAPS = [
         "c": 63,
         "r": 84,
         "layer": "object6",
-        "level": "span"
+        "level": 2
       },
       {
         "id": "tile_mrt_floor_tile",
@@ -100734,7 +100734,7 @@ const BATTLE_MAPS = [
         "c": 64,
         "r": 38,
         "layer": "object9",
-        "oy": 10,
+        "oy": 8,
         "fx": true,
         "level": 2
       },
@@ -100985,10 +100985,9 @@ const BATTLE_MAPS = [
       {
         "id": "tile_obstacle_ore_coal",
         "c": 7,
-        "r": 61,
+        "r": 62,
         "layer": "object9",
         "ox": 30,
-        "oy": 20,
         "fx": true,
         "level": 2
       },
@@ -101451,15 +101450,7 @@ const BATTLE_MAPS = [
         "r": 72,
         "layer": "object2",
         "ox": 30,
-        "oy": 35.333333
-      },
-      {
-        "id": "tile_street_area_map_board",
-        "c": 53,
-        "r": 72,
-        "layer": "object2",
-        "ox": 30,
-        "oy": 35.333333,
+        "oy": 12,
         "sortDepth": 3
       },
       {
@@ -102281,6 +102272,12 @@ const BATTLE_MAPS = [
         "r": 119,
         "layer": "object12",
         "fx": true
+      },
+      {
+        "id": "tile_mrt_floor_tile_1f",
+        "c": 22,
+        "r": 115,
+        "layer": "ground5"
       }
     ],
     "solid": [
@@ -110747,7 +110744,8 @@ const BATTLE_MAPS = [
       },
       {
         "id": "object16",
-        "name": "隱藏上層"
+        "name": "隱藏上層",
+        "secret": true
       },
       {
         "id": "top",
@@ -112485,7 +112483,13 @@ const BATTLE_MAPS = [
       "75,73",
       "76,73",
       "77,73",
-      "78,73"
+      "78,73",
+      "6,60",
+      "7,60",
+      "11,60",
+      "12,60",
+      "65,40",
+      "64,40"
     ],
     "deckAuto": true,
     "deckAdd": [
