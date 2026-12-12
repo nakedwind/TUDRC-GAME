@@ -312,6 +312,9 @@ function edgesNow() {
 }
 // 相鄰兩格之間有沒有薄牆（尋路用；斜走不算）
 function edgeBetween(c, r, nc, nr) {
+  // 一樓的人不能從「2 樓地面」那一格直接走進手扶梯（只能從一樓那頭上去，跟走路的 wallNow 同一條規則）。
+  // 找路也要照這條：不然陸橋底下的一樓怪物會以為可以從手扶梯頂端走下去，結果卡在出口一直走不動（R89）
+  if (hasFloors && floorCtx !== 2 && rampCells.has(nc + ',' + nr) && !rampCells.has(c + ',' + r) && deckCells.has(c + ',' + r)) return true;
   const [E] = edgesNow(); if (!E.size) return false; if (!floorScoped) floorUnscoped();   // 1 樓的人看 1 樓的薄牆、2 樓的人看 2 樓的
   if (nr === r && nc === c + 1) return E.has(c + ',' + r + ',R');
   if (nr === r && nc === c - 1) return E.has(nc + ',' + r + ',R');
