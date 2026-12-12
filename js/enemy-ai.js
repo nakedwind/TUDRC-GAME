@@ -230,6 +230,8 @@ function enemyBlocked(x, y, actor = null) {
   if (br) for (const [sx, sy] of [[-br, -br], [br, -br], [-br, br], [br, br]]) if (enemyWallPoint(x + sx, y + sy) || edgeWallBlocksPoint(x + sx, y + sy)) return true;
   if (typeof deepWaterBlocksCell === 'function' && !(actor && (actor.behavior === 'moth' || (typeof deepWaterAtPoint === 'function' && deepWaterAtPoint(actor.x, actor.y)))) && deepWaterBlocksCell(c, r)) return true;   // 深水區：地面怪物進不去，會飛的人面蝶照樣飛（js/swim-ring.js）
   if (typeof escalatorSideBlocks === 'function' && !(actor && actor.behavior === 'moth') && escalatorSideBlocks(x, y + ESCALATOR.enemyFootDy)) return true;   // 側面手扶梯的扶手、外殼（js/escalators.js）
+  // 所有怪物（會飛的人面蝶除外）：不走手扶梯，也離它 ESCALATOR.monsterGap 格遠；已經在裡面的可以走出來（js/escalators.js 的 escalatorNoMonsterCell）
+  if (actor && actor.behavior !== 'moth' && typeof escalatorNoMonsterCell === 'function' && escalatorNoMonsterCell(c, r) && !escalatorNoMonsterCell(...cellAt(actor.x, actor.y))) return true;
   // 大型怪物（葫蘆猴、菁英體、BOSS…）：側面、正面的手扶梯都不能踩上去（已經站在上面的可以走下來，js/escalators.js 的 escalatorBigBody）
   if (actor && actor.wide && typeof escalatorBigBody === 'function' && escalatorBigBody(x, y + ESCALATOR.enemyFootDy) && !escalatorBigBody(actor.x, actor.y + ESCALATOR.enemyFootDy)) return true;
   return !!(actor && actor.wide && !enemyWideAt(c, r) && enemyWideAt(...cellAt(actor.x, actor.y)));   // 大體型：從寬的地方擠不進一格的窄道（已經在窄道裡就可以走出來）
