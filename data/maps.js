@@ -42894,7 +42894,6 @@ const BATTLE_MAPS = [
         "22,37": "tile_bg_extra_floor02_extra",
         "22,36": "tile_bg_extra_floor02_extra",
         "24,36": "tile_bg_extra_floor02_extra",
-        "25,36": "tile_bg_extra_floor02_extra",
         "26,36": "tile_bg_extra_floor02_extra",
         "26,37": "tile_bg_extra_floor02_extra",
         "26,38": "tile_bg_extra_floor02_extra",
@@ -43542,10 +43541,15 @@ const BATTLE_MAPS = [
         "13,14": "tile_bg_extra_floor02_extra",
         "6,25": "tile_bg_extra_floor02_extra",
         "19,19": "tile_bg_extra_floor02_extra",
-        "16,7": "tile_bg_extra_floor02_extra"
+        "16,7": "tile_bg_extra_floor02_extra",
+        "25,36": "tile_bg_extra_floor02_extra"
       },
       "ground3": {
-        "21,36": "tile_obstacle_ore_small"
+        "30,40": "tile_obstacle_ore_small",
+        "4,40": "tile_obstacle_ore_small",
+        "13,44": "tile_obstacle_ore_small",
+        "14,38": "tile_obstacle_ore_small",
+        "4,31": "tile_obstacle_ore_small"
       },
       "object": {
         "27,11": "tile_mr4czvpx",
@@ -44195,7 +44199,7 @@ const BATTLE_MAPS = [
         "id": "tile_memory_door_winter",
         "c": 24,
         "r": 34,
-        "layer": "top",
+        "layer": "object2",
         "memoryScene": "winter_poster_old"
       },
       {
@@ -44264,7 +44268,7 @@ const BATTLE_MAPS = [
         "id": "tile_memory_door_winter",
         "c": 24,
         "r": 28,
-        "layer": "top",
+        "layer": "object2",
         "memoryScene": "winter_sandbag_01"
       },
       {
@@ -44486,14 +44490,14 @@ const BATTLE_MAPS = [
         "id": "tile_memory_door_winter",
         "c": 24,
         "r": 22,
-        "layer": "top",
+        "layer": "object2",
         "memoryScene": "winter_cocoa_sentinel"
       },
       {
         "id": "tile_memory_door_winter",
         "c": 24,
         "r": 16,
-        "layer": "top",
+        "layer": "object2",
         "memoryScene": "winter_cocoa_05_2"
       },
       {
@@ -44602,7 +44606,7 @@ const BATTLE_MAPS = [
         "id": "tile_memory_door_winter",
         "c": 24,
         "r": 10,
-        "layer": "top",
+        "layer": "object2",
         "memoryScene": "winter_training_07"
       },
       {
@@ -46589,6 +46593,21 @@ const BATTLE_MAPS = [
         "r": 24,
         "layer": "object",
         "oy": 30
+      },
+      {
+        "id": "tile_obstacle_ore_small",
+        "c": 21,
+        "r": 36,
+        "layer": "ground3",
+        "fx": true
+      },
+      {
+        "id": "tile_obstacle_ore_large",
+        "c": 24,
+        "r": 30,
+        "layer": "ground3",
+        "ox": 30,
+        "oy": 10
       }
     ],
     "solid": [
