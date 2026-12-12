@@ -7,6 +7,7 @@
 //    地圖可以設 "mrtExitKeys": 數字（data/maps.js）：這張地圖的封鎖入口要幾把異質鑰匙才解得開（沒寫＝1 把）。
 //    每個入口要什麼才能解封，可以在地圖編輯器選取後用「🚪 門」下拉選單改（stamp.lockItem，選項在 data/doors.js 的 MRT_EXIT_KEYS；
 //    'none'＝不用鑰匙、一開始就開著）。沒設＝照下面 MRT_LOCKS 的 item（異質鑰匙）。
+//  ・封鎖的入口裡面的出入口通往哪一區，那一區就要「解封這個入口」才會在作戰桌開放（打破核心不算，見 mrtGateOpenTo）。
 // ============================================================
 const MRT_EXIT_SEALED = { kind: 'exit', item: 'anomaly-key', consume: true, unit: '把', done: '封鎖解開了，可以進去了', sound: 'mrtUnlock' };   // 提示文字照要的道具組（mrtLockedText、mrtLockPrompt）
 const MRT_LOCKS = {
@@ -45,6 +46,45 @@ const MRT_OPEN_CORE_REWARD = 350;
 function mrtExitsAllOpen() {
   const exits = ((G && G.mrtLocks) || []).filter(l => l.cfg.kind === 'exit');
   return exits.length > 0 && exits.every(l => l.open);
+}
+// ---- 下一區要「解封入口」才開放（js/missions.js 的 missionOpen 呼叫）----
+// 打破全部核心只算「這一區已控制」，不再自動開放下一區：地圖 fromId 裡如果有「封鎖的入口、裡面的出入口通往 toId」，
+// 要用異質鑰匙解封其中一個，toId 那一區才會開放。
+// 回傳：null＝fromId 沒有這種入口（照舊：控制了就開放）；true＝解封了；false＝還封著
+function mrtGateOpenTo(fromId, toId) {
+  const exits = mrtGateExitsTo(fromId, toId);
+  if (!exits) return null;
+  const perm = mrtUnlocked[exits.mapId] || [];
+  return exits.list.some(s => perm.includes(mrtToken(s)));
+}
+// 任何一張地圖裡通往 toId 的封鎖入口解封過了沒（例如 W118 的入口通往 R89：解封了 R89 也算打通）
+function mrtAnyGateOpenTo(toId) {
+  return Object.keys(mrtUnlocked).some(id => mrtGateOpenTo(id, toId) === true);
+}
+// 找出地圖 fromId 裡通往 toId 的封鎖入口（設成「不用鑰匙」的不算）；沒有就回傳 null
+const mrtGateExitCache = new Map();   // 地圖資料遊戲中不會變：算過就記住（作戰桌、T-Pad 每次畫都會問）
+function mrtGateExitsTo(fromId, toId) {
+  if (!fromId || !toId || typeof mapList !== 'function' || typeof mapTileById !== 'function') return null;
+  const key = fromId + '>' + toId;
+  if (!mrtGateExitCache.has(key)) mrtGateExitCache.set(key, mrtFindGateExits(fromId, toId));
+  return mrtGateExitCache.get(key);
+}
+function mrtFindGateExits(fromId, toId) {
+  const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+  const map = mapList().find(m => m && same(m.id, fromId)); if (!map) return null;
+  const list = (map.stamps || []).filter(s => {
+    const cfg = MRT_LOCKS[s.id]; if (!cfg || cfg.kind !== 'exit' || s.lockItem === 'none') return false;
+    const t = mapTileById(s.id) || (typeof MAP_DATA_TILES !== 'undefined' && MAP_DATA_TILES.find(x => x.id === s.id));   // 還沒載入任何地圖時，素材表可能是空的：直接查素材清單
+    if (!t) return false;
+    const w = mapTileW(t), h = mapTileH(t);
+    return (map.portals || []).some(p => p.to && same(p.to, toId) && p.c >= s.c && p.c < s.c + w && p.r >= s.r && p.r < s.r + h);
+  });
+  return list.length ? { mapId: map.id, list } : null;
+}
+// 這張地圖還封著的入口通往哪些「還沒開放」的區域（結算畫面提示用，js/missions.js 的 missionWinOverlay）
+function mrtSealedNextMissions(mapId) {
+  if (typeof MISSIONS === 'undefined' || typeof missionOpen !== 'function') return [];
+  return MISSIONS.filter(m => m.map && !missionOpen(m) && mrtGateOpenTo(mapId, m.map) === false);
 }
 function setupMrtLocks() {
   for (const k of mrtAddedWalls) mapWalls.delete(k);
@@ -165,7 +205,10 @@ function useMrtLockNearPlayer() {
   }
   applyMrtLock(l);
   if (l.cfg.kind === 'exit') {   // 入口解封：永久記住
+    const before = typeof MISSIONS !== 'undefined' && typeof missionOpen === 'function' ? MISSIONS.filter(m => !missionOpen(m)) : [];
     (mrtUnlocked[MAP.id] = mrtUnlocked[MAP.id] || []).push(mrtToken(l.stamp)); mrtSaveUnlocked();
+    const opened = before.filter(m => missionOpen(m));   // 解封後開放的區域（作戰桌、T-Pad 上看得到了）
+    if (opened.length && !window.TEST_MODE) systemNotice('🗺️ 新區域開放：' + opened.map(missionName).join('、'));
     G.effects.push({ ring: true, x: l.x, y: l.bottom - CELL, r: 10, r2: 110, life: .6, life0: .6, color: '#b56bff' });
   }
   if (typeof sfxAt === 'function') sfxAt(l.cfg.sound, l.x, l.bottom, .7, 'mrt-lock');
