@@ -2998,7 +2998,17 @@ function warnCampAttack() {
   if (now - G.campWarningAt < 10000) return;
   G.campWarningAt = now;
   systemNotice('營地遭受攻擊', true);
+  G.campBanner = { at: now };   // 畫面中上方也跳一條小橫幅（跟水位提醒同一種，畫的地方在下面 drawCampAttackBanner）
   sfx('campWarning');
+}
+// 營地遭受攻擊的小橫幅：text＝文字、stay＝停幾秒後淡出、y＝在畫面高度的哪裡（.2＝從上面算 20%，跟水位提醒同一個位置）
+//   color＝紅色版（band＝底色、edge＝上下細線、text＝字，R,G,B 寫法）
+const CAMP_ATTACK_BANNER = { text: '營地遭受攻擊！', stay: 2.5, y: .2, color: { band: '70,6,10', edge: '255,110,110', text: '#ffd4d4' } };
+function drawCampAttackBanner(ctx, cv) {   // js/render.js 在水位提醒之後呼叫
+  const b = G && !G.over ? G.campBanner : null; if (!b) return;
+  const t = (performance.now() - b.at) / 1000, out = t > CAMP_ATTACK_BANNER.stay ? t - CAMP_ATTACK_BANNER.stay : 0;
+  if (out > .35) { G.campBanner = null; return; }
+  if (typeof drawSmallBanner === 'function') drawSmallBanner(ctx, cv, CAMP_ATTACK_BANNER.text, t, out, CAMP_ATTACK_BANNER.y, CAMP_ATTACK_BANNER.color);   // js/pool-tide.js
 }
 
 // ---- HUD / 狀態畫面 ----

@@ -213,22 +213,24 @@ function drawPoolTideNotice(ctx, cv) {
 }
 // 小橫幅（畫面中上方一條左右淡出的深藍帶子＋一行字）：水位提醒、最終 BOSS 的「時間被倒回了…」共用
 //   t＝出現了幾秒（滑進來、字一明一暗用）、out＝開始消失了幾秒（沒有＝還沒要消失）、y＝在畫面高度的哪裡（.2＝從上面算 20%）
-function drawSmallBanner(ctx, cv, text, t, out, y) {
+//   color＝換顏色（沒給＝深藍）：{ band: 底色 'R,G,B', edge: 細線 'R,G,B', text: 字的顏色 }，例如營地遭受攻擊用紅的（js/game.js 的 CAMP_ATTACK_BANNER）
+function drawSmallBanner(ctx, cv, text, t, out, y, color) {
   const n = { t, out };
+  const C = Object.assign({ band: '6,18,30', edge: '150,210,255', text: '#d4ecff' }, color || {});
   const inT = .35, outT = .35;
   const k = n.out ? Math.max(0, 1 - n.out / outT) : Math.min(1, n.t / inT);
   const ease = 1 - (1 - k) * (1 - k), cy = cv.height * (y ?? .2), bh = 52 * ease;
   ctx.save();
-  const band = ctx.createLinearGradient(0, 0, cv.width, 0);   // 左右淡出的深藍底
-  band.addColorStop(0, 'rgba(6,18,30,0)'); band.addColorStop(.3, 'rgba(6,18,30,.55)'); band.addColorStop(.7, 'rgba(6,18,30,.55)'); band.addColorStop(1, 'rgba(6,18,30,0)');
+  const band = ctx.createLinearGradient(0, 0, cv.width, 0);   // 左右淡出的底色（預設深藍）
+  band.addColorStop(0, `rgba(${C.band},0)`); band.addColorStop(.3, `rgba(${C.band},.55)`); band.addColorStop(.7, `rgba(${C.band},.55)`); band.addColorStop(1, `rgba(${C.band},0)`);
   ctx.fillStyle = band; ctx.fillRect(0, cy - bh / 2, cv.width, bh);
-  const edge = ctx.createLinearGradient(cv.width * .25, 0, cv.width * .75, 0);   // 上下兩條淡藍細線
-  edge.addColorStop(0, 'transparent'); edge.addColorStop(.2, 'rgba(150,210,255,.55)'); edge.addColorStop(.8, 'rgba(150,210,255,.55)'); edge.addColorStop(1, 'transparent');
+  const edge = ctx.createLinearGradient(cv.width * .25, 0, cv.width * .75, 0);   // 上下兩條細線（預設淡藍）
+  edge.addColorStop(0, 'transparent'); edge.addColorStop(.2, `rgba(${C.edge},.55)`); edge.addColorStop(.8, `rgba(${C.edge},.55)`); edge.addColorStop(1, 'transparent');
   ctx.globalAlpha = ease; ctx.fillStyle = edge;
   ctx.fillRect(cv.width * .25, cy - bh / 2, cv.width * .5, 1); ctx.fillRect(cv.width * .25, cy + bh / 2 - 1, cv.width * .5, 1);
   ctx.globalAlpha = ease * (.78 + .22 * Math.sin(n.t * 6));   // 字輕輕一明一暗
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 26px "Microsoft JhengHei", sans-serif';
-  ctx.fillStyle = '#d4ecff'; ctx.fillText(text, cv.width / 2 + (1 - ease) * 40, cy + 1);
+  ctx.fillStyle = C.text; ctx.fillText(text, cv.width / 2 + (1 - ease) * 40, cy + 1);
   ctx.restore();
 }
 // 在深水區裡、沒坐救生圈、還站得起來的隊友

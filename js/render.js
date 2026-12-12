@@ -1468,6 +1468,7 @@ function draw() {
   if (typeof drawBossCinemaBars === 'function') drawBossCinemaBars(ctx, cv);   // BOSS 出場演出的上下黑邊（js/boss-cinema.js）；畫在橫幅底下
   if (typeof drawCoreBossUI === 'function') drawCoreBossUI(ctx, cv);   // 異質核心的 BOSS 血條、甦醒大橫幅（js/core-frenzy.js）
   if (typeof drawPoolTideNotice === 'function') drawPoolTideNotice(ctx, cv);   // 池核：「水位即將上升／下降……」（js/pool-tide.js）
+  if (typeof drawCampAttackBanner === 'function') drawCampAttackBanner(ctx, cv);   // 營地遭受攻擊的小橫幅（js/game.js 的 warnCampAttack）
   if (typeof drawMrtStationBanner === 'function') drawMrtStationBanner(ctx, cv);   // 搭捷運到別站：「這是哪一站」的橫幅（js/mrt-train.js）
   drawFieldMemberLocator();
 }
