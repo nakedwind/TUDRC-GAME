@@ -15,6 +15,7 @@ const POSTERS = {
   tile_mrt_poster_moonlight: { title: '月光', text: '旅遊宣傳海報。「在月光下，和重要的人一起。」' },
   tile_hq_corkboard: { title: '軟木公告欄', text: '公告欄上釘滿了值班表和便條紙，最上面那張寫著「記得補充急救包」。' },
   tile_restaurant_waste_sorting_station: { title: '餐盤回收區', text: '用餐完畢記得要把餐盤拿來這裡回收。' },
+  tile_restaurant_menu_board: { title: '餐廳菜單', text: '打飯台上每道菜吃了有不同的加成，同一盤裡每道菜的加成會加在一起。\n效果從吃完開始，到下一次出勤結束、回到基地才消失。' },
   tile_restaurant_storage_cabinet: { title: '冰箱', text: '裡面有很多食材，不可以偷吃。' },
   tile_restaurant_party_dish_fried_chicken: { title: '鹽酥雞', text: '即使受重傷也忍不住想吃的香噴噴鹽酥雞。', maps: ['map_mvnjr2ze'] },
   tile_counseling_load_monitor: { title: '負荷監視器', text: '被動過手腳的監測器。', maps: ['map_mvnjr2ze'] },

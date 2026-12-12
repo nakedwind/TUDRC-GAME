@@ -76,6 +76,51 @@ MEAL_DISHES.tile_mw628w22 = [   // 右邊那台（banquet-buffet-03）；濃湯�
   { name: '濃湯', eff: { guard: .03, speed: .02 } },
 ];
 const MEAL_EFF = { guard: { name: '減傷', color: '#ffd27a' }, rate: { name: '射速', color: '#ffe066' }, speed: { name: '移速', color: '#9ff0c0' } };
+// ---- 餐廳牆上的菜單海報：走到海報前按空白鍵，跳出的大張菜單（js/posters.js 的 POSTER_LIVE_ART 呼叫）----
+// 每次打開都照上面的 MEAL_DISHES 當場畫：改了菜名或加成，菜單自動跟著變，不用另外改圖
+// 一欄＝一台打飯台（照這張地圖上由左到右的擺法），一欄三道菜＝圖上由左到右三盤；這張地圖沒有打飯台就用 1F 餐廳那三台
+const MEAL_MENU = { counters: ['tile_musg7iyr', 'tile_restaurant_buffet_counter_01', 'tile_restaurant_buffet_counter_02'], w: 960, h: 640 };
+function mealMenuArt(done) {
+  const here = MAP ? mealStamps(MEAL.buffetTiles).sort((a, b) => a.x - b.x).map(r => r.s.id) : [];
+  const ids = [...new Set(here.length ? here : MEAL_MENU.counters)].filter(id => MEAL_DISHES[id] && mapTileById(id));
+  const imgs = ids.map(id => mealImg(mapTileById(id).file));
+  const { w: W, h: H } = MEAL_MENU, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'), font = (px, bold) => (bold ? 'bold ' : '') + px + 'px "Microsoft JhengHei", "PingFang TC", sans-serif';
+  const draw = () => {
+    // 木框＋黑板
+    c.fillStyle = '#603c20'; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#966238'; c.fillRect(6, 6, W - 12, H - 12);
+    c.fillStyle = '#c48a54'; c.fillRect(10, 10, W - 20, 4);
+    c.fillStyle = '#22362d'; c.fillRect(22, 22, W - 44, H - 44);
+    c.fillStyle = '#2c463a'; c.fillRect(26, 26, W - 52, H - 52);
+    c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    c.fillStyle = '#eef0e2'; c.font = font(48, true); c.fillText('菜　單', W / 2, 88);
+    c.fillStyle = 'rgba(238,240,226,.7)'; c.font = font(24, true);
+    c.fillText('一盤最多裝 ' + MEAL.maxDishes + ' 樣，同一盤的加成會加在一起', W / 2, 126);
+    c.strokeStyle = 'rgba(238,240,226,.45)'; c.lineWidth = 2; c.beginPath(); c.moveTo(W / 2 - 120, 100); c.lineTo(W / 2 + 120, 100); c.stroke();
+    const colW = (W - 80) / Math.max(1, ids.length), top = 152, rowH = 152, icon = [84, 78];
+    ids.forEach((id, col) => {
+      const img = imgs[col], ready = img.complete && img.naturalWidth, sx = ready ? img.naturalWidth / MEAL.panImg[0] : 1, sy = ready ? img.naturalHeight / MEAL.panImg[1] : 1;
+      const x0 = 40 + col * colW + 12;
+      if (col) { c.strokeStyle = 'rgba(238,240,226,.18)'; c.beginPath(); c.moveTo(40 + col * colW, top); c.lineTo(40 + col * colW, top + rowH * 3 - 20); c.stroke(); }
+      MEAL_DISHES[id].forEach((dish, k) => {
+        const y0 = top + k * rowH, [px, py, pw, ph] = mealPansOf(id)[k] || MEAL.pans[k];
+        c.imageSmoothingEnabled = false;   // 像素圖放大不要糊掉
+        if (ready) c.drawImage(img, (px + 1) * sx, (py + 1) * sy, (pw - 4) * sx, (ph - 2) * sy, x0, y0, icon[0], icon[1]);   // 內縮一點，不要剪到盤子的鐵邊
+        c.textAlign = 'left'; c.fillStyle = '#eef0e2'; c.font = font(36, true); c.fillText(dish.name, x0 + icon[0] + 14, y0 + 34);
+        c.font = font(30, true);
+        Object.entries(dish.eff || {}).forEach(([kind, v], i) => {
+          const e = MEAL_EFF[kind] || { name: kind, color: '#fff' };
+          c.fillStyle = e.color; c.fillText(e.name + ' +' + Math.round(v * 100) + '%', x0 + icon[0] + 14, y0 + 72 + i * 34);
+        });
+      });
+    });
+    return cv.toDataURL();
+  };
+  done(draw());
+  // 打飯台的圖還沒載入好（例如在別張地圖預覽）：載好後再畫一次
+  imgs.filter(img => !(img.complete && img.naturalWidth)).forEach(img => img.addEventListener('load', () => done(draw()), { once: true }));
+}
 const dishOf = key => { const [id, k] = String(key || '').split('#'); return (MEAL_DISHES[id] || [])[+k] || null; };
 // 誰絕對不吃什麼（寫菜名，哪一台的都算）：平常自己打飯不會拿，慶功宴不會點，端給他也不收
 const MEAL_NEVER_EAT = { taana: ['三色豆'] };

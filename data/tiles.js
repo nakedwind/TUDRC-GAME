@@ -2088,6 +2088,14 @@ const SHARED_TILES = [
     "h": 2
   },
   {
+    "id": "tile_restaurant_menu_board",
+    "name": "餐廳菜單",
+    "role": "floor",
+    "file": "images/scene-props/restaurant-menu-board.png",
+    "w": 3,
+    "h": 2
+  },
+  {
     "id": "tile_restaurant_soup_warmer",
     "name": "Soup Warmer",
     "role": "floor",
