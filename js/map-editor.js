@@ -4688,7 +4688,8 @@ function fillCoreKeysField(m) {
     const lab = document.createElement('label'); lab.className = 'check'; lab.append(cb, ' ' + name); box.append(lab);
   }
 }
-document.getElementById('f_coreKeys').addEventListener('change', e => {
+// 只有地圖編輯器有這個欄位；劇情地圖編輯器沒有，找不到就跳過（不然整個編輯器會當掉打不開）
+document.getElementById('f_coreKeys')?.addEventListener('change', e => {
   pushUndo(); const m = curMap(), v = e.target.value;
   if (v === 'all') m.coreKeys = { mode: 'all' };
   else if (v === 'boss') m.coreKeys = { mode: 'boss', bosses: (m.coreKeys && m.coreKeys.bosses) || [] };
