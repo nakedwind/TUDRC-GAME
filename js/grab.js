@@ -4,7 +4,8 @@
    ・抓著的時候：人物轉正面、跟著滑鼠左右晃；不能攻擊，怪物也不會打他（js/enemy-ai.js 的 enemyNoticesSentry、js/sentry.js 的 sentryDefense）
    ・拖的途中撞到牆或障礙物＝在撞到之前的位置掉下來；滑鼠移太快（超過 GRAB.maxSpeed）＝在原地掉下來（不會穿牆）
    ・放下後：
-       戰鬥區的隊友＝在落地的地方巡邏（等於「在原地巡邏」）；掉在黑暗裡會自己走到最近的亮處，再在那裡巡邏
+       戰鬥區的隊友＝照抓起來之前的指令：跟隨護衛／自由走動的繼續跟隨護衛／自由走動；
+         原地巡邏（或其他指令）的改在落地的地方巡邏，掉在黑暗裡會自己走到最近的亮處，再在那裡巡邏
        基地裡的人＝在附近閒晃 GRAB.wanderTime 秒，再走回自己原本的區域
    ・倒下的隊友也抓得起來（可以拖到安全的地方再急救）
    ・水池（有 🛟 深水區的地圖）：把隊友拖到深水上放開＝噗通掉進水裡掙扎（有自己的泳圈會自動戴上；倒下的就漂在水上）；
@@ -87,6 +88,13 @@ function landGrab(a) {
   const fromWater = a.grabFromWater; a.grabFromWater = false;
   if (typeof poolFallDropIn === 'function' && poolFallDropIn(a)) return;   // 放在深水上：掉進水裡（js/pool-fall.js）；游上岸後在岸邊巡邏
   if (fromWater && a.hp > 0) flash(GRAB.rescueText, a.x, a.y - 52, '#9ff0c0', 1.1);   // 從水裡救上岸
+  // 原本在跟隨護衛／自由走動：放下後照原本的指令繼續（護衛的會自己走回部隊長身邊）
+  if ((a.mode === 'escort' || a.mode === 'free') && !a.guardSummoned) {
+    Object.assign(a, { anchor: null, leftBehind: false, navFailed: false, escortRouteT: 0, darkResumeTarget: null });
+    if (a.hp > 0 && !a.berserk) sentryStatus(a, a.mode === 'escort' ? '跟隨護衛' : '自由走動');
+    return;
+  }
+  // 其他（原地巡邏、走去巡邏點的路上、被叫來守門的）：改在落地的地方巡邏
   Object.assign(a, { mode: 'hold', anchor: { x: a.x, y: a.y }, guardSummoned: false, guardBase: null, summonDark: false, darkResumeTarget: null });
   a.grabDark = typeof personnelInLight === 'function' && !personnelInLight(a.x, a.y);   // 掉在黑暗裡：走到亮處後改在那裡巡邏
   if (a.hp > 0 && !a.berserk) sentryStatus(a, '在原地巡邏');
