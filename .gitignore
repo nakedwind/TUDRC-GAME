@@ -18,3 +18,6 @@ docs/檢查紀錄/*/截圖/
 
 # 瀏覽器下載的重複檔
 data/maps (*).js
+
+# 網站首頁：網路版發佈時由 tools/build-index.py 從 README.md 自動產生，不放進專案
+/index.html
