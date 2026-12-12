@@ -290,12 +290,13 @@ function clawTick(dt) {
     if (cw.settle >= .32 && cw.target !== 'done') { cw.target = 'done'; clawTryGrab(); }
     if (cw.settle >= .62) { cw.target = null; cw.phase = 'lift'; clawSound('clawLift', .7, 'motor'); }
   } else if (cw.phase === 'lift') {
-    cw.rope = Math.max(CW.ROPE_MIN, cw.rope - 120 * dt);
+    const fast = cw.held ? 1 : c.emptyReturnSpeed || 1;   // 夾空（或半路掉了）：收爪快一點，不用乾等（data/claw-machine.js 的 emptyReturnSpeed）
+    cw.rope = Math.max(CW.ROPE_MIN, cw.rope - 120 * fast * dt);
     const span = Math.max(1, cw.startRope - CW.ROPE_MIN), prog = (1 - (cw.rope - CW.ROPE_MIN) / span) * .55;
     if (cw.held && prog >= cw.slipAt) { clawLetGo('clawSlip'); clawSay('啊！掉了！'); }
     if (cw.rope <= CW.ROPE_MIN) { cw.phase = 'carry'; cw.startX = cw.x; clawSound('clawMotor', .5, 'motor'); cw.motorAt = performance.now() + 3800; }
   } else if (cw.phase === 'carry') {
-    const dist = cw.x - CW.HOME_X, sp = Math.min(c.moveSpeed, 40 + dist * 3.2);
+    const dist = cw.x - CW.HOME_X, sp = Math.min(c.moveSpeed, 40 + dist * 3.2) * (cw.held ? 1 : c.emptyReturnSpeed || 1);   // 夾空：移回出口也快一點
     cw.vx = -sp; cw.x = Math.max(CW.HOME_X, cw.x - sp * dt);
     const span = Math.max(1, cw.startX - CW.HOME_X), prog = .55 + .45 * (1 - (cw.x - CW.HOME_X) / span);
     if (cw.held && prog >= cw.slipAt) { clawLetGo('clawSlip'); clawSay(cw.x < CW.CHUTE_X ? '掉進去了？！' : '差一點！'); }
