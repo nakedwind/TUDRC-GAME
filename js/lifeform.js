@@ -65,7 +65,7 @@ function lifeformCollapse(e) {
     delay: Math.random() * .18,
   }));
   lifePiles().push({ x: e.x, y: e.y, floor: actorFloor(e), spec: ACTIVE_MONSTERS.find(m => m.id === e.type), t: LIFEFORM.revive, born: lifeNow(),
-    pieces, tint: e.tint || null, state: 'collapse' });
+    pieces, tint: e.tint || null, state: 'collapse', file });   // file：碎塊用的怪物圖（保留進度存檔後圖片會不見，畫的時候靠它找回來）
   e.dead = true; e.lifeformPiled = true;
   if (typeof sfxAt === 'function') sfxAt('lifeformDeath', e.x, e.y, .72, 'lifeform-collapse');
   if (typeof nearbyImpact === 'function') nearbyImpact(e.x, e.y, 5, .05);
@@ -91,7 +91,7 @@ function burnLifePile(p) {
 function lifeformBurnAway(e) {
   const file = e.frames ? e.frames.front : e.sprite;
   const pieces = lifeSlices(file, e.drawWidth || 60, e.drawHeight || 80).map(p => ({ ...p, tx: 0, ty: 0, rot: 0, delay: 0 }));
-  lifePiles().push({ x: e.x, y: e.y, floor: actorFloor(e), spec: null, t: 0, born: lifeNow() - LIFEFORM.collapse, pieces, state: 'burn', burnAt: lifeNow(), standing: true });
+  lifePiles().push({ x: e.x, y: e.y, floor: actorFloor(e), spec: null, t: 0, born: lifeNow() - LIFEFORM.collapse, pieces, state: 'burn', burnAt: lifeNow(), standing: true, file });
   lifeBurnFx(e.x, e.y);
   if (typeof sfxAt === 'function') sfxAt('lifeformDeath', e.x, e.y, .68, 'lifeform-burn-away');
 }
@@ -135,8 +135,17 @@ function updateLifePiles(dt) {
 function lifePileSortables(sortables) {
   for (const p of lifePiles()) if (typeof isVisible !== 'function' || isVisible(p.x, p.y)) sortables.push({ floor: looseFloor(p), y: p.y + 13, draw: () => drawLifePile(ctx, p) });
 }
+// 碎塊的圖：「保留進度並撤退」會把戰場存起來，圖片存不進去，接續作戰時變成空的東西，直接畫會出錯（以前接續作戰會卡在全黑畫面）。
+// 這種時候照這堆碎塊記下的怪物圖（p.file；更早存的沒有記，就用怪物資料的圖）重新拿一次；還沒載入好就先不畫
+const lifeDrawable = img => !!img && (img instanceof HTMLCanvasElement || (img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0));
+function lifePileImage(p) {
+  const spec = p.spec || {}, file = p.file || (spec.frames && spec.frames.front) || spec.sprite;
+  if (!file || typeof monsterImage !== 'function') return null;
+  const img = monsterImage(file); return lifeDrawable(img) ? img : null;
+}
 function drawLifePile(ctx, p) {
   const now = lifeNow();
+  let restored;   // 存檔後找回來的圖（要用到才找，一堆只找一次）
   {
     const footY = p.y + 13;
     for (const q of p.pieces) {
@@ -156,9 +165,11 @@ function drawLifePile(ctx, p) {
         x += Math.cos(dir) * 50 * b; y += Math.sin(dir) * 20 * b - 30 * b * (1 - b) * 2;
         rot += (q.sx % 2 ? 1 : -1) * 3 * b; alpha = 1 - b;
       }
+      const img = lifeDrawable(q.img) ? q.img : (restored === undefined ? (restored = lifePileImage(p)) : restored);
+      if (!img) continue;   // 找不到圖：這塊先不畫，不要讓整個畫面出錯
       ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(rot);
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(q.img, q.sx, q.sy, q.sw, q.sh, -q.w / 2, -q.h / 2, q.w, q.h);
+      ctx.drawImage(img, q.sx, q.sy, q.sw, q.sh, -q.w / 2, -q.h / 2, q.w, q.h);
       if (burn > 0) { ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = `rgba(255,${Math.round(140 - 120 * burn)},40,${.6 * (1 - burn * .4)})`; ctx.fillRect(-q.w / 2, -q.h / 2, q.w, q.h); }
       ctx.restore();
     }
