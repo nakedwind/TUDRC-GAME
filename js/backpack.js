@@ -534,7 +534,8 @@ function bagWorkshopBuy(kind, key) {
 
 // ---- 防具視窗：也能換 Y102 隊員的隊員裝備（左上角選人；部隊長＝原本的防具）----
 // 隊員裝備的資料、穿上／卸下的規則在 js/squad-gear.js（一件只能給一個人、同一種一人只能穿一格）
-const armorMembers = () => typeof squadMemberList === 'function' ? squadMemberList().filter(m => !m.noncombat && TYPES[m.type]).map(m => m.type) : [];
+// 裝備箱、T-Pad 的隊員防具：只列可出勤的隊員（js/squad-page.js 的 sqCanSortie）；劇情上暫時不能出勤的（例如負傷中的堤諾）不列
+const armorMembers = () => typeof squadMemberList === 'function' ? squadMemberList().filter(m => !m.noncombat && TYPES[m.type] && (typeof sqCanSortie !== 'function' || sqCanSortie(m))).map(m => m.type) : [];
 function squadArmorItems() {
   if (typeof squadGearList !== 'function') return [];
   return squadGearList().filter(g => (supplyInventory.get(g.id) || 0) > 0)

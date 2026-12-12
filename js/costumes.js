@@ -164,7 +164,7 @@ function costumeSpotNearPlayer(spots) {   // 溫特旁邊 30px 內最近的一�
   let best = null, bd = 30;
   for (const s of spots) {
     const d = Math.hypot(Math.max(s.x0 - p.x, 0, p.x - s.x1), Math.max(s.y0 - p.y, 0, p.y - s.y1));
-    if (d <= bd) { bd = d; best = s; }
+    if (d <= bd) { bd = d; best = s; best.dist = d; }   // dist：離溫特多遠，衣櫃要跟旁邊的床比（wardrobeNearPlayer）
   }
   return best;
 }
@@ -172,7 +172,14 @@ function costumeSpotNearPlayer(spots) {   // 溫特旁邊 30px 內最近的一�
 // ---- 衣櫃：靠近、打開 ----
 let wardrobeOpen = false;
 const wardrobeSpots = () => costumeSpots((id, t, s) => (WARDROBE_TILES.includes(id) || /衣櫃/.test(t.name || '')) && !(typeof cabinetDefFor === 'function' && cabinetDefFor(s)));   // 設成置物櫃的那一個（js/storage-cabinet.js）不當衣櫃
-const wardrobeNearPlayer = () => costumeSpotNearPlayer(wardrobeSpots());
+// 衣櫃旁邊有床／椅子，而且床比衣櫃近（或一樣近）時，空白鍵讓給床：躺床、坐下優先，不會被「換裝」搶走（例如 2F 哨兵休息室）
+// 外緣距離的算法跟 seatNearPlayer（js/game.js）一樣；作戰桌也是同一套讓位規則（missionTableUsable）
+function wardrobeNearPlayer() {
+  const w = costumeSpotNearPlayer(wardrobeSpots()); if (!w) return null;
+  const p = G.player, s = typeof seatNearPlayer === 'function' ? seatNearPlayer() : null;
+  if (s && Math.hypot(Math.max(s.x0 - p.x, 0, p.x - (s.x0 + s.w)), Math.max(s.y0 - p.y, 0, p.y - (s.y0 + s.h))) <= w.dist) return null;
+  return w;
+}
 function useWardrobeNearPlayer() { if (!wardrobeNearPlayer()) return false; openWardrobe(); return true; }
 
 // ---- 服裝介面 ----
