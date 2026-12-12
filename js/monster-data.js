@@ -200,12 +200,22 @@ function applyBossSettings(key, cfg) {
   };
   put(cfg, bossSettingsCache[key]);
   // 難度：BOSS 招式自己的傷害數字（不是從牠的攻擊力算出來的那些）乘上「BOSS 攻擊力」倍率
+  // 原本的數字記在 bossDamageBase，設定選單中途換難度時（js/difficulty.js）用 rescaleBossDamage 重新乘一次
   for (const path of BOSS_DAMAGE_PATHS[key] || []) {
     const keys = path.split('.'), last = keys.pop();
     const box = keys.reduce((o, k) => o && o[k], cfg);
-    if (box && typeof box[last] === 'number') box[last] = Math.round(box[last] * difficultyValue('bossDamage') * 100) / 100;
+    if (box && typeof box[last] === 'number') {
+      bossDamageBase.push({ box, last, base: box[last] });
+      box[last] = Math.round(box[last] * difficultyValue('bossDamage') * 100) / 100;
+    }
   }
   return cfg;
+}
+const bossDamageBase = [];   // BOSS 招式傷害還沒乘難度前的數字（applyBossSettings 記下來的）
+// 換了難度之後，把 BOSS 招式傷害照新難度的「BOSS 攻擊力」倍率重算（從原本的數字算，不會越乘越大）
+function rescaleBossDamage() {
+  const mul = difficultyValue('bossDamage');
+  for (const r of bossDamageBase) r.box[r.last] = Math.round(r.base * mul * 100) / 100;
 }
 function validMonsterCatalog(list) {
   if (!Array.isArray(list)) return [];

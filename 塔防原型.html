@@ -35,7 +35,7 @@
 <script src="js/tab-key.js?v=tab-20261022"></script>   <!-- Tab 鍵只用來開關 T-Pad：最先載入，擋掉瀏覽器的「Tab 切換焦點」 -->
 <script src="js/new-game.js?v=portalback1-20261211"></script>
 <!-- 樣式（畫面外觀）放在獨立檔案 -->
-<link rel="stylesheet" href="css/style.css?v=introbg95-202612121210">
+<link rel="stylesheet" href="css/style.css?v=diffswitch2-202612121410">
 <link rel="stylesheet" href="css/tpad-map.css?v=detmap-20261204">   <!-- T-Pad「地圖」App（js/tpad-map.js） -->
 <link rel="stylesheet" href="css/ui-feedback.css">
 <link rel="stylesheet" href="css/level-up-fx.css?v=lvfx2-20261102">   <!-- 升級特效（js/level-up-fx.js） -->
@@ -314,7 +314,7 @@
   <script src="js/dialogue-data.js?v=winterlines-20261127"></script>
   <script src="js/mate-hurt-talk.js?v=issuer1-20261207"></script>   <!-- 隊友被怪物攻擊時頭上冒泡泡（台詞在 data/dialogues.js） -->
   <script src="data/monsters.js?v=20261209move"></script>  <!-- 2b. 怪物種類與數值 -->
-  <script src="js/monster-data.js?v=bigslime-20261207"></script>
+  <script src="js/monster-data.js?v=diffswitch1-20261212"></script>
   <!-- 3. 物件編輯器會直接改寫的資料（障礙物、裝飾、異質礦、置物箱）：每次都重新讀，編輯器存檔後重新整理遊戲就看得到，不會讀到瀏覽器記住的舊檔 -->
   <script>(() => { const v = Date.now(); for (const f of ['storage-boxes', 'ores', 'objects', 'decorations']) document.write('<script src="data/' + f + '.js?v=' + v + '"><\/script>'); })();</script>
   <script>document.write('<script src="data/tiles.js?t=' + Date.now() + '"><\/script>');</script>      <!-- 4. 素材庫（兩個編輯器共用；編輯器存的資料，每次都讀最新的，新加的素材才不會被瀏覽器舊檔擋住） -->
@@ -537,7 +537,7 @@
   <script src="data/party.js?v=party18-20261204"></script>   <!-- 慶功宴設定：菜單、時間、台詞 -->
   <script src="js/party.js?v=skillunlock1-20261211"></script>   <!-- 慶功宴：食堂出餐小遊戲 -->
   <script src="js/defeat-aid.js?v=defeataid-20261102"></script>   <!-- 連續失利補助：同一區連續兩次全滅，撥款 $10,000 -->
-  <script src="js/difficulty.js?v=difficulty2-20261127"></script>   <!-- 三段難度：開新遊戲選難度、簡單難度原地復活（要在 defeat-aid.js 之後） -->
+  <script src="js/difficulty.js?v=diffswitch2-20261212"></script>   <!-- 三段難度：開新遊戲選難度、簡單難度原地復活（要在 defeat-aid.js 之後） -->
   <script src="js/channel-actions.js?v=firstaid-area-20261129"></script>   <!-- 疏導、急救、包紮：站定跑進度條 -->
   <script src="js/grab.js?v=keeporder-20261212"></script>   <!-- 右鍵按住抓隊友／應變中心的 NPC，拖到別處放下 -->
   <script src="js/tpad-missions.js?v=issuer1-20261207"></script>   <!-- T-Pad 的「任務」App：主線、角色委託、回憶 -->
