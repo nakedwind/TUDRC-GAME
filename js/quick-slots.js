@@ -1,6 +1,6 @@
 /* ===== 下方資訊條的快捷欄：幾格可以在「設定 → 快捷鍵」調（QUICK_COUNT，預設 8 格、最多 10 格＝1～9、0）=====
    ・新拿到的道具（之前沒有、現在有）會自動放進第一個空格：補血的（急救包 → 異質急救包 → 補 HP 的食物）先放，其他依拿到的順序；
-     快捷欄滿了時，新拿到補血的會擠掉最後面一格不是補血的。預設 1＝急救包、2＝杏仁水。
+     快捷欄滿了時，新拿到補血的會擠掉最後面一格不是補血的；但玩家自己擺的格子（拖進去、互換、按數字鍵）不會被擠掉。預設 1＝急救包、2＝杏仁水。
      自己拿掉的不會馬上又放回去：要等用完、之後再拿到才會自動放。
    ・設定方式：打開背包，把道具拖到下方的快捷格；或在背包的說明欄按格子的數字鍵。
      快捷格之間也可以拖來拖去（兩格互換）；對快捷格按右鍵、或把它拖回背包＝拿掉。
@@ -22,10 +22,12 @@ let QUICK_KEYS = (() => {
 const QUICK_DEFAULT = Object.fromEntries(QUICK_ALL_KEYS.map(k => [k, null]));
 QUICK_DEFAULT['1'] = 'firstaid'; QUICK_DEFAULT['2'] = 'almond-water';
 const quickSeen = new Set();   // 已經自動放過的道具（自己拿掉的不會再自動放回去；用完了才清掉）
+const quickPinned = new Set();   // 玩家自己擺的格子（拖進去、互換、按數字鍵）：新拿到補血的不會擠掉這些格子
 let quickSlots = (() => {
   try {
     const s = JSON.parse(localStorage.getItem(QUICK_STORE) || 'null');
     if (s && typeof s === 'object') {
+      (Array.isArray(s.pinned) ? s.pinned : []).forEach(k => quickPinned.add(String(k)));
       if ('q' in s || 'e' in s || 'z' in s || 'x' in s) {   // 舊的 Q／E／Z／X 四格：照順序搬到 1～4
         const out = Object.fromEntries(QUICK_ALL_KEYS.map(k => [k, null]));
         ['q', 'e', 'z', 'x'].forEach((k, i) => { out[QUICK_ALL_KEYS[i]] = s[k] || null; });
@@ -47,7 +49,12 @@ let quickSlots = (() => {
   } catch (_) {}
   return { ...QUICK_DEFAULT };
 })();
-function saveQuickSlots() { try { localStorage.setItem(QUICK_STORE, JSON.stringify({ slots: quickSlots, seen: [...quickSeen], n: QUICK_KEYS.length })); } catch (_) {} }   // n＝快捷欄幾格
+// 12-12 以前的存檔沒記「哪些格子是玩家自己擺的」：分不出來，就當作現在有東西的格子都是自己擺的（寧可不擠掉）
+try {
+  const s = JSON.parse(localStorage.getItem(QUICK_STORE) || 'null');
+  if (s && typeof s === 'object' && !Array.isArray(s.pinned)) QUICK_ALL_KEYS.forEach(k => { if (quickSlots[k]) quickPinned.add(k); });
+} catch (_) {}
+function saveQuickSlots() { try { localStorage.setItem(QUICK_STORE, JSON.stringify({ slots: quickSlots, seen: [...quickSeen], pinned: [...quickPinned], n: QUICK_KEYS.length })); } catch (_) {} }   // n＝快捷欄幾格；pinned＝玩家自己擺的格子
 // 設定 → 快捷鍵：增加／減少快捷欄格數（d＝+1／-1）
 function changeQuickCount(d) {
   const n = Math.max(QUICK_COUNT.min, Math.min(QUICK_COUNT.max, QUICK_KEYS.length + d));
@@ -85,7 +92,7 @@ function quickAutoFill() {
     const id = quickSlots[k]; if (!id) continue;
     if (supplyInventory.get(id) > 0) { quickHad.add(id); continue; }
     if (!quickHad.has(id)) continue;
-    quickHad.delete(id); quickLastSlot[id] = k; quickSlots[k] = null; changed = true;
+    quickHad.delete(id); quickLastSlot[id] = k; quickSlots[k] = null; quickPinned.delete(k); changed = true;   // 用完空出來的格子，之後自動放進去的就不算玩家擺的
   }
   const fresh = [];   // 這次新拿到、要自動放的道具
   for (const [id, n] of supplyInventory) {
@@ -101,7 +108,8 @@ function quickAutoFill() {
     const back = quickLastSlot[id];   // 用完之前在哪一格：還空著就放回去
     let empty = back && QUICK_KEYS.includes(back) && !quickSlots[back] ? back : QUICK_KEYS.find(k => !quickSlots[k]);
     // 快捷欄滿了，但這是補血的：把最後面一格「不是補血的」換掉（被換掉的還在背包，可以自己拖回來）
-    if (!empty && quickHealRank(id) < QUICK_NOT_HEAL) empty = [...QUICK_KEYS].reverse().find(k => quickHealRank(quickSlots[k]) >= QUICK_NOT_HEAL);
+    // 玩家自己擺的格子不換；全部都是自己擺的，就不放（道具還在背包）
+    if (!empty && quickHealRank(id) < QUICK_NOT_HEAL) empty = [...QUICK_KEYS].reverse().find(k => !quickPinned.has(k) && quickHealRank(quickSlots[k]) >= QUICK_NOT_HEAL);
     if (empty) quickSlots[empty] = id;
   }
   for (const id of [...quickSeen]) if (!(supplyInventory.get(id) > 0)) { quickSeen.delete(id); changed = true; }
@@ -112,12 +120,18 @@ const quickSlotOf = id => QUICK_KEYS.find(k => quickSlots[k] === id) || null;
 function setQuickSlot(slot, id, from = null) {
   if (!QUICK_KEYS.includes(slot)) return;
   if (id && !quickAllowed(quickItem(id))) { sfx('error'); systemNotice('這個道具不能放進快捷欄', true); return; }
-  if (from && from !== slot) { const t = quickSlots[slot]; quickSlots[slot] = quickSlots[from]; quickSlots[from] = t; }
-  else { const old = quickSlotOf(id); if (old && old !== slot) quickSlots[old] = null; quickSlots[slot] = id || null; }
+  if (from && from !== slot) {   // 兩格互換：兩格都算玩家擺的（空的那格除外）
+    const t = quickSlots[slot]; quickSlots[slot] = quickSlots[from]; quickSlots[from] = t;
+    [slot, from].forEach(k => { if (quickSlots[k]) quickPinned.add(k); else quickPinned.delete(k); });
+  } else {
+    const old = quickSlotOf(id); if (old && old !== slot) { quickSlots[old] = null; quickPinned.delete(old); }
+    quickSlots[slot] = id || null;
+    if (id) quickPinned.add(slot); else quickPinned.delete(slot);
+  }
   saveQuickSlots(); sfx('place'); quickSupplyKey = ''; renderQuickSupplies();
   if (typeof backpackOpen !== 'undefined' && backpackOpen) renderBackpackDetail();
 }
-function clearQuickSlot(slot) { if (!quickSlots[slot]) return; quickSlots[slot] = null; saveQuickSlots(); sfx('switch'); quickSupplyKey = ''; renderQuickSupplies(); if (typeof backpackOpen !== 'undefined' && backpackOpen) renderBackpackDetail(); }
+function clearQuickSlot(slot) { if (!quickSlots[slot]) return; quickSlots[slot] = null; quickPinned.delete(slot); saveQuickSlots(); sfx('switch'); quickSupplyKey = ''; renderQuickSupplies(); if (typeof backpackOpen !== 'undefined' && backpackOpen) renderBackpackDetail(); }
 
 // ---- 畫快捷欄（取代 js/shop.js 的 renderQuickSupplies）----
 function renderQuickSupplies() {
