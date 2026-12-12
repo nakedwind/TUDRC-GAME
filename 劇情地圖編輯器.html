@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>台北地下災害應變中心 — 劇情地圖編輯器</title>
-<link rel="stylesheet" href="css/map-editor.css?v=layername-20261120">   <!-- 與戰鬥地圖編輯器共用完整功能與樣式 -->
+<link rel="stylesheet" href="css/map-editor.css">   <!-- 與戰鬥地圖編輯器共用完整功能與樣式 -->
 <link rel="stylesheet" href="css/ui-feedback.css">
-<link rel="stylesheet" href="css/map-editor-copy.css?v=copy-20261021">
+<link rel="stylesheet" href="css/map-editor-copy.css">
 </head>
 <body>
   <!-- 上方工具列：永遠固定在視窗最上面（地圖很大、捲到下面編輯時也點得到） -->
@@ -206,25 +206,25 @@
   </div>
 
   <!-- 劇情地圖有獨立清單與暫存，但直接共用戰鬥地圖編輯器的完整功能 -->
-  <script src="data/asset-moves.js?v=assetmove-202612120259"></script><script src="js/asset-moves.js?v=init-20261106"></script>   <!-- 素材搬家：瀏覽器暫存裡的舊路徑換成新路徑（必須最先載入） -->
-  <script src="js/draft-sync.js?v=listpick-20261203"></script>   <!-- 編輯器暫存和專案檔自動合併（多人協作不掉資料） -->
+  <script src="data/asset-moves.js"></script><script src="js/asset-moves.js"></script>   <!-- 素材搬家：瀏覽器暫存裡的舊路徑換成新路徑（必須最先載入） -->
+  <script src="js/draft-sync.js"></script>   <!-- 編輯器暫存和專案檔自動合併（多人協作不掉資料） -->
   <script src="js/config.js"></script>       <!-- 格線與座標 -->
-  <script src="data/monsters.js?v=20261209move"></script>  <!-- 怪物種類與數值 -->
-  <script src="js/monster-data.js?v=diffswitch1-20261212"></script>
-  <script src="data/tiles.js?v=memdoor1-20261211"></script>        <!-- 素材庫（兩個編輯器共用） -->
-  <script src="data/story-maps.js?v=mapmiasma-202612121500"></script>        <!-- 劇情地圖資料（STORY_MAPS） -->
-  <script src="data/supplies.js?v=seekbase1-20261207"></script>
-  <script src="data/items.js?v=favor8-20261211"></script>
-  <script src="data/bullet-tuning.js?v=flashally-20261201"></script>   <!-- 特殊子彈的數值（🔫 彈藥編輯器；必須在 data/equipment.js 之前） -->
-  <script src="data/equipment.js?v=selfheal-20261206"></script>
-  <script src="data/doors.js?v=memdoor1-20261211"></script>        <!-- 可開關的門 -->
-  <script src="data/story-scenes.js?v=knpos-20261212"></script>   <!-- 記憶之門可以選的劇情 -->
-  <script src="data/story-kai.js?v=eldrin03-20261203"></script>   <!-- 記憶之門也可以選「劇情編輯器（改）」做的劇情 -->
-  <script src="js/memory-door-editor.js?v=chain1-20261211"></script>   <!-- 記憶之門：鑰匙、劇情選單 -->
-  <script src="js/sfx.js?v=endsong-20261212"></script>
+  <script src="data/monsters.js"></script>  <!-- 怪物種類與數值 -->
+  <script src="js/monster-data.js"></script>
+  <script src="data/tiles.js"></script>        <!-- 素材庫（兩個編輯器共用） -->
+  <script src="data/story-maps.js"></script>        <!-- 劇情地圖資料（STORY_MAPS） -->
+  <script src="data/supplies.js"></script>
+  <script src="data/items.js"></script>
+  <script src="data/bullet-tuning.js"></script>   <!-- 特殊子彈的數值（🔫 彈藥編輯器；必須在 data/equipment.js 之前） -->
+  <script src="data/equipment.js"></script>
+  <script src="data/doors.js"></script>        <!-- 可開關的門 -->
+  <script src="data/story-scenes.js"></script>   <!-- 記憶之門可以選的劇情 -->
+  <script src="data/story-kai.js"></script>   <!-- 記憶之門也可以選「劇情編輯器（改）」做的劇情 -->
+  <script src="js/memory-door-editor.js"></script>   <!-- 記憶之門：鑰匙、劇情選單 -->
+  <script src="js/sfx.js"></script>
   <script src="js/ui-feedback.js"></script>
-  <script src="js/map-picker.js?v=mappicker-20261024"></script>   <!-- 設出入口時選地圖的清單（取代 prompt，地圖多也不會被截斷） -->
-  <script src="js/project-save.js?v=savepath-20261207"></script>   <!-- 一鍵存到專案（所有編輯器共用） -->
+  <script src="js/map-picker.js"></script>   <!-- 設出入口時選地圖的清單（取代 prompt，地圖多也不會被截斷） -->
+  <script src="js/project-save.js"></script>   <!-- 一鍵存到專案（所有編輯器共用） -->
   <script>
     window.MAP_EDITOR_CONFIG = {
       editorName: '劇情地圖編輯器', mapLabel: '劇情地圖',
@@ -239,9 +239,9 @@
       exportDescription: '只放劇情地圖；每張圖可自行設定為安全場景或戰鬥場景。'
     };
   </script>
-  <script src="js/map-editor-store.js?v=assetmove-20261106"></script>   <!-- 劇情地圖自己的暫存；素材暫存仍與其他編輯器共用 -->
+  <script src="js/map-editor-store.js"></script>   <!-- 劇情地圖自己的暫存；素材暫存仍與其他編輯器共用 -->
   <script>EditorStore.boot(["js/stamp-transform.js?v=merge4-20261115", "js/under-map.js?v=bosslag-20261125", "data/tile-collisions.js?v=screendoor-20261125", "js/tile-collisions.js?v=perf2-20261127", "data/surface-tags.js?v=memdoor1-20261211", "js/surface-tags.js?v=walltop2-20261118", "js/map-editor.js?v=mapmiasma-202612121500", "js/map-editor-hidezone.js?v=merge4-20261115", "js/map-editor-transform.js?v=merge4-20261115", "js/map-editor-save.js?v=merge4-20261115", "js/map-editor-tilebox.js?v=mapbox-20261120", "js/map-editor-copy.js?v=merge4-20261115", "js/map-editor-occlusion.js?v=pillarbox-20261120", "js/asset-finder.js?v=merge4-20261115"]);</script>
-  <script src="js/preview-mute.js?v=pmute-20261026"></script>   <!-- 「▶ 預覽遊戲」視窗的背景音開關 -->
-  <script src="js/editor-nav.js?v=favor1-20261211"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
+  <script src="js/preview-mute.js"></script>   <!-- 「▶ 預覽遊戲」視窗的背景音開關 -->
+  <script src="js/editor-nav.js"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
 </body>
 </html>

@@ -152,26 +152,26 @@
     </section>
   </div>
 
-  <script src="data/asset-moves.js?v=assetmove-202612120259"></script><script src="js/asset-moves.js?v=init-20261106"></script>   <!-- 素材搬家：瀏覽器暫存裡的舊路徑換成新路徑（必須最先載入） -->
-  <script src="js/draft-sync.js?v=listpick-20261203"></script>
-  <script src="data/tiles.js?v=memdoor1-20261211"></script>
-  <script src="data/chairs.js?v=dream13-20261208"></script>
-  <script src="data/story-maps.js?v=mapmiasma-202612121500"></script>
-  <script src="data/characters.js?v=redult5-20261203"></script>
-  <script src="data/monsters.js?v=20261209move"></script>
-  <script src="data/doors.js?v=memdoor1-20261211"></script>   <!-- 後室木門這類的門（自由行動：點能打開的門） -->
-  <script src="data/story-scenes.js?v=knpos-20261212"></script>
+  <script src="data/asset-moves.js"></script><script src="js/asset-moves.js"></script>   <!-- 素材搬家：瀏覽器暫存裡的舊路徑換成新路徑（必須最先載入） -->
+  <script src="js/draft-sync.js"></script>
+  <script src="data/tiles.js"></script>
+  <script src="data/chairs.js"></script>
+  <script src="data/story-maps.js"></script>
+  <script src="data/characters.js"></script>
+  <script src="data/monsters.js"></script>
+  <script src="data/doors.js"></script>   <!-- 後室木門這類的門（自由行動：點能打開的門） -->
+  <script src="data/story-scenes.js"></script>
   <script src="js/ui-feedback.js"></script>
-  <script src="js/project-save.js?v=savepath-20261207"></script>
-  <script src="js/stamp-transform.js?v=stampscale-20261105"></script>   <!-- 物件的大小、角度（跟遊戲共用同一套算法） -->
-  <script src="data/elevators.js?v=passage-20261002"></script>   <!-- 電梯的擋路格（走位路線要繞開） -->
-  <script src="js/story-route.js?v=route2-20261108"></script>   <!-- 劇情找路：走位虛線＝遊戲真的會走的路 -->
-  <script src="data/costumes.js?v=misc-20261125"></script><script src="data/costume-placement.js?v=bday-20261108"></script>   <!-- 角色身上的配件選單 -->
-  <script src="js/story-walk.js?v=eldrin02-20261204"></script>   <!-- 自由行動的設定數字（怪物幾格內會嚇到…），編輯器說明文字跟遊戲用同一份 -->
-  <script src="data/story-filters.js?v=filmdust3-20261208"></script>   <!-- 回憶濾鏡的顏色和效果（🎞️ 濾鏡分頁） -->
-  <script src="js/story-filter-look.js?v=filmdust4-20261208"></script>   <!-- 回憶濾鏡的畫法（跟遊戲共用） -->
-  <script src="js/story-filter-editor.js?v=filmdust3-20261208"></script>   <!-- 🎞️ 濾鏡分頁 -->
-  <script src="js/story-editor.js?v=knflip-20261212"></script>
+  <script src="js/project-save.js"></script>
+  <script src="js/stamp-transform.js"></script>   <!-- 物件的大小、角度（跟遊戲共用同一套算法） -->
+  <script src="data/elevators.js"></script>   <!-- 電梯的擋路格（走位路線要繞開） -->
+  <script src="js/story-route.js"></script>   <!-- 劇情找路：走位虛線＝遊戲真的會走的路 -->
+  <script src="data/costumes.js"></script><script src="data/costume-placement.js"></script>   <!-- 角色身上的配件選單 -->
+  <script src="js/story-walk.js"></script>   <!-- 自由行動的設定數字（怪物幾格內會嚇到…），編輯器說明文字跟遊戲用同一份 -->
+  <script src="data/story-filters.js"></script>   <!-- 回憶濾鏡的顏色和效果（🎞️ 濾鏡分頁） -->
+  <script src="js/story-filter-look.js"></script>   <!-- 回憶濾鏡的畫法（跟遊戲共用） -->
+  <script src="js/story-filter-editor.js"></script>   <!-- 🎞️ 濾鏡分頁 -->
+  <script src="js/story-editor.js"></script>
   <script>const storySaver = ProjectSave.attach({
     after: ['exportFile'],
     files: [{ path: 'data/story-scenes.js', label: '劇情', text: () => storyExportText() },
@@ -179,6 +179,6 @@
     status: (m, e) => status(m, e),
     onSaved: () => markStorySaved(),   // 存好了：之後拿這次存的內容當作「目前的專案檔」，切回這頁才不會誤報被別人改過
   });</script>
-  <script src="js/editor-nav.js?v=favor1-20261211"></script>
+  <script src="js/editor-nav.js"></script>
 </body>
 </html>

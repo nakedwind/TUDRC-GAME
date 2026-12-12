@@ -248,29 +248,29 @@
 
   <div id="playModal" hidden><div class="frame"><button type="button" class="close" id="playClose">✕ 關閉預覽</button><iframe id="playFrame" title="劇情預覽"></iframe></div></div>
 
-  <script src="data/asset-moves.js?v=assetmove-202612120259"></script><script src="js/asset-moves.js?v=init-20261106"></script>   <!-- 素材搬家：瀏覽器暫存裡的舊路徑換成新路徑（必須最先載入） -->
-  <script src="js/draft-sync.js?v=listpick-20261203"></script>
-  <script src="data/tiles.js?v=memdoor1-20261211"></script>
-  <script src="data/story-maps.js?v=mapmiasma-202612121500"></script>
-  <script src="data/characters.js?v=redult5-20261203"></script>
-  <script src="data/costumes.js?v=misc-20261125"></script>
-  <script src="data/costume-placement.js?v=bday-20261108"></script>
-  <script src="js/costume-draw.js?v=loadq-20261212"></script>
-  <script src="data/chairs.js?v=dream13-20261208"></script>   <!-- 椅子的座位（「坐下」用） -->
-  <script src="js/chair-data.js?v=mrtseat-20261115"></script>
-  <script src="data/doors.js?v=memdoor1-20261211"></script>   <!-- 可以開關的門（開關門用） -->
-  <script src="data/monsters.js?v=20261209move"></script>   <!-- 怪物種類（怪物出現用） -->
-  <script src="data/items.js?v=favor8-20261211"></script>   <!-- 道具出現用：背包物品 -->
-  <script src="data/supplies.js?v=seekbase1-20261207"></script>
-  <script src="data/story-scenes.js?v=knpos-20261212"></script>   <!-- 舊劇情編輯器的劇情：可以搬過來（js/story-kai-import.js） -->
-  <script src="data/story-kai.js?v=eldrin03-20261203"></script>
-  <script src="js/story-kai-fx.js?v=colynfx18-20261106"></script>
+  <script src="data/asset-moves.js"></script><script src="js/asset-moves.js"></script>   <!-- 素材搬家：瀏覽器暫存裡的舊路徑換成新路徑（必須最先載入） -->
+  <script src="js/draft-sync.js"></script>
+  <script src="data/tiles.js"></script>
+  <script src="data/story-maps.js"></script>
+  <script src="data/characters.js"></script>
+  <script src="data/costumes.js"></script>
+  <script src="data/costume-placement.js"></script>
+  <script src="js/costume-draw.js"></script>
+  <script src="data/chairs.js"></script>   <!-- 椅子的座位（「坐下」用） -->
+  <script src="js/chair-data.js"></script>
+  <script src="data/doors.js"></script>   <!-- 可以開關的門（開關門用） -->
+  <script src="data/monsters.js"></script>   <!-- 怪物種類（怪物出現用） -->
+  <script src="data/items.js"></script>   <!-- 道具出現用：背包物品 -->
+  <script src="data/supplies.js"></script>
+  <script src="data/story-scenes.js"></script>   <!-- 舊劇情編輯器的劇情：可以搬過來（js/story-kai-import.js） -->
+  <script src="data/story-kai.js"></script>
+  <script src="js/story-kai-fx.js"></script>
   <script src="js/ui-feedback.js"></script>
-  <script src="js/project-save.js?v=savepath-20261207"></script>
-  <script src="js/stamp-transform.js?v=stampscale-20261105"></script>   <!-- 物件的大小、角度（跟遊戲共用同一套算法） -->
-  <script src="js/sound-trim.js?v=soundclip-20261115"></script>   <!-- 音效剪輯的波形視窗（音效編輯器也用） -->
-  <script src="js/story-kai-editor.js?v=savefix-20261204"></script>
-  <script src="js/story-kai-import.js?v=kai4-20261103"></script>
+  <script src="js/project-save.js"></script>
+  <script src="js/stamp-transform.js"></script>   <!-- 物件的大小、角度（跟遊戲共用同一套算法） -->
+  <script src="js/sound-trim.js"></script>   <!-- 音效剪輯的波形視窗（音效編輯器也用） -->
+  <script src="js/story-kai-editor.js"></script>
+  <script src="js/story-kai-import.js"></script>
   <script>const kaiSaver = ProjectSave.attach({
     after: ['exportFile'],
     files: [{ path: 'data/story-kai.js', label: '劇情（改）', text: () => storyKaiExportText() }],
@@ -278,6 +278,6 @@
     onSaved: () => markKaiSaved(),   // 存好了：之後拿這次存的內容當作「目前的專案檔」，切回這頁才不會誤報被別人改過
   });
   document.getElementById('saveBottom').onclick = e => kaiSaver.save(e.shiftKey);</script>
-  <script src="js/editor-nav.js?v=favor1-20261211"></script>
+  <script src="js/editor-nav.js"></script>
 </body>
 </html>

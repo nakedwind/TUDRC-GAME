@@ -1,0 +1,53 @@
+# ===== 自動發佈網路版（GitHub Pages）=====
+# 推上 main 之後自動跑：
+#   1. 抓下最新的 main
+#   2. 跑 tools/stamp-versions.py：幫每個 HTML 的 <script src>、<link href> 加上檔案指紋 ?v=…
+#      （專案裡的 HTML 不寫版本號，只有放上網的那份有）
+#   3. 放上 https://nakedwind.github.io/TUDRC-GAME/
+# 失敗的話網路版會停在上一版（不會壞掉），原因看 GitHub 的「Actions」頁面。
+# 需要：GitHub 的 Settings → Pages →「Build and deployment」的 Source 選「GitHub Actions」。
+name: 發佈網路版
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:   # 也可以在 Actions 頁面手動按「Run workflow」重新發佈
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:   # 連續推很多次時，一次只發佈一個；排隊中的換成最新的那次
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 抓下最新的 main
+        uses: actions/checkout@v7
+
+      - name: 準備 Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: 幫 js、css 加上檔案指紋（?v=）
+        run: python tools/stamp-versions.py
+
+      - name: 設定 GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: 打包網站（.git、.github 和點開頭的資料夾不放上網）
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+
+      - name: 放上網
+        id: deployment
+        uses: actions/deploy-pages@v5

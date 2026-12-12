@@ -75,23 +75,23 @@
       <p class="note">編輯會自動存在這台瀏覽器；「▶ 預覽遊戲」會直接用。要正式套用、同步其他電腦，請按「💾 存到專案」（寫進 <code>data/npc-chats.js</code>）。</p>
     </section>
   </div>
-  <script src="data/asset-moves.js?v=assetmove-202612120259"></script><script src="js/asset-moves.js?v=init-20261106"></script>   <!-- 素材搬家：瀏覽器暫存裡的舊路徑換成新路徑（必須最先載入） -->
-  <script src="js/draft-sync.js?v=listpick-20261203"></script>
-  <script src="data/tiles.js?v=memdoor1-20261211"></script>
-  <script src="data/base-maps.js?v=g11-20261119"></script>
-  <script src="data/characters.js?v=redult5-20261203"></script>
-  <script src="data/npc-locations.js?v=floornames-20261021"></script>
-  <script src="data/npc-chats.js?v=chatstuck-20261209"></script>
-  <script src="js/sfx.js?v=endsong-20261212"></script>
+  <script src="data/asset-moves.js"></script><script src="js/asset-moves.js"></script>   <!-- 素材搬家：瀏覽器暫存裡的舊路徑換成新路徑（必須最先載入） -->
+  <script src="js/draft-sync.js"></script>
+  <script src="data/tiles.js"></script>
+  <script src="data/base-maps.js"></script>
+  <script src="data/characters.js"></script>
+  <script src="data/npc-locations.js"></script>
+  <script src="data/npc-chats.js"></script>
+  <script src="js/sfx.js"></script>
   <script src="js/ui-feedback.js"></script>
-  <script src="js/project-save.js?v=savepath-20261207"></script>
-  <script src="js/stamp-transform.js?v=stampscale-20261105"></script>   <!-- 物件的大小、角度（跟遊戲共用同一套算法） -->
-  <script src="js/chat-editor.js?v=chatstuck-20261209"></script>
+  <script src="js/project-save.js"></script>
+  <script src="js/stamp-transform.js"></script>   <!-- 物件的大小、角度（跟遊戲共用同一套算法） -->
+  <script src="js/chat-editor.js"></script>
   <script>ProjectSave.attach({
     after: ['exportFile'],
     files: [{ path: 'data/npc-chats.js', label: 'NPC 閒聊', text: () => chatExportText() }],
     status: (m, e) => status(m, e),
   });</script>
-  <script src="js/editor-nav.js?v=favor1-20261211"></script>
+  <script src="js/editor-nav.js"></script>
 </body>
 </html>

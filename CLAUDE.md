@@ -22,10 +22,12 @@
 - 新增欄位時，遊戲、編輯器的表單、存檔三邊都要接好，並實際測過：從編輯器改了之後，遊戲真的會變。
 
 ## 其他
-- 改了 js 或 css 之後，要更新 HTML 裡那個檔案的 `?v=` 版本號（每一個有載入它的 HTML 都要改），不然瀏覽器會繼續用舊檔。
+- **版本號（`?v=`）不用再手動改**（架構整理階段 2 起）：HTML 的 `<script src>`、`<link href>` 不寫 `?v=`，改了 js 或 css 不用動任何 HTML。
+  本機伺服器（`tools/editor-server.py`）會叫瀏覽器不要用舊檔；網路版由 GitHub 自動發佈（`.github/workflows/pages.yml`）時，`tools/stamp-versions.py` 會自動幫每個檔案加上指紋。
+  新增 js、css 時照樣寫 `<script src="js/xxx.js">` 就好，**不要加 `?v=`**。想確認有沒有人又加回去：`python tools/stamp-versions.py --check`。
 - 不要自己 commit 或 push，nakedwind 和 Zk 都用 Fork 自己 commit。（Js 和之後新加入的人照「多人協作規則」的 PR 流程，由 Claude 在自己的分支 commit、push、發 PR。）
   - **nakedwind 例外**（這台電腦的 `git config user.name` 是 nakedwind）：nakedwind 說「推」時，不用再問、不用提醒上面這條，
-    直接 commit 目前所有變更 → 拉遠端（`git pull --no-rebase`）合併 → 有衝突自己解好（版本號衝突就換新的版本號）→ push。
+    直接 commit 目前所有變更 → 拉遠端（`git pull --no-rebase`）合併 → 有衝突自己解好（如果是舊分支帶來的 `?v=` 版本號衝突：HTML 已經不寫版本號，衝突裡的 `?v=` 拿掉就好）→ push。
     沒說「推」就不要自己 commit 或 push。推完回報推了哪些東西，並說明哪些是別人（例如 Zk）的變更。
 - 素材要改資料夾或搬位置時，先 commit，再用 `素材搬家.bat` 更新路徑（說明在 `tools/asset-move.py` 開頭）。
 - **JS 搬家一律走 PR**：從 GitHub 標記 `js-pr-migration-start` 這個版本開始，JS 檔案要搬資料夾、改檔名、拆檔或合併時，
