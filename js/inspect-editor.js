@@ -223,7 +223,7 @@ function preview() {
   if (!gameReady) return;
   const e = selId && data[selId];
   if (!e) { toGame({ type: 'close' }); return; }
-  toGame({ type: 'show', cfg: copy(e), image: tileFile(selId), line: lastLine });
+  toGame({ type: 'show', cfg: copy(e), image: tileFile(selId), id: selId, line: lastLine });   // id：大圖要當場畫的物件（例如餐廳菜單，js/posters.js 的 POSTER_LIVE_ART）預覽也看得到
 }
 const previewSoon = () => { clearTimeout(pvTimer); pvTimer = setTimeout(preview, 450); };   // 打字停下來一下才更新，不會一直閃
 setInterval(() => { if (!gameReady) toGame({ type: 'ping' }); }, 700);   // 每 0.7 秒問一次「好了沒」

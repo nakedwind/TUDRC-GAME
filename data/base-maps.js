@@ -8850,6 +8850,14 @@ const BASE_MAPS = [
         "ox": -6
       },
       {
+        "id": "tile_restaurant_menu_board",
+        "c": 11,
+        "r": 10,
+        "layer": "object2",
+        "oy": 16,
+        "sortDepth": 0
+      },
+      {
         "id": "tile_new_decor_plant03",
         "c": 21,
         "r": 13,

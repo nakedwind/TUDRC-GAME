@@ -4,6 +4,8 @@
 //  who: 'winter' 的物件改成溫特說話（左邊是溫特頭像）；maps 有填的只在那幾張地圖能查看（例如時間混亂的房間裡的代表物品）。
 // ============================================================
 const POSTER_REACH = 1.4;   // 站在海報前幾格內可以看
+// 掛在比較高、前面有東西擋著的海報：可以站遠一點看（格數）。例如餐廳菜單掛在廚房牆上，前面隔著工作台
+const POSTER_REACH_BY_ID = { tile_restaurant_menu_board: 2.8 };
 // 有填 maps（只在這幾張地圖能查看）的物件：別張地圖擺同一個物件圖就不能查看（例如慶功宴的炸雞不會被查看）
 const posterOnThisMap = cfg => !cfg.maps || !cfg.maps.length || (MAP && cfg.maps.includes(MAP.id));
 function posterSpots() {
@@ -20,22 +22,27 @@ function posterSpots() {
 }
 function posterNearPlayer() {
   const p = G && G.player; if (!p || p.sitting || p.hp <= 0) return null;
-  let best = null, bd = POSTER_REACH * CELL;
+  let best = null, bd = Infinity;
   for (const s of posterSpots()) {
     if (p.y < s.bottom - 10) continue;   // 要站在海報下面（前面）
     const d = Math.hypot(s.x - p.x, s.bottom - p.y);
-    if (d < bd) { bd = d; best = s; }
+    if (d < bd && d < (POSTER_REACH_BY_ID[s.id] || POSTER_REACH) * CELL) { bd = d; best = s; }
   }
   return best;
 }
 // 跟 NPC 對話一樣的對話框：左邊放海報圖、名稱欄寫海報名稱，說明照 \n 分成一句一句
+// 大圖要當場照資料畫的物件（物件 id → 畫圖的程式）：例如餐廳菜單照 js/meal.js 的 MEAL_DISHES 畫，改了菜色加成會自動跟著變
+// 在查看編輯器幫它填了大圖（art）的話，就改用填的那張
+const POSTER_LIVE_ART = {
+  tile_restaurant_menu_board: done => typeof mealMenuArt === 'function' && mealMenuArt(done),
+};
 function viewPoster(spot) {
-  if (!spot || !showPosterDialogue(spot.cfg, spot.tile.file)) return false;
+  if (!spot || !showPosterDialogue(spot.cfg, spot.tile.file, spot.id)) return false;
   if (typeof achieveRemember === 'function') achieveRemember('posters', spot.id, 'allPosters');   // 成就：看過每一張宣導海報
   return true;
 }
-// 真正把查看畫面打開的地方：遊戲裡查看、查看編輯器的預覽都用這一個（cfg＝data/posters.js 的一筆，image＝物件圖）
-function showPosterDialogue(cfg, image) {
+// 真正把查看畫面打開的地方：遊戲裡查看、查看編輯器的預覽都用這一個（cfg＝data/posters.js 的一筆，image＝物件圖，id＝物件 id）
+function showPosterDialogue(cfg, image, id) {
   if (!cfg || typeof openTextDialogue !== 'function') return false;
   const lines = String(cfg.text || '').split('\n').filter(Boolean);
   if (cfg.who === 'winter') {   // 溫特說話：對話框左邊放溫特（艾德林帶隊時是艾德林）的頭像、名稱欄寫他的名字，內文就是他說的話
@@ -44,6 +51,10 @@ function showPosterDialogue(cfg, image) {
       kind: typeof PLAYER_CHARACTER !== 'undefined' ? PLAYER_CHARACTER : 'winter' });
   } else openTextDialogue({ name: cfg.title, image: String(image || ''), lines, kind: 'poster' });
   if (cfg.art) showPosterArt(cfg.art);
+  else if (POSTER_LIVE_ART[id]) {   // 當場畫的大圖：第一次畫好就滑上來，之後（圖片載入完重畫）只換圖
+    let shown = false;
+    POSTER_LIVE_ART[id](src => { if (!shown) { shown = true; showPosterArt(src); } else if (posterArtEl && !posterArtEl.hidden) posterArtEl.src = src; });
+  }
   else if (posterArtEl) { cancelAnimationFrame(posterArtRaf); posterArtEl.hidden = true; }   // 這一張沒有大圖：上一張的大圖要收起來
   return true;
 }
@@ -108,7 +119,7 @@ if (/[?&]inspectedit=1(&|$)/.test(location.search)) (() => {
     else if (m.type === 'setup') setup();
     else if (m.type === 'show') {   // 顯示編輯器傳來的這一筆（先把正在開的關掉，從第一句重新開始）
       if (typeof dialogueState !== 'undefined' && dialogueState && typeof closeDialogue === 'function') closeDialogue(true);
-      if (m.cfg) showPosterDialogue(m.cfg, m.image);
+      if (m.cfg) showPosterDialogue(m.cfg, m.image, m.id);
       // 編輯器游標停在內文第幾句：直接跳到那一句
       if (m.line > 0 && typeof dialogueState !== 'undefined' && dialogueState && typeof renderDialogueLine === 'function') {
         dialogueState.index = Math.min(m.line, dialogueState.lines.length - 1); renderDialogueLine();
