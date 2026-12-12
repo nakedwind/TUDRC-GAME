@@ -118,12 +118,17 @@ const briefPending = () => { const m = nextMission(); return m && !missionState.
 const actorId = actor => actor.kind === 'tower' ? actor.type : actor.id;
 const onBaseMap = () => MAP_SAFE && MAP && sameMapId(MAP.id, MISSION_BASE.map);
 const brieferName = () => CHARACTERS[brieferId()]?.name || TYPES[brieferId()]?.name || '通訊員';
-// 通訊員住院中（住院的隊員不能對話，js/vitals.js）：應變中心（MISSION_BASE.map）裡的任何一個人都可以代為報告，台詞照用通訊員的「報告任務」
-//   不能代為報告的：BRIEF_STAND_IN_EXCLUDE（諾亞），還有球球這種不是人的
-const BRIEF_STAND_IN_EXCLUDE = ['noah', 'ball'];
+// 通訊員住院中（住院的隊員不能對話，js/vitals.js）：改由諾亞（BRIEF_STAND_IN）代為報告，台詞照用通訊員的「報告任務」
+//   諾亞不在應變中心（MISSION_BASE.map）或也倒下了，才改由應變中心裡的其他人代報（球球這種不是人的不算），免得任務卡住
+const BRIEF_STAND_IN = 'noah';
+const BRIEF_STAND_IN_EXCLUDE = ['ball'];
 const brieferHospitalized = () => typeof isHospitalized === 'function' && isHospitalized(brieferId());
-const isBriefStandIn = actor => brieferHospitalized() && onBaseMap() && !BRIEF_STAND_IN_EXCLUDE.includes(actorId(actor))
-  && !actor.dead && !!(CHARACTERS[actorId(actor)] || TYPES[actorId(actor)]);
+const standInOk = actor => !!actor && !actor.dead && !(actor.hp <= 0) && !(typeof isHospitalized === 'function' && isHospitalized(actorId(actor)))
+  && !BRIEF_STAND_IN_EXCLUDE.includes(actorId(actor)) && actorId(actor) !== brieferId() && !!(CHARACTERS[actorId(actor)] || TYPES[actorId(actor)]);
+const standInMainHere = () => !!G && [...(G.npcs || []), ...(G.towers || [])].some(a => actorId(a) === BRIEF_STAND_IN && standInOk(a));   // 諾亞在應變中心、可以說話
+const isBriefStandIn = actor => brieferHospitalized() && onBaseMap() && standInOk(actor)
+  && (standInMainHere() ? actorId(actor) === BRIEF_STAND_IN : true);
+const standInName = () => onBaseMap() && !standInMainHere() ? '應變中心的其他人' : (CHARACTERS[BRIEF_STAND_IN]?.name || '諾亞');   // 左上角「目前任務」用：不在應變中心時一律寫諾亞
 const isBriefer = actor => !!actor && (actorId(actor) === brieferId() || isBriefStandIn(actor));
 // ---- BOSS 特別獎金（名單、經費、異質碎片在 data/rewards.js 的 BOSS_BOUNTIES，「🏅 獎勵編輯器」改）----
 // 打倒就記下來（combat-feel.js 的 onEnemyDeath 呼叫），之後戰敗撤退也算數；測試模式、不是任務的地圖（測試地圖 y1）不算
@@ -167,10 +172,10 @@ function payBossBounties() {
 const sideReportReady = () => typeof questReportReady === 'function' && questReportReady();
 const briefAnything = () => !!briefPending() || bossBountyReady() || sideReportReady();
 const missionBriefReady = actor => isBriefer(actor) && briefAnything();
-// 頭上打「！」、回應變中心時走過來報告的那一位：通訊員本人；他住院時改成離作戰桌最近的代報告的人
+// 頭上打「！」、回應變中心時走過來報告的那一位：通訊員本人；他住院時改成諾亞（諾亞不在才找離作戰桌最近的其他人）
 const brieferNpc = () => {
   const all = G ? [...(G.npcs || []), ...(G.towers || [])] : [];
-  const own = all.find(a => actorId(a) === brieferId()); if (own) return own;
+  const own = all.find(a => actorId(a) === brieferId()); if (own && !brieferHospitalized()) return own;
   const subs = all.filter(isBriefStandIn); if (!subs.length) return null;
   const t = missionTablePos();
   return subs.reduce((a, b) => Math.hypot(a.x - t.x, a.y - t.y) <= Math.hypot(b.x - t.x, b.y - t.y) ? a : b);
@@ -219,11 +224,11 @@ function briefListenSide() { briefSay(sideReportReady() && typeof questListenLin
 // ---- 左上角「目前任務」（game.js 的 updateHUD 呼叫）----
 function missionHudText() {
   if (MAP_SAFE) {
-    if (bossBountyReady()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽應變中心的其他人代為報告獎金' : '聽' + brieferName() + '報告獎金');
+    if (bossBountyReady()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽' + standInName() + '代為報告獎金' : '聽' + brieferName() + '報告獎金');
     const m = nextMission();
-    if (!briefPending() && sideReportReady()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽應變中心的其他人代為報告支線' : '聽' + brieferName() + '報告支線');
+    if (!briefPending() && sideReportReady()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽' + standInName() + '代為報告支線' : '聽' + brieferName() + '報告支線');
     if (!m) return '目前任務：Y 區已全部控制';
-    if (briefPending()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽應變中心的其他人代為報告下一個任務' : '聽' + brieferName() + '報告下一個任務');
+    if (briefPending()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽' + standInName() + '代為報告下一個任務' : '聽' + brieferName() + '報告下一個任務');
     if (!m.map) return '目前任務：等待「' + m.name + '」的情報';
     return '目前任務：' + (metroLocked(m) ? metroRideHint() : '到作戰桌出擊') + '｜' + m.name;
   }

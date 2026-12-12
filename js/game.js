@@ -423,7 +423,7 @@ function openDialogue(actor) {
   if (!actor || dialogueState || fieldTalkBlocked(actor)) return;
   if (actor.berserk) { flash('無法對話', actor.x, actor.y - 32, '#ff8f8f'); sfx('error'); return; }
   // 住院中的隊員（躺在醫院病床上休養）：不能聊天，只告訴玩家還要幾分鐘出院（js/vitals.js）
-  // 通訊員也一樣：他住院時改由應變中心的其他人代為報告任務（js/missions.js 的 isBriefStandIn）
+  // 通訊員也一樣：他住院時改由諾亞代為報告任務（js/missions.js 的 isBriefStandIn）
   if (actor.kind === 'tower' && typeof isHospitalized === 'function' && isHospitalized(actor.type)) { openHospitalDialogue(actor); return; }
   const key = dialogueKey(actor), profile = dialogueProfile(actor);
   let lines = (typeof missionDialogueLines === 'function' && missionDialogueLines(actor))   // 通訊員有新任務要報告（js/missions.js）
