@@ -18,7 +18,44 @@
 // 目前地圖的霧設定（null＝沒有霧）：每幀直接看 MAP.fog，不用管換地圖、檔案載入順序
 function currentFogPreset() {
   if (window.STORY_MODE || window.TEST_MODE || typeof FOG === 'undefined' || typeof MAP === 'undefined' || !MAP) return null;   // TEST_MODE：開始畫面的 🧪 測試模式不起霧（方便測 BOSS）
-  return (MAP.fog === 'light' || MAP.fog === 'heavy') ? FOG[MAP.fog] : null;
+  if (MAP.fog === 'light' || MAP.fog === 'heavy') return FOG[MAP.fog];
+  return fogAreaList().length ? FOG.light : null;   // 只畫了「🌫️ 起霧範圍」、沒選霧的濃度：當作薄霧
+}
+// 🌫️ 起霧範圍（地圖編輯器畫的格子，'欄,列'）：有畫＝只有這一區起霧，沒畫＝整張地圖都起霧（原本的樣子）
+const fogAreaList = () => (typeof MAP !== 'undefined' && MAP && Array.isArray(MAP.fogArea)) ? MAP.fogArea : [];
+// 每一格在起霧範圍裡有多濃（0～1）：邊界不切齊，範圍裡靠邊的地方先變淡，往外再慢慢散掉，邊緣還會隨機凹凸
+function fogAreaField() {
+  const n = COLS * ROWS, out = new Float32Array(n).fill(1), list = fogAreaList();
+  if (!list.length) return out;
+  const A = FOG.area || {}, inner = A.inner ?? 1.5, outer = A.outer ?? 4, wobble = A.wobble ?? 1.2;
+  const inside = new Uint8Array(n), cells = [];
+  let c0 = COLS, c1 = 0, r0 = ROWS, r1 = 0;
+  for (const k of list) {
+    const [c, r] = k.split(',').map(Number); if (!(c >= 0 && r >= 0 && c < COLS && r < ROWS)) continue;
+    inside[r * COLS + c] = 1; cells.push([c, r]);
+    c0 = Math.min(c0, c); c1 = Math.max(c1, c); r0 = Math.min(r0, r); r1 = Math.max(r1, r);
+  }
+  out.fill(0);
+  if (!cells.length) return out;
+  // 範圍的邊（裡面挨著外面的那些格子）：算每一格離邊多遠
+  const edge = cells.filter(([c, r]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dc, dr]) => { const cc = c + dc, rr = r + dr; return cc < 0 || rr < 0 || cc >= COLS || rr >= ROWS || !inside[rr * COLS + cc]; }));
+  const pad = Math.ceil(outer + wobble) + 1;
+  const hash = (c, r) => { const s = Math.sin(c * 12.9898 + r * 78.233) * 43758.5453; return s - Math.floor(s); };
+  const noise = (c, r) => {   // 平滑的隨機凹凸（幾格一個起伏），讓邊緣像一團霧
+    const S = 3, x = c / S, y = r / S, xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const a = hash(xi, yi), b = hash(xi + 1, yi), cc = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+    return (a + (b - a) * sx + (cc - a) * sy + (a - b - cc + d) * sx * sy) * 2 - 1;
+  };
+  for (let r = Math.max(0, r0 - pad); r <= Math.min(ROWS - 1, r1 + pad); r++) for (let c = Math.max(0, c0 - pad); c <= Math.min(COLS - 1, c1 + pad); c++) {
+    let d = Infinity;
+    for (const [ec, er] of edge) { const e = (ec - c) ** 2 + (er - r) ** 2; if (e < d) d = e; }
+    d = Math.sqrt(d);
+    const i = r * COLS + c, sd = (inside[i] ? -d : d) + noise(c, r) * wobble;   // 往外是正、往裡是負
+    const t = Math.max(0, Math.min(1, (outer - sd) / (outer + inner)));
+    out[i] = t * t * (3 - 2 * t);
+  }
+  return out;
 }
 
 // ================= 霧樹 =================
@@ -295,11 +332,12 @@ const fogClearAlive = c => c.tree ? c.ref.fireT > 0 && !c.ref.burnt : c.ref.t > 
 let fogStatic = { key: null, zone: null, camp: null };
 function fogStaticData() {
   const trees = G.fogTrees || [];
-  const key = MAP && (MAP.id + '|' + COLS + 'x' + ROWS + '|' + trees.map(t => t.c + ',' + t.r).join(';') + '|' + [...campCells].join(';'));
+  const key = MAP && (MAP.id + '|' + COLS + 'x' + ROWS + '|' + trees.map(t => t.c + ',' + t.r).join(';') + '|' + [...campCells].join(';') + '|' + fogAreaList().length + ':' + fogAreaList().join(';').length);
   if (fogStatic.key === key) return fogStatic;
   const n = COLS * ROWS, zone = new Int16Array(n).fill(-1), camp = new Float32Array(n).fill(1);
   const campList = [...campCells].map(k => k.split(',').map(Number));
   const C0 = FOG.campClear, C1 = FOG.campClear + 2;
+  const area = fogAreaField();   // 🌫️ 起霧範圍：範圍外沒有霧（沒畫範圍＝全部 1）
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     const i = r * COLS + c;
     let best = -1, bd = Infinity;
@@ -307,7 +345,7 @@ function fogStaticData() {
     zone[i] = best;
     let cd = Infinity;
     for (const [cc, cr] of campList) { const d = Math.hypot(cc - c, cr - r); if (d < cd) cd = d; }
-    camp[i] = cd <= C0 ? 0 : cd >= C1 ? 1 : (cd - C0) / (C1 - C0);
+    camp[i] = (cd <= C0 ? 0 : cd >= C1 ? 1 : (cd - C0) / (C1 - C0)) * area[i];   // camp 其實是「這格本來有多少霧」：營地附近、起霧範圍外都是 0
   }
   return (fogStatic = { key, zone, camp });
 }
@@ -468,8 +506,16 @@ function updateFogWeather(dt) {
 // 現在風多大（0～1）：霧要變濃之前起風（js/fog-fx-v2.js 的落葉也會看）
 function fogGust() { return G && G.fogWx ? G.fogWx.gust || 0 : 0; }
 // 起風的聲音：風聲＋樹葉沙沙聲一起播（音效編輯器「森林起風」那兩格），霧開始變濃時一起淡掉
+// 溫特附近（6 格內）最濃的霧有多少（0～1，只看地圖本來的霧，不管天氣）
+function fogNearPlayer() {
+  const S = fogStaticData(), p = G.player, pc = Math.floor((p.x - OX) / CELL), pr = Math.floor((p.y - OY) / CELL);
+  let best = 0;
+  for (let r = pr - 6; r <= pr + 6; r++) for (let c = pc - 6; c <= pc + 6; c++) if (c >= 0 && r >= 0 && c < COLS && r < ROWS) best = Math.max(best, S.camp[r * COLS + c]);
+  return best;
+}
 function fogWindSound(on) {
   if (typeof SFX === 'undefined' || !SFX.enabled) return;
+  if (on && fogAreaList().length && G && G.player && fogNearPlayer() < .05) return;   // 只有一區起霧、溫特離那一區很遠：聽不到起風
   if (on) { SFX.play('fogWind', .9, 'fog-wind'); SFX.play('fogLeaves', .9, 'fog-leaves'); }
   else { SFX.fadeOut('fog-wind', 2.5); SFX.fadeOut('fog-leaves', 2.5); }
 }

@@ -234,6 +234,7 @@ const FOG = {
   light: { clear: 150, far: 420, haze: .45, puffs: 10, puffAlpha: .28, size: 340, wind: 14 },   // 薄霧
   heavy: { clear: 90,  far: 260, haze: .78, puffs: 16, puffAlpha: .42, size: 400, wind: 10 },   // 濃霧
   campClear: 4,      // 營地周圍幾格內不起霧（再往外 2 格慢慢變濃）
+  area: { inner: 1.5, outer: 4, wobble: 1.2 },   // 🌫️ 起霧範圍（地圖編輯器畫的）的邊緣：範圍裡離邊 inner 格開始變淡、範圍外 outer 格內慢慢散光；wobble＝邊緣隨機凹凸幾格（不會切得很整齊）
   zoneFade: 3,       // 霧樹燒光後，這一區的霧幾秒內散光
   fireClear: { extra: 2.5, fadeIn: .8, linger: 5, fadeOut: 3 },   // 火海（燃燒彈、油桶）周圍再多 extra 格的霧暫時散開；火熄了 linger 秒後，霧花 fadeOut 秒慢慢回來
   // 霧會隨機變濃、變淡（js/fog.js 的 updateFogWeather）：mul＝濃度倍率（看得清楚的範圍變小、白茫茫變濃），weight＝被抽到的機率
