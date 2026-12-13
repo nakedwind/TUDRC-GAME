@@ -4047,7 +4047,7 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 .difficulty-option:hover, .difficulty-option:focus-visible { transform:translateY(-2px); outline:none; }
 .difficulty-option strong { font-size:19px; }
 .difficulty-option small { color:#aebccb; font-size:13px; line-height:1.55; }
-.difficulty-icon { font-size:30px; line-height:1; }
+.difficulty-icon { display:block; width:34px; height:34px; object-fit:contain; filter:brightness(0) invert(1); }
 .difficulty-baby:hover, .difficulty-baby:focus-visible { border-color:#f5b8d6; background:rgba(170,90,130,.22); }
 .difficulty-easy:hover, .difficulty-easy:focus-visible { border-color:#7fd69a; background:rgba(64,140,90,.22); }
 .difficulty-normal:hover, .difficulty-normal:focus-visible { border-color:#8fd3ff; background:rgba(60,120,170,.22); }

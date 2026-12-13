@@ -22,7 +22,7 @@ function pickDifficulty(text, onPick) {
   const onKey = ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); close(); } };
   for (const level of DIFFICULTY_LEVELS) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'difficulty-option difficulty-' + level.id;
-    const icon = document.createElement('span'); icon.className = 'difficulty-icon'; icon.textContent = level.icon; icon.setAttribute('aria-hidden', 'true');
+    const icon = document.createElement('img'); icon.className = 'difficulty-icon'; icon.src = 'images/ui/difficulty/' + level.id + '.svg'; icon.alt = ''; icon.setAttribute('aria-hidden', 'true');
     const name = document.createElement('strong'); name.textContent = level.name;
     const desc = document.createElement('small'); desc.textContent = level.desc;
     b.append(icon, name, desc);
@@ -113,7 +113,7 @@ function renderDifficultySetting() {
   const now = currentDifficultyId(), why = difficultyChangeBlocked();
   for (const level of DIFFICULTY_LEVELS) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'difficulty-option difficulty-' + level.id;
-    const icon = document.createElement('span'); icon.className = 'difficulty-icon'; icon.textContent = level.icon; icon.setAttribute('aria-hidden', 'true');
+    const icon = document.createElement('img'); icon.className = 'difficulty-icon'; icon.src = 'images/ui/difficulty/' + level.id + '.svg'; icon.alt = ''; icon.setAttribute('aria-hidden', 'true');
     const name = document.createElement('strong'); name.textContent = level.name;
     const desc = document.createElement('small'); desc.textContent = level.desc;
     b.append(icon, name, desc);
