@@ -1153,6 +1153,7 @@ const BOSS_SETTINGS_DEFAULT = {
       "len": 18,
       "hitR": 46,
       "dmg": 22,
+      "monsterDmg": 60,
       "knock": 1.6,
       "knockTime": 0.3,
       "bounces": [

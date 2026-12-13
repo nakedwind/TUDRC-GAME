@@ -532,6 +532,7 @@ const BOSS_FIELD_ROWS = {"ELITE_BIRD":[{"d":0,"t":"以原型鳥頭人（data/mon
 {"d":1,"t":"滾多快（像素／秒）、最遠滾幾格","k":[["roll.speed","speed"],["roll.len","len"]]},
 {"d":1,"t":"離殼中心幾像素算撞到","k":[["roll.hitR","hitR"]]},
 {"d":1,"t":"撞到溫特的傷害（隊員一樣，再扣防禦）","k":[["roll.dmg","dmg"]]},
+{"d":1,"t":"撞到其他怪物的傷害（珍珠大童自己、核心、飛在空中的不會被撞）","k":[["roll.monsterDmg","monsterDmg"]]},
 {"d":1,"t":"撞飛幾格、幾秒","k":[["roll.knock","knock"],["roll.knockTime","knockTime"]]},
 {"d":1,"t":"撞到牆反彈幾次（隨機挑一個），反彈完再撞到牆才停","k":[["roll.bounces","bounces"]]},
 {"d":1,"t":"每次反彈後再滾多遠（len 的幾倍）","k":[["roll.bounceLen","bounceLen"]]},

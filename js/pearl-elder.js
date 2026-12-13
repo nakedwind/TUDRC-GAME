@@ -68,6 +68,7 @@ const PEARL_ELDER = applyBossSettings('PEARL_ELDER', {
     speed: 300, len: 18,          // 滾多快（像素／秒）、最遠滾幾格
     hitR: 46,                    // 離殼中心幾像素算撞到
     dmg: 22,                     // 撞到溫特的傷害（隊員一樣，再扣防禦）
+    monsterDmg: 60,              // 撞到其他怪物的傷害（珍珠大童自己、核心、飛在空中的不會被撞）
     knock: 1.6, knockTime: .3,   // 撞飛幾格、幾秒
     bounces: [2, 3],             // 撞到牆反彈幾次（隨機挑一個），反彈完再撞到牆才停
     bounceLen: 1,                // 每次反彈後再滾多遠（len 的幾倍）
@@ -453,6 +454,17 @@ function pearlBossRollHits(e, rl) {
     pearlFallHitSentry(t, R.dmg);
     knockActor(t, dir.x, dir.y, R.knock * CELL, R.knockTime);
     t.navPath = null; t.navGoal = null;
+  }
+  // 其他怪物：扣血、往旁邊撞開（每段滾動每隻只撞一次，跟大珍珠撞怪物一樣；2026-12-14 加）
+  for (const m of G.enemies) {
+    if (m === e || m.dead || m.hp <= 0 || m.pearlBoss || m.flying || m.finalPillar || G.cores.includes(m) || rl.hit.has(m) || peDist(m, e) > R.hitR) continue;
+    rl.hit.add(m);
+    const dmg = Math.round(R.monsterDmg);
+    m.hp -= dmg; m.hitT = Math.max(m.hitT || 0, .14); m.hitColor = '#ffffff';
+    if (typeof enemyHitReact === 'function') enemyHitReact(m, e.x, e.y, true);
+    flashDmg('-' + dmg, m.x, m.y - 26, '#f4e6ff');
+    if (!m.unpushable) displaceEnemy(m, m.x - e.x, m.y - e.y, CELL * .8);
+    if (typeof sfxAt === 'function') sfxAt('knock2', m.x, m.y, .7, 'pearl-elder-roll-monster');
   }
 }
 // 滾到牆：停下來；wallStun > 0 時殼被撞開、頭暈（輸出時間）
