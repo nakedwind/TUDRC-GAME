@@ -1,5 +1,5 @@
 // ============================================================
-//  三段難度：開新遊戲時的選難度畫面、簡單難度的原地復活、設定選單顯示／切換目前難度
+//  四段難度（寶寶／簡單／普通／困難）：開新遊戲時的選難度畫面、寶寶和簡單難度的原地復活、設定選單顯示／切換目前難度
 //  ・數值（每段難度的倍率）在 data/monsters.js 的 DIFFICULTY_SETTINGS_DEFAULT，「怪物編輯器 → 🎚️ 難度」調
 //  ・讀數值、玩家選了哪一段：js/monster-data.js 的 difficultyValue／currentDifficultyId
 //  ・選好的難度怎麼存進新遊戲：js/new-game.js（開新遊戲時呼叫這裡的 pickDifficulty）
@@ -41,7 +41,7 @@ function pickDifficulty(text, onPick) {
 }
 window.pickDifficulty = pickDifficulty;
 
-// ---- 簡單難度：每一場第一次倒下原地站起來 ----
+// ---- 寶寶、簡單難度：每一場倒下時原地站起來（次數看難度設定的 revives）----
 // 次數、站起來回幾成血在難度設定的 revives／reviveHp；站起來後 DIFFICULTY_REVIVE_GRACE 秒內怪物的直接攻擊打不到（js/combat-feel.js 的受傷無敵）
 const DIFFICULTY_REVIVE_GRACE = 2;
 function difficultyTryRevive(cause) {

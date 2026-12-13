@@ -98,12 +98,13 @@ function eliteFor(id, cfg) {
   return { ...cfg.all, ...(cfg.each[id] || {}) };
 }
 
-// ---- 三段難度（怪物編輯器「🎚️ 難度」；數值在 data/monsters.js 的 DIFFICULTY_SETTINGS_DEFAULT）----
+// ---- 四段難度：寶寶／簡單／普通／困難（怪物編輯器「🎚️ 難度」；數值在 data/monsters.js 的 DIFFICULTY_SETTINGS_DEFAULT）----
 // 玩家開新遊戲時選哪一段，存在存檔 DIFFICULTY_CHOICE_KEY（js/new-game.js 的進度清單裡，每個存檔欄位各自記）。
 // 沒選過（舊存檔、第一次玩直接按開始）＝普通。
 const DIFFICULTY_STORAGE_KEY = 'tudrc_difficulty_settings_v1';   // 編輯器的暫存（預覽遊戲也讀這份）
-const DIFFICULTY_CHOICE_KEY = 'tudrc_difficulty_v1';             // 玩家選的難度：easy／normal／hard
+const DIFFICULTY_CHOICE_KEY = 'tudrc_difficulty_v1';             // 玩家選的難度：baby／easy／normal／hard
 const DIFFICULTY_LEVELS = [
+  { id: 'baby', name: '寶寶', icon: '🍼', desc: '最輕鬆：怪物又少又弱，每場倒下好幾次都能原地站起來' },   // 2026-12-13 加的，比簡單更簡單
   { id: 'easy', name: '簡單', icon: '🌱', desc: '怪物比較少、比較弱，每場第一次倒下可以原地站起來' },
   { id: 'normal', name: '普通', icon: '⚖️', desc: '原本設計的難度' },
   { id: 'hard', name: '困難', icon: '🔥', desc: '怪物更多、更硬、更痛，但獎勵也比較多' },

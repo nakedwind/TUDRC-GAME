@@ -3195,6 +3195,18 @@ const BOSS_SETTINGS_DEFAULT = {
 
 /* 三段難度（由怪物編輯器「🎚️ 難度」匯出）：每一段難度的倍率，1＝原本的數字。開新遊戲時選哪一段，存在玩家的存檔裡（js/monster-data.js 的 difficultyValue）。 */
 const DIFFICULTY_SETTINGS_DEFAULT = {
+  "baby": {
+    "spawnRate": 0.3,
+    "monsterHp": 0.3,
+    "monsterDamage": 0.25,
+    "bossHp": 0.4,
+    "bossDamage": 0.35,
+    "crystals": 1,
+    "bossBounty": 1,
+    "dropRate": 1,
+    "revives": 3,
+    "reviveHp": 1
+  },
   "easy": {
     "spawnRate": 0.5,
     "monsterHp": 0.5,
