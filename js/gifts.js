@@ -44,7 +44,9 @@ function refuseGift(actor, id, itemId, itemName) {
 // favorLevel（點數 → 第幾級）在 js/favor-bonus.js，好感編輯器也用同一份
 function favorInfo(id) {
   const L = favorLevelsOf(id), points = favorPoints[id] || 0, lv = favorLevel(points, id), next = L[lv + 1];   // 有專屬等級的角色（例如雷德）等級表比較長
-  return { points, lv, level: L[lv], name: L[lv].name, next, pct: next ? (points - L[lv].need) / (next.need - L[lv].need) : 1 };
+  // 進度條從頭到尾是同一條：0 到最高等級的點數（一般角色 100，有專屬等級的例如雷德是 130），升級只換顏色
+  const full = Math.max(1, L[L.length - 1].need);
+  return { points, lv, level: L[lv], name: L[lv].name, next, pct: Math.max(0, Math.min(1, points / full)) };
 }
 function giftReaction(id, itemId) {
   const prefs = GIFT_PREFS[id] || {};
