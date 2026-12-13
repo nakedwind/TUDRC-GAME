@@ -464,6 +464,7 @@ function getLights() {
   }
   for (const { s, t, spec } of lightArt.lamps) {   // 會亮的燈具素材（MAP_LAMP_TILES）
     if (G && G.mapDestroyed && G.mapDestroyed.has(s)) continue;
+    if (typeof lampWaitsForDoor === 'function' && lampWaitsForDoor(s)) continue;   // 房間的燈要等下面的記憶之門解開才亮（js/memory-doors.js）
     const x0 = OX + s.c * CELL + (s.ox || 0), y0 = OY + s.r * CELL + (s.oy || 0), w = mapStampW(s, t) * CELL, h = mapStampH(s, t) * CELL;
     const f2 = stampOn2F(s) ? 2 : 1;
     spec.lamps.forEach(([fx, fy], i) => { const x = x0 + w * (s.fx ? 1 - fx : fx), y = y0 + h * (s.fy ? 1 - fy : fy); L.push({ floor: f2, x, y, visualX: x, visualY: y, r: spec.r, warm: true, single: true, lantern: !!spec.lantern, phase: s.c * 7 + s.r * 13 + i }); });

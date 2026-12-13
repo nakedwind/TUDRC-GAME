@@ -14986,7 +14986,8 @@ const BATTLE_MAPS = [
         "name": "鎖鏈"
       }
     ],
-    "gun": true
+    "gun": true,
+    "lampsFollowDoors": true
   },
   {
     "id": "map_a46c5e1a-9802-4db5-a3b9-486b4649c206",
