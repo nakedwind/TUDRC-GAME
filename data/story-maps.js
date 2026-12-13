@@ -37693,36 +37693,36 @@ const STORY_MAPS = [
         "id": "tile_forestblue_backroom_wall_04",
         "c": 40,
         "r": 56,
-        "layer": "object",
+        "layer": "top",
         "fx": true
       },
       {
         "id": "tile_forestblue_backroom_wall_04",
         "c": 41,
         "r": 56,
-        "layer": "object",
+        "layer": "top",
         "fx": true
       },
       {
         "id": "tile_forestblue_backroom_wall_04",
         "c": 42,
         "r": 56,
-        "layer": "object",
+        "layer": "top",
         "fx": true
       },
       {
         "id": "tile_forestblue_backroom_wall_04",
         "c": 43,
         "r": 56,
-        "layer": "object",
+        "layer": "top",
         "fx": true
       },
       {
         "id": "tile_forestblue_backroom_door",
         "c": 41,
         "r": 57,
-        "layer": "object2",
-        "ox": 22
+        "layer": "top",
+        "ox": 32
       },
       {
         "id": "tile_forestblue_backroom_wall06",

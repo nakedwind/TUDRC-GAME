@@ -10281,7 +10281,8 @@ const BATTLE_MAPS = [
         "6,25": "tile_bg_extra_floor02_extra",
         "19,19": "tile_bg_extra_floor02_extra",
         "16,7": "tile_bg_extra_floor02_extra",
-        "25,36": "tile_bg_extra_floor02_extra"
+        "25,36": "tile_bg_extra_floor02_extra",
+        "12,22": "tile_bg_extra_floor02_extra"
       },
       "ground3": {
         "30,40": "tile_obstacle_ore_small",
@@ -11389,6 +11390,13 @@ const BATTLE_MAPS = [
         "r": 34,
         "layer": "object5",
         "ox": 30,
+        "oy": 20
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 14,
+        "r": 28,
+        "layer": "object5",
         "oy": 20
       },
       {
@@ -13347,6 +13355,145 @@ const BATTLE_MAPS = [
         "layer": "ground3",
         "ox": 30,
         "oy": 10
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 8,
+        "r": 28,
+        "layer": "object5",
+        "oy": 20
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 20,
+        "r": 28,
+        "layer": "object5",
+        "oy": 20
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 26,
+        "r": 28,
+        "layer": "object5",
+        "oy": 20
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 32,
+        "r": 28,
+        "layer": "object5",
+        "oy": 20
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 26,
+        "r": 22,
+        "layer": "object5",
+        "oy": 20
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 20,
+        "r": 22,
+        "layer": "object5",
+        "oy": 20
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 14,
+        "r": 22,
+        "layer": "object5",
+        "oy": 20
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 8,
+        "r": 22,
+        "layer": "object5",
+        "oy": 20
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 8,
+        "r": 16,
+        "layer": "object5",
+        "oy": 20
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 14,
+        "r": 16,
+        "layer": "object5",
+        "oy": 20
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 20,
+        "r": 16,
+        "layer": "object5",
+        "oy": 20
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 26,
+        "r": 16,
+        "layer": "object5",
+        "oy": 20
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 26,
+        "r": 10,
+        "layer": "object5",
+        "oy": 20
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 20,
+        "r": 10,
+        "layer": "object5",
+        "oy": 20
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 14,
+        "r": 10,
+        "layer": "object5",
+        "oy": 20
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 8,
+        "r": 12,
+        "layer": "object5",
+        "oy": 20
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 8,
+        "r": 4,
+        "layer": "object5",
+        "oy": 20
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 14,
+        "r": 4,
+        "layer": "object5",
+        "oy": 20
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 20,
+        "r": 6,
+        "layer": "object5"
+      },
+      {
+        "id": "tile_forest_bg_forest_light",
+        "c": 26,
+        "r": 4,
+        "layer": "object5",
+        "oy": 20
       }
     ],
     "solid": [
@@ -20955,11 +21102,6 @@ const BATTLE_MAPS = [
         "11,89": "tile_mr4czvpx",
         "7,51": "tile_mr4czvpx",
         "7,50": "tile_mr4czvpx",
-        "30,59": "tile_mr4czvpx",
-        "30,60": "tile_mr4czvpx",
-        "30,61": "tile_mr4czvpx",
-        "30,62": "tile_mr4czvpx",
-        "30,63": "tile_mr4czvpx",
         "16,50": "tile_mr4czvpx",
         "16,51": "tile_mr4czvpx",
         "12,47": "tile_mr4czvpx",
@@ -23127,10 +23269,9 @@ const BATTLE_MAPS = [
       },
       {
         "id": "tile_bg_backroom_wall02",
-        "c": 27,
+        "c": 28,
         "r": 64,
-        "layer": "object",
-        "ox": 30
+        "layer": "object"
       },
       {
         "id": "tile_bg_backroom_wall02",
@@ -29650,13 +29791,6 @@ const BATTLE_MAPS = [
         "fx": true
       },
       {
-        "id": "tile_bg_backroom_wall02_crack_breakable",
-        "c": 57,
-        "r": 65,
-        "layer": "object2",
-        "fx": true
-      },
-      {
         "id": "tile_dmg_broken_wall_right",
         "c": 85,
         "r": 57,
@@ -33230,10 +33364,6 @@ const BATTLE_MAPS = [
       "11,67",
       "30,65",
       "30,60",
-      "30,61",
-      "30,62",
-      "30,63",
-      "30,64",
       "10,59",
       "10,60",
       "10,61",
@@ -37930,9 +38060,10 @@ const BATTLE_MAPS = [
       },
       {
         "id": "tile_muftd54p",
-        "c": 65,
-        "r": 72,
-        "layer": "ground"
+        "c": 64,
+        "r": 77,
+        "layer": "ground2",
+        "ox": 10
       },
       {
         "id": "tile_bg_backroom_floor_l",
@@ -38087,8 +38218,8 @@ const BATTLE_MAPS = [
       },
       {
         "id": "tile_field_base",
-        "c": 65,
-        "r": 72,
+        "c": 64,
+        "r": 76,
         "layer": "object",
         "baseHp": 2000,
         "baseDepth": 2,
@@ -38222,8 +38353,8 @@ const BATTLE_MAPS = [
             6
           ]
         ],
-        "ox": 0,
-        "oy": -8
+        "oy": 32,
+        "ox": 10
       },
       {
         "id": "tile_bg_backroom_floor_l",
@@ -40691,42 +40822,39 @@ const BATTLE_MAPS = [
       },
       {
         "id": "tile_field_ammo_crate_open",
-        "c": 71,
-        "r": 74,
+        "c": 70,
+        "r": 79,
         "layer": "object2",
-        "ox": 0,
-        "oy": 0
+        "ox": 10
       },
       {
         "id": "tile_field_supply_box",
-        "c": 70,
-        "r": 74,
+        "c": 68,
+        "r": 79,
         "layer": "object2",
-        "ox": -12,
-        "oy": 0
+        "ox": 38
       },
       {
         "id": "tile_mvma4ws7",
-        "c": 72,
-        "r": 74,
+        "c": 71,
+        "r": 79,
         "layer": "object2",
-        "ox": 10,
-        "oy": 0
+        "ox": 20
       },
       {
         "id": "tile_field_camp_bed",
-        "c": 72,
-        "r": 76,
+        "c": 71,
+        "r": 81,
         "layer": "object2",
-        "ox": 10,
+        "ox": 20,
         "oy": 8
       },
       {
         "id": "tile_field_camp_bed",
-        "c": 70,
-        "r": 76,
+        "c": 69,
+        "r": 81,
         "layer": "object2",
-        "ox": 2,
+        "ox": 12,
         "oy": 8
       },
       {
@@ -96127,7 +96255,7 @@ const BATTLE_MAPS = [
         "c": 123,
         "r": 87,
         "layer": "object3",
-        "sortDepth": 3.25,
+        "sortDepth": 3.5,
         "oy": -29.333333
       },
       {

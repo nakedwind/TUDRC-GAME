@@ -1289,7 +1289,7 @@ const STORY_SCENES = {
         "camera": "疏導室",
         "meter": { "label": "雷德・負荷率", "value": 75, "line": 80, "secs": 1.8 }
       },
-      { "speaker": "溫特", "text": "果然……你的負荷率已經飆到 68% 了。短時間內快速痊癒，不可能沒有副作用……", "wait": 0.3 },
+      { "speaker": "溫特", "text": "果然……你的負荷率已經飆到 75% 了。短時間內快速痊癒，不可能沒有副作用……", "wait": 0.3 },
       { "speaker": "雷德", "text": "……哇！真的假的？好久沒這麼高了，難怪我覺得不太舒服欸！", "wait": 0.3 },
       { "speaker": "", "text": "溫特生氣的揪住了雷德頭上那根翹起來的紅毛。", "wait": 0.3 },
       { "speaker": "溫特", "text": "身為隊長，你連基本的自我健康檢測都不會嗎？這是失職！你這個蠢貨！", "wait": 0.3, "shout": { "winterSit": true }, "emote": { "winterSit": "anger" } },
