@@ -335,12 +335,12 @@ function checkMemoryKeys() {
   }
   if (typeof backpackOpen !== 'undefined' && backpackOpen) renderBackpack();
 }
-// 拼成鑰匙時，畫面中間跳出大大的鑰匙
+// 拿到回憶鑰匙時，畫面中間跳出大大的鑰匙（「獲得了 ○○的鑰匙」）
 function showKeyToast(key) {
   const box = document.getElementById('pickupToasts'); if (!box) return;
   const el = document.createElement('div');
   el.className = 'pickup-toast key-toast';
-  el.innerHTML = `<img src="${key.image}" alt=""><span>拼成了 <b>${key.name}</b></span><small>可以打開記憶之門</small>`;
+  el.innerHTML = `<img src="${key.image}" alt=""><span>獲得了 <b>${key.name}</b></span><small>可以打開記憶之門</small>`;
   box.appendChild(el);
   setTimeout(() => { el.classList.add('leaving'); setTimeout(() => el.remove(), 400); }, 3200);
 }
