@@ -626,7 +626,7 @@ function newGame() {
   seedGourdKing();   // 葫蘆猴王：躲在 BOSS 牆後面，核心醒了就撞牆出來（js/gourd-king.js）
   seedBananaEmperor();   // 金蕉大王：守在核心旁邊、大隻隊員＋兩隻金蕉王（js/banana-emperor.js）   // 絲瓜女王：核心吊在她頭上、農田長藤蔓、3 隻絲瓜小姐守著（js/loofah-queen.js）
   if (typeof arriveVitals === 'function' && !MAP_STORY) arriveVitals();   // 剛回應變中心：暴走的降回邊緣、重傷的住院（js/vitals.js）
-  if (!MAP_STORY) {     // 劇情地圖：只有溫特一個人，隊友和場景 NPC 都不會跟進來
+  if (!MAP_STORY && !(MAP && MAP.solo)) {     // 劇情地圖、地圖設定勾「🚶 只有溫特一個人」（MAP.solo，例如 F307 的月湖）：只有溫特一個人，隊友和場景 NPC 都不會跟進來
     spawnSentries();      // 三位哨兵開場就在基地（隨機位置）
     achieveOnSortie();   // 成就：同時帶著○○出勤
     spawnWanderers();     // 場景 NPC 只會在亮處自由走動

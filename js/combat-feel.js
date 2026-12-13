@@ -358,6 +358,7 @@ function slimeExplodeNow(e, mul) {
 
 // ---- 死亡表演 ----
 function onEnemyDeath(e) {
+  if (typeof corelessEnemyKilled === 'function') corelessEnemyKilled(e);   // 打完不再補的地圖（例如 F307 的月湖）：記下少了一隻（js/anomalous-core.js）
   if (typeof bestiaryRecordKill === 'function') bestiaryRecordKill(e);   // 怪物圖鑑的消滅次數（js/bestiary.js）
   trackKillAchievements(e);   // 成就計數（js/achievements.js；「擊倒某一種怪物」用上面圖鑑的消滅次數，所以放在後面）
   if (typeof foodDeathDrop === 'function') foodDeathDrop(e);   // 虱目魚小子、魚頭君：掉魚肚、生魚片（js/food.js）

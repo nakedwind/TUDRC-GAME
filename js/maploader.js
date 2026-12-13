@@ -276,7 +276,7 @@ function initMap() {
   MAP_NPCS = !!MAP.npcs;
   MAP_FIELD = !MAP_SAFE || MAP_STORY;
   MAP_GUN = !MAP_SAFE || (MAP_STORY && !!MAP.gun);
-  LIGHT.enabled = window.STORY_MODE ? !!StoryScene.config().darkness : LIGHT_BASE_ENABLED && MAP_FIELD;
+  LIGHT.enabled = window.STORY_MODE ? !!StoryScene.config().darkness : LIGHT_BASE_ENABLED && MAP_FIELD && !MAP.noDark;   // 地圖設定勾「☀️ 不要黑幕」（MAP.noDark）：整張地圖都是亮的
 
   // 規則覆蓋數值（沒填的沿用 balance.js 預設）
   const R = MAP.rules || {};

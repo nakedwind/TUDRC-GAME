@@ -113,7 +113,7 @@ function darkMonsterSpawnCells() {
     if (typeof inHiddenArea === 'function' && inHiddenArea(x, y)) continue;   // 還沒炸開的隱藏區不生怪（js/breakable-walls.js）
     if (G.player && Math.hypot(x - G.player.x, y - G.player.y) < CELL * 4) continue;
     if (G.towers.some(t => t.hp > 0 && Math.hypot(x - t.x, y - t.y) < CELL * 3)) continue;
-    if (!cellLit(c, r)) {
+    if (!cellLit(c, r) || MAP.noDark) {   // 不要黑幕的地圖（MAP.noDark）：整張都是亮的，哪裡都可以生
       fallback.push([c, r]);
       if (!recent.has(key) && !G.enemies.some(e => Math.hypot(x - e.x, y - e.y) < CELL * 1.5)) candidates.push([c, r]);
     }
@@ -128,12 +128,12 @@ function coreSpawnRule(core) {
 // 地圖設定的「場上怪物上限」（MAP.maxEnemies，地圖編輯器填）：有填就照這張地圖的，不乘難度
 const mapMaxEnemies = () => (typeof MAP !== 'undefined' && MAP && Number(MAP.maxEnemies) > 0 ? Math.floor(Number(MAP.maxEnemies)) : 0);
 const coreMaxEnemies = () => (typeof finalStageMaxEnemies === 'function' && finalStageMaxEnemies()) || mapMaxEnemies() || (isNewbieMap() && NEWBIE_START.maxEnemies ? NEWBIE_START.maxEnemies : Math.max(4, Math.round(CORE.maxEnemies * difficultyOf('spawnRate'))));   // 最終關卡另外設上限（js/final-stage.js）   // 場上異質體上限（新手區另外設，data/balance.js 的 NEWBIE_START）
-function spawnCoreGroup(core) {
+function spawnCoreGroup(core, cap = Infinity) {   // cap：這次最多再生幾隻（打完不再補的地圖用）
   const cells = (typeof finalStageSpawnCells === 'function' && finalStageSpawnCells(core)) || darkMonsterSpawnCells();   // 最終關卡：怪物從核心旁邊冒出來（js/final-stage.js）
   if (!cells.length) return;
   const rule = coreSpawnRule(core);
   const want = Math.round(randRange([rule.group[0], rule.group[1] + .99]) - .49);
-  const count = Math.min(want, coreMaxEnemies() - G.enemies.length - (typeof burrowLurkerCount === 'function' ? burrowLurkerCount() : 0), cells.length);
+  const count = Math.min(want, cap, coreMaxEnemies() - G.enemies.length - (typeof burrowLurkerCount === 'function' ? burrowLurkerCount() : 0), cells.length);
   for (let i = 0; i < count; i++) {
     const index = Math.floor(Math.random() * cells.length), [c, r] = cells.splice(index, 1)[0];
     const [x, y] = center(c, r);
@@ -211,8 +211,27 @@ function updateCorelessSpawns(dt) {
   const ghost = { awake: false, phase: 0 };   // 當成一顆沒醒的核心：用它的召喚間隔、一批幾隻
   if (G.corelessT == null) G.corelessT = 1.5;   // 進地圖 1.5 秒後冒第一批
   if ((G.corelessT -= dt) > 0) return;
-  if (G.enemies.length + (typeof burrowLurkerCount === 'function' ? burrowLurkerCount() : 0) < coreMaxEnemies()) spawnCoreGroup(ghost);
+  if (G.enemies.length + (typeof burrowLurkerCount === 'function' ? burrowLurkerCount() : 0) < coreMaxEnemies()) {
+    if (MAP.noRespawn) {   // 打完不再補：總共只有「怪物上限」那麼多隻，打掉幾隻就少幾隻（離開再回來也一樣）
+      const before = G.enemies.length, left = corelessLeft() - G.enemies.filter(e => e.corelessMap === MAP.id && !e.dead).length;
+      if (left > 0) spawnCoreGroup(ghost, left);
+      for (const e of G.enemies.slice(before)) e.corelessMap = MAP.id;   // 記下是這張地圖「限量」生的，打倒時才扣數量（js/combat-feel.js 的 onEnemyDeath）
+    } else spawnCoreGroup(ghost);
+  }
   G.corelessT = randRange(coreSpawnRule(ghost).every);
+}
+// ---- 打完不再補的地圖（地圖設定「怪物打完不再補」MAP.noRespawn）：每張地圖打倒過幾隻，記在存檔裡 ----
+// 「開始新遊戲」會清掉（js/new-game.js 的 progressKeys）
+const CORELESS_KILLED_KEY = 'tudrc_coreless_killed_v1';
+function readCorelessKilled() { try { return JSON.parse(localStorage.getItem(CORELESS_KILLED_KEY) || '{}') || {}; } catch (_) { return {}; } }
+// 這張地圖還剩幾隻沒打倒（包括場上活著的）
+function corelessLeft() { return Math.max(0, mapMaxEnemies() - (Number(readCorelessKilled()[MAP.id]) || 0)); }
+// 限量生的怪物被打倒：這張地圖的「打倒過幾隻」加 1
+function corelessEnemyKilled(e) {
+  if (!e || !e.corelessMap || e.corelessCounted || PREVIEW) return;
+  e.corelessCounted = true;
+  const all = readCorelessKilled(); all[e.corelessMap] = (Number(all[e.corelessMap]) || 0) + 1;
+  try { localStorage.setItem(CORELESS_KILLED_KEY, JSON.stringify(all)); } catch (_) {}
 }
 function updateCores(dt) {
   updateCorelessSpawns(dt);

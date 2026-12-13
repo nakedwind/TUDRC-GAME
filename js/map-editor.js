@@ -4429,6 +4429,9 @@ function loadRules() {
   const noCoresField = document.getElementById('f_noCores'), maxEnemiesField = document.getElementById('f_maxEnemies');   // 不放核心、怪物上限（js/anomalous-core.js 的 updateCorelessSpawns／mapMaxEnemies）
   if (noCoresField) noCoresField.checked = !!m.noCores;
   if (maxEnemiesField) maxEnemiesField.value = m.maxEnemies > 0 ? m.maxEnemies : '';
+  for (const [id, key] of [['f_noRespawn', 'noRespawn'], ['f_noDark', 'noDark'], ['f_solo', 'solo']]) {   // 打完不再補、不要黑幕、只有溫特一個人
+    const el = document.getElementById(id); if (el) el.checked = !!m[key];
+  }
   fillAmbientField(m);
   const wetField = document.getElementById('f_wetFloor'), wetRangeField = document.getElementById('f_wetRange');   // 💦 濕地板（js/wet-floor.js）：沒設定過的地圖顯示預設
   if (wetField) wetField.checked = typeof wetFloorOn === 'function' ? wetFloorOn(m) : !!m.wetFloor;
@@ -4697,6 +4700,9 @@ function bindMapFlag(id, key, onText, offText) {
 bindMapFlag('f_gun', 'gun', '這張劇情地圖溫特可以開槍（要有勾「🎬 劇情地圖」）', '這張劇情地圖不能開槍');
 bindMapFlag('f_miasma', 'miasma', '這張地圖整張會飄黑霧', '這張地圖不飄黑霧了');
 bindMapFlag('f_noCores', 'noCores', '這張地圖不放異質核心：怪物照「場上怪物上限」慢慢冒（上限空白＝沒有怪物）', '這張地圖照常放異質核心');
+bindMapFlag('f_noRespawn', 'noRespawn', '這張地圖的怪物打完就不再補：總共只有「場上怪物上限」那麼多隻', '這張地圖的怪物打掉會再補');
+bindMapFlag('f_noDark', 'noDark', '這張地圖不要黑幕：整張都是亮的', '這張地圖照常有黑幕');
+bindMapFlag('f_solo', 'solo', '這張地圖只有溫特一個人：隊員、球球、場景 NPC 都不會跟進來', '這張地圖隊員照常跟進來');
 document.getElementById('f_maxEnemies')?.addEventListener('change', e => {
   const v = Math.max(0, Math.min(99, Math.floor(Number(e.target.value) || 0)));
   pushUndo(); if (v > 0) curMap().maxEnemies = v; else delete curMap().maxEnemies; saveMaps();
