@@ -1619,6 +1619,7 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 .dlg-ic-build { --ic:url(../images/ui/dialogue/build.svg?v=20261109); }
 .dlg-ic-member { --ic:url(../images/ui/dialogue/member.svg?v=20261210); }   /* 隊員資訊：隊員證 */
 .dlg-ic-meal { --ic:url(../images/ui/dialogue/meal.svg?v=20261210); }   /* 邀請吃飯：一碗飯＋筷子 */
+.dlg-ic-party { --ic:url(../images/ui/dialogue/party.svg); }   /* 慶功宴：拉炮噴彩帶（2026-12-13） */
 #dialogueGear { padding: 6px 11px; border: 1px solid rgba(126,224,192,.45); border-radius: 8px; background: rgba(30,90,75,.35); color: #d8fff1; cursor: pointer; font-size: 14px; }   /* 隊友：隊員資訊（js/squad-page.js） */
 #dialogueGear:hover { border-color: #7ee0c0; background: rgba(40,115,95,.5); }
 @media (max-width: 620px) {   /* 窄螢幕：選項排到對話下面 */
