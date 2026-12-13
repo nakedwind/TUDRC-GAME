@@ -3196,11 +3196,11 @@ const BOSS_SETTINGS_DEFAULT = {
 /* 四段難度（由怪物編輯器「🎚️ 難度」匯出）：每一段難度的倍率，1＝原本的數字；texts＝選難度畫面的文字。開新遊戲時選哪一段，存在玩家的存檔裡（js/monster-data.js 的 difficultyValue）。 */
 const DIFFICULTY_SETTINGS_DEFAULT = {
   "baby": {
-    "spawnRate": 0.3,
-    "monsterHp": 0.3,
-    "monsterDamage": 0.25,
+    "spawnRate": 0.5,
+    "monsterHp": 0.2,
+    "monsterDamage": 0.1,
     "bossHp": 0.4,
-    "bossDamage": 0.35,
+    "bossDamage": 0.1,
     "crystals": 1,
     "bossBounty": 1,
     "dropRate": 1,
@@ -3248,19 +3248,19 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "infoFirst": "開始遊戲？會從開場劇情開始。",
     "infoTitle": "開始新遊戲？會從開場劇情和新手區重新開始。",
     "infoGame": "開始新遊戲？",
-    "infoReset": "背包、裝備、養成、任務、成就與開櫃紀錄將重設。舊進度會先備份。",
+    "infoReset": "背包、裝備、養成、任務、成就將重設。舊進度會先備份。",
     "note": "之後回到基地，可以在設定選單的「🎚️ 難度」分頁隨時換難度。",
     "cancel": "取消",
     "levels": {
       "baby": {
         "icon": "🍼",
         "name": "寶寶",
-        "desc": "最輕鬆：怪物又少又弱，每場倒下好幾次都能原地站起來"
+        "desc": "給身份認同為寶寶的你。"
       },
       "easy": {
         "icon": "🌱",
         "name": "簡單",
-        "desc": "怪物比較少、比較弱，每場第一次倒下可以原地站起來"
+        "desc": "怪物比較少、比較弱。"
       },
       "normal": {
         "icon": "⚖️",
