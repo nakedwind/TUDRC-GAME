@@ -24,7 +24,7 @@ const FAVOR_LEVELS = [
 // 角色專屬等級：這些角色比別人多幾級（接在上面共用等級的後面），寫法跟上面一樣；例如雷德多一級「特別」
 // 升到專屬等級後，找他說話改說對話編輯器的「平常說話・第四階段」
 const FAVOR_EXTRA_LEVELS = {
-  red: [{ need: 130, name: "特別", color: "#ffcf5a", bonus: { atk: 0.2, spd: 0.15, def: 0.15, hp: 0.15, calm: 0.15 } }],
+  red: [{ need: 120, name: "特別", color: "#ffcf5a", bonus: { atk: 0.2, spd: 0.15, def: 0.15, hp: 0.15, calm: 0.15 } }],
 };
 const GIFT_COOLDOWN = 300;   // 送一次禮後，要等幾秒才能再送給同一個人（300＝5 分鐘；0＝不用等）
 // 找他說話的「平常說話」分階段：好感度 talk2 以上說「平常說話・第二階段」、talk3 以上說「第三階段」（台詞在對話編輯器）

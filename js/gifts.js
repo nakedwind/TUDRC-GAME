@@ -44,9 +44,8 @@ function refuseGift(actor, id, itemId, itemName) {
 // favorLevel（點數 → 第幾級）在 js/favor-bonus.js，好感編輯器也用同一份
 function favorInfo(id) {
   const L = favorLevelsOf(id), points = favorPoints[id] || 0, lv = favorLevel(points, id), next = L[lv + 1];   // 有專屬等級的角色（例如雷德）等級表比較長
-  // 進度條從頭到尾是同一條：0 到最高等級的點數（一般角色 100，有專屬等級的例如雷德是 130），升級只換顏色
-  const full = Math.max(1, L[L.length - 1].need);
-  return { points, lv, level: L[lv], name: L[lv].name, next, pct: Math.max(0, Math.min(1, points / full)) };
+  // 進度條從頭到尾是同一條：0～100（favorShownMax），升級只換顏色；雷德超過 100 的隱藏等級也是滿條
+  return { points, lv, level: L[lv], name: L[lv].name, next, max: favorShownMax(), shownNext: favorShownNext(id, lv), pct: Math.max(0, Math.min(1, points / favorShownMax())) };
 }
 function giftReaction(id, itemId) {
   const prefs = GIFT_PREFS[id] || {};
@@ -68,7 +67,7 @@ function renderDialogueFavor() {
   const bonus = typeof favorBonusText === 'function' ? favorBonusText(favorBonusAt(f.lv, id), TYPES[id] && TYPES[id].guide) : '';   // 這一級的出勤加成（js/favor-bonus.js）
   // 滑鼠移上去跳出的小框：現在幾點、還差幾點升級、這一級的加成
   const tip = [
-    f.next ? `好感度 <b>${f.points}</b>／${f.next.need}<small>再 ${f.next.need - f.points} 點升到「${f.next.name}」</small>` : `好感度 <b>${f.points}</b><small>已經是最高等級</small>`,
+    `好感度 <b>${f.points}</b>／${f.max}` + (f.shownNext ? `<small>再 ${f.shownNext.need - f.points} 點升到「${f.shownNext.name}」</small>` : `<small>已經是最高等級</small>`),   // 上限一律寫 100，雷德的隱藏等級不劇透
     bonus ? `出勤加成：${bonus}` : '',
   ].filter(Boolean);
   box.style.setProperty('--favor-color', favorColorOf(f.level));   // 每一級不同顏色（data/gifts.js 的 color）

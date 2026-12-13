@@ -14,6 +14,14 @@ function favorLevelsOf(id) {
   const extra = (typeof FAVOR_EXTRA_LEVELS !== 'undefined' && id && FAVOR_EXTRA_LEVELS[id]) || [];
   return extra.length ? FAVOR_LEVELS.concat(extra).sort((a, b) => a.need - b.need) : FAVOR_LEVELS;
 }
+// 畫面上寫的好感度上限：一律是共用等級的最高點數（100）。
+// 雷德這種有專屬等級的人，超過 100 還能再升（隱藏小彩蛋），但畫面上不先講、不劇透
+function favorShownMax() { return Math.max(1, FAVOR_LEVELS[FAVOR_LEVELS.length - 1].need); }
+// 畫面上要提示的「下一級」：專屬的隱藏等級不提示（回傳 null，就會寫成「已經是最高等級」）
+function favorShownNext(id, lv) {
+  const next = favorLevelsOf(id)[lv + 1];
+  return next && next.need <= favorShownMax() ? next : null;
+}
 // 好感點數 → 第幾級（0＝第一級）；id＝哪個角色（有專屬等級的人等級表比較長）
 function favorLevel(points, id) {
   let lv = 0;
