@@ -122,10 +122,45 @@ const DIFFICULTY_FIELDS = [
   { key: 'revives', name: '原地復活次數', desc: '每一場溫特倒下時可以原地站起來幾次（0＝不行，照原本撤退）', step: 1, int: true },
   { key: 'reviveHp', name: '復活時的血量', desc: '原地站起來時回到最大血量的幾成（0.5＝一半）', step: .05, max: 1 },
 ];
+// ---- 選難度畫面的文字（怪物編輯器「🎚️ 難度」下面的「📝 畫面文字」改；存在 DIFFICULTY_SETTINGS_DEFAULT 的 texts 裡）----
+// 每段難度的圖示、名稱、說明（上面 DIFFICULTY_LEVELS 寫的是沒設定時的預設），加上畫面其他地方的字
+const DIFFICULTY_LEVEL_DEFAULTS = Object.fromEntries(DIFFICULTY_LEVELS.map(l => [l.id, { icon: l.icon, name: l.name, desc: l.desc }]));
+const DIFFICULTY_TEXT_FIELDS = [
+  { key: 'title', name: '標題', def: '選擇難度' },
+  { key: 'infoFirst', name: '說明（第一次玩）', def: '開始遊戲？會從開場劇情開始。', desc: '還沒有存檔時，按「開始遊戲」' },
+  { key: 'infoTitle', name: '說明（從標題畫面開新遊戲）', def: '開始新遊戲？會從開場劇情和新手區重新開始。', desc: '已經有存檔，在標題畫面按「開始新遊戲」' },
+  { key: 'infoGame', name: '說明（遊戲中開新遊戲）', def: '開始新遊戲？', desc: '從遊戲裡的設定選單按「開始新遊戲」' },
+  { key: 'infoReset', name: '說明後半句', def: '背包、裝備、養成、任務、成就與開櫃紀錄將重設。舊進度會先備份。', desc: '接在上面三種說明後面' },
+  { key: 'note', name: '下方提示（黃字）', def: '之後回到基地，可以在設定選單的「🎚️ 難度」分頁隨時換難度。' },
+  { key: 'cancel', name: '取消按鈕', def: '取消' },
+];
+function validDifficultyTexts(raw, base) {
+  const src = raw && typeof raw === 'object' ? raw : {}, def = base && typeof base === 'object' ? base : {};
+  const pick = (own, fallback, dflt) => typeof own === 'string' && own.trim() ? own : typeof fallback === 'string' && fallback.trim() ? fallback : dflt;
+  const out = {};
+  for (const f of DIFFICULTY_TEXT_FIELDS) out[f.key] = pick(src[f.key], def[f.key], f.def);
+  out.levels = Object.fromEntries(DIFFICULTY_LEVELS.map(({ id }) => {
+    const own = (src.levels || {})[id] || {}, fb = (def.levels || {})[id] || {}, d = DIFFICULTY_LEVEL_DEFAULTS[id];
+    return [id, { icon: pick(own.icon, fb.icon, d.icon), name: pick(own.name, fb.name, d.name), desc: pick(own.desc, fb.desc, d.desc) }];
+  }));
+  return out;
+}
+// 把文字套到 DIFFICULTY_LEVELS 上（遊戲各處顯示難度名稱都讀 DIFFICULTY_LEVELS，所以改一次全部跟著變）
+function applyDifficultyTexts(cfg) {
+  const t = (cfg && cfg.texts) || validDifficultyTexts(null, null);
+  for (const l of DIFFICULTY_LEVELS) Object.assign(l, t.levels[l.id]);
+  difficultyTextCache = t;
+}
+let difficultyTextCache = null;
+// 選難度畫面某一段字（js/difficulty.js、js/new-game.js 用）
+function difficultyText(key) {
+  if (!difficultyTextCache) applyDifficultyTexts(difficultySettings(typeof location !== 'undefined' && /[?&](preview|previewMonsters)=1(&|$)/.test(location.search)));
+  return difficultyTextCache[key];
+}
 function validDifficultySettings(raw) {
   const base = typeof DIFFICULTY_SETTINGS_DEFAULT !== 'undefined' ? DIFFICULTY_SETTINGS_DEFAULT : {};
   const src = raw && typeof raw === 'object' ? raw : {};
-  return Object.fromEntries(DIFFICULTY_LEVELS.map(({ id }) => {
+  const levels = Object.fromEntries(DIFFICULTY_LEVELS.map(({ id }) => {
     const own = src[id] || {}, def = base[id] || {};
     return [id, Object.fromEntries(DIFFICULTY_FIELDS.map(f => {
       let n = Number(own[f.key]);
@@ -135,6 +170,8 @@ function validDifficultySettings(raw) {
       return [f.key, n];
     }))];
   }));
+  levels.texts = validDifficultyTexts(src.texts, base.texts);
+  return levels;
 }
 function difficultySettings(useBrowserDraft = false) {
   if (useBrowserDraft) {
@@ -151,6 +188,7 @@ function currentDifficultyId() {
   try { const id = localStorage.getItem(DIFFICULTY_CHOICE_KEY); if (DIFFICULTY_LEVELS.some(l => l.id === id)) return id; } catch (_) {}
   return 'normal';
 }
+try { difficultyText('title'); } catch (_) {}   // 一載入就把編輯器設定的難度名稱、說明套上去
 const currentDifficulty = () => DIFFICULTY_LEVELS.find(l => l.id === currentDifficultyId());
 let difficultyCache = null;
 // 現在這段難度某一個倍率的值（遊戲各處用這個；data/balance.js 的 difficultyOf 也是轉到這裡）

@@ -3193,7 +3193,7 @@ const BOSS_SETTINGS_DEFAULT = {
   }
 };
 
-/* 三段難度（由怪物編輯器「🎚️ 難度」匯出）：每一段難度的倍率，1＝原本的數字。開新遊戲時選哪一段，存在玩家的存檔裡（js/monster-data.js 的 difficultyValue）。 */
+/* 四段難度（由怪物編輯器「🎚️ 難度」匯出）：每一段難度的倍率，1＝原本的數字；texts＝選難度畫面的文字。開新遊戲時選哪一段，存在玩家的存檔裡（js/monster-data.js 的 difficultyValue）。 */
 const DIFFICULTY_SETTINGS_DEFAULT = {
   "baby": {
     "spawnRate": 0.3,
@@ -3242,6 +3242,37 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "dropRate": 1.3,
     "revives": 0,
     "reviveHp": 0.5
+  },
+  "texts": {
+    "title": "選擇難度",
+    "infoFirst": "開始遊戲？會從開場劇情開始。",
+    "infoTitle": "開始新遊戲？會從開場劇情和新手區重新開始。",
+    "infoGame": "開始新遊戲？",
+    "infoReset": "背包、裝備、養成、任務、成就與開櫃紀錄將重設。舊進度會先備份。",
+    "note": "之後回到基地，可以在設定選單的「🎚️ 難度」分頁隨時換難度。",
+    "cancel": "取消",
+    "levels": {
+      "baby": {
+        "icon": "🍼",
+        "name": "寶寶",
+        "desc": "最輕鬆：怪物又少又弱，每場倒下好幾次都能原地站起來"
+      },
+      "easy": {
+        "icon": "🌱",
+        "name": "簡單",
+        "desc": "怪物比較少、比較弱，每場第一次倒下可以原地站起來"
+      },
+      "normal": {
+        "icon": "⚖️",
+        "name": "普通",
+        "desc": "原本設計的難度"
+      },
+      "hard": {
+        "icon": "🔥",
+        "name": "困難",
+        "desc": "怪物更多、更硬、更痛，但獎勵也比較多"
+      }
+    }
   }
 };
 

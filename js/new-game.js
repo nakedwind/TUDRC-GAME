@@ -183,8 +183,10 @@
   // fromStart：從頭開始新遊戲＝進度重設，而且一定從新手區開始（開場劇情 → 新手區 → Y25區地下街的救援劇情都會重新播）
   function requestRestart(action, fromStart) {
     const firstRun = !!document.querySelector('#overlay [data-first-run]');   // 還沒有存檔：不用提醒會重設進度
+    // 開新遊戲的說明文字在怪物編輯器「🎚️ 難度 → 📝 畫面文字」改（js/monster-data.js 的 difficultyText）；沒載入時用下面的預設
+    const dt = (k, d) => typeof difficultyText === 'function' ? difficultyText(k) : d;
     const text = action === 'new'
-      ? (firstRun ? '開始遊戲？會從開場劇情開始。' : (fromStart ? '開始新遊戲？會從開場劇情和新手區重新開始。' : '開始新遊戲？') + '背包、裝備、養成、任務、成就與開櫃紀錄將重設。舊進度會先備份。')
+      ? (firstRun ? dt('infoFirst', '開始遊戲？會從開場劇情開始。') : (fromStart ? dt('infoTitle', '開始新遊戲？會從開場劇情和新手區重新開始。') : dt('infoGame', '開始新遊戲？'))) + dt('infoReset', '背包、裝備、養成、任務、成就與開櫃紀錄將重設。舊進度會先備份。')
       : '還原上次開始新遊戲前的備份？目前進度將被取代。';
     // 開新遊戲：先跳選難度畫面（js/difficulty.js），選好才重新開始；沒有選難度畫面（例如其他頁面）才用確認框
     if (action === 'new' && typeof window.pickDifficulty === 'function') { window.pickDifficulty(text, id => go(id)); return; }
