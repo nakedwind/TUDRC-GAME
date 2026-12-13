@@ -438,7 +438,7 @@ function getLights() {
       lamps.forEach(([x, y], i) => L.push({ x, y, visualX: x, visualY: y, r: lampR, warm: true, single: true, phase: i * 1.7 }));
     }
     const nObs = L.length;   // 這個建築加的燈
-    const lr = o.type && LIGHT.buildings[o.type];
+    const lr = o.type && LIGHT.buildings[o.type] && LIGHT.buildings[o.type] * (typeof buildBoost === 'function' ? buildBoost(o, 'light') : 1);   // 升級過的燈照得比較遠（開發工坊，data/balance.js 的 BUILD_UPGRADE 的 light）
     if (lr && !o.mrtHidden) {   // mrtHidden：跟著捷運開進隧道了（js/mrt-train.js）
       const [ox0, oy0] = obstacleOff(o), slide = typeof obstacleSurgeOffset === 'function' ? obstacleSurgeOffset(o) : null;   // 地圖上微調過位置的燈：光跟著圖走（js/maploader.js）
       const dx = ox0 + (slide ? slide[0] : 0), dy = oy0 + (slide ? slide[1] : 0);   // 被溢出來的水推走、正在滑：光也跟著滑（js/pool-surge.js）

@@ -527,17 +527,17 @@ function workshopBuildAbout(have, key, cfg) {
 // 建築的效果說明（n＝第幾級，沒給＝Lv1）：建造經費、這一級的 HP，地雷／油桶／油箱加攻擊力、爐具加煮飯速度
 function workshopBuildStat(o, n, cfg) {
   const u = buildUpgradeData(o.id, cfg), i = Math.max(0, Math.min(u.max, n || 1) - 1);
-  return ['建造經費 $' + o.cost, o.hp > 1 ? 'HP ' + Math.round(o.hp * (u.hp[i] ?? 100) / 100) : '', u.dmg ? '攻擊力 ' + u.dmg[i] + '%' : '', u.cook ? '煮飯速度 ' + u.cook[i] + '%' : ''].filter(Boolean).join('・');
+  return ['建造經費 $' + o.cost, o.hp > 1 ? 'HP ' + Math.round(o.hp * (u.hp[i] ?? 100) / 100) : '', u.dmg ? '攻擊力 ' + u.dmg[i] + '%' : '', u.cook ? '煮飯速度 ' + u.cook[i] + '%' : '', u.light ? '亮度範圍 ' + u.light[i] + '%' : ''].filter(Boolean).join('・');
 }
 // 建築每一級的數值（data/balance.js 的 BUILD_UPGRADE＋開發工坊編輯器改過的 items['bld:建築id']）：遊戲、開發工坊編輯器共用
-//   回傳 { hp: [%…], dmg: [%…] 或 null, cook: [%…] 或 null, cost: [升到 Lv2…], max: 最高幾級 }
+//   回傳 { hp: [%…], dmg: [%…] 或 null, cook: [%…] 或 null, light: [%…] 或 null（亮度範圍）, cost: [升到 Lv2…], max: 最高幾級 }
 function buildUpgradeData(id, cfg) {
   const c = cfg || (typeof WORKSHOP_CONFIG !== 'undefined' ? WORKSHOP_CONFIG : {});
   const U = typeof BUILD_UPGRADE !== 'undefined' ? BUILD_UPGRADE : {}, d = U.default || { hp: [100, 125, 150, 175, 200], cost: [60, 100, 160, 240] }, own = U[id] || {};
   const ed = ((c.items || {})['bld:' + id]) || {};
   const arr = (k, fallback) => { const base = own[k] || fallback; if (!base) return null; return base.map((n, i) => typeof (ed[k] || [])[i] === 'number' ? ed[k][i] : n); };
   const hp = arr('hp', d.hp);
-  return { hp, dmg: arr('dmg', null), cook: arr('cook', null), cost: arr('cost', d.cost), max: hp.length };
+  return { hp, dmg: arr('dmg', null), cook: arr('cook', null), light: arr('light', null), cost: arr('cost', d.cost), max: hp.length };
 }
 // 子彈一發多少經費（data/equipment.js 的 BULLET_PRICE＋開發工坊編輯器改的 items['b:子彈id'].price）
 function bulletPrice(id, cfg) {
