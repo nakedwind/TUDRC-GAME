@@ -60,8 +60,6 @@ const REWARDS_DATA = {
   },
   "entryFunds": {
     "y1": 5000,
-    "map_mr4mbd88": 5000,
-    "map_mv1bzur4": 5000,
     "map_a46c5e1a-9802-4db5-a3b9-486b4649c206": 4000,
     "map_mvtnqrs7": 4000,
     "map_mvvdbiyx": 4000,
@@ -71,9 +69,7 @@ const REWARDS_DATA = {
     "map_mwm655e8": 3000,
     "map_691cf40a-884b-423d-b1df-beef88b16f00": 3000,
     "map_89aacb92-4b89-47ec-a76b-0908972d3fdf": 5000,
-    "map_w118_deep_test": 5000,
-    "map_f839e4e7-8234-4eed-9e74-8816d546689c": 5000,
-    "map_0de3ea19-d433-46e1-a33f-1660d34da1de": 5000
+    "map_f839e4e7-8234-4eed-9e74-8816d546689c": 5000
   },
   "allZones": { "money": 10000, "crystals": 1000, "zone": "deep" },
   "party": { "tiers": [
