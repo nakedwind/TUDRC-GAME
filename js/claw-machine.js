@@ -24,7 +24,7 @@ const cw = { el: null, canvas: null, ctx: null, bg: null, spot: null, m: null, p
 const clawCostumePool = () => COSTUME_ACCESSORIES.filter(c => c.rarity === 'N' && c.gacha !== false && !c.char);
 const clawPrizeDef = id => CLAW_MACHINE.prizes.find(p => p.id === id) || (clawCostumePool().some(c => c.id === id) ? { id, costume: true, grip: CLAW_MACHINE.costumeGrip, tier: 'costume' } : null);
 function clawItemInfo(def) {   // 獎品要顯示的名字、圖、說明（服裝和物品的資料放在不同地方）
-  if (def.crystals) return { name: '異質碎片 ×' + def.crystals, image: 'images/碎片鑰匙/anomalous-shard.png', kind: '', desc: '一包異質碎片，可以蓋建築、轉扭蛋。' };
+  if (def.crystals) return { name: '異質碎片 ×' + def.crystals, image: 'images/碎片鑰匙/anomalous-shard.png', kind: '', desc: typeof shardDesc === 'function' ? shardDesc() : '' };   // 說明跟第一次撿到碎片時同一份（js/ore.js，背包編輯器可改）
   if (def.costume) {
     const it = costumeItem(def.id) || {}, slot = COSTUME_SLOTS.find(s => s.id === it.slot);
     return { name: it.name || def.id, image: it.slot ? costumeIconSrc(it) : '', kind: (slot ? slot.name : '配件') + '（服裝）', desc: '贏到之後到衣櫃就能換上，也能送給隊員。' };

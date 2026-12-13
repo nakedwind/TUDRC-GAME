@@ -1,3 +1,12 @@
+
+
+// ---- 異質碎片的說明（只有這一份）：第一次撿到的說明視窗、夾娃娃機夾到碎片都用它 ----
+// 背包編輯器「📝 全部物品說明」可以改，改的字存在 data/item-texts.js 的 ITEM_TEXTS['anomalous-shard'].desc，會蓋過這裡的預設
+const SHARD_DESC_DEFAULT = '打倒異質體、敲碎異質礦會掉出來的碎片。可以拿來蓋建築、在諾亞的開發工坊做裝備和升級、幫隊員學技能，也能轉扭蛋。';
+function shardDesc() {
+  const o = typeof ITEM_TEXTS !== 'undefined' && ITEM_TEXTS['anomalous-shard'];
+  return (o && o.desc) || SHARD_DESC_DEFAULT;
+}
 // ============================================================
 //  異質碎片礦物：用地圖編輯器擺在地圖上（素材在 images/item-obstacle/09～11-ore-*.png）。
 //  另有普通礦石（煤礦、錫礦、石灰岩、錳礦，15～18-ore-*.png）：一樣擋路、一樣用下面的方法打開，
@@ -393,5 +402,5 @@ function showPickupToast(amount) {
   pickupToast={el,total,at:now};
   // 第一次撿到：跳出說明視窗（js/item-intro.js）
   if(typeof itemIntro==='function')itemIntro({key:'item:anomalous-shard',kindLabel:'素材',name:'異質碎片',image:'images/碎片鑰匙/anomalous-shard.png',tag:'◆ 養成素材',
-    desc:'打倒怪物、敲碎異質礦會掉出來的碎片，走過去就會吸過來。帶回應變中心後，可以在隊員名單按「技能樹」花碎片幫哨兵、嚮導學技能。'});
+    desc:shardDesc()});
 }
