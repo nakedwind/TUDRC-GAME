@@ -5,7 +5,7 @@
 // ============================================================
 const POSTER_REACH = 1.4;   // 站在海報前幾格內可以看
 // 掛在比較高、前面有東西擋著的海報：可以站遠一點看（格數）。例如餐廳菜單掛在廚房牆上，前面隔著工作台
-const POSTER_REACH_BY_ID = { tile_restaurant_menu_board: 2.8 };
+const POSTER_REACH_BY_ID = { tile_restaurant_menu_board: 1.4 };   // 2026-12-13 nakedwind 說 2.8 格太大，改成 1.4 格
 // 有填 maps（只在這幾張地圖能查看）的物件：別張地圖擺同一個物件圖就不能查看（例如慶功宴的炸雞不會被查看）
 const posterOnThisMap = cfg => !cfg.maps || !cfg.maps.length || (MAP && cfg.maps.includes(MAP.id));
 function posterSpots() {
