@@ -176976,7 +176976,8 @@ const BATTLE_MAPS = [
         "layer": "object6",
         "fx": false,
         "ox": 10,
-        "oy": 20
+        "oy": 20,
+        "sortDepth": 3.5
       },
       {
         "id": "tile_poolcore_floor_l",
@@ -177132,6 +177133,20 @@ const BATTLE_MAPS = [
         "layer": "top",
         "ox": 30,
         "oy": 20
+      },
+      {
+        "id": "tile_obstacle_camping_lights",
+        "c": 10,
+        "r": 90,
+        "layer": "object17",
+        "ox": 10
+      },
+      {
+        "id": "tile_obstacle_camping_lights",
+        "c": 15,
+        "r": 90,
+        "layer": "object17",
+        "ox": 20
       }
     ],
     "solid": [
