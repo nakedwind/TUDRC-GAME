@@ -3203,6 +3203,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "bossDamage": 0.1,
     "crystals": 1,
     "bossBounty": 1,
+    "hazardDamage": 0.5,
     "dropRate": 1,
     "revives": 3,
     "reviveHp": 1
@@ -3215,6 +3216,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "bossDamage": 0.6,
     "crystals": 1,
     "bossBounty": 1,
+    "hazardDamage": 1,
     "dropRate": 1,
     "revives": 1,
     "reviveHp": 0.5
@@ -3227,6 +3229,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "bossDamage": 1,
     "crystals": 1,
     "bossBounty": 1,
+    "hazardDamage": 1,
     "dropRate": 1,
     "revives": 0,
     "reviveHp": 0.5
@@ -3239,6 +3242,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "bossDamage": 1.5,
     "crystals": 1.3,
     "bossBounty": 1.3,
+    "hazardDamage": 1,
     "dropRate": 1.3,
     "revives": 0,
     "reviveHp": 0.5
