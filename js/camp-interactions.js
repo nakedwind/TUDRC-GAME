@@ -123,6 +123,7 @@ function openCampPlanDialog() {
   const spot = campInteractionNearPlayer();
   if (!spot || spot.kind !== 'retreat' || campPlanOpen) return;
   closeGroundMenu(); closeSentryMenu(); closeBuildMenu();
+  if (typeof firstHintDone === 'function') firstHintDone('tent');   // 帳篷的首次提示不再飄（js/first-hints.js）
   if (!campPlanDialog) {
     campPlanDialog = document.createElement('div'); campPlanDialog.id = 'campPlanDialog'; campPlanDialog.className = 'hidden';
     campPlanDialog.innerHTML = '<section class="camp-plan-card" role="dialog" aria-modal="true" aria-labelledby="campPlanTitle"><header><div><h2 id="campPlanTitle">作戰計畫</h2></div><button type="button" data-plan-close aria-label="關閉">×</button></header><div class="camp-plan-options"><button type="button" data-plan="abort"><i>01</i>' + planIcon('abort') + '<span><b>中止並撤退</b><small>返回應變中心，不保留戰場進度。</small></span></button><button type="button" data-plan="preserve"><i>02</i>' + planIcon('preserve') + '<span><b>保留進度並撤退</b><small>返回應變中心，下次接續作戰。</small></span></button><button type="button" data-plan="restart"><i>03</i>' + planIcon('restart') + '<span><b>重新開始</b><small>重設戰場，立即重新部署。</small></span></button></div><footer><button type="button" data-plan-close>繼續作戰</button><span>Esc 關閉</span></footer></section>';

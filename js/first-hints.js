@@ -17,6 +17,9 @@
    ・溫特走到旁邊換成「按空白鍵」的互動提示時，互動提示也畫在同一個位置（firstHintPromptAt，js/render.js 的 drawInteractPrompt 呼叫）
    ・物件的提示對準「圖片上真的有畫東西的地方」：素材圖四周常有透明空白（例如櫃子只畫在圖的左下角），
      照整張圖的框放會偏一邊、飄太高，所以第一次用到時讀一次圖片的透明度，找出看得到的範圍（hintArtFrac）
+   ・戰鬥地圖的營地（帳篷、物資箱、彈藥箱、防具箱）：只在 FIRST_HINT_STYLE.campMaps 列出的地圖飄（現在只有 02. Y25區-地下街），
+     打開過一次就不再飄（一樣每張地圖分開記、記進存檔）。要別張地圖也開：把那張地圖的 id 或名稱加進 campMaps。
+     記錄「用過」：帳篷＝js/camp-interactions.js 的 openCampPlanDialog、物資箱／彈藥箱＝js/camp-supply.js 的 openCampSupply、防具箱同上
    ・要新增一個提示：在 FIRST_HINTS 加一項（label＝顯示的字、spots＝回傳要畫在哪些位置），再在「打開它」的函式裡呼叫 firstHintDone('那一項的名字')
 */
 const FIRST_HINT_KEY = 'tudrc_first_hints_v1';
@@ -27,6 +30,8 @@ const FIRST_HINT_STYLE = {
   persistent: false,    // true＝所有地方的提示都常駐；false＝只有下面兩種常駐，其他用過一次就不再飄
   alwaysMaps: ['2F應變中心'],   // 這些地圖（地圖名稱）的提示一直都在
   alwaysIds: ['meal'],          // 這些提示不管在哪都一直在（meal＝餐廳的拿餐盤）
+  campMaps: ['map_mvtnqrs7'],   // 戰鬥地圖裡，營地的帳篷、物資箱、彈藥箱、防具箱也飄提示的地圖（地圖 id 或名稱；map_mvtnqrs7＝02. Y25區-地下街，新手區的下一張）
+  campIds: ['tent', 'supply', 'refill', 'armor'],   // 上面那些地圖要飄的是哪幾項（FIRST_HINTS 的名字）
   gap: 2,               // 泡泡下面小三角形的尖端離物件（看得到的部分）頂端幾像素
   apart: 6,             // 兩個提示靠太近時，框和框之間至少留幾像素（會往左右推開）
 };
@@ -54,6 +59,11 @@ const FIRST_HINTS = {
   } },
   cabinet: { label: '置物櫃', spots: () => boxHintSpots('cabinet') },
   armor: { label: '防具箱', spots: () => boxHintSpots('armor') },
+  // 下面三個只在戰鬥地圖的營地（campMaps）飄，基地不飄（campOnly）
+  tent: { label: '帳篷', campOnly: true, spots: () => typeof campInteractionSpots === 'function'   // 帳篷＝作戰計畫（js/camp-interactions.js）
+    ? campInteractionSpots().filter(c => c.kind === 'retreat').map(c => rectHintSpot({ x: c.x, top: c.top, x0: c.left, x1: c.right, y0: c.top, y1: c.bottom })) : [] },
+  supply: { label: '物資箱', campOnly: true, spots: () => boxHintSpots('supply') },
+  refill: { label: '彈藥箱', campOnly: true, spots: () => boxHintSpots('refill') },   // 營地的補彈藥箱（不是地圖上隨機開出東西的彈藥箱）
   wardrobe: { label: '衣櫃', spots: () => typeof wardrobeSpots === 'function' ? wardrobeSpots().map(rectHintSpot) : [] },
   computer: { label: '電腦', spots: () => typeof bestiarySpots === 'function' ? bestiarySpots().map(rectHintSpot) : [] },   // 電腦桌面：怪物圖鑑、音樂、小遊戲
   target: { label: '射擊練習', spots: () => typeof targetTableSpots === 'function' ? targetTableSpots().map(rectHintSpot) : [] },
@@ -153,12 +163,18 @@ function firstHintPromptAt(cx, topY) {
   }
   return best && { x: best.x, topY: best.y + 17 - 4 };
 }
+// 目前這張是不是要飄營地提示的戰鬥地圖（FIRST_HINT_STYLE.campMaps）
+const firstHintCampMap = () => typeof MAP !== 'undefined' && MAP && !MAP_SAFE
+  && (FIRST_HINT_STYLE.campMaps.includes(MAP.id) || FIRST_HINT_STYLE.campMaps.includes(MAP.name));
 function drawFirstHints(ctx) {
   firstHintPlaced = [];
-  if (typeof MAP_SAFE === 'undefined' || !MAP_SAFE || !G || !G.player || G.over) return;
+  if (typeof MAP_SAFE === 'undefined' || !G || !G.player || G.over) return;
+  const camp = firstHintCampMap();
+  if (!MAP_SAFE && !camp) return;   // 戰鬥地圖：只有 campMaps 列出的地圖飄營地的提示
   // 醫院病床：溫特在醫院躺上病床就算用過（躺床是 js/sit.js 的 toggleSit，這裡每幀看一下就好）
   if (!firstHintSeen[firstHintKeyOf('hospital')] && G.player.sitting && G.player.sitting.bed && typeof onHospitalMap === 'function' && onHospitalMap()) firstHintDone('hospital');
-  const ids = Object.keys(FIRST_HINTS).filter(id => firstHintAlways(id) || !firstHintSeen[firstHintKeyOf(id)]);
+  const ids = Object.keys(FIRST_HINTS).filter(id => (camp ? FIRST_HINT_STYLE.campIds.includes(id) : !FIRST_HINTS[id].campOnly)
+    && (firstHintAlways(id) || !firstHintSeen[firstHintKeyOf(id)]));
   if (!ids.length) return;
   const p = G.player, now = performance.now() / 1000;
   ctx.save();
