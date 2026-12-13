@@ -171,7 +171,7 @@
         saveNewGameBackup({ at: Date.now(), values });   // 備份存進 IndexedDB（背景慢慢存，不會因為空間不足卡住開新遊戲）
         const picked = sessionStorage.getItem(PICKED_DIFFICULTY);   // 選難度畫面選的（沒選＝普通）
         sessionStorage.removeItem(PICKED_DIFFICULTY);
-        if (/^(easy|normal|hard)$/.test(picked || '')) localStorage.setItem('tudrc_difficulty_v1', picked);
+        if (/^(baby|easy|normal|hard)$/.test(picked || '')) localStorage.setItem('tudrc_difficulty_v1', picked);   // 寶寶 2026-12-13 補上（之前漏了，選寶寶會變成普通）
         startedFresh = true;
       } else if (request.startsWith('slot:')) {
         pendingSlot = Number(request.split(':')[1]); startedFresh = true;   // 進度在按「讀取」時就寫回去了（js/save.js），現場等一下從 IndexedDB 讀
