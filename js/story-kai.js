@@ -1316,7 +1316,7 @@ const StoryKai = (() => {
     G = r.G; mapWalls = r.walls; mapDoors = r.doors; doorAddedWalls = r.doorWalls; mapSolidOffsets = r.offsets;
     poweredMap = MAP; mapPowerOn = r.power; openElevatorStamp = r.elevator;
     occCache = null; occCacheFor = null;
-    if (typeof reclaimAddedWalls === 'function') reclaimAddedWalls();
+    reclaimAddedWalls();
     computeFlow(); updateCamera(); updateHUD();
     r.onDone?.(null);
   }

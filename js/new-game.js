@@ -174,6 +174,8 @@
         const picked = sessionStorage.getItem(PICKED_DIFFICULTY);   // 選難度畫面選的（沒選＝普通）
         sessionStorage.removeItem(PICKED_DIFFICULTY);
         if (/^(baby|easy|normal|hard)$/.test(picked || '')) localStorage.setItem('tudrc_difficulty_v1', picked);   // 寶寶 2026-12-13 補上（之前漏了，選寶寶會變成普通）
+        // ↑ 這裡沒辦法改讀正式的難度清單 DIFFICULTY_LEVELS：這個檔案在 <head> 最前面、一載入就跑，那時 js/monster-data.js 還沒載入。
+        //   以後新增難度時，這一行也要一起加上新難度的代號（2026-12-15 確認）
         startedFresh = true;
       } else if (request.startsWith('slot:')) {
         pendingSlot = Number(request.split(':')[1]); startedFresh = true;   // 進度在按「讀取」時就寫回去了（js/save.js），現場等一下從 IndexedDB 讀

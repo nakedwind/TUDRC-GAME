@@ -94,11 +94,11 @@ function compactCombatProgressText(text) {
 // 可炸牆、閘門、置物箱各自「加進牆裡的格子」清單是另外記的，不跟著牆一起換；中間換過別張地圖就會變成那張的，
 // 照換回來的牆重新認一次，不然打開／炸開時擋路格刪不掉（洞炸開了還是走不過去）
 function reclaimAddedWalls() {
-  if (typeof restoreBreakableWalls === 'function') restoreBreakableWalls();   // 可炸開的牆（js/breakable-walls.js）
-  if (typeof restoreMrtLocks === 'function') restoreMrtLocks();               // 捷運閘門、封鎖的入口（js/mrt-locks.js）
-  if (typeof restoreMrtTrains === 'function') restoreMrtTrains();             // 停靠的捷運列車（js/mrt-train.js）
-  if (typeof restoreStorageBoxWalls === 'function') restoreStorageBoxWalls();  // 置物箱（js/storage-lockers.js）
-  if (typeof restorePropCollisions2F === 'function') restorePropCollisions2F();   // 放在 2 樓、有自帶碰撞格的物件（js/prop-collisions.js）
+  restoreBreakableWalls();   // 可炸開的牆（js/breakable-walls.js）
+  restoreMrtLocks();               // 捷運閘門、封鎖的入口（js/mrt-locks.js）
+  restoreMrtTrains();             // 停靠的捷運列車（js/mrt-train.js）
+  restoreStorageBoxWalls();  // 置物箱（js/storage-lockers.js）
+  restorePropCollisions2F();   // 放在 2 樓、有自帶碰撞格的物件（js/prop-collisions.js）
 }
 // 重新部署＝這張地圖一切重來：開過的箱子、撿過的東西也回到原樣（封鎖的捷運入口除外，解封是永久的，js/mrt-locks.js）
 function resetMapLoot(mapId) {
