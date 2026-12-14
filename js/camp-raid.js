@@ -15,7 +15,9 @@
 const RAID_DEFAULT_SIZE = 4;     // 地圖沒填「一次幾隻」時用這個
 const RAID_WARN_BEFORE = 30;     // 突襲前幾秒先提醒
 const RAID_AFTER_BOSS = 60;      // BOSS 戰結束後，至少再過幾秒才會突襲（讓玩家喘口氣、回營地整理）
-const RAID_BOSS_RANGE = 12;      // BOSS 離溫特幾格以內，就算「正在打 BOSS」
+const RAID_BOSS_RANGE = 12;      // BOSS 離溫特幾格以內，而且「真的在打」（見下面），才算「正在打 BOSS」
+const RAID_BOSS_ENGAGE = 15;     // BOSS 最後一次掉血後幾秒內，還算「真的在打」（停手超過這麼久就算打完）
+const RAID_BOSS_NOTICE_GAP = 60; // 「BOSS 戰中：暫停突襲」的提示，至少隔幾秒才會再跳一次（不會一直重複跳）
 // 會走去打營地的怪物種類（其他種類有自己的行動方式，派了也不會去）：沒有 behavior 的一般怪物（史萊姆等）＋這幾種
 const RAID_BEHAVIORS = ['clownfish', 'fishhead', 'milkfish', 'milkfishSmall'];
 
@@ -74,14 +76,29 @@ function launchCampRaid() {
   if (typeof sfx === 'function') sfx('campWarning');
   return picks.length;
 }
-// 現在是不是在打 BOSS：有甦醒中的異質核心（畫面上方有核心血條），或溫特附近有活著的 BOSS
+// 現在是不是在打 BOSS：有甦醒中的異質核心（畫面上方有核心血條），或溫特附近有 BOSS「真的在打」
+// 「真的在打」＝這隻 BOSS 在 RAID_BOSS_ENGAGE 秒內被打掉過血，或剛剛打到溫特；而且跟溫特在同一層樓、RAID_BOSS_RANGE 格以內。
+// （2026-12-14 修正：以前只要站在 BOSS 附近就算，站在沒在打的鳥頭人旁邊，營地就永遠不會被突襲）
 function campRaidBossFight() {
   if (!G || G.over) return false;
   if (G.cores && G.cores.some(c => c.awake && !c.dead)) return true;
   const p = G.player;
   if (!p || typeof isDifficultyBoss !== 'function') return false;
-  const range = RAID_BOSS_RANGE * CELL;
-  return (G.enemies || []).some(e => e.hp > 0 && isDifficultyBoss(e) && Math.hypot(e.x - p.x, e.y - p.y) <= range);
+  const range = RAID_BOSS_RANGE * CELL, now = G.navClock || 0;   // navClock：遊戲時間（暫停時不會走）
+  let fight = false;
+  for (const e of G.enemies || []) {
+    if (!isDifficultyBoss(e)) continue;
+    // 每隻 BOSS 都記一下血量：比上一幀少＝剛被打（不管是溫特、隊員、陷阱打的）
+    if (e.raidHpSeen !== undefined && e.hp < e.raidHpSeen) e.raidHitAt = now;
+    e.raidHpSeen = e.hp;
+    if (fight || !(e.hp > 0)) continue;
+    if (typeof sameFloor === 'function' && !sameFloor(e, p)) continue;   // 不同樓層不算
+    if (Math.hypot(e.x - p.x, e.y - p.y) > range) continue;
+    const hitRecently = e.raidHitAt !== undefined && now - e.raidHitAt < RAID_BOSS_ENGAGE;
+    const hitPlayer = p.lastAttacker === e && (p.underAttackT || 0) > 0;   // 剛打到溫特（js/enemy-ai.js 記的）
+    if (hitRecently || hitPlayer) fight = true;
+  }
+  return fight;
 }
 // 每一幀呼叫（js/game.js 的 update）
 function updateCampRaid(dt) {
@@ -93,7 +110,11 @@ function updateCampRaid(dt) {
   const every = campRaidEvery() * 60;
   if (bossNow) {
     // BOSS 戰中：倒數停住；第一次停的時候說一聲
-    if (!wasBoss && typeof systemNotice === 'function') systemNotice('BOSS 戰中：異質體暫停突襲營地');
+    const now = G.navClock || 0;
+    if (!wasBoss && !(now - (G.campRaidBossNoticeAt ?? -Infinity) < RAID_BOSS_NOTICE_GAP) && typeof systemNotice === 'function') {
+      G.campRaidBossNoticeAt = now;
+      systemNotice('BOSS 戰中：異質體暫停突襲營地');
+    }
     return;
   }
   if (wasBoss) {

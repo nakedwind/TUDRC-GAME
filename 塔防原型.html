@@ -102,6 +102,8 @@
     <!-- 開頁面時先顯示「載入中…」（class="booting"：藏起按鈕和「緊急簡報」小字）。
          遊戲程式全部讀完後，js/boot.js 會拿掉 booting、換成正式的標題畫面（2026-12-14） -->
     <div id="overlay" class="booting">
+      <!-- 遊戲封面的 LOGO：只有開始畫面（title-screen）和載入中（booting）顯示，背景圖在 css/style.css -->
+      <img class="title-logo" src="images/遊戲封面/LOGO.png" alt="台北地下災害應變中心">
       <div class="overlay-card">
         <div class="panel-kicker">緊急簡報</div>
         <h2 id="ov-title">載入中…</h2>
@@ -273,6 +275,7 @@
     <a href="開發工坊編輯器.html">🔧 開發工坊編輯器</a>
     <a href="彈藥編輯器.html">🔫 彈藥編輯器</a>
     <a href="UI編輯器.html">🖥️ UI編輯器</a>
+    <a href="封面編輯器.html">🎬 封面編輯器</a>
     <a href="背包編輯器.html">🎒 背包編輯器</a>
     <a href="隊員裝備技能編輯器.html">🧑‍🚀 Y102隊員裝備／技能編輯器</a>
     <a href="怪物圖鑑編輯器.html">📕 怪物圖鑑編輯器</a>
@@ -285,6 +288,8 @@
   <!-- ===== 程式檔案，順序很重要，要由上往下依序載入 ===== -->
   <script src="js/asset-gate.js"></script>   <!-- 0. 載入畫面：圖片還沒下載完先擋住（必須最先載入） -->
   <script src="js/config.js"></script>       <!-- 1. 格線與座標設定 -->
+  <script src="data/title-cover.js"></script>   <!-- 開始畫面（封面）LOGO、按鈕的位置（🎬 封面編輯器存的） -->
+  <script src="js/title-cover.js"></script>   <!-- 把上面的位置套到開始畫面；放這麼前面＝載入中就用對的位置 -->
   <script src="data/sound-settings.js"></script> <!-- 1a. 音量、替換與自訂音效 -->
   <script src="js/sfx.js"></script>                    <!-- 1b. 音效（支援分類子資料夾、多檔疊加與隨機組） -->
   <script src="js/preview-mute.js"></script>   <!-- 編輯器「▶ 預覽遊戲」視窗可以關掉背景音（只影響預覽） -->

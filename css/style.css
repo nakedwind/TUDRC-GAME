@@ -1103,6 +1103,45 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 @keyframes boot-bird-fly { 0% { left: 0; transform: scaleX(-1); } 49.9% { left: 100%; transform: scaleX(-1); } 50% { left: 100%; transform: scaleX(1); } 99.9% { left: 0; transform: scaleX(1); } 100% { left: 0; transform: scaleX(-1); } }
 @keyframes boot-bird-bob { 0%, 100% { top: 6px; } 50% { top: 1px; } }
 #overlay button.ov-secondary:hover { color: #fff; border-color: rgba(143,211,255,.7); background: rgba(62,142,208,.15); }
+/* ===== 開始畫面＝遊戲封面（js/game.js 的 showTitleScreen 加上 title-screen；開頁面載入中 booting 也用同一張封面）=====
+   背景：images/遊戲封面/game-bg.png，左邊和下面疊一層淡淡的暗色，讓按鈕看得清楚
+   LOGO 和按鈕的位置、大小、背景對準哪裡：data/title-cover.js（🎬 封面編輯器調），由 js/title-cover.js 寫成下面用到的 --tc-… 變數
+   按鈕往上推的方法：#overlay 是直排、內容靠下，最後墊一塊 ::after，它的高度＝「按鈕離下面多遠」（flex-basis 的 % 是照框的高度算） */
+#overlay .title-logo { display: none; }
+#overlay.title-screen, #overlay.booting {
+  background:
+    linear-gradient(90deg, rgba(4,6,10,calc(.6 * var(--tc-shade, 1))), rgba(4,6,10,0) 50%),
+    linear-gradient(0deg, rgba(4,6,10,calc(.7 * var(--tc-shade, 1))), rgba(4,6,10,0) 38%),
+    #05080c url(../images/遊戲封面/game-bg.png) var(--tc-bg-pos, 50% 50%) / cover no-repeat;
+  backdrop-filter: none; align-items: flex-start; justify-content: flex-end; padding: 0 0 0 var(--tc-btn-x, 5%);
+}
+#overlay.title-screen::after, #overlay.booting::after { content: ''; flex: 0 0 var(--tc-btn-y, 6%); }
+#overlay.title-screen .title-logo, #overlay.booting .title-logo {
+  display: block; position: absolute; left: var(--tc-logo-x, 3%); top: var(--tc-logo-y, 4%); width: var(--tc-logo-w, 36%); height: auto;
+  pointer-events: none; user-select: none; filter: drop-shadow(0 6px 18px rgba(0,0,0,.55));
+}
+#overlay.title-screen .overlay-card { display: none; }   /* 封面不顯示說明框 */
+/* 載入中：只在左下角顯示「載入中…」和小鳥，不要框 */
+#overlay.booting .overlay-card { width: auto; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; text-align: left; overflow: visible; max-height: none; }   /* overflow: visible：小鳥上下晃會超出框一點點，不然右邊會冒出捲軸 */
+#overlay.booting h2 { font-size: 22px; text-shadow: 0 2px 8px rgba(0,0,0,.8); }
+#overlay.booting .boot-bird-track { margin-left: 0; }
+/* 封面的按鈕：主要那顆用 LOGO 的黃色，次要那顆深色半透明；寬度、高度、字大小都在 data/title-cover.js（🎬 封面編輯器調） */
+#overlay.title-screen #ov-btn, #overlay.title-screen [data-first-run] {
+  min-width: 0; width: var(--tc-btn-w, 260px); height: var(--tc-btn-h1, 52px); padding: 0 12px; font-size: var(--tc-btn-font1, 18px); white-space: nowrap;
+  background: linear-gradient(180deg, #ffd84a, #f0b81c); color: #2a1c00;
+  border: 1px solid #ffe78a; box-shadow: 0 10px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.5); letter-spacing: .08em;
+}
+#overlay.title-screen button.ov-secondary {
+  min-width: 0; width: var(--tc-btn-w, 260px); height: var(--tc-btn-h2, 40px); padding: 0 12px; font-size: var(--tc-btn-font2, 15px); white-space: nowrap; color: #e8eef5;
+  background: rgba(8,12,18,.6); border: 1px solid rgba(255,255,255,.35);
+}
+#overlay.title-screen [data-new-game-from-start] { margin-top: var(--tc-btn-gap, 12px) !important; }   /* 兩顆按鈕的間隔（蓋過 HTML 上寫死的 12px） */
+#overlay.title-screen button.ov-secondary:hover { color: #fff; border-color: #ffd84a; background: rgba(8,12,18,.78); }
+/* 開始畫面（封面）和載入中：下方的 HUD（溫特血量、快捷欄、背包、經費、T-Pad）和建築列先藏起來，進遊戲才出現。
+   （#buildToolbar 是畫面下緣那排「拆除、探照燈…」）用 visibility 藏（位置還留著）：進遊戲時畫面不會上下跳 */
+body:has(#overlay.title-screen:not(.hidden)) #hud, body:has(#overlay.booting:not(.hidden)) #hud,
+body:has(#overlay.title-screen:not(.hidden)) #buildbar, body:has(#overlay.booting:not(.hidden)) #buildbar,
+body:has(#overlay.title-screen:not(.hidden)) #buildToolbar, body:has(#overlay.booting:not(.hidden)) #buildToolbar { visibility: hidden !important; }   /* #buildToolbar＝封面下緣那排「拆除、探照燈…」 */
 #editors {
   text-align: center; margin-top: 12px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
 }
