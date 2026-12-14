@@ -46,6 +46,9 @@
     'tudrc_battle_stats_v1',   // T-Pad「作戰紀錄」的戰績：每個角色打倒幾隻、嚮導疏導／補血幾次（js/tpad-battle-log.js）
     'tudrc_battle_log_v1',   // T-Pad「作戰紀錄」：溫特和隊友倒下的紀錄（js/tpad-battle-log.js）
     'tudrc_coreless_killed_v1',   // 怪物打完不再補的地圖（F307 月湖）：打倒過幾隻（js/anomalous-core.js）
+    'tudrc_swim_ring_lent_v1',   // 借給隊員的游泳圈數（js/swim-ring.js）：之前沒列，開新遊戲後重新整理會把游泳圈「還」進新背包，憑空多出來（2026-12-15 補）
+    'tudrc_defeat_aid_v1',   // 連續失利補助：同一張地圖連續全滅幾次（js/defeat-aid.js）：之前沒列，開新遊戲後次數不歸零（2026-12-15 補）
+    'tudrc_squad_v1',   // 現在帶隊的是溫特隊還是艾德林隊（js/team.js 的 SQUAD_STORE）（2026-12-15 補）
   ];
   window.GAME_PROGRESS_KEYS = Object.freeze([...progressKeys]);
   let startedFresh = false;
