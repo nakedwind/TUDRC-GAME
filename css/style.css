@@ -3238,7 +3238,7 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 .bst-close:hover { border-color: #c9d3dc; background: #2b3440; }
 /* 背景介紹 */
 .bst-about { overflow-y: auto; padding-right: 6px; color: #c9d3dc; line-height: 1.75; white-space: pre-line; scrollbar-width: thin; scrollbar-color: #3d5266 transparent; }
-.bst-no { color: #8fd3ff; font-weight: 800; letter-spacing: .5px; }   /* 怪物圖鑑：背景介紹第一行的異質體編號 */
+.bst-no { color: #8fd3ff; font-size: calc(1em + 2px); font-weight: 800; letter-spacing: .5px; }   /* 怪物圖鑑：背景介紹第一行的異質體編號 */
 .bst-no b { color: #ffd479; }
 
 /* ===== 快捷欄 Q／E／Z／X（js/quick-slots.js）===== */

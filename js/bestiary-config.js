@@ -36,7 +36,7 @@ const BESTIARY_LAYOUT_DEFAULT = {
   title: { x: 16, y: 14, w: 190, h: 42, font: 20 },
   name: { x: 300, y: 14, w: 200, h: 42, font: 17 },
   image: { x: 98, y: 85, w: 320, h: 320 },   // 320×320，放在左側大框裡、怪物能力上面的正中間
-  abilities: { x: 32, y: 424, w: 452, h: 166, font: 13, rowH: 34, gap: 7 },   // rowH 每一條的高度、gap 條和條的間距
+  abilities: { x: 32, y: 424, w: 452, h: 166, font: 15, rowH: 34, gap: 7 },   // rowH 每一條的高度、gap 條和條的間距
   stars: { x: 552, y: 30, w: 260, h: 38, font: 20 },   // 寬 260：放得下 10 顆星
   sort: { x: 828, y: 30, w: 164, h: 38, font: 14 },    // 星級右邊、關閉按鈕左邊
   grid: { x: 566, y: 84, w: 428, h: 190, cols: 7, rows: 3, gap: 10 },        // cols × rows＝一頁幾格
@@ -44,7 +44,7 @@ const BESTIARY_LAYOUT_DEFAULT = {
   next: { x: 1002, y: 159, w: 28, h: 40, font: 30 },
   infoTitle: { x: 548, y: 302, w: 132, h: 34, font: 16 },
   kills: { x: 692, y: 305, w: 150, h: 28, font: 13 },
-  about: { x: 548, y: 348, w: 464, h: 228, font: 13 },
+  about: { x: 548, y: 348, w: 464, h: 228, font: 15 },   // 異質體編號那一行再大 2px（css/style.css 的 .bst-no）
   close: { x: 1006, y: 26, w: 30, h: 30, font: 19 },
 };
 const BESTIARY_TEXT_DEFAULT = {
