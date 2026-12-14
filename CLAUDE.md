@@ -26,7 +26,7 @@
   本機伺服器（`tools/editor-server.py`）會叫瀏覽器不要用舊檔；網路版由 GitHub 自動發佈（`.github/workflows/pages.yml`）時，`tools/stamp-versions.py` 會自動幫每個檔案加上指紋。
   新增 js、css 時照樣寫 `<script src="js/xxx.js">` 就好，**不要加 `?v=`**。想確認有沒有人又加回去：`python tools/stamp-versions.py --check`。
 - **新增 js 要放對位置**（架構整理階段 3 起）：`塔防原型.html` 最後一個檔案是 `js/boot.js`（開始遊戲），新檔案一律放在它前面；放在哪一層照 `docs/系統地圖.md` 的「程式分層」。開機時要多做的事寫進 `js/boot.js`，不要寫在 `js/game.js` 最後面。
-- 不要自己 commit 或 push，nakedwind 和 Zk 都用 Fork 自己 commit。（Js 和之後新加入的人照「多人協作規則」的 PR 流程，由 Claude 在自己的分支 commit、push、發 PR。）
+- 不要自己 commit 或 push，nakedwind、Zk、Js 都自己 commit。（之後新加入的人照「多人協作規則」的 PR 流程，由 Claude 在自己的分支 commit、push、發 PR。）
   - **nakedwind 例外**（這台電腦的 `git config user.name` 是 nakedwind）：nakedwind 說「推」時，不用再問、不用提醒上面這條，
     直接 commit 目前所有變更 → 拉遠端（`git pull --no-rebase`）合併 → 有衝突自己解好（如果是舊分支帶來的 `?v=` 版本號衝突：HTML 已經不寫版本號，衝突裡的 `?v=` 拿掉就好）→ push。
     沒說「推」就不要自己 commit 或 push。推完回報推了哪些東西，並說明哪些是別人（例如 Zk）的變更。
@@ -38,11 +38,12 @@
 
 ## 多人協作規則
 
-這個專案由 nakedwind 主要開發與維護，Zk、Js 協作。（2026-12-12 nakedwind 定）
+這個專案由 nakedwind 主要開發與維護，Zk、Js 協作。（2026-12-12 nakedwind 定；2026-12-14 改成 Js 也可以直接推 main）
 
 - **nakedwind**：所有修改直接推進 main（照上面「推」的既有規則）。
 - **Zk**：可以直接推 main（照舊用 Fork 自己 commit、推送）。
-- **Js 和之後新加入的人**：一律走 PR，由 nakedwind 確認後才合併。
+- **Js**：可以直接推 main（2026-12-14 起）。推之前先拉最新的 main，有衝突自己解好；地圖檔衝突照下面「地圖同一時間只能一個人改」停下來討論。上面「JS 搬家一律走 PR」那條照舊：搬資料夾、改檔名、拆檔或合併 js 檔案時，還是開分支發 PR。
+- **之後新加入的人**：一律走 PR，由 nakedwind 確認後才合併。
 - **PR 流程（給要走 PR 的人）**：從最新的 main 開分支（名稱用「人名/在做什麼」）→ 改完、測過 → 推上去，用 `gh pr create` 發 PR。PR 說明最前面先寫「給 nakedwind」的白話版本（做了什麼、玩起來有什麼不同、請試玩哪裡），再寫技術說明 → 把連結給使用者，不要自己合併。
 - **幫 nakedwind 看 PR**：用美術聽得懂的話摘要：改了什麼、玩起來會有什麼不同、要試玩哪些地方。不用解釋技術細節，除非 nakedwind 問。
 - **地圖同一時間只能一個人改**：合併時地圖檔衝突，不要自己挑一邊，停下來讓相關的人討論。
