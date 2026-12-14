@@ -452,7 +452,7 @@ supplyShopList.addEventListener('mouseover', e => { const card = e.target.closes
 supplyShopList.addEventListener('mouseleave', () => { supplyHover = null; renderSupplyStatus(); showShopTip(null); });
 supplyShopList.addEventListener('scroll', () => showShopTip(null), { passive: true });
 // 滑鼠移到商品上：旁邊浮出這個物品的說明（名稱＋跟背包一樣的說明；沒有說明就寫效果）
-// 放在商品卡旁邊（右邊放不下就放左邊），用 position:fixed 才不會被商品清單的捲動框切掉；樣式 .shop-tip 在 css/style.css
+// 放在商品卡旁邊（右邊放不下就放左邊），掛在商店視窗（#supplyShop）上、不放在商品清單裡，才不會被清單的捲動框切掉；樣式 .shop-tip 在 css/style.css
 let shopTipEl = null, shopTipFor = null;
 function showShopTip(card) {
   if (card === shopTipFor && card) return;
@@ -463,10 +463,13 @@ function showShopTip(card) {
   if (!card || !item || !text) { shopTipEl.classList.remove('show'); return; }
   shopTipEl.innerHTML = `<b>${item.name}</b><p>${text}</p>`;
   shopTipEl.classList.add('show');
-  const r = card.getBoundingClientRect(), w = shopTipEl.offsetWidth, h = shopTipEl.offsetHeight, gap = 8;
-  const x = r.right + gap + w <= innerWidth - 4 ? r.right + gap : Math.max(4, r.left - gap - w);
-  shopTipEl.style.left = x + 'px';
-  shopTipEl.style.top = Math.max(4, Math.min(innerHeight - h - 4, r.top)) + 'px';
+  // 位置用「商店視窗」當基準算（#supplyShop 有模糊背景，裡面的東西都以它為基準定位）；畫面有縮放時換算回去
+  const box = supplyShop.getBoundingClientRect(), k = box.width / (supplyShop.offsetWidth || box.width) || 1;
+  const r = card.getBoundingClientRect(), w = shopTipEl.offsetWidth * k, h = shopTipEl.offsetHeight * k, gap = 0;   // gap：跟商品之間的距離（0＝直接貼著）
+  const x = r.right + gap + w <= box.right - 4 ? r.right + gap : Math.max(box.left + 4, r.left - gap - w);   // 右邊放不下就放左邊
+  const y = Math.max(box.top + 4, Math.min(box.bottom - h - 4, r.top));
+  shopTipEl.style.left = (x - box.left) / k + 'px';
+  shopTipEl.style.top = (y - box.top) / k + 'px';
 }
 document.querySelectorAll('[data-supply-tab]').forEach(button => button.addEventListener('click', () => { supplyShopTab = button.dataset.supplyTab; document.querySelectorAll('[data-supply-tab]').forEach(tab => { tab.classList.toggle('active', tab === button); tab.setAttribute('aria-selected', tab === button); }); supplyShopList.scrollTop = 0; renderSupplyShop(); sfx('switch'); }));
 window.addEventListener('keydown', e => {   // F 急救（旁邊的隊員需要急救時）；1～0 是快捷欄（js/quick-slots.js）

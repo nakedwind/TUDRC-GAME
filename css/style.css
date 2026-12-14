@@ -1181,7 +1181,7 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 #supplyShop .shop-bag.none { color:#7d8893; border-color:rgba(255,255,255,.1); }
 #supplyShop .shop-item.maxed .shop-owned { left:auto; right:6px; top:32px; }   /* 買滿時：右上角是「背包已滿／售完」，購物車數量放在它下面（左上角已經是持有標籤） */
 /* 滑鼠移到商品上：旁邊浮出物品說明（js/shop.js 的 showShopTip） */
-.shop-tip { position:fixed; z-index:50; width:230px; padding:9px 11px; border:1px solid rgba(255,212,121,.4); border-radius:10px; background:rgba(14,18,24,.96); color:#dfe6ec; font-size:12.5px; line-height:1.55; box-shadow:0 8px 24px rgba(0,0,0,.5); pointer-events:none; visibility:hidden; opacity:0; transition:opacity .12s; }
+.shop-tip { position:absolute; z-index:50; width:230px; padding:9px 11px; border:1px solid rgba(255,212,121,.4); border-radius:10px; background:rgba(14,18,24,.96); color:#dfe6ec; font-size:12.5px; line-height:1.55; box-shadow:0 8px 24px rgba(0,0,0,.5); pointer-events:none; visibility:hidden; opacity:0; transition:opacity .12s; }
 .shop-tip.show { visibility:visible; opacity:1; }
 .shop-tip b { display:block; margin-bottom:3px; color:#ffe3a1; font-size:13.5px; }
 .shop-tip p { margin:0; }
