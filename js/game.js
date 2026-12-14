@@ -1618,22 +1618,52 @@ function systemNotice(text, warning = false) {
   while (list.children.length > 3) list.lastElementChild.remove();
   setTimeout(() => { item.classList.add('leaving'); setTimeout(() => item.remove(), 300); }, 4800);
 }
+// 營地附近有幾隻怪物、裡面有沒有菁英：正在打營地建築的，加上離營地 CAMP_ATTACK_NEAR 格以內的都算
+// 回傳 { n: 幾隻, elite: 有沒有菁英／BOSS, x, y: 營地中心（像素） }；營地全倒了回傳 null
+// 小地圖（js/tpad-map.js 的 tmapMiniUpdate）和下面的提醒都用這一份
+const CAMP_ATTACK_NEAR = 4;
+function campAttackInfo() {
+  const bases = (G && G.obstacles || []).filter(o => o.isBase && o.hp > 0);
+  if (!bases.length) return null;
+  const spots = bases.map(o => ({ x: OX + (o.c + (o.w || 1) / 2) * CELL, y: OY + (o.r + (o.h || 1) / 2) * CELL, R: (Math.max(o.w || 1, o.h || 1) / 2 + CAMP_ATTACK_NEAR) * CELL }));
+  let n = 0, elite = false;
+  for (const e of G.enemies || []) {
+    if (!(e.hp > 0) || e.dummy || e.practice) continue;
+    const near = (e.attackingObstacle && e.attackingObstacle.isBase) || spots.some(b => Math.hypot(e.x - b.x, e.y - b.y) <= b.R);
+    if (!near) continue;
+    n++;
+    if (e.eliteMob || e.raidLeader || (e.type === 'slime' && e.variant === 'giant') || (typeof isDifficultyBoss === 'function' && isDifficultyBoss(e))) elite = true;
+  }
+  return { n, elite, x: spots[0].x, y: spots[0].y };
+}
+// 營地被打時的提醒文字：有菁英和只有小怪分開寫，讓玩家一看就知道要不要回去
+function campAttackText(info, short) {
+  const n = info && info.n || 0, cnt = n ? '（' + n + ' 隻）' : '';
+  if (info && info.elite) return short ? '菁英攻擊營地' + cnt : '⚠ 菁英異質體攻擊營地！' + cnt;
+  return short ? '營地遭受攻擊' + cnt : '營地遭受攻擊！' + cnt;
+}
 function warnCampAttack() {
-  const now = performance.now();
-  if (now - G.campWarningAt < 10000) return;
+  const now = performance.now(), info = campAttackInfo();
+  // 10 秒最多提醒一次；但原本只有小怪、這次出現菁英時，馬上再提醒一次
+  const eliteNew = info && info.elite && !(G.campAttack && G.campAttack.elite && now - G.campWarningAt < 10000);
+  if (now - G.campWarningAt < 10000 && !eliteNew) return;
   G.campWarningAt = now;
-  systemNotice('營地遭受攻擊', true);
-  G.campBanner = { at: now };   // 畫面中上方也跳一條小橫幅（跟水位提醒同一種，畫的地方在下面 drawCampAttackBanner）
+  G.campAttack = Object.assign({ at: now }, info || { n: 0, elite: false });   // 小地圖用：最近一次營地被打
+  systemNotice(campAttackText(info, true), true);
+  G.campBanner = { at: now, text: campAttackText(info), elite: !!(info && info.elite) };   // 畫面中上方也跳一條小橫幅（跟水位提醒同一種，畫的地方在下面 drawCampAttackBanner）
   sfx('campWarning');
 }
-// 營地遭受攻擊的小橫幅：text＝文字、stay＝停幾秒後淡出、y＝在畫面高度的哪裡（.2＝從上面算 20%，跟水位提醒同一個位置）
-//   color＝紅色版（band＝底色、edge＝上下細線、text＝字，R,G,B 寫法）
-const CAMP_ATTACK_BANNER = { text: '營地遭受攻擊！', stay: 2.5, y: .2, color: { band: '70,6,10', edge: '255,110,110', text: '#ffd4d4' } };
+// 營地遭受攻擊的小橫幅：text＝沒算到隻數時的文字、stay＝停幾秒後淡出、y＝在畫面高度的哪裡（.2＝從上面算 20%，跟水位提醒同一個位置）
+//   color＝紅色版、eliteColor＝有菁英時的顏色（更紅更亮）（band＝底色、edge＝上下細線、text＝字，R,G,B 寫法）
+const CAMP_ATTACK_BANNER = { text: '營地遭受攻擊！', stay: 2.5, eliteStay: 4, y: .2,
+  color: { band: '70,6,10', edge: '255,110,110', text: '#ffd4d4' },
+  eliteColor: { band: '120,0,8', edge: '255,60,40', text: '#fff0a8' } };
 function drawCampAttackBanner(ctx, cv) {   // js/render.js 在水位提醒之後呼叫
   const b = G && !G.over ? G.campBanner : null; if (!b) return;
-  const t = (performance.now() - b.at) / 1000, out = t > CAMP_ATTACK_BANNER.stay ? t - CAMP_ATTACK_BANNER.stay : 0;
+  const stay = b.elite ? CAMP_ATTACK_BANNER.eliteStay : CAMP_ATTACK_BANNER.stay;
+  const t = (performance.now() - b.at) / 1000, out = t > stay ? t - stay : 0;
   if (out > .35) { G.campBanner = null; return; }
-  drawSmallBanner(ctx, cv, CAMP_ATTACK_BANNER.text, t, out, CAMP_ATTACK_BANNER.y, CAMP_ATTACK_BANNER.color);   // js/pool-tide.js
+  drawSmallBanner(ctx, cv, b.text || CAMP_ATTACK_BANNER.text, t, out, CAMP_ATTACK_BANNER.y, b.elite ? CAMP_ATTACK_BANNER.eliteColor : CAMP_ATTACK_BANNER.color);   // js/pool-tide.js
 }
 
 // ---- HUD / 狀態畫面 ----

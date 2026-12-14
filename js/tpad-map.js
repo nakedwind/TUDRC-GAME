@@ -818,8 +818,45 @@ function tmapMiniUpdate() {
     ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fillStyle = '#ff4d4d'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#16191e'; ctx.stroke();
   }
   ctx.globalAlpha = 1;
+  tmapMiniCampAlert(ctx, ox, oy, S, W, H);
   ctx.beginPath(); ctx.arc(W / 2, H / 2, 4, 0, Math.PI * 2);   // 自己
   ctx.fillStyle = '#4aa3ff'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.stroke();
+}
+// 營地被打（js/game.js 的 warnCampAttack 最近 TMAP_CAMP_ALERT 秒內響過）：營地位置畫閃爍的紅圈＋隻數；
+// 有菁英時圈比較大、字寫「菁英」。營地在小地圖範圍外：貼在邊緣畫紅色箭頭指過去。怪物都走了就不畫。
+const TMAP_CAMP_ALERT = 12;
+function tmapMiniCampAlert(ctx, ox, oy, S, W, H) {
+  const a = G.campAttack;
+  if (!a || performance.now() - a.at > TMAP_CAMP_ALERT * 1000 || typeof campAttackInfo !== 'function') return;
+  const info = campAttackInfo();
+  if (!info || !info.n) return;
+  const [c, r] = tmapCellOf(info), blink = .55 + .45 * Math.sin(performance.now() / 140);
+  let x = ox + c * S, y = oy + r * S, out = false, ang = 0;
+  if (x < 10 || y < 10 || x > W - 10 || y > H - 10) {   // 營地不在小地圖裡：貼邊
+    const dx = x - W / 2, dy = y - H / 2, k = Math.min((W / 2 - 9) / Math.abs(dx || 1e-6), (H / 2 - 9) / Math.abs(dy || 1e-6));
+    x = W / 2 + dx * k; y = H / 2 + dy * k; out = true; ang = Math.atan2(dy, dx);
+  }
+  const col = info.elite ? '#ff3b2f' : '#ff8a3c';
+  ctx.save();
+  ctx.globalAlpha = blink;
+  if (out) {   // 箭頭指向營地
+    ctx.translate(x, y); ctx.rotate(ang);
+    ctx.beginPath(); ctx.moveTo(7, 0); ctx.lineTo(-4, -6); ctx.lineTo(-4, 6); ctx.closePath();
+    ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#16191e'; ctx.stroke();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  } else {     // 營地上畫圈
+    ctx.beginPath(); ctx.arc(x, y, info.elite ? 9 : 6.5, 0, Math.PI * 2);
+    ctx.lineWidth = info.elite ? 2.5 : 2; ctx.strokeStyle = col; ctx.stroke();
+  }
+  // 文字：「營地 3」或「菁英 3」，放在記號旁邊、不超出小地圖
+  ctx.globalAlpha = 1;
+  const label = (info.elite ? '菁英 ' : '營地 ') + info.n;
+  ctx.font = 'bold 11px "Microsoft JhengHei", sans-serif'; ctx.textBaseline = 'middle';
+  const tw = ctx.measureText(label).width;
+  const tx = Math.max(2, Math.min(W - tw - 2, x - tw / 2)), ty = y > 18 ? y - 14 : y + 14;   // 字放在記號上面（太靠上才放下面）
+  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText(label, tx, ty);
+  ctx.fillStyle = info.elite ? '#ffe37a' : '#ffd0b0'; ctx.fillText(label, tx, ty);
+  ctx.restore();
 }
 setInterval(tmapMiniUpdate, 100);
 

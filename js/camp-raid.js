@@ -8,9 +8,14 @@
    - BOSS、守核心的菁英、在水裡游的、有自己特別行動方式的怪物（鳥頭人、珍珠小童、夯吉寶、絲瓜小姐、地鼠、葫蘆猴、金蕉王、人面蝶）不會被派去。
    - 每次突襲，小隊裡有一隻菁英體當隊長（e.raidLeader）：已經有菁英體就用牠，沒有就把離營地最近的那隻變成菁英體（js/elite-mob.js）。
    - 基地（安全區域）、劇情地圖、訓練室不會突襲。
-   - 這張地圖的異質核心全部打破之後就不再突襲（留下來清場時只要專心追殘存的怪物）。 */
+   - 這張地圖的異質核心全部打破之後就不再突襲（留下來清場時只要專心追殘存的怪物）。
+   - 打 BOSS 的時候（campRaidBossFight）：突襲倒數暫停；BOSS 戰結束後至少再等 RAID_AFTER_BOSS 秒才會突襲。
+     平常會自己晃去打營地的怪物，BOSS 戰時也先不去（js/enemy-ai.js 的 enemyWantsBase）。
+     已經出發的突襲小隊照樣會來（事前有提醒）。 */
 const RAID_DEFAULT_SIZE = 4;     // 地圖沒填「一次幾隻」時用這個
 const RAID_WARN_BEFORE = 30;     // 突襲前幾秒先提醒
+const RAID_AFTER_BOSS = 60;      // BOSS 戰結束後，至少再過幾秒才會突襲（讓玩家喘口氣、回營地整理）
+const RAID_BOSS_RANGE = 12;      // BOSS 離溫特幾格以內，就算「正在打 BOSS」
 // 會走去打營地的怪物種類（其他種類有自己的行動方式，派了也不會去）：沒有 behavior 的一般怪物（史萊姆等）＋這幾種
 const RAID_BEHAVIORS = ['clownfish', 'fishhead', 'milkfish', 'milkfishSmall'];
 
@@ -69,10 +74,33 @@ function launchCampRaid() {
   if (typeof sfx === 'function') sfx('campWarning');
   return picks.length;
 }
+// 現在是不是在打 BOSS：有甦醒中的異質核心（畫面上方有核心血條），或溫特附近有活著的 BOSS
+function campRaidBossFight() {
+  if (!G || G.over) return false;
+  if (G.cores && G.cores.some(c => c.awake && !c.dead)) return true;
+  const p = G.player;
+  if (!p || typeof isDifficultyBoss !== 'function') return false;
+  const range = RAID_BOSS_RANGE * CELL;
+  return (G.enemies || []).some(e => e.hp > 0 && isDifficultyBoss(e) && Math.hypot(e.x - p.x, e.y - p.y) <= range);
+}
 // 每一幀呼叫（js/game.js 的 update）
 function updateCampRaid(dt) {
+  // 先記下「現在是不是在打 BOSS」，閒晃的怪物要不要去打營地也看這個（js/enemy-ai.js 的 enemyWantsBase）
+  const bossNow = campRaidBossFight();
+  const wasBoss = !!G.bossFightNow;
+  G.bossFightNow = bossNow;
   if (!campRaidActiveHere()) return;
   const every = campRaidEvery() * 60;
+  if (bossNow) {
+    // BOSS 戰中：倒數停住；第一次停的時候說一聲
+    if (!wasBoss && typeof systemNotice === 'function') systemNotice('BOSS 戰中：異質體暫停突襲營地');
+    return;
+  }
+  if (wasBoss) {
+    // BOSS 戰剛結束：離下次突襲至少留 RAID_AFTER_BOSS 秒，提醒也重新算
+    G.campRaidT = Math.min(G.campRaidT || 0, Math.max(0, every - RAID_AFTER_BOSS));
+    if (G.campRaidT < every - RAID_WARN_BEFORE) G.campRaidWarned = false;
+  }
   G.campRaidT = (G.campRaidT || 0) + dt;
   if (!G.campRaidWarned && every > RAID_WARN_BEFORE && G.campRaidT >= every - RAID_WARN_BEFORE) {
     G.campRaidWarned = true;

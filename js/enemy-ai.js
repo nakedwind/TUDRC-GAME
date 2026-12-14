@@ -516,6 +516,7 @@ function enemyWantsBase(e) {
   const p = mapSeekBaseChance();
   if (p >= 100) return true;
   if (p <= 0) return false;
+  if (G.bossFightNow) return false;   // 打 BOSS 的時候，閒晃的怪物先不去打營地（js/camp-raid.js 的 campRaidBossFight）
   if (e.seekBaseRoll === undefined) e.seekBaseRoll = Math.random() * 100 < p;
   return e.seekBaseRoll;
 }
