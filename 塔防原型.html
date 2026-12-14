@@ -99,10 +99,14 @@
       </section>
     </div>
 
-    <div id="overlay">
+    <!-- 開頁面時先顯示「載入中…」（class="booting"：藏起按鈕和「緊急簡報」小字）。
+         遊戲程式全部讀完後，js/boot.js 會拿掉 booting、換成正式的標題畫面（2026-12-14） -->
+    <div id="overlay" class="booting">
       <div class="overlay-card">
         <div class="panel-kicker">緊急簡報</div>
-        <h2 id="ov-title">塔防原型</h2>
+        <h2 id="ov-title">載入中…</h2>
+        <!-- 載入中時來回飛的小鳥（圖跟 js/asset-gate.js 的載入畫面同一組：images/loading/bird-fly01、02），只有 booting 時顯示 -->
+        <div class="boot-bird-track"><b class="boot-bird"></b></div>
         <p id="ov-text"></p>
       </div>
       <button id="ov-btn">開始</button>

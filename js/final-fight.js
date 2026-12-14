@@ -2485,6 +2485,7 @@ function ffDeathDrain() {
 }
 function ffStartDeath() {
   const F = G.finalFight; if (F.phase === 'dying' || F.phase === 'dead') return;
+  if (F.boss && typeof bestiaryRecordKill === 'function') bestiaryRecordKill(F.boss);   // 怪物圖鑑的消滅次數（js/bestiary.js；牠不走 onEnemyDeath，要自己記）
   F.phase = 'dying'; F.deathT = 0; F.foRocks = []; F.foRoar = null; F.warns = []; F.shots = []; F.rw = null; F.gray = 0; F.clock = 0; F.phantoms = []; F.pearls = []; F.roots = []; F.hats = []; F.circles = []; F.dustz = []; F.fists = []; F.lobs = []; F.venoms = []; F.venomRoar = null; F.slows = []; F.slowRoar = null;
   if (typeof finalCollapseDeathCam === 'function') finalCollapseDeathCam();   // 鏡頭聚焦蛇王看完倒下表演，再接大廳崩塌（js/final-collapse.js）
 }

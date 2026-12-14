@@ -38,7 +38,7 @@ let pvPage = 0;
 // ---- 怪物：改一個欄位（跟預設一樣就不記）----
 function monDefault(e, f) {
   if (f === 'name') return e.baseName; if (f === 'image') return e.baseImage; if (f === 'hue') return e.baseHue;
-  if (f === 'about') return ''; if (f === 'hidden') return false;
+  if (f === 'about' || f === 'no') return ''; if (f === 'hidden') return false;
   return BESTIARY_MONSTER_DEFAULT[f];
 }
 function setMon(key, f, v) {
@@ -259,7 +259,7 @@ function centerArea(id) {
   return { x: p.x, y: p.y, w: p.w, h: bottom - p.y };
 }
 // 每一塊裡面的文字（在版面這邊也能改；跟「文字與設定」是同一份）
-const BLOCK_TEXT = { title: [['title', '文字']], name: [['noName', '還沒選怪物時顯示']], infoTitle: [['infoTitle', '文字']], kills: [['kills', '文字（{n}＝消滅次數）']],
+const BLOCK_TEXT = { title: [['title', '文字']], name: [['noName', '還沒選怪物時顯示']], infoTitle: [['infoTitle', '文字']], kills: [['kills', '文字（{n}＝消滅次數）'], ['encounters', '打不死的怪物：遭遇次數（{n}＝次數）']], about: [['no', '第一行的異質體編號（{no}＝編號）']],
   prev: [['prev', '按鈕上的字']], next: [['next', '按鈕上的字']], close: [['close', '按鈕上的字']], stars: [['star', '星星的字']], sort: [['sortStars', '照星級排序時，按鈕上的字'], ['sortName', '照名字排序時'], ['sortKills', '照消滅次數排序時']], grid: [['unknown', '還沒消滅過的怪物：黑底上的字']], image: [['empty', '一隻都還沒消滅時，圖片框裡的字']] };
 const BLOCK_EXTRA = { grid: [['cols', '一排幾格', 1, 12], ['rows', '幾排', 1, 8], ['gap', '格子間距', 0, 40]], abilities: [['rowH', '每一條的高度', 14, 80], ['gap', '條和條的間距', 0, 30]] };
 function numField(attr, label, v, min, max, step = 1) {
@@ -346,7 +346,7 @@ blockFormEl.addEventListener('click', e => {
 });
 
 // ---- 文字與設定 ----
-const TEXT_FIELDS = [['title', '「怪物圖鑑」標題'], ['infoTitle', '「基礎訊息」標題'], ['kills', '消滅次數（{n}＝次數）'], ['noName', '還沒選怪物時，名稱欄的字'],
+const TEXT_FIELDS = [['title', '「怪物圖鑑」標題'], ['infoTitle', '「基礎訊息」標題'], ['kills', '消滅次數（{n}＝次數）'], ['encounters', '打不死的怪物（微笑者）：遭遇次數（{n}＝次數）'], ['no', '背景介紹第一行的異質體編號（{no}＝編號）'], ['noName', '還沒選怪物時，名稱欄的字'],
   ['empty', '一隻都還沒消滅時，圖片框裡的字'], ['unknown', '還沒消滅過的怪物：黑底上的字'], ['star', '星星的字'], ['sortStars', '排序按鈕：照星級排序時'], ['sortName', '排序按鈕：照名字排序時'], ['sortKills', '排序按鈕：照消滅次數排序時'], ['prev', '上一頁按鈕'], ['next', '下一頁按鈕'], ['close', '關閉按鈕']];
 const textField = (k, label, v) => '<div class="field">' + label + (k === 'empty'
   ? '<textarea data-t="' + k + '" rows="2">' + esc(v) + '</textarea>' : '<input type="text" data-t="' + k + '" value="' + esc(v) + '">') + '</div>';
@@ -428,7 +428,8 @@ function renderMonForm() {
       Array.from({ length: max }, (_, k) => '<button type="button" class="' + (k < e.stars ? 'on' : '') + '" data-star="' + (k + 1) + '" title="' + (k + 1) + ' 星">★</button>').join('') + '</div></div>') +
     sec('abilities', '⚔️ 怪物能力（最多 4 條）', '<span class="hint" style="display:block;margin-bottom:6px">從第 1 條開始寫：1 在最上面，往下排；沒寫的那幾條留空（1～4 的位置固定，不會往上補位）。寫成「名稱：說明」，名稱會是金色。</span>' +
     [0, 1, 2, 3].map(k => '<div class="ab-row"><span>能力 ' + (k + 1) + (k === 0 ? '（最上）' : k === 3 ? '（最下）' : '') + '</span><input type="text" data-ab="' + k + '" value="' + esc(e.abilities[k]) + '" placeholder="例如：分裂：被打倒時分成兩隻小史萊姆"></div>').join('')) +
-    sec('about', '📖 背景介紹（基礎訊息裡的文字）', '<textarea data-m="about" rows="5">' + esc(e.about) + '</textarea>') +
+    sec('about', '📖 異質體編號、背景介紹（基礎訊息裡的文字）', '<div class="field">異質體編號<input type="text" data-m="no" value="' + esc(e.no) + '" placeholder="例如 106"><span class="hint">只寫號碼就好，前面的「異質體編號：NO.」會自動加上；空白＝不顯示這一行。</span></div>' +
+      '<div class="field">背景介紹<textarea data-m="about" rows="5">' + esc(e.about) + '</textarea></div>') +
     sec('image', '🖼️ 圖片（左邊的怪物圖片框）', '<div class="sub" style="border:0;margin:0;padding:0">' +
       '<div class="field"><div class="img-row"><span class="thumb">' + artImg(e) + '</span><input type="text" data-m="image" value="' + esc(cfg.monsters[e.key]?.image || '') + '" placeholder="' + esc(e.baseImage) + '"></div>' +
         '<div class="img-btns"><button type="button" class="ed-btn" id="pickImage">從資料夾選…</button>' + (cfg.monsters[e.key]?.image ? '<button type="button" class="ed-btn" id="imageReset">用原本的圖</button>' : '') + '</div>' +
@@ -461,6 +462,7 @@ monFormEl.addEventListener('input', ev => {
     const list = e.abilities.slice(); list[+t.dataset.ab] = t.value; setMon(selKey, 'abilities', list);
   } else if (!f) return;
   else if (f === 'hidden') { setMon(selKey, 'hidden', t.checked); renderList(); }
+  else if (f === 'no') setMon(selKey, 'no', t.value.trim().replace(/^no\.?\s*/i, ''));   // 打成「NO.106」也只記 106
   else if (f === 'name' || f === 'about' || f === 'image') {
     setMon(selKey, f, f === 'about' ? t.value : t.value.trim());
     if (f !== 'about') renderList();
@@ -574,7 +576,7 @@ const FILE_HEAD = '/* ===== 怪物圖鑑（由「📕 怪物圖鑑編輯器」�
   '   ・layout：每一塊的位置、大小（px，以 1060×620 的視窗為準），沒寫的用預設值（js/bestiary-config.js 的 BESTIARY_LAYOUT_DEFAULT）\n' +
   '   ・texts：標題、按鈕的文字；style：maxStars 星星最多幾顆、imageFrame 圖片框要不要框線、countPractice 練習室打死的算不算\n' +
   '   ・monsters：每一隻怪物（key＝怪物 id；史萊姆變體是 slime:splitter、菁英怪是 bird_head:elite 這樣）：\n' +
-  '     name 名稱、stars 星級、abilities 能力（最多 4 條，第 1 條在最上面，往下排）、about 背景介紹、image 圖片、\n' +
+  '     name 名稱、stars 星級、abilities 能力（最多 4 條，第 1 條在最上面，往下排）、no 異質體編號（背景介紹的第一行）、about 背景介紹、image 圖片、\n' +
   '     imageBox 這隻自己的怪物圖片框（x、y、w 寬、h 高；沒寫＝用 layout.image）、imgScale／imgX／imgY 框裡的怪物圖片大小（%，以圖片中心縮放）與位移（px）、thumbScale／thumbX／thumbY 縮圖大小（%）與位移（px）、hue 換色（史萊姆變體）、hidden 不放進圖鑑\n' +
   '   ・order：怪物的排列順序（沒列到的接在後面） */\n';
 function exportText() {

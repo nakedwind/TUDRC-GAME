@@ -469,8 +469,19 @@ document.addEventListener('drop', e => {
   equipToSlot(slot.dataset.equipSlot, d.gear);
   backpackSel = 'gear:' + d.gear; renderBackpack();
 });
+// 反過來：左邊穿著東西的格子（部隊長的防具格、隊員的裝備格）拖到右邊的背包＝卸下
+document.addEventListener('dragstart', e => {
+  const c = e.target.closest?.('#equipPanel [data-drag-off], #equipPanel [data-drag-off-sq]'); if (!c) return;
+  bagDrag = c.dataset.dragOff ? { off: c.dataset.dragOff } : { offSq: Number(c.dataset.dragOffSq) };
+  e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', JSON.stringify(bagDrag));
+  backpackGrid.classList.add('drop-off-target');   // 右邊的背包框亮起來：放在這裡就卸下
+});
+document.addEventListener('dragend', () => { if (bagDrag?.off || bagDrag?.offSq != null) bagDrag = null; backpackGrid.classList.remove('drop-off-target', 'drop-off-on'); });
+const isTakeOff = d => !!d && (d.off != null || d.offSq != null);
+backpackGrid.addEventListener('dragleave', e => { if (!backpackGrid.contains(e.relatedTarget)) backpackGrid.classList.remove('drop-off-on'); });
 backpackGrid.addEventListener('dragover', e => {
   if (!bagDrag) return;
+  if (isTakeOff(bagDrag)) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; backpackGrid.classList.add('drop-off-on'); return; }
   const slot = e.target.closest('.mag-cell[data-mag-slot]');
   backpackGrid.querySelectorAll('.drop-on').forEach(c => { if (c !== slot) c.classList.remove('drop-on'); });
   if (slot || bagDrag.slot != null) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }
@@ -479,6 +490,12 @@ backpackGrid.addEventListener('dragover', e => {
 backpackGrid.addEventListener('drop', e => {
   if (!bagDrag) return;
   e.preventDefault();
+  if (isTakeOff(bagDrag)) {   // 卸下：跟按「卸下」按鈕走同一套（能不能換裝備的限制也一樣）
+    const d = bagDrag; bagDrag = null; backpackGrid.classList.remove('drop-off-target', 'drop-off-on');
+    if (d.off != null) { if (equipState.equipped[d.off]) unequipSlot(d.off); return; }
+    if (unequipSquadGear(armorWho, d.offSq)) { sfx('switch'); backpackSel = null; } else sfx('error');
+    renderBackpack(); return;
+  }
   const slotEl = e.target.closest('.mag-cell[data-mag-slot]'), d = bagDrag; bagDrag = null;
   if (slotEl) {
     const to = Number(slotEl.dataset.magSlot);
@@ -564,7 +581,7 @@ function renderSquadArmorPanel() {
   const slots = gear.map((id, i) => {
     const g = id && squadGearById(id), sel = backpackSel === SQ_WORN_PREFIX + i || (!g && armorSlotPick === i);
     const lv = g && typeof squadGearLv === 'function' ? squadGearLv(id) : 0;   // 等級：新版裝備才有（js/gear-v2.js）；右上角小標、等級框色跟溫特的格子一樣
-    return `<button type="button" class="doll-slot${g ? ' filled' + (lv ? equipTier(lv) : '') : ''}${sel ? ' picking' : ''}" data-sq-slot="${i}" title="${squadGearSlotName(i)}${g ? '：' + g.name + (lv ? ' Lv' + lv : '') : '：未裝備'}">`
+    return `<button type="button" class="doll-slot${g ? ' filled' + (lv ? equipTier(lv) : '') : ''}${sel ? ' picking' : ''}" data-sq-slot="${i}"${g ? ` draggable="true" data-drag-off-sq="${i}"` : ''} title="${squadGearSlotName(i)}${g ? '：' + g.name + (lv ? ' Lv' + lv : '') : '：未裝備'}">`
       + `<span>${g ? `<img src="${squadGearImage(g)}" alt="">` + (lv ? `<em>Lv${lv}</em>` : '') : '＋'}</span><small>${g ? g.name : squadGearSlotName(i)}</small></button>`;   // 格子名稱：舊版「裝備 1～3」、新版「頭部、上身…」（js/squad-gear.js、js/gear-v2.js）
   }).join('');
   box.classList.remove('with-who');
@@ -576,7 +593,7 @@ function renderSquadArmorGrid(items) {
   const name = (TYPES[armorWho]?.name || armorWho) + (TYPES[armorWho]?.guide ? '嚮導' : '哨兵');
   const cell = g => `<button type="button" class="bag-cell squadgear${sqItemLv(g) ? equipTier(sqItemLv(g)) : ''}${g.id === backpackSel ? ' sel' : ''}" data-bag-item="${g.id}" draggable="true" data-drag-sgear="${g.sgear.id}" aria-label="${g.name}${sqItemLv(g) ? ' Lv' + sqItemLv(g) : ' ×' + g.count}" aria-pressed="${g.id === backpackSel}">
       <img src="${g.image}" alt=""><b>${sqItemLv(g) ? 'Lv' + sqItemLv(g) : g.count}</b><span class="bag-cell-name">${g.name}</span></button>`;
-  let html = `<p class="bag-weapon-hint">點一下再按「穿上」，或直接拖到左邊${name}的格子</p>`;
+  let html = `<p class="bag-weapon-hint">點一下再按「穿上」，或直接拖到左邊${name}的格子；把左邊的裝備拖到這裡就是卸下</p>`;
   // 跟部隊長的防具分頁一樣依部位分段（頭部、上身、下身、隨身物品）；舊版隊員裝備沒有部位，全部放「隊員裝備」一段
   const kindOf = g => GEAR_KIND_NAME[g.sgear.kind] ? g.sgear.kind : '';
   for (const [kind, title] of [...Object.entries(GEAR_KIND_NAME), ['', '隊員裝備']]) {

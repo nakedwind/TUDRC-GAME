@@ -1090,6 +1090,18 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 /* 開始畫面：「繼續遊戲」大顆、顯眼；「開始新遊戲」小顆、淡色外框，一眼看出哪顆是主要的 */
 #overlay:not(.result) #ov-btn, #overlay [data-first-run] { min-width: 220px; padding: 14px 40px; font-size: 18px; font-weight: 700; }
 #overlay button.ov-secondary { min-width: 0; padding: 8px 22px; font-size: 14px; font-weight: 400; background: transparent; color: #b8c7d8; border: 1px solid rgba(143,211,255,.35); box-shadow: none; }
+/* 開頁面載入中（塔防原型.html 的 class="booting"，js/boot.js 讀完會拿掉）：只顯示「載入中…」，按鈕和小字先藏起來，免得還沒準備好就被按 */
+#overlay.booting button, #overlay.booting .panel-kicker, #overlay.booting #ov-text { display: none !important; }
+/* 載入中的小鳥：兩張圖輪流＝拍翅膀，左右來回飛、到邊緣轉頭，飛的時候上下輕輕晃。讀完（拿掉 booting）就不顯示 */
+#overlay .boot-bird-track { display: none; }
+#overlay.booting .boot-bird-track { display: block; position: relative; width: 220px; height: 44px; margin: 6px auto 0; }
+#overlay .boot-bird { position: absolute; top: 6px; left: 0; width: 40px; height: 40px; margin-left: -20px;
+  background: url(../images/loading/bird-fly01.png) center/contain no-repeat; image-rendering: pixelated;
+  animation: boot-bird-flap .3s step-end infinite, boot-bird-fly 3.2s linear infinite, boot-bird-bob .6s ease-in-out infinite; }
+@keyframes boot-bird-flap { 0% { background-image: url(../images/loading/bird-fly01.png); } 50% { background-image: url(../images/loading/bird-fly02.png); } }
+/* 圖本來朝左：scaleX(-1)＝翻成朝右。往右飛時朝右、往左飛時朝左 */
+@keyframes boot-bird-fly { 0% { left: 0; transform: scaleX(-1); } 49.9% { left: 100%; transform: scaleX(-1); } 50% { left: 100%; transform: scaleX(1); } 99.9% { left: 0; transform: scaleX(1); } 100% { left: 0; transform: scaleX(-1); } }
+@keyframes boot-bird-bob { 0%, 100% { top: 6px; } 50% { top: 1px; } }
 #overlay button.ov-secondary:hover { color: #fff; border-color: rgba(143,211,255,.7); background: rgba(62,142,208,.15); }
 #editors {
   text-align: center; margin-top: 12px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
@@ -2067,6 +2079,9 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 .doll-slot:hover span, .doll-slot.picking span { border-color: #ffd479; transform: translateY(-2px); }
 .doll-slot.picking span { box-shadow: 0 0 0 2px rgba(255,212,121,.35); }
 .doll-slot.drop-ok span { border: 1px solid rgba(255,212,121,.75); }   /* 拖防具時：能放的格子 */
+/* 反過來把穿著的裝備拖出來時：右邊的背包框亮起來（放下去＝卸下） */
+#backpackGrid.drop-off-target { outline: 1px dashed rgba(255,212,121,.55); outline-offset: -4px; border-radius: 10px; }
+#backpackGrid.drop-off-on { outline: 2px solid #ffd479; background: rgba(255,212,121,.06); }
 .doll-slot.drop-on span { border-color: #ffd479; box-shadow: 0 0 0 2px rgba(255,212,121,.35), 0 0 16px rgba(255,212,121,.3); transform: translateY(-2px); }
 .doll-slot span img { width: 38px; height: 38px; object-fit: contain; image-rendering: pixelated; }
 .doll-slot span i { font-style: normal; font-size: 24px; }
@@ -2780,7 +2795,7 @@ img[src$="anomalous-shard.png"][src] { filter: drop-shadow(0 0 3px rgba(200,130,
 /* 還沒開發（unowned）、只能在戰鬥區域撿到還沒拿到（locked）：整個格子（圖、字、框）壓黑 65%（亮度剩 35%）、彩度降低 70%（剩 30%）
    裝備、建築都一樣（遊戲和開發工坊編輯器的預覽共用） */
 .ws-tile.unowned, .ws-tile.locked { filter: brightness(.35) saturate(.3); }
-/* 製作裝備頁：「持有幾件」放右下角（升級裝備頁的「誰穿著」還是在左上角） */
+/* 製作裝備頁：「持有幾件」放右下角（升級裝備頁的「誰穿著」還是在左上角）；2026-12-14 格子縮小後改到左上角，見下面「格子一定是正方形」 */
 .ws-tile u.ws-own { top: auto; left: auto; bottom: 5px; right: 5px; }
 /* 升級裝備頁：左上角放穿著的人的頭像，名字標籤在頭像正下方（裁切跟出任務名單的 .mission-face 一樣） */
 .ws-wearer { position: absolute; top: 5px; left: 5px; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 30%; max-width: 46px; pointer-events: none; }
@@ -2907,6 +2922,21 @@ img[src$="anomalous-shard.png"][src] { filter: drop-shadow(0 0 3px rgba(200,130,
 .ws-tabs .ws-up-icon { width: 11px; height: 13px; flex: none; filter: drop-shadow(0 0 2px rgba(80,220,130,.35)); }   /* 「可升級」的綠色箭頭（跟 emoji 差不多大） */
 .ws-tabs button:not(.active):hover { border-color: #9a8659; color: #f1e6cf; }
 .ws-tile b { font-size: 14px; }   /* 格子裡的裝備名稱：14px */
+/* 格子縮成原本的 0.8 倍（一排格數不變，右邊多出空位）；圖示框從格子的 62% 改成 62%÷0.8，所以圖案大小不變；文字本來就是固定大小 */
+.ws-tiles { grid-template-columns: repeat(6, calc((100% - 5 * 8px) / 6 * .8)); }
+.workshop-card[data-ws-page="build"] .ws-tiles { grid-template-columns: repeat(8, calc((100% - 7 * 7px) / 8 * .8)); }
+@media (max-width: 760px) {
+  .ws-tiles { grid-template-columns: repeat(3, calc((100% - 2 * 8px) / 3 * .8)); }
+  .workshop-card[data-ws-page="build"] .ws-tiles { grid-template-columns: repeat(4, calc((100% - 3 * 7px) / 4 * .8)); }
+}
+/* 換算回「原本格子」的寬度再取 62%（10px＝格子左右內距＋邊框） */
+.ws-tile-icon { width: calc(((100% + 10px) / .8 - 10px) * .62); }
+/* 格子一定是正方形：不讓裡面的東西把格子撐高；上下不留內距、圖和名稱之間只留 2px，原大的圖＋名稱才塞得下 */
+.ws-tile { min-height: 0; padding-top: 0; padding-bottom: 0; gap: 2px; }
+.workshop-card .ws-tile { padding-top: 0; padding-bottom: 0; gap: 2px; }
+/* 「持有幾件」改放左上角（右上角是等級標籤），下面就不用另外留一條空間 */
+.ws-tile:has(u.ws-own) { padding-bottom: 0; }
+.ws-tile u.ws-own { top: 5px; left: 5px; bottom: auto; right: auto; }
 .ws-info i.ws-item { color: var(--ws-item-color, #A958E2); }   /* 道具名稱用自己的顏色 */
 
 /* ===== 職業圖示（js/team.js 的 roleIconHtml）：哨兵＝交叉雙劍、嚮導＝盾牌＋十字，白色剪影加黑邊 ===== */
@@ -3208,6 +3238,8 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 .bst-close:hover { border-color: #c9d3dc; background: #2b3440; }
 /* 背景介紹 */
 .bst-about { overflow-y: auto; padding-right: 6px; color: #c9d3dc; line-height: 1.75; white-space: pre-line; scrollbar-width: thin; scrollbar-color: #3d5266 transparent; }
+.bst-no { color: #8fd3ff; font-weight: 800; letter-spacing: .5px; }   /* 怪物圖鑑：背景介紹第一行的異質體編號 */
+.bst-no b { color: #ffd479; }
 
 /* ===== 快捷欄 Q／E／Z／X（js/quick-slots.js）===== */
 .quick-supply.item { border-color: rgba(255,212,121,.3); }

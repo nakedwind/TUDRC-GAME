@@ -776,7 +776,8 @@ function renderEquipmentDoll(box) {
   }).join('');
   const slots = weaponSlots + EQUIP_SLOTS.map(s => {
     const id = equipState.equipped[s.id], def = id && equipDef(id);
-    return '<button type="button" class="doll-slot' + (def ? ' filled' + equipTier(gearKeyLv(id)) : '') + '" data-equip-slot="' + s.id + '" title="' + s.name + (def ? '：' + def.name : '：未裝備') + '">' +
+    // 穿著東西的格子可以拖到右邊的背包＝卸下（js/backpack.js）
+    return '<button type="button" class="doll-slot' + (def ? ' filled' + equipTier(gearKeyLv(id)) : '') + '" data-equip-slot="' + s.id + '"' + (def ? ' draggable="true" data-drag-off="' + s.id + '"' : '') + ' title="' + s.name + (def ? '：' + def.name : '：未裝備') + '">' +
       '<span>' + (def ? equipIcon(def) + '<em>Lv' + gearKeyLv(id) + '</em>' : '＋') + '</span><small>' + (def ? def.name : s.name) + '</small></button>';   // 右上角是等級（跟開發工坊一樣）
   }).join('');
   const art = '<img class="doll-art" src="' + EQUIP_PORTRAIT.image + '" alt="溫特" onerror="this.onerror=null;this.src=\'' + EQUIP_PORTRAIT.fallback + '\';this.classList.add(\'sprite\')">';

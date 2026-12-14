@@ -128,7 +128,8 @@ function updateSmilers(dt) {
     s.t += dt;
     if (s.kind === 'watch') {
       const end = 0.8 + s.stare + SMILER.smile + SMILER.laughHold;
-      if (!s.laughed && !s.fading && s.t >= 0.8 + s.stare) { s.laughed = true; sfxAt('smilerLaugh', s.x, s.y, SMILER.laughVolume, 'smiler-watch'); }   // 嘴角咧開時小聲笑
+      if (!s.laughed && !s.fading && s.t >= 0.8 + s.stare) { s.laughed = true; sfxAt('smilerLaugh', s.x, s.y, SMILER.laughVolume, 'smiler-watch');   // 嘴角咧開時小聲笑
+        if (typeof bestiaryRecordEncounter === 'function') bestiaryRecordEncounter('smiler'); }   // 看到它笑完整一次＝遭遇一次（怪物圖鑑，js/bestiary.js）
       if (!s.fading && (s.t > end || isLit(s.x, s.y))) {   // 被照到就馬上消失
         s.fading = true; s.fadeT = 0; s.fadeDur = s.t > end ? 0.9 : 0.15;
         if (s.laughed) SFX.fadeOut('smilerLaugh:smiler-watch', s.t > end ? 1.2 : 0.3);   // 笑聲跟著淡出
@@ -136,6 +137,7 @@ function updateSmilers(dt) {
     } else if (s.kind === 'bite' && !s.bitten && s.t >= 0.35) {
       s.bitten = true; s.x = s.victim.x + s.ox; s.y = s.victim.y + s.oy;   // 咬下去的瞬間停在原地，不再跟著被咬的人
       smilerBite(s.victim, s);
+      if (typeof bestiaryRecordEncounter === 'function') bestiaryRecordEncounter('smiler');   // 被咬也算遭遇一次（怪物圖鑑）
     } else if (s.kind === 'bite' && s.t > 0.35 + SMILER.biteLinger && !s.fading) { s.fading = true; s.fadeT = 0; s.fadeDur = 0.5; }   // 咬完帶著血笑一下才消失
     if (s.fading) s.fadeT += dt;
   }
