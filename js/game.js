@@ -1297,6 +1297,7 @@ function update(dt) {
         if (soothed.length) {
           if (usedSP) spendGuideSP(t);
           if (usedMedkit && typeof guideUse === 'function') guideUse(t, 'firstaid');
+          if (typeof battleStatAdd === 'function') { if (usedSP) battleStatAdd(t.type, 'soothe'); if (usedMedkit) battleStatAdd(t.type, 'heal'); }   // 戰績：疏導、補血各一次（js/tpad-battle-log.js）
           t.auraCd = AURA_CD;
           spawnSootheCast(t, sc, spec.aura.r * CELL);   // 疏導表演：法陣、光波
           t.soothingT = SOOTHE_CHANNEL; t.gunSwing = null; t.gunT = 0; t.dir = 'front'; t.moving = false;   // 停下來閉眼疏導
@@ -1408,11 +1409,12 @@ function update(dt) {
         // 屬性相剋：火系角色打水系怪物 −20%（data/balance.js 的 ELEMENT_RULES；範圍波及、燃燒也一樣）
         const elemMul = e => elementDamageMul(spec, e);
         target.hp -= atkDmg * elemMul(target);
+        if (typeof battleMarkHit === 'function' && G.enemies.includes(target)) battleMarkHit(target, t.type);   // 戰績：最後打中的人（js/tpad-battle-log.js）
         if (spec.ability === '火焰' && typeof addFlameMark === 'function') addFlameMark(impactPoint.x, impactPoint.y, (atkSplash || 0) * CELL);   // 希奧妮：打中的地方短暫算有火（絲瓜藤怕火，js/oil-barrels.js）
         onSentryHitOil(t, target, atkDmg, impactPoint, (atkSplash || 0) * CELL);
         sentryHitOre(t, impactPoint, (atkSplash || 0) * CELL);   // 路德：拳頭剛好波及礦物（js/ore.js）   // 安柏／希奧妮：不小心波及附近的油桶、油汙
         const affected = target.maxhp && G.enemies.includes(target) ? [target] : [];
-        if (atkSplash > 0) for (const e of G.enemies) if (e !== target && !e.dead && sameFloor(e, target) && Math.hypot(e.x - target.x, e.y - target.y) <= atkSplash * CELL && hasLineOfSight(target.x, target.y, e.x, e.y)) { e.hp -= atkDmg * .6 * elemMul(e); affected.push(e); }
+        if (atkSplash > 0) for (const e of G.enemies) if (e !== target && !e.dead && sameFloor(e, target) && Math.hypot(e.x - target.x, e.y - target.y) <= atkSplash * CELL && hasLineOfSight(target.x, target.y, e.x, e.y)) { e.hp -= atkDmg * .6 * elemMul(e); if (typeof battleMarkHit === 'function') battleMarkHit(e, t.type); affected.push(e); }
         for (const e of affected) {
           if (spec.ability === '火焰' || spec.ability === '雷電') {   // 記下屬性傷害（魚頭君抗火、怕電；js/fish-head.js）
             const amt = (e === target ? atkDmg : atkDmg * .6) * elemMul(e);

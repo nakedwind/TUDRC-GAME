@@ -526,6 +526,7 @@ function finishAreaFirstAid() {
   if (itemCount('firstaid') <= 0) return;
   consumeItem('firstaid');
   if (typeof achieveOnSupply === 'function') achieveOnSupply({ id: 'firstaid' });   // 成就：一場戰鬥用了幾個急救包
+  if (typeof battleStatAdd === 'function') battleStatAdd(PLAYER_CHARACTER, 'heal');   // 戰績：補血一次（js/tpad-battle-log.js）
   for (const o of list) {
     const amt = o === G.player ? c.selfHeal : c.heal;   // 溫特自己補 FIRST_AID.selfHeal、隊員補 FIRST_AID.heal
     const before = o.hp; o.hp = Math.min(o.maxhp, o.hp + amt);
@@ -590,6 +591,7 @@ function finishFirstAid() {   // 異質急救包救人跑完
   if (!t || t.hp > 0) return;   // 救到一半自己站起來了（例如被別人救了）：不用掉
   if (itemCount('anomaly-firstaid') <= 0) return;
   consumeItem('anomaly-firstaid');
+  if (typeof battleStatAdd === 'function') battleStatAdd(PLAYER_CHARACTER, 'heal');   // 戰績：救回倒下的隊員也算補血一次（js/tpad-battle-log.js）
   t.hp = Math.max(1, Math.round(t.maxhp * FIRST_AID.reviveHp)); flash('✚ 救回來了！HP ' + t.hp, t.x, t.y - 50, '#79dbad', 1.8);   // HP 變 30%
   if (typeof sentryStatus === 'function') sentryStatus(t, '獲救了！', '#79dbad');
   if (typeof battleFavor === 'function') battleFavor(t.type, 'revive');   // 救回倒下的隊員：他對溫特的好感度增加（js/gifts.js）

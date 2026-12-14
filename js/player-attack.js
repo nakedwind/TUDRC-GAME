@@ -259,6 +259,7 @@ function updatePlayerAttack(dt) {
   if (best) {
     const critMul = rollCrit('player'), shotDmg = Math.round(playerGun().dmg * (critMul || 1));
     best.hp -= shotDmg;
+    if (typeof battleMarkHit === 'function') battleMarkHit(best, PLAYER_CHARACTER);   // 戰績：溫特（或帶隊的艾德林）打中（js/tpad-battle-log.js）
     addStat('pistolDamage', shotDmg);   // 成就：手槍累計傷害
     if (!(best.playerAggroT > 0)) best.alertT = ENEMY_ALERT_TIME;   // 這一槍才把牠吸引過來：頭上冒「！」
     best.playerAggroT = playerGun().aggro;   // 吸引仇恨

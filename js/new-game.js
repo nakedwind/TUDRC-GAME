@@ -43,6 +43,7 @@
     'tudrc_difficulty_v1',   // 開新遊戲時選的難度：簡單／普通／困難（js/monster-data.js 的 DIFFICULTY_CHOICE_KEY、js/difficulty.js）
     'tudrc_portal_came_from_v1',   // ↩️ 出口要送回哪裡：從哪張地圖的哪個門口走進時間混亂的房間這類地圖（js/maploader.js 的 PORTAL_CAME_FROM_KEY）
     'tudrc_last_scene_v1',   // 上次玩到哪張地圖、站在哪裡：開頁面直接載那張（js/resume-map.js）
+    'tudrc_battle_stats_v1',   // T-Pad「作戰紀錄」的戰績：每個角色打倒幾隻、嚮導疏導／補血幾次（js/tpad-battle-log.js）
     'tudrc_battle_log_v1',   // T-Pad「作戰紀錄」：溫特和隊友倒下的紀錄（js/tpad-battle-log.js）
     'tudrc_coreless_killed_v1',   // 怪物打完不再補的地圖（F307 月湖）：打倒過幾隻（js/anomalous-core.js）
   ];

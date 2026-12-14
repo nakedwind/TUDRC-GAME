@@ -1486,6 +1486,7 @@ function finishSoothe(t) {
   const cost = SOOTHE.cost;
   if (G.guide < cost) { sfx('error'); sentryStatus(t, '嚮導能量不足', '#ff8f8f', true); return; }
   G.guide -= cost;
+  if (typeof battleStatAdd === 'function') battleStatAdd(PLAYER_CHARACTER, 'soothe');   // 戰績：疏導一次（js/tpad-battle-log.js）
   const amount = Math.round(SOOTHE.heal * careStyle().amount);   // 溫特：降比較多；艾德林：降比較少但身邊的哨兵一起（data/balance.js 的 CARE_STYLE）
   const list = typeof careTargets === 'function' ? careTargets(t, o => !TYPES[o.type].guide && ((o.taint || 0) > 0 || o.berserk), false, SOOTHE.area) : [t];   // 範圍疏導：溫特身邊 SOOTHE.area 格內的哨兵一起（點的那位一定算）
   for (const o of list) {

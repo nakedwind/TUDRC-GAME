@@ -3550,6 +3550,12 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 .ma.bl .bl-now span { display: block; margin-top: 2px; color: #b9a3a6; font-size: 11px; }
 .bl-row { cursor: default; }
 .bl-cause { margin-left: 8px; font-style: normal; font-weight: 400; color: #ff9da6; }
+/* 戰績分頁：右邊一排數字（打倒怪物、疏導、補血） */
+.bl-stats-row { align-items: center; }
+.bl-stat-nums { margin-left: auto; display: flex; gap: 14px; }
+.bl-stat { display: flex; flex-direction: column; align-items: flex-end; min-width: 48px; }
+.bl-stat small { color: #b9a3a6; font-size: 11px; }
+.bl-stat b { color: #ffe2e5; font-size: 18px; line-height: 1.1; }
 .ma-pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font: 700 11px/1.4 "Microsoft JhengHei", sans-serif; font-style: normal; vertical-align: 2px; }
 .ma-pill.green { background: rgba(52,168,83,.2); color: #7fdc9a; } .ma-pill.orange { background: rgba(217,137,59,.22); color: #ffbf80; }
 .ma-pill.blue { background: rgba(63,127,216,.24); color: #9cc4ff; } .ma-pill.red { background: rgba(217,72,59,.24); color: #ff9d92; }

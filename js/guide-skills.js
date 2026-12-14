@@ -56,6 +56,7 @@ function guideSkillFire(t, s) {
     }
     if (typeof spawnSootheEffect === 'function') spawnSootheEffect(o.x, o.y - 8, sc, o);
   }
+  if (typeof battleStatAdd === 'function' && targets.length) { if (s.soothe) battleStatAdd(t.type, 'soothe'); if (s.heal) battleStatAdd(t.type, 'heal'); }   // 戰績：技能有疏導、補血就各記一次（js/tpad-battle-log.js）
   if (s.buff && typeof flash === 'function') flash(guideBuffText(s), t.x, t.y - 58, '#ffd77a');
   if (typeof spawnSootheCast === 'function') spawnSootheCast(t, sc, (s.buff ? 3 : 4) * CELL);
   if (typeof sfxAt === 'function') sfxAt('soothe', t.x, t.y, 0.42, t.type);

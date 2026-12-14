@@ -360,6 +360,7 @@ function slimeExplodeNow(e, mul) {
 function onEnemyDeath(e) {
   if (typeof corelessEnemyKilled === 'function') corelessEnemyKilled(e);   // 打完不再補的地圖（例如 F307 的月湖）：記下少了一隻（js/anomalous-core.js）
   if (typeof bestiaryRecordKill === 'function') bestiaryRecordKill(e);   // 怪物圖鑑的消滅次數（js/bestiary.js）
+  if (typeof battleKillCredit === 'function') battleKillCredit(e);   // T-Pad 作戰紀錄的戰績：算給最後打中牠的人（js/tpad-battle-log.js）
   trackKillAchievements(e);   // 成就計數（js/achievements.js；「擊倒某一種怪物」用上面圖鑑的消滅次數，所以放在後面）
   if (typeof foodDeathDrop === 'function') foodDeathDrop(e);   // 虱目魚小子、魚頭君：掉魚肚、生魚片（js/food.js）
   if (typeof recordBossBounty === 'function') recordBossBounty(e);   // 討伐 BOSS：回應變中心由艾德林報告特別獎金（js/missions.js）
