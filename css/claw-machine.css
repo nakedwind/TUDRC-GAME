@@ -140,3 +140,23 @@
 @media (prefers-reduced-motion: reduce) {
   #clawMachine, #clawMachine *, #clawMachine *::before { animation:none !important; }
 }
+
+/* ---- 有沒有投幣一眼看得出來 ----
+   機台窗口上下各一條燈條：有次數或正在夾時兩種顏色輪流跑；沒錢可夾（.off）時燈泡熄掉
+   投幣那一下（.lit-up）：燈條和招牌閃一下
+   次數格子：有次數（.has）亮綠色、數字大；0 次（.zero）暗紅色閃 */
+#clawMachine .cw-strip { position:absolute; left:0; right:0; z-index:1; height:10px; pointer-events:none;
+  background:radial-gradient(circle,#ff6fae 0 2.6px,transparent 3.6px) 0 50% / 24px 10px repeat-x,
+             radial-gradient(circle,#ffe08a 0 2.6px,transparent 3.6px) 12px 50% / 24px 10px repeat-x;
+  filter:drop-shadow(0 0 3px rgba(255,200,120,.9)); animation:cw-chase .5s steps(1) infinite; transition:opacity .3s; }
+#clawMachine .cw-strip.top { top:0; }
+#clawMachine .cw-strip.bottom { bottom:0; }
+@keyframes cw-chase { 50% { background-position:12px 50%,24px 50%; } }   /* 粉紅和黃色交換位置＝跑燈 */
+#clawMachine .cw-card.off .cw-strip { animation:none; filter:none;
+  background:radial-gradient(circle,rgba(255,255,255,.22) 0 2.6px,transparent 3.6px) 0 50% / 12px 10px repeat-x; }
+#clawMachine .cw-card.lit-up .cw-strip, #clawMachine .cw-card.lit-up .cw-marquee { animation:cw-lit-up .5s ease-out, cw-chase .5s steps(1) infinite; }
+#clawMachine .cw-card.lit-up .cw-marquee { animation:cw-lit-up .5s ease-out; }
+@keyframes cw-lit-up { 0% { filter:brightness(2.2); } 100% { filter:none; } }
+#clawMachine .cw-credit-box b { transition:transform .15s; }
+#clawMachine .cw-credit-box.has b { color:#7dffb0; transform:scale(1.2); }   /* 用放大不用改字級：格子高度不變，機台窗口才不會跟著跳 */
+#clawMachine .cw-credit-box.zero b { color:#ff6d6d; animation:cw-blink 1s steps(2) infinite; }
