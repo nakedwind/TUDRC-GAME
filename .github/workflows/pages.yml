@@ -1,7 +1,8 @@
 # ===== 自動發佈網路版（GitHub Pages）=====
 # 推上 main 之後自動跑：
 #   1. 抓下最新的 main
-#   2. 跑 tools/build-index.py：把 README.md 轉成首頁 index.html（打網站網址時看到的介紹頁＋「開始遊戲」按鈕）
+#   2. 跑 tools/build-index.py：首頁 index.html 一打開就直接進遊戲（塔防原型.html）；
+#      README.md 轉成介紹頁 about.html（介紹＋「開始遊戲」按鈕，網址後面加 about.html 看得到）
 #   3. 跑 tools/stamp-versions.py：幫每個 HTML 的 <script src>、<link href> 加上檔案指紋 ?v=…
 #      （專案裡的 HTML 不寫版本號，只有放上網的那份有）
 #   4. 放上 https://nakedwind.github.io/TUDRC-GAME/
@@ -38,7 +39,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: 把 README.md 轉成網站首頁 index.html
+      - name: 產生首頁 index.html（直接進遊戲）和介紹頁 about.html（README.md 轉的）
         run: python tools/build-index.py
 
       - name: 幫 js、css 加上檔案指紋（?v=）

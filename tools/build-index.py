@@ -1,4 +1,7 @@
-"""把 README.md 轉成網站首頁 index.html（網路版發佈時自動跑，見 .github/workflows/pages.yml）。
+"""把 README.md 轉成網站的介紹頁 about.html，並產生直接進遊戲的首頁 index.html（網路版發佈時自動跑，見 .github/workflows/pages.yml）。
+
+2026-12-14 nakedwind：打開網站網址（nakedwind.github.io/TUDRC-GAME/）要直接進遊戲，不要先看到介紹頁。
+所以 index.html 只做一件事：馬上轉到 塔防原型.html；原本的介紹頁改放在 about.html（網址後面加 about.html 還看得到）。
 
 為什麼要這個：以前 GitHub 用舊的發佈方式時，會自動把 README.md 變成首頁；
 架構整理階段 2 改成 GitHub Actions 發佈之後不會了，首頁變成 404。
@@ -9,8 +12,8 @@
 - 不用安裝任何套件，只認 README 會用到的寫法：# 標題、段落、> 引言、- 清單、| 表格 |、**粗體**、`程式碼`、[文字](連結)。
 - 連到 .md 檔的連結改成連到 GitHub 上的頁面（網站上直接開 .md 只會看到原始文字）。
 
-用法：python tools/build-index.py            產生 index.html
-      python tools/build-index.py 輸出.html  產生到別的地方（本機預覽用）
+用法：python tools/build-index.py            產生 about.html（介紹頁）和 index.html（直接進遊戲）
+      python tools/build-index.py 輸出.html  只把介紹頁產生到別的地方（本機預覽用）
 """
 import html
 import os
@@ -129,10 +132,33 @@ def main():
 </body>
 </html>
 '''
-    dest = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'index.html')
+    dest = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'about.html')
     with open(dest, 'w', encoding='utf-8', newline='\n') as f:
         f.write(page)
-    print('首頁產生好了：', dest)
+    print('介紹頁產生好了：', dest)
+    if len(sys.argv) > 1:
+        return
+    # 首頁：一打開就轉到遊戲（網址後面的 ?… #… 也一起帶過去）；不支援 JavaScript 的情況用 meta refresh 備用
+    game = quote(GAME)
+    redirect = f'''<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>{html.escape(title)}</title>
+<!-- 這個檔案是 tools/build-index.py 自動產生的，不要手改：打開網站就直接進遊戲；介紹頁在 about.html -->
+<meta http-equiv="refresh" content="0; url={game}">
+<script>location.replace('{game}' + location.search + location.hash);</script>
+<style>body {{ margin: 0; background: #14161b; color: #d9dce3; font: 16px/1.75 system-ui, "Microsoft JhengHei", sans-serif; text-align: center; padding-top: 40vh; }} a {{ color: #7fb2ff; }}</style>
+</head>
+<body>
+<p>正在進入遊戲……沒有自動跳轉的話請按 <a href="{game}">這裡</a>（遊戲介紹在 <a href="about.html">about.html</a>）</p>
+</body>
+</html>
+'''
+    index = os.path.join(ROOT, 'index.html')
+    with open(index, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(redirect)
+    print('首頁（直接進遊戲）產生好了：', index)
 
 
 if __name__ == '__main__':
