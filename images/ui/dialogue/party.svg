@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <!-- 慶功宴：拉炮（彩帶筒）噴出彩帶和紙花，白色剪影；風格跟送禮、邀請吃飯一樣（粗圓、白色實心） -->
+  <defs>
+    <mask id="partyCut">
+      <!-- 拉炮的筒子：從左下角往右上張開的三角錐 -->
+      <path d="M3 21L8.2 8.4L15.6 15.8Z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+      <!-- 筒子上的兩條花紋（挖空） -->
+      <path d="M6.3 12.9L11.1 17.7M4.6 17.1L6.9 19.4" stroke="#000" stroke-width="1.1" stroke-linecap="round"/>
+      <!-- 噴出來的彩帶（彎彎的線） -->
+      <path d="M11.4 7.6C12.6 5.6 10.4 4.4 11.8 2.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M16.4 12.6C18.4 11.4 19.6 13.6 21.8 12.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M14.2 9.8L19.4 4.6" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+      <!-- 紙花（小圓點、小方塊） -->
+      <circle cx="15.6" cy="3.4" r="1.3" fill="#fff"/>
+      <circle cx="21" cy="8.2" r="1.3" fill="#fff"/>
+      <circle cx="8.6" cy="3.6" r="1" fill="#fff"/>
+      <circle cx="21" cy="17" r="1" fill="#fff"/>
+      <rect x="20.2" y="1.6" width="2.2" height="2.2" rx=".4" transform="rotate(20 21.3 2.7)" fill="#fff"/>
+    </mask>
+  </defs>
+  <rect width="24" height="24" fill="#fff" mask="url(#partyCut)"/>
+</svg>

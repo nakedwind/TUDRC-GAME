@@ -1090,10 +1090,62 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 /* 開始畫面：「繼續遊戲」大顆、顯眼；「開始新遊戲」小顆、淡色外框，一眼看出哪顆是主要的 */
 #overlay:not(.result) #ov-btn, #overlay [data-first-run] { min-width: 220px; padding: 14px 40px; font-size: 18px; font-weight: 700; }
 #overlay button.ov-secondary { min-width: 0; padding: 8px 22px; font-size: 14px; font-weight: 400; background: transparent; color: #b8c7d8; border: 1px solid rgba(143,211,255,.35); box-shadow: none; }
+/* 開頁面載入中（塔防原型.html 的 class="booting"，js/boot.js 讀完會拿掉）：只顯示「載入中…」，按鈕和小字先藏起來，免得還沒準備好就被按 */
+#overlay.booting button, #overlay.booting .panel-kicker, #overlay.booting #ov-text { display: none !important; }
+/* 載入中的小鳥：兩張圖輪流＝拍翅膀，左右來回飛、到邊緣轉頭，飛的時候上下輕輕晃。讀完（拿掉 booting）就不顯示 */
+#overlay .boot-bird-track { display: none; }
+#overlay.booting .boot-bird-track { display: block; position: relative; width: 220px; height: 44px; margin: 6px auto 0; }
+#overlay .boot-bird { position: absolute; top: 6px; left: 0; width: 40px; height: 40px; margin-left: -20px;
+  background: url(../images/loading/bird-fly01.png) center/contain no-repeat; image-rendering: pixelated;
+  animation: boot-bird-flap .3s step-end infinite, boot-bird-fly 3.2s linear infinite, boot-bird-bob .6s ease-in-out infinite; }
+@keyframes boot-bird-flap { 0% { background-image: url(../images/loading/bird-fly01.png); } 50% { background-image: url(../images/loading/bird-fly02.png); } }
+/* 圖本來朝左：scaleX(-1)＝翻成朝右。往右飛時朝右、往左飛時朝左 */
+@keyframes boot-bird-fly { 0% { left: 0; transform: scaleX(-1); } 49.9% { left: 100%; transform: scaleX(-1); } 50% { left: 100%; transform: scaleX(1); } 99.9% { left: 0; transform: scaleX(1); } 100% { left: 0; transform: scaleX(-1); } }
+@keyframes boot-bird-bob { 0%, 100% { top: 6px; } 50% { top: 1px; } }
 #overlay button.ov-secondary:hover { color: #fff; border-color: rgba(143,211,255,.7); background: rgba(62,142,208,.15); }
+/* ===== 開始畫面＝遊戲封面（js/game.js 的 showTitleScreen 加上 title-screen；開頁面載入中 booting 也用同一張封面）=====
+   背景：images/遊戲封面/game-bg.png，左邊和下面疊一層淡淡的暗色，讓按鈕看得清楚
+   LOGO 和按鈕的位置、大小、背景對準哪裡：data/title-cover.js（🎬 封面編輯器調），由 js/title-cover.js 寫成下面用到的 --tc-… 變數
+   按鈕往上推的方法：#overlay 是直排、內容靠下，最後墊一塊 ::after，它的高度＝「按鈕離下面多遠」（flex-basis 的 % 是照框的高度算） */
+#overlay .title-logo { display: none; }
+#overlay.title-screen, #overlay.booting {
+  background:
+    linear-gradient(90deg, rgba(4,6,10,calc(.6 * var(--tc-shade, 1))), rgba(4,6,10,0) 50%),
+    linear-gradient(0deg, rgba(4,6,10,calc(.7 * var(--tc-shade, 1))), rgba(4,6,10,0) 38%),
+    #05080c url(../images/遊戲封面/game-bg.png) var(--tc-bg-pos, 50% 50%) / cover no-repeat;
+  backdrop-filter: none; align-items: flex-start; justify-content: flex-end; padding: 0 0 0 var(--tc-btn-x, 5%);
+}
+#overlay.title-screen::after, #overlay.booting::after { content: ''; flex: 0 0 var(--tc-btn-y, 6%); }
+#overlay.title-screen .title-logo, #overlay.booting .title-logo {
+  display: block; position: absolute; left: var(--tc-logo-x, 3%); top: var(--tc-logo-y, 4%); width: var(--tc-logo-w, 36%); height: auto;
+  pointer-events: none; user-select: none; filter: drop-shadow(0 6px 18px rgba(0,0,0,.55));
+}
+#overlay.title-screen .overlay-card { display: none; }   /* 封面不顯示說明框 */
+/* 載入中：只在左下角顯示「載入中…」和小鳥，不要框 */
+#overlay.booting .overlay-card { width: auto; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; text-align: left; overflow: visible; max-height: none; }   /* overflow: visible：小鳥上下晃會超出框一點點，不然右邊會冒出捲軸 */
+#overlay.booting h2 { font-size: 22px; text-shadow: 0 2px 8px rgba(0,0,0,.8); }
+#overlay.booting .boot-bird-track { margin-left: 0; }
+/* 封面的按鈕：主要那顆用 LOGO 的黃色，次要那顆深色半透明；寬度、高度、字大小都在 data/title-cover.js（🎬 封面編輯器調） */
+#overlay.title-screen #ov-btn, #overlay.title-screen [data-first-run] {
+  min-width: 0; width: var(--tc-btn-w, 260px); height: var(--tc-btn-h1, 52px); padding: 0 12px; font-size: var(--tc-btn-font1, 18px); white-space: nowrap;
+  background: linear-gradient(180deg, #ffd84a, #f0b81c); color: #2a1c00;
+  border: 1px solid #ffe78a; box-shadow: 0 10px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.5); letter-spacing: .08em;
+}
+#overlay.title-screen button.ov-secondary {
+  min-width: 0; width: var(--tc-btn-w, 260px); height: var(--tc-btn-h2, 40px); padding: 0 12px; font-size: var(--tc-btn-font2, 15px); white-space: nowrap; color: #e8eef5;
+  background: rgba(8,12,18,.6); border: 1px solid rgba(255,255,255,.35);
+}
+#overlay.title-screen [data-new-game-from-start] { margin-top: var(--tc-btn-gap, 12px) !important; }   /* 兩顆按鈕的間隔（蓋過 HTML 上寫死的 12px） */
+#overlay.title-screen button.ov-secondary:hover { color: #fff; border-color: #ffd84a; background: rgba(8,12,18,.78); }
+/* 開始畫面（封面）和載入中：下方的 HUD（溫特血量、快捷欄、背包、經費、T-Pad）和建築列先藏起來，進遊戲才出現。
+   （#buildToolbar 是畫面下緣那排「拆除、探照燈…」）用 visibility 藏（位置還留著）：進遊戲時畫面不會上下跳 */
+body:has(#overlay.title-screen:not(.hidden)) #hud, body:has(#overlay.booting:not(.hidden)) #hud,
+body:has(#overlay.title-screen:not(.hidden)) #buildbar, body:has(#overlay.booting:not(.hidden)) #buildbar,
+body:has(#overlay.title-screen:not(.hidden)) #buildToolbar, body:has(#overlay.booting:not(.hidden)) #buildToolbar { visibility: hidden !important; }   /* #buildToolbar＝封面下緣那排「拆除、探照燈…」 */
 #editors {
   text-align: center; margin-top: 12px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
 }
+#editors[hidden] { display: none; }   /* GitHub Pages 給玩家玩的版本：編輯器入口藏起來（js/config.js 的 ON_DEV_PC 只在自己的電腦上打開） */
 #editors a {
   display: inline-block; padding: 9px 16px; border-radius: 999px;
   background: rgba(36,44,55,.9); border: 1px solid rgba(143,211,255,.28);
@@ -1163,9 +1215,15 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 .shop-item:hover .shop-item-image img { transform:scale(1.08); }
 .shop-item-image strong { width:100%; overflow:hidden; color:#f3f5f7; font-size:13px; line-height:1.3; text-overflow:ellipsis; white-space:nowrap; }
 .shop-item-image { position:relative; }
-/* 滑鼠移到商品上才浮出來：背包裡現在有幾個（js/shop.js 的 renderSupplyShop） */
-.shop-have { position:absolute; left:50%; bottom:31px; transform:translate(-50%,4px); padding:2px 8px; border:1px solid rgba(255,255,255,.18); border-radius:7px; background:rgba(10,13,18,.9); color:#e8edf2; font-size:12px; font-weight:700; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .12s, transform .12s; box-shadow:0 2px 6px rgba(0,0,0,.35); }
-.shop-item:hover .shop-have { opacity:1; transform:translate(-50%,0); }
+/* 商品左上角：背包裡現在有幾個（子彈算發數；0 個就淡一點）（js/shop.js 的 renderSupplyShop） */
+#supplyShop .shop-bag { position:absolute; top:6px; left:6px; z-index:1; padding:2px 7px; border:1px solid rgba(255,255,255,.22); border-radius:7px; background:rgba(10,13,18,.85); color:#e8edf2; font-size:11px; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,.35); }
+#supplyShop .shop-bag.none { color:#7d8893; border-color:rgba(255,255,255,.1); }
+#supplyShop .shop-item.maxed .shop-owned { left:auto; right:6px; top:32px; }   /* 買滿時：右上角是「背包已滿／售完」，購物車數量放在它下面（左上角已經是持有標籤） */
+/* 滑鼠移到商品上：旁邊浮出物品說明（js/shop.js 的 showShopTip） */
+.shop-tip { position:absolute; z-index:50; width:230px; padding:9px 11px; border:1px solid rgba(255,212,121,.4); border-radius:10px; background:rgba(14,18,24,.96); color:#dfe6ec; font-size:12.5px; line-height:1.55; box-shadow:0 8px 24px rgba(0,0,0,.5); pointer-events:none; visibility:hidden; opacity:0; transition:opacity .12s; }
+.shop-tip.show { visibility:visible; opacity:1; }
+.shop-tip b { display:block; margin-bottom:3px; color:#ffe3a1; font-size:13.5px; }
+.shop-tip p { margin:0; }
 .shop-effect { padding:1px 8px; border-radius:99px; font-size:13px; font-weight:700; text-align:center; }
 .shop-effect small { display:block; font-size:inherit; }   /* 第二行：剩幾個／持有幾個 */
 .shop-effect:has(small) { border-radius:10px; padding:2px 10px; }
@@ -1589,9 +1647,9 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 .dialogue-head { justify-content:flex-start; }
 #dialogueProgress { margin-left:auto; }
 /* 好感度：顏色跟著等級變（--favor-color 由 js/gifts.js 依 data/gifts.js 每一級的 color 設定） */
-#dialogueFavor { --favor-color:#ff9ccf; position:relative; display:flex; align-items:center; gap:6px; padding:2px 8px; border:1px solid color-mix(in srgb, var(--favor-color) 45%, transparent); border-radius:99px; background:color-mix(in srgb, var(--favor-color) 10%, transparent); font-size: 13px; cursor:help; }
+#dialogueFavor { --favor-color:#ff9ccf; position:relative; display:flex; align-items:center; gap:8px; padding:3px 10px; border:1px solid color-mix(in srgb, var(--favor-color) 45%, transparent); border-radius:99px; background:color-mix(in srgb, var(--favor-color) 10%, transparent); font-size: 16px; cursor:help; }   /* 12-13 整個放大 1.25 倍（原本 13px）*/
 #dialogueFavor b { color:var(--favor-color); font-weight:700; }
-#dialogueFavor i { width:46px; height:5px; overflow:hidden; border-radius:9px; background:rgba(255,255,255,.12); }
+#dialogueFavor i { width:58px; height:6px;   /* 整條代表 0～100；12-13 放大 1.25 倍（原本 46×5）*/ overflow:hidden; border-radius:9px; background:rgba(255,255,255,.12); }
 #dialogueFavor u { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg, var(--favor-color), color-mix(in srgb, var(--favor-color) 55%, #fff)); transition:width .5s ease; }
 /* 滑鼠移上去：跳出現在的好感度數值 */
 #dialogueFavor .favor-tip { display:none; position:absolute; left:0; top:calc(100% + 6px); z-index:5; min-width:180px; padding:8px 10px; border:1px solid color-mix(in srgb, var(--favor-color) 55%, transparent); border-radius:9px; background:rgba(14,20,30,.96); box-shadow:0 6px 18px rgba(0,0,0,.45); color:#dce6f0; font-style:normal; font-size:12.5px; line-height:1.55; white-space:nowrap; pointer-events:none; }
@@ -1618,6 +1676,7 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 .dlg-ic-build { --ic:url(../images/ui/dialogue/build.svg?v=20261109); }
 .dlg-ic-member { --ic:url(../images/ui/dialogue/member.svg?v=20261210); }   /* 隊員資訊：隊員證 */
 .dlg-ic-meal { --ic:url(../images/ui/dialogue/meal.svg?v=20261210); }   /* 邀請吃飯：一碗飯＋筷子 */
+.dlg-ic-party { --ic:url(../images/ui/dialogue/party.svg); }   /* 慶功宴：拉炮噴彩帶（2026-12-13） */
 #dialogueGear { padding: 6px 11px; border: 1px solid rgba(126,224,192,.45); border-radius: 8px; background: rgba(30,90,75,.35); color: #d8fff1; cursor: pointer; font-size: 14px; }   /* 隊友：隊員資訊（js/squad-page.js） */
 #dialogueGear:hover { border-color: #7ee0c0; background: rgba(40,115,95,.5); }
 @media (max-width: 620px) {   /* 窄螢幕：選項排到對話下面 */
@@ -2065,6 +2124,9 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 .doll-slot:hover span, .doll-slot.picking span { border-color: #ffd479; transform: translateY(-2px); }
 .doll-slot.picking span { box-shadow: 0 0 0 2px rgba(255,212,121,.35); }
 .doll-slot.drop-ok span { border: 1px solid rgba(255,212,121,.75); }   /* 拖防具時：能放的格子 */
+/* 反過來把穿著的裝備拖出來時：右邊的背包框亮起來（放下去＝卸下） */
+#backpackGrid.drop-off-target { outline: 1px dashed rgba(255,212,121,.55); outline-offset: -4px; border-radius: 10px; }
+#backpackGrid.drop-off-on { outline: 2px solid #ffd479; background: rgba(255,212,121,.06); }
 .doll-slot.drop-on span { border-color: #ffd479; box-shadow: 0 0 0 2px rgba(255,212,121,.35), 0 0 16px rgba(255,212,121,.3); transform: translateY(-2px); }
 .doll-slot span img { width: 38px; height: 38px; object-fit: contain; image-rendering: pixelated; }
 .doll-slot span i { font-style: normal; font-size: 24px; }
@@ -2778,7 +2840,7 @@ img[src$="anomalous-shard.png"][src] { filter: drop-shadow(0 0 3px rgba(200,130,
 /* 還沒開發（unowned）、只能在戰鬥區域撿到還沒拿到（locked）：整個格子（圖、字、框）壓黑 65%（亮度剩 35%）、彩度降低 70%（剩 30%）
    裝備、建築都一樣（遊戲和開發工坊編輯器的預覽共用） */
 .ws-tile.unowned, .ws-tile.locked { filter: brightness(.35) saturate(.3); }
-/* 製作裝備頁：「持有幾件」放右下角（升級裝備頁的「誰穿著」還是在左上角） */
+/* 製作裝備頁：「持有幾件」放右下角（升級裝備頁的「誰穿著」還是在左上角）；2026-12-14 格子縮小後改到左上角，見下面「格子一定是正方形」 */
 .ws-tile u.ws-own { top: auto; left: auto; bottom: 5px; right: 5px; }
 /* 升級裝備頁：左上角放穿著的人的頭像，名字標籤在頭像正下方（裁切跟出任務名單的 .mission-face 一樣） */
 .ws-wearer { position: absolute; top: 5px; left: 5px; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 30%; max-width: 46px; pointer-events: none; }
@@ -2905,6 +2967,21 @@ img[src$="anomalous-shard.png"][src] { filter: drop-shadow(0 0 3px rgba(200,130,
 .ws-tabs .ws-up-icon { width: 11px; height: 13px; flex: none; filter: drop-shadow(0 0 2px rgba(80,220,130,.35)); }   /* 「可升級」的綠色箭頭（跟 emoji 差不多大） */
 .ws-tabs button:not(.active):hover { border-color: #9a8659; color: #f1e6cf; }
 .ws-tile b { font-size: 14px; }   /* 格子裡的裝備名稱：14px */
+/* 格子縮成原本的 0.8 倍（一排格數不變，右邊多出空位）；圖示框從格子的 62% 改成 62%÷0.8，所以圖案大小不變；文字本來就是固定大小 */
+.ws-tiles { grid-template-columns: repeat(6, calc((100% - 5 * 8px) / 6 * .8)); }
+.workshop-card[data-ws-page="build"] .ws-tiles { grid-template-columns: repeat(8, calc((100% - 7 * 7px) / 8 * .8)); }
+@media (max-width: 760px) {
+  .ws-tiles { grid-template-columns: repeat(3, calc((100% - 2 * 8px) / 3 * .8)); }
+  .workshop-card[data-ws-page="build"] .ws-tiles { grid-template-columns: repeat(4, calc((100% - 3 * 7px) / 4 * .8)); }
+}
+/* 換算回「原本格子」的寬度再取 62%（10px＝格子左右內距＋邊框） */
+.ws-tile-icon { width: calc(((100% + 10px) / .8 - 10px) * .62); }
+/* 格子一定是正方形：不讓裡面的東西把格子撐高；上下不留內距、圖和名稱之間只留 2px，原大的圖＋名稱才塞得下 */
+.ws-tile { min-height: 0; padding-top: 0; padding-bottom: 0; gap: 2px; }
+.workshop-card .ws-tile { padding-top: 0; padding-bottom: 0; gap: 2px; }
+/* 「持有幾件」改放左上角（右上角是等級標籤），下面就不用另外留一條空間 */
+.ws-tile:has(u.ws-own) { padding-bottom: 0; }
+.ws-tile u.ws-own { top: 5px; left: 5px; bottom: auto; right: auto; }
 .ws-info i.ws-item { color: var(--ws-item-color, #A958E2); }   /* 道具名稱用自己的顏色 */
 
 /* ===== 職業圖示（js/team.js 的 roleIconHtml）：哨兵＝交叉雙劍、嚮導＝盾牌＋十字，白色剪影加黑邊 ===== */
@@ -3206,6 +3283,8 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 .bst-close:hover { border-color: #c9d3dc; background: #2b3440; }
 /* 背景介紹 */
 .bst-about { overflow-y: auto; padding-right: 6px; color: #c9d3dc; line-height: 1.75; white-space: pre-line; scrollbar-width: thin; scrollbar-color: #3d5266 transparent; }
+.bst-no { color: #8fd3ff; font-size: calc(1em + 2px); font-weight: 800; letter-spacing: .5px; }   /* 怪物圖鑑：背景介紹第一行的異質體編號 */
+.bst-no b { color: #ffd479; }
 
 /* ===== 快捷欄 Q／E／Z／X（js/quick-slots.js）===== */
 .quick-supply.item { border-color: rgba(255,212,121,.3); }
@@ -3516,6 +3595,12 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 .ma.bl .bl-now span { display: block; margin-top: 2px; color: #b9a3a6; font-size: 11px; }
 .bl-row { cursor: default; }
 .bl-cause { margin-left: 8px; font-style: normal; font-weight: 400; color: #ff9da6; }
+/* 戰績分頁：右邊一排數字（打倒怪物、疏導、補血） */
+.bl-stats-row { align-items: center; }
+.bl-stat-nums { margin-left: auto; display: flex; gap: 14px; }
+.bl-stat { display: flex; flex-direction: column; align-items: flex-end; min-width: 48px; }
+.bl-stat small { color: #b9a3a6; font-size: 11px; }
+.bl-stat b { color: #ffe2e5; font-size: 18px; line-height: 1.1; }
 .ma-pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font: 700 11px/1.4 "Microsoft JhengHei", sans-serif; font-style: normal; vertical-align: 2px; }
 .ma-pill.green { background: rgba(52,168,83,.2); color: #7fdc9a; } .ma-pill.orange { background: rgba(217,137,59,.22); color: #ffbf80; }
 .ma-pill.blue { background: rgba(63,127,216,.24); color: #9cc4ff; } .ma-pill.red { background: rgba(217,72,59,.24); color: #ff9d92; }
@@ -4037,15 +4122,16 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 
 /* ===== 開新遊戲的選難度畫面（js/difficulty.js）===== */
 .difficulty-pick { position:absolute; inset:10px; z-index:60; display:grid; place-items:center; padding:16px; border-radius:12px; background:rgba(4,7,11,.6); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); animation:shop-fade .16s ease-out both; }
-.difficulty-card { width:min(640px,100%); max-height:100%; overflow-y:auto; padding:22px 24px 18px; text-align:center; border:1px solid rgba(143,211,255,.32); border-radius:16px; background:linear-gradient(180deg,rgba(24,32,44,.97),rgba(12,17,25,.95)); box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.08); animation:shop-in .2s cubic-bezier(.2,.9,.3,1.15) both; }
+.difficulty-card { width:min(780px,100%); max-height:100%; overflow-y:auto; padding:22px 24px 18px; text-align:center; border:1px solid rgba(143,211,255,.32); border-radius:16px; background:linear-gradient(180deg,rgba(24,32,44,.97),rgba(12,17,25,.95)); box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.08); animation:shop-in .2s cubic-bezier(.2,.9,.3,1.15) both; }
 .difficulty-card h2 { margin:0 0 6px; color:#f2f8ff; font-size:24px; letter-spacing:.04em; }
 .difficulty-info { margin:0 0 14px; color:#aebccb; font-size:14px; line-height:1.7; }
-.difficulty-options { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.difficulty-options { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }   /* 四段難度：寶寶／簡單／普通／困難 */
 .difficulty-option { display:flex; flex-direction:column; align-items:center; gap:6px; padding:16px 12px 14px; border:1px solid rgba(143,211,255,.2); border-radius:12px; background:rgba(0,0,0,.25); color:#e6eef7; font:inherit; cursor:pointer; transition:border-color .15s, background .15s, transform .15s; }
 .difficulty-option:hover, .difficulty-option:focus-visible { transform:translateY(-2px); outline:none; }
 .difficulty-option strong { font-size:19px; }
 .difficulty-option small { color:#aebccb; font-size:13px; line-height:1.55; }
-.difficulty-icon { font-size:30px; line-height:1; }
+.difficulty-icon { display:block; width:34px; height:34px; object-fit:contain; filter:brightness(0) invert(1); }
+.difficulty-baby:hover, .difficulty-baby:focus-visible { border-color:#f5b8d6; background:rgba(170,90,130,.22); }
 .difficulty-easy:hover, .difficulty-easy:focus-visible { border-color:#7fd69a; background:rgba(64,140,90,.22); }
 .difficulty-normal:hover, .difficulty-normal:focus-visible { border-color:#8fd3ff; background:rgba(60,120,170,.22); }
 .difficulty-hard:hover, .difficulty-hard:focus-visible { border-color:#ff9b7a; background:rgba(170,70,50,.24); }
@@ -4056,6 +4142,7 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 .difficulty-setting { margin-top:12px; }
 .difficulty-setting .difficulty-option:disabled { opacity:.45; cursor:not-allowed; transform:none; }
 .difficulty-setting .difficulty-option.active { cursor:default; transform:none; }
+.difficulty-setting .difficulty-baby.active { border-color:#f5b8d6; background:rgba(170,90,130,.28); }
 .difficulty-setting .difficulty-easy.active { border-color:#7fd69a; background:rgba(64,140,90,.28); }
 .difficulty-setting .difficulty-normal.active { border-color:#8fd3ff; background:rgba(60,120,170,.28); }
 .difficulty-setting .difficulty-hard.active { border-color:#ff9b7a; background:rgba(170,70,50,.3); }

@@ -172,3 +172,30 @@ window.addEventListener('click', e => {
   if (b && memoryChoice.box.contains(b)) { e.preventDefault(); e.stopImmediatePropagation(); memoryChoiceAction(b.dataset.memory); }
   else if (!memoryChoice.box.contains(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);
+
+// ---- 💡 房間的燈要等記憶之門解開才亮（地圖設定勾「💡 房間的燈要等門解開才亮」MAP.lampsFollowDoors，例如時間混亂的房間）----
+// 每盞會亮的燈具（js/lighting.js 的 MAP_LAMP_TILES，例如森林吊燈）自動找「正下方最近的那扇記憶之門」＝走進這間房要開的門：
+//   門在燈的下面（至少低 2 格）、左右差不到 3 格，挑最近的一扇。
+// 那扇門還鎖著：燈先不亮；用鑰匙解開門的那一刻燈就亮起來（解開過的門記在存檔，下次進來燈也是亮的）。
+// 燈下面沒有記憶之門的（例如最下面走廊的燈）：照常一直亮。
+let lampDoorCache = null, lampDoorCacheFor = null;
+function lampDoorOf(s) {
+  if (lampDoorCacheFor !== mapDoors || !lampDoorCache) { lampDoorCache = new Map(); lampDoorCacheFor = mapDoors; }
+  if (lampDoorCache.has(s)) return lampDoorCache.get(s);
+  const t = mapTileById(s.id), lx = OX + s.c * CELL + (s.ox || 0) + (t ? mapStampW(s, t) * CELL / 2 : CELL / 2);
+  let best = null;
+  for (const d of mapDoors) {
+    if (d.mode !== 'memory' || !d.stamp || d.stamp.r < s.r + 2) continue;
+    const dt = mapTileById(d.stamp.id), dx = OX + d.stamp.c * CELL + (d.stamp.ox || 0) + (dt ? mapStampW(d.stamp, dt) * CELL / 2 : CELL / 2);
+    if (Math.abs(dx - lx) > CELL * 3) continue;
+    if (!best || d.stamp.r < best.stamp.r) best = d;
+  }
+  lampDoorCache.set(s, best);
+  return best;
+}
+// js/lighting.js 的 getLights 問：這盞燈現在要不要先暗著
+function lampWaitsForDoor(s) {
+  if (typeof MAP === 'undefined' || !MAP || !MAP.lampsFollowDoors || typeof mapDoors === 'undefined') return false;
+  const d = lampDoorOf(s);
+  return !!d && !d.unlocked;
+}

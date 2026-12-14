@@ -405,6 +405,12 @@ if (/[?&]bagedit=1(&|$)/.test(location.search)) (() => {
       const id = 'bullet:' + bid, o = itemTextOriginal.get(id) || { name: def.name, desc: def.desc }, scope = '只改「' + o.name + '」這種子彈';
       out.push({ id, group: '子彈', name: def.name, image: def.image || '', name_: slot(id, 'name', '', o.name, { scope }), desc: slot(id, 'desc', '', o.desc || '', { scope }), effect: null });
     }
+    // 異質碎片：不是背包裡的物品（是下面資訊條上的數字），但說明也在這裡改（js/ore.js 的 shardDesc）
+    if (typeof SHARD_DESC_DEFAULT !== 'undefined') {
+      const scope = '第一次撿到異質碎片時的說明、夾娃娃機夾到碎片的說明都會跟著變';
+      out.push({ id: 'anomalous-shard', group: '異質碎片', name: '異質碎片', image: 'images/碎片鑰匙/anomalous-shard.png',
+        name_: null, nameNote: '名稱固定是「異質碎片」', desc: slot('anomalous-shard', 'desc', '', SHARD_DESC_DEFAULT, { scope }), effect: null });
+    }
     return out;
   }
   let wantList = false;   // 編輯器正在看「全部物品說明」頁：改了字之後重送一次（跟開發工坊連通的那些「原本的字」會跟著變）

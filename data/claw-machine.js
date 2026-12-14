@@ -19,8 +19,10 @@ const CLAW_MACHINE = {
   pityPlays: 10,         // 保夾：連續幾次沒拿到東西後，下一爪必中
   minAim: .4,            // 對得最歪（剛好擦到）時夾力剩幾成
   moveSpeed: 135,        // 爪子左右移動的速度（畫面單位／秒；機台內部高 360）
+  emptyReturnSpeed: 2.5, // 爪子上沒東西（夾空，或半路掉了）時，往上收、移回出口的速度是平常的幾倍
   musicNearCells: 5,     // 音樂：離機台幾格內開始小聲播
   musicNearVolume: .35,  //       貼著機台時是打開機台時音量的幾倍（越遠越小，到範圍邊緣剛好沒聲音）
+  musicIdleVolume: .4 / .7,   //   打開機台但還沒開始夾（等投幣、等按開始）時，音樂是夾的時候的幾倍；音效編輯器的 clawMusic 是 0.7，所以這時實際約 0.4
   ballR: 43,             // 膠囊半徑
   costumeGrip: .4,       // N 服裝的夾力
   machines: [

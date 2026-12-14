@@ -1,6 +1,7 @@
 /* ===== 怪物圖鑑（遊戲）=====
    ・在 T-Pad 的「怪物圖鑑」App 看；2F應變中心的電腦前按 Space 打開電腦桌面（js/pc-desktop.js），點桌面的「怪物圖鑑」打開原本的獨立視窗（兩邊同一份排版、同一份紀錄）；左邊是選到的怪物（圖片、名稱、能力），右邊是星級、縮圖、基礎訊息
    ・消滅次數：怪物死掉時記一次（js/combat-feel.js 的 onEnemyDeath 呼叫 bestiaryRecordKill）。
+     打不死的微笑者改記「遭遇次數」：在黑暗中看到它笑、或被它咬一次就記一次（js/smiler.js 呼叫 bestiaryRecordEncounter）。
      自爆史萊姆自己炸掉的不算；B1 訓練室（練習模式）打死的預設不算（data/bestiary.js 的 style.countPractice）。
    ・消滅過的怪物才有縮圖、才能點來看；還沒消滅過的是黑底問號
    ・記錄存在瀏覽器（tudrc_bestiary_v1），開新遊戲會清掉（js/new-game.js）
@@ -30,12 +31,19 @@ function bestiaryCycleSort() {   // 換下一種排序，翻到選著的那一�
 
 // ---- 消滅次數 ----
 const bestiaryKeyOf = e => e.bigSlime ? 'slime:elite' : e.type === 'slime' ? (!e.variant || e.variant === 'normal' ? 'slime' : 'slime:' + e.variant)
-  : e.elite || e.pearlBoss || e.capKing || e.loofahQueen || e.bananaEmperor || e.fishKing ? e.type + ':elite' : e.type;   // fishKing：魚頭王（js/fish-king.js）   // 史萊姆變體、菁英怪（例如鳥頭大隊長、大夯吉寶、絲瓜女王、金蕉大王）分開算
+  : e.elite || e.pearlBoss || e.capKing || e.loofahQueen || e.bananaEmperor || e.fishKing || e.gourdKing || e.ratKing || e.mothBoss || e.poolBoss ? e.type + ':elite' : e.type;   // fishKing：魚頭王（js/fish-king.js）；gourdKing 葫蘆猴王、ratKing 花蓮老鼠王、mothBoss 人面蝶后、poolBoss 巨大比基尼小丑魚   // 史萊姆變體、菁英怪（例如鳥頭大隊長、大夯吉寶、絲瓜女王、金蕉大王）分開算
 function bestiaryRecordKill(e) {
-  if (!e || !e.type || e.dummy || e.exploded) return;   // 沙包、自爆史萊姆自己炸掉的不算
+  if (!e || !e.type || e.dummy || e.exploded || e.ratKingHand) return;   // 沙包、自爆史萊姆自己炸掉的、花蓮老鼠王的手（js/rat-king.js）不算
   if (!bestiaryStyle().countPractice && typeof practiceOn === 'function' && practiceOn()) return;
   const k = bestiaryKeyOf(e);
   bst.kills[k] = (bst.kills[k] || 0) + 1;
+  saveBestiary();
+}
+// 打不死的特別怪物（js/bestiary-config.js 的 BESTIARY_EXTRAS，例如微笑者）：遇到一次記一次，跟消滅次數存在同一個地方
+function bestiaryRecordEncounter(key) {
+  if (!key) return;
+  if (!bestiaryStyle().countPractice && typeof practiceOn === 'function' && practiceOn()) return;   // 練習模式的規則跟消滅次數一樣
+  bst.kills[key] = (bst.kills[key] || 0) + 1;
   saveBestiary();
 }
 

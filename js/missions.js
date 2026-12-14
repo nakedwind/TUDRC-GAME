@@ -366,12 +366,18 @@ function missionTravel(mapId, after) {
   requestAnimationFrame(() => {
     mapTransition.classList.add('visible');
     setTimeout(() => setTimeout(() => {
-      switchMap(mapIndexOf(mapId));
-      begin(false);
-      if (after) after();
-      updateCamera(); draw();
+      // 換地圖途中程式出錯（例如接續作戰時，存起來的戰場放不回去）：以前會停在這裡，畫面一直全黑、什麼都不能按。
+      // 現在不管有沒有出錯，黑幕一定收起來，並把錯誤寫在畫面上（錯誤訊息拍給 Claude 看就知道是哪裡壞了）
+      let failed = null;
+      try {
+        switchMap(mapIndexOf(mapId));
+        begin(false);
+        if (after) after();
+      } catch (err) { failed = err; console.error('換地圖時出錯（js/missions.js 的 missionTravel）', err); }
+      try { updateCamera(); draw(); } catch (err) { failed = failed || err; console.error('換地圖後畫畫面出錯', err); }
       requestAnimationFrame(() => mapTransition.classList.remove('visible'));
       setTimeout(() => { mapTransitioning = false; }, PORTAL_FADE_MS);
+      if (failed && typeof systemNotice === 'function') systemNotice('換地圖時出錯：' + ((failed && failed.message) || failed) + '（請截圖給 Claude）', true);
     }, PORTAL_BLACK_MS), PORTAL_FADE_MS);
   });
 }

@@ -245,6 +245,7 @@ function bulletHitAny(o, dmg, col, p, hitSound) {
 // 子彈打中怪物：扣血、吸仇恨、閃色、跳數字（跟一般子彈一樣）
 function bulletHurtEnemy(e, dmg, col, p, hitSound = 'monsterHit') {   // hitSound：怪物沒有專屬「被打」音效時播的（分裂彈＝hitSplit）
   e.hp -= dmg;
+  if (typeof battleMarkHit === 'function') battleMarkHit(e, PLAYER_CHARACTER);   // 戰績：溫特打中（js/tpad-battle-log.js）
   if (!(e.playerAggroT > 0)) e.alertT = ENEMY_ALERT_TIME;
   e.playerAggroT = PLAYER_ATK.aggro;
   e.hitT = Math.max(e.hitT || 0, .14); e.hitColor = col;
@@ -521,7 +522,7 @@ function updateKnocks(dt) {
     if (!k.air && Math.random() < .6) G.effects.push({ ember: true, x: e.x + (Math.random() - .5) * 14, y: e.y + 6, vx: -k.dx * 40, vy: -k.dy * 40 - 10, r: 2 + Math.random() * 2, life: .3, life0: .3, color: '#b9b2a2' });   // 地上擦出的灰
     if (wall) {   // 撞上去了
       const bp = bodyPoint(e);
-      const wallDmg = foeMul(b.wallDmg); e.hp -= wallDmg; flashDmg('-' + wallDmg, e.x, e.y - 26, b.color);
+      const wallDmg = foeMul(b.wallDmg); e.hp -= wallDmg; if (typeof battleMarkHit === 'function') battleMarkHit(e, PLAYER_CHARACTER); flashDmg('-' + wallDmg, e.x, e.y - 26, b.color);
       e.hitT = Math.max(e.hitT || 0, .2); e.hitColor = '#ffffff';
       if (e.noStun) flash('沒有暈', e.x, e.y - 50, '#9aa4b2', .9);   // 生命體
       else {

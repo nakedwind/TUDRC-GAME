@@ -161,13 +161,13 @@ const SFX = (() => {
     // 夾娃娃機（js/claw-machine.js；音檔用 tools/make_claw_sfx.py 合成）
     clawCoin: '獎勵/夾娃娃機/投幣.wav',
     clawMotor: '獎勵/夾娃娃機/馬達.wav',
-    clawDrop: '獎勵/夾娃娃機/下爪.wav',
+    clawDrop: '../music/LuHao_claw_SFX.m4a',   // 下爪：播的時候機台音樂先淡出，播完再淡入接著放（js/claw-machine.js 的 clawDuckMusic）；檔案在 music/ 資料夾
     clawLift: '獎勵/夾娃娃機/收爪.wav',
     clawGrab: '獎勵/夾娃娃機/夾住.wav',
     clawSlip: '獎勵/夾娃娃機/掉了.wav',
     clawBump: '獎勵/夾娃娃機/碰撞.wav',
     clawMiss: '獎勵/夾娃娃機/沒中.wav',
-    clawChute: '獎勵/夾娃娃機/出口.wav',
+    clawChute: '扭蛋掉落.mp3',   // 獎品掉進出口：和扭蛋機掉出扭蛋（gachaDrop）用同一個音檔
     clawWin: '獎勵/夾娃娃機/中獎.wav',
     clawPity: '獎勵/夾娃娃機/保夾.wav',
     clawTick: '獎勵/夾娃娃機/倒數.wav',
@@ -302,7 +302,7 @@ const SFX = (() => {
     fieldGenHorn: 'birthday-party-horn.mp3',             // 池核的力場產生器：0.4 秒後播   // 坐救生圈在深水區划水時循環播放（js/swim-ring.js）   // 池核的環境背景音：在池核一直循環（js/map-ambient.js）
     // BOSS 音樂（js/boss-music.js）：一直循環、淡入淡出；音量在音效編輯器的「音樂」調整
     bossElite: '戰鬥/中BOSS.mp3',             // 鳥頭大隊長盯上玩家
-    clawMusic: '設施/娃娃機音樂.mp3',          // 夾娃娃機打開時循環播放（js/claw-machine.js）
+    clawMusic: '../music/LuHao_BGM_loop.m4a',   // 夾娃娃機打開時循環播放（js/claw-machine.js）；檔案在 music/ 資料夾
     bossCore: '戰鬥/異質核心甦醒.mp3',        // 異質核心甦醒到被打破
     endingMusic: '../music/基地音樂/gentle-peaceful-gentle.mp3',   // 結局：搭上列車後跑工作人員名單時的音樂（js/final-ending.js）；檔案在 music/ 資料夾
     bossFinal: '../music/perfect-for-fight.mp3',   // 最終 BOSS（台北車站大廳的迴圈雙蛇）：登場大吼後開始播，打倒後淡出；檔案在 music/ 資料夾

@@ -626,7 +626,7 @@ function newGame() {
   seedGourdKing();   // 葫蘆猴王：躲在 BOSS 牆後面，核心醒了就撞牆出來（js/gourd-king.js）
   seedBananaEmperor();   // 金蕉大王：守在核心旁邊、大隻隊員＋兩隻金蕉王（js/banana-emperor.js）   // 絲瓜女王：核心吊在她頭上、農田長藤蔓、3 隻絲瓜小姐守著（js/loofah-queen.js）
   if (typeof arriveVitals === 'function' && !MAP_STORY) arriveVitals();   // 剛回應變中心：暴走的降回邊緣、重傷的住院（js/vitals.js）
-  if (!MAP_STORY) {     // 劇情地圖：只有溫特一個人，隊友和場景 NPC 都不會跟進來
+  if (!MAP_STORY && !(MAP && MAP.solo)) {     // 劇情地圖、地圖設定勾「🚶 只有溫特一個人」（MAP.solo，例如 F307 的月湖）：只有溫特一個人，隊友和場景 NPC 都不會跟進來
     spawnSentries();      // 三位哨兵開場就在基地（隨機位置）
     achieveOnSortie();   // 成就：同時帶著○○出勤
     spawnWanderers();     // 場景 NPC 只會在亮處自由走動
@@ -1131,7 +1131,9 @@ function frame(ts) {
   updateCamera();
   tutorialFrame(dt);   // 新手教學的動畫提示：畫面變暗、目標發光（暫停中也要跟著畫，js/tutorial.js）
   // 衣櫃／推薦穿搭開著也要停（以前只停住溫特，被換衣服的人會自己走掉）
-  if (!paused && !introOpen && G.running && !G.over && !dialogueState && !elevatorMenuOpen && !supplyShopOpen && !backpackOpen && !(typeof tpadOpen !== 'undefined' && tpadOpen) && !(typeof clawOpen !== 'undefined' && clawOpen) && !(typeof gachaOpen !== 'undefined' && gachaOpen) && !(typeof wardrobeOpen !== 'undefined' && wardrobeOpen) && !(typeof workshopOpen !== 'undefined' && workshopOpen) && !settingsOpen && !campPlanOpen && !campArmorOpen && !campSupplyOpen && !mapTransitioning && !frozen) {
+  // 戰場要不要動，跟上面「溫特要不要停」用同一份清單 menuOpen：新增會暫停的畫面時只要加在 menuOpen 那裡
+  // （2026-12-14 修正：以前這裡另外列了一份，漏了電腦桌面、怪物圖鑑、射擊練習，打開時遊戲時間照跑）
+  if (!menuOpen && G.running && !frozen) {
     // 遊戲邏輯出錯只記錄、不影響畫面：畫面照常畫，不會整片黑掉（畫面本身出錯才由 recoverFrame 重設畫布）
     if (cinema) { try { bossCinemaTick(sdt); } catch (err) { reportFrameError(err, 'BOSS 出場演出'); } }   // BOSS 出場演出：只有出場動畫和特效在動，戰場其他東西、作戰計時都停住（js/boss-cinema.js）
     else {
@@ -1297,6 +1299,7 @@ function update(dt) {
         if (soothed.length) {
           if (usedSP) spendGuideSP(t);
           if (usedMedkit && typeof guideUse === 'function') guideUse(t, 'firstaid');
+          if (typeof battleStatAdd === 'function') { if (usedSP) battleStatAdd(t.type, 'soothe'); if (usedMedkit) battleStatAdd(t.type, 'heal'); }   // 戰績：疏導、補血各一次（js/tpad-battle-log.js）
           t.auraCd = AURA_CD;
           spawnSootheCast(t, sc, spec.aura.r * CELL);   // 疏導表演：法陣、光波
           t.soothingT = SOOTHE_CHANNEL; t.gunSwing = null; t.gunT = 0; t.dir = 'front'; t.moving = false;   // 停下來閉眼疏導
@@ -1408,11 +1411,12 @@ function update(dt) {
         // 屬性相剋：火系角色打水系怪物 −20%（data/balance.js 的 ELEMENT_RULES；範圍波及、燃燒也一樣）
         const elemMul = e => elementDamageMul(spec, e);
         target.hp -= atkDmg * elemMul(target);
+        if (typeof battleMarkHit === 'function' && G.enemies.includes(target)) battleMarkHit(target, t.type);   // 戰績：最後打中的人（js/tpad-battle-log.js）
         if (spec.ability === '火焰' && typeof addFlameMark === 'function') addFlameMark(impactPoint.x, impactPoint.y, (atkSplash || 0) * CELL);   // 希奧妮：打中的地方短暫算有火（絲瓜藤怕火，js/oil-barrels.js）
         onSentryHitOil(t, target, atkDmg, impactPoint, (atkSplash || 0) * CELL);
         sentryHitOre(t, impactPoint, (atkSplash || 0) * CELL);   // 路德：拳頭剛好波及礦物（js/ore.js）   // 安柏／希奧妮：不小心波及附近的油桶、油汙
         const affected = target.maxhp && G.enemies.includes(target) ? [target] : [];
-        if (atkSplash > 0) for (const e of G.enemies) if (e !== target && !e.dead && sameFloor(e, target) && Math.hypot(e.x - target.x, e.y - target.y) <= atkSplash * CELL && hasLineOfSight(target.x, target.y, e.x, e.y)) { e.hp -= atkDmg * .6 * elemMul(e); affected.push(e); }
+        if (atkSplash > 0) for (const e of G.enemies) if (e !== target && !e.dead && sameFloor(e, target) && Math.hypot(e.x - target.x, e.y - target.y) <= atkSplash * CELL && hasLineOfSight(target.x, target.y, e.x, e.y)) { e.hp -= atkDmg * .6 * elemMul(e); if (typeof battleMarkHit === 'function') battleMarkHit(e, t.type); affected.push(e); }
         for (const e of affected) {
           if (spec.ability === '火焰' || spec.ability === '雷電') {   // 記下屬性傷害（魚頭君抗火、怕電；js/fish-head.js）
             const amt = (e === target ? atkDmg : atkDmg * .6) * elemMul(e);
@@ -1616,27 +1620,57 @@ function systemNotice(text, warning = false) {
   while (list.children.length > 3) list.lastElementChild.remove();
   setTimeout(() => { item.classList.add('leaving'); setTimeout(() => item.remove(), 300); }, 4800);
 }
+// 營地附近有幾隻怪物、裡面有沒有菁英：正在打營地建築的，加上離營地 CAMP_ATTACK_NEAR 格以內的都算
+// 回傳 { n: 幾隻, elite: 有沒有菁英／BOSS, x, y: 營地中心（像素） }；營地全倒了回傳 null
+// 小地圖（js/tpad-map.js 的 tmapMiniUpdate）和下面的提醒都用這一份
+const CAMP_ATTACK_NEAR = 4;
+function campAttackInfo() {
+  const bases = (G && G.obstacles || []).filter(o => o.isBase && o.hp > 0);
+  if (!bases.length) return null;
+  const spots = bases.map(o => ({ x: OX + (o.c + (o.w || 1) / 2) * CELL, y: OY + (o.r + (o.h || 1) / 2) * CELL, R: (Math.max(o.w || 1, o.h || 1) / 2 + CAMP_ATTACK_NEAR) * CELL }));
+  let n = 0, elite = false;
+  for (const e of G.enemies || []) {
+    if (!(e.hp > 0) || e.dummy || e.practice) continue;
+    const near = (e.attackingObstacle && e.attackingObstacle.isBase) || spots.some(b => Math.hypot(e.x - b.x, e.y - b.y) <= b.R);
+    if (!near) continue;
+    n++;
+    if (e.eliteMob || e.raidLeader || (e.type === 'slime' && e.variant === 'giant') || (typeof isDifficultyBoss === 'function' && isDifficultyBoss(e))) elite = true;
+  }
+  return { n, elite, x: spots[0].x, y: spots[0].y };
+}
+// 營地被打時的提醒文字：有菁英和只有小怪分開寫，讓玩家一看就知道要不要回去
+function campAttackText(info, short) {
+  const n = info && info.n || 0, cnt = n ? '（' + n + ' 隻）' : '';
+  if (info && info.elite) return short ? '菁英攻擊營地' + cnt : '⚠ 菁英異質體攻擊營地！' + cnt;
+  return short ? '營地遭受攻擊' + cnt : '營地遭受攻擊！' + cnt;
+}
 function warnCampAttack() {
-  const now = performance.now();
-  if (now - G.campWarningAt < 10000) return;
+  const now = performance.now(), info = campAttackInfo();
+  // 10 秒最多提醒一次；但原本只有小怪、這次出現菁英時，馬上再提醒一次
+  const eliteNew = info && info.elite && !(G.campAttack && G.campAttack.elite && now - G.campWarningAt < 10000);
+  if (now - G.campWarningAt < 10000 && !eliteNew) return;
   G.campWarningAt = now;
-  systemNotice('營地遭受攻擊', true);
-  G.campBanner = { at: now };   // 畫面中上方也跳一條小橫幅（跟水位提醒同一種，畫的地方在下面 drawCampAttackBanner）
+  G.campAttack = Object.assign({ at: now }, info || { n: 0, elite: false });   // 小地圖用：最近一次營地被打
+  systemNotice(campAttackText(info, true), true);
+  G.campBanner = { at: now, text: campAttackText(info), elite: !!(info && info.elite) };   // 畫面中上方也跳一條小橫幅（跟水位提醒同一種，畫的地方在下面 drawCampAttackBanner）
   sfx('campWarning');
 }
-// 營地遭受攻擊的小橫幅：text＝文字、stay＝停幾秒後淡出、y＝在畫面高度的哪裡（.2＝從上面算 20%，跟水位提醒同一個位置）
-//   color＝紅色版（band＝底色、edge＝上下細線、text＝字，R,G,B 寫法）
-const CAMP_ATTACK_BANNER = { text: '營地遭受攻擊！', stay: 2.5, y: .2, color: { band: '70,6,10', edge: '255,110,110', text: '#ffd4d4' } };
+// 營地遭受攻擊的小橫幅：text＝沒算到隻數時的文字、stay＝停幾秒後淡出、y＝在畫面高度的哪裡（.2＝從上面算 20%，跟水位提醒同一個位置）
+//   color＝紅色版、eliteColor＝有菁英時的顏色（更紅更亮）（band＝底色、edge＝上下細線、text＝字，R,G,B 寫法）
+const CAMP_ATTACK_BANNER = { text: '營地遭受攻擊！', stay: 2.5, eliteStay: 4, y: .2,
+  color: { band: '70,6,10', edge: '255,110,110', text: '#ffd4d4' },
+  eliteColor: { band: '120,0,8', edge: '255,60,40', text: '#fff0a8' } };
 function drawCampAttackBanner(ctx, cv) {   // js/render.js 在水位提醒之後呼叫
   const b = G && !G.over ? G.campBanner : null; if (!b) return;
-  const t = (performance.now() - b.at) / 1000, out = t > CAMP_ATTACK_BANNER.stay ? t - CAMP_ATTACK_BANNER.stay : 0;
+  const stay = b.elite ? CAMP_ATTACK_BANNER.eliteStay : CAMP_ATTACK_BANNER.stay;
+  const t = (performance.now() - b.at) / 1000, out = t > stay ? t - stay : 0;
   if (out > .35) { G.campBanner = null; return; }
-  drawSmallBanner(ctx, cv, CAMP_ATTACK_BANNER.text, t, out, CAMP_ATTACK_BANNER.y, CAMP_ATTACK_BANNER.color);   // js/pool-tide.js
+  drawSmallBanner(ctx, cv, b.text || CAMP_ATTACK_BANNER.text, t, out, CAMP_ATTACK_BANNER.y, b.elite ? CAMP_ATTACK_BANNER.eliteColor : CAMP_ATTACK_BANNER.color);   // js/pool-tide.js
 }
 
 // ---- HUD / 狀態畫面 ----
 function updateHUD() {
-  document.getElementById('npcArrangeToolbar').classList.toggle('hidden', !MAP_SAFE || MAP_STORY);
+  document.getElementById('npcArrangeToolbar').classList.toggle('hidden', !MAP_SAFE || MAP_STORY || !ON_DEV_PC);   // 「移動 NPC」是製作用的：GitHub 線上版（玩家玩的）不出現（js/config.js 的 ON_DEV_PC）
   // 下方資訊條（HP／SP、補給、背包、經費、碎片）安全區域也顯示；只有「建築」按鈕在安全區收起來
   const hud = document.getElementById('hud');
   if (hud) hud.classList.remove('hidden');
@@ -1678,7 +1712,7 @@ function updateHUD() {
 }
 const overlay = document.getElementById('overlay');
 const ovTitle = document.getElementById('ov-title'), ovText = document.getElementById('ov-text'), ovBtn = document.getElementById('ov-btn');
-function showOverlay(title, text, btn) { ovTitle.textContent = title; ovText.innerHTML = text; ovBtn.textContent = btn; overlay.classList.remove('hidden'); }
+function showOverlay(title, text, btn) { ovTitle.textContent = title; ovText.innerHTML = text; ovBtn.textContent = btn; overlay.classList.remove('hidden', 'title-screen'); }   // title-screen＝封面樣式，只有 showTitleScreen 會加回去
 function hideOverlay() { overlay.classList.add('hidden'); }
 function showStart() {
   if (StoryScene.active()) { const sc = StoryScene.config() || {}; showOverlay(sc.title || MAP.name, (sc.subtitle ? sc.subtitle + '。<br>' : '') + '按 <b>Space／Enter</b> 或點擊畫面推進對話。', '觀看回憶'); return; }
@@ -1692,9 +1726,10 @@ function showStart() {
 }
 // 開頁面時的標題畫面（緊急簡報）：不管上次停在哪張地圖（js/resume-map.js），開頁面都先看到這個
 function showTitleScreen() {
-  showOverlay('台北地下災害應變中心 · 塔防原型',
-    '後室<b>一片漆黑</b>——只有營地和你身上的燈是亮的。<br><b>哨兵已在基地待命</b>：點擊哨兵可下指令（巡邏／指派位置／疏導）。<br>異質體會成群出現在<b>不同的黑暗角落</b>並四處遊蕩；進入感知範圍後會優先追擊哨兵，若被建築擋住就會先破壞建築。<br>放置<b>探照燈</b>與防禦設施控制戰場，在哨兵<b>暴走</b>前記得<b>疏導</b>。破壞所有異質核心並清除異質體即可控制 Y 區。<br>戰鬥中按 <b>P</b> 可以暫停。',
-    '開始防禦');
+  // 開始畫面＝遊戲封面（背景 images/遊戲封面/game-bg.png ＋ 左上 LOGO，樣式在 css/style.css 的 #overlay.title-screen）
+  // 下面的標題和說明文字在封面樣式裡不顯示，留著是因為其他畫面（結算、安全區域）共用同一個框
+  showOverlay('台北地下災害應變中心', '', '開始防禦');
+  overlay.classList.add('title-screen');
 }
 function winOverlay() { if (missionWinOverlay()) { if (typeof appendBattleResult === 'function') appendBattleResult(); return; } showOverlay('✅ Y 區已控制', '所有異質核心與殘存異質體已清除！異質結晶已儲存，可用於哨兵培養。', '再玩一次'); if (typeof appendBattleResult === 'function') appendBattleResult(); }
 // 失敗原因 → 標題與提示（player＝部隊長倒下、base＝地圖上的營地物件被摧毀）

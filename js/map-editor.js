@@ -515,7 +515,8 @@ function fixMap(m) {
   delete m.entrances;   // 舊的波次入口：已經不用了
   m.camp = m.camp || [];
   m.coreSpots = Array.isArray(m.coreSpots) ? [...new Set(m.coreSpots)] : [];
-  if (Array.isArray(m.fogTrees) && m.fogTrees.length) m.fogTrees = [...new Set(m.fogTrees)]; else delete m.fogTrees;   // 🌲 霧樹：['欄,列'…]（js/fog.js）
+  if (Array.isArray(m.fogTrees) && m.fogTrees.length) m.fogTrees = [...new Set(m.fogTrees)]; else delete m.fogTrees;
+  if (Array.isArray(m.fogArea) && m.fogArea.length) m.fogArea = [...new Set(m.fogArea)]; else delete m.fogArea;   // 🌫️ 起霧範圍：['欄,列'…]，有畫＝只有這一區起霧（js/fog.js）   // 🌲 霧樹：['欄,列'…]（js/fog.js）
   if (Array.isArray(m.vines) && m.vines.length) m.vines = [...new Set(m.vines)]; else delete m.vines;   // 🌿 垂吊藤蔓：['欄,列'…]（js/vines.js）
   if (Array.isArray(m.vinesHang) && m.vinesHang.length) m.vinesHang = [...new Set(m.vinesHang)]; else delete m.vinesHang;
   if (Array.isArray(m.vinesFerry)) m.vinesFerry = m.vinesFerry.filter(f => f && typeof f.at === 'string' && typeof f.to === 'string');   // 🌿➡ 傳送藤蔓：[{ at: '欄,列', to: '落點欄,列' }]（js/vines.js）
@@ -1423,6 +1424,15 @@ function dragNudgeTo() {
   for (const [k, o] of d.deep || []) setDeepOffset(m, k, [clamp(o[0] + dx), clamp(o[1] + dy)]);   // 🛟 深水區
   draw(); setStatus(solidNudgeStatus(m), '#ffd479');
 }
+// 🌫️ 起霧範圍：選了這個工具才畫出淡白色格子（遊戲裡邊緣會慢慢散開、隨機凹凸，不會像格子這麼整齊）
+function drawFogAreaMarks(m) {
+  const list = m.fogArea || [];
+  if (brush.mode !== 'fogarea' && brush.mode !== 'fogtree') return;
+  ctx.fillStyle = 'rgba(225,235,230,.32)';
+  for (const k of list) { const [c, r] = k.split(',').map(Number); ctx.fillRect(OX + c * CELL, OY + r * CELL, CELL, CELL); }
+  ctx.fillStyle = '#e6efe9'; ctx.font = '13px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('🌫️ 起霧範圍 ' + list.length + ' 格' + (list.length ? '（只有這一區起霧' + (m.fog ? '' : '，沒選濃度＝薄霧') + '）' : '（沒畫＝' + (m.fog ? '整張地圖起霧' : '不起霧') + '）'), OX + 6, OY + 70);
+}
 // 🌲 霧樹：樹的位置＋（選了霧樹工具時）每棵樹負責的區域
 const FOG_ZONE_COLORS = ['#c08bff', '#6fd6ff', '#ffd36b', '#7cf0a0', '#ff8fb1', '#ffa45c', '#9fa8ff', '#e6f07a'];
 function drawFogTreeMarks(m) {
@@ -1725,6 +1735,7 @@ function draw() {
     }
   }
   drawFogTreeMarks(m);
+  drawFogAreaMarks(m);
   drawVineMarks(m);
   drawLeafPileMarks(m);
   drawBossDropMarks(m);
@@ -1959,7 +1970,8 @@ function pickAt(m, c, r) {
 
 // ================= 畫格子（依目前畫筆）=================
 let deckPaintAdd = true;   // 2樓碰撞、深水區這類「再畫一次＝擦掉」的筆刷：這一筆是畫上還是擦掉
-let spawnPaintAdd = true;   // 怪物出生區筆刷：這一筆是畫上還是擦掉
+let spawnPaintAdd = true;
+let fogAreaPaintAdd = true;   // 🌫️ 起霧範圍筆刷：這一筆是畫上還是擦掉   // 怪物出生區筆刷：這一筆是畫上還是擦掉
 // 這一格在哪個基地（臨時基地）上：回傳 { s, t, dc, dr }（dc、dr＝在基地圖裡的第幾格）；沒有＝null
 function baseAtCell(m, c, r) {
   for (let i = m.stamps.length - 1; i >= 0; i--) {
@@ -2119,6 +2131,11 @@ function paintCell(c, r, isDown, additiveSelect = false) {
     if (spawnPaintAdd && (m.solid.includes(key) || m.breakable.includes(key))) return;   // 牆、可破壞格不能生怪
     if (spawnPaintAdd) { if (!m.spawnZone.includes(key)) m.spawnZone.push(key); }
     else removeFrom(m.spawnZone, key);
+  } else if (brush.mode === 'fogarea') {   // 🌫️ 起霧範圍：按住拖曳畫格子；從已經畫的格子開始拖＝擦掉
+    const list = m.fogArea || (m.fogArea = []);
+    if (isDown) fogAreaPaintAdd = !list.includes(key);
+    if (fogAreaPaintAdd) { if (!list.includes(key)) list.push(key); } else removeFrom(list, key);
+    if (!list.length) delete m.fogArea;
   } else if (brush.mode === 'core') {
     if (!isDown) return;
     if (!m.coreSpots.includes(key) && (m.solid.includes(key) || m.breakable.includes(key))) {
@@ -4412,6 +4429,9 @@ function loadRules() {
   const noCoresField = document.getElementById('f_noCores'), maxEnemiesField = document.getElementById('f_maxEnemies');   // 不放核心、怪物上限（js/anomalous-core.js 的 updateCorelessSpawns／mapMaxEnemies）
   if (noCoresField) noCoresField.checked = !!m.noCores;
   if (maxEnemiesField) maxEnemiesField.value = m.maxEnemies > 0 ? m.maxEnemies : '';
+  for (const [id, key] of [['f_noRespawn', 'noRespawn'], ['f_noDark', 'noDark'], ['f_solo', 'solo'], ['f_lampsFollowDoors', 'lampsFollowDoors']]) {   // 打完不再補、不要黑幕、只有溫特一個人、房間的燈等門解開才亮
+    const el = document.getElementById(id); if (el) el.checked = !!m[key];
+  }
   fillAmbientField(m);
   const wetField = document.getElementById('f_wetFloor'), wetRangeField = document.getElementById('f_wetRange');   // 💦 濕地板（js/wet-floor.js）：沒設定過的地圖顯示預設
   if (wetField) wetField.checked = typeof wetFloorOn === 'function' ? wetFloorOn(m) : !!m.wetFloor;
@@ -4456,6 +4476,7 @@ function shiftMapContent(m, dc, dr) {
   ['solid', 'breakable', 'camp', 'coreSpots', 'spawnZone'].forEach(key => { m[key] = (m[key] || []).map(shiftKey); });
   if (m.crackSolid) m.crackSolid = m.crackSolid.map(shiftKey);   // 🪨 裂開後擋路
   if (m.fogTrees) m.fogTrees = m.fogTrees.map(shiftKey);
+  if (m.fogArea) m.fogArea = m.fogArea.map(shiftKey);
   if (m.vines) m.vines = m.vines.map(shiftKey);
   if (m.vinesHang) m.vinesHang = m.vinesHang.map(shiftKey);
   if (m.vinesFerry) m.vinesFerry = m.vinesFerry.map(f => ({ ...f, at: shiftKey(f.at), to: shiftKey(f.to) }));
@@ -4503,6 +4524,7 @@ function dropOutsideContent(m) {
   });
   removed += before - m.stamps.length;
   if (m.fogTrees) { const n = m.fogTrees.length; m.fogTrees = m.fogTrees.filter(insideKey); removed += n - m.fogTrees.length; if (!m.fogTrees.length) delete m.fogTrees; }
+  if (m.fogArea) { m.fogArea = m.fogArea.filter(insideKey); if (!m.fogArea.length) delete m.fogArea; }
   if (m.vines) { const n = m.vines.length; m.vines = m.vines.filter(insideKey); removed += n - m.vines.length; if (!m.vines.length) delete m.vines; }
   if (m.vinesHang) { const n = m.vinesHang.length; m.vinesHang = m.vinesHang.filter(insideKey); removed += n - m.vinesHang.length; if (!m.vinesHang.length) delete m.vinesHang; }
   if (m.vinesFerry) { const n = m.vinesFerry.length; m.vinesFerry = m.vinesFerry.filter(f => insideKey(f.at) && insideKey(f.to)); removed += n - m.vinesFerry.length; if (!m.vinesFerry.length) delete m.vinesFerry; }
@@ -4678,6 +4700,10 @@ function bindMapFlag(id, key, onText, offText) {
 bindMapFlag('f_gun', 'gun', '這張劇情地圖溫特可以開槍（要有勾「🎬 劇情地圖」）', '這張劇情地圖不能開槍');
 bindMapFlag('f_miasma', 'miasma', '這張地圖整張會飄黑霧', '這張地圖不飄黑霧了');
 bindMapFlag('f_noCores', 'noCores', '這張地圖不放異質核心：怪物照「場上怪物上限」慢慢冒（上限空白＝沒有怪物）', '這張地圖照常放異質核心');
+bindMapFlag('f_noRespawn', 'noRespawn', '這張地圖的怪物打完就不再補：總共只有「場上怪物上限」那麼多隻', '這張地圖的怪物打掉會再補');
+bindMapFlag('f_noDark', 'noDark', '這張地圖不要黑幕：整張都是亮的', '這張地圖照常有黑幕');
+bindMapFlag('f_lampsFollowDoors', 'lampsFollowDoors', '這張地圖房間裡的燈要等下面的記憶之門解開才亮', '這張地圖的燈照常一直亮');
+bindMapFlag('f_solo', 'solo', '這張地圖只有溫特一個人：隊員、球球、場景 NPC 都不會跟進來', '這張地圖隊員照常跟進來');
 document.getElementById('f_maxEnemies')?.addEventListener('change', e => {
   const v = Math.max(0, Math.min(99, Math.floor(Number(e.target.value) || 0)));
   pushUndo(); if (v > 0) curMap().maxEnemies = v; else delete curMap().maxEnemies; saveMaps();

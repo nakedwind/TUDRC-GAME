@@ -21,6 +21,8 @@ if (PREVIEW) {                 // 從地圖編輯器來的預覽：直接進場�
   }
   begin();
 } else if (StoryScene.active()) showStart(); else showTitleScreen();
+// 程式都讀完了：拿掉開頁面時的「載入中…」狀態，按鈕才會出現（塔防原型.html 的 #overlay class="booting"）
+document.getElementById('overlay').classList.remove('booting');
 requestAnimationFrame(loop);
 
 // 新手區開場的黑幕（js/tutorial.js）：要在上面換到上次玩到的地圖之後才判斷得出「是不是在新手區」，所以放在開機之後

@@ -980,6 +980,10 @@ function updateSentry(t, dt) {
   if (typeof poolFallAllyCheck === 'function') poolFallAllyCheck(t, dt, x0, y0);   // 走在水邊：有機會失足掉進深水（js/pool-fall.js）
 }
 function updateSentryMain(t, dt) {
+  // 記住「前往指令」的目的地（返回基地巡邏、指派位置、召喚…）：被藤蔓丟下來、衝去保護部隊長、嚮導躲怪之類會把要走去的地方清掉，
+  // 清掉之後靠這個接著走，不會忘了指令、在半路就地開始巡邏（2026-12-13）
+  if (t.mode !== 'goto') t.gotoGoal = null;
+  else if (t.target) t.gotoGoal = { x: t.target.x, y: t.target.y };   // 換了新目的地也跟著更新
   t.followDark = false;   // 這一幀要不要穿過黑暗：跟著溫特、照顧人、撿地上的東西時才打開（moveSentryWithPath 看這個）
   if (t.hp <= 0) { t.target = null; t.moving = false; if (!(t.say && t.say.hurt)) t.say = null; return; }   // 失去戰鬥能力：頭上的泡泡也收掉（倒下時喊的那句留著，js/mate-hurt-talk.js）
   if (t.eatenBy || t.rkHeld) { t.target = null; t.moving = false; return; }   // rkHeld：被老鼠王的手抓住（js/rat-king.js）   // 卡在虱目魚小子嘴裡（js/milkfish-kid.js）
@@ -1193,6 +1197,7 @@ function updateSentryMain(t, dt) {
     }
   }
   if (t.waitT > 0) { t.waitT -= dt; return; }
+  if (!t.target && t.mode === 'goto' && t.gotoGoal) { t.target = t.gotoGoal; return; }   // 前往途中目的地被清掉：接著往原本的目的地走（不要隨便挑一點就開始巡邏）
   if (!t.target) {
     if (MAP_SAFE && trySeatActor(t)) return;          // 安全區：路過椅子／床有機率去坐
     const anchor = companion ? companion.anchor : (t.mode === 'hold' && t.anchor ? t.anchor : t);
@@ -1481,6 +1486,7 @@ function finishSoothe(t) {
   const cost = SOOTHE.cost;
   if (G.guide < cost) { sfx('error'); sentryStatus(t, '嚮導能量不足', '#ff8f8f', true); return; }
   G.guide -= cost;
+  if (typeof battleStatAdd === 'function') battleStatAdd(PLAYER_CHARACTER, 'soothe');   // 戰績：疏導一次（js/tpad-battle-log.js）
   const amount = Math.round(SOOTHE.heal * careStyle().amount);   // 溫特：降比較多；艾德林：降比較少但身邊的哨兵一起（data/balance.js 的 CARE_STYLE）
   const list = typeof careTargets === 'function' ? careTargets(t, o => !TYPES[o.type].guide && ((o.taint || 0) > 0 || o.berserk), false, SOOTHE.area) : [t];   // 範圍疏導：溫特身邊 SOOTHE.area 格內的哨兵一起（點的那位一定算）
   for (const o of list) {

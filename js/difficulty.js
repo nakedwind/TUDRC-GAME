@@ -1,5 +1,5 @@
 // ============================================================
-//  三段難度：開新遊戲時的選難度畫面、簡單難度的原地復活、設定選單顯示／切換目前難度
+//  四段難度（寶寶／簡單／普通／困難）：開新遊戲時的選難度畫面、寶寶和簡單難度的原地復活、設定選單顯示／切換目前難度
 //  ・數值（每段難度的倍率）在 data/monsters.js 的 DIFFICULTY_SETTINGS_DEFAULT，「怪物編輯器 → 🎚️ 難度」調
 //  ・讀數值、玩家選了哪一段：js/monster-data.js 的 difficultyValue／currentDifficultyId
 //  ・選好的難度怎麼存進新遊戲：js/new-game.js（開新遊戲時呼叫這裡的 pickDifficulty）
@@ -15,22 +15,22 @@ function pickDifficulty(text, onPick) {
   wrap.className = 'difficulty-pick';
   const card = document.createElement('div');
   card.className = 'difficulty-card'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-labelledby', 'difficultyPickTitle');
-  const title = document.createElement('h2'); title.id = 'difficultyPickTitle'; title.textContent = '選擇難度';
+  const title = document.createElement('h2'); title.id = 'difficultyPickTitle'; title.textContent = (typeof difficultyText === 'function' ? difficultyText('title') : '選擇難度');
   const info = document.createElement('p'); info.className = 'difficulty-info'; info.textContent = text;
   const list = document.createElement('div'); list.className = 'difficulty-options';
   const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey, true); };
   const onKey = ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); close(); } };
   for (const level of DIFFICULTY_LEVELS) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'difficulty-option difficulty-' + level.id;
-    const icon = document.createElement('span'); icon.className = 'difficulty-icon'; icon.textContent = level.icon; icon.setAttribute('aria-hidden', 'true');
+    const icon = document.createElement('img'); icon.className = 'difficulty-icon'; icon.src = 'images/ui/difficulty/' + level.id + '.png'; icon.alt = ''; icon.setAttribute('aria-hidden', 'true');
     const name = document.createElement('strong'); name.textContent = level.name;
     const desc = document.createElement('small'); desc.textContent = level.desc;
     b.append(icon, name, desc);
     b.addEventListener('click', () => { close(); onPick(level.id); });
     list.append(b);
   }
-  const note = document.createElement('p'); note.className = 'difficulty-note'; note.textContent = '之後回到基地，可以在設定選單的「🎚️ 難度」分頁隨時換難度。';
-  const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'difficulty-cancel'; cancel.textContent = '取消';
+  const note = document.createElement('p'); note.className = 'difficulty-note'; note.textContent = (typeof difficultyText === 'function' ? difficultyText('note') : '之後回到基地，可以在設定選單的「🎚️ 難度」分頁隨時換難度。');   // 文字在怪物編輯器「🎚️ 難度 → 📝 畫面文字」改
+  const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'difficulty-cancel'; cancel.textContent = (typeof difficultyText === 'function' ? difficultyText('cancel') : '取消');
   cancel.addEventListener('click', close);
   card.append(title, info, list, note, cancel);
   wrap.append(card);
@@ -40,8 +40,16 @@ function pickDifficulty(text, onPick) {
   const normal = list.querySelector('.difficulty-normal'); if (normal) normal.focus();
 }
 window.pickDifficulty = pickDifficulty;
+// 怪物編輯器「👁️ 預覽選難度畫面」：網址帶 previewMonsters=1&difficultyPick=1 時，一打開就跳出選難度畫面（選了什麼都不會動存檔）
+try {
+  const q = new URLSearchParams(location.search);
+  if (q.get('previewMonsters') === '1' && q.get('difficultyPick') === '1') {
+    const t = k => difficultyText(k);
+    setTimeout(() => pickDifficulty(t('infoTitle') + t('infoReset'), () => {}), 300);
+  }
+} catch (_) {}
 
-// ---- 簡單難度：每一場第一次倒下原地站起來 ----
+// ---- 寶寶、簡單難度：每一場倒下時原地站起來（次數看難度設定的 revives）----
 // 次數、站起來回幾成血在難度設定的 revives／reviveHp；站起來後 DIFFICULTY_REVIVE_GRACE 秒內怪物的直接攻擊打不到（js/combat-feel.js 的受傷無敵）
 const DIFFICULTY_REVIVE_GRACE = 2;
 function difficultyTryRevive(cause) {
@@ -105,7 +113,7 @@ function renderDifficultySetting() {
   const now = currentDifficultyId(), why = difficultyChangeBlocked();
   for (const level of DIFFICULTY_LEVELS) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'difficulty-option difficulty-' + level.id;
-    const icon = document.createElement('span'); icon.className = 'difficulty-icon'; icon.textContent = level.icon; icon.setAttribute('aria-hidden', 'true');
+    const icon = document.createElement('img'); icon.className = 'difficulty-icon'; icon.src = 'images/ui/difficulty/' + level.id + '.png'; icon.alt = ''; icon.setAttribute('aria-hidden', 'true');
     const name = document.createElement('strong'); name.textContent = level.name;
     const desc = document.createElement('small'); desc.textContent = level.desc;
     b.append(icon, name, desc);

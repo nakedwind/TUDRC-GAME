@@ -60,6 +60,14 @@
   #difficultyTable td.what strong { display:block; color:#e8edf5 } #difficultyTable td.what small { color:#8ea3b8; font-size:12px; line-height:1.5 }
   #difficultyTable input { width:84px; padding:6px 7px }
   #difficultyTable input.changed { border-color:#e2b85c; background:#2a2414 }
+  #difficultyTextTable, #difficultyScreenTable { border-collapse:collapse; width:100%; font-size:13px; margin-top:6px }
+  #difficultyTextTable th { color:#9fb3c8; font-weight:600; text-align:left; padding:6px 8px; border-bottom:1px solid #3a4b60 }
+  #difficultyTextTable td, #difficultyScreenTable td { padding:6px 8px; border-bottom:1px solid #2b3a4a; vertical-align:top }
+  #difficultyScreenTable td.what { width:220px } #difficultyScreenTable td.what strong { display:block; color:#e8edf5 } #difficultyScreenTable td.what small { color:#8ea3b8; font-size:12px }
+  #difficultyTextTable input, #difficultyTextTable textarea, #difficultyScreenTable input, #difficultyScreenTable textarea { width:100%; box-sizing:border-box; padding:6px 7px; font:inherit }
+  #difficultyTextTable textarea, #difficultyScreenTable textarea { min-height:48px; resize:vertical }
+  #difficultyTextTable .icon-cell { width:64px } #difficultyTextTable .name-cell { width:120px }
+  #difficultyTextTable .changed, #difficultyScreenTable .changed { border-color:#e2b85c; background:#2a2414 }
   #eliteTable { border-collapse:collapse; width:100%; min-width:860px; font-size:13px }
   #eliteTable th { color:#9fb3c8; font-weight:600; text-align:left; padding:6px 6px 8px; border-bottom:1px solid #3a4b60; vertical-align:bottom }
   #eliteTable th small { display:block; color:#7f94a9; font-weight:400; font-size:11px; line-height:1.4; max-width:130px }
@@ -200,12 +208,22 @@
   <div class="page" data-page="difficulty" hidden>
   <section class="panel">
     <h2>🎚️ 難度</h2>
-    <p class="intro">玩家開新遊戲時選簡單、普通或困難，遊戲就用那一欄的倍率（1＝原本的數字，0.5＝一半，2＝兩倍）。黃框＝跟檔案裡的數字不一樣。
+    <p class="intro">玩家開新遊戲時選寶寶、簡單、普通或困難，遊戲就用那一欄的倍率（1＝原本的數字，0.5＝一半，2＝兩倍）。黃框＝跟檔案裡的數字不一樣。
       想試玩某一段難度：上方存檔列的「難度」選好再按「▶ 預覽遊戲」。</p>
     <div class="difficulty-wrap"><table id="difficultyTable">
       <thead><tr><th>項目</th></tr></thead>
       <tbody></tbody></table></div>
     <div class="difficulty-tools"><button id="difficultyReset">難度恢復檔案的數字</button></div>
+  </section>
+  <section class="panel">
+    <h2>📝 選難度畫面的文字</h2>
+    <p class="intro">開新遊戲時跳出來的選難度畫面，上面每一段字都在這裡改（設定選單的「🎚️ 難度」分頁、換難度的確認框也用同一份名稱和說明）。
+      黃框＝跟檔案裡的字不一樣；清空＝恢復檔案的字。改好按「👁️ 預覽選難度畫面」看實際的樣子，確定了再按上方「💾 存到專案」。</p>
+    <div class="difficulty-wrap"><table id="difficultyTextTable">
+      <thead><tr><th>難度</th><th>圖示</th><th>名稱</th><th>說明</th></tr></thead>
+      <tbody></tbody></table></div>
+    <div class="difficulty-wrap"><table id="difficultyScreenTable"><tbody></tbody></table></div>
+    <div class="difficulty-tools"><button id="difficultyPickPreview" class="primary">👁️ 預覽選難度畫面</button><button id="difficultyTextReset">文字恢復檔案的字</button></div>
   </section>
   </div>
   <!-- ⭐ 菁英體 -->

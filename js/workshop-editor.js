@@ -81,9 +81,9 @@ for (const o of [...OBSTACLES, ...DECORATIONS].filter(o => !DISABLED_BUILD_IDS.h
     devCost: d.shards | 0, devMoney: key => Number.isFinite(d.money) ? d.money : workshopMoney(key, 0, d.shards | 0, cfg), where: '物件編輯器（名稱、圖片、原本的 HP、建造經費）' });
 }
 // 建築升級的數值（%）、費用：原本的（data/balance.js 的 BUILD_UPGRADE）和編輯中的
-const BUILD_UP_ROWS = [['hp', '血量（原本 HP 的 %）'], ['dmg', '攻擊力（%）'], ['cook', '煮飯速度（%）']];
+const BUILD_UP_ROWS = [['hp', '血量（原本 HP 的 %）'], ['dmg', '攻擊力（%）'], ['cook', '煮飯速度（%）'], ['light', '亮度範圍（光圈大小 %）']];
 const buildUpBase = id => buildUpgradeData(id, { items: {} });
-const buildUpChanged = key => { const o = cfg.items[key] || {}; return ['hp', 'dmg', 'cook', 'cost'].some(k => Array.isArray(o[k]) && o[k].some(n => typeof n === 'number')) || ['about', 'aboutOwned'].some(k => typeof o[k] === 'string'); };   // 說明有改也算
+const buildUpChanged = key => { const o = cfg.items[key] || {}; return ['hp', 'dmg', 'cook', 'light', 'cost'].some(k => Array.isArray(o[k]) && o[k].some(n => typeof n === 'number')) || ['about', 'aboutOwned'].some(k => typeof o[k] === 'string'); };   // 說明有改也算
 // 隊員裝備：可以改。名稱、說明、圖片、數值、經費直接改 data/squad-gear.js（遊戲各處讀的就是這份）；圖片大小位移、碎片存在 data/workshop.js 的 items['sg:裝備id']
 const isSgear = key => /^sg:/.test(key || '');
 const sgOf = key => cfg.sgear.find(g => 'sg:' + g.id === key);
@@ -725,7 +725,7 @@ document.getElementById('itemForm').addEventListener('click', async e => {
     saveDraft(); renderList(); renderPreview(); return;
   }
   if (id === 'itemReset' && isExtra(selKey)) {   // 背包擴充、建築：只拿掉圖片大小和位移、建築的等級數值（說明欄的版面照舊）
-    const o = cfg.items[selKey] || {}; EXTRA_LOOK_KEYS.concat(['hp', 'dmg', 'cook', 'cost', 'about', 'aboutOwned']).forEach(k => delete o[k]);   // 建築的說明也改回原本的
+    const o = cfg.items[selKey] || {}; EXTRA_LOOK_KEYS.concat(['hp', 'dmg', 'cook', 'light', 'cost', 'about', 'aboutOwned']).forEach(k => delete o[k]);   // 建築的說明也改回原本的
     if (!Object.keys(o).length) delete cfg.items[selKey];
     saveDraft(); renderList(); renderItemForm(); renderPreview();
     setStatus('「' + itemView(selKey).name + '」已恢復初始設定'); return;

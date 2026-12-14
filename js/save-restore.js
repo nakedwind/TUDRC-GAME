@@ -10,7 +10,7 @@
 // ============================================================
 const SAVE_BACKUP_PREFIXES = ['tudrc', 'sentinel'];
 const SAVE_TOOLS_BUTTON = false;   // 設定存檔頁的「🛠 備份／找回進度」按鈕：2026-12-12 先拿掉，改成 true 就會再出現（只在自己的電腦上）
-const SAVE_TOOLS_ON = location.protocol === 'file:' || ['127.0.0.1', 'localhost', '[::1]', '::1'].includes(location.hostname);   // 只在自己的電腦上開放
+const SAVE_TOOLS_ON = typeof ON_DEV_PC !== 'undefined' ? ON_DEV_PC : location.protocol === 'file:' || ['127.0.0.1', 'localhost', '[::1]', '::1'].includes(location.hostname);   // 只在自己的電腦上開放（js/config.js 的 ON_DEV_PC）
 const saveBackupKeys = () => Object.keys(localStorage).filter(k => SAVE_BACKUP_PREFIXES.some(p => k.startsWith(p)));
 // 重新整理前：不要讓「關掉網頁前自動存檔」把剛寫進去的資料蓋掉
 function reloadWithoutAutosave() {

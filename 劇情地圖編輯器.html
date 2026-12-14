@@ -172,6 +172,9 @@
         <div class="field col"><small>這裡只用來整理<b>劇情地圖</b>；素材與編輯功能和其他地圖編輯器共用，地圖資料獨立存放，方便分類。</small></div>
         <div class="field col"><label><input id="f_safe" type="checkbox"> 安全場景（不生怪、不套黑幕）</label><small>取消勾選時，這張劇情地圖會沿用完整戰鬥規則。</small></div>
         <div class="field col"><label><input id="f_miasma" type="checkbox"> 🌑 整張地圖飄黑霧</label><small>畫面裡不時冒出一團團黑霧，慢慢往上飄再散掉（只是氣氛，不擋路、不扣血）。樣子跟劇情的黑霧一樣，多少在 js/map-miasma.js 的 MAP_MIASMA 調。</small></div>
+        <div class="field col"><label><input id="f_noDark" type="checkbox"> ☀️ 不要黑幕</label><small>戰鬥地圖照常會蓋黑幕（只有燈照到的地方看得見）；勾了整張地圖都是亮的。</small></div>
+        <div class="field col"><label><input id="f_solo" type="checkbox"> 🚶 只有溫特一個人</label><small>勾了：走進這張地圖時，隊員、球球、場景 NPC 都不會跟進來，只有溫特自己。</small></div>
+        <div class="field col"><label><input id="f_lampsFollowDoors" type="checkbox"> 💡 房間的燈要等門解開才亮</label><small>勾了：森林吊燈這類會亮的燈，正下方最近的記憶之門還鎖著時先不亮，用鑰匙解開那扇門燈就亮起來（例如時間混亂的房間：開了前一間的門，後面那間才亮）。燈下面沒有記憶之門的照常一直亮。</small></div>
         <div class="field col"><label><input id="f_npcs" type="checkbox"> 場景 NPC（克莉思、路德等人會走動並可對話）</label></div>
 
         <div class="subhead">地圖大小</div>
@@ -191,6 +194,7 @@
         <div class="subhead">異質核心</div>
         <div class="field col"><label><input id="f_noCores" type="checkbox"> 不放異質核心</label><small>勾了：這張地圖沒有核心（也不會打完就結算）。怪物改成照下面的「場上怪物上限」從暗處慢慢冒、打掉會再補；上限空白＝完全沒有怪物。</small></div>
         <div class="field"><label>場上怪物上限（空白＝照預設）</label><input id="f_maxEnemies" type="number" min="0" max="99" step="1" placeholder="預設"></div>
+        <div class="field col"><label><input id="f_noRespawn" type="checkbox"> 怪物打完不再補</label><small>要先勾「不放異質核心」。勾了：這張地圖總共只有「場上怪物上限」那麼多隻，打倒幾隻就少幾隻，離開再回來也不會補回來（開新遊戲才重來）。</small></div>
         <div class="field"><label>本局核心數量</label><input id="f_coreCount" type="number" min="1" max="20" step="1"></div>
         <div class="field"><small>先在地圖上標記候選點；每次進場會隨機抽取指定數量。</small></div>
         <!-- 這張地圖的異質體（怪物權重）：沒勾「安全場景」的劇情地圖（例如 F307 的月湖）會生怪，在這裡選種類 -->

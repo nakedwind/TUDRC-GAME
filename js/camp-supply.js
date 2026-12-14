@@ -387,6 +387,7 @@ let campSupplyOpen = false, campSupplyEl = null, campSupplyMode = 'supply';   //
 function openCampSupply(mode = 'supply') {
   if (campSupplyOpen || !G || G.over) return;
   campSupplyMode = mode; campBoxSel = null; campBoxPop = true;
+  if (typeof firstHintDone === 'function' && (mode === 'supply' || mode === 'ammo')) firstHintDone(mode === 'ammo' ? 'refill' : 'supply');   // 營地物資箱／彈藥箱的首次提示不再飄（js/first-hints.js）
   if (!campSupplyEl) {
     campSupplyEl = document.createElement('div'); campSupplyEl.id = 'campSupply'; campSupplyEl.className = 'hidden';
     campSupplyEl.addEventListener('click', e => {

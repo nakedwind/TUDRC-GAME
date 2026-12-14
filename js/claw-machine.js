@@ -18,13 +18,13 @@ const CW_TIER = {
   costume: { name: '服裝', tint: 'rgba(120,225,235,.38)', line: '#1d8f9f' },
   jackpot: { name: '大獎', tint: 'rgba(255,214,110,.5)', line: '#b97a12' },
 };
-const cw = { el: null, canvas: null, ctx: null, bg: null, spot: null, m: null, phase: 'idle', raf: 0, last: 0, acc: 0, prizes: [], imgs: {}, x: CW.AIM_MIN, vx: 0, rope: CW.ROPE_MIN, swing: 0, swingV: 0, open: 1, held: null, target: null, timer: 0, keysHeld: {}, btnDir: 0, hover: null, wins: [], pending: [], settle: 0, slipAt: 2, startRope: 0, startX: 0, reveal: null, motorAt: 0, ticked: 0, jitter: 0, flash: 0 };
+const cw = { el: null, canvas: null, ctx: null, bg: null, spot: null, m: null, phase: 'idle', raf: 0, last: 0, acc: 0, prizes: [], imgs: {}, x: CW.AIM_MIN, vx: 0, rope: CW.ROPE_MIN, swing: 0, swingV: 0, open: 1, held: null, target: null, timer: 0, keysHeld: {}, btnDir: 0, hover: null, wins: [], pending: [], settle: 0, slipAt: 2, startRope: 0, startX: 0, reveal: null, motorAt: 0, ticked: 0, jitter: 0, flash: 0, lit: 0, coinFlash: 0 };
 
 // N 服裝：不用寫在 prizes，扭蛋池裡的 N 配件都可以放
 const clawCostumePool = () => COSTUME_ACCESSORIES.filter(c => c.rarity === 'N' && c.gacha !== false && !c.char);
 const clawPrizeDef = id => CLAW_MACHINE.prizes.find(p => p.id === id) || (clawCostumePool().some(c => c.id === id) ? { id, costume: true, grip: CLAW_MACHINE.costumeGrip, tier: 'costume' } : null);
 function clawItemInfo(def) {   // 獎品要顯示的名字、圖、說明（服裝和物品的資料放在不同地方）
-  if (def.crystals) return { name: '異質碎片 ×' + def.crystals, image: 'images/碎片鑰匙/anomalous-shard.png', kind: '', desc: '一包異質碎片，可以蓋建築、轉扭蛋。' };
+  if (def.crystals) return { name: '異質碎片 ×' + def.crystals, image: 'images/碎片鑰匙/anomalous-shard.png', kind: '', desc: typeof shardDesc === 'function' ? shardDesc() : '' };   // 說明跟第一次撿到碎片時同一份（js/ore.js，背包編輯器可改）
   if (def.costume) {
     const it = costumeItem(def.id) || {}, slot = COSTUME_SLOTS.find(s => s.id === it.slot);
     return { name: it.name || def.id, image: it.slot ? costumeIconSrc(it) : '', kind: (slot ? slot.name : '配件') + '（服裝）', desc: '贏到之後到衣櫃就能換上，也能送給隊員。' };
@@ -183,6 +183,8 @@ function clawBuy(pack) {
   G.money -= cost; if (typeof updateHUD === 'function') updateHUD();
   cw.m.credits += plays; clawPersist();
   clawSound('clawCoin');
+  cw.coinFlash = 1;   // 投幣那一下機台閃一下，燈條、聚光燈打開
+  const card = cw.el.querySelector('.cw-card'); card.classList.remove('lit-up'); void card.offsetWidth; card.classList.add('lit-up'); clearTimeout(cw.litUpTimer); cw.litUpTimer = setTimeout(() => card.classList.remove('lit-up'), 600);   // 閃完就拿掉
   renderClaw();
   if (cw.phase === 'idle') clawStart();
 }
@@ -198,7 +200,8 @@ function clawStart() {
 function clawDrop() {
   if (cw.phase !== 'aim') return;
   cw.phase = 'descend'; cw.vx = 0; cw.btnDir = 0; clawStopMotor(); clawStickPose();
-  clawSound('clawDrop', .8, 'motor');
+  clawSound('clawDrop', .8, 'drop');
+  clawDuckMusic();   // 下爪音效播的時候，機台音樂先讓開
   clawSay('下爪……');
   renderClaw();
 }
@@ -290,12 +293,13 @@ function clawTick(dt) {
     if (cw.settle >= .32 && cw.target !== 'done') { cw.target = 'done'; clawTryGrab(); }
     if (cw.settle >= .62) { cw.target = null; cw.phase = 'lift'; clawSound('clawLift', .7, 'motor'); }
   } else if (cw.phase === 'lift') {
-    cw.rope = Math.max(CW.ROPE_MIN, cw.rope - 120 * dt);
+    const fast = cw.held ? 1 : c.emptyReturnSpeed || 1;   // 夾空（或半路掉了）：收爪快一點，不用乾等（data/claw-machine.js 的 emptyReturnSpeed）
+    cw.rope = Math.max(CW.ROPE_MIN, cw.rope - 120 * fast * dt);
     const span = Math.max(1, cw.startRope - CW.ROPE_MIN), prog = (1 - (cw.rope - CW.ROPE_MIN) / span) * .55;
     if (cw.held && prog >= cw.slipAt) { clawLetGo('clawSlip'); clawSay('啊！掉了！'); }
     if (cw.rope <= CW.ROPE_MIN) { cw.phase = 'carry'; cw.startX = cw.x; clawSound('clawMotor', .5, 'motor'); cw.motorAt = performance.now() + 3800; }
   } else if (cw.phase === 'carry') {
-    const dist = cw.x - CW.HOME_X, sp = Math.min(c.moveSpeed, 40 + dist * 3.2);
+    const dist = cw.x - CW.HOME_X, sp = Math.min(c.moveSpeed, 40 + dist * 3.2) * (cw.held ? 1 : c.emptyReturnSpeed || 1);   // 夾空：移回出口也快一點
     cw.vx = -sp; cw.x = Math.max(CW.HOME_X, cw.x - sp * dt);
     const span = Math.max(1, cw.startX - CW.HOME_X), prog = .55 + .45 * (1 - (cw.x - CW.HOME_X) / span);
     if (cw.held && prog >= cw.slipAt) { clawLetGo('clawSlip'); clawSay(cw.x < CW.CHUTE_X ? '掉進去了？！' : '差一點！'); }
@@ -321,7 +325,13 @@ function clawTick(dt) {
     const p = cw.held; p.x = tx + (Math.random() - .5) * sh; p.y = ty - p.r * .55 + (Math.random() - .5) * sh * .5; p.vx = p.vy = 0;
   }
   if (cw.flash > 0) cw.flash = Math.max(0, cw.flash - dt * 2);
+  // 機台燈光（聚光燈的亮度）：有次數或正在夾＝開，沒錢＝關（慢慢變，不要一下就跳）
+  const litTo = clawLitOn() ? 1 : 0;
+  cw.lit += Math.max(-dt * 1.5, Math.min(dt * 5, litTo - cw.lit));
+  if (cw.coinFlash > 0) cw.coinFlash = Math.max(0, cw.coinFlash - dt * 2.5);
 }
+// 機台現在是不是「醒著」：有剩次數、正在夾、或正在看夾到的獎品，燈條和聚光燈就開著；沒錢可夾時關掉（機台空了也算關）
+const clawLitOn = () => !!cw.m && (cw.phase !== 'idle' || !!cw.reveal || (cw.m.credits > 0 && !clawEmpty()));
 function clawJourney() {   // 夾起來之後走到哪了：0～.55 往上、.55～1 往出口
   if (cw.phase === 'lift') return (1 - (cw.rope - CW.ROPE_MIN) / Math.max(1, cw.startRope - CW.ROPE_MIN)) * .55;
   if (cw.phase === 'carry') return .55 + .45 * (1 - (cw.x - CW.HOME_X) / Math.max(1, cw.startX - CW.HOME_X));
@@ -411,6 +421,7 @@ function clawDraw(t) {
     g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.setLineDash([3, 8]); g.beginPath(); g.moveTo(cw.x + Math.sin(cw.swing) * 96, 96); g.lineTo(tx, CW.FLOOR); g.stroke(); g.setLineDash([]);
     g.fillStyle = 'rgba(20,24,70,.28)'; g.beginPath(); g.ellipse(tx, CW.FLOOR, 24, 5, 0, 0, 7); g.fill();
   }
+  clawDrawSpotlights(g, t);
   for (const p of cw.prizes) if (p !== cw.held) clawDrawPrize(g, p, t);
   if (cw.held) clawDrawPrize(g, cw.held, t);
   clawDrawClaw(g, t);
@@ -421,6 +432,25 @@ function clawDraw(t) {
   const k = CW.W / 400;   // 玻璃反光跟著機台寬度
   g.beginPath(); g.moveTo(236 * k, 0); g.lineTo(318 * k, 0); g.lineTo(90 * k, CW.H); g.lineTo(8 * k, CW.H); g.closePath(); g.fill();
   g.beginPath(); g.moveTo(336 * k, 0); g.lineTo(352 * k, 0); g.lineTo(124 * k, CW.H); g.lineTo(108 * k, CW.H); g.closePath(); g.fill();
+  if (cw.lit < 1) { g.fillStyle = 'rgba(0,0,0,' + (1 - cw.lit) * .1 + ')'; g.fillRect(0, 0, CW.W, CW.H); }   // 還沒投幣：機台內部稍微暗一點（10%），投幣後亮起來
+  if (cw.coinFlash > 0) { g.fillStyle = 'rgba(255,250,225,' + cw.coinFlash * .35 + ')'; g.fillRect(0, 0, CW.W, CW.H); }   // 投幣那一下閃一下
+}
+// 背景的聚光燈：投幣後兩道白光從上面打下來，上面最亮、往下漸漸透明，左右交錯掃來掃去；沒錢可夾時關掉
+function clawDrawSpotlights(g, t) {
+  if (cw.lit <= 0) return;
+  const left = CW.CHUTE_X + 20, span = CW.W - left, len = CW.FLOOR - CW.RAIL_Y;
+  g.save();
+  for (const b of [{ x: left + span * .3, phase: 0 }, { x: left + span * .7, phase: Math.PI }]) {
+    const ang = Math.sin(t * 1.1 + b.phase) * .42;   // 左右擺動，兩道剛好反方向（交錯）
+    const fx = b.x + Math.sin(ang) * len, half = 62;
+    const grad = g.createLinearGradient(b.x, CW.RAIL_Y, fx, CW.FLOOR);
+    grad.addColorStop(0, 'rgba(255,255,255,' + cw.lit + ')');
+    grad.addColorStop(.5, 'rgba(255,255,255,' + .6 * cw.lit + ')');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');   // 到地板完全透明
+    g.fillStyle = grad;
+    g.beginPath(); g.moveTo(b.x - 7, CW.RAIL_Y); g.lineTo(b.x + 7, CW.RAIL_Y); g.lineTo(fx + half, CW.FLOOR); g.lineTo(fx - half, CW.FLOOR); g.closePath(); g.fill();
+  }
+  g.restore();
 }
 
 // ---- 介面 ----
@@ -435,10 +465,10 @@ function buildClaw() {
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '夾娃娃機');
   el.innerHTML = '<section class="cw-card"><div class="cw-body"><div class="cw-cabinet"><header class="cw-marquee"><h2>NATURALWIND</h2>'
     + '<div class="cw-marquee-right"><span class="cw-money"><i>經費</i><b></b></span><button type="button" class="cw-close" aria-label="關閉（Esc）">×</button></div></header>'
-    + '<div class="cw-window"><canvas></canvas><div class="cw-tip hidden" role="tooltip"></div></div>'
+    + '<div class="cw-window"><canvas></canvas><i class="cw-strip top" aria-hidden="true"></i><i class="cw-strip bottom" aria-hidden="true"></i><div class="cw-tip hidden" role="tooltip"></div></div>'
     + '<div class="cw-deck"><div class="cw-led"><span class="cw-led-msg" role="status"></span>'
     + '<span class="cw-pity" title="連續 ' + c.pityPlays + ' 次沒拿到東西，下一爪碰到就夾得起來；拿到任何東西都會重新累積"><span class="cw-pity-top"><i>保夾</i><b class="cw-pity-count"></b></span><span class="cw-pity-bar">' + Array.from({ length: c.pityPlays }, () => '<i></i>').join('') + '</span></span>'
-    + '<span class="cw-led-num"><i>次數</i><b class="cw-credits"></b></span><span class="cw-led-num"><i>時間</i><b class="cw-time"></b></span></div>'
+    + '<span class="cw-led-num cw-credit-box"><i>次數</i><b class="cw-credits"></b></span><span class="cw-led-num"><i>時間</i><b class="cw-time"></b></span></div>'
     + '<div class="cw-controls"><div class="cw-move"><button type="button" class="cw-arrow" data-move="-1" aria-label="往左">◀</button><span class="cw-stick" aria-hidden="true"><i></i></span><button type="button" class="cw-arrow" data-move="1" aria-label="往右">▶</button></div>'
     + '<div class="cw-coins"><button type="button" data-buy="1"><span>投 1 次</span><b>$' + c.playCost + '</b></button>'
     + '<button type="button" data-buy="pack"><span>投 ' + c.packPlays + ' 次</span><b>$' + c.packCost + '</b><em>省 $' + (c.playCost * c.packPlays - c.packCost) + '</em></button></div>'
@@ -490,7 +520,11 @@ function clawRenderLed() {
   const empty = clawEmpty() && cw.phase === 'idle' && !cw.reveal;   // 全部夾完了：一直顯示這句
   msg.textContent = empty ? '機台空了，全部都被夾走了' + (cw.refund ? '（退回 $' + cw.refund + '）' : '') : cw.msg || '';
   msg.className = 'cw-led-msg ' + (empty ? 'warn' : cw.msgTone || '');
-  cw.el.querySelector('.cw-credits').textContent = cw.m ? cw.m.credits : 0;
+  const credits = cw.m ? cw.m.credits : 0, creditBox = cw.el.querySelector('.cw-credits');
+  creditBox.textContent = credits;
+  creditBox.parentElement.classList.toggle('has', credits > 0);   // 有次數：亮綠色、數字大一點
+  creditBox.parentElement.classList.toggle('zero', credits <= 0 && !clawEmpty());   // 0 次：暗紅色閃
+  cw.el.querySelector('.cw-card').classList.toggle('off', !clawLitOn());   // 沒錢可夾：燈條關掉（.off）
   const time = cw.el.querySelector('.cw-time'), aiming = cw.phase === 'aim', sec = Math.ceil(cw.timer);
   time.textContent = aiming ? sec : '--'; time.classList.toggle('low', aiming && sec <= 5);
 }
@@ -559,7 +593,9 @@ function clawMusicTick() {
   const it = SFX.list().find(x => x.name === 'clawMusic'), file = it && typeof it.file === 'string' ? it.file : null;
   if (!file) return;
   const full = SFX.enabled ? Math.min(1, (typeof MUSIC !== 'undefined' ? MUSIC.volume : .5) * .6 * (SFX.gainOf('clawMusic') ?? 1)) : 0;   // .6 和基地音樂一樣，不蓋過音效
-  const want = clawOpen ? full : full * CLAW_MACHINE.musicNearVolume * clawMusicNearness();
+  const ducked = performance.now() < (cw.duckUntil || 0);   // 下爪音效正在播：音樂讓開（淡出後暫停，之後從同一個地方接著播）
+  const idle = cw.phase === 'idle' && !cw.reveal;   // 還沒開始夾：音樂小聲一點（CLAW_MACHINE.musicIdleVolume）
+  const want = ducked ? 0 : clawOpen ? full * (idle ? CLAW_MACHINE.musicIdleVolume ?? 1 : 1) : full * CLAW_MACHINE.musicNearVolume * clawMusicNearness();
   if (!cw.music || cw.musicFile !== file) {
     if (!want) return;
     if (cw.music) cw.music.pause();
@@ -571,6 +607,17 @@ function clawMusicTick() {
   else if (want <= 0 && a.volume <= 0 && !a.paused) a.pause();   // 走遠了才停，下次從停下的地方接著播
 }
 setInterval(clawMusicTick, 100);
+// 下爪音效播放時：機台音樂淡出（停在原本的位置），音效播完再淡入、從剛剛停下的地方接著放
+function clawDropLength() {   // 下爪音效有幾秒（換音檔會重新量；還沒量好先當 1.5 秒）
+  const it = typeof SFX !== 'undefined' && SFX.list().find(x => x.name === 'clawDrop'), file = it && typeof it.file === 'string' ? it.file : null;
+  if (file && cw.dropLenFile !== file) {
+    cw.dropLenFile = file; cw.dropLen = 0;
+    const a = new Audio('Sound effects/' + file); a.preload = 'metadata';
+    a.addEventListener('loadedmetadata', () => { if (isFinite(a.duration)) cw.dropLen = a.duration; });
+  }
+  return cw.dropLen || 1.5;
+}
+function clawDuckMusic() { cw.duckUntil = performance.now() + clawDropLength() * 1000; }
 
 // ---- 取物口寄放：之前背包滿了拿不下的獎品（存在 clawSave.held＝{ 物品 id: 個數 }），打開機台時背包拿得下多少就拿多少 ----
 function clawClaimHeld() {
@@ -602,10 +649,12 @@ function openClawMachine(spot) {
   cw.el.classList.remove('hidden'); cw.el.querySelector('.cw-reveal').classList.add('hidden'); cw.el.querySelector('.cw-tip').classList.add('hidden');
   clawRefundIfEmpty();
   if (!clawClaimHeld()) clawSay(cw.m.credits > 0 ? '還有 ' + cw.m.credits + ' 次，按空白鍵開始' : '投幣開始，指著膠囊可以看獎品');   // 取物口有東西時先講取物口
+  cw.coinFlash = 0; cw.lit = clawLitOn() ? 1 : 0;   // 打開機台時燈光直接到位，不要從暗慢慢亮
   renderClaw();
   clawFitWindow();   // 要等視窗顯示、文字都填好才量得準大小
   clawFillMachine();
   SFX.play('vendingOpen', .8, 'claw-open');
+  clawDropLength();   // 先量好下爪音效多長，第一次下爪音樂就能剛好讓開
   cw.raf = requestAnimationFrame(clawLoop);
 }
 function closeClawMachine() {

@@ -197,6 +197,7 @@ function enemyNoticesSentry(e, t) {
 function aggroOnSentry(e, t) {
   if (!e || !t || e.dead || !G.enemies.includes(e) || !G.towers.includes(t)) return;
   e.sentryAggro = t; e.sentryAggroT = SENTRY_AGGRO_TIME;
+  if (typeof battleMarkHit === 'function') battleMarkHit(e, t.type);   // 隊員打中：戰績記在這位隊員（js/tpad-battle-log.js）
 }
 // 追擊並攻擊指定的哨兵：貼身就打、3 格內撲擊，否則尋路靠近（路上被建築擋住就先拆）
 function enemyChaseSentry(e, target, distance, moveDt, dt) {
@@ -515,6 +516,7 @@ function enemyWantsBase(e) {
   const p = mapSeekBaseChance();
   if (p >= 100) return true;
   if (p <= 0) return false;
+  if (G.bossFightNow) return false;   // 打 BOSS 的時候，閒晃的怪物先不去打營地（js/camp-raid.js 的 campRaidBossFight）
   if (e.seekBaseRoll === undefined) e.seekBaseRoll = Math.random() * 100 < p;
   return e.seekBaseRoll;
 }

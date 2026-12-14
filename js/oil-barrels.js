@@ -338,7 +338,7 @@ function updateOil(dt) {
     if (t.hp <= 0) continue;
     if (typeof sentryFireTrait === 'function' && sentryFireTrait(t) === 'immune') continue;   // 希奧妮不怕火
     const d = fireTick(t); if (!d) continue;
-    const def = Math.max(0, Math.min(.75, TYPES[t.type]?.defense || 0)), hurt = d * (1 - def);
+    const def = Math.max(0, Math.min(.75, TYPES[t.type]?.defense || 0)), hurt = d * (1 - def) * (typeof difficultyHazardMul === 'function' ? difficultyHazardMul() : 1);   // × 難度的「火燒、摔傷」
     t.hp = Math.max(0, t.hp - hurt); t.hitT = Math.max(t.hitT || 0, .2); t.hitColor = '#ff8a3a';
     flashDmg('-' + Math.round(hurt), t.x, t.y - 30, '#ff9a3c');
     if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '被火燒傷'); }
@@ -347,7 +347,7 @@ function updateOil(dt) {
   if (p && p.hp > 0) {
     const d = fireTick(p);
     if (d) {
-      const hurt = (typeof equipPlayerDamage === 'function' ? equipPlayerDamage(d) : d) * (typeof equipFireMul === 'function' ? equipFireMul() : 1);   // 防火鞋（js/equipment.js）
+      const hurt = (typeof equipPlayerDamage === 'function' ? equipPlayerDamage(d) : d) * (typeof equipFireMul === 'function' ? equipFireMul() : 1) * (typeof difficultyHazardMul === 'function' ? difficultyHazardMul() : 1);   // 防火鞋（js/equipment.js）；× 難度的「火燒、摔傷」
       p.hp = Math.max(0, p.hp - hurt); p.hitT = Math.max(p.hitT || 0, .3); G.damageVignetteT = Math.max(G.damageVignetteT || 0, .35);
       if (typeof playPlayerHit === 'function') playPlayerHit(.55);   // 站在火裡被燙：每燙一次小聲響一下
       flashDmg('-' + Math.round(hurt), p.x, p.y - 46, '#ff9a3c');

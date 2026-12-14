@@ -9,7 +9,7 @@ function status(text, error = false) {
 }
 let slimeCfg = slimeSettings(true);
 let bossCfg = bossSettings(true);   // BOSS 數值（data/monsters.js 的 BOSS_SETTINGS_DEFAULT）
-let difficultyCfg = difficultySettings(true);   // 三段難度（data/monsters.js 的 DIFFICULTY_SETTINGS_DEFAULT）
+let difficultyCfg = difficultySettings(true);   // 四段難度＋選難度畫面的文字（data/monsters.js 的 DIFFICULTY_SETTINGS_DEFAULT）
 let eliteCfg = eliteSettings(true);   // 菁英體（data/monsters.js 的 ELITE_SETTINGS_DEFAULT）
 function saveMonsters() {
   try {
@@ -165,7 +165,7 @@ function exportText() {
     + 'const SLIME_SETTINGS_DEFAULT = ' + JSON.stringify(validSlimeSettings(slimeCfg), null, 2) + ';\n'
     + '\n/* BOSS 數值（由怪物編輯器匯出）：每隻 BOSS 程式檔裡設定的數字，遊戲開場時用這裡的蓋過去（js/monster-data.js 的 applyBossSettings）。 */\n'
     + 'const BOSS_SETTINGS_DEFAULT = ' + JSON.stringify(validBossSettings(bossCfg), null, 2) + ';\n'
-    + '\n/* 三段難度（由怪物編輯器「🎚️ 難度」匯出）：每一段難度的倍率，1＝原本的數字。開新遊戲時選哪一段，存在玩家的存檔裡（js/monster-data.js 的 difficultyValue）。 */\n'
+    + '\n/* 四段難度（由怪物編輯器「🎚️ 難度」匯出）：每一段難度的倍率，1＝原本的數字；texts＝選難度畫面的文字。開新遊戲時選哪一段，存在玩家的存檔裡（js/monster-data.js 的 difficultyValue）。 */\n'
     + 'const DIFFICULTY_SETTINGS_DEFAULT = ' + JSON.stringify(validDifficultySettings(difficultyCfg), null, 2) + ';\n'
     + '\n/* 菁英體（由怪物編輯器「⭐ 菁英體」匯出）：一般怪物的加強版（不是 BOSS），體型更大、更慢、更痛、更耐打。\n'
     + '   all＝所有怪物共用的倍率；each＝個別怪物要改的（只寫要改的那幾項，沒寫的照 all）。\n'
@@ -259,7 +259,7 @@ document.getElementById('resetMonsters').addEventListener('click', () => {
   if (!confirm('丟棄這台瀏覽器裡尚未匯出的怪物設定，重新載入 data/monsters.js？')) return;
   localStorage.removeItem(MONSTER_STORAGE_KEY); localStorage.removeItem(SLIME_SETTINGS_STORAGE_KEY); localStorage.removeItem(BOSS_SETTINGS_STORAGE_KEY); localStorage.removeItem(DIFFICULTY_STORAGE_KEY); localStorage.removeItem(ELITE_STORAGE_KEY);
   monsters = monsterCatalog(false); selectedId = monsters[0].id; slimeCfg = slimeSettings(false); bossCfg = bossSettings(false); difficultyCfg = difficultySettings(false); eliteCfg = eliteSettings(false);
-  render(); renderSlimeTable(); renderBossPanel(); renderDifficultyTable(); status('已從檔案重新載入。');
+  render(); renderSlimeTable(); renderBossPanel(); renderDifficultyTable(); applyDifficultyTexts(difficultyCfg); renderDifficultyTextTable(); renderDifficultyPreviewSelect(); status('已從檔案重新載入。');
 });
 // 與遊戲共用素材、出土選圖、手部前搖；只繪圖，不寫入遊戲存檔。
 const burrowPreviewImages = new Map();
@@ -531,9 +531,70 @@ function renderDifficultyTable() {
 }
 document.getElementById('difficultyReset').addEventListener('click', () => {
   if (!confirm('難度表格恢復成 data/monsters.js 檔案裡的數字？')) return;
-  difficultyCfg = validDifficultySettings(null); saveMonsters(); renderDifficultyTable(); status('難度已恢復檔案的數字。');
+  const texts = difficultyCfg.texts;   // 只恢復數字，文字留著（文字有自己的恢復按鈕）
+  difficultyCfg = validDifficultySettings(Object.assign(validDifficultySettings(null), { texts })); saveMonsters(); renderDifficultyTable(); status('難度已恢復檔案的數字。');
 });
+// ---- 📝 選難度畫面的文字（存在 difficultyCfg.texts；遊戲讀同一份，js/monster-data.js 的 difficultyText）----
+const difficultyTextFile = () => validDifficultySettings(null).texts;   // 檔案裡的字（黃框比對、清空時恢復用）
+// 做一個文字框：get／set 讀寫 difficultyCfg.texts 裡的那一格
+function difficultyTextInput(multi, label, get, set, fileVal) {
+  const el = document.createElement(multi ? 'textarea' : 'input');
+  if (!multi) el.type = 'text';
+  el.setAttribute('aria-label', label);
+  const show = () => { el.value = get(); el.classList.toggle('changed', get() !== fileVal()); };
+  show();
+  el.addEventListener('change', () => {
+    set(el.value.trim() ? el.value.trim() : fileVal());
+    difficultyCfg = validDifficultySettings(difficultyCfg);
+    applyDifficultyTexts(difficultyCfg);   // 編輯器裡的難度名稱（表格標題、預覽選單）也跟著換
+    show(); saveMonsters(); renderDifficultyTable(); renderDifficultyPreviewSelect();
+  });
+  return el;
+}
+function renderDifficultyTextTable() {
+  const body = document.querySelector('#difficultyTextTable tbody');
+  body.replaceChildren();
+  for (const lv of DIFFICULTY_LEVELS) {
+    const tr = document.createElement('tr');
+    const idCell = document.createElement('td'); idCell.textContent = { baby: '最簡單', easy: '第二格', normal: '第三格', hard: '最難' }[lv.id] || lv.id;
+    tr.append(idCell);
+    for (const [key, multi, cls] of [['icon', false, 'icon-cell'], ['name', false, 'name-cell'], ['desc', true, '']]) {
+      const td = document.createElement('td'); if (cls) td.className = cls;
+      td.append(difficultyTextInput(multi, lv.id + ' ' + key, () => difficultyCfg.texts.levels[lv.id][key], v => { difficultyCfg.texts.levels[lv.id][key] = v; }, () => difficultyTextFile().levels[lv.id][key]));
+      tr.append(td);
+    }
+    body.append(tr);
+  }
+  const screen = document.querySelector('#difficultyScreenTable tbody');
+  screen.replaceChildren();
+  for (const f of DIFFICULTY_TEXT_FIELDS) {
+    const tr = document.createElement('tr'), what = document.createElement('td'), td = document.createElement('td');
+    what.className = 'what';
+    what.append(Object.assign(document.createElement('strong'), { textContent: f.name }));
+    if (f.desc) what.append(Object.assign(document.createElement('small'), { textContent: f.desc }));
+    td.append(difficultyTextInput(f.def.length > 20, f.name, () => difficultyCfg.texts[f.key], v => { difficultyCfg.texts[f.key] = v; }, () => difficultyTextFile()[f.key]));
+    tr.append(what, td); screen.append(tr);
+  }
+}
+function renderDifficultyPreviewSelect() {   // 存檔列的「難度」選單也用新名稱
+  const keep = difficultyPreviewEl.value;
+  difficultyPreviewEl.replaceChildren(...DIFFICULTY_LEVELS.map(lv => Object.assign(document.createElement('option'), { value: lv.id, textContent: lv.icon + ' ' + lv.name })));
+  difficultyPreviewEl.value = keep || 'normal';
+}
+document.getElementById('difficultyTextReset').addEventListener('click', () => {
+  if (!confirm('選難度畫面的文字恢復成 data/monsters.js 檔案裡的字？')) return;
+  difficultyCfg.texts = difficultyTextFile(); difficultyCfg = validDifficultySettings(difficultyCfg); applyDifficultyTexts(difficultyCfg);
+  saveMonsters(); renderDifficultyTable(); renderDifficultyTextTable(); renderDifficultyPreviewSelect(); status('文字已恢復檔案的字。');
+});
+// 用遊戲本身打開選難度畫面（跟玩家看到的同一套畫面程式；在預覽裡選了也不會動任何存檔）
+document.getElementById('difficultyPickPreview').addEventListener('click', () => {
+  saveMonsters(); window.open('塔防原型.html?previewMonsters=1&difficultyPick=1', 'monster_preview');
+  status('已開啟選難度畫面的預覽（用這台瀏覽器暫存的文字）。');
+});
+applyDifficultyTexts(difficultyCfg);
+renderDifficultyPreviewSelect();
 renderDifficultyTable();
+renderDifficultyTextTable();
 
 // ================= ⭐ 菁英體 =================
 // 第一列＝共用倍率；下面一種怪物一列（空白＝照共用）。欄位清單在 js/monster-data.js 的 ELITE_FIELDS（遊戲也讀同一份）

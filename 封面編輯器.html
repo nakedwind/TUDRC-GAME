@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>封面編輯器｜Y102 應變中心</title>
+  <link rel="stylesheet" href="css/ui-feedback.css">
+  <style>
+    :root { color-scheme:dark; font-family:system-ui,"Microsoft JhengHei",sans-serif; color:#e8f1fa; background:#0d131b }
+    * { box-sizing:border-box }
+    body { margin:0; padding:22px 28px; max-width:1700px; margin-inline:auto }
+    h1,h2,p { margin-top:0 } h1 { font-size:26px; margin-bottom:5px }
+    p,small { color:#9eb0c0; line-height:1.5 }
+    button,input,select { font:inherit }
+    button { cursor:pointer; color:#eaf5ff; background:#263d50; border:1px solid #52718a; border-radius:9px; padding:8px 12px }
+    button.primary { background:#2b6581; border-color:#6abce3; font-weight:700 } button.danger { color:#ffd0c9; border-color:#925d5b; background:#4b3035 }
+    button.small { padding:3px 9px; font-size:12px; border-radius:7px }
+    code { color:#b6ddf5; background:#0e1b29; border-radius:4px; padding:1px 4px; font-size:12px }
+    .notice { border:1px solid #2a5a6b; border-left:4px solid #5ac8f0; border-radius:10px; background:#0f1d24; padding:10px 15px; margin-bottom:16px; font-size:13px; line-height:1.6 }
+    .layout { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:18px; align-items:start }
+    .layout > * { min-width:0 }
+    .panel { background:#18232e; border:1px solid #344d61; border-radius:15px; box-shadow:0 12px 38px #0005; padding:16px 18px }
+    .panel h2 { font-size:16px; margin-bottom:10px; color:#a6e6ff }
+    /* 預覽：iframe 用遊戲真正的大小排版，再整個縮小放進來（按鈕是固定點數，畫面大小不同看起來比例會不一樣） */
+    #stage { position:relative; width:100%; overflow:hidden; border-radius:10px; background:#000; border:1px solid #2b4559 }
+    #pv { position:absolute; left:0; top:0; border:0; transform-origin:0 0; background:#0b0f16 }
+    .pv-opts { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:12px; font-size:13px; color:#cfe0ec; align-items:center }
+    .pv-opts select { background:#0e1822; color:#edf7ff; border:1px solid #3d596e; border-radius:7px; padding:3px 6px }
+    .group-title { margin:14px 0 2px; font-size:13px; color:#ffd27a; font-weight:700 } .group-title:first-child { margin-top:0 }
+    .field { padding:7px 0; border-bottom:1px solid #263a4b }
+    .f-top { display:flex; align-items:center; gap:8px }
+    .f-label { font-weight:600; font-size:13px }
+    .f-top .revert { margin-left:auto }
+    .f-row { display:flex; align-items:center; gap:10px; margin-top:4px }
+    .f-row input[type=range] { flex:1; min-width:0; accent-color:#5ac8f0 }
+    .f-row input[type=number] { width:76px; color:#edf7ff; background:#0e1822; border:1px solid #3d596e; border-radius:8px; padding:4px 8px }
+    .field.changed .f-label { color:#ffd27a } .was { color:#f0a05a; font-size:12px }
+    .foot { margin-top:14px; border-top:1px solid #344e62; padding-top:14px }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px }
+    #dirty { font-size:13px; color:#8ce0be; margin-bottom:8px } #dirty.warn { color:#f0a05a }
+    #status { min-height:22px; color:#8ce0be; font-size:13px; margin-top:8px }
+    #exportOut { width:100%; min-height:150px; margin-top:10px; background:#0b151f; color:#a9cbdb; border:1px solid #345065; border-radius:8px; padding:10px; font:11px/1.45 Consolas,monospace }
+    @media(max-width:1000px) { .layout { grid-template-columns:minmax(0,1fr) } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎬 封面編輯器</h1>
+    <p>調整開始畫面（遊戲封面）上 LOGO 和按鈕的位置、大小。左邊的預覽跟遊戲用同一份樣式和同一支程式排版。</p>
+  </header>
+  <div class="notice"><strong>操作：</strong>在預覽上<b>直接拖 LOGO 或按鈕</b>移動位置；滑鼠放在上面<b>滾滾輪</b>：LOGO 放大縮小、按鈕改寬度。也可以用右邊的滑桿微調。
+    修改會先自動保存在這台瀏覽器；按「💾 存到專案」（或下載 <code>title-cover.js</code> 取代 <code>data/title-cover.js</code>）後，遊戲重新整理就會套用。</div>
+  <main class="layout">
+    <section class="panel">
+      <h2>預覽</h2>
+      <div id="stage"><iframe id="pv" title="封面預覽"></iframe></div>
+      <div class="pv-opts">
+        <label>遊戲畫面寬度 <select id="pvSize">
+          <option value="1260">1260（最大，大螢幕全螢幕）</option>
+          <option value="960" selected>960（一般筆電）</option>
+          <option value="760">760（小視窗）</option>
+        </select></label>
+        <label>按鈕狀態 <select id="pvState">
+          <option value="save">有存檔：繼續遊戲＋開始新遊戲</option>
+          <option value="first">第一次玩：只有「開始遊戲」</option>
+          <option value="boot">載入中</option>
+        </select></label>
+      </div>
+      <small>畫面寬度、按鈕狀態只影響預覽，不會存起來。LOGO 和位置用百分比記，所以畫面大小不同也會在差不多的地方；按鈕的寬度、高度、字大小是固定點數，小視窗看起來會比較大。</small>
+    </section>
+    <aside class="panel">
+      <h2>數值</h2>
+      <div id="fields"></div>
+      <div class="foot">
+        <div id="dirty"></div>
+        <div class="actions"><button id="download" class="primary">⬇ 下載 title-cover.js</button><button id="showExport">查看匯出內容</button><button id="reset" class="danger">丟掉修改、改回專案檔</button></div>
+        <div id="status" role="status" aria-live="polite"></div>
+        <textarea id="exportOut" readonly hidden aria-label="封面數值匯出內容"></textarea>
+      </div>
+    </aside>
+  </main>
+
+  <script src="data/asset-moves.js"></script><script src="js/asset-moves.js"></script>   <!-- 素材搬家：瀏覽器暫存裡的舊路徑換成新路徑（必須最先載入） -->
+  <script>document.write('<script src="data/title-cover.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 目前存在檔案裡的封面數值；每次都讀最新的 -->
+  <script src="js/title-cover.js"></script>   <!-- 遊戲的封面排版（預覽跟遊戲用同一支 applyTitleCover） -->
+  <script src="js/draft-sync.js"></script>   <!-- 編輯器暫存和專案檔自動合併（多人協作不掉資料） -->
+  <script src="js/ui-feedback.js"></script>
+  <script src="js/project-save.js"></script>   <!-- 一鍵存到專案 -->
+  <script src="js/title-cover-editor.js"></script>
+  <script src="js/editor-nav.js"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
+</body>
+</html>

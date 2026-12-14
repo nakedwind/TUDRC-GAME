@@ -1289,7 +1289,7 @@ const STORY_SCENES = {
         "camera": "疏導室",
         "meter": { "label": "雷德・負荷率", "value": 75, "line": 80, "secs": 1.8 }
       },
-      { "speaker": "溫特", "text": "果然……你的負荷率已經飆到 68% 了。短時間內快速痊癒，不可能沒有副作用……", "wait": 0.3 },
+      { "speaker": "溫特", "text": "果然……你的負荷率已經飆到 75% 了。短時間內快速痊癒，不可能沒有副作用……", "wait": 0.3 },
       { "speaker": "雷德", "text": "……哇！真的假的？好久沒這麼高了，難怪我覺得不太舒服欸！", "wait": 0.3 },
       { "speaker": "", "text": "溫特生氣的揪住了雷德頭上那根翹起來的紅毛。", "wait": 0.3 },
       { "speaker": "溫特", "text": "身為隊長，你連基本的自我健康檢測都不會嗎？這是失職！你這個蠢貨！", "wait": 0.3, "shout": { "winterSit": true }, "emote": { "winterSit": "anger" } },
@@ -4163,11 +4163,21 @@ const STORY_SCENES = {
       [56, 10.6, 4.5, "#ffe2b0", 0.6, "multiply"]
     ],
     "cameras": { "走廊": [50.5, 11, 2.8], "對峙": [49.1, 11, 3.2], "全景": [48.7, 11.2, 2.8], "事後": [50.8, 11.2, 3.4] },
-    "portraits": { "溫特": "winter_A", "雷德": "red_A", "哨兵": "mob_B" },
+    "portraits": { "溫特": "winter_A", "雷德": "red_A", "可疑的哨兵": "mobbab_C" },
     "actors": [
-      { "id": "winter", "sprite": "winter_A", "name": "溫特", "at": [55.5, 11.4], "dir": "left", "speed": 48 },
-      { "id": "stalker", "sprite": "mob_B", "name": "哨兵", "at": [59, 11.4], "dir": "left", "speed": 48, "hidden": true },
-      { "id": "stalkerDown", "image": "images/character/mob_B/mobB_down-blood.png", "name": "哨兵", "at": [52.5, 12.4], "hidden": true },
+      {
+        "id": "winter",
+        "sprite": "winter_A",
+        "name": "溫特",
+        "at": [55.5, 11.4],
+        "dir": "left",
+        "speed": 48,
+        "carryFlipY": true,
+        "carrySideDx": -5,
+        "carrySideDy": 4
+      },
+      { "id": "stalker", "sprite": "mobbab_C", "name": "可疑的哨兵", "at": [59, 11.4], "dir": "left", "speed": 48, "hidden": true },
+      { "id": "stalkerDown", "image": "images/character/mobbab_C/mobbabC_down-blood.png", "name": "可疑的哨兵", "at": [52.5, 12.4], "hidden": true },
       { "id": "red", "sprite": "red_A", "name": "雷德", "at": [50.9, 12.1], "dir": "left", "hidden": true },
       {
         "id": "knFloor",
@@ -4634,11 +4644,11 @@ const STORY_SCENES = {
     "opening": { "black": 1, "fade": 1.5 },
     "next": "winter_cocoa_05_1",
     "cameras": { "休息區": [35, 8, 3], "辦公室": [39.6, 31.8, 3.2], "垃圾桶": [42.2, 35.3, 3.2], "走廊": [45, 11.2, 2.8] },
-    "portraits": { "溫特": "winter_A", "雷德": "red_A", "哨兵": "mob_B" },
+    "portraits": { "溫特": "winter_A", "雷德": "red_A", "可疑的哨兵": "mobbab_C" },
     "actors": [
       { "id": "winter", "sprite": "winter_A", "name": "溫特", "at": [31.5, 7.2], "bed": [31, 6], "speed": 50 },
       { "id": "docPapers", "image": "images/scene-props/doc-papers-side.png", "imageScale": 1, "at": [32.9, 7.4], "onTop": true },
-      { "id": "stalker", "sprite": "mob_B", "name": "哨兵", "at": [36, 11.1], "dir": "left", "speed": 110 },
+      { "id": "stalker", "sprite": "mobbab_C", "name": "可疑的哨兵", "at": [36, 11.1], "dir": "left", "speed": 110 },
       { "id": "cup", "image": "images/scene-props/coffee-cup-note.png", "imageScale": 1, "at": [40.3, 32.3], "onTop": true, "hidden": true },
       { "id": "red", "sprite": "red_A", "name": "雷德", "at": [35, 11.4], "dir": "right", "speed": 100, "hidden": true }
     ],

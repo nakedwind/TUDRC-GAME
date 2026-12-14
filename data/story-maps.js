@@ -37693,36 +37693,36 @@ const STORY_MAPS = [
         "id": "tile_forestblue_backroom_wall_04",
         "c": 40,
         "r": 56,
-        "layer": "object",
+        "layer": "top",
         "fx": true
       },
       {
         "id": "tile_forestblue_backroom_wall_04",
         "c": 41,
         "r": 56,
-        "layer": "object",
+        "layer": "top",
         "fx": true
       },
       {
         "id": "tile_forestblue_backroom_wall_04",
         "c": 42,
         "r": 56,
-        "layer": "object",
+        "layer": "top",
         "fx": true
       },
       {
         "id": "tile_forestblue_backroom_wall_04",
         "c": 43,
         "r": 56,
-        "layer": "object",
+        "layer": "top",
         "fx": true
       },
       {
         "id": "tile_forestblue_backroom_door",
         "c": 41,
         "r": 57,
-        "layer": "object2",
-        "ox": 22
+        "layer": "top",
+        "ox": 32
       },
       {
         "id": "tile_forestblue_backroom_wall06",
@@ -41544,7 +41544,7 @@ const STORY_MAPS = [
     ],
     "camp": [],
     "rules": {
-      "money": 5000,
+      "money": 0,
       "guide": 100,
       "guideRegen": 9,
       "speed": 44,
@@ -41671,11 +41671,14 @@ const STORY_MAPS = [
     ],
     "noCores": true,
     "maxEnemies": 10,
-    "miasma": true
+    "miasma": true,
+    "noRespawn": true,
+    "noDark": true,
+    "solo": true
   },
   {
     "id": "map_f307_delin_hut",
-    "name": "德林小屋（F307）",
+    "name": "森林中的小屋",
     "desc": "F307 紅樹門進來的那份（劇情用的原版是「德林小屋」，兩份分開改）",
     "layers": {
       "floor": {},
@@ -41956,11 +41959,13 @@ const STORY_MAPS = [
     "cols": 14,
     "rows": 10,
     "noCores": true,
-    "miasma": true
+    "miasma": true,
+    "noDark": true,
+    "solo": true
   },
   {
     "id": "map_f307_delin_room",
-    "name": "德林房（F307）",
+    "name": "失去主人的房間",
     "desc": "F307 紅樹門進來的那份（劇情用的原版是「德林房」，兩份分開改）",
     "layers": {
       "floor": {},
@@ -42115,7 +42120,9 @@ const STORY_MAPS = [
     "hiddenPickups": [],
     "cols": 11,
     "rows": 9,
-    "noCores": true
+    "noCores": true,
+    "noDark": true,
+    "solo": true
   },
   {
     "id": "map_story_2f_chicken",

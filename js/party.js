@@ -960,7 +960,7 @@ function partyLeave() {   // 全部還原，重新佈置成平常的餐廳
 function partyAskButton() {
   let b = document.getElementById('dialogueParty');
   if (!b && typeof dialogueOptions !== 'undefined' && dialogueOptions) {
-    b = document.createElement('button'); b.id = 'dialogueParty'; b.type = 'button'; b.className = 'hidden'; b.textContent = '🎉 慶功宴';
+    b = document.createElement('button'); b.id = 'dialogueParty'; b.type = 'button'; b.className = 'hidden'; b.innerHTML = '<i class="dlg-ic dlg-ic-party"></i>慶功宴';   // 拉炮圖示（images/ui/dialogue/party.svg）
     b.addEventListener('click', () => { closeDialogue(true); partyAsk(); });
     dialogueOptions.appendChild(b);
   }

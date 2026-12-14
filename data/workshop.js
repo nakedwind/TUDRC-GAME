@@ -354,6 +354,7 @@ const WORKSHOP_CONFIG = {
       }
     },
     "detector": {
+      "ownedDesc": "看得見附近暗處的怪物、異質核心、異質礦。和慣性導航記錄器一起帶，就能在T-Pad 地圖上看到附近怪物。",
       "values": [
         {},
         {},
@@ -374,8 +375,7 @@ const WORKSHOP_CONFIG = {
         "desc": {
           "y": -20
         }
-      },
-      "ownedDesc": "看得見附近暗處的怪物、異質核心、異質礦。和慣性導航記錄器一起帶，就能在T-Pad 地圖上看到附近怪物。"
+      }
     },
     "navrecorder": {
       "ownedDesc": "裝備後在戰鬥區域也能打開 T-Pad 的「地圖」",
@@ -450,15 +450,15 @@ const WORKSHOP_CONFIG = {
           "reload": 0.4
         }
       ],
+      "iconScale": 110,
+      "iconY": 3,
+      "infoImgY": -8,
       "cost": [
         null,
         null,
         null,
         500
       ],
-      "iconScale": 110,
-      "iconY": 3,
-      "infoImgY": -8,
       "infoParts": {
         "name": {
           "y": -20
@@ -680,8 +680,8 @@ const WORKSHOP_CONFIG = {
       }
     },
     "bld:deco_oil_tank": {
-      "aboutOwned": "打破以後會流出一小片汽油，小心火燭！",
-      "about": "打破以後會流出一小片汽油，小心火燭！"
+      "aboutOwned": "打破以後會流出一小片汽油，小心火燭！可能會引起爆炸！",
+      "about": "打破以後會流出大量汽油，小心火燭！可能會引起大爆炸！"
     },
     "bld:deco_gasstove2": {
       "about": "開發好之後，可以烹飪食物，要注意使用不當而爆炸。",
@@ -718,8 +718,8 @@ const WORKSHOP_CONFIG = {
       "aboutOwned": "讓大家走的更慢更小心。"
     },
     "bld:deco_oil_drum": {
-      "about": "打破以後會流出大量汽油，小心火燭！",
-      "aboutOwned": "打破以後會流出大量汽油，小心火燭！",
+      "about": "打破以後會流出大量汽油，小心火燭！可能會引起大爆炸！",
+      "aboutOwned": "打破以後會流出大量汽油，小心火燭！可能會引起大爆炸！",
       "iconScale": 150,
       "iconY": -20
     },

@@ -371,7 +371,7 @@ function tvRender() {
     if (it.group !== last) { html += '<div class="tv-group">' + tvEsc(it.group) + '</div>'; last = it.group; }
     html += '<div class="tv-row" data-tv-row="' + tvEsc(it.id) + '">' +
       (it.image ? '<img class="tv-img" src="' + tvEsc(it.image) + '" alt="">' : '<div class="tv-img"></div>') +
-      '<div class="tv-name"><b>' + tvEsc(it.name) + '</b>' + tvEsc(it.id) + (it.name_ ? '' : '<span>名稱請到開發工坊編輯器改</span>') + '</div>' +
+      '<div class="tv-name"><b>' + tvEsc(it.name) + '</b>' + tvEsc(it.id) + (it.name_ ? '' : '<span>' + tvEsc(it.nameNote || '名稱請到開發工坊編輯器改') + '</span>') + '</div>' +
       '<div class="tv-fields">' + Object.keys(TV_FIELD).map(f => tvFieldHtml(it, f)).join('') + '</div></div>';
   }
   const box = $b('tvList'), scroll = box.scrollTop;

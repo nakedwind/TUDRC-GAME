@@ -2,9 +2,6 @@
 const DIALOGUES = {
   "characters": {
     "winter": {
-      "poolFall": [
-        "哇、腳滑了——！"
-      ],
       "talk": [
         "艾德林，報告整理好了就交上來。",
         "隊員的狀況你比我清楚。有問題直接跟我說，不用客氣。",
@@ -57,8 +54,11 @@ const DIALOGUES = {
       "brief_o666": [],
       "bounty_gourdKing": [],
       "bounty_mothBoss": [],
-      "bounty_milkfishKing": [],
       "bounty_ratKing": [],
+      "poolFall": [
+        "哇、腳滑了——！"
+      ],
+      "bounty_milkfishKing": [],
       "bounty_loofahQueen": [],
       "bounty_bananaEmperor": [],
       "bounty_poolBoss": [],
@@ -108,7 +108,8 @@ const DIALOGUES = {
       "zoneReward_g11": [],
       "zoneReward_o666": [],
       "zoneReward_deep": [],
-      "zoneReward_all": []
+      "zoneReward_all": [],
+      "brief_sealed": []
     },
     "taana": {
       "escapeTrain": [
@@ -479,8 +480,8 @@ const DIALOGUES = {
       ],
       "talk": [
         "怎麼了？我可沒有燒掉訓練室。",
-        "檢討報告……已經在寫了。今天不會再加字數吧？",
-        "要找諾亞的話，他在研究室。我只是剛好也在那裡。",
+        "討厭寫檢討報告……",
+        "諾亞嗎？應該都待在研究部裡吧？但他有時候會走出去跟別人閒聊。",
         "火力數據我整理好了。經費撥下來的話成績可以更好。"
       ],
       "talk2": [
@@ -1501,7 +1502,7 @@ const DIALOGUES = {
         "謝謝您的心意。"
       ],
       "giftDislike": [
-        "{item}……這個糖分太高了啦！隊長自己也少吃一點！"
+        "{item}……這個不健康啦！隊長自己也少吃一點！"
       ],
       "requestAsk": [],
       "requestReward": [
@@ -1589,11 +1590,6 @@ const DIALOGUES = {
         "隊長，下一個任務。Y25區地下街再過去，Z62區那一段的反應也變強了。",
         "那邊的交通有點危險，請小心！",
         "深處好像還有不太一樣的東西。撐不住就先撤回來，戰場隨時都可以保留。"
-      ],
-      "brief_sealed": [
-        "隊長，{from}那邊辛苦了。不過……往{area}的捷運入口還封著。",
-        "那道封鎖要用異質鑰匙才解得開。BOSS 守著的異質核心，打破時好像會掉出來喔。",
-        "拿到鑰匙之後，從作戰桌再出擊一次{from}，把入口打開吧。"
       ],
       "bounty_bird": [
         "隊長，有一件好消息要跟您報告。",
@@ -1744,6 +1740,14 @@ const DIALOGUES = {
         "謝謝您讓那孩子留在中心。……我知道這不容易。",
         "希望能幫隊長多分擔點工作，您最近真的非常累。。",
         "今天也辛苦了，我泡壺熱茶給您吧？"
+      ],
+      "brief_sealed": [
+        "隊長，{from}那邊辛苦了。不過……往{area}的捷運入口還封著。",
+        "那道封鎖要用異質鑰匙才解得開。BOSS 守著的異質核心，打破時好像會掉出來喔。",
+        "拿到鑰匙之後，從作戰桌再出擊一次{from}，把入口打開吧。"
+      ],
+      "idleMeal": [
+        "要多吃青菜才會營養均衡哦！"
       ]
     },
     "chris": {
@@ -2312,6 +2316,7 @@ const DIALOGUES = {
       "talk": [
         "啊，部隊長。有什麼需要我做的嗎？",
         "感覺用眼過度了，現在看東西有點模糊。",
+        "堤諾嗎？他應該沒討厭我吧？",
         "堤諾嗎？他應該沒討厭我吧？",
         "堤諾嗎？他應該沒討厭我吧？",
         "堤諾嗎？他應該沒討厭我吧？",

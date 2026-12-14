@@ -141,9 +141,9 @@ function renderSquadPage(body) {
 // 好感度小標籤（立繪框左上角）：滑鼠移過去看這一級一起出勤時的加成（數字在 data/gifts.js，用好感編輯器改；怎麼算在 js/favor-bonus.js）
 function squadFavorHtml(type) {
   if (typeof FAVOR_LEVELS === 'undefined' || typeof favorLevel !== 'function') return '';
-  const pts = typeof favorPoints !== 'undefined' ? favorPoints[type] || 0 : 0, lv = favorLevel(pts, type), L = favorLevelsOf(type)[lv], next = favorLevelsOf(type)[lv + 1];
+  const pts = typeof favorPoints !== 'undefined' ? favorPoints[type] || 0 : 0, lv = favorLevel(pts, type), L = favorLevelsOf(type)[lv], next = favorShownNext(type, lv);   // 雷德的隱藏等級不劇透
   const bonus = favorBonusText(favorBonusAt(lv, type), TYPES[type] && TYPES[type].guide);
-  const desc = (bonus ? '一起出勤時：' + bonus : '這一級還沒有出勤加成') + '<br>好感度 ' + pts + (next ? '／' + next.need + '（到「' + next.name + '」）' : '（最高等級）');
+  const desc = (bonus ? '一起出勤時：' + bonus : '這一級還沒有出勤加成') + '<br>好感度 ' + pts + '／' + favorShownMax() + (next ? '（再 ' + (next.need - pts) + ' 點到「' + next.name + '」）' : '（最高等級）');
   return '<span class="sq-favor" data-sq="text.favor" data-sq-tip="♥ 好感度「' + sqEsc(L.name) + '」" data-sq-tip-desc="' + sqEsc(desc) + '">♥ ' + sqEsc(L.name) + '</span>';
 }
 function squadProfileHtml(actor, safe) {

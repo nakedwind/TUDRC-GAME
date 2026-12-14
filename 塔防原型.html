@@ -99,10 +99,16 @@
       </section>
     </div>
 
-    <div id="overlay">
+    <!-- 開頁面時先顯示「載入中…」（class="booting"：藏起按鈕和「緊急簡報」小字）。
+         遊戲程式全部讀完後，js/boot.js 會拿掉 booting、換成正式的標題畫面（2026-12-14） -->
+    <div id="overlay" class="booting">
+      <!-- 遊戲封面的 LOGO：只有開始畫面（title-screen）和載入中（booting）顯示，背景圖在 css/style.css -->
+      <img class="title-logo" src="images/遊戲封面/LOGO.png" alt="台北地下災害應變中心">
       <div class="overlay-card">
         <div class="panel-kicker">緊急簡報</div>
-        <h2 id="ov-title">塔防原型</h2>
+        <h2 id="ov-title">載入中…</h2>
+        <!-- 載入中時來回飛的小鳥（圖跟 js/asset-gate.js 的載入畫面同一組：images/loading/bird-fly01、02），只有 booting 時顯示 -->
+        <div class="boot-bird-track"><b class="boot-bird"></b></div>
         <p id="ov-text"></p>
       </div>
       <button id="ov-btn">開始</button>
@@ -249,7 +255,9 @@
     <button id="hudTpadButton" class="hud-menu-button" type="button" aria-haspopup="dialog" title="打開 T-Pad（Tab）；Esc＝直接打開設定"><svg class="tpad-button-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2.6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7" y="5.4" width="10" height="11.6" rx=".8" fill="currentColor" opacity=".55"/><circle cx="12" cy="19.4" r="1.1" fill="currentColor"/></svg>T-Pad<kbd>Tab</kbd></button>
   </div>
 
-  <div id="editors">
+  <!-- 下面這排編輯器入口：只在自己的電腦上（localhost／127.0.0.1／直接開檔案）出現（js/config.js 的 ON_DEV_PC 打開它）；
+       放到 GitHub Pages 給玩家玩的版本預設藏起來，玩家才不會點進編輯器。編輯器檔案本身都還在，製作方照常用 -->
+  <div id="editors" hidden>
     <a href="地圖編輯器.html">🗺️ 地圖編輯器</a>
     <a href="基地編輯器.html">🏠 基地編輯器</a>
     <a href="劇情地圖編輯器.html">📖 劇情地圖編輯器</a>
@@ -267,6 +275,7 @@
     <a href="開發工坊編輯器.html">🔧 開發工坊編輯器</a>
     <a href="彈藥編輯器.html">🔫 彈藥編輯器</a>
     <a href="UI編輯器.html">🖥️ UI編輯器</a>
+    <a href="封面編輯器.html">🎬 封面編輯器</a>
     <a href="背包編輯器.html">🎒 背包編輯器</a>
     <a href="隊員裝備技能編輯器.html">🧑‍🚀 Y102隊員裝備／技能編輯器</a>
     <a href="怪物圖鑑編輯器.html">📕 怪物圖鑑編輯器</a>
@@ -279,6 +288,8 @@
   <!-- ===== 程式檔案，順序很重要，要由上往下依序載入 ===== -->
   <script src="js/asset-gate.js"></script>   <!-- 0. 載入畫面：圖片還沒下載完先擋住（必須最先載入） -->
   <script src="js/config.js"></script>       <!-- 1. 格線與座標設定 -->
+  <script src="data/title-cover.js"></script>   <!-- 開始畫面（封面）LOGO、按鈕的位置（🎬 封面編輯器存的） -->
+  <script src="js/title-cover.js"></script>   <!-- 把上面的位置套到開始畫面；放這麼前面＝載入中就用對的位置 -->
   <script src="data/sound-settings.js"></script> <!-- 1a. 音量、替換與自訂音效 -->
   <script src="js/sfx.js"></script>                    <!-- 1b. 音效（支援分類子資料夾、多檔疊加與隨機組） -->
   <script src="js/preview-mute.js"></script>   <!-- 編輯器「▶ 預覽遊戲」視窗可以關掉背景音（只影響預覽） -->
@@ -474,6 +485,7 @@
   <script src="js/bed-zzz.js"></script> <!-- 躺床睡覺：頭上飄 ZZZ -->
   <script src="js/first-hints.js"></script> <!-- 首次遊玩：基地裡諾亞、置物櫃、衣櫃、防具箱頭上飄提示，用過就不再出現 -->
   <script src="js/missions.js"></script> <!-- 9l3. 任務流程：作戰桌、返回應變中心、通訊員報告 -->
+  <script src="js/war-screen.js"></script> <!-- 9l3b. 基地牆上的作戰螢幕：照主線進度畫地圖（js/maploader.js 呼叫） -->
   <script src="js/quests.js"></script> <!-- 9l4. 支線任務：委託、回憶任務（作戰桌的支線分頁） -->
   <script src="js/task-card.js"></script> <!-- 承接任務資訊卡：接到主線任務／支線指令後右邊跳卡，點了打開作戰桌 -->
   <script src="js/save.js"></script> <!-- 9k. 存檔、設定選單 -->
@@ -565,6 +577,7 @@
   <script src="js/base-minimap.js"></script>   <!-- 基地右下角小地圖：目前樓層＋溫特位置；按鈕打開 T-Pad 地圖、收起（必須在 tpad-map.js、tpad.js 之後） -->
   <script>document.write('<script src="data/squad-layout.js?t=' + Date.now() + '"><\/script>');</script>   <!-- Y102隊員頁的版面（Y102隊員裝備／技能編輯器匯出） -->
   <script src="js/squad-page.js"></script>   <!-- T-Pad「Y102隊員」頁：技能樹頁、裝備頁（必須在 tpad.js 之後） -->
+  <script src="js/analytics.js"></script>   <!-- 遊玩數據（Google Analytics 4）：只在網路版送出；包住開新遊戲、勝負、結局等功能，所以要在其他功能之後、boot.js 之前 -->
   <script src="js/boot.js"></script>         <!-- 12. 開機：所有程式都載入好才開始遊戲（必須最後，新檔案一律放在它前面） -->
 </body>
 </html>

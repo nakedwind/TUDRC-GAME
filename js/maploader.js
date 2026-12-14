@@ -276,7 +276,7 @@ function initMap() {
   MAP_NPCS = !!MAP.npcs;
   MAP_FIELD = !MAP_SAFE || MAP_STORY;
   MAP_GUN = !MAP_SAFE || (MAP_STORY && !!MAP.gun);
-  LIGHT.enabled = window.STORY_MODE ? !!StoryScene.config().darkness : LIGHT_BASE_ENABLED && MAP_FIELD;
+  LIGHT.enabled = window.STORY_MODE ? !!StoryScene.config().darkness : LIGHT_BASE_ENABLED && MAP_FIELD && !MAP.noDark;   // 地圖設定勾「☀️ 不要黑幕」（MAP.noDark）：整張地圖都是亮的
 
   // 規則覆蓋數值（沒填的沿用 balance.js 預設）
   const R = MAP.rules || {};
@@ -772,9 +772,10 @@ function mapGlowLights() {
 }
 // 有設大小、角度的物件：整個畫法（門、閘門、手扶梯動畫…）都包在同一個變形裡（js/stamp-transform.js）
 function drawMapStampRaw(ctx, s) {
-  if (!stampHasTransform(s)) { drawMapStampPlain(ctx, s); return; }
+  const draw = () => { drawMapStampPlain(ctx, s); if (typeof drawWarScreen === 'function') drawWarScreen(ctx, s); };   // drawWarScreen：基地牆上的作戰螢幕照主線進度畫地圖（js/war-screen.js）
+  if (!stampHasTransform(s)) { draw(); return; }
   const t = mapTileById(s.id); if (!t) return;
-  withStampTransform(ctx, s, OX + s.c * CELL + (s.ox || 0), OY + s.r * CELL + (s.oy || 0), mapStampW(s, t) * CELL, mapStampH(s, t) * CELL, () => drawMapStampPlain(ctx, s));
+  withStampTransform(ctx, s, OX + s.c * CELL + (s.ox || 0), OY + s.r * CELL + (s.oy || 0), mapStampW(s, t) * CELL, mapStampH(s, t) * CELL, draw);
 }
 // 一張物件「這一刻」要畫哪張圖：原本的圖，再依狀態換掉（被破壞的據點、炸開的牆、解封的捷運口、
 // 霧樹、鳥巢、置物箱）。回傳 null＝這一刻不畫（例如置物箱藏起來）。

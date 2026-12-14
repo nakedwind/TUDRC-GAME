@@ -98,12 +98,13 @@ function eliteFor(id, cfg) {
   return { ...cfg.all, ...(cfg.each[id] || {}) };
 }
 
-// ---- 三段難度（怪物編輯器「🎚️ 難度」；數值在 data/monsters.js 的 DIFFICULTY_SETTINGS_DEFAULT）----
+// ---- 四段難度：寶寶／簡單／普通／困難（怪物編輯器「🎚️ 難度」；數值在 data/monsters.js 的 DIFFICULTY_SETTINGS_DEFAULT）----
 // 玩家開新遊戲時選哪一段，存在存檔 DIFFICULTY_CHOICE_KEY（js/new-game.js 的進度清單裡，每個存檔欄位各自記）。
 // 沒選過（舊存檔、第一次玩直接按開始）＝普通。
 const DIFFICULTY_STORAGE_KEY = 'tudrc_difficulty_settings_v1';   // 編輯器的暫存（預覽遊戲也讀這份）
-const DIFFICULTY_CHOICE_KEY = 'tudrc_difficulty_v1';             // 玩家選的難度：easy／normal／hard
+const DIFFICULTY_CHOICE_KEY = 'tudrc_difficulty_v1';             // 玩家選的難度：baby／easy／normal／hard
 const DIFFICULTY_LEVELS = [
+  { id: 'baby', name: '寶寶', icon: '🍼', desc: '最輕鬆：怪物又少又弱，每場倒下好幾次都能原地站起來' },   // 2026-12-13 加的，比簡單更簡單
   { id: 'easy', name: '簡單', icon: '🌱', desc: '怪物比較少、比較弱，每場第一次倒下可以原地站起來' },
   { id: 'normal', name: '普通', icon: '⚖️', desc: '原本設計的難度' },
   { id: 'hard', name: '困難', icon: '🔥', desc: '怪物更多、更硬、更痛，但獎勵也比較多' },
@@ -117,14 +118,50 @@ const DIFFICULTY_FIELDS = [
   { key: 'bossDamage', name: 'BOSS 攻擊力', desc: '所有 BOSS 的普通攻擊和招式傷害（不吃上面的怪物攻擊力）', step: .05 },
   { key: 'crystals', name: '結晶', desc: '打怪掉的碎片、打破核心拿到的結晶', step: .05 },
   { key: 'bossBounty', name: 'BOSS 獎金／區域獎勵', desc: '回基地領的 BOSS 特別獎金、控制區域的獎勵（經費和碎片都算）', step: .05 },
+  { key: 'hazardDamage', name: '火燒、摔傷', desc: '溫特和隊員被火燒到（燃燒彈、油桶、油箱的火）、被丟出去或從藤蔓上摔下來扣的血（2026-12-13 加）', step: .05 },
   { key: 'dropRate', name: '怪物掉落機率', desc: '怪物死掉掉食物、物品的機率（BOSS 一定會掉的不受影響；機率最高 100%）', step: .05 },
   { key: 'revives', name: '原地復活次數', desc: '每一場溫特倒下時可以原地站起來幾次（0＝不行，照原本撤退）', step: 1, int: true },
   { key: 'reviveHp', name: '復活時的血量', desc: '原地站起來時回到最大血量的幾成（0.5＝一半）', step: .05, max: 1 },
 ];
+// ---- 選難度畫面的文字（怪物編輯器「🎚️ 難度」下面的「📝 畫面文字」改；存在 DIFFICULTY_SETTINGS_DEFAULT 的 texts 裡）----
+// 每段難度的圖示、名稱、說明（上面 DIFFICULTY_LEVELS 寫的是沒設定時的預設），加上畫面其他地方的字
+const DIFFICULTY_LEVEL_DEFAULTS = Object.fromEntries(DIFFICULTY_LEVELS.map(l => [l.id, { icon: l.icon, name: l.name, desc: l.desc }]));
+const DIFFICULTY_TEXT_FIELDS = [
+  { key: 'title', name: '標題', def: '選擇難度' },
+  { key: 'infoFirst', name: '說明（第一次玩）', def: '開始遊戲？會從開場劇情開始。', desc: '還沒有存檔時，按「開始遊戲」' },
+  { key: 'infoTitle', name: '說明（從標題畫面開新遊戲）', def: '開始新遊戲？會從開場劇情和新手區重新開始。', desc: '已經有存檔，在標題畫面按「開始新遊戲」' },
+  { key: 'infoGame', name: '說明（遊戲中開新遊戲）', def: '開始新遊戲？', desc: '從遊戲裡的設定選單按「開始新遊戲」' },
+  { key: 'infoReset', name: '說明後半句', def: '背包、裝備、養成、任務、成就與開櫃紀錄將重設。舊進度會先備份。', desc: '接在上面三種說明後面' },
+  { key: 'note', name: '下方提示（黃字）', def: '之後回到基地，可以在設定選單的「🎚️ 難度」分頁隨時換難度。' },
+  { key: 'cancel', name: '取消按鈕', def: '取消' },
+];
+function validDifficultyTexts(raw, base) {
+  const src = raw && typeof raw === 'object' ? raw : {}, def = base && typeof base === 'object' ? base : {};
+  const pick = (own, fallback, dflt) => typeof own === 'string' && own.trim() ? own : typeof fallback === 'string' && fallback.trim() ? fallback : dflt;
+  const out = {};
+  for (const f of DIFFICULTY_TEXT_FIELDS) out[f.key] = pick(src[f.key], def[f.key], f.def);
+  out.levels = Object.fromEntries(DIFFICULTY_LEVELS.map(({ id }) => {
+    const own = (src.levels || {})[id] || {}, fb = (def.levels || {})[id] || {}, d = DIFFICULTY_LEVEL_DEFAULTS[id];
+    return [id, { icon: pick(own.icon, fb.icon, d.icon), name: pick(own.name, fb.name, d.name), desc: pick(own.desc, fb.desc, d.desc) }];
+  }));
+  return out;
+}
+// 把文字套到 DIFFICULTY_LEVELS 上（遊戲各處顯示難度名稱都讀 DIFFICULTY_LEVELS，所以改一次全部跟著變）
+function applyDifficultyTexts(cfg) {
+  const t = (cfg && cfg.texts) || validDifficultyTexts(null, null);
+  for (const l of DIFFICULTY_LEVELS) Object.assign(l, t.levels[l.id]);
+  difficultyTextCache = t;
+}
+let difficultyTextCache = null;
+// 選難度畫面某一段字（js/difficulty.js、js/new-game.js 用）
+function difficultyText(key) {
+  if (!difficultyTextCache) applyDifficultyTexts(difficultySettings(typeof location !== 'undefined' && /[?&](preview|previewMonsters)=1(&|$)/.test(location.search)));
+  return difficultyTextCache[key];
+}
 function validDifficultySettings(raw) {
   const base = typeof DIFFICULTY_SETTINGS_DEFAULT !== 'undefined' ? DIFFICULTY_SETTINGS_DEFAULT : {};
   const src = raw && typeof raw === 'object' ? raw : {};
-  return Object.fromEntries(DIFFICULTY_LEVELS.map(({ id }) => {
+  const levels = Object.fromEntries(DIFFICULTY_LEVELS.map(({ id }) => {
     const own = src[id] || {}, def = base[id] || {};
     return [id, Object.fromEntries(DIFFICULTY_FIELDS.map(f => {
       let n = Number(own[f.key]);
@@ -134,6 +171,8 @@ function validDifficultySettings(raw) {
       return [f.key, n];
     }))];
   }));
+  levels.texts = validDifficultyTexts(src.texts, base.texts);
+  return levels;
 }
 function difficultySettings(useBrowserDraft = false) {
   if (useBrowserDraft) {
@@ -150,6 +189,7 @@ function currentDifficultyId() {
   try { const id = localStorage.getItem(DIFFICULTY_CHOICE_KEY); if (DIFFICULTY_LEVELS.some(l => l.id === id)) return id; } catch (_) {}
   return 'normal';
 }
+try { difficultyText('title'); } catch (_) {}   // 一載入就把編輯器設定的難度名稱、說明套上去
 const currentDifficulty = () => DIFFICULTY_LEVELS.find(l => l.id === currentDifficultyId());
 let difficultyCache = null;
 // 現在這段難度某一個倍率的值（遊戲各處用這個；data/balance.js 的 difficultyOf 也是轉到這裡）
@@ -161,6 +201,8 @@ function difficultyValue(key) {
 }
 // 招式自己帶的傷害數字（不是從怪物攻擊力算出來的那些，例如爆炸、酸液、魚卵）乘上難度的攻擊力倍率
 // boss＝true 用「BOSS 攻擊力」，不然用「怪物攻擊力」；各怪物、BOSS 的程式在扣血前呼叫
+// 火燒、摔傷扣的血 × 這個倍率（js/oil-barrels.js 的火、js/vines.js 的落地）
+const difficultyHazardMul = () => typeof difficultyValue === 'function' ? difficultyValue('hazardDamage') : 1;
 function difficultyDamage(n, boss) { return n * difficultyValue(boss ? 'bossDamage' : 'monsterDamage'); }
 const difficultyDmgMul = boss => typeof difficultyValue === 'function' ? difficultyValue(boss ? 'bossDamage' : 'monsterDamage') : 1;
 // BOSS 招式自己帶的傷害數字（applyBossSettings 會乘上 BOSS 攻擊力倍率）

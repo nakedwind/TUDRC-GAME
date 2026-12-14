@@ -83,10 +83,13 @@ const BUILD_DEV = {
 // ---- 建築升級（諾亞的開發工坊「開發建築物」）：開發好（或一開始就能蓋的）＝Lv1，最高 Lv5 ----
 // 只影響溫特之後蓋的建築（已經蓋好的、地圖上原本就擺著的不變）
 // hp：每一級的血量是原本（物件編輯器填的 HP）的幾 %；dmg：攻擊力是原本的幾 %（地雷、油桶、油箱炸怪物的傷害）；cook：煮飯速度是原本的幾 %（爐具）
+// light：亮度範圍（光圈半徑）是原本（下面 LIGHT.buildings 的半徑）的幾 %（露營燈）
 // cost：升到 Lv2、Lv3、Lv4、Lv5 各要幾個異質碎片（經費照碎片自動算）
 // 沒列到的建築用 default；開發工坊編輯器可以每種建築分開改（存在 data/workshop.js 的 items['bld:建築id']）
 const BUILD_UPGRADE = {
   default: { hp: [100, 125, 150, 175, 200], cost: [60, 100, 160, 240] },
+  searchlight: { hp: [100, 150, 200, 260, 320] },    // 探照燈：升級後血量加得比別的建築多（原本 HP 250 → 375 → 500 → 650 → 800；2026-12-13，數字是預設待試玩）
+  camping_lights: { light: [100, 120, 140, 160, 180] },   // 露營燈：越升級照得越遠（2026-12-13，數字是預設待試玩）
   landmine: { dmg: [100, 120, 140, 160, 180] },        // 地雷
   deco_oil_drum: { dmg: [100, 120, 140, 160, 180] },   // 油桶
   deco_oil_tank: { dmg: [100, 120, 140, 160, 180] },   // 油箱
@@ -231,6 +234,7 @@ const FOG = {
   light: { clear: 150, far: 420, haze: .45, puffs: 10, puffAlpha: .28, size: 340, wind: 14 },   // 薄霧
   heavy: { clear: 90,  far: 260, haze: .78, puffs: 16, puffAlpha: .42, size: 400, wind: 10 },   // 濃霧
   campClear: 4,      // 營地周圍幾格內不起霧（再往外 2 格慢慢變濃）
+  area: { inner: 1.5, outer: 4, wobble: 1.2 },   // 🌫️ 起霧範圍（地圖編輯器畫的）的邊緣：範圍裡離邊 inner 格開始變淡、範圍外 outer 格內慢慢散光；wobble＝邊緣隨機凹凸幾格（不會切得很整齊）
   zoneFade: 3,       // 霧樹燒光後，這一區的霧幾秒內散光
   fireClear: { extra: 2.5, fadeIn: .8, linger: 5, fadeOut: 3 },   // 火海（燃燒彈、油桶）周圍再多 extra 格的霧暫時散開；火熄了 linger 秒後，霧花 fadeOut 秒慢慢回來
   // 霧會隨機變濃、變淡（js/fog.js 的 updateFogWeather）：mul＝濃度倍率（看得清楚的範圍變小、白茫茫變濃），weight＝被抽到的機率

@@ -197,7 +197,7 @@ const buildDevCost = id => {
 // ---- 建築等級（開發工坊「開發建築物」頁升級；每一級的數值在 data/balance.js 的 BUILD_UPGRADE，js/workshop-config.js 的 buildUpgradeData）----
 // 等級存在 equipState.buildLv（跟裝備一起存檔）；開發好、或一開始就能蓋的＝Lv1；還沒開發＝0
 const buildLevel = id => buildUnlocked(id) ? Math.max(1, Math.min(buildUpgradeData(id).max, ((typeof equipState !== 'undefined' && equipState.buildLv) || {})[id] | 0 || 1)) : 0;
-// 溫特蓋的這個建築：k（hp 血量、dmg 攻擊力、cook 煮飯速度）是原本的幾倍。蓋下去時的等級記在 o.blv；地圖上原本擺的＝1 倍
+// 溫特蓋的這個建築：k（hp 血量、dmg 攻擊力、cook 煮飯速度、light 亮度範圍）是原本的幾倍。蓋下去時的等級記在 o.blv；地圖上原本擺的＝1 倍
 function buildBoost(o, k) {
   if (!o || !o.playerBuilt) return 1;
   const arr = buildUpgradeData(o.type)[k]; if (!arr) return 1;

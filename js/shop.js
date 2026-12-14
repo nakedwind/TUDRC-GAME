@@ -53,12 +53,17 @@ function backroomBulletStock() {
 // ---- 2F應變中心的兩台販賣機：紅＝零食、綠＝飲料 ----
 // slots＝每台賣幾種（每次補貨時從全部的零食／飲料裡隨機抽）；max＝每種補滿時有幾個；refillMin＝幾分鐘（現實時間）補一次貨
 // 庫存存在瀏覽器（store），關掉遊戲時間也照算；開新遊戲會重設（js/new-game.js）
-const EOC_VENDING = { map: '2F應變中心', kinds: { red: 'snack', green: 'drink' }, slots: 6, max: 3, refillMin: 10, store: 'tudrc_vending_stock_v1' };
+const EOC_VENDING = { map: '2F應變中心', kinds: { red: 'snack', green: 'drink' }, names: { red: '零食販賣機', green: '飲料販賣機' }, slots: 6, max: 3, refillMin: 10, store: 'tudrc_vending_stock_v1' };   // names：頭上的提示、互動提示、購物視窗標題都用這個名字
 let vendingColor = null;   // 目前打開的是哪一台（red／green／purple；紅綠只賣飲料，2F應變中心的紅綠見 EOC_VENDING；purple＝後室販賣機，只賣杏仁水）
 function vendingColorOf(id) {
   const file = String((mapTileById(id) || {}).file || '');
   return /vending_purple|vending-machine-purple/.test(id + ' ' + file) ? 'purple'
     : /vending_red|vending-machine-red/.test(id + ' ' + file) ? 'red' : /vending_green|vending-machine-green/.test(id + ' ' + file) ? 'green' : null;
+}
+// 販賣機要顯示的名字：2F應變中心的紅＝零食販賣機、綠＝飲料販賣機（EOC_VENDING.names），其他地方的都叫「販賣機」
+function vendingLabelOf(id) {
+  const onEoc = typeof MAP_SAFE !== 'undefined' && MAP_SAFE && MAP && String(MAP.name || '').trim() === EOC_VENDING.map;
+  return (onEoc && EOC_VENDING.names[vendingColorOf(id)]) || '販賣機';
 }
 const isEocVending = () => !!vendingColor && typeof MAP_SAFE !== 'undefined' && MAP_SAFE && MAP && String(MAP.name || '').trim() === EOC_VENDING.map;
 function eocVendingState() {
@@ -166,15 +171,16 @@ function renderSupplyShop() {
     const use = item.use && SUPPLY_KIND[item.use], inCart = shopCart.get(item.id) || 0, short = item.price - left;
     const full = inCart >= shopRoom(item);
     const left2 = isEocVending() ? (eocVendingState()[vendingColor] || {})[item.id] || 0 : null, owned = supplyInventory.get(item.id) || 0;
-    const limitTxt = [left2 != null ? (left2 ? '剩 ' + left2 + ' 個' : '售完') : '', carryMax(item) < Infinity && owned ? '持有 ' + owned + ' 個' : ''].filter(Boolean).join('・');   // 持有 0 個：不寫；放在效果下面第二行
-    const have = item.bullet ? bulletCount(item.bullet) + ' 發' : owned + ' 個';   // 滑鼠移到商品上才浮出來的「背包裡有幾個」（子彈算發數），樣式 .shop-have 在 css/style.css
+    const limitTxt = left2 != null ? (left2 ? '剩 ' + left2 + ' 個' : '售完') : '';   // 販賣機剩幾個：放在效果下面第二行（持有幾個改成左上角的標籤）
+    const haveN = item.bullet ? bulletCount(item.bullet) : owned, have = haveN + (item.bullet ? ' 發' : ' 個');   // 背包裡現在有幾個（子彈算發數）：圖片左上角的「持有」標籤，樣式 .shop-bag 在 css/style.css
     // 買不了更多時，圖片右上角的小標籤：應變中心販賣機剩下的都在購物車裡（或賣完了）＝售完；其他都是背包放不下（js/backpack.js 的 carryRoom）
     const fullTag = left2 != null && inCart >= left2 ? '售完' : '背包已滿';
     const effectLines = String(item.effect || '').split('・'), line2 = [...effectLines.slice(1), limitTxt].filter(Boolean).join('・');   // 效果文字有「・」（子彈：每份 1 發・持有 0 / 6）：點刪掉、後半段換到第二行   // 買滿：圖片右上角的小標籤
     return `<article class="shop-item ${item.kind} ${item.use || 'gift'}${full ? ' maxed' : ''}" data-item="${item.id}">
       ${full ? `<span class="shop-full-tag">${fullTag}</span>` : ''}
       ${inCart ? `<span class="shop-owned" title="購物車裡有 ${inCart} 個">🛒${inCart}</span>` : ''}
-      <div class="shop-item-image"><img src="${item.image}" alt=""><strong title="${item.name}">${item.name}</strong><span class="shop-have">背包裡有 ${have}</span></div>
+      <span class="shop-bag${haveN ? '' : ' none'}" title="背包裡有 ${have}">持有 ${haveN}</span>
+      <div class="shop-item-image"><img src="${item.image}" alt=""><strong>${item.name}</strong></div>
       <span class="shop-effect">${use ? use.icon + ' ' + supplyEffect(item) : item.effect ? effectLines[0] : item.id === 'battery' ? '🔋 手電筒用' : '🎁 送禮用'}${line2 ? `<small>${line2}</small>` : ''}</span>
       <button class="shop-buy${full ? ' maxed' : ''}" type="button" data-buy-supply="${item.id}" ${full ? `disabled aria-label="${item.name}，${fullTag}，$${item.price}"` : short > 0 ? `disabled aria-label="${item.name}，還差 $${short}"` : `aria-label="把 ${item.name} 加入購物車，$${item.price}"`}>${full ? `<b>$${item.price}</b>` : short > 0 ? `還差 $${short}` : `<span>加入</span><b>$${item.price}</b>`}</button>
     </article>`;
@@ -288,7 +294,7 @@ function setShopMode(mode) {
   const eoc = vendingMode && isEocVending();
   const purple = vendingMode && vendingColor === 'purple';
   const smallTitle = backroomMode ? '後室・便利商店' : eoc ? '自動販賣機・' + eocVendingMinutesLeft() + ' 分鐘後補貨' : purple ? '後室・自動販賣機' : vendingMode ? '自動販賣機' : drinkShopMode ? '飲料店' : '便利商店';
-  const title = backroomMode ? '後室商店' : eoc ? (vendingColor === 'red' ? '零食販賣機' : '飲料販賣機') : purple ? '後室販賣機' : vendingMode ? '販賣機' : drinkShopMode ? '飲料店' : '商店';
+  const title = backroomMode ? '後室商店' : eoc ? (EOC_VENDING.names[vendingColor] || '販賣機') : purple ? '後室販賣機' : vendingMode ? '販賣機' : drinkShopMode ? '飲料店' : '商店';
   supplyShop.querySelector('.shop-title small').textContent = smallTitle;
   document.getElementById('supplyShopTitle').textContent = title;
   supplyShop.querySelector('.shop-sign').textContent = eoc && vendingColor === 'red' ? '🍘' : vendingMode || drinkShopMode ? '🥤' : '24H';
@@ -343,7 +349,7 @@ function shopStampNearPlayer(cfg) {
   }
   return best;
 }
-function closeSupplyShop(silent = false) { if (!supplyShopOpen) return; supplyShopOpen = false; supplyHover = null; renderSupplyStatus(); supplyShop.classList.add('hidden'); if (!silent) sfx('switch'); }
+function closeSupplyShop(silent = false) { if (!supplyShopOpen) return; supplyShopOpen = false; supplyHover = null; showShopTip(null); renderSupplyStatus(); supplyShop.classList.add('hidden'); if (!silent) sfx('switch'); }
 const cartTotal = () => shopItems().reduce((sum, item) => sum + item.price * (shopCart.get(item.id) || 0), 0);
 function addToCart(id, focusCard = true) {
   const item = shopItemById(id);
@@ -442,8 +448,29 @@ supplyShop.addEventListener('click', e => { if (e.target === supplyShop) { close
   if (e.target.closest('#cartClear')) { shopCart.clear(); sfx('switch'); renderSupplyShop(); }
   if (e.target.closest('#cartCheckout')) checkoutCart(); });
 supplyShop.addEventListener('animationend', e => { if (e.target.classList.contains('shop-pop')) e.target.remove(); else e.target.classList.remove('bought', 'bump', 'flash'); });
-supplyShopList.addEventListener('mouseover', e => { const card = e.target.closest('[data-item]'); const item = card ? supplyById(card.dataset.item) : null; if (item !== supplyHover) { supplyHover = item; renderSupplyStatus(); } });
-supplyShopList.addEventListener('mouseleave', () => { supplyHover = null; renderSupplyStatus(); });
+supplyShopList.addEventListener('mouseover', e => { const card = e.target.closest('[data-item]'); const item = card ? supplyById(card.dataset.item) : null; if (item !== supplyHover) { supplyHover = item; renderSupplyStatus(); } showShopTip(card); });
+supplyShopList.addEventListener('mouseleave', () => { supplyHover = null; renderSupplyStatus(); showShopTip(null); });
+supplyShopList.addEventListener('scroll', () => showShopTip(null), { passive: true });
+// 滑鼠移到商品上：旁邊浮出這個物品的說明（名稱＋跟背包一樣的說明；沒有說明就寫效果）
+// 放在商品卡旁邊（右邊放不下就放左邊），掛在商店視窗（#supplyShop）上、不放在商品清單裡，才不會被清單的捲動框切掉；樣式 .shop-tip 在 css/style.css
+let shopTipEl = null, shopTipFor = null;
+function showShopTip(card) {
+  if (card === shopTipFor && card) return;
+  shopTipFor = card;
+  if (!shopTipEl) { shopTipEl = document.createElement('div'); shopTipEl.className = 'shop-tip'; shopTipEl.setAttribute('role', 'tooltip'); supplyShop.appendChild(shopTipEl); }
+  const id = card?.dataset.item, item = id ? (shopItemById(id) || supplyById(id) || (typeof itemById === 'function' ? itemById(id) : null)) : null;
+  const text = item && ((typeof itemDesc === 'function' ? itemDesc(item) : item.desc) || item.effect || '');   // 跟背包的說明同一套（js/backpack.js 的 itemDesc）
+  if (!card || !item || !text) { shopTipEl.classList.remove('show'); return; }
+  shopTipEl.innerHTML = `<b>${item.name}</b><p>${text}</p>`;
+  shopTipEl.classList.add('show');
+  // 位置用「商店視窗」當基準算（#supplyShop 有模糊背景，裡面的東西都以它為基準定位）；畫面有縮放時換算回去
+  const box = supplyShop.getBoundingClientRect(), k = box.width / (supplyShop.offsetWidth || box.width) || 1;
+  const r = card.getBoundingClientRect(), w = shopTipEl.offsetWidth * k, h = shopTipEl.offsetHeight * k, gap = 0;   // gap：跟商品之間的距離（0＝直接貼著）
+  const x = r.right + gap + w <= box.right - 4 ? r.right + gap : Math.max(box.left + 4, r.left - gap - w);   // 右邊放不下就放左邊
+  const y = Math.max(box.top + 4, Math.min(box.bottom - h - 4, r.top));
+  shopTipEl.style.left = (x - box.left) / k + 'px';
+  shopTipEl.style.top = (y - box.top) / k + 'px';
+}
 document.querySelectorAll('[data-supply-tab]').forEach(button => button.addEventListener('click', () => { supplyShopTab = button.dataset.supplyTab; document.querySelectorAll('[data-supply-tab]').forEach(tab => { tab.classList.toggle('active', tab === button); tab.setAttribute('aria-selected', tab === button); }); supplyShopList.scrollTop = 0; renderSupplyShop(); sfx('switch'); }));
 window.addEventListener('keydown', e => {   // F 急救（旁邊的隊員需要急救時）；1～0 是快捷欄（js/quick-slots.js）
   const k = e.key.toLowerCase();
