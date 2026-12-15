@@ -3198,7 +3198,7 @@ const BOSS_SETTINGS_DEFAULT = {
 const DIFFICULTY_SETTINGS_DEFAULT = {
   "baby": {
     "spawnRate": 0.5,
-    "monsterHp": 0.2,
+    "monsterHp": 0.5,
     "monsterDamage": 0.1,
     "bossHp": 0.4,
     "bossDamage": 0.1,
