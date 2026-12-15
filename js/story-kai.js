@@ -232,7 +232,6 @@ const StoryKai = (() => {
     box().classList.toggle('story-narration', !cast && !mystery);   // 沒填說話者＝旁白（不放頭像，斜體字）
     box().classList.toggle('story-noface', mystery || !!cast?.image || isVoice(cast));   // 圖片角色、不露面的人：有名字、沒頭像
     el('dialogueName').textContent = name;
-    el('dialogueProgress').textContent = '';
     el('dialoguePortrait').style.filter = '';
     if (cast && !cast.image && !isVoice(cast)) {
       const set = (a?.hurt && hurtSet(a)) || (a ? a.set : lookSet(cast));   // 受傷中：頭像也換成正面流血的差分

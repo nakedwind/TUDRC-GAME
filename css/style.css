@@ -917,7 +917,6 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 /* 對話的名字和台詞用台北黑體（css/fonts.css；沒裁到的字用正黑體補）。只有對話用，其他畫面維持正黑體 */
 #dialogueName, #dialogueText { font-family: TaipeiSans, "Microsoft JhengHei", "PingFang TC", sans-serif; }
 #dialogueName { color: #ffd479; font-size: 19px; letter-spacing: .04em; }
-#dialogueProgress { color: #8292a5; font-size: 13px; font-variant-numeric: tabular-nums; }
 #dialogueText { margin: 7px 0 12px; color: #f1f5f9; font-size: 17px; line-height: 1.65; min-height: 25px; }
 #dialogueText.line-in { animation: dialogue-line-in 150ms ease-out both; }
 #dialogueText.typing::after {
@@ -1681,7 +1680,6 @@ body:has(#overlay.title-screen:not(.hidden)) #buildToolbar, body:has(#overlay.bo
 
 /* ===== 送禮與好感度 ===== */
 .dialogue-head { justify-content:flex-start; }
-#dialogueProgress { margin-left:auto; }
 /* 好感度：顏色跟著等級變（--favor-color 由 js/gifts.js 依 data/gifts.js 每一級的 color 設定） */
 #dialogueFavor { --favor-color:#ff9ccf; position:relative; display:flex; align-items:center; gap:8px; padding:3px 10px; border:1px solid color-mix(in srgb, var(--favor-color) 45%, transparent); border-radius:99px; background:color-mix(in srgb, var(--favor-color) 10%, transparent); font-size: 16px; cursor:help; }   /* 12-13 整個放大 1.25 倍（原本 13px）*/
 #dialogueFavor b { color:var(--favor-color); font-weight:700; }

@@ -1085,7 +1085,6 @@ const StoryScene = (() => {
     // 從自動翻頁換成要手動點的第一頁：按鈕發光提示（字打完才亮，點了就換頁、不再亮）
     state.glowNext = index > 0 && autoSecs(state.cfg.beats[index - 1]) != null && autoSecs(beat) == null && !beat.play;
     state.shown = false; showBox(false);
-    el('dialogueProgress').textContent = (index + 1) + ' / ' + state.cfg.beats.length;
     el('dialogueText').textContent = '';
     // textSize：這頁台詞的字體大小（像素）；沒填＝預設（一般 17、大喊 23，css/story-scene.css）
     el('dialogueText').style.fontSize = Number(beat.textSize) > 0 ? Number(beat.textSize) + 'px' : '';
