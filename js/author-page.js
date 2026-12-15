@@ -21,10 +21,12 @@ function renderAuthorPage(data) {
   bimg.style.transform = 'scale(' + bn.imgZoom + ')';
   el('intro').innerHTML = (d.intro || []).map(p => '<p>' + esc(p) + '</p>').join('');
   // 社群：有網址就是可以點的按鈕（開新分頁），沒有就灰色「還沒填」
-  // 有 LOGO（icon）的話放在字的左邊
+  // 有 LOGO（icon）的只顯示 LOGO（名稱放在滑鼠移上去的提示裡）；沒有 LOGO 的顯示文字
   el('links').innerHTML = (d.links || []).map(l => {
-    const inner = (l.icon ? '<img src="' + esc(l.icon) + '" alt="">' : '') + esc(l.name);
-    return l.url ? '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + inner + '</a>' : '<span>' + inner + '（還沒填）</span>';
+    const tip = esc(l.name) + (l.url ? '' : '（還沒填）');
+    const inner = l.icon ? '<img src="' + esc(l.icon) + '" alt="' + esc(l.name) + '">' : tip;
+    const cls = l.icon ? ' class="logo"' : '';
+    return l.url ? '<a' + cls + ' href="' + esc(l.url) + '" target="_blank" rel="noopener" title="' + tip + '">' + inner + '</a>' : '<span' + cls + ' title="' + tip + '">' + inner + '</span>';
   }).join('');
   el('mail').innerHTML = '✉ 信箱：' + (d.email ? '<a href="mailto:' + esc(d.email) + '">' + esc(d.email) + '</a>' : '（還沒填）');
   // 作品卡片（遊戲、漫畫共用）：整張卡片可以點；同一個網站裡的頁面在原本的分頁開，外面的網站開新分頁

@@ -13,7 +13,7 @@ const AUTHOR = {
     { id: "ig", name: "Instagram", url: "https://www.instagram.com/naturalwind0_art/", icon: "images/作者頁/社群/instagram.webp" },
     { id: "threads", name: "Threads（脆）", url: "https://www.threads.com/@naturalwind0_art", icon: "images/作者頁/社群/threads.png" },
     { id: "x", name: "X（推特）", url: "https://x.com/naturalwind02", icon: "images/作者頁/社群/x.png" },
-    { id: "plurk", name: "噗浪", url: "https://www.plurk.com/b9054568", icon: "" },
+    { id: "plurk", name: "噗浪", url: "https://www.plurk.com/b9054568", icon: "images/作者頁/社群/plurk.png" },
     { id: "cxc", name: "CXC", url: "https://cxc.today/zh/@naturalwind", icon: "images/作者頁/社群/cxc.png" },
   ],
   email: "b9054568@gmail.com",   // 信箱（會顯示在頁面上，點了會開寄信程式）
