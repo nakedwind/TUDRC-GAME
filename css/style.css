@@ -1162,6 +1162,27 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 }
 #overlay.title-screen [data-new-game-from-start] { margin-top: var(--tc-btn-gap, 12px) !important; }   /* 兩顆按鈕的間隔（蓋過 HTML 上寫死的 12px） */
 #overlay.title-screen button.ov-secondary:hover { color: #fff; border-color: #ffd84a; background: rgba(8,12,18,.78); }
+/* 「關於作者」小按鈕：只有開始畫面（封面）有，在兩顆按鈕下面（塔防原型.html 的 [data-about-author]）
+   樣子跟「開始新遊戲」一樣（深色半透明＋白框），只是寬度一半、矮一點、字小一點；往右推四分之一的按鈕寬，剛好跟上面的按鈕置中 */
+#overlay .ov-about, #overlay .ov-about-box { display: none; }
+#overlay.title-screen button.ov-about {
+  display: block; min-width: 0; width: calc(var(--tc-btn-w, 260px) * .5); height: 32px; margin: var(--tc-btn-gap, 12px) 0 0 calc(var(--tc-btn-w, 260px) * .25);
+  padding: 0 12px; font-size: 13px; font-weight: 400; white-space: nowrap; color: #e8eef5;
+  background: rgba(8,12,18,.6); border: 1px solid rgba(255,255,255,.35); box-shadow: none;
+}
+#overlay.title-screen button.ov-about:hover { color: #fff; border-color: #ffd84a; background: rgba(8,12,18,.78); }
+/* 點了跳出的小框：畫面正中間 */
+#overlay.title-screen .ov-about-box:not(.hidden) {
+  display: block; position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  min-width: 220px; padding: 18px 24px 16px; text-align: center; color: #e8eef5;
+  background: rgba(8,12,18,.88); border: 1px solid rgba(255,216,74,.55); border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,.55);
+}
+#overlay .ov-about-kicker { font-size: 12px; color: #ffd84a; letter-spacing: .12em; }
+#overlay .ov-about-name { margin: 8px 0 10px; font-size: 22px; font-weight: 700; letter-spacing: .1em; }
+#overlay .ov-about-link { display: block; margin-bottom: 14px; font-size: 13px; color: #ffd84a; text-decoration: none; }
+#overlay .ov-about-link:hover { text-decoration: underline; }
+#overlay .ov-about-box button { min-width: 0; padding: 5px 18px; font-size: 13px; font-weight: 400; background: transparent; color: #e8eef5; border: 1px solid rgba(255,255,255,.35); box-shadow: none; }
+#overlay .ov-about-box button:hover { border-color: #ffd84a; color: #fff; }
 /* 開始畫面（封面）和載入中：下方的 HUD（溫特血量、快捷欄、背包、經費、T-Pad）和建築列先藏起來，進遊戲才出現。
    （#buildToolbar 是畫面下緣那排「拆除、探照燈…」）用 visibility 藏（位置還留著）：進遊戲時畫面不會上下跳 */
 body:has(#overlay.title-screen:not(.hidden)) #hud, body:has(#overlay.booting:not(.hidden)) #hud,

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>作者頁編輯器｜Y102 應變中心</title>
+  <link rel="stylesheet" href="css/ui-feedback.css">
+  <!-- ✍️ 作者頁編輯器：改作者介紹頁（關於作者.html）的名字、介紹、社群連結、信箱、作品，存到 data/author.js。程式在 js/author-editor.js -->
+  <style>
+    :root { color-scheme:dark; font-family:system-ui,"Microsoft JhengHei",sans-serif; color:#e8f1fa; background:#0d131b }
+    * { box-sizing:border-box }
+    body { margin:0; padding:22px 28px; max-width:1700px; margin-inline:auto }
+    h1,h2,p { margin-top:0 } h1 { font-size:26px; margin-bottom:5px }
+    p,small { color:#9eb0c0; line-height:1.5 }
+    button,input,select,textarea { font:inherit }
+    button { cursor:pointer; color:#eaf5ff; background:#263d50; border:1px solid #52718a; border-radius:9px; padding:8px 12px }
+    button.primary { background:#2b6581; border-color:#6abce3; font-weight:700 } button.danger { color:#ffd0c9; border-color:#925d5b; background:#4b3035 }
+    button.small { padding:3px 9px; font-size:12px; border-radius:7px }
+    code { color:#b6ddf5; background:#0e1b29; border-radius:4px; padding:1px 4px; font-size:12px }
+    .notice { border:1px solid #2a5a6b; border-left:4px solid #5ac8f0; border-radius:10px; background:#0f1d24; padding:10px 15px; margin-bottom:16px; font-size:13px; line-height:1.6 }
+    .layout { display:grid; grid-template-columns:minmax(0,1fr) 460px; gap:18px; align-items:start }
+    .layout > * { min-width:0 }
+    /* 預覽和表單兩欄都黏在畫面上：表單那欄自己捲，改字的時候預覽一直看得到 */
+    .layout > .panel { position:sticky; top:10px }
+    .layout > aside.panel { max-height:calc(100vh - 20px); display:flex; flex-direction:column; padding-right:8px }
+    #fields { overflow-y:auto; flex:1; min-height:0; padding-right:10px; scrollbar-color:#4f6070 transparent }
+    .panel { background:#18232e; border:1px solid #344d61; border-radius:15px; box-shadow:0 12px 38px #0005; padding:16px 18px }
+    .panel h2 { font-size:16px; margin-bottom:10px; color:#a6e6ff }
+    #pv { display:block; width:100%; height:calc(100vh - 120px); min-height:480px; border:1px solid #2b4559; border-radius:10px; background:#05080c }
+    .group-title { display:flex; align-items:center; gap:8px; margin:18px 0 6px; font-size:13px; color:#ffd27a; font-weight:700 } .group-title:first-child { margin-top:0 }
+    .group-title button { margin-left:auto }
+    label.f { display:block; margin:6px 0; font-size:13px; color:#cfe0ec }
+    label.f span { display:block; margin-bottom:3px }
+    input[type=text], textarea { width:100%; color:#edf7ff; background:#0e1822; border:1px solid #3d596e; border-radius:8px; padding:6px 9px }
+    textarea { min-height:110px; resize:vertical; line-height:1.6 }
+    input.changed, textarea.changed { border-color:#ffd27a }
+    /* 一張卡片＝一個連結或一個作品 */
+    .item { border:1px solid #2d4456; border-radius:10px; padding:8px 10px 10px; margin-bottom:8px; background:#141e28 }
+    .item-head { display:flex; align-items:center; gap:6px; font-size:12px; color:#9eb0c0 }
+    .item-head .grow { flex:1 }
+    .item .row2 { display:grid; grid-template-columns:120px minmax(0,1fr); gap:6px }
+    /* 圖片位置、大小的滑桿：名稱、滑桿、數字排一行 */
+    label.f.slider { display:grid; grid-template-columns:150px minmax(0,1fr) 64px; align-items:center; gap:8px; margin:4px 0 }
+    label.f.slider span { margin:0; font-size:12px } label.f.slider.changed span { color:#ffd27a }
+    label.f.slider input[type=range] { accent-color:#5ac8f0; min-width:0 }
+    label.f.slider input[type=number] { width:64px; color:#edf7ff; background:#0e1822; border:1px solid #3d596e; border-radius:8px; padding:3px 6px }
+    .item .tip { margin:8px 0 2px; font-size:12px; color:#8fd3ff }
+    .item img.thumb { display:block; width:100%; max-height:120px; object-fit:contain; margin-top:6px; border-radius:6px; background:#0b1118 }
+    .foot { margin-top:14px; border-top:1px solid #344e62; padding-top:14px }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px }
+    #dirty { font-size:13px; color:#8ce0be; margin-bottom:8px } #dirty.warn { color:#f0a05a }
+    #status { min-height:22px; color:#8ce0be; font-size:13px; margin-top:8px }
+    #exportOut { width:100%; min-height:150px; margin-top:10px; background:#0b151f; color:#a9cbdb; border:1px solid #345065; border-radius:8px; padding:10px; font:11px/1.45 Consolas,monospace }
+    @media(max-width:1000px) { .layout { grid-template-columns:minmax(0,1fr) } .layout > .panel { position:static } .layout > aside.panel { max-height:none } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>✍️ 作者頁編輯器</h1>
+    <p>改作者介紹頁（<a href="關於作者.html" target="_blank" style="color:#8fd3ff">關於作者.html</a>，遊戲封面「關於作者」→「認識天然風」會打開的那頁）上的名字、介紹、社群連結、信箱和作品。左邊的預覽就是那一頁本身。</p>
+  </header>
+  <div class="notice">作品卡片的圖可以在左邊預覽上<b>直接拖曳移動、滾滾輪放大縮小</b>（右邊也有滑桿）。改了會馬上出現在左邊預覽，也會先自動保存在這台瀏覽器；按「💾 存到專案」（或下載 <code>author.js</code> 取代 <code>data/author.js</code>）後，頁面重新整理就會套用。
+    網址留空白的連結和作品，頁面上會顯示灰色的「還沒填」。<b>專案是公開的</b>：寫在這裡的信箱、連結，推上去之後所有人都看得到。</div>
+  <main class="layout">
+    <section class="panel">
+      <h2>預覽</h2>
+      <iframe id="pv" src="關於作者.html" title="作者頁預覽"></iframe>
+    </section>
+    <aside class="panel">
+      <h2>內容</h2>
+      <div id="fields"></div>
+      <div class="foot">
+        <div id="dirty"></div>
+        <div class="actions"><button id="download" class="primary">⬇ 下載 author.js</button><button id="showExport">查看匯出內容</button><button id="reset" class="danger">丟掉修改、改回專案檔</button></div>
+        <div id="status" role="status" aria-live="polite"></div>
+        <textarea id="exportOut" readonly hidden aria-label="作者頁匯出內容"></textarea>
+      </div>
+    </aside>
+  </main>
+
+  <script src="data/asset-moves.js"></script><script src="js/asset-moves.js"></script>   <!-- 素材搬家：瀏覽器暫存裡的舊路徑換成新路徑（必須最先載入） -->
+  <script>document.write('<script src="data/author.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 目前存在檔案裡的作者頁內容；每次都讀最新的 -->
+  <script src="js/draft-sync.js"></script>   <!-- 編輯器暫存和專案檔自動合併（多人協作不掉資料） -->
+  <script src="js/ui-feedback.js"></script>
+  <script src="js/project-save.js"></script>   <!-- 一鍵存到專案 -->
+  <script src="js/author-editor.js"></script>
+  <script src="js/editor-nav.js"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
+</body>
+</html>

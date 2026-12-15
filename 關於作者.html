@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>關於作者 — 天然風</title>
+<!-- 作者介紹頁：內容（介紹、社群連結、信箱、遊戲作品、漫畫作品）都在 data/author.js（✍️ 作者頁編輯器改），排版程式在 js/author-page.js -->
+<style>
+
+  :root { color-scheme:dark; --gold:#ffcf61; --line:#303944; --dim:#b6c1cf; }
+  * { box-sizing:border-box }
+  body { margin:0; background:#090e15; color:#f6f7fa; font:16px/1.7 "Microsoft JhengHei","PingFang TC",sans-serif; overflow-wrap:anywhere }
+  main { max-width:1040px; margin:auto; padding:0 28px }
+  header { position:relative; isolation:isolate; padding:58px 0 38px }
+  header::before { content:""; position:absolute; inset:0 calc(50% - 50vw); z-index:-1;
+    background:linear-gradient(0deg,#090e15,transparent 60%),linear-gradient(90deg,#090e15 5%,#090e15ee 29%,#090e1599 52%,#090e151a 78%,#090e1566),url("images/遊戲封面/game-bg.png") center 36% / cover }
+  body { overflow-x:clip }
+  .who { display:flex; align-items:center; gap:24px }
+  #avatar { width:106px; height:106px; padding:6px; object-fit:contain; background:white; border-radius:50%; outline:2px solid var(--gold); outline-offset:4px; margin:6px }
+  .kicker, h2 small { color:var(--gold); font:700 12px/1.5 Consolas,monospace; letter-spacing:.16em }
+  .kicker { font-size:14px }
+  h1 { margin:6px 0 0; font-size:clamp(32px,5vw,54px); line-height:1.2; letter-spacing:.09em }
+  header { text-shadow:0 2px 8px #05080d }
+  .intro { max-width:32em; margin:20px 0; text-wrap:balance }
+  .intro p { margin:6px 0 }
+  .links { display:flex; flex-wrap:wrap; gap:8px }
+  a { color:inherit; text-decoration:none }
+  .links > * { display:flex; align-items:center; justify-content:center; gap:7px; font-size:14px; font-weight:bold; padding:7px 13px; min-height:42px; background:#101720ed; border:1px solid #526071; border-radius:7px }
+  .links img { width:22px; height:22px; object-fit:contain; background:white; border-radius:5px }
+  .links [href*="plurk.com"]::before { content:"P"; font:bold 16px/22px Arial; text-align:center; width:22px; background:#cc4826; border-radius:5px; text-shadow:none }
+  .mail { margin-top:14px; color:var(--dim); font-size:15px }
+  .mail a { color:#fff; text-underline-offset:4px }
+  .mail a:hover { text-decoration:underline }
+  h2 { display:flex; align-items:center; gap:14px; margin:10px 0 18px; font-size:23px; letter-spacing:.08em }
+  h2::before { content:""; width:6px; height:22px; transform:skew(-14deg); background:var(--gold); box-shadow:4px 0 #80612e }
+  h2::after { content:""; flex:1; height:1px; background:var(--line) }
+  .works { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; margin-bottom:44px }
+  .comics { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .work { display:flex; flex-direction:column; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:linear-gradient(120deg,#192431,#111821); box-shadow:0 10px 24px #0003 }
+  .pic { aspect-ratio:16/9; overflow:hidden; background:#101720 }
+  .comics .pic { aspect-ratio:1 }
+  .pic img { display:block; width:100%; height:100%; object-fit:cover }
+  .txt { display:flex; flex:1; flex-direction:column; padding:18px 20px }
+  .txt b { font-size:20px; line-height:1.45 }
+  .comics b { font-size:18px }
+  .txt small { margin:6px 0 16px; color:var(--dim); font-size:15px }
+  .txt em { margin-top:auto; border-top:1px solid var(--line); padding-top:12px; color:var(--gold); font-style:normal; font-weight:bold; font-size:14px; letter-spacing:.08em }
+  .txt em::after { content:"→"; float:right; font:20px/1 Arial }
+  [target="_blank"] em::after { content:"↗" }
+  .empty em::after { content:none }
+  .empty,.links span { opacity:.65 }
+  a:focus-visible { outline:3px solid var(--gold); outline-offset:4px }
+  .links a:hover, a.work:hover { border-color:var(--gold); box-shadow:0 8px 24px #0006 }
+  @media (prefers-reduced-motion:no-preference) {
+    .work,.links a { transition:transform .2s,border-color .2s,box-shadow .2s }
+    a.work:hover,.links a:hover { transform:translateY(-3px) }
+  }
+  footer { padding:24px 0 40px; border-top:1px solid var(--line); text-align:center; color:var(--dim); font-size:14px; letter-spacing:.1em }
+  @media(max-width:840px) { .comics { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+  @media(max-width:640px) {
+    main { padding:0 18px }
+    header { padding:100px 0 24px }
+    header::before { background:linear-gradient(0deg,#090e15 12%,#090e15e6 44%,#090e15ab 73%,transparent),url("images/遊戲封面/game-bg.png") center top / 100% auto no-repeat }
+    #avatar { width:78px; height:78px }
+    .who { gap:16px }
+    .works { grid-template-columns:1fr; gap:18px; margin-bottom:32px }
+    .links > * { padding:7px 10px; flex:auto; min-height:44px }
+    .txt { padding:16px }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+  <!-- 頭像＋名字並排 -->
+  <div class="who">
+    <img id="avatar" alt="" hidden>
+    <div><div class="kicker">關於作者　/　PROFILE</div><h1 id="name"></h1></div>
+  </div>
+  <div class="intro" id="intro"></div>
+
+
+  <div class="links" aria-label="社群" role="group" id="links"></div>
+  <div class="mail" id="mail"></div>
+
+  </header>
+  <h2>遊戲作品 <small>GAMES</small></h2>
+  <div class="works" id="works"></div>
+
+  <h2>漫畫作品 <small>COMICS</small></h2>
+  <div class="works comics" id="comics"></div>
+
+  <footer id="foot"></footer>
+</main>
+<script src="data/author.js"></script>
+<script src="js/author-page.js"></script>   <!-- 排版程式（✍️ 作者頁編輯器的預覽也用這支） -->
+<script>renderAuthorPage(AUTHOR);</script>
+</body>
+</html>

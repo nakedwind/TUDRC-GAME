@@ -263,6 +263,10 @@
     }
     document.querySelectorAll('[data-new-game]').forEach(button => button.addEventListener('click', () => requestRestart('new')));
     document.querySelectorAll('[data-new-game-from-start]').forEach(button => button.addEventListener('click', () => requestRestart('new', true)));
+    // 開始畫面的「關於作者」：點了打開小框，按「關閉」收起來（塔防原型.html 的 [data-about-box]）
+    const aboutBox = document.querySelector('[data-about-box]');
+    document.querySelector('[data-about-author]').addEventListener('click', () => aboutBox.classList.remove('hidden'));
+    document.querySelector('[data-about-close]').addEventListener('click', () => aboutBox.classList.add('hidden'));
     document.querySelectorAll('[data-test-mode]').forEach(button => button.addEventListener('click', () => {
       try {
         if (typeof MAP !== 'undefined' && MAP?.id) sessionStorage.setItem(START_MAP, MAP.id); else sessionStorage.removeItem(START_MAP);   // 記住現在所在的地圖
