@@ -160249,8 +160249,7 @@ const BATTLE_MAPS = [
         "id": "tile_mvobzfro",
         "c": 33,
         "r": 47,
-        "layer": "object10",
-        "doorMode": "key"
+        "layer": "object10"
       },
       {
         "id": "tile_mvr40sp8",

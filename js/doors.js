@@ -250,10 +250,10 @@ function unlockDoor(door) {
   if (typeof saveGame === 'function') saveGame();
 }
 // 「只是圖片」的門：溫特在門前按 Space 時，播 data/doors.js 的 tryOpen 音效（假裝轉門把，門打不開）
-// 排在其他互動後面（js/game.js），旁邊有別的東西可以按時讓給它們
+// 排在其他互動後面（js/interact.js 的互動清單），旁邊有別的東西可以按時讓給它們
 let pictureDoorSfxT = 0;
-function tryPictureDoorNearPlayer() {
-  const p = G.player; if (!p || p.sitting) return false;
+function pictureDoorNearPlayer() {
+  const p = G.player; if (!p || p.sitting) return null;
   let best = null, bd = DOOR.radius;
   for (const d of mapDoors) {
     const snd = d.mode === 'picture' && DOOR_TILES[d.stamp.id] && DOOR_TILES[d.stamp.id].tryOpen;
@@ -261,7 +261,10 @@ function tryPictureDoorNearPlayer() {
     const dd = Math.hypot(d.x - p.x, Math.max(d.rowTopY, Math.min(d.rowBotY, p.y)) - p.y);   // 跟一般門一樣量到擋路那幾排
     if (dd < bd) { bd = dd; best = d; }
   }
-  if (!best) return false;
+  return best;
+}
+function tryPictureDoorNearPlayer() {
+  const best = pictureDoorNearPlayer(); if (!best) return false;
   const now = performance.now();
   if (now - pictureDoorSfxT > 600 && typeof sfxAt === 'function') {   // 連按時不要一直疊在一起（0.6 秒內只播一次）
     pictureDoorSfxT = now;
