@@ -120,15 +120,8 @@
            「開始新遊戲」＝重設進度、從開場劇情和新手區重來（js/new-game.js）。
            沒有存檔時：「繼續遊戲」藏起來，「開始新遊戲」改叫「開始遊戲」、變成大顆（js/new-game.js 會切換） -->
       <button type="button" class="ov-secondary" data-new-game-from-start style="margin-top:12px">開始新遊戲</button>
-      <!-- 「關於作者」：只在開始畫面（封面）顯示，在兩顆按鈕下面、比較小；點了跳出小框（js/new-game.js 接按鈕，樣式在 css/style.css） -->
-      <button type="button" class="ov-about" data-about-author>關於作者</button>
-      <div class="ov-about-box hidden" data-about-box>
-        <div class="ov-about-kicker">關於作者</div>
-        <div class="ov-about-name">天然風</div>
-        <!-- 作者介紹頁（關於作者.html，內容在 data/author.js），開新分頁，遊戲不會被關掉 -->
-        <a class="ov-about-link" href="關於作者.html" target="_blank" rel="noopener">認識天然風 →</a>
-        <button type="button" data-about-close>關閉</button>
-      </div>
+      <!-- 「關於作者：天然風」：只在開始畫面（封面）顯示，在兩顆按鈕下面、比較小；點了開新分頁到作者介紹頁 關於作者.html（js/new-game.js 接按鈕，樣式在 css/style.css） -->
+      <button type="button" class="ov-about" data-about-author>關於作者：天然風</button>
       <!-- 🧪 測試模式按鈕先拿掉了（程式還在 js/new-game.js 的 data-test-mode，要恢復就把 <button type="button" data-test-mode>🧪 測試模式</button> 加回來） -->
     </div>
     <!-- 哨兵選單（點哨兵時彈出，內容由 game.js 產生） -->

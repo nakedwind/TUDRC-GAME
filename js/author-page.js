@@ -12,6 +12,13 @@ function renderAuthorPage(data) {
   av.onload = () => { av.hidden = false; }; av.onerror = () => { av.hidden = true; };
   if (!d.avatar) { av.hidden = true; av.removeAttribute('src'); }
   else if (av.getAttribute('src') !== d.avatar) { av.hidden = true; av.src = d.avatar; }   // 換了圖才重讀（編輯器每打一個字都會重排，同一張圖不要一直閃）
+  // 上方背景圖：banner.img＝哪張圖，imgX／imgY＝對準哪裡（0～100%），imgZoom＝放大倍數（1＝剛好蓋滿）；沒寫＝遊戲封面、正中偏上
+  const bn = Object.assign({ img: 'images/遊戲封面/game-bg.png', imgX: 50, imgY: 36, imgZoom: 1 }, d.banner || {});
+  const bimg = el('banner').querySelector('img');
+  bimg.hidden = !bn.img;
+  if (bn.img && bimg.getAttribute('src') !== bn.img) bimg.src = bn.img;
+  bimg.style.objectPosition = bimg.style.transformOrigin = bn.imgX + '% ' + bn.imgY + '%';
+  bimg.style.transform = 'scale(' + bn.imgZoom + ')';
   el('intro').innerHTML = (d.intro || []).map(p => '<p>' + esc(p) + '</p>').join('');
   // 社群：有網址就是可以點的按鈕（開新分頁），沒有就灰色「還沒填」
   // 有 LOGO（icon）的話放在字的左邊

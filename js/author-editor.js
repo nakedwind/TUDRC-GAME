@@ -21,13 +21,14 @@ function auExport() {
   const J = v => JSON.stringify(v);
   const link = l => '    { id: ' + J(l.id || '') + ', name: ' + J(l.name) + ', url: ' + J(l.url) + ', icon: ' + J(l.icon || '') + ' },';
   // 圖片位置、大小（imgX／imgY／imgZoom）：有調過才寫出來，沒調＝正中間、剛好蓋滿
-  const fit = w => ['imgX', 'imgY', 'imgZoom'].filter(k => w[k] != null && w[k] !== AU_PIC_DEFAULT[k]).map(k => ', ' + k + ': ' + J(w[k])).join('');
-  const work = w => '    { name: ' + J(w.name) + ', text: ' + J(w.text) + ', url: ' + J(w.url) + ', img: ' + J(w.img) + fit(w) + ' },';
+  const fit = (w, key) => ['imgX', 'imgY', 'imgZoom'].filter(k => w[k] != null && w[k] !== auPicDefault(key)[k]).map(k => ', ' + k + ': ' + J(w[k])).join('');
+  const work = w => '    { name: ' + J(w.name) + ', text: ' + J(w.text) + ', url: ' + J(w.url) + ', img: ' + J(w.img) + fit(w, 'works') + ' },';
   return '// 作者介紹頁（關於作者.html）的內容（由「✍️ 作者頁編輯器」存出來；也可以直接改這個檔）\n' +
     '// 網址空白（\'\'）的那一項，頁面上會顯示成灰色的「還沒填」，點不下去\n' +
     'const AUTHOR = {\n' +
     '  name: ' + J(auData.name) + ',\n' +
     '  avatar: ' + J(auData.avatar || '') + ',   // 頭像圖片（名字旁邊的圓形；檔案不存在就不顯示）\n' +
+    '  banner: { img: ' + J((auData.banner || {}).img || '') + fit(auData.banner || {}, 'banner') + ' },   // 上方背景圖：img＝哪張圖；imgX／imgY＝對準哪裡（0～100，預設 50／36），imgZoom＝放大倍數（預設 1＝剛好蓋滿）\n' +
     '  // 介紹文字：一行一段\n' +
     '  intro: [\n' + auData.intro.map(p => '    ' + J(p) + ',').join('\n') + (auData.intro.length ? '\n' : '') + '  ],\n' +
     '  // 社群連結：名稱、網址、LOGO 圖（icon 空白＝只有字；LOGO 原檔在主資料夾的 images/遊戲封面/連結LOGO/）\n' +
@@ -44,6 +45,11 @@ function auExport() {
 // 作品卡片圖片的預設：正中間、剛好蓋滿
 const AU_PIC_DEFAULT = { imgX: 50, imgY: 50, imgZoom: 1 };
 const AU_PIC_RANGE = { imgX: [0, 100, 1], imgY: [0, 100, 1], imgZoom: [0.5, 3, 0.01] };
+const AU_BANNER_DEFAULT = { imgX: 50, imgY: 36, imgZoom: 1 };   // 上方背景圖的預設：正中、往下 36%、剛好蓋滿（跟 js/author-page.js 一樣）
+const auPicDefault = key => key === 'banner' ? AU_BANNER_DEFAULT : AU_PIC_DEFAULT;
+// 圖片的位置、大小存在哪裡：作品卡片＝auData[key][i]，上方背景圖＝auData.banner
+const auPicObj = (key, i) => key === 'banner' ? (auData.banner = auData.banner || {}) : auData[key][i];
+const auPicFile = (key, i) => key === 'banner' ? auFile.banner : auFile[key]?.[i];
 const auSliders = {};   // 'works.0.imgX' → 更新滑桿顯示的函式（在預覽上拖圖時，右邊滑桿跟著動）
 
 // ---- 預覽：交給頁面自己的排版程式 ----
@@ -57,30 +63,32 @@ $('pv').addEventListener('load', () => { auPreview(); auBindPreview(); });
 function auSetPic(key, i, k, v) {
   const [min, max, step] = AU_PIC_RANGE[k];
   v = Math.max(min, Math.min(max, Math.round(v / step) * step));
-  auData[key][i][k] = +v.toFixed(2);
+  auPicObj(key, i)[k] = +v.toFixed(2);
   const f = auSliders[key + '.' + i + '.' + k]; if (f) f();
   auChanged();
 }
 function auBindPreview() {
   const doc = $('pv').contentDocument; if (!doc) return;
   doc.addEventListener('click', e => { if (e.target.closest('a')) e.preventDefault(); }, true);
+  // 按在哪裡：作品卡片的圖，或標題區的空白處（＝上方背景圖；按在連結、頭像上不算）
+  const target = e => e.target.closest('.pic') || (e.target.closest('header') && !e.target.closest('a, #avatar') ? doc.getElementById('banner') : null);
   doc.addEventListener('pointerdown', e => {
-    const box = e.target.closest('.pic'); if (!box) return;
+    const box = target(e); if (!box) return;
     e.preventDefault();
-    const key = box.dataset.key, i = +box.dataset.i, w = auData[key][i];
-    const sx = e.clientX, sy = e.clientY, x0 = w.imgX ?? 50, y0 = w.imgY ?? 50, bw = box.clientWidth, bh = box.clientHeight;
+    const key = box.dataset.key, i = +box.dataset.i || 0, w = auPicObj(key, i), def = auPicDefault(key);
+    const sx = e.clientX, sy = e.clientY, x0 = w.imgX ?? def.imgX, y0 = w.imgY ?? def.imgY, bw = box.clientWidth, bh = box.clientHeight;
     // 往右拖＝圖往右移＝對準點往左（數字變小）
     const move = ev => { auSetPic(key, i, 'imgX', x0 - (ev.clientX - sx) / bw * 100); auSetPic(key, i, 'imgY', y0 - (ev.clientY - sy) / bh * 100); };
     const up = () => { doc.removeEventListener('pointermove', move); doc.removeEventListener('pointerup', up); };
     doc.addEventListener('pointermove', move); doc.addEventListener('pointerup', up);
   });
   doc.addEventListener('wheel', e => {
-    const box = e.target.closest('.pic'); if (!box) return;
+    const box = target(e); if (!box) return;
     e.preventDefault();
-    const key = box.dataset.key, i = +box.dataset.i, w = auData[key][i];
+    const key = box.dataset.key, i = +box.dataset.i || 0, w = auPicObj(key, i);
     auSetPic(key, i, 'imgZoom', (w.imgZoom ?? 1) * (e.deltaY < 0 ? 1.05 : 1 / 1.05));
   }, { passive: false });
-  const st = doc.createElement('style'); st.textContent = '.pic { cursor: grab; } .pic:active { cursor: grabbing; }'; doc.head.appendChild(st);   // 只有編輯器預覽有手形游標
+  const st = doc.createElement('style'); st.textContent = '.pic, header { cursor: grab; } .pic:active, header:active { cursor: grabbing; } header a, #avatar { cursor: pointer; }'; doc.head.appendChild(st);   // 只有編輯器預覽有手形游標
 }
 
 // ---- 改了一個地方：存暫存、刷新預覽和「改了幾處」 ----
@@ -126,7 +134,7 @@ function auSlider(label, key, i, k) {
   const wrap = document.createElement('label'); wrap.className = 'f slider';
   wrap.innerHTML = '<span>' + esc(label) + '</span><input type="range" min="' + min + '" max="' + max + '" step="' + step + '"><input type="number" min="' + min + '" max="' + max + '" step="' + step + '">';
   const [range, num] = wrap.querySelectorAll('input');
-  const show = () => { const v = auData[key][i][k] ?? AU_PIC_DEFAULT[k]; range.value = v; num.value = v; const was = auFile[key]?.[i]?.[k] ?? AU_PIC_DEFAULT[k]; wrap.classList.toggle('changed', v !== was); };
+  const show = () => { const def = auPicDefault(key), v = auPicObj(key, i)[k] ?? def[k]; range.value = v; num.value = v; const was = auPicFile(key, i)?.[k] ?? def[k]; wrap.classList.toggle('changed', v !== was); };
   show(); auSliders[key + '.' + i + '.' + k] = show;
   range.addEventListener('input', () => auSetPic(key, i, k, +range.value));
   num.addEventListener('change', () => auSetPic(key, i, k, +num.value));
@@ -180,6 +188,18 @@ function auRender() {
   avThumb.onerror = () => { avThumb.hidden = true; };
   f.appendChild(auInput('頭像圖片（專案裡的路徑；圖要先放進專案資料夾）', ['avatar'], { placeholder: 'images/遊戲封面/NW.png', onInput: showAv }));
   showAv(auData.avatar); f.appendChild(avThumb);
+  // 上方背景圖：圖片路徑＋位置、大小（也可以在左邊預覽的標題區直接拖、滾滾輪）
+  f.appendChild(auGroup('上方背景圖'));
+  auPicObj('banner');
+  f.appendChild(auInput('背景圖片（專案裡的路徑）', ['banner', 'img'], { placeholder: 'images/遊戲封面/game-bg.png', onInput: auPreview }));
+  const btip = document.createElement('div'); btip.className = 'tip'; btip.textContent = '位置、大小：也可以在左邊預覽的標題區（名字、介紹那一塊的空白處）直接拖、滾滾輪';
+  f.appendChild(btip);
+  f.appendChild(auSlider('左右（0＝對準左邊、100＝對準右邊）', 'banner', 0, 'imgX'));
+  f.appendChild(auSlider('上下（0＝對準上面、100＝對準下面）', 'banner', 0, 'imgY'));
+  f.appendChild(auSlider('大小（1＝剛好蓋滿，小於 1 會露出底色）', 'banner', 0, 'imgZoom'));
+  const brs = document.createElement('button'); brs.className = 'small'; brs.textContent = '背景圖位置、大小改回預設';
+  brs.addEventListener('click', () => { for (const k in AU_BANNER_DEFAULT) delete auData.banner[k]; for (const k in AU_BANNER_DEFAULT) auSliders['banner.0.' + k](); auChanged(); });
+  f.appendChild(brs);
   f.appendChild(auGroup('自我介紹'));
   f.appendChild(auInput('一行一段（按 Enter 換段）', ['intro'], { area: true }));
   f.appendChild(auGroup('社群連結', '＋ 加一個連結', () => { auData.links.push({ id: 'link' + Date.now(), name: '新連結', url: '', icon: '' }); auRender(); auChanged(); }));
