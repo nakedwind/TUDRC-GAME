@@ -894,7 +894,6 @@ function drawTowerPrompts(actor, topY) {
   }
   ctx.restore();
 }
-function drawSitPrompt(seat) { drawInteractPrompt(seat.x, seat.top, seat.prompt || '坐'); }
 function drawPlayerReloadCountdown(p, size) {
   if (!(p.reloadT > 0)) return;
   const w = 58, h = 20, x = Math.round(p.x - w / 2), y = Math.round(p.y - size - 14);
@@ -1234,75 +1233,27 @@ function draw() {
     if (fade) ctx.filter = prevFilter;
   } }));
   for (const it of mothItems) it.draw();
-  // 互動提示（靠近且還沒坐下時）：出入口優先，其次 NPC，最後椅子
+  // 互動提示（靠近且還沒坐下時）：顯示什麼、誰優先，看 js/interact.js 的互動清單
   // 在黑幕之後才畫（下面 drawInteractionPrompts()），暗處的門、物件提示才不會被黑幕蓋住
   const drawInteractionPrompts = () => {
   towerPrompts = [];   // 這一幀重新記錄隊員頭上的選項
   if (G.player && !G.player.sitting && !G.over && !dialogueState && !elevatorMenuOpen) {
-    const elevator = G.running ? elevatorNearPlayer() : null;
-    const near = G.running ? portalNearPlayer() : null;
     // 隊員需要治療／疏導：頭上出現「F 急救」「C 疏導」（跟空白鍵分開，所以下面空白鍵的提示照樣畫）
-    // 空白鍵的優先順序：① 拾取（異質碎片、地上的道具）→ ② 地圖物件（跟 js/game.js 的空白鍵一致）
     const mate = G.running && typeof teammateActionTarget === 'function' ? teammateActionTarget() : null;
-    const pickShard = typeof shardNearPlayer === 'function' ? shardNearPlayer() : null;
-    const pickProp = !pickShard && typeof pickupPropNearPlayer === 'function' ? pickupPropNearPlayer() : null;
     if (typeof drawSwimRingHint === 'function') drawSwimRingHint();
     if (typeof drawPoolTideBubble === 'function') drawPoolTideBubble();   // 水漲回來：溫特「一定有開關可以把這些水抽走。」（js/pool-tide.js）   // 想走進深水區：溫特頭上「好像可以拿救生圈做點什麼……」（js/swim-ring.js）
     if (mate) drawTowerPrompts(mate, mate.y - 57);   // 隊員：急救／疏導（位置固定，泡泡會排到上面）
     if (G.running && typeof drawRepairPrompt === 'function' && !(typeof playerChannel !== 'undefined' && playerChannel)) drawRepairPrompt();   // 身上有工具箱、旁邊有受損的建築：「R 修理」（js/equipment.js）
-    if (typeof poolPlayerDrowning === 'function' && poolPlayerDrowning()) drawInteractPrompt(G.player.x, G.player.y + 50, POOL_TIDE.ringPrompt);   // 溺水中：腳下「空白鍵／使用救生圈」（js/pool-tide.js），最優先
-    else if (pickShard) drawInteractPrompt(pickShard.x, pickShard.y - 26, '拾取');   // 地上的異質碎片（js/ore.js）
-    else if (pickProp) drawInteractPrompt(pickProp.x, pickProp.top - 6, storagePropPrompt(pickProp));   // 地上的道具（js/storage-lockers.js）
-    else if (typeof chickenPrompt === 'function' && chickenPrompt()) { const q = chickenPrompt(); drawInteractPrompt(q.x, q.y, q.label); }   // 放下雞／撿雞蛋／抱起雞（js/chickens.js）
-    else if (elevator) drawInteractPrompt(elevator.x, elevator.top, elevator.mode === 'opening' ? '開門中…' : elevator.mode === 'inside' ? '選擇樓層' : '電梯');
-    else if (typeof ladderNearPlayer === 'function' && ladderNearPlayer()) { const l = ladderNearPlayer(); drawInteractPrompt(l.x, l.topY - 6, LADDER.prompt); }   // 坐救生圈到梯子底下：「爬梯子」（js/swim-ring.js）
-    else if (typeof poolPlatformNearPlayer === 'function' && poolPlatformNearPlayer()) { const q = poolPlatformNearPlayer(); drawInteractPrompt(q.x, q.y - 6, POOL_PLATFORM.prompt); }   // 坐救生圈到抽水機平台旁邊：「上岸」（js/pool-platform.js）
-    else if (typeof trackJumpSpot === 'function' && trackJumpSpot()) drawInteractPrompt(G.player.x, G.player.y - 40, trackJumpSpot().label);   // 捷運軌道邊：【跳下】【跳上】（js/mrt-track.js）
-    else if (typeof crackJumpSpot === 'function' && crackJumpSpot()) drawInteractPrompt(G.player.x, G.player.y - 40, crackJumpSpot().label);   // 地板裂縫邊：【跳下】【跳上】（js/crack-jump.js）
-    else if (typeof poolPlatformJumpSpot === 'function' && poolPlatformJumpSpot()) { const q = poolPlatformJumpSpot(); drawInteractPrompt(q.x, q.y - CELL / 2, POOL_PLATFORM.jump.prompt); }   // 站在抽乾的平台邊上：跳下去（js/pool-platform.js）
-    else if (typeof swimRingShoreSpot === 'function' && swimRingShoreSpot()) { const q = swimRingShoreSpot(); drawInteractPrompt(q.x, q.y - CELL / 2, SWIM_RING.shorePrompt); }   // 坐救生圈划到深水區邊上：收起泳圈（js/swim-ring.js）
-    else if (typeof poolPlatformLeaveSpot === 'function' && poolPlatformLeaveSpot()) { const q = poolPlatformLeaveSpot(); drawInteractPrompt(q.x, q.y - CELL / 2, POOL_PLATFORM.leavePrompt); }
-    else if (typeof swimRingEnterSpot === 'function' && !near && swimRingEnterSpot()) { const q = swimRingEnterSpot(); drawInteractPrompt(q.x, q.y, SWIM_RING.enterPrompt); }   // 身上有泳圈、站在深水區岸邊：「進入水中」（js/swim-ring.js）   // 站在救生台上靠近深水：「下水」（按空白鍵坐救生圈離開；js/pool-platform.js）
-    else if (near && !isStairPortal(near.portal)) drawInteractPrompt(near.x, near.y - CELL / 2, near.portal.locked ? '鎖住了' : near.portal.at ? '進入' : '進入 ' + portalTargetName(near.portal));   // at＝同地圖傳送點：不顯示地圖名稱
-    else if (typeof shardNearPlayer === 'function' && shardNearPlayer()) { const s = shardNearPlayer(); drawInteractPrompt(s.x, s.y - 26, '拾取'); }   // 地上的異質碎片（js/ore.js）
-    else if (storagePropNearPlayer()) { const prop=storagePropNearPlayer(); drawInteractPrompt(prop.x,prop.top-6,storagePropPrompt(prop)); }
-    else if (campInteractionNearPlayer()) { const c = campInteractionNearPlayer(); drawInteractPrompt(c.x, c.top - 6, c.kind === 'retreat' ? '更動作戰計畫' : c.kind === 'supply' ? '物資箱' : '補充彈藥'); }
-    else if (ammoRefillNearPlayer()) { const c = ammoRefillNearPlayer(); drawInteractPrompt(c.x, c.top - 6, typeof isPracticeMap === 'function' && isPracticeMap() ? (trialAmmo() ? '試用彈藥：開著' : '打開訓練用彈藥箱') : '打開彈藥箱'); }   // 營地的彈藥箱；訓練室的是試用彈藥（js/practice.js）（js/flare.js）
-    else if (ammoCrateNearPlayer()) { const c = ammoCrateNearPlayer(); drawInteractPrompt(c.x, c.top - 6, '打開彈藥箱'); }
-    else if (ironGateNearPlayer()) { const gate=ironGateNearPlayer();drawInteractPrompt(gate.x,gate.top-6,gate.o.gateSide===gate.side?'關閉鐵門':'開啟'+(gate.side==='left'?'左':'右')+'側鐵門'); }
-    else if (typeof npcChatNearPlayer === 'function' && npcChatNearPlayer()) { const m = npcChatNearPlayer(); drawInteractPrompt(m.x, m.top, '聽閒聊'); }   // 有人在閒聊（js/npc-chats.js）
-    else if (typeof wardrobeNearPlayer === 'function' && !doorNearPlayer() && wardrobeNearPlayer()) { const w = wardrobeNearPlayer(); drawInteractPrompt(w.x, w.top - 4, '換裝'); }   // 衣櫃（js/costumes.js）
-    else if (typeof gachaNearPlayer === 'function' && !doorNearPlayer() && gachaNearPlayer()) { const g = gachaNearPlayer(); drawInteractPrompt(g.x, g.top - 4, '扭蛋'); }   // 扭蛋機（js/gacha.js）
-    else if (typeof clawNearPlayer === 'function' && !doorNearPlayer() && clawNearPlayer()) { const c = clawNearPlayer(); drawInteractPrompt(c.x, c.top - 4, clawPromptLabel(c)); }   // 夾娃娃機（js/claw-machine.js）
-    else if (typeof bestiaryNearPlayer === 'function' && !doorNearPlayer() && bestiaryNearPlayer()) { const b = bestiaryNearPlayer(); drawInteractPrompt(b.x, b.top - 4, '使用電腦'); }   // 2F應變中心的電腦：打開電腦桌面（js/bestiary.js、js/pc-desktop.js）
-    else if (typeof stoveNearPlayer === 'function' && !doorNearPlayer() && stoveNearPlayer()) { const c = stoveNearPlayer(); drawInteractPrompt(c.x, c.top - (cookingPots.some(p => p.stamp === c.stamp) ? 26 : 4), '烹飪'); }   // 正在煮：提示往上，不蓋到進度圈   // 廚房工作台的爐灶（js/cooking.js）
-    else if (typeof cabinetNearPlayer === 'function' && !doorNearPlayer() && cabinetNearPlayer()) { const c = cabinetNearPlayer(); drawInteractPrompt(c.x, c.top - 4, '打開' + cabinetDefFor(c.stamp).name); }   // 置物櫃（js/storage-cabinet.js）
-    else if (typeof armorChestNearPlayer === 'function' && !doorNearPlayer() && armorChestNearPlayer()) { const c = armorChestNearPlayer(); drawInteractPrompt(c.x, c.top - 4, '整理防具'); }   // 裝備箱（js/backpack.js）
-    else if (typeof targetTableNearPlayer === 'function' && !doorNearPlayer() && targetTableNearPlayer()) { const t = targetTableNearPlayer(); drawInteractPrompt(t.x, t.top - 4, '練習射擊'); }   // 射擊訓練室的桌子（js/target-practice.js）
-    else if (typeof posterNearPlayer === 'function' && !doorNearPlayer() && posterNearPlayer()) { const s = posterNearPlayer(); drawInteractPrompt(s.x, s.top - 4, '查看' + s.cfg.title); }   // 海報（js/posters.js）
-    else if (typeof lockedDoorNearPlayer === 'function' && !doorNearPlayer() && lockedDoorNearPlayer()) { const d = lockedDoorNearPlayer(); drawInteractPrompt(d.x, d.top - 4, '開門'); }   // 鎖住的房門（js/locked-doors.js）
-    else if (typeof mrtLockNearPlayer === 'function' && mrtLockNearPlayer()) { const l = mrtLockNearPlayer(); drawInteractPrompt(l.x, mrtLabelY(l), mrtLockPrompt(l)); }   // 捷運閘門、封鎖的入口（js/mrt-locks.js）
-    else if (typeof practiceDoorNear === 'function' && practiceDoorNear()) { const d = practiceDoorNear(); drawInteractPrompt(d.x, d.top - 6, practiceDoorPrompt()); }   // 訓練室的門（js/practice.js）
-    else if (doorNearPlayer()) { const d = doorNearPlayer(); drawInteractPrompt(d.x, d.top - 6, typeof doorPrompt === 'function' ? doorPrompt(d) : d.open ? '關門' : '開門'); }
-    else if (typeof missionTableUsable === 'function' && missionTableUsable()) { const t = missionTableUsable(); drawInteractPrompt(t.x, t.top, t.label || '作戰桌'); }   // 作戰桌／作戰螢幕（js/missions.js）
-    else if (typeof vendingNearPlayer === 'function' && vendingNearPlayer()) { const v = vendingNearPlayer(); drawInteractPrompt(v.x, v.top, vendingLabelOf(v.id)); }   // 販賣機（js/shop.js）
-    else if (typeof drinkShopNearPlayer === 'function' && drinkShopNearPlayer()) { const s = drinkShopNearPlayer(); drawInteractPrompt(s.x, s.top, '飲料店'); }   // 飲料店（js/shop.js）
-    else if (typeof mealPrompt === 'function' && mealPrompt()) { const m = mealPrompt(); drawInteractPrompt(m.x, m.y, m.label); }   // 餐廳：拿餐盤、裝菜、坐下用餐、回收（js/meal.js）
-    else if (typeof backroomShopNearPlayer === 'function' && backroomShopNearPlayer()) { const s = backroomShopNearPlayer(); drawInteractPrompt(s.x, s.top, '後室商店'); }   // 後室商店（js/shop.js）
-    else if (typeof shopCounterNearPlayer === 'function' && shopCounterNearPlayer()) { const v = shopCounterNearPlayer(); drawInteractPrompt(v.x, v.top, MAP_SAFE ? '商店' : '後室商店'); }   // HOME Mart 結帳櫃台
-    else {
-      const actor = interactionNearPlayer(), profile = actor && dialogueProfile(actor);
-      const downed = typeof downedTeammateNear === 'function' ? downedTeammateNear() : null;   // 旁邊有倒下的隊員：頭上出現「F 急救」
-      const fieldMate = actor && actor.kind === 'tower' && !MAP_SAFE;   // 戰鬥區的隊員：頭上畫急救／疏導，但不擋下面的空白鍵提示（跟 js/game.js 的空白鍵一致）
-      if (fieldMate && !mate && !downed) drawTowerPrompts(actor, actor.y - 57);   // 隊員：急救／疏導（位置固定，泡泡會排到上面）
-      if (downed) { if (!mate) drawTowerPrompts(downed, downed.y - 57); }   // 上面已經畫過隊員的選項就不重複畫
-      else if (actor && !fieldMate && canTalk(actor)) drawInteractPrompt(actor.x, promptTopAbove(actor, actor.y - 57 + (actor.kind === 'tower' ? 0 : NPC_LABEL_DY[actor.id] || 0)),   // 沒有台詞的人不顯示
-        '與 ' + (profile ? profile.name : '角色') + ' 對話');
-      else if (typeof graffitiNearPlayer === 'function' && graffitiNearPlayer()) { const g = graffitiNearPlayer(); drawInteractPrompt(g.x, g.y - 14, graffitiErasing() ? '擦掉中…' : '擦掉塗鴉'); }   // js/graffiti.js
-      else { const seat = seatNearPlayer(); if (seat) drawSitPrompt(seat); }
+    // 戰鬥區的隊員：旁邊沒有別的東西可以按時，頭上畫急救／疏導（位置固定，泡泡會排到上面）；不擋空白鍵的提示
+    const spot = interactionPrompt();   // 空白鍵的提示：跟「按下去做什麼」讀同一份清單（js/interact.js）
+    if (!mate && (!spot || INTERACT_YIELD.includes(spot.id))) {
+      const actor = interactionNearPlayer(), downed = downedTeammateNear();   // downed：旁邊有倒下的隊員，頭上出現「F 急救」
+      if (downed) drawTowerPrompts(downed, downed.y - 57);
+      else if (actor && actor.kind === 'tower' && !MAP_SAFE) drawTowerPrompts(actor, actor.y - 57);
     }
+    if (spot) drawInteractPrompt(spot.x, spot.y, spot.label);
   }
-  if (G.player && G.player.sitting && !G.over && !dialogueState && typeof mealPrompt === 'function') { const m = mealPrompt(); if (m) drawInteractPrompt(m.x, m.y, m.label); }   // 坐著：「開動！」（js/meal.js）
+  if (G.player && G.player.sitting && !G.over && !dialogueState) { const spot = interactionPrompt(); if (spot) drawInteractPrompt(spot.x, spot.y, spot.label); }   // 坐著：「開動！」（js/meal.js）
   };
   // 特效
   drawWorldEffects();

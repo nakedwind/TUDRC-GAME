@@ -456,65 +456,7 @@ window.addEventListener('keydown', e => {
   if (npcArrangeMode) return;
   if (!e.repeat && isInteractKey(k) && G && G.running && !G.over) { // 互動鍵：Enter 或空白鍵（isInteractKey）
     holdPickupT = HOLD_PICKUP.first;   // 按住不放：過一下開始連續拾取（holdPickupTick）
-    const elevator = (G.player && !G.player.sitting) ? elevatorNearPlayer() : null;
-    const near = (G.player && !G.player.sitting) ? portalNearPlayer() : null;
-    // 互動優先順序：① 拾取（異質碎片、地上的道具）→ ② 地圖物件（電梯、門、置物櫃…）
-    // 隊員的疏導改成 C、急救是 F（js/equipment.js、js/shop.js），空白鍵不會再撿東西撿到一半變成疏導
-    if (poolPlayerDrowning() && useSwimRingNearPlayer()) {}   // 溺水中：空白鍵＝原地坐上救生圈（js/pool-tide.js、js/swim-ring.js），最優先
-    else if (pickShardsNearPlayer()) {}   // 撿起地上的異質碎片（js/ore.js）
-    else if (pickupPropNearPlayer() && useStoragePropNearPlayer(isPickupProp)) {}   // 拾取地上的道具（js/storage-lockers.js）
-    else if (useChickenNearPlayer()) {}   // 放下雞／撿鳥巢的蛋／抱起雞（js/chickens.js）
-    else if (useMealNearPlayer()) {}   // 餐廳：拿餐盤、裝菜、坐下用餐、吃、回收（js/meal.js）
-    else if (elevator) {
-      if (elevator.mode === 'closed') {
-        startElevatorOpen(elevator.stamp);
-        sfx('elevator');
-        const stamp = elevator.stamp;
-        setTimeout(() => finishElevatorOpen(stamp), 550);
-      } else if (elevator.mode === 'inside') openElevatorMenu();
-    }
-    else if (near) enterPortal(near.portal);   // 靠近出入口→進入另一張地圖
-    else if (useLadderNearPlayer()) {}   // 坐救生圈到梯子底下：收起救生圈爬上去（js/swim-ring.js）
-    else if (useTrackJump()) {}   // 站在捷運軌道邊：跳下去／跳上來（js/mrt-track.js）
-    else if (useCrackJump()) {}   // 站在最終 BOSS 戰的地板裂縫邊：跳過裂縫（js/crack-jump.js）
-    else if (usePoolPlatformJump()) {}   // 站在抽乾的平台邊上：跳下去（js/pool-platform.js）
-    else if (usePoolPlatformNearPlayer()) {}   // 坐救生圈到抽水機平台旁邊（深水時）：上岸（js/pool-platform.js）
-    else if (useSwimRingShore()) {}   // 坐救生圈划到深水區邊上：收起泳圈、站到岸上（js/swim-ring.js）
-    else if (useSwimRingNearPlayer()) {}   // 深水區岸邊：坐上救生圈下水（js/swim-ring.js）
-    else if (pickShardsNearPlayer()) {}   // 撿起地上的異質碎片（js/ore.js）
-    else if (useStoragePropNearPlayer()) {}      // 鑰匙拾取與置物箱解鎖
-    else if (useCampInteractionNearPlayer(true)) {}
-    else if (useAmmoRefillNearPlayer()) {}      // 靠近營地的補彈藥箱→照明彈、螢光漆彈補到 20 發（js/flare.js）
-    else if (useAmmoCrateNearPlayer()) {}       // 靠近彈藥箱→打開拿裡面的東西（只能開一次）
-    else if (toggleIronGateNearPlayer()) {}
-    else if (usePracticeDoorNearPlayer()) {}   // 訓練室的門：訓練選單（js/practice.js）
-    else if (toggleDoorNearPlayer()) {}         // 靠近手動門→開門／關門
-    else if (useMrtLockNearPlayer()) {}   // 捷運閘門刷卡、入口解封（js/mrt-locks.js）
-    else if (useNpcChatNearPlayer()) {}   // 有人在閒聊：聽閒聊（js/npc-chats.js）
-    else if (useWardrobeNearPlayer()) {}   // 衣櫃：服裝介面（js/costumes.js）
-    else if (useGachaNearPlayer()) {}   // 扭蛋機（js/gacha.js）
-    else if (useClawNearPlayer()) {}   // 夾娃娃機（js/claw-machine.js）
-    else if (useBestiaryNearPlayer()) {}   // 2F應變中心的電腦：電腦桌面（音樂、踩地雷、新接龍、怪物圖鑑；js/pc-desktop.js）
-    else if (useStoveNearPlayer()) {}   // 廚房工作台的爐灶：煮生食（js/cooking.js）
-    else if (useCabinetNearPlayer()) {}   // 置物櫃：放東西（js/storage-cabinet.js）
-    else if (useArmorChestNearPlayer()) {}   // 裝備箱：防具視窗（js/backpack.js）
-    else if (useTargetTableNearPlayer()) {}   // 射擊訓練室的桌子：練習射擊（js/target-practice.js）
-    else if (usePosterNearPlayer()) {}   // 查看海報（js/posters.js）
-    else if (tryLockedDoorNearPlayer()) {}   // 鎖住的房門：溫特說「好像被鎖住了」（js/locked-doors.js）
-    else if (tryPictureDoorNearPlayer()) {}   // 「只是圖片」的門（例如池核的門）：播打不開的音效（js/doors.js）
-    else if (missionTableUsable()) openMissionBoard();   // 作戰桌／作戰螢幕（js/missions.js；旁邊的椅子或人更近時讓給它們）
-    else if (vendingNearPlayer()) openVendingMachine();   // 販賣機：只賣飲料（js/shop.js）
-    else if (drinkShopNearPlayer()) openDrinkShop();   // 飲料店：只賣飲料（js/shop.js）
-    else if (backroomShopNearPlayer()) openBackroomShop();   // 後室商店：杏仁水、賣東西（js/shop.js）
-    else if (shopCounterNearPlayer()) openSupplyShop();   // HOME Mart 結帳櫃台：商店
-    else {
-      const actor = interactionNearPlayer();
-      // 戰鬥區的隊員：空白鍵對他們沒作用（C＝疏導、F＝急救，js/equipment.js、js/shop.js），
-      // 所以旁邊站著（或躺在隔壁行軍床上）的隊員不擋空白鍵：照樣可以擦塗鴉、坐下、躺床
-      if (actor && !(actor.kind === 'tower' && !MAP_SAFE) && canTalk(actor)) openDialogue(actor);   // 沒有台詞的人：空白鍵照樣可以坐下、擦塗鴉
-      else if (graffitiNearPlayer()) startGraffitiErase(graffitiNearPlayer());   // 擦掉塗鴉（js/graffiti.js）
-      else toggleSit();                   // 附近沒有角色才判定座位
-    }
+    if (G.player) runInteraction();   // 要做什麼、誰優先：看 js/interact.js 的互動清單（頭上的提示也讀同一份）
   }
 });
 const isInteractKey = k => k === ' ' || k === 'enter';   // Space／Enter 互動（E 鍵已拿掉：對話也可以用滑鼠點對話框）
