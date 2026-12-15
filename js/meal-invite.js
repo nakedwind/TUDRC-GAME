@@ -62,18 +62,20 @@ function mealInviteAte(a) {   // 吃完一盤（js/meal.js 的 updateMeal 呼叫
   for (const k in mealAteAt) if (!inviteCdLeft(k)) delete mealAteAt[k];   // 過了冷卻的拿掉，存的東西不會越來越多
   try { localStorage.setItem(MEAL_INVITE_CD_KEY, JSON.stringify(mealAteAt)); } catch (_) {}
 }
+// 被邀請的人已經吃完了（收餐盤、在餐廳逛、走回去的路上）：跟自己來吃飽的人一樣顯示冷卻倒數，不能再「取消邀請」
+const inviteFinished = a => { const g = mealGuestOf(inviteId(a)); return inviteCdLeft(inviteId(a)) > 0 && (g ? g.stage !== 'follow' : !!a.inviteLeave); };
 // 對話框右邊要不要出現「一起去吃飯」這個選項：在基地裡、可以邀請（或已經邀請了，可以取消）的人才有
 // （js/dialogue.js 的 canTalk 也問這裡：沒有台詞、但可以邀請吃飯的人，靠近一樣能按空白鍵打開對話框）
-const mealInviteOffered = a => !!(a && MAP_SAFE && (mealGuest(a) || canMealInvite(a)));
+const mealInviteOffered = a => !!(a && MAP_SAFE && (mealGuest(a) || canMealInvite(a) || inviteFinished(a)));
 // 打開對話框時（js/dialogue.js 的 openDialogue 呼叫）：設定「一起去吃飯」按鈕的字、要不要顯示
 function onDialogueOpenedMealInvite(a) {
   const b = document.getElementById('dialogueMealInvite'); if (!b) return;
   const show = mealInviteOffered(a);
   b.classList.toggle('hidden', !show); b.style.opacity = '';
   if (!show) return;
-  const left = mealGuest(a) ? 0 : inviteCdLeft(inviteId(a));
+  const joined = mealGuest(a) && !inviteFinished(a), left = joined ? 0 : inviteCdLeft(inviteId(a));
   const icon = '<i class="dlg-ic dlg-ic-meal"></i>';   // 一碗飯＋筷子的圖示（images/ui/dialogue/meal.svg）
-  if (mealGuest(a)) b.innerHTML = icon + '不吃了（取消邀請）';
+  if (joined) b.innerHTML = icon + '不吃了（取消邀請）';
   else if (left) { b.innerHTML = icon + '剛吃飽（' + Math.ceil(left / 60000) + ' 分鐘後）'; b.style.opacity = '.55'; }   // 冷卻中：按了只會跳提示
   else b.innerHTML = icon + '邀請吃飯';   // 邀滿了照樣顯示，按了會跳「最多只能邀 4 人一起吃」
 }
@@ -85,12 +87,12 @@ document.getElementById('dialogueMealInvite')?.addEventListener('click', () => {
 function toggleMealInvite(a) {
   mealInviteMapCheck();
   const say = (text, col, warn) => { flash(text, a.x, a.y - 30, col, 3, true); systemNotice(inviteName(a) + '：' + text, warn); };
-  if (mealGuest(a)) {   // 不吃了：在他平常待的地圖＝照平常的樣子；在別張地圖＝在這裡徘徊一下（cancelWander 秒）再走回去
+  if (mealGuest(a) && !inviteFinished(a)) {   // 不吃了：在他平常待的地圖＝照平常的樣子；在別張地圖＝在這裡徘徊一下（cancelWander 秒）再走回去
     endMealInvite(a, false); sfx('button'); say('取消邀請', '#9aa4b2');
     const home = npcLocation(inviteId(a)); if (!home || home.map !== MAP.name) a.inviteLinger = inviteRand(MEAL_INVITE.cancelWander);
     return;
   }
-  if (!canMealInvite(a)) { sfx('error'); return; }
+  if (!canMealInvite(a) && !inviteFinished(a)) { sfx('error'); return; }
   const left = inviteCdLeft(inviteId(a));
   if (left) { sfx('error'); systemNotice(inviteName(a) + '剛吃飽，' + Math.ceil(left / 60000) + ' 分鐘後才能再邀他吃飯', true); return; }
   if (mealInvite.guests.length >= MEAL_INVITE.max) { sfx('error'); systemNotice('最多只能邀 ' + MEAL_INVITE.max + ' 人一起吃', true); return; }
