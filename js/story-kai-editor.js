@@ -124,7 +124,7 @@ function variants(c) {
   const found = (FOLDERS || []).filter(f => f.startsWith(base + '_') && /_[A-Z]$/.test(f) && f.slice(0, -2) === base);
   return [...new Set([...(found.length ? found : [base + '_A', base + '_B']), c.sprite])].sort();
 }
-const LOOKS = { colyn_B: [['bandage', '包紮']] };   // 同一套制服的其他外觀（演出者的 look；圖的檔名規則見 js/story-kai.js 的 lookSet）
+const LOOKS = { colyn_A: [['bandage', '包紮']], colyn_B: [['bandage', '包紮']] };   // 同一套制服的其他外觀（演出者的 look；圖的檔名規則見 js/story-kai.js 的 lookSet）
 const lookSrc = (c, file) => 'images/character/' + c.sprite + '/' + c.sprite.replace('_', '') + '_' + c.look + '_' + file + '.png';
 const variantName = f => ({ mob_A: '嚮導', mob_B: '哨兵' }[f] || ({ A: 'A 普通制服', B: 'B 出勤服' }[f.slice(-1)] || f.slice(-1) + ' 版'));
 

@@ -113,7 +113,9 @@ const BUILD_RANGE = 6;
 const SLOW_BUILDINGS = {
   wirecloth: { enemy: .1, ally: .5, wear: { every: 2, dmg: 10 } },   // 鐵絲網：怪物 −90%、我軍 −50%；一隻怪每 2 秒磨掉 10，500 HP 約 100 秒壞掉
 };
-// 每次見到時隨機穿 A 或 B 造型（各 50%）的非戰鬥人員；其他人照舊：安全區穿 A、戰鬥區穿 B
+// 出勤（戰鬥地圖）穿哪一套：沒寫的人穿 B；圖在 images/character/<角色>_<字母>/（js/game.js 的 outfitSet、衣櫃的預設服裝都看這裡）
+const BATTLE_OUTFITS = { colyn: 'A' };
+// 每次見到時隨機穿 A 或 B 造型（各 50%）的非戰鬥人員；其他人照舊：安全區穿 A、戰鬥區穿 B（或上面 BATTLE_OUTFITS 寫的那套）
 const RANDOM_OUTFITS = ['ash'];
 
 const WANDERERS = Object.values(CHARACTERS)

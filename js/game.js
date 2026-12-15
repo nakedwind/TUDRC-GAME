@@ -53,6 +53,7 @@ const SWING_FILES = {
   avaren_B: { swingFront: ['0000_Front_attack.png', '0000_Front_attack02.png'], swingBack: ['0009_back_attack01.png', '0009_back_attack02.png'], swingLeft: ['0003_Leftside_attack.png', '0003_Leftside_attack02.png'], swingRight: ['0006_right-side_attack.png', '0006_right-side_attack02.png'] },
   red_B: { swingFront: ['0000_Front_attack.png', '0000_Front_attack02.png'], swingBack: ['0009_back_attack01.png', '0009_back_attack02.png'], swingLeft: ['0003_Leftside_attack01.png', '0003_Leftside_attack02.png'], swingRight: ['0006_right-side_attack01.png', '0006_right-side_attack02.png'] },
   colyn_B: { swingFront: ['0000_Front_attack01.png', '0000_Front_attack02.png'], swingBack: ['0009_back_attack01.png', '0009_back_attack02.png'], swingLeft: ['0003_Leftside_attack01.png', '0003_Leftside_attack02.png'], swingRight: ['0006_right-side_attack01.png', '0006_right-side_attack02.png'] },
+  colyn_A: { swingFront: ['0000_Front_attack01.png', '0000_Front_attack02.png'], swingBack: ['0009_back_attack01.png', '0009_back_attack02.png'], swingLeft: ['0003_Leftside_attack01.png', '0003_Leftside_attack02.png'], swingRight: ['0006_right-side_attack01.png', '0006_right-side_attack02.png'] },
   luther_B: { swingFront: ['0000_Front_attack01.png', '0000_Front_attack02.png'], swingBack: ['0009_back_attack01.png', '0009_back_attack02.png'], swingLeft: ['0003_Leftside_attack01.png', '0003_Leftside_attack02.png'], swingRight: ['0006_right-side_attack01.png', '0006_right-side_attack02.png'] },
 };
 // 雷德舉盾時的揮擊圖
@@ -64,15 +65,15 @@ function loadSwingSprites(set, folder, files) {
   }
 }
 // 失去戰鬥能力時的倒地圖（<資料夾>/<資料夾去掉底線>_fail.png）；有些角色用別張就寫在值裡（艾德林：躺在地上的那張，躺擔架的是 eldrinB_fail.png）
-const FAIL_FILES = { winter_B: 'fail.png', theonie_B: 'fail.png', amber_B: 'fail.png', red_B: 'fail.png', luther_B: 'fail.png', avaren_B: 'fail.png', eldrin_B: 'fail02.png', chris_B: 'fail.png', colyn_B: 'fail.png', taana_B: 'fail.png', winter_M: 'fail.png', eldrin_M: 'fail.png' };
+const FAIL_FILES = { winter_B: 'fail.png', theonie_B: 'fail.png', amber_B: 'fail.png', red_B: 'fail.png', luther_B: 'fail.png', avaren_B: 'fail.png', eldrin_B: 'fail02.png', chris_B: 'fail.png', colyn_A: 'fail.png', colyn_B: 'fail.png', taana_B: 'fail.png', winter_M: 'fail.png', eldrin_M: 'fail.png' };
 // 痛的表情（正面）：被藤蔓纏住／拉走／摔到地上、被絲瓜小姐的藤綁住時用（js/vines.js、js/loofah-lady.js）；沒有這張圖的角色照舊（藤蔓摔地＝閉眼）
-const OUCH_FILES = { amber_B: 'ouch.png', avaren_B: 'ouch.png', chris_B: 'ouch.png', colyn_B: 'ouch.png', eldrin_B: 'ouch.png', red_B: 'ouch.png', taana_B: 'ouch.png', theonie_B: 'OUCH.png', winter_B: 'ouch.png', winter_M: '0000_ouch.png', eldrin_M: '0000_ouch.png' };   // 寫 4 位數字開頭的＝完整檔名（前面不再加 0012_）
+const OUCH_FILES = { amber_B: 'ouch.png', avaren_B: 'ouch.png', chris_B: 'ouch.png', colyn_A: 'ouch.png', colyn_B: 'ouch.png', eldrin_B: 'ouch.png', red_B: 'ouch.png', taana_B: 'ouch.png', theonie_B: 'OUCH.png', winter_B: 'ouch.png', winter_M: '0000_ouch.png', eldrin_M: '0000_ouch.png' };   // 寫 4 位數字開頭的＝完整檔名（前面不再加 0012_）
 const OUCH_GROUND_ONLY = new Set(['avaren_B']);
 // 溺水掙扎的 >< 表情（正面走路圖換成 >< 的頭：<前綴>_0001_Front-Walking01_drown.png、0002_Front-Walking02_drown.png）
 // 圖是手畫的（放在各角色資料夾裡）；新的角色畫好這兩張圖後，把資料夾名稱加進這個清單（沒列的角色掙扎時照用原本的圖）
-const DROWN_FACE_FOLDERS = new Set(['amber_B', 'ash_B', 'avaren_B', 'cael_C', 'chris_B', 'colyn_B', 'eden_B', 'eldrin_B', 'eldrin_M', 'kakuma_C', 'luther_B', 'mob_B', 'noah_B', 'red_B', 'rowan_C', 'saku_B', 'salem_B', 'taana_B', 'theonie_B', 'tino_B', 'tino_C', 'winter_B', 'winter_M']);   // 只有摔在地上暈的時候才用 ouch（被纏住、拉走、倒吊、掉下來、絲瓜藤綁住照舊）
-// 側面坐下圖（tools/make-sit-sprites.py 用柯林的腿做的）：腿是出勤制服的褲子，所以只有 B 款有；球球有自己的坐下圖（js/ball-poses.js）
-const hasSitPose = folder => /_B$/.test(folder) && !/^ball_/.test(folder);
+const DROWN_FACE_FOLDERS = new Set(['amber_B', 'ash_B', 'avaren_B', 'cael_C', 'chris_B', 'colyn_A', 'colyn_B', 'eden_B', 'eldrin_B', 'eldrin_M', 'kakuma_C', 'luther_B', 'mob_B', 'noah_B', 'red_B', 'rowan_C', 'saku_B', 'salem_B', 'taana_B', 'theonie_B', 'tino_B', 'tino_C', 'winter_B', 'winter_M']);   // 只有摔在地上暈的時候才用 ouch（被纏住、拉走、倒吊、掉下來、絲瓜藤綁住照舊）
+// 側面坐下圖（tools/make-sit-sprites.py 用柯林的腿做的）：腿是出勤制服的褲子，所以只有 B 款有（柯林出勤穿 A，另外做了 A 款的）；球球有自己的坐下圖（js/ball-poses.js）
+const hasSitPose = folder => folder === 'colyn_A' || (/_B$/.test(folder) && !/^ball_/.test(folder));
 const SIT_POSE_DROP = 4;   // 坐下圖的上半身比站著低幾像素：衣櫃配件跟著往下
 function sitPoseFrame(set, who) {   // 坐在椅子上、朝左或朝右才有；沒有這張圖就回傳 null（照舊用站著的圖）
   if (!who || !who.sitting || who.sitting.bed || !set || !set.sit) return null;
@@ -103,7 +104,7 @@ function loadCharacterSprites(folder) {   // folder 例如 'winter_B'
   }
   return set;
 }
-// ---- 造型切換：安全區穿 A 版、戰鬥區穿 B 版 ----
+// ---- 造型切換：安全區穿 A 版、戰鬥區穿 B 版（例外寫在 data/balance.js 的 BATTLE_OUTFITS，例如柯林出勤也穿 A）----
 // 兩套都先準備好，換地圖時再把下面三組精靈圖換成對應的造型。
 // 只有一種造型的角色（例如克萊兒、穆恩）就一直用它原本那套。
 const OUTFIT_SETS = {};   // 基底名稱（例如 'red'）→ { A, B, declared }
@@ -124,7 +125,7 @@ function outfitRecord(folder) {
 }
 function outfitSet(folder) {
   const rec = outfitRecord(folder);
-  const want = MAP_SAFE && !MAP_STORY ? 'A' : 'B';   // 劇情地圖：溫特穿著原本出勤的那套
+  const want = MAP_SAFE && !MAP_STORY ? 'A' : BATTLE_OUTFITS[String(folder).replace(/_[A-Z]$/, '')] || 'B';   // 劇情地圖：溫特穿著原本出勤的那套
   return rec[want] || rec[rec.declared];
 }
 const playerSprites = {};

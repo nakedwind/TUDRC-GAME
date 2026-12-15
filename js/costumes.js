@@ -213,7 +213,7 @@ function buildWardrobe() {
 function wdSkinOf(id, mode, eq) {
   const set = costumeSelectedSkin(id, mode, eq);
   if (set && costumeSkinFitsMode(SKIN_BY_ID[set], mode)) return set;
-  const list = costumeSkinsFor(id), want = mode === 'base' ? 'A' : 'B';
+  const list = costumeSkinsFor(id), want = mode === 'base' ? 'A' : BATTLE_OUTFITS[id] || 'B';
   return list.some(s => s.id === want) ? want : (list[0] && list[0].id) || want;
 }
 // 點衣服：只換試穿（預覽），還沒真的換上。slot＝這件是哪個欄位的（「全部」分頁裡每格自己帶；沒帶＝目前的分頁）
