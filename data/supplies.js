@@ -7,12 +7,12 @@
 const SUPPLIES = [
   // ---- 補給 ----
   // 醫療包（medkit）11-29 已經跟急救包合併、拿掉了：舊存檔、地圖上擺的、物資箱裡的醫療包都會自動變成急救包（js/save.js 的 OLD_ITEM_IDS）
-  { id:'almond-water', name:'杏仁水', kind:'medical', use:'sp', restore:30, price:25, file:'杏仁水.png', desc:'溫溫的杏仁水，喝了心情會平靜下來。' },
+  { id:'almond-water', name:'杏仁水', kind:'medical', use:'sp', restore:30, price:65, file:'杏仁水.png', desc:'溫溫的杏仁水，喝了心情會平靜下來。' },
   // 工具箱：基地的便利商店買得到，後室的置物櫃、彈藥箱也撿得到（機率在 data/equipment.js 的 ITEM_DROPS）；修理效果在 data/equipment.js 的 TOOLBOX
   { id:'toolbox', name:'工具箱', kind:'medical', act:'toolbox', price:50, image:'images/裝備/toolbox.png', effect:'🔧 附近建築 HP +30%', desc:'裝滿扳手、螺絲和膠帶的工具箱。走到受損的建築旁邊按 R 修理，身邊 1.5 格內的營地和你蓋的建築，各修好 30% 的 HP。營地 HP 已經滿了的話改成加固：營地 HP 上限 +300，最多到 5000。被打壞（HP 歸零）的修不回來，地雷不算。用掉一個。' },
   // ---- 後室道具（special：基地的商店不賣，只在後室的店買得到、或在後室撿到）----
   //   act：在背包按「使用」或快捷鍵時做什麼（firstaid 急救包、adrenaline 腎上腺素）；note：背包裡的使用說明
-  { id:'thermos', name:'杏仁水保溫杯', kind:'medical', use:'sp', restore:70, price:55, special:true, image:'images/裝備/almond-water-thermos.png', desc:'一整杯溫熱的杏仁水，能恢復大量 SP。' },
+  { id:'thermos', name:'杏仁水保溫杯', kind:'medical', use:'sp', restore:70, price:95, special:true, image:'images/裝備/almond-water-thermos.png', desc:'一整杯溫熱的杏仁水，能恢復大量 SP。' },
   // 急救包：後室的店和基地的便利商店都買得到（所以沒有 special）
   { id:'firstaid', name:'急救包', kind:'medical', act:'firstaid', price:50, image:'images/裝備/first-aid-kit.png', effect:'⛑️ 範圍 HP +25', desc:'站著包紮 1.5 秒，溫特身邊 2.5 格內受傷的人（溫特自己也算）每人補 25 HP。按快捷鍵或在背包按「使用」；走到受傷的隊員旁邊按 F 也可以。救不回已經倒下的隊員（要用異質急救包）。一次用掉一個。' },
   { id:'anomaly-firstaid', name:'異質急救包', kind:'medical', act:'firstaid', price:150, special:true, image:'images/裝備/first-aid-kit02.png', effect:'✚ 救回倒下的隊友', desc:'能把已經失去戰鬥能力的隊員救回來，救回來時 HP 是 30%。走到倒下的隊員旁邊按 F，或在背包按「使用」救最近的那位。只能在置物櫃裡找到。用掉一個。' },

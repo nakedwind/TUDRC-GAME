@@ -33,7 +33,7 @@ function migrateOldItems(list) {
   }
   return [...out];
 }
-const saveSnapshot = () => JSON.stringify({ inventory: [...supplyInventory], unlockedStorageLockers: [...unlockedStorageLockers], collectedStorageKeys: [...collectedStorageKeys], cart: [...shopCart], favor: favorPoints, giftKnown, giftCooldown: [...giftCooldownUntil], favorKeys: favorKeysGiven, spiritKeysDropped: typeof coreKeyState !== 'undefined' ? coreKeyState.spirit : 0, requests: giftRequests, requestsStale });
+const saveSnapshot = () => JSON.stringify({ inventory: [...supplyInventory], unlockedStorageLockers: [...unlockedStorageLockers], collectedStorageKeys: [...collectedStorageKeys], vendingSold: [...backroomVendingSold], cart: [...shopCart], favor: favorPoints, giftKnown, giftCooldown: [...giftCooldownUntil], favorKeys: favorKeysGiven, spiritKeysDropped: typeof coreKeyState !== 'undefined' ? coreKeyState.spirit : 0, requests: giftRequests, requestsStale });
 function saveGame(manual = false) {
   if (window.STORY_MODE || window.STORY_PREVIEW) return;
   try {
@@ -58,6 +58,7 @@ function loadGame() {
   unlockedStorageLockers.clear(); collectedStorageKeys.clear();
   (Array.isArray(data.unlockedStorageLockers)?data.unlockedStorageLockers:[]).filter(x=>typeof x==='string').forEach(x=>unlockedStorageLockers.add(x));
   (Array.isArray(data.collectedStorageKeys)?data.collectedStorageKeys:[]).filter(x=>typeof x==='string').forEach(x=>collectedStorageKeys.add(x));
+  backroomVendingSold.clear(); (Array.isArray(data.vendingSold)?data.vendingSold:[]).forEach(e=>Array.isArray(e)&&typeof e[0]==='string'&&Number.isInteger(e[1])&&backroomVendingSold.set(e[0],e[1]));   // 紫色後室販賣機每台賣掉幾瓶（js/shop.js）
   shopCart.clear(); migrateOldItems(data.cart).filter(valid).forEach(([id, n]) => shopCart.set(id, n));
   Object.assign(favorPoints, data.favor || {}); Object.assign(giftKnown, data.giftKnown || {});   // 好感度（js/gifts.js）
   if (typeof coreKeyState !== 'undefined') coreKeyState.spirit = typeof data.spiritKeysDropped === 'number' ? data.spiritKeysDropped : ((data.inventory || []).some(([id, n]) => id === 'spirit-key' && n > 0) ? 1 : 0);   // 精神的鑰匙掉過幾把（舊存檔：身上有就算 1 把）

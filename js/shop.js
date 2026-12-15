@@ -7,7 +7,7 @@
 //  ・便利商店：只能在 1 樓 HOME Mart 的結帳櫃台（SHOP_COUNTER）靠近按 Spacenter 打開
 //  ・飲料店：地圖編輯器「街道」分類的飲料店素材靠近按 Spacenter 打開，只賣飲料
 //  ・販賣機：地圖上的販賣機（素材 id 或圖檔名含 vending）靠近按 Spacenter，用同一個介面，但只賣飲料（kind: 'drink'），購物車跟商店分開；都不收東西（不能賣出）
-//    紫色的是後室販賣機：只賣杏仁水（BACKROOM_VENDING）
+//    紫色的是後室販賣機：只賣杏仁水（BACKROOM_VENDING，$40），每台限量 3 瓶（BACKROOM_VENDING_MAX），重新部署才補滿
 //    2F應變中心的兩台（EOC_VENDING）：紅＝零食、綠＝飲料，各隨機 6 種、每種最多 3 個，每 10 分鐘（現實時間）重新抽、補滿
 //  ・溫特的持有上限（CARRY_LIMIT，在 js/backpack.js）：買到上限就不能再加進購物車
 //  ・後室商店也賣全部的零食、飲料
@@ -33,8 +33,14 @@ const BACKROOM_SHOP = {
 };
 const BACKROOM_ONLY = ['almond-water'];   // 只有在後室（戰鬥地圖）裡的店買得到；基地的便利商店、飲料店、販賣機不賣
 // 後室（戰鬥地圖）裡的販賣機、飲料店（60BLUE）賣什麼；基地裡的照舊只賣飲料
-const BACKROOM_VENDING = [{ id: 'almond-water' }];   // 紫色的後室販賣機（不管在哪張地圖）
-const BACKROOM_DRINKSHOP = [{ id: 'almond-water' }, { id: 'thermos' }];
+const BACKROOM_VENDING = [{ id: 'almond-water', price: 40 }];   // 紫色的後室販賣機（不管在哪張地圖）：杏仁水比便利商店便宜，但每台有限量（BACKROOM_VENDING_MAX）
+const BACKROOM_VENDING_MAX = 3;   // 每台紫色販賣機最多賣幾瓶；賣完要重新部署這張地圖才補滿（2026-12-15 nakedwind 定）
+const BACKROOM_DRINKSHOP = [{ id: 'almond-water', price: 55 }, { id: 'thermos', price: 75 }];   // 後室的飲料店（50嵐／60BLUE）
+// 每台紫色販賣機已經賣掉幾瓶：「哪張地圖、第幾格」→ 賣掉的數量；跟著存檔走，重新部署時清掉（js/combat-progress.js 的 resetMapLoot）
+const backroomVendingSold = new Map();
+let backroomVendingToken = null;   // 現在打開的是哪一台紫色販賣機
+const backroomVendingTokenOf = stamp => JSON.stringify([MAP.id || MAP_INDEX, 'vending', stamp.c, stamp.r]);
+const backroomVendingLeft = () => backroomVendingToken ? Math.max(0, BACKROOM_VENDING_MAX - (backroomVendingSold.get(backroomVendingToken) || 0)) : 0;
 let backroomMode = false, backroomTab = 'buy';   // backroomTab：buy 購買／sell 賣出（便利商店、飲料店、後室商店都能賣；販賣機不收）
 const shopCanSell = () => !vendingMode;
 const backroomCart = new Map();
@@ -91,6 +97,7 @@ function shopRoom(item) {
     room = Math.floor(bulletRoom(item.bullet, extra) / (item.pack || 1));   // 放得下幾組（湊不滿一組的不賣）
   }
   if (vendingMode && isEocVending()) room = Math.min(room, (eocVendingState()[vendingColor] || {})[item.id] || 0);
+  if (vendingMode && vendingColor === 'purple') room = Math.min(room, backroomVendingLeft());   // 紫色後室販賣機：這台還剩幾瓶
   return room;
 }
 function backroomStock(stock = BACKROOM_SHOP.stock) {
@@ -170,7 +177,7 @@ function renderSupplyShop() {
   supplyShopList.innerHTML = visible.map(item => {
     const use = item.use && SUPPLY_KIND[item.use], inCart = shopCart.get(item.id) || 0, short = item.price - left;
     const full = inCart >= shopRoom(item);
-    const left2 = isEocVending() ? (eocVendingState()[vendingColor] || {})[item.id] || 0 : null, owned = supplyInventory.get(item.id) || 0;
+    const left2 = isEocVending() ? (eocVendingState()[vendingColor] || {})[item.id] || 0 : vendingMode && vendingColor === 'purple' ? backroomVendingLeft() : null, owned = supplyInventory.get(item.id) || 0;
     const limitTxt = left2 != null ? (left2 ? '剩 ' + left2 + ' 個' : '售完') : '';   // 販賣機剩幾個：放在效果下面第二行（持有幾個改成左上角的標籤）
     const haveN = item.bullet ? bulletCount(item.bullet) : owned, have = haveN + (item.bullet ? ' 發' : ' 個');   // 背包裡現在有幾個（子彈算發數）：圖片左上角的「持有」標籤，樣式 .shop-bag 在 css/style.css
     // 買不了更多時，圖片右上角的小標籤：應變中心販賣機剩下的都在購物車裡（或賣完了）＝售完；其他都是背包放不下（js/backpack.js 的 carryRoom）
@@ -287,7 +294,8 @@ function setShopMode(mode) {
   backroomTab = 'buy';
   if (!vendingMode) vendingColor = null;
   shopCart = backroomMode ? backroomCart : vendingMode && (isEocVending() || vendingColor === 'purple') ? vendingCarts[vendingColor] : vendingMode ? vendingCart : drinkShopMode ? drinkShopCart : storeCart;
-  for (const id of [...shopCart.keys()]) if (!shopItemById(id)) shopCart.delete(id);   // 這間店沒賣的東西（例如基地飲料店放的飲料，到後室的 60BLUE 不賣）：拿出購物車，不然看不到又結不了帳
+  for (const id of [...shopCart.keys()]) if (!shopItemById(id)) shopCart.delete(id);
+  if (vendingMode && vendingColor === 'purple') for (const [id, n] of [...shopCart]) { const room = shopRoom(shopItemById(id)); if (room <= 0) shopCart.delete(id); else if (n > room) shopCart.set(id, room); }   // 換到另一台紫色販賣機：購物車超過這台剩下的就減掉   // 這間店沒賣的東西（例如基地飲料店放的飲料，到後室的 60BLUE 不賣）：拿出購物車，不然看不到又結不了帳
   supplyShop.classList.toggle('vending', vendingMode);
   supplyShop.classList.toggle('drinkshop', drinkShopMode);
   supplyShop.classList.toggle('backroom', backroomMode);
@@ -312,6 +320,7 @@ function openSupplyShop() {
 function openVendingMachine() {
   if (!G || G.over || !G.player || supplyShopOpen) return;
   const near = vendingNearPlayer(); vendingColor = near ? vendingColorOf(near.id) : null;   // 哪一台（2F應變中心：紅＝零食、綠＝飲料）
+  backroomVendingToken = near && vendingColor === 'purple' ? backroomVendingTokenOf(near.stamp) : null;   // 紫色的：記住是哪一台，庫存每台分開算
   setShopMode('vending');
   if (vendingColor !== 'purple') if (typeof firstHintDone === 'function') firstHintDone('vending');   // 販賣機的首次提示不再飄（js/first-hints.js）   // 後室的紫色販賣機不算
   supplyShopOpen = true; aimHeld = false; supplyHover = null; Object.keys(keys).forEach(key => { keys[key] = false; });
@@ -345,7 +354,7 @@ function shopStampNearPlayer(cfg) {
     const t = mapTileById(s.id); if (!t || !cfg.match(s.id, t)) continue;
     const x0 = OX + s.c * CELL + (s.ox || 0), y0 = OY + s.r * CELL + (s.oy || 0), x1 = x0 + mapTileW(t) * CELL, y1 = y0 + mapTileH(t) * CELL;
     const d = Math.hypot(Math.max(x0 - p.x, 0, p.x - x1), Math.max(y0 - p.y, 0, p.y - y1));
-    if (d <= bestD) { bestD = d; best = { x: (x0 + x1) / 2, top: y0, dist: d, id: s.id }; }
+    if (d <= bestD) { bestD = d; best = { x: (x0 + x1) / 2, top: y0, dist: d, id: s.id, stamp: s }; }
   }
   return best;
 }
@@ -382,6 +391,8 @@ function checkoutCart() {
     for (const [id, n] of shopCart) if (id in box) box[id] = Math.max(0, box[id] - n);
     try { localStorage.setItem(EOC_VENDING.store, JSON.stringify(st)); } catch (_) {}
   }
+  if (vendingMode && vendingColor === 'purple' && backroomVendingToken)   // 紫色後室販賣機：這台的庫存扣掉
+    backroomVendingSold.set(backroomVendingToken, (backroomVendingSold.get(backroomVendingToken) || 0) + count);
   for (const [id, n] of shopCart) {
     const item = shopItemById(id);
     if (item.bullet) addBullets(item.bullet, n * (item.pack || 1));   // 子彈：n 組
