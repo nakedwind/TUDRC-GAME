@@ -1082,6 +1082,7 @@ function frame(ts) {
     else {
     try { update(sdt); } catch (err) { reportFrameError(err, '遊戲邏輯'); }
     battleTick(sdt);   // 結算畫面的作戰時間（js/battle-result.js）
+    coreHurryTick();   // 打太久還沒找到核心：溫特提醒（js/core-clear.js）
     }
   }
   if (shakeAmt > 0) shakeAmt = Math.max(0, shakeAmt - dt * 40);   // 畫面震動線性衰減

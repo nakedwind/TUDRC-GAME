@@ -84,6 +84,7 @@ const SITUATIONS = [
   { group: '玩家自己說的話', key: 'drownStart', label: '開始溺水', when: '池核的水漲回來時溫特還在深水區、沒坐救生圈，<b>開始溺水的那一刻</b>頭上喊一句。沒填就不說。' },
   { group: '玩家自己說的話', key: 'tideSwitch', label: '水又漲回來（自言自語）', when: '池核的水<b>開始漲回來</b>、深水區沒有隊友時，溫特頭上自言自語一句（提示要去找抽水的開關）。沒填就不說。' },
   { group: '玩家自己說的話', key: 'valveNoPower', label: '發電機還沒開就按抽水閥', when: '發電機（抽水機）<b>還沒全部打開</b>就去按抽水閥，溫特頭上說一句（提示要先做什麼）。沒填就不說。' },
+  { group: '玩家自己說的話', key: 'coreHurry', label: '打太久，還沒找到核心', when: '一場作戰打到 <b>25 分鐘</b>、之後<b>每 5 分鐘</b>，地圖上還有沒找到的異質核心時，溫特頭上提醒一句（時間在 data/balance.js 的 CORE_HURRY 調）。沒填就不說。' },
   // 報告任務（通訊員）：每個任務一格，任務清單在 data/missions.js
   ...(typeof MISSIONS !== 'undefined' ? MISSIONS : []).map(m => ({
     group: '報告任務（通訊員）', key: 'brief_' + m.id, label: '報告任務：' + m.name, ordered: true,

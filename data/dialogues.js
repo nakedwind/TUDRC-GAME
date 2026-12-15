@@ -152,6 +152,9 @@ const DIALOGUES = {
       ],
       "anySideNew": [
         "艾德林，應變中心派了新的支線：「{name}」——{goal} {count}。"
+      ],
+      "coreHurry": [
+        "必須快點找到異質核心。"
       ]
     },
     "taana": {
