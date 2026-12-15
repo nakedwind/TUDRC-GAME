@@ -155,8 +155,9 @@ const dialogueTable = key => Object.fromEntries(Object.values(CHARACTERS)
 const WANDER_LINES = dialogueTable('idle');
 // 戰鬥區專用泡泡台詞。安全區仍使用上面的日常內容。
 const BATTLE_WANDER_LINES = dialogueTable('battle');
-const WANDER_TALK = { minGap: 5, maxGap: 13, duration: 3.4 };   // 每隔 5~13 秒說一次、泡泡顯示 3.4 秒
-const BATTLE_WANDER_TALK = { minGap: 11, maxGap: 22, duration: 3.2 };
+const WANDER_TALK_GAP = { minGap: 13, maxGap: 18 };   // 每隔 13~18 秒說一次：應變中心和戰鬥地圖共用
+const WANDER_TALK = { ...WANDER_TALK_GAP, duration: 3.4 };   // 應變中心（不用戰鬥的地圖）：泡泡顯示 3.4 秒
+const BATTLE_WANDER_TALK = { ...WANDER_TALK_GAP, duration: 3.2 };   // 戰鬥地圖：泡泡顯示 3.2 秒
 
 // ---- 玩家主動與 NPC 對話 ----
 // 玩家走近角色後按 Space 開始對話；陣列中的每一項就是一句台詞。
