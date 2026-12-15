@@ -74,11 +74,13 @@ const PLAY_FOGS = [['fogL', '左邊的霧', '←'], ['fogR', '右邊的霧', '�
 const PLAY_LINES = { lock: '這扇門被鎖住了……剛剛還打得開的……', lockAgain: '……還是打不開。', loop: '……這裡，剛剛是不是走過了？' };
 const DOWN_TURNS = [['ccw', '逆時針 90°'], ['cw', '順時針 90°'], ['180', '180°（上下顛倒）'], ['0', '0°（正面）']];   // 倒地怎麼轉
 const DOWN_TURN_TEXT = { ccw: ' 逆時針', cw: ' 順時針', 180: ' 180°', 0: ' 0°' };
-const ACTS = [['hop', '小跳'], ['gun', '持槍'], ['down', '倒地'], ['charge', '集氣'], ['hurt', '受傷'], ['sit', '坐下'], ['light', '光源'], ['flashlight', '手電筒'], ['bleed', '滴血'], ['shiver', '顫抖'], ['walk', '走路'], ['run', '跑步'], ['slow', '慢走']];   // 角色演出的種類（持槍：沒有槍的角色拿平常戰鬥用的武器）
+const ACTS = [['hop', '小跳'], ['gun', '持槍'], ['down', '倒地'], ['charge', '集氣'], ['hurt', '受傷'], ['sit', '坐下'], ['light', '光源'], ['flashlight', '手電筒'], ['bleed', '滴血'], ['shiver', '顫抖'], ['walk', '走路'], ['run', '跑步'], ['slow', '慢走'],
+  ['sleep', '睡著'], ['flower', '飄花'], ['sparkle', '閃亮亮'], ['drop', '滴汗'], ['shade', '三條線']];   // 角色演出的種類（持槍：沒有槍的角色拿平常戰鬥用的武器）
 const FACES = [['', '面向：自動'], ['front', '正面'], ['back', '背面'], ['left', '朝左'], ['right', '朝右']];
 // ---- 怪物、道具：怪物用「怪物代號」、道具用「道具代號」，跟角色代號分開算（不用先加進演出者列表）----
 const MON_KINDS = new Set(['mshow', 'mhide', 'mact']), ITEM_KINDS = new Set(['ishow', 'ihide']);
 const SOUND_KINDS = new Set(['sfx', 'sfxStop', 'bgm', 'bgmStop']);   // 列表上套藍色底的行
+const MARKS = { sleep: '💤', flower: '🌸', sparkle: '✨', drop: '💧', shade: '｜｜｜' };   // 頭上的特效：預覽窗在名字旁邊放圖示（畫法在 js/story-kai.js 的 drawMarks，MARK_ACTS 也要一起改）
 const WALK_ACTS = new Set(['walk', 'run', 'slow']);   // 走路／跑步／慢走：之後「角色位置」走路時腳步看起來的快慢（走多久照角色位置的 ms）
 const MON_ACTS = [['attack', '攻擊'], ['move', '移動'], ['die', '死亡']];
 const MON_FACES = [['', '面向：不變'], ['front', '正面'], ['left', '朝左'], ['right', '朝右']];
@@ -105,7 +107,9 @@ const codeOk = v => v !== '' && v != null;
 
 // ---- 角色：角色資料頁的人＋路人 ----
 const CHARS = [...Object.values(typeof CHARACTERS !== 'undefined' ? CHARACTERS : {}).filter(c => c.sprite).map(c => ({ id: c.id, name: c.name || c.id, sprite: c.sprite })),
-  { id: 'mob', name: '路人', sprite: 'mob_A' }];
+  { id: 'mob', name: '路人', sprite: 'mob_A' },
+  { id: 'voice', name: '不露面（自己取名）', sprite: '' }];   // 只有名字和對白、沒有頭像、不會出現在畫面上（js/story-kai.js 的 isVoice）
+const isVoice = c => c?.char === 'voice';
 const charOf = id => CHARS.find(c => c.id === id);
 const castName = c => c.name ? c.name : c.char === 'mob' ? ({ mob_A: '嚮導', mob_B: '哨兵' }[c.sprite] || '路人') : (charOf(c.char)?.name || c.char);
 const faceSrc = (sprite, dir = 'front') => sprite ? 'images/character/' + sprite + '/' + sprite.replace('_', '') + '_' + ({ front: '0000_Front', back: '0009_back', left: '0003_Leftside', right: '0006_right-side' }[dir] || '0000_Front') + '.png' : '';
@@ -120,6 +124,8 @@ function variants(c) {
   const found = (FOLDERS || []).filter(f => f.startsWith(base + '_') && /_[A-Z]$/.test(f) && f.slice(0, -2) === base);
   return [...new Set([...(found.length ? found : [base + '_A', base + '_B']), c.sprite])].sort();
 }
+const LOOKS = { colyn_B: [['bandage', '包紮']] };   // 同一套制服的其他外觀（演出者的 look；圖的檔名規則見 js/story-kai.js 的 lookSet）
+const lookSrc = (c, file) => 'images/character/' + c.sprite + '/' + c.sprite.replace('_', '') + '_' + c.look + '_' + file + '.png';
 const variantName = f => ({ mob_A: '嚮導', mob_B: '哨兵' }[f] || ({ A: 'A 普通制服', B: 'B 出勤服' }[f.slice(-1)] || f.slice(-1) + ' 版'));
 
 // ---- 資料 ----
@@ -161,7 +167,7 @@ const isMystery = no => Number(no) === MYSTERY_SPEAKER && !castBy(no);
 const whoText = no => { if (isMystery(no)) return '[' + MYSTERY_SPEAKER + '/？？？]'; const c = castBy(no); return '[' + (no === '' || no == null ? '??' : pad(no)) + '/' + (c ? castName(c) : '角色名') + ']'; };
 // 新增指令時的預設：沿用上面最近一行的角色、鏡頭大小
 function lastOf(test) { const st = scene().steps; for (let i = Math.min(sel, st.length - 1); i >= 0; i--) if (test(st[i])) return st[i]; return null; }
-const lastWho = () => lastOf(s => s.who !== '' && s.who != null && !isMystery(s.who))?.who ?? (scene().cast[0]?.no ?? '');
+const lastWho = () => lastOf(s => s.who !== '' && s.who != null && !isMystery(s.who) && !isVoice(castBy(s.who)))?.who ?? ((scene().cast.find(c => !isVoice(c)) || scene().cast[0])?.no ?? '');
 const lastCode = key => lastOf(s => codeOk(s[key]))?.[key] ?? 1;   // 怪物、道具：沿用上面最近一行的代號
 function nextCode(key) { return (scene()?.steps || []).reduce((m, s) => codeOk(s[key]) ? Math.max(m, Number(s[key])) : m, 0) + 1; }   // 新的怪物、道具：還沒用過的下一個號碼
 const lastMonType = () => lastOf(s => s.do === 'mshow' && s.type)?.type || MONS[0]?.id || '';
@@ -169,7 +175,8 @@ const CAM_W = 20;   // 鏡頭的預設大小（寬幾格）：第一個鏡頭、
 const lastCamW = () => lastOf(s => (s.do === 'cam' || s.do === 'camMove') && s.w)?.w || CAM_W;
 function nextUnshown() {   // 還沒出現過的第一個演出者
   const shown = new Set(scene().steps.filter(s => s.do === 'show').map(s => Number(s.who)));
-  return (scene().cast.find(c => !shown.has(c.no)) || scene().cast[0])?.no ?? '';
+  const cast = scene().cast.filter(c => !isVoice(c));   // 不露面的人不會出現在畫面上
+  return (cast.find(c => !shown.has(c.no)) || cast[0])?.no ?? '';
 }
 
 // ---- 匯出：key 都加引號；短的物件、陣列擠成一行，長的展開 ----
@@ -196,7 +203,7 @@ function storyKaiExportText() {
 // ---- 跑到第 upto 行時：每個人在哪、鏡頭拍哪裡、後室黑幕開了沒（預覽窗用） ----
 const dirFrom = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1]; return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'back' : 'front'); };
 function simulate(upto) {
-  const st = { doors: new Map(), actors: new Map(), hurt: new Set(), sit: new Set(), down: new Map(), light: new Map(), flash: new Set(), fxPreview: [], glows: new Map(), mons: new Map(), items: new Map(), cam: null, dark: false, vig: 0, move: null };
+  const st = { doors: new Map(), actors: new Map(), hurt: new Set(), marks: new Map(), sit: new Set(), down: new Map(), light: new Map(), flash: new Set(), fxPreview: [], glows: new Map(), mons: new Map(), items: new Map(), cam: null, dark: false, vig: 0, move: null };
   const steps = scene()?.steps || [];
   for (let i = 0; i <= upto && i < steps.length; i++) {
     const p = steps[i], no = Number(p.who), a = st.actors.get(no);
@@ -233,6 +240,7 @@ function simulate(upto) {
         if (seat && !a.onSeat) { a.seatFrom = a.at; a.at = seat.at; a.face = seat.dir; a.onSeat = true; a.seatStamp = seat.stamp; }
       }
     }
+    else if (p.do === 'act' && MARKS[p.act]) { const m = st.marks.get(no) || new Set(); if (p.on === false) m.delete(p.act); else m.add(p.act); st.marks.set(no, m); }   // 頭上的特效
     else if (p.do === 'act' && p.act === 'hurt') { if (p.on === false) st.hurt.delete(no); else st.hurt.add(no); }   // 受傷：開了之後一直是流血的樣子
     else if ((p.do === 'cam' || p.do === 'camMove') && p.at) st.cam = { at: p.at, w: Number(p.w) || 20, src: i };
     else if (p.do === 'door' && p.at) st.doors.set(nearDoorSpot(storyMaps.find(m => m.id === mapAt(i)), p.at)?.stamp || p.at.join(','), { at: p.at, open: p.open !== false, src: i });   // 同一扇門只記最後一次（開、關點的位置不一樣也算同一扇）
@@ -351,6 +359,7 @@ function cornerHandle(x, y, on) {
 }
 // 角色：跟遊戲一樣的大小，腳底在格子座標上；配件也一起畫
 function drawFigure(c, p, face, hurt, sit, down, eye) {
+  if (isVoice(c)) return;   // 不露面：沒有圖可以畫
   if (down) {   // 倒地：正面的圖轉 90 度（逆時針或順時針，躺在原本腳下的位置）、180 度（繞圖片中心，上下顛倒）、0 度（不轉）；跟 js/story-kai.js 一樣
     const midY = p[1] * C + 18 - SIZE / 2, flat = down.turn === 'cw' || down.turn === 'ccw';
     ctx.save(); ctx.translate(p[0] * C, flat ? p[1] * C + 18 - SIZE / 4 : midY); ctx.rotate({ cw: Math.PI / 2, ccw: -Math.PI / 2, 180: Math.PI }[down.turn] || 0); ctx.translate(-p[0] * C, -midY);
@@ -365,7 +374,10 @@ function drawFigure(c, p, face, hurt, sit, down, eye) {
   const front = (face || 'front') === 'front';
   // 倒地的眼睛：半閉、閉眼（跟遊戲一樣借用眨眼的圖，受傷中是流血的）
   const eyeImg = !eye || !c.sprite ? null : hurt ? extra(eye === 'half' ? '_hurt_02' : '_hurt_03') : image(faceSrc(c.sprite).replace('0000_Front', eye === 'half' ? '0013_closeeyes02' : '0012_closeeyes03'));
-  const img = eyeImg || (sit && ((hurt && extra('_hurt_sit')) || extra('_sit'))) || (hurt && extra(front ? '_hurt_01' : '_hurt')) || image(faceSrc(c.sprite, face)) || image(faceSrc(c.sprite)); if (!img) return;
+  // 換外觀（例如包紮）：正面三種眼睛、左右坐下有另外的圖；受傷中還是用流血的圖（跟遊戲一樣）
+  const side = { left: 'Leftside', right: 'Rightside' }[face];
+  const lookImg = !c.look || hurt ? null : front ? image(lookSrc(c, 'closeeyes0' + (eye === 'closed' ? 3 : eye === 'half' ? 2 : 1))) : side ? (sit && image(lookSrc(c, side + '_sit'))) || image(lookSrc(c, side)) : null;
+  const img = lookImg || eyeImg || (sit && ((hurt && extra('_hurt_sit')) || extra('_sit'))) || (hurt && extra(front ? '_hurt_01' : '_hurt')) || image(faceSrc(c.sprite, face)) || image(faceSrc(c.sprite)); if (!img) return;
   const x = p[0] * C - SIZE / 2, y = p[1] * C - SIZE + 18;
   const accs = typeof ACC_BY_ID !== 'undefined' ? Object.values(c.accs || {}).map(id => ACC_BY_ID[id]).filter(Boolean).sort((a, b) => accLayer(a) - accLayer(b)) : [];
   for (const a of accs) drawAccessory(ctx, a, c.char, face, 0, x, y, SIZE, 'behind');
@@ -444,7 +456,7 @@ function draw() {
     const c = castBy(no), [x, y] = toScreen(...a.at), on = a.src === sel;
     ctx.fillStyle = on ? '#ffd479' : '#ffb38a'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(x, y, on ? 7 : 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    label(pad(no) + ' ' + (c ? castName(c) : '？'), x, y - (SIZE - 14) * view.z - 6, on ? '#ffd479' : '#fff');
+    label(pad(no) + ' ' + (c ? castName(c) : '？') + [...(st.marks.get(no) || [])].map(k => ' ' + MARKS[k]).join(''), x, y - (SIZE - 14) * view.z - 6, on ? '#ffd479' : '#fff');
     if (!a.noDrag) handles.push({ x, y, r: Math.max(12, 22 * view.z), cursor: 'grab', drag: p => { s.steps[a.src].at = p; }, step: a.src });   // 自由行動之後站在出口：要改就改那一行的出口
   }
   // 開關過的門：門上標「開」「關」（預覽窗的地圖不會真的把門打開）
@@ -711,14 +723,21 @@ function renderCast() {
         h('span', { class: 'note', title: c.image }, pad(c.no) + '　圖片角色'), h('span'));
       box.append(row); continue;
     }
-    const pickChar = h('select', { class: 'sel', title: '角色', onchange: e => { const ch = charOf(e.target.value); c.char = ch.id; c.sprite = ch.sprite; delete c.accs; delete c.name; commit(); } },
+    const pickChar = h('select', { class: 'sel', title: '角色', onchange: e => { const ch = charOf(e.target.value); c.char = ch.id; c.sprite = ch.sprite; delete c.accs; delete c.name; delete c.look; if (isVoice(c)) c.name = '？？？'; commit(); } },
       CHARS.map(ch => h('option', { value: ch.id }, pad(c.no) + '：' + (ch.id === c.char && c.name ? c.name : ch.name))));
     pickChar.value = c.char;
-    const pickSprite = h('select', { class: 'sel', title: '立繪版本', onchange: e => { c.sprite = e.target.value; commit(); } },
-      variants(c).map(f => h('option', { value: f }, variantName(f))));
-    pickSprite.value = c.sprite;
+    if (isVoice(c)) {   // 不露面：只要填名字
+      pickChar.options[pickChar.selectedIndex].textContent = pad(c.no) + '：不露面';
+      const nameIn = h('input', { class: 'in', value: c.name || '', placeholder: '名字，例如：醫療組', title: '對白框會顯示這個名字（沒有頭像，角色也不會出現在畫面上）', onchange: e => { c.name = e.target.value.trim() || '？？？'; commit(); } });
+      nameIn.style.gridColumn = 'span 2'; nameIn.style.minWidth = '0';
+      row.append(h('span', { style: 'text-align:center' }, '💬'), pickChar, nameIn);
+      box.append(row); continue;
+    }
+    const pickSprite = h('select', { class: 'sel', title: '立繪版本', onchange: e => { const [f, look] = e.target.value.split('|'); c.sprite = f; if (look) c.look = look; else delete c.look; commit(); } },
+      variants(c).flatMap(f => [h('option', { value: f }, variantName(f)), ...(LOOKS[f] || []).map(([id, name]) => h('option', { value: f + '|' + id }, f.slice(-1) + ' ' + name))]));
+    pickSprite.value = c.sprite + (c.look ? '|' + c.look : '');
     const n = Object.keys(c.accs || {}).length;
-    row.append(h('img', { src: faceSrc(c.sprite), alt: '' }), pickChar, pickSprite,
+    row.append(h('img', { src: c.look ? lookSrc(c, 'closeeyes01') : faceSrc(c.sprite), alt: '' }), pickChar, pickSprite,
       h('button', { type: 'button', class: 'small', disabled: c.char === 'mob', title: c.char === 'mob' ? '路人不能戴配件' : '扭蛋機裡的配件', onclick: () => openAcc(c) }, n ? '配件（' + n + '）' : '角色配件'));
     box.append(row);
   }
@@ -878,7 +897,7 @@ function controls(st) {
     case 'move': return [codeIn(st), pickBtn(st, '角色位置'), msIn(st, '等待時間（ms）：走過去花多久（0＝直接出現在那裡）'), faceSel(st, '走的途中、走到之後都面向這邊；自動＝照走的方向'),
       h('span', { title: '勾起來：不等他走到，下一行馬上接著跑（路人在背景慢慢走、好幾個人同時走）' }, check(st, 'nowait', '不等走到'))];
     case 'act': {
-      const pickAct = h('select', { title: '小跳：跳一下；持槍、倒地（用正面的圖，可選逆時針、順時針 90 度、180 度、0 度）、集氣、受傷、坐下（附近有椅子就坐到椅子上，面向、遮擋跟遊戲一樣；沒有椅子：要先在角色出現、角色位置設好面向，有畫那個方向的坐下圖才會坐）、光源（身上發光，照亮幾格；開了「後室黑幕」才看得出來）、手電筒（朝面向的方向照出扇形光；自由行動時跟著滑鼠或走的方向）、滴血（跟著走過的路晚 0.3 秒滴到地上）、顫抖（上下左右不規則地抖，一陣強一陣弱；1～5 級）：勾「開」開始，再加一行取消勾選就停；走路、跑步、慢走：之後「角色位置」走路時，腳步看起來是普通、快（1.25 倍）、慢（0.25 倍）；走多久還是照角色位置的 ms', onchange: e => {
+      const pickAct = h('select', { title: '小跳：跳一下；持槍、倒地（用正面的圖，可選逆時針、順時針 90 度、180 度、0 度）、集氣、受傷、坐下（附近有椅子就坐到椅子上，面向、遮擋跟遊戲一樣；沒有椅子：要先在角色出現、角色位置設好面向，有畫那個方向的坐下圖才會坐）、光源（身上發光，照亮幾格；開了「後室黑幕」才看得出來）、手電筒（朝面向的方向照出扇形光；自由行動時跟著滑鼠或走的方向）、滴血（跟著走過的路晚 0.3 秒滴到地上）、顫抖（上下左右不規則地抖，一陣強一陣弱；1～5 級）、睡著（閉眼、頭上飄 Z）、飄花、閃亮亮、滴汗、三條線（頭上的特效，可以同時開好幾種）：勾「開」開始，再加一行取消勾選就停；走路、跑步、慢走：之後「角色位置」走路時，腳步看起來是普通、快（1.25 倍）、慢（0.25 倍）；走多久還是照角色位置的 ms', onchange: e => {
         st.act = e.target.value;
         if (WALK_ACTS.has(st.act)) delete st.on; else if (st.act !== 'hop' && st.on == null) st.on = true;
         if (st.act === 'light') { if (st.r == null) st.r = 4; } else delete st.r;
