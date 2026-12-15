@@ -8,6 +8,7 @@
 const TITLE_COVER_DEFAULT = {
   logoX: 3, logoY: 4, logoW: 36, btnX: 5, btnY: 6, btnW: 260, btnH1: 52, btnFont1: 18, btnH2: 40, btnFont2: 15, btnGap: 12,
   bgX: 50, bgY: 50,
+  storyText: '', storyX: 4.5, storyY: 26, storyW: 24, storyFont: 13, storyLine: 1.75, storyColor: '#e8eef5',
   shadeTopSize: 25, shadeTopAlpha: 0, shadeTopColor: '#04060a', shadeBottomSize: 38, shadeBottomAlpha: .35, shadeBottomColor: '#04060a',
   shadeLeftSize: 50, shadeLeftAlpha: .3, shadeLeftColor: '#04060a', shadeRightSize: 25, shadeRightAlpha: 0, shadeRightColor: '#04060a',
   animSpeed: 1, parallax: 14, zoomAmt: .04, zoomSecs: 24, overscan: 1.04, boom: 1, spark: 1, glow: 1, vine: 1.2, swing: 1.5, breathe: .6, breatheMob: 1, float: 6,
@@ -20,7 +21,11 @@ function applyTitleCover(el, cfg) {
   const c = titleCoverCfg(cfg);
   const set = (name, v) => el.style.setProperty('--tc-' + name, String(v));
   set('logo-x', c.logoX + '%'); set('logo-y', c.logoY + '%'); set('logo-w', c.logoW + '%');
-  set('btn-x', c.btnX + '%'); set('btn-y', c.btnY + '%'); set('btn-w', c.btnW + 'px'); set('btn-h1', c.btnH1 + 'px'); set('btn-font1', c.btnFont1 + 'px'); set('btn-h2', c.btnH2 + 'px'); set('btn-font2', c.btnFont2 + 'px'); set('btn-gap', c.btnGap + 'px');
+  set('story-x', c.storyX + '%'); set('story-y', c.storyY + '%'); set('story-w', c.storyW + '%'); set('story-font', c.storyFont); set('story-line', c.storyLine); set('story-color', c.storyColor);
+  const story = el.querySelector('.title-story'); if (story && story.textContent !== c.storyText) story.textContent = c.storyText;   // 故事文字（換行靠 CSS 的 pre-line）
+  set('btn-x', c.btnX + '%'); set('btn-y', c.btnY + '%'); // 按鈕的寬、高、字大小、間隔：以最大畫面（封面 1260 寬）為準，畫面小時跟著等比例縮小（css 裡乘上 100cqw / 1260）
+  const k = v => 'calc(' + v + ' * 100cqw / 1260)';
+  set('btn-w', k(c.btnW)); set('btn-h1', k(c.btnH1)); set('btn-font1', k(c.btnFont1)); set('btn-h2', k(c.btnH2)); set('btn-font2', k(c.btnFont2)); set('btn-gap', k(c.btnGap));
   // 四邊的漸層（上、下、左、右各自的範圍、濃度、顏色）→ 一整串 CSS 背景，給 .cov-stage::after 用
   const rgba = (hex, a) => { const h = /^#?([0-9a-f]{6})$/i.exec(hex || '') ? RegExp.$1 : '04060a'; return 'rgba(' + [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).join(',') + ',' + Math.max(0, Math.min(1, +a || 0)) + ')'; };
   const side = (name, dir) => 'linear-gradient(' + dir + ',' + rgba(c['shade' + name + 'Color'], c['shade' + name + 'Alpha']) + ',' + rgba(c['shade' + name + 'Color'], 0) + ' ' + Math.max(0, +c['shade' + name + 'Size'] || 0) + '%)';

@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>封面編輯器｜Y102 應變中心</title>
+  <!-- 遊戲中文字型（台北黑體）。編輯器只有預覽遊戲畫面的地方會用到，編輯器本身的介面字不變 -->
+  <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/ui-feedback.css">
   <style>
     :root { color-scheme:dark; font-family:system-ui,"Microsoft JhengHei",sans-serif; color:#e8f1fa; background:#0d131b }
@@ -42,6 +44,7 @@
     .f-top .revert { margin-left:0 }
     .f-row { display:flex; align-items:center; gap:10px; margin-top:4px }
     .f-row input[type=range] { flex:1; min-width:0; accent-color:#5ac8f0 }
+    .f-row textarea { flex:1; min-width:0; resize:vertical; color:#edf7ff; background:#0e1822; border:1px solid #3d596e; border-radius:8px; padding:6px 8px; font-family:inherit; font-size:13px; line-height:1.5 }
     .f-row input[type=color] { width:64px; height:28px; padding:0; border:1px solid #3d596e; border-radius:7px; background:none; cursor:pointer }
     .f-row input[type=number] { width:64px; color:#edf7ff; background:#0e1822; border:1px solid #3d596e; border-radius:8px; padding:4px 8px }
     .field.changed .f-label { color:#ffd27a } .was { color:#f0a05a; font-size:12px }
@@ -58,7 +61,7 @@
     <h1>🎬 封面編輯器</h1>
     <p>調整開始畫面（遊戲封面）上 LOGO 和按鈕的位置、大小，還有會動的封面的動畫強弱、速度。左邊的預覽跟遊戲用同一份樣式和同一支程式排版。</p>
   </header>
-  <div class="notice"><strong>操作：</strong>在預覽上<b>直接拖 LOGO、按鈕、溫特、艾德林</b>移動位置；滑鼠放在上面<b>滾滾輪</b>：LOGO 放大縮小、按鈕改寬度。也可以用右邊的滑桿微調。
+  <div class="notice"><strong>操作：</strong>在預覽上<b>直接拖 LOGO、故事文字、按鈕、溫特、艾德林</b>移動位置；滑鼠放在上面<b>滾滾輪</b>：LOGO 放大縮小、按鈕改寬度。也可以用右邊的滑桿微調。
     修改會先自動保存在這台瀏覽器；按「💾 存到專案」（或下載 <code>title-cover.js</code> 取代 <code>data/title-cover.js</code>）後，遊戲重新整理就會套用。</div>
   <main class="layout">
     <section class="panel">

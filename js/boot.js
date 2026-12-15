@@ -6,6 +6,10 @@
    ・新增檔案一律放在這個檔案之前（放在哪一層見 docs/系統地圖.md 的「程式分層」），這個檔案永遠保持最後。
    ・這裡只放「開機要做的事」，不要放功能本身。 */
 
+// ---- 對話用的中文字型（台北黑體，css/fonts.css）----
+// 先叫瀏覽器把字型下載好，第一次出現對話時才不會先閃一下正黑體再換過去
+document.fonts.load('16px TaipeiSans', '溫特'); document.fonts.load('bold 16px TaipeiSans', '溫特');
+
 // ---- 啟動遊戲 ----
 if (!PREVIEW && typeof resumeLastMap === 'function') resumeLastMap();   // 換到上次玩到的地圖（js/resume-map.js），不然開頁面一律是第一張（測試地圖）
 newGame(); renderBuildBar();

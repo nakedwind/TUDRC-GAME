@@ -914,6 +914,8 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 }
 .dialogue-content { min-width: 0; flex: 1; }
 .dialogue-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+/* 對話的名字和台詞用台北黑體（css/fonts.css；沒裁到的字用正黑體補）。只有對話用，其他畫面維持正黑體 */
+#dialogueName, #dialogueText { font-family: TaipeiSans, "Microsoft JhengHei", "PingFang TC", sans-serif; }
 #dialogueName { color: #ffd479; font-size: 19px; letter-spacing: .04em; }
 #dialogueProgress { color: #8292a5; font-size: 13px; font-variant-numeric: tabular-nums; }
 #dialogueText { margin: 7px 0 12px; color: #f1f5f9; font-size: 17px; line-height: 1.65; min-height: 25px; }
@@ -1132,6 +1134,16 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 #overlay.title-screen .title-logo, #overlay.booting .title-logo {
   display: block; position: absolute; z-index: 2; left: var(--tc-logo-x, 3%); top: var(--tc-logo-y, 4%); width: var(--tc-logo-w, 36%); height: auto;
   pointer-events: none; user-select: none; filter: drop-shadow(0 6px 18px rgba(0,0,0,.55));
+}
+/* 封面的故事文字（LOGO 下面那段）：位置、寬度、字大小、行高、顏色＝data/title-cover.js 的 story…；換行照文字裡的換行
+   字大小以最大畫面（封面 1260 寬）為準，畫面小時跟著等比例縮小（cqw＝封面寬度的 1%，要 container-type 才能用）；按鈕也一樣（js/title-cover.js） */
+#overlay.title-screen { container-type: inline-size; }
+#overlay .title-story { display: none; }
+#overlay.title-screen .title-story {
+  display: block; position: absolute; z-index: 2; margin: 0; text-align: left; white-space: pre-line; pointer-events: none;
+  left: var(--tc-story-x, 4.5%); top: var(--tc-story-y, 26%); width: var(--tc-story-w, 24%);
+  font-size: calc(var(--tc-story-font, 13) * 100cqw / 1260); line-height: var(--tc-story-line, 1.75); color: var(--tc-story-color, #e8eef5);
+  text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 10px rgba(0,0,0,.6); letter-spacing: .03em;
 }
 #overlay.title-screen .overlay-card { display: none; }   /* 封面不顯示說明框 */
 /* 載入中：只在左下角顯示「載入中…」和小鳥，不要框 */

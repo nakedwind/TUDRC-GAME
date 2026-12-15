@@ -12,15 +12,23 @@ const TC_FIELDS = [
   { key: 'logoX', label: '左右位置', min: -20, max: 100, step: .5, desc: 'LOGO 左邊離封面左邊多遠（封面寬度的 %）' },
   { key: 'logoY', label: '上下位置', min: -20, max: 100, step: .5, desc: 'LOGO 上面離封面上面多遠（封面高度的 %）' },
   { key: 'logoW', label: '寬度', min: 5, max: 100, step: .5, desc: 'LOGO 多寬（封面寬度的 %）' },
+  { group: '故事文字（LOGO 下面那段，也可以在預覽上直接拖、滾輪改字大小）' },
+  { key: 'storyText', label: '文字內容', type: 'text', desc: 'LOGO 下面的故事文字（\\n＝換行）' },
+  { key: 'storyX', label: '左右位置', min: 0, max: 90, step: .5, desc: '故事文字左邊離封面左邊多遠（封面寬度的 %）' },
+  { key: 'storyY', label: '上下位置', min: 0, max: 95, step: .5, desc: '故事文字上面離封面上面多遠（封面高度的 %）' },
+  { key: 'storyW', label: '寬度', min: 5, max: 90, step: .5, desc: '故事文字一行多寬（封面寬度的 %，超過就自動換行）' },
+  { key: 'storyFont', label: '字大小', min: 8, max: 40, step: 1, desc: '故事文字的字大小（點，以最大畫面 1260 寬為準，畫面小時跟著等比例縮小）' },
+  { key: 'storyLine', label: '行高', min: 1, max: 3, step: .05, desc: '故事文字的行高（字大小的幾倍）' },
+  { key: 'storyColor', label: '顏色', type: 'color', desc: '故事文字的顏色' },
   { group: '按鈕' },
   { key: 'btnX', label: '左右位置', min: 0, max: 90, step: .5, desc: '按鈕左邊離封面左邊多遠（封面寬度的 %）' },
   { key: 'btnY', label: '離下面多高', min: 0, max: 90, step: .5, desc: '按鈕最下面離封面下面多遠（封面高度的 %）' },
-  { key: 'btnW', label: '寬度', min: 80, max: 600, step: 1, desc: '按鈕寬度（點，兩顆一樣寬）' },
-  { key: 'btnH1', label: '大按鈕高度', min: 20, max: 120, step: 1, desc: '大按鈕（繼續遊戲／開始遊戲）的高度（點）' },
-  { key: 'btnFont1', label: '大按鈕字大小', min: 8, max: 60, step: 1, desc: '大按鈕的字大小（點）' },
-  { key: 'btnH2', label: '小按鈕高度', min: 16, max: 120, step: 1, desc: '小按鈕（開始新遊戲）的高度（點）' },
-  { key: 'btnFont2', label: '小按鈕字大小', min: 8, max: 60, step: 1, desc: '小按鈕的字大小（點）' },
-  { key: 'btnGap', label: '兩顆的間隔', min: 0, max: 80, step: 1, desc: '兩顆按鈕中間隔多少（點）' },
+  { key: 'btnW', label: '寬度', min: 80, max: 600, step: 1, desc: '按鈕寬度（點，以最大畫面 1260 寬為準，兩顆一樣寬）' },
+  { key: 'btnH1', label: '大按鈕高度', min: 20, max: 120, step: 1, desc: '大按鈕（繼續遊戲／開始遊戲）的高度（點，以最大畫面 1260 寬為準）' },
+  { key: 'btnFont1', label: '大按鈕字大小', min: 8, max: 60, step: 1, desc: '大按鈕的字大小（點，以最大畫面 1260 寬為準）' },
+  { key: 'btnH2', label: '小按鈕高度', min: 16, max: 120, step: 1, desc: '小按鈕（開始新遊戲）的高度（點，以最大畫面 1260 寬為準）' },
+  { key: 'btnFont2', label: '小按鈕字大小', min: 8, max: 60, step: 1, desc: '小按鈕的字大小（點，以最大畫面 1260 寬為準）' },
+  { key: 'btnGap', label: '兩顆的間隔', min: 0, max: 80, step: 1, desc: '兩顆按鈕中間隔多少（點，以最大畫面 1260 寬為準）' },
   { group: '背景' },
   { key: 'bgX', label: '對準左右', min: 0, max: 100, step: 1, desc: '背景圖對準哪裡（左右，%：畫面比例跟圖不一樣、被裁掉時，0＝留左邊、100＝留右邊）' },
   { key: 'bgY', label: '對準上下', min: 0, max: 100, step: 1, desc: '背景圖對準哪裡（上下，%：0＝留上面、100＝留下面）' },
@@ -106,21 +114,22 @@ function tcUpdateDirty() {
 // 改了一個數值：套到預覽、存暫存、更新欄位
 function tcSet(key, v) {
   const f = TC_KEYS.find(x => x.key === key);
-  tcData[key] = f.type === 'color' ? String(v) : round(clampF(f, v), f.step);   // 顏色＝#rrggbb 文字，不用算
+  tcData[key] = f.type === 'color' || f.type === 'text' ? String(v) : round(clampF(f, v), f.step);   // 顏色、文字不用算
   const box = document.querySelector('.field[data-key="' + key + '"]');
-  if (box) for (const el of box.querySelectorAll('[data-r],[data-n],[data-c]')) el.value = tcData[key];
+  if (box) for (const el of box.querySelectorAll('[data-r],[data-n],[data-c],[data-t]')) if (el !== document.activeElement || el.type === 'range') el.value = tcData[key];   // 正在打字的框不要覆蓋（游標才不會跳）
   tcApply(); tcSaveDraft(); tcUpdateDirty();
 }
 function tcRenderFields() {
   $('fields').innerHTML = TC_FIELDS.map(f => f.group ? '<div class="group-title">' + f.group + '</div>' :
     '<div class="field" data-key="' + f.key + '"><div class="f-top"><span class="f-label">' + f.label + '</span><span class="was"></span>' +
     '<button class="small revert" hidden>改回專案檔</button></div><div class="f-row">' +
-    (f.type === 'color' ? '<input type="color" data-c value="' + tcData[f.key] + '">' :
+    (f.type === 'text' ? '<textarea data-t rows="5"></textarea>' : f.type === 'color' ? '<input type="color" data-c value="' + tcData[f.key] + '">' :
     '<input type="range" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" data-r value="' + tcData[f.key] + '">' +
     '<input type="number" step="' + f.step + '" data-n value="' + tcData[f.key] + '">') + '</div></div>').join('');
   for (const f of TC_KEYS) {
     const box = document.querySelector('.field[data-key="' + f.key + '"]');
-    if (f.type === 'color') box.querySelector('[data-c]').addEventListener('input', e => tcSet(f.key, e.target.value));
+    if (f.type === 'text') { const ta = box.querySelector('[data-t]'); ta.value = tcData[f.key]; ta.addEventListener('input', e => tcSet(f.key, e.target.value)); }   // 打字直接換行就好，存檔時自動變成 \n
+    else if (f.type === 'color') box.querySelector('[data-c]').addEventListener('input', e => tcSet(f.key, e.target.value));
     else for (const sel of ['[data-r]', '[data-n]']) box.querySelector(sel).addEventListener('input', e => { const n = parseFloat(e.target.value); if (Number.isFinite(n)) tcSet(f.key, n); });
     box.querySelector('.revert').addEventListener('click', () => tcSet(f.key, tcFile[f.key]));
   }
@@ -167,9 +176,9 @@ function pvLoad() {
       '<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0b0f16;display:block}' +
       '#wrap{position:relative;width:100%;height:100%;max-width:none;margin:0;box-sizing:border-box}' +
       /* 編輯器專用：LOGO、按鈕可以抓著拖（遊戲裡 LOGO 不接滑鼠） */
-      '#overlay .title-logo,#overlay button{pointer-events:auto!important;cursor:move!important;transition:none!important}' +
+      '#overlay .title-logo,#overlay .title-story,#overlay button{pointer-events:auto!important;cursor:move!important;transition:none!important}' +
       '#overlay .cov-winter,#overlay .cov-eldrin{pointer-events:auto;cursor:move}#overlay .cov-winter:hover,#overlay .cov-eldrin:hover{outline:3px dashed #ffd27a;outline-offset:-3px}' +
-      '#overlay .title-logo:hover,#overlay button:hover{outline:2px dashed #5ac8f0;outline-offset:3px}' +
+      '#overlay .title-logo:hover,#overlay .title-story:hover,#overlay button:hover{outline:2px dashed #5ac8f0;outline-offset:3px}' +
       '#overlay .title-logo,#overlay button{-webkit-user-drag:none}</style></head><body><div id="wrap"></div></body></html>';
     pvFit();
   }).catch(e => setStatus('預覽載入失敗：' + e.message + '（要用編輯器小幫手開，不能直接雙擊檔案）', true));
@@ -181,10 +190,11 @@ function pvBindDrag() {
     el.addEventListener('pointerdown', e => {
       e.preventDefault(); el.setPointerCapture(e.pointerId);
       const W = pvOverlay.clientWidth, H = pvOverlay.clientHeight, cbW = pvDoc.getElementById('wrap').clientWidth;
-      const sx = e.clientX, sy = e.clientY, a = kind === 'logo' ? [tcData.logoX, tcData.logoY] : [tcData.btnX, tcData.btnY];
+      const sx = e.clientX, sy = e.clientY, a = kind === 'logo' ? [tcData.logoX, tcData.logoY] : kind === 'story' ? [tcData.storyX, tcData.storyY] : [tcData.btnX, tcData.btnY];
       const move = ev => {
         const dx = ev.clientX - sx, dy = ev.clientY - sy;   // iframe 裡的座標＝遊戲大小的點數（縮放不影響）
         if (kind === 'logo') { tcSet('logoX', a[0] + dx / W * 100); tcSet('logoY', a[1] + dy / H * 100); }
+        else if (kind === 'story') { tcSet('storyX', a[0] + dx / W * 100); tcSet('storyY', a[1] + dy / H * 100); }
         else { tcSet('btnX', a[0] + dx / cbW * 100); tcSet('btnY', a[1] - dy / H * 100); }   // 按鈕左邊距的 % 是照外框寬度算的
       };
       const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); };
@@ -194,10 +204,12 @@ function pvBindDrag() {
     el.addEventListener('wheel', e => {
       e.preventDefault();
       if (kind === 'logo') tcSet('logoW', tcData.logoW * (e.deltaY < 0 ? 1.03 : 1 / 1.03));
+      else if (kind === 'story') tcSet('storyFont', tcData.storyFont + (e.deltaY < 0 ? 1 : -1));   // 故事文字：滾輪改字大小
       else tcSet('btnW', tcData.btnW + (e.deltaY < 0 ? 10 : -10));   // 按鈕：滾輪改寬度
     }, { passive: false });
   };
   drag(pvOverlay.querySelector('.title-logo'), 'logo');
+  drag(pvOverlay.querySelector('.title-story'), 'story');
   for (const b of pvOverlay.querySelectorAll('button')) drag(b, 'btn');
 }
 

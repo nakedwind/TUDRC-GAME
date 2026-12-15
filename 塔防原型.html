@@ -10,6 +10,8 @@
     try { const id = JSON.parse(localStorage.getItem('tudrc_map_preview_v1') || 'null')?.map?.id; window.STORY_PREVIEW = Object.values(STORY_SCENES).some(s => s.map === id); } catch (_) {}
   }
 </script>
+<!-- 遊戲中文字型（台北黑體，css/fonts.css；加新台詞後跑 python tools/font-subset.py） -->
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/story-scene.css">
 <link rel="stylesheet" href="css/story-kai.css">
 <link rel="stylesheet" href="css/memory-doors.css">
@@ -104,6 +106,8 @@
     <div id="overlay" class="booting">
       <!-- 遊戲封面的 LOGO：只有開始畫面（title-screen）和載入中（booting）顯示，背景圖在 css/style.css -->
       <img class="title-logo" src="images/遊戲封面/LOGO.png" alt="台北地下災害應變中心">
+      <!-- 封面的故事文字：內容、位置、寬度、字大小、顏色在 data/title-cover.js（🎬 封面編輯器），js/title-cover.js 填進來 -->
+      <p class="title-story"></p>
       <div class="overlay-card">
         <div class="panel-kicker">緊急簡報</div>
         <h2 id="ov-title">載入中…</h2>

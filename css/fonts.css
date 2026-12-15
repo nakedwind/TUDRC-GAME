@@ -1,0 +1,19 @@
+/* 遊戲中文字型：台北黑體（Taipei Sans TC，SIL OFL 授權，可免費商用）
+   字型檔是 tools/font-subset.py 從 字型/ 資料夾的原檔裁出來的，只留遊戲用到的字＋常用字。
+   加了新台詞後跑一次 python tools/font-subset.py，新字才會用台北黑體顯示（沒跑的字會暫時顯示成微軟正黑體）。
+   遊戲裡要用這個字型，寫 font-family: TaipeiSans, "Microsoft JhengHei", sans-serif; 就好。
+   網址後面的 ?v= 是 font-subset.py 自動寫的，不用手動改。 */
+@font-face {
+  font-family: "TaipeiSans";
+  src: url("../fonts/TaipeiSans-Regular.woff2?v=40247a4965") format("woff2");
+  font-weight: 100 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "TaipeiSans";
+  src: url("../fonts/TaipeiSans-Bold.woff2?v=40247a4965") format("woff2");
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}

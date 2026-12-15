@@ -22,3 +22,6 @@ data/maps (*).js
 # 網站首頁：網路版發佈時由 tools/build-index.py 從 README.md 自動產生，不放進專案
 /index.html
 /about.html
+
+# 台北黑體的細體原檔：遊戲沒用到（只用一般體和粗體），不上 GitHub
+字型/*-Light.ttf
