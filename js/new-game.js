@@ -49,6 +49,8 @@
     'tudrc_swim_ring_lent_v1',   // 借給隊員的游泳圈數（js/swim-ring.js）：之前沒列，開新遊戲後重新整理會把游泳圈「還」進新背包，憑空多出來（2026-12-15 補）
     'tudrc_defeat_aid_v1',   // 連續失利補助：同一張地圖連續全滅幾次（js/defeat-aid.js）：之前沒列，開新遊戲後次數不歸零（2026-12-15 補）
     'tudrc_squad_v1',   // 現在帶隊的是溫特隊還是艾德林隊（js/team.js 的 SQUAD_STORE）（2026-12-15 補）
+    'tudrc_team_eldrin_v1',   // 艾德林隊的隊員名單（js/team.js 的 squadTeamStore）：之前沒列，開新遊戲後上一輪編的艾德林隊還在（2026-12-15 補）
+    // ↑ data/missions.js 的 SQUADS 以後如果多一隊，那一隊的名單（tudrc_team_<隊伍代號>_v1）也要加在這裡
   ];
   window.GAME_PROGRESS_KEYS = Object.freeze([...progressKeys]);
   let startedFresh = false;
@@ -176,9 +178,9 @@
         saveNewGameBackup({ at: Date.now(), values });   // 備份存進 IndexedDB（背景慢慢存，不會因為空間不足卡住開新遊戲）
         const picked = sessionStorage.getItem(PICKED_DIFFICULTY);   // 選難度畫面選的（沒選＝普通）
         sessionStorage.removeItem(PICKED_DIFFICULTY);
-        if (/^(baby|easy|normal|hard)$/.test(picked || '')) localStorage.setItem('tudrc_difficulty_v1', picked);   // 寶寶 2026-12-13 補上（之前漏了，選寶寶會變成普通）
-        // ↑ 這裡沒辦法改讀正式的難度清單 DIFFICULTY_LEVELS：這個檔案在 <head> 最前面、一載入就跑，那時 js/monster-data.js 還沒載入。
-        //   以後新增難度時，這一行也要一起加上新難度的代號（2026-12-15 確認）
+        if (picked) localStorage.setItem('tudrc_difficulty_v1', picked);
+        // ↑ 選了什麼就照寫，這裡不檢查（2026-12-15 改）：這個檔案在 <head> 最前面先跑，那時難度清單 DIFFICULTY_LEVELS（js/monster-data.js）還沒載入。
+        //   檢查交給 js/monster-data.js 的 currentDifficultyId：不在清單裡的一律當普通。所以以後新增難度只要改難度清單，這裡不用動。
         startedFresh = true;
       } else if (request.startsWith('slot:')) {
         pendingSlot = Number(request.split(':')[1]); startedFresh = true;   // 進度在按「讀取」時就寫回去了（js/save.js），現場等一下從 IndexedDB 讀
