@@ -1,11 +1,16 @@
 /* ===== 會動的封面：分層圖片的位置（由 tools/cover-layers.py 從 PSD/封面拆圖.psd 產生，不要手改）=====
-   w、h＝PSD 畫布大小（點）；margin＝整張圖 full.jpg 在畫布外面多留幾點；safe＝畫面能看到的範圍（左、上、右、下）；layers 由下往上疊，x、y、w、h 是每張圖在 PSD 畫布上的位置和大小。
+   w、h＝PSD 畫布大小（點）；fullBox＝整張圖 full.jpg 放在 PSD 畫布的哪裡（x、y、寬、高；寬高要等於圖檔本身的大小，換圖時要一起改）；safe＝畫面能看到的範圍（左、上、右、下）；layers 由下往上疊，x、y、w、h 是每張圖在 PSD 畫布上的位置和大小。
    depth＝滑鼠景深的深淺、anim＝怎麼動、phase＝動畫錯開多少、blend＝疊上去的方式。
    動畫的強弱、速度在 data/title-cover.js（🎬 封面編輯器）。 */
 const TITLE_COVER_LAYERS = {
   "w": 2500,
   "h": 1344,
-  "margin": 280,
+  "fullBox": [
+    21,
+    3,
+    2479,
+    1293
+  ],
   "safe": [
     -280,
     0,
