@@ -298,7 +298,8 @@ function drawTower(t) {
   // 「暴走」「瀕臨暴走」標籤：黑底＋外框
   const tagText = t.berserk && t.hp > 0 ? '暴走' : taintDanger ? '瀕臨暴走' : '';
   if (tagText) drawTaintTag(t.x, nameY - 15, tagText, t.berserk ? '#ff4d4d' : '#ffb24d');
-  if (t.say && t.say.text && !t.berserk && !(t.sleepT > 0)) queueTowerBubble(t, t.x, nameY - (tagText ? 30 : 13), t.say.text, t.say.col || BUBBLE_COLORS[t.type]);   // 哨兵對話泡泡（有標籤時往上移；等頭上的選項畫完才畫）
+  t.headTopY = nameY - (tagText ? 30 : 13);   // 名字（和負荷標籤）的上緣：對話泡泡、絲瓜藤的小圓點（js/loofah-lady.js）都放在這上面
+  if (t.say && t.say.text && !t.berserk && !(t.sleepT > 0)) queueTowerBubble(t, t.x, t.headTopY - vineDotsLift(t), t.say.text, t.say.col || BUBBLE_COLORS[t.type]);   // 哨兵對話泡泡（有標籤時往上移；等頭上的選項畫完才畫）
 }
 function drawTaintTag(cx, centerY, text, color) {
   ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -872,7 +873,7 @@ function drawTowerPrompts(actor, topY) {
   const keyFont = 'bold 10px sans-serif', keyW = it => { if (!it.key) return 0; ctx.font = keyFont; const w = ctx.measureText(it.key).width + 8; ctx.font = 'bold 13px sans-serif'; return w + 4; };
   const boxW = Math.max(...items.map(it => ctx.measureText(it.label).width + keyW(it))) + 14;   // 寬：按鍵小框＋字寬＋左右各 7px
   const x = Math.round(actor.x - boxW / 2);
-  let y = Math.round(topY - 5 - items.length * boxH - (items.length - 1) * gap);   // 縮小後底邊往上 2px，讓按鈕中心留在原本的位置
+  let y = Math.round(topY - 5 - vineDotsLift(actor) - items.length * boxH - (items.length - 1) * gap);   // 縮小後底邊往上 2px，讓按鈕中心留在原本的位置
   for (const it of items) {
     const st = TOWER_PROMPT_STYLE[it.kind];
     towerPrompts.push({ x, y, w: boxW, h: boxH, kind: it.kind, actor });
@@ -1226,12 +1227,15 @@ function draw() {
   if (typeof drawMothClouds === 'function') drawMothClouds(ctx);
   // 記下來的人面蝶，等一下「底下透出的地圖」蓋上來後要在空格那一塊再畫一次（js/under-map.js 的 redrawOverUnderMap），不然會被底圖切掉
   // 人面蝶后飛向鏡頭時淡出（e.mbFade，js/moth-boss.js）：用 filter 讓整隻（影子、身體、核心、手）一起變透明
-  const mothItems = G.enemies.filter(e => e.behavior === 'moth' && (enemyVisible(e) || (e.mb && e.mb.intro)) && !(e.mbFade <= 0)).map(e => ({ who: e, draw: () => {
+  // 溫特被人面蝶后抓在手上時（mothHoldsPlayer）：這裡和黑幕後面都不畫，最後才整隻畫在最上層（下面的 heldMoths）
+  const mothItem = e => ({ who: e, draw: () => {
     const fade = e.mbFade != null && e.mbFade < 1, prevFilter = ctx.filter;
     if (fade) ctx.filter = 'opacity(' + Math.round(e.mbFade * 100) + '%)';
     if (e.frenzy && typeof drawFrenzyAura === 'function') drawFrenzyAura(ctx, e); drawEnemy(e);
     if (fade) ctx.filter = prevFilter;
-  } }));
+  } });
+  const heldMoths = G.enemies.filter(mothHoldsPlayer).map(mothItem);
+  const mothItems = G.enemies.filter(e => e.behavior === 'moth' && !mothHoldsPlayer(e) && (enemyVisible(e) || (e.mb && e.mb.intro)) && !(e.mbFade <= 0)).map(mothItem);
   for (const it of mothItems) it.draw();
   // 互動提示（靠近且還沒坐下時）：顯示什麼、誰優先，看 js/interact.js 的互動清單
   // 在黑幕之後才畫（下面 drawInteractionPrompts()），暗處的門、物件提示才不會被黑幕蓋住
@@ -1330,6 +1334,7 @@ function draw() {
   if (typeof drawFirstHints === 'function') drawFirstHints(ctx);   // 首次遊玩：諾亞、置物櫃、衣櫃、防具箱頭上飄名字（js/first-hints.js）
   flushTowerBubbles();   // 所有角色的對話泡泡（隊員頭上有「急救／疏導」選項時排到選項上面）
   if (typeof drawNpcChatMarks === 'function') drawNpcChatMarks(ctx);   // 有人在閒聊、等溫特來聽：中間的「● ● ●」（js/npc-chats.js）
+  for (const it of heldMoths) it.draw();   // 抓著溫特的人面蝶后：不管亮暗，永遠在牆、黑幕、別人的泡泡上面（js/moth-boss.js）
   drawTextEffects();            // 「這裡不能放置建築」之類的提示字：畫在黑幕上面
   if (typeof drawSmilers === 'function') drawSmilers(ctx);
   if (typeof drawDetector === 'function') drawDetector(ctx);   // 異質探測器：黑暗中的礦物、核心微微發光（js/equipment.js）   // Smiler 的眼睛和笑臉（黑暗中才看得到，js/smiler.js）

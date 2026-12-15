@@ -34,8 +34,8 @@ const SHARD = { reach: 56, delay: .45, wallGap: 16, bounce: .6, slide: 70 };   /
 // wallGap：離牆、碰撞格幾像素內就彈開；bounce：彈回去保留幾成速度；slide：一開始就太靠牆時，往外滑的速度（像素／秒）
 // 路德的拳頭剛好波及礦物：hits＝敲幾下會碎（暴走時每下算 2 下）；pad＝攻擊範圍外再多算幾格
 const ORE_LUTHER = { hits: 4, pad: .5 };
-// 溫特的手槍：累積多少傷害才打得碎（手槍 Lv1 一發 5 → 小型 16 發、大型 28 發、稀有 40 發）
-const ORE_PISTOL = { ore_small: 80, ore_large: 140, ore_rare: 200, default: 120 };
+// 溫特的手槍：累積多少傷害才打得碎（手槍 Lv1 一發 5 → 小型 10 發、大型 28 發、稀有 40 發）
+const ORE_PISTOL = { ore_small: 50, ore_large: 140, ore_rare: 200, default: 120 };
 const ORE_DISSOLVE = 3;                       // 礦物泡在腐蝕池裡累積幾秒會溶解
 const ORE_STRAY = { chance: .4, range: 3 };   // 安柏打偏時：多少機率劈中目標附近幾格內的礦物
 const ORE_THEONIE_R = 1.2;

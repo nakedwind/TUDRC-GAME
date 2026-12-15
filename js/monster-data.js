@@ -120,6 +120,7 @@ const DIFFICULTY_FIELDS = [
   { key: 'bossBounty', name: 'BOSS 獎金／區域獎勵', desc: '回基地領的 BOSS 特別獎金、控制區域的獎勵（經費和碎片都算）', step: .05 },
   { key: 'hazardDamage', name: '火燒、摔傷', desc: '溫特和隊員被火燒到（燃燒彈、油桶、油箱的火）、被丟出去或從藤蔓上摔下來扣的血（2026-12-13 加）', step: .05 },
   { key: 'dropRate', name: '怪物掉落機率', desc: '怪物死掉掉食物、物品的機率（BOSS 一定會掉的不受影響；機率最高 100%）', step: .05 },
+  { key: 'vineHits', min: 1, name: '射斷藤蔓要幾發', desc: '隊員被森林的倒吊藤蔓吊住、被絲瓜藤纏住時，溫特要開槍打中幾發才救得下來（頭上的小圓點就是還要幾發）', step: 1, int: true },
   { key: 'revives', name: '原地復活次數', desc: '每一場溫特倒下時可以原地站起來幾次（0＝不行，照原本撤退）', step: 1, int: true },
   { key: 'reviveHp', name: '復活時的血量', desc: '原地站起來時回到最大血量的幾成（0.5＝一半）', step: .05, max: 1 },
 ];

@@ -135,10 +135,10 @@ def main():
         print('⚠ 這些圖層沒有分到任何一組（不會出現在封面上）：' + '、'.join(missed))
     psd.composite(viewport=view, force=True).convert('RGB').save(os.path.join(OUT_DIR, 'full.jpg'), quality=88)   # 跟分層圖一樣包含畫布外面的部分
     text = ('/* ===== 會動的封面：分層圖片的位置（由 tools/cover-layers.py 從 PSD/封面拆圖.psd 產生，不要手改）=====\n'
-            '   w、h＝PSD 畫布大小（點）；margin＝整張圖 full.jpg 在畫布外面多留幾點；safe＝畫面能看到的範圍（左、上、右、下）；layers 由下往上疊，x、y、w、h 是每張圖在 PSD 畫布上的位置和大小。\n'
+            '   w、h＝PSD 畫布大小（點）；fullBox＝整張圖 full.jpg 放在 PSD 畫布的哪裡（x、y、寬、高；寬高要等於圖檔本身的大小，換圖時要一起改）；safe＝畫面能看到的範圍（左、上、右、下）；layers 由下往上疊，x、y、w、h 是每張圖在 PSD 畫布上的位置和大小。\n'
             '   depth＝滑鼠景深的深淺、anim＝怎麼動、phase＝動畫錯開多少、blend＝疊上去的方式。\n'
             '   動畫的強弱、速度在 data/title-cover.js（🎬 封面編輯器）。 */\n'
-            'const TITLE_COVER_LAYERS = ' + json.dumps({'w': W, 'h': H, 'margin': MARGIN, 'safe': SAFE(W, H), 'full': 'images/遊戲封面/layers/full.jpg', 'layers': out}, ensure_ascii=False, indent=2) + ';\n')
+            'const TITLE_COVER_LAYERS = ' + json.dumps({'w': W, 'h': H, 'fullBox': [-MARGIN, -MARGIN, W + MARGIN * 2, H + MARGIN * 2], 'safe': SAFE(W, H), 'full': 'images/遊戲封面/layers/full.jpg', 'layers': out}, ensure_ascii=False, indent=2) + ';\n')
     with open(DATA_PATH, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
     print('完成：%d 組圖層 → %s' % (len(out), os.path.relpath(DATA_PATH, ROOT)))

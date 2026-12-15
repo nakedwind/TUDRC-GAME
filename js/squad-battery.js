@@ -146,7 +146,7 @@ function drawSquadBatteryBubbles(ctx) {
     if (!squadBatteryIcon) { squadBatteryIcon = new Image(); squadBatteryIcon.src = (itemById('battery') || {}).image || 'images/items/battery.png'; }
     const bob = Math.sin(performance.now() / 400 + t.x * .01) * 2;
     const w = 36, h = 26, x = Math.round(t.x + 6);
-    let top = t.y - 92;
+    let top = thoughtBubbleTop(t, h);
     // 嚮導同時缺急救包／杏仁水（那個泡泡也在這個位置）：電池的泡泡排到上面
     if (TYPES[t.type].guide && t.kit && typeof guideMissing === 'function' && guideMissing(t).length) top -= h + 8;
     if (t.bubbleAt && performance.now() - t.bubbleAt < 120) top = Math.min(top, t.bubbleTop - h - 16);   // 頭上正在說話：排到對話泡泡上面

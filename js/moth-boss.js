@@ -107,8 +107,9 @@ const MOTH_BOSS = applyBossSettings('MOTH_BOSS', {
   // mateAway＝抓到隊員時：蝶后帶著隊員往鏡頭飛走（跟換區的「飛向鏡頭」一樣變大、淡出），消失後隊員幾秒才從空中掉下來、
   // mateDropMin／mateDropMax＝隊員掉在離被抓的地方幾格遠（地圖編輯器有放「🦋 BOSS 丟人落點」時不用，B56 有放）、
   // breakDmg＝抓著人時被打掉多少血（最大血量的幾成）就鬆手、
-  // struggleAngle＝溫特被抓在手上時左右掙扎的角度（度，以手抓的地方為支點、腳左右甩；跟著蝶后拍翅膀的圖換格，在左右兩個姿勢之間切換）、struggleShake＝掙扎時身體往左右偏幾像素
-  grab: { every: [10, 14], first: 4, range: 10, warn: .8, dive: 1.6, diveSpeedMul: 4, diveLift: 40, reach: .8, circle: 3, carryLift: 260, circleR: 2.5, circleSpeed: .9, carrySpeedMul: 1.2, playerCircleMul: 2, eightW: 640, eightH: 160, eightLoops: 1, eightTime: 7, eightEase: .12, eightJoin: .8, mateAway: 3, mateDropMin: 2, mateDropMax: 5, breakDmg: .05, struggleAngle: 8, struggleShake: 2 },
+  // struggleAngle＝溫特被抓在手上時左右掙扎的角度（度，以手抓的地方為支點、腳左右甩；跟著蝶后拍翅膀的圖換格，在左右兩個姿勢之間切換）、struggleShake＝掙扎時身體往左右偏幾像素、
+  // clearDark＝溫特被抓走時黑幕變淡幾成（.8＝只剩兩成黑，飛過沒有燈的地方也看得到地圖）、clearIn／clearOut＝變淡、落地後恢復各要幾秒
+  grab: { every: [10, 14], first: 4, range: 10, warn: .8, dive: 1.6, diveSpeedMul: 4, diveLift: 40, reach: .8, circle: 3, carryLift: 260, circleR: 2.5, circleSpeed: .9, carrySpeedMul: 1.2, playerCircleMul: 2, eightW: 640, eightH: 160, eightLoops: 1, eightTime: 7, eightEase: .12, eightJoin: .8, mateAway: 3, mateDropMin: 2, mateDropMax: 5, breakDmg: .05, struggleAngle: 8, struggleShake: 2, clearDark: .8, clearIn: .4, clearOut: 1 },
   coreShield: .5,                // 人面蝶后活著時，核心少受幾成傷害（0.5＝只受一半）
   sound: { wake: 1.8, flap: .7 },   // 音量：尖叫、拍翅膀
 });
@@ -417,6 +418,7 @@ function mbSkyLeave(e) {
 }
 // 每幀（game.js 呼叫）：飛到畫面外的人面蝶后倒數，時間到就放回怪物清單、從畫面外飛下來
 function updateMothBossAway(dt) {
+  mbClearDarkStep(dt);
   const list = G && G.mothBossAway;
   if (!list || !list.length) return;
   for (const e of [...list]) {
@@ -882,8 +884,21 @@ function mbCarry(e, dt) {
 // 固定的「∞」字路線：以那一區的巢為中心，左右 eightW、上下 eightH，eightTime 秒飛 eightLoops 圈。
 // 直接照路線擺位置（不是追著目標點飛），所以不會切內圈、忽快忽慢；中間最快、兩端像鐘擺一樣慢下來轉身。
 // 開頭、結尾各 eightEase 的時間慢慢加速、減速；被抓後 eightJoin 秒內從抓人的地方順順地滑進路線。
-// ∞ 的中心：對準固定落點（離巢最近的安全落點；飛完最後一圈往右飛停下時，手剛好在落點正上方，直接鬆手），
-// 整條路線伸進地圖外的黑色區時才左右、上下一格一格挪；同一個巢每次都一樣（固定路線、固定落點）
+// ∞ 的中心：在固定落點（離巢最近的安全落點）附近 EIGHT_SEARCH 格內，挑「整條路線都在地圖裡、飛的時候鏡頭拍到最多地板」的地方
+//   （蝶后飛得高，鏡頭也跟著抬高；照落點飛的話畫面常常大半是地圖外的黑色）。離落點越遠扣越多分；快飛完時 mbEightStep 會滑回落點上方鬆手。
+//   同一個巢每次都一樣（固定路線、固定落點）
+const EIGHT_SEARCH = 12, EIGHT_FAR_COST = .015;   // 找幾格內、每遠一格扣幾成分數（分數＝鏡頭裡有幾成是地板）
+// 回傳 (世界座標) => 鏡頭對準那裡時，畫面裡有幾成是地板（先把整張地圖加總成表，查起來很快）
+function mbFloorViewRate() {
+  const W = COLS + 1, sum = new Int32Array(W * (ROWS + 1));
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++)
+    sum[(r + 1) * W + c + 1] = sum[r * W + c + 1] + sum[(r + 1) * W + c] - sum[r * W + c] + (mothCanFly(...center(c, r)) ? 1 : 0);
+  const cw = Math.min(COLS, Math.round(viewW() / CELL)), ch = Math.min(ROWS, Math.round(viewH() / CELL));
+  return (x, y) => {
+    const c = Math.max(0, Math.min(COLS - cw, Math.round((x - OX) / CELL - cw / 2))), r = Math.max(0, Math.min(ROWS - ch, Math.round((y - OY) / CELL - ch / 2)));
+    return (sum[(r + ch) * W + c + cw] - sum[r * W + c + cw] - sum[(r + ch) * W + c] + sum[r * W + c]) / (cw * ch);
+  };
+}
 function mbEightCenter(e, c) {
   const C = MOTH_BOSS.grab, mb = e.mb, home = mb.nest || c.from;
   if (!c.fixedDrop) c.fixedDrop = mbSafeDrop(c.cap.actor, home.x, home.y);
@@ -891,14 +906,19 @@ function mbEightCenter(e, c) {
   const base = { x: c.fixedDrop.x - off, y: c.fixedDrop.y };
   const key = Math.round(base.x) + ',' + Math.round(base.y) + ',' + C.eightW + ',' + C.eightH;   // 落點、大小一樣就沿用算好的中心
   if (mb.eightCenter && mb.eightCenter.key === key) return mb.eightCenter;
-  const fits = (cx, cy) => { for (let i = 0; i < 48; i++) { const ph = Math.PI * 2 * i / 48; if (!mothCanFly(cx + Math.sin(ph) * C.eightW / 2, cy + Math.sin(ph * 2) * C.eightH / 2)) return false; } return true; };
-  let best = { x: base.x, y: base.y };
-  search: for (let R = 0; R <= 10; R++) for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
-    if (Math.max(Math.abs(dx), Math.abs(dy)) !== R) continue;
-    const cx = base.x + dx * CELL, cy = base.y + dy * CELL * .5;
-    if (fits(cx, cy)) { best = { x: cx, y: cy }; break search; }
+  const onEight = (cx, cy, i, n) => { const ph = Math.PI * 2 * i / n; return [cx + Math.sin(ph) * C.eightW / 2, cy + Math.sin(ph * 2) * C.eightH / 2]; };
+  const fits = (cx, cy) => { for (let i = 0; i < 48; i++) if (!mothCanFly(...onEight(cx, cy, i, 48))) return false; return true; };
+  const bh = e.mbH || e.drawHeight, camUp = C.carryLift - 13 + bh - (bh * MOTH_BOSS_HOLD_ART.y + MOTH_BOSS_HOLD_ART.feet) / 2;   // 鏡頭中心比蝶后的地面位置高多少（跟 mbCarryHold 擺鏡頭同一套）
+  const view = mbFloorViewRate();
+  let best = { x: base.x, y: base.y }, bestScore = -Infinity;
+  for (let dy = -EIGHT_SEARCH; dy <= EIGHT_SEARCH; dy++) for (let dx = -EIGHT_SEARCH; dx <= EIGHT_SEARCH; dx++) {
+    const cx = base.x + dx * CELL, cy = base.y + dy * CELL;
+    if (!fits(cx, cy)) continue;
+    let s = 0; for (let i = 0; i < 12; i++) { const [x, y] = onEight(cx, cy, i, 12); s += view(x, y - camUp) / 12; }
+    s -= Math.hypot(dx, dy) * EIGHT_FAR_COST;
+    if (s > bestScore) { bestScore = s; best = { x: cx, y: cy }; }
   }
-  return (mb.eightCenter = { key, x: best.x, y: best.y });
+  return (mb.eightCenter = { key, x: best.x, y: best.y, backX: base.x - best.x, backY: base.y - best.y });   // back：中心到落點上方差多少
 }
 function mbEightStep(e, c, dt) {
   const C = MOTH_BOSS.grab, mb = e.mb, center = mbEightCenter(e, c);
@@ -907,8 +927,11 @@ function mbEightStep(e, c, dt) {
   const ph = Math.PI * 2 * C.eightLoops * p;
   let tx = center.x + Math.sin(ph) * C.eightW / 2, ty = center.y + Math.sin(ph * 2) * C.eightH / 2;
   if (c.join == null) c.join = { x: e.x - tx, y: e.y - ty };   // 被抓那一刻蝶后跟路線起點差多少：慢慢收掉
-  const j = Math.max(0, 1 - c.t / C.eightJoin), jk = j * j * (3 - 2 * j);
+  const joinT = Math.max(C.eightJoin, Math.hypot(c.join.x, c.join.y) / 300);   // 離路線很遠時滑久一點，才不會突然衝過去
+  const j = Math.max(0, 1 - c.t / joinT), jk = j * j * (3 - 2 * j);
   tx += c.join.x * jk; ty += c.join.y * jk;
+  const backT = Math.max(C.eightJoin, Math.hypot(center.backX, center.backY) / 200), b = Math.max(0, Math.min(1, 1 - (C.eightTime - c.t) / backT)), bk = b * b * (3 - 2 * b);
+  tx += center.backX * bk; ty += center.backY * bk;   // 快飛完：整條路線慢慢滑回落點上方
   const ox = e.x, oy = e.y, k = dt > 0 ? 1 - Math.exp(-dt * 18) : 0;   // 緊緊跟著路線（一點點平滑：路線被擋住時不會瞬間移動）
   const nx = e.x + (tx - e.x) * k, ny = e.y + (ty - e.y) * k;
   if (mothCanFly(nx, ny)) { e.x = nx; e.y = ny; }   // 飛得過牆，只是不能飛出地圖（地圖外的黑色區）
@@ -1110,6 +1133,16 @@ function mbHeldActor(e) {
   const c = e.mb && e.mb.carry, cap = c && c.cap;
   return cap && cap.phase === 'mothCarry' && G.vineCaps && G.vineCaps.includes(cap) ? cap.actor : null;
 }
+// 溫特正被這隻抓在手上：整隻（連同溫特）不管亮暗都畫在最上層（js/render.js）
+const mothHoldsPlayer = e => !!G.player && mbHeldActor(e) === G.player;
+// 溫特被抓走到落地為止：黑幕慢慢變淡（G.mothClear 0～1），落地後慢慢恢復；不然飛過沒有燈的地方整個畫面是黑的
+function mothPlayerAloft() { return !!(G && G.vineCaps && G.vineCaps.some(c => c.isPlayer && c.mothCarry)); }
+function mbClearDarkStep(dt) {
+  const C = MOTH_BOSS.grab, k = G.mothClear || 0;
+  G.mothClear = mothPlayerAloft() ? Math.min(1, k + dt / C.clearIn) : Math.max(0, k - dt / C.clearOut);
+}
+// 黑幕要乘的倍率（js/lighting.js 的 drawDarknessLayers）
+const mothDarkMul = () => 1 - ((G && G.mothClear) || 0) * MOTH_BOSS.grab.clearDark;
 // 把抓著的人畫在手的位置：手抓在他的肩膀（跟核心同一個點），整個人跟著蝶后的圖一起動（被打發抖、上下飄都一起）
 //   一般畫人的地方（js/vines.js 的 drawVineActor）這時候只畫地上的影子，人在這裡畫
 function drawMothHeld(ctx, e, a, dx, dy, dw, dh) {

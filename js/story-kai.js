@@ -52,6 +52,7 @@ const StoryKai = (() => {
     if (on && !flickerSaved) { flickerSaved = { outEvery: FLICKER.outEvery, outFor: FLICKER.outFor }; Object.assign(FLICKER, STORY_FLICKER); }
     else if (!on && flickerSaved) { Object.assign(FLICKER, flickerSaved); flickerSaved = null; }
   }
+  const MARK_ACTS = new Set(['sleep', 'flower', 'sparkle', 'drop', 'shade']);   // 角色演出裡頭上的特效：睡著、飄花、閃亮亮、滴汗、三條線（編輯器 js/story-kai-editor.js 的 MARKS 也要一起改）
   const WALK_RATE = { walk: 1, run: 1.25, slow: .25 };   // 角色演出的走路、跑步、慢走：腳步動畫放快、放慢幾倍（只改看起來的樣子；走多久照「角色位置」的 ms）
   // 持槍：有持槍圖的角色用持槍圖；拿近戰武器的角色舉起平常的武器（圖片、大小跟遊戲揮擊時一樣，js/render.js 的 drawFireAxe）
   const MELEE_WEAPON = { red: [() => typeof redAxeImg !== 'undefined' && redAxeImg, 21, 32, 22], avaren: [() => typeof avarenKnifeImg !== 'undefined' && avarenKnifeImg, 9, 29, 20],
@@ -95,6 +96,24 @@ const StoryKai = (() => {
     const im = extraCache[src] || (extraCache[src] = Object.assign(new Image(), { src }));
     return readyImage(im) ? im : null;
   }
+  // 換外觀（演出者的 look，例如柯林的 'bandage'＝包紮）：檔名是 <名字>_<外觀>_closeeyes01～03（01＝正面張眼、02＝半閉、03＝閉眼）、
+  // <名字>_<外觀>_Leftside_sit／_Rightside_sit（坐下）、
+  // <名字>_<外觀>_Rightside、_Rightside_walking01～02（站著、走路；左邊是 Leftside）。哪幾邊有畫寫在 LOOK_SIDES，沒畫的照原本的圖
+  const LOOK_SIDES = { bandage: { right: 'Rightside' } };   // 之後補了左邊：加 left: 'Leftside'
+  const lookCache = {};
+  function lookSet(cast) {
+    const base = sprites(cast.sprite); if (!cast.look) return base;
+    const key = cast.sprite + '|' + cast.look; if (lookCache[key]) return lookCache[key];
+    const load = (file, old) => {
+      const im = new Image();
+      im.onerror = () => { im.onerror = null; if (old) im.src = old.src; };   // 沒畫這張：用原本的
+      im.src = 'images/character/' + cast.sprite + '/' + cast.sprite.replace('_', '') + '_' + cast.look + '_' + file + '.png'; return im;
+    };
+    const eyes = [1, 2, 3].map((n, i) => load('closeeyes0' + n, i ? base.blink?.[i] : base.front[0]));
+    const set = { ...base, front: [eyes[0], ...base.front.slice(1)], blink: eyes };
+    for (const [dir, file] of Object.entries(LOOK_SIDES[cast.look] || {})) set[dir] = ['', '_walking01', '_walking02'].map((tail, i) => load(file + tail, base[dir][i]));
+    return lookCache[key] = set;
+  }
   function hurtSet(a) {
     if (a.set.single) return null;
     const set = { ...a.set }, f = extraImage(a, '0000_Front_hurt_01'), half = extraImage(a, '0000_Front_hurt_02'), shut = extraImage(a, '0000_Front_hurt_03');   // 三張都先要（一開始就載好，第一次切過去才不會閃張眼的圖）
@@ -105,6 +124,8 @@ const StoryKai = (() => {
     return set;
   }
   function downEyeImage(a, set) {   // 倒地的眼睛：半閉、閉眼借用眨眼的圖（受傷中是流血的）；張眼或圖還沒載好＝null。眨眼第 1 張 closeeyes01 其實跟張眼一樣，半閉要用第 2 張
+    // 睡著：面向正面時閉著眼睛（倒地有另外選半閉就照選的）
+    if (a?.marks?.sleep != null && !a.downEye && (a.down || (a.dir === 'front' && !a.moving))) return readyImage(set.blink?.[2]) ? set.blink[2] : null;
     const im = !a?.down ? null : a.downEye === 'half' ? set.blink?.[1] : a.downEye === 'closed' ? set.blink?.[2] : null;
     return readyImage(im) ? im : null;
   }
@@ -126,7 +147,8 @@ const StoryKai = (() => {
   }
   function sitImage(a) {   // 坐下：照現在的面向找坐下圖
     const base = DIR_FILE[a.dir] || DIR_FILE.front;
-    return (a.hurt && extraImage(a, base + '_hurt_sit')) || extraImage(a, base + '_sit');
+    const side = { left: 'Leftside', right: 'Rightside' }[a.dir];
+    return (a.hurt && extraImage(a, base + '_hurt_sit')) || (a.cast.look && side && extraImage(a, a.cast.look + '_' + side + '_sit')) || extraImage(a, base + '_sit');
   }
   function imageSet(src) {   // 只有一張圖的路人（cast.image）：每個方向、走路都用同一張
     if (spriteCache[src]) return spriteCache[src];
@@ -202,17 +224,17 @@ const StoryKai = (() => {
     if (on && typeof hideDialogueOptions === 'function') hideDialogueOptions();   // 收掉上一個對話留下的送禮、開發工坊…按鈕（js/game.js）
     if (on) { el('dialogueText').classList.remove('line-in'); void el('dialogueText').offsetWidth; el('dialogueText').classList.add('line-in'); }
   }
+  const isVoice = cast => cast?.char === 'voice';   // 不露面的演出者（劇情編輯器（改）的「不露面（自己取名）」）：只有名字和對白，沒頭像、不會出現在畫面上
   function setSpeaker(step) {
     const a = step.who ? actor(step.who) : null, cast = a ? a.cast : state.cfg.cast?.find(c => c.no === Number(step.who));
     const mystery = !cast && Number(step.who) === MYSTERY_SPEAKER;   // 說話者填 666：身分不明，名字顯示「？？？」、沒頭像
     const name = mystery ? '？？？' : cast ? charName(cast) : '';
     box().classList.toggle('story-narration', !cast && !mystery);   // 沒填說話者＝旁白（不放頭像，斜體字）
-    box().classList.toggle('story-noface', mystery || !!cast?.image);   // 圖片角色：有名字、沒頭像
+    box().classList.toggle('story-noface', mystery || !!cast?.image || isVoice(cast));   // 圖片角色、不露面的人：有名字、沒頭像
     el('dialogueName').textContent = name;
-    el('dialogueProgress').textContent = '';
     el('dialoguePortrait').style.filter = '';
-    if (cast && !cast.image) {
-      const set = (a?.hurt && hurtSet(a)) || (a ? a.set : sprites(cast.sprite));   // 受傷中：頭像也換成正面流血的差分
+    if (cast && !cast.image && !isVoice(cast)) {
+      const set = (a?.hurt && hurtSet(a)) || (a ? a.set : lookSet(cast));   // 受傷中：頭像也換成正面流血的差分
       el('dialoguePortrait').src = (downEyeImage(a, set) || set.front[0]).src; el('dialoguePortrait').alt = name;   // 倒地半閉、閉眼：頭像也同樣的表情
       el('dialoguePortraitFrame').dataset.char = String(cast.sprite).replace(/_[A-Z]$/, '');
     }
@@ -230,8 +252,8 @@ const StoryKai = (() => {
 
   // ---- 準備：把地圖、演員、鏡頭都擺好（還沒開始跑指令）----
   function makeActor(cast) {
-    return { no: Number(cast.no), cast, set: cast.image ? imageSet(cast.image) : sprites(cast.sprite), x: 0, y: 0, dir: 'front', hidden: true, alpha: 1, fade: 0,
-      anim: 0, moving: false, path: [], target: null, speed: 0, blinkTime: -1, blinkWait: 2 + Math.random() * 4, tremble: 0,
+    return { no: Number(cast.no), cast, set: cast.image ? imageSet(cast.image) : lookSet(cast), x: 0, y: 0, dir: 'front', hidden: true, alpha: 1, fade: 0,
+      anim: 0, moving: false, path: [], target: null, speed: 0, blinkTime: -1, blinkWait: 2 + Math.random() * 4, tremble: 0, marks: {},
       equip: Object.keys(cast.accs || {}).length ? cast.accs : null };
   }
   const actor = no => state.actors.find(a => a.no === Number(no));
@@ -294,7 +316,7 @@ const StoryKai = (() => {
     // 第一個黑幕指令是「黑幕淡出」：劇情一開始畫面是黑的，等它慢慢亮起來
     const firstBlack = steps.find(s => s.do === 'blackIn' || s.do === 'blackOut');
     state = { cfg, steps, i: 0, time: 0, playing: false, ending: null, ended: false, waitUntil: 0, talk: null, moveWait: null,
-      actors: (cfg.cast || []).map(makeActor), monsters: [], items: [], blood: [], cam: { x: COLS / 2, y: ROWS / 2, w: fullW }, camMove: null,
+      actors: (cfg.cast || []).filter(c => !isVoice(c)).map(makeActor), monsters: [], items: [], blood: [], cam: { x: COLS / 2, y: ROWS / 2, w: fullW }, camMove: null,
       black: { from: firstBlack?.do === 'blackOut' ? 1 : 0, to: firstBlack?.do === 'blackOut' ? 1 : 0, t: 0, dur: 0 },
       white: { from: 0, to: 0, t: 0, dur: 0 }, shake: null, sway: 0, vignette: 0, fx: [], fxLater: [], fxKeep: [], glows: [], skipping: false,
       play: null, fogs: null, lampsLit: new Map(), veil: 0 };   // play＝自由行動中；fogs＝這張地圖的濃霧範圍；lampsLit＝已經亮起來的壁燈（哪盞 → 幾秒時亮的）
@@ -420,6 +442,7 @@ const StoryKai = (() => {
             else sitImage(a);
           }
         }
+        else if (MARK_ACTS.has(s.act)) { if (!on) delete a.marks[s.act]; else if (a.marks[s.act] == null) a.marks[s.act] = state.time; }   // 頭上的特效：可以疊好幾種
         else if (s.act === 'shiver') a.shiver = on ? SHIVER_PX[clamp(Number(s.lv) || 2, 1, 5)] : 0;   // 顫抖：1～5 級
         break;
       }
@@ -823,13 +846,36 @@ const StoryKai = (() => {
       G.effects.push({ particle: true, kind: 'lightning', x: a.x + Math.cos(t) * d, y: a.y - 12 + Math.sin(t) * d * .8, vx: -Math.cos(t) * 40, vy: -Math.sin(t) * 40, r: rnd(1.4, 2.6), life: rnd(.15, .3), life0: .3, color: '#cbf2ff' });
     }
   }
+  // 頭上的特效（角色演出的睡著、飄花、閃亮亮、滴汗、三條線）：畫在黑幕上面，暗處也看得到
+  // 飄花那四種跟舊劇情共用同一套畫法（js/story-scene.js 的 drawEmote）；睡著的 Z 跟基地躺床睡覺一樣（js/bed-zzz.js）
+  function drawMarks(a) {
+    const kinds = Object.keys(a.marks); if (!kinds.length || a.hidden) return;
+    const size = PLAYER.drawSize, up = size * .18;   // 頭的中心在角色圖中心往上多少
+    const flat = a.down === 'cw' || a.down === 'ccw', deg = flat ? (a.down === 'cw' ? 1 : -1) * Math.PI / 2 : a.down === '180' ? Math.PI : 0;
+    const cx = a.x, cy = flat ? a.y + 18 - size / 4 : a.y + 18 - size / 2;   // 角色圖的中心（倒地時照 drawActor 轉的位置）
+    const hx = cx + Math.sin(deg) * up, hy = cy - Math.cos(deg) * up;        // 頭現在在哪裡
+    for (const kind of kinds) {
+      ctx.save();
+      if (kind === 'sleep') {
+        if (typeof drawZzzAt === 'function' && a.alpha > .5) {
+          ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
+          ctx.lineWidth = 3; ctx.strokeStyle = BED_ZZZ.edge; ctx.fillStyle = BED_ZZZ.fill;
+          drawZzzAt(ctx, hx + (flat ? 0 : BED_ZZZ.side[0]), hy - (flat ? BED_ZZZ.above : BED_ZZZ.side[1]), state.time);
+        }
+      } else if (kind === 'shade') {   // 三條線貼在臉上：倒地時跟著身體一起轉
+        ctx.translate(cx, cy); ctx.rotate(deg);
+        StoryScene.drawEmote({ ...a, x: 0, y: size / 2 - 18, emote: kind, emoteT: state.time - a.marks[kind] }, state.time);
+      } else StoryScene.drawEmote({ ...a, x: hx, y: hy + up + size / 2 - 18, emote: kind }, state.time);   // 其他的：不管怎麼躺都在頭的旁邊、正著畫
+      ctx.restore();
+    }
+  }
   function drawActor(a) {
     const size = PLAYER.drawSize;
     // 持槍：有持槍圖（GUN_FOLDERS）就用持槍圖；拿近戰武器的人擺出舉著武器的樣子
     const weapon = a.armed && !a.down && MELEE_WEAPON[a.cast.char];
     const pose = { ...a, sitting: null, gunT: a.armed && !weapon ? 1 : 0, meleeSwing: weapon ? { angle: FACE_ANGLE[a.dir] ?? Math.PI / 2, age: 0, wind: 1, impact: 2, duration: 3 } : null };
     const set = (a.hurt && hurtSet(a)) || a.set;
-    let img = a.down ? downEyeImage(a, set) || set.front?.[0] : (a.sit && !a.seat && !a.moving && !a.armed && sitImage(a)) || pickCharacterFrame(set, pose);   // 倒地：用正面那張（受傷中就是流血的），下面再整個轉 90 度
+    let img = a.down ? downEyeImage(a, set) || set.front?.[0] : (a.sit && !a.seat && !a.moving && !a.armed && sitImage(a)) || (!a.armed && downEyeImage(a, set)) || pickCharacterFrame(set, pose);   // 倒地：用正面那張（受傷中就是流血的），下面再整個轉 90 度
     if (!readyImage(img)) img = a.set.front?.[0];
     if (!readyImage(img)) return;
     const shiver = a.tremble ? Math.sin(state.time * 70 + a.x) * a.tremble : 0;
@@ -962,6 +1008,7 @@ const StoryKai = (() => {
     if (typeof drawPoweredLights === 'function') drawPoweredLights(ctx);
     if (typeof drawFlickerLights === 'function') drawFlickerLights(ctx);
     drawGlows();
+    for (const a of state.actors) drawMarks(a);   // 頭上的特效：睡著、飄花、閃亮亮、滴汗、三條線
     drawFx('top');
     drawFogVeil();    // 走進濃霧深處：整個畫面被霧蓋住
     drawFixedVignette();

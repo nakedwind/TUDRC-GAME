@@ -7,7 +7,6 @@
 const dialogueBox = document.getElementById('dialogueBox');
 const dialoguePortrait = document.getElementById('dialoguePortrait');
 const dialogueName = document.getElementById('dialogueName');
-const dialogueProgress = document.getElementById('dialogueProgress');
 const dialogueText = document.getElementById('dialogueText');
 const dialogueNext = document.getElementById('dialogueNext');
 let dialogueState = null;
@@ -103,7 +102,6 @@ function renderDialogueLine() {
   const { actor, lines, index } = dialogueState, profile = actor ? (dialogueProfile(actor) || { name: '？？？' }) : { name: dialogueState.name || '' };
   const line = lines[index], text = typeof line === 'string' ? line : line.text;
   dialogueName.textContent = typeof line === 'object' && line.speaker ? line.speaker : profile.name;
-  dialogueProgress.textContent = (index + 1) + ' / ' + lines.length;
   dialogueText.classList.remove('line-in'); void dialogueText.offsetWidth; dialogueText.classList.add('line-in');
   startDialogueTyping(text || '……');
 }

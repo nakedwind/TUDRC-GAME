@@ -3,7 +3,7 @@
    ・撒鱗粉：每一輪隨機選一種顏色，翅膀先發出那種顏色的光（預告），接著一邊飛一邊撒，地上留下一團一團會擴散、慢慢飄散的鱗粉霧。
        綠＝毒：持續扣血（MOTH.poison）
        紫＝混亂：隊員改打自己人；溫特開槍有八成打偏（MOTH.confuse）
-       藍＝睡眠：溫特、隊員睡 20 秒，不能動、不能攻擊；被打到就會醒（MOTH.sleep）
+       藍＝睡眠：隊員睡 10 秒、溫特睡 5 秒，不能動、不能攻擊；被打到就會醒（MOTH.sleep）
    ・吸滿才發作：站在霧裡頭上會出現那種顏色的量表，吸滿才中招；離開霧量表會慢慢退掉。
    ・粉塵爆炸：鱗粉可燃。火（照明彈、火海、著火的怪物、希奧妮／安柏打中的地方、油桶爆炸、地雷、燃燒彈）碰到鱗粉霧就會炸開，
      相連的霧一團接一團連鎖引爆，範圍內的人、怪物（包括人面蝶自己，但人面蝶只受 blast.mothMul＝3 成傷害）、油桶都會被炸到。人面蝶身上著火時撒不出粉。
@@ -37,7 +37,7 @@ const MOTH = applyBossSettings('MOTH', {
   immune: 2,            // 發作後幾秒內同一種鱗粉不再累積
   poison: { time: 8, tick: 1, dmg: 3 },      // 中毒：持續幾秒、每幾秒扣一次、每次扣多少
   confuse: { time: 6, playerMiss: .8, lineGap: 5 },   // 混亂：持續幾秒、溫特開槍打偏的機率、打到自己人的台詞至少隔幾秒（混亂時也不打的人：data/balance.js 的 CHAOS_SPARE）
-  sleep: { time: 20 },                       // 睡眠：睡幾秒（被打到就醒）
+  sleep: { time: 10, playerTime: 5 },        // 睡眠：隊員睡幾秒、溫特睡幾秒（被打到就醒）
   meleeMiss: .95,       // 近戰隊員打牠打不到的機率（飛得高，只有 5% 打得到）
   // ---- 粉塵爆炸 ----
   blast: { radius: 1.4, enemy: 45, sentry: 14, player: 12, chainDelay: .07, mothMul: .3 },   // 半徑（格）、對怪物／隊員／溫特的傷害、連鎖引爆的間隔（秒）、人面蝶（一般和人面蝶后）被炸到的傷害倍率
@@ -483,7 +483,7 @@ function mothAfflict(a, kind) {
     if (!isPlayer) { a.target = null; a.meleeSwing = null; a.gunSwing = null; a.navPath = null; a.navGoal = null; }
   } else {
     const already = a.mothSleep && a.sleepT > 0;   // 已經睡著：只延長時間，不要重播倒下動畫
-    a.sleepT = Math.max(a.sleepT || 0, C.sleep.time); a.mothSleep = true; a.mothSleepHp = a.hp;
+    a.sleepT = Math.max(a.sleepT || 0, isPlayer ? C.sleep.playerTime : C.sleep.time); a.mothSleep = true; a.mothSleepHp = a.hp;
     if (already) return;
     a.mothSleepAge = 0; a.mothWakeT = 0; a.mothFallSide = Math.random() < .5 ? -1 : 1;
     a.moving = false;

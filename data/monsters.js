@@ -1530,7 +1530,10 @@ const BOSS_SETTINGS_DEFAULT = {
       "mateDropMax": 5,
       "breakDmg": 0.05,
       "struggleAngle": 8,
-      "struggleShake": 2
+      "struggleShake": 2,
+      "clearDark": 0.8,
+      "clearIn": 0.4,
+      "clearOut": 1
     },
     "coreShield": 0.5,
     "sound": {
@@ -2773,6 +2776,7 @@ const BOSS_SETTINGS_DEFAULT = {
     "vineMaxTravel": 9,
     "eruptRadius": 34,
     "rootTime": 7,
+    "mateRootTime": 5,
     "linger": 3,
     "struggleCut": 0.25,
     "struggleMin": 1,
@@ -3023,7 +3027,8 @@ const BOSS_SETTINGS_DEFAULT = {
       "lineGap": 5
     },
     "sleep": {
-      "time": 20
+      "time": 10,
+      "playerTime": 5
     },
     "meleeMiss": 0.95,
     "blast": {
@@ -3198,7 +3203,7 @@ const BOSS_SETTINGS_DEFAULT = {
 const DIFFICULTY_SETTINGS_DEFAULT = {
   "baby": {
     "spawnRate": 0.5,
-    "monsterHp": 0.2,
+    "monsterHp": 0.5,
     "monsterDamage": 0.1,
     "bossHp": 0.4,
     "bossDamage": 0.1,
@@ -3206,6 +3211,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "bossBounty": 1,
     "hazardDamage": 0.5,
     "dropRate": 1,
+    "vineHits": 3,
     "revives": 3,
     "reviveHp": 1
   },
@@ -3219,6 +3225,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "bossBounty": 1,
     "hazardDamage": 1,
     "dropRate": 1,
+    "vineHits": 3,
     "revives": 1,
     "reviveHp": 0.5
   },
@@ -3232,6 +3239,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "bossBounty": 1,
     "hazardDamage": 1,
     "dropRate": 1,
+    "vineHits": 3,
     "revives": 0,
     "reviveHp": 0.5
   },
@@ -3245,6 +3253,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "bossBounty": 1.3,
     "hazardDamage": 1,
     "dropRate": 1.3,
+    "vineHits": 5,
     "revives": 0,
     "reviveHp": 0.5
   },

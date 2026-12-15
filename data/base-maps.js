@@ -693,8 +693,6 @@ const BASE_MAPS = [
         "37,7": "tile_new_bg_wall_front_edge",
         "37,8": "tile_new_bg_wall_front_edge",
         "37,9": "tile_new_bg_wall_front_edge",
-        "36,1": "tile_eoc_security_camera",
-        "26,8": "tile_eoc_security_camera",
         "0,9": "tile_new_bg_wall_front_edge",
         "0,10": "tile_new_bg_wall_front_edge",
         "0,11": "tile_new_bg_wall_front_edge",
@@ -714,7 +712,9 @@ const BASE_MAPS = [
         "1,14": "tile_new_decor_box_large",
         "18,8": "tile_new_decor_exit_sign"
       },
-      "overlay": {},
+      "overlay": {
+        "36,1": "tile_eoc_security_camera"
+      },
       "top": {
         "0,10": "tile_new_bg_wall_front_edge",
         "0,9": "tile_new_bg_wall_front_edge",
@@ -1247,7 +1247,7 @@ const BASE_MAPS = [
         "id": "tile_eoc_security_camera",
         "c": 38,
         "r": 8,
-        "layer": "ground3",
+        "layer": "overlay",
         "fx": true
       },
       {
@@ -2343,6 +2343,30 @@ const BASE_MAPS = [
         "r": 14,
         "layer": "object3",
         "oy": 20
+      },
+      {
+        "id": "tile_eoc_security_camera",
+        "c": 26,
+        "r": 8,
+        "layer": "overlay",
+        "fx": false
+      },
+      {
+        "id": "tile_eoc_security_camera",
+        "c": 0,
+        "r": 7,
+        "layer": "overlay",
+        "ox": 38,
+        "oy": 34,
+        "fx": true
+      },
+      {
+        "id": "tile_eoc_security_camera",
+        "c": 62,
+        "r": 7,
+        "layer": "overlay",
+        "oy": 28,
+        "ox": 0
       }
     ],
     "solid": [
@@ -14259,7 +14283,8 @@ const BASE_MAPS = [
       },
       "object2": {},
       "object3": {
-        "19,1": "tile_eoc_security_camera"
+        "19,1": "tile_eoc_security_camera",
+        "30,17": "tile_eoc_security_camera"
       },
       "object4": {},
       "overlay": {

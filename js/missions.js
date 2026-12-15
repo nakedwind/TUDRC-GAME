@@ -166,7 +166,8 @@ const bossBountiesPending = () => window.TEST_MODE ? [] : BOSS_BOUNTIES.filter(b
 const bossBountyReady = () => MAP_SAFE && !MAP_STORY && (bossBountiesPending().length > 0 || zoneRewardsPending().length > 0);
 // 通訊員報告一筆獎金（BOSS 特別獎金 kind='bounty' 或區域控制獎勵 kind='zone'）：玩家按了「領取獎勵」才入帳，回傳要說的台詞
 // （這格台詞被清空也要交代錢是哪來的）。同一隻 BOSS／同一區好幾次的，金額已經加總成一筆（bossBountiesPending／zoneRewardsPending）
-const briefCall = () => brieferId() === 'winter' ? '艾德林，' : '隊長，';   // 艾德林稱呼溫特「隊長」；溫特代報時叫「艾德林」
+// 通訊員共用的一句（對話編輯器「通訊員報告」的 ask…＝先問要不要聽、any…＝沒寫專屬台詞時說的）；vars＝要代換的 {代號}；沒填說「……」
+const brieferLine = (key, vars = {}) => (pickDialogueLine(brieferId(), key) || '……').replace(/\{(\w+)\}/g, (all, k) => k in vars ? vars[k] : all);
 function payOneReward(kind, r) {
   G.money += r.money; walletSet(G.money);
   if (r.crystals > 0) earnCrystals(r.crystals);   // 異質碎片
@@ -177,13 +178,10 @@ function payOneReward(kind, r) {
   const title = kind === 'bounty' ? '討伐' + r.name + '・特別獎金' : r.id === 'all' ? r.name + '・全區控制獎勵' : '控制' + r.name + '・區域獎勵';
   if (typeof rewardCardQueue === 'function') rewardCardQueue({ title, money: r.money, crystals: r.crystals });
   else systemNotice('💰 ' + title + ' ' + rewardText(r.money, r.crystals));
-  const call = briefCall();
   const saidOf = [r.money > 0 ? r.money + ' 元' : '', r.crystals > 0 ? '異質碎片 ' + r.crystals + ' 個' : ''].filter(Boolean).join('，還有');
   const fill = s => s.replace(/\{money\}/g, r.money).replace(/\{crystals\}/g, r.crystals);   // {money}＝經費、{crystals}＝異質碎片
   const lines = dialogueLines(brieferId(), (kind === 'bounty' ? 'bounty_' : 'zoneReward_') + r.id);   // 對話編輯器「報告任務」的 bounty_<BOSS id>／zoneReward_<區域 id>／zoneReward_all
-  const fallback = kind === 'bounty' ? call + '討伐' + r.name + '的特別獎金撥下來了，' + saidOf + '。'
-    : call + (r.id === 'all' ? r.name + '打下來了，上面撥了獎勵，' : '控制' + r.name + '的獎勵撥下來了，') + saidOf + '。';
-  return (lines && lines.length ? lines : [fallback]).map(fill);
+  return (lines && lines.length ? lines : [brieferLine(kind === 'bounty' ? 'anyBounty' : r.id === 'all' ? 'anyZoneAll' : 'anyZone', { name: r.name, reward: saidOf })]).map(fill);
 }
 // 有沒有東西要報告：新任務、獎金、應變中心的支線（完成回報或派發新指令，js/quests.js）
 const sideReportReady = () => typeof questReportReady === 'function' && questReportReady();
@@ -238,14 +236,14 @@ function missionDialogueLines(actor) {
 // 問句＋選擇按鈕（js/game.js 的對話選擇）：「領取獎勵」／「聽取主要任務」／「聽取支線回報」／「聽取支線指令」其中一顆，再加「等一下再說」
 function briefAskLine() {
   const it = briefNextItem(); if (!it) return null;
-  const call = briefCall(), later = { label: '等一下再說', pick: () => closeDialogue() };
+  const later = { label: '等一下再說', pick: () => closeDialogue() };
   const go = (label, kind, pick) => [{ label, kind, pick }, later];
-  if (it.kind === 'bounty') return { text: call + '討伐' + it.r.name + '的特別獎金撥下來了，要現在領取嗎？', choices: go('領取獎勵', 'main', () => briefSay(payOneReward('bounty', it.r))) };
-  if (it.kind === 'zone') return { text: call + (it.r.id === 'all' ? it.r.name + '的過關獎勵' : '控制' + it.r.name + '的獎勵') + '撥下來了，要現在領取嗎？', choices: go('領取獎勵', 'main', () => briefSay(payOneReward('zone', it.r))) };
-  if (it.kind === 'sealed') return { text: call + '主要任務那邊有點狀況，要聽我說明嗎？', choices: go('聽取主要任務', 'main', briefListenSealed) };
-  if (it.kind === 'main') return { text: call + '應變中心下達了新的主要任務，要聽我報告嗎？', choices: go('聽取主要任務', 'main', briefListenMain) };
-  if (it.kind === 'sideDone') return { text: call + '支線「' + it.q.name + '」有結果了，要聽我回報嗎？', choices: go('聽取支線回報', 'side', () => briefSay(questReportOne(it.q))) };
-  return { text: call + '應變中心派了新的支線指令，要聽我報告嗎？', choices: go('聽取支線指令', 'side', () => briefSay(questDispatchOne(it.q))) };
+  if (it.kind === 'bounty') return { text: brieferLine('askBounty', { name: it.r.name }), choices: go('領取獎勵', 'main', () => briefSay(payOneReward('bounty', it.r))) };
+  if (it.kind === 'zone') return { text: brieferLine(it.r.id === 'all' ? 'askZoneAll' : 'askZone', { name: it.r.name }), choices: go('領取獎勵', 'main', () => briefSay(payOneReward('zone', it.r))) };
+  if (it.kind === 'sealed') return { text: brieferLine('askSealed'), choices: go('聽取主要任務', 'main', briefListenSealed) };
+  if (it.kind === 'main') return { text: brieferLine('askMain'), choices: go('聽取主要任務', 'main', briefListenMain) };
+  if (it.kind === 'sideDone') return { text: brieferLine('askSideDone', { name: it.q.name }), choices: go('聽取支線回報', 'side', () => briefSay(questReportOne(it.q))) };
+  return { text: brieferLine('askSideNew', { name: it.q.name }), choices: go('聽取支線指令', 'side', () => briefSay(questDispatchOne(it.q))) };
 }
 // 選了之後：對話框換成這件事的台詞，從第一句開始說；還有下一件的話，最後接一句再問
 function briefSay(lines) {

@@ -917,7 +917,6 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 /* 對話的名字和台詞用台北黑體（css/fonts.css；沒裁到的字用正黑體補）。只有對話用，其他畫面維持正黑體 */
 #dialogueName, #dialogueText { font-family: TaipeiSans, "Microsoft JhengHei", "PingFang TC", sans-serif; }
 #dialogueName { color: #ffd479; font-size: 19px; letter-spacing: .04em; }
-#dialogueProgress { color: #8292a5; font-size: 13px; font-variant-numeric: tabular-nums; }
 #dialogueText { margin: 7px 0 12px; color: #f1f5f9; font-size: 17px; line-height: 1.65; min-height: 25px; }
 #dialogueText.line-in { animation: dialogue-line-in 150ms ease-out both; }
 #dialogueText.typing::after {
@@ -1097,10 +1096,13 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 /* 載入中的小鳥：兩張圖輪流＝拍翅膀，左右來回飛、到邊緣轉頭，飛的時候上下輕輕晃。讀完（拿掉 booting）就不顯示 */
 #overlay .boot-bird-track { display: none; }
 #overlay.booting .boot-bird-track { display: block; position: relative; width: 220px; height: 44px; margin: 6px auto 0; }
-#overlay .boot-bird { position: absolute; top: 6px; left: 0; width: 40px; height: 40px; margin-left: -20px;
-  background: url(../images/loading/bird-fly01.png) center/contain no-repeat; image-rendering: pixelated;
-  animation: boot-bird-flap .3s step-end infinite, boot-bird-fly 3.2s linear infinite, boot-bird-bob .6s ease-in-out infinite; }
-@keyframes boot-bird-flap { 0% { background-image: url(../images/loading/bird-fly01.png); } 50% { background-image: url(../images/loading/bird-fly02.png); } }
+#overlay .boot-bird { top: 6px; left: 0; animation: boot-bird-fly 3.2s linear infinite, boot-bird-bob .6s ease-in-out infinite; }
+/* 載入中的小鳥本體（開頁面的 .boot-bird、js/asset-gate.js 的 .ag-bird 共用）：<b class="fly-bird"><i></i></b>
+   圖＝images/loading/bird-fly01.png、02.png 左右併排成一張 40×20，直接寫在這裡（base64）：不用下載，不會因為排在幾百張圖後面，有一格還沒到就空白、看起來一直閃。改了那兩張圖，這裡要重新產生。
+   用平移（transform）切換兩格，程式忙著載入時也照樣拍翅膀 */
+.fly-bird { position: absolute; width: 40px; height: 40px; margin-left: -20px; overflow: hidden; }
+.fly-bird i { display: block; width: 80px; height: 40px; background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAYAAAD/Rn+7AAACRElEQVR42u2WzWsTQRiHn4lJhE1UWv+B3gzZg7ZNRdgI6tEQ9KKIB4+NqET8uCh49hiqFjSg4LXXYLx6iCBpNXpYW8SCkCBoqGAxVkNlPJhZ9mO2m4IfB/uDuczHs795Z953B7a0pX8rASClHHqBmU9JQNiNXhAmxG83GNvMZDOfkudmjgNIM5/6KxGMh0RIqyuzZ1hbX42Euk8kjGc3epHhFkJ4DZr5lLz54AafvnVY/f7R6b936RHX754F4Et/xfGhiaIYhhcVCDcv7l5w8fYpju25hpSSW/MnHXOlSoF0chSIsbLWZvLIGLmiCUB7sQtAvdoMGNDxlEqVgtaRnxcbhFK+fvqV6fH7gQWlSoHM7oMYiRF2JEe10Hq1ydHp/cJ1NKG8YeTmxQZ3RmQtA15Osth94tnt2K5xANKJEUCwULOd6OnMhfHW+z9oL3U3ZS6Yxf2dZDqXPV3vPrfYHk+DCCZ8ObHsAQfk4sWT23j74n3gONWRhvG8WZxchX3PwXdfXn14zELNBnCiV04sY15YAhD1ahO70QvWQR/vzXyHw6f3ekype27fyWh5MXfaDyZQnpoLBCNXNMkVTcpTc465UqUQWiqieCrn69WmYy6UJ6X81VoTZC1DRilrGVK2JtR8Z30UL2sZcqZ5Ql59eMhpWctQLZTndKjBjUwOxgIwnUEdL2sZQ5lTPKGp/NiNXuQfQBVp9z9Z3cEoXvH8AWqzz7TF3c/TPhb8HxdCSECoeeqjYY+FjXi+jQudsT/5+Pj/9BPb28Aatl+ocwAAAABJRU5ErkJggg==) 0 0 / 80px 40px no-repeat; image-rendering: pixelated; animation: fly-bird-flap .3s step-end infinite; }
+@keyframes fly-bird-flap { 0% { transform: translateX(0); } 50% { transform: translateX(-40px); } 100% { transform: translateX(0); } }
 /* 圖本來朝左：scaleX(-1)＝翻成朝右。往右飛時朝右、往左飛時朝左 */
 @keyframes boot-bird-fly { 0% { left: 0; transform: scaleX(-1); } 49.9% { left: 100%; transform: scaleX(-1); } 50% { left: 100%; transform: scaleX(1); } 99.9% { left: 0; transform: scaleX(1); } 100% { left: 0; transform: scaleX(-1); } }
 @keyframes boot-bird-bob { 0%, 100% { top: 6px; } 50% { top: 1px; } }
@@ -1122,6 +1124,7 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 #overlay.title-screen .cov-stage, #overlay.booting .cov-stage { display: block; position: absolute; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; border-radius: inherit; }
 #overlay .cov-art { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
 #overlay .cov-full, #overlay .cov-layer { position: absolute; left: 0; top: 0; }
+#overlay .cov-full { object-fit: cover; }   /* 圖檔比例跟 fullBox 不一樣時：裁切，不要拉扁 */
 #overlay .cov-layer { will-change: transform; opacity: 0; }
 #overlay .cov-layer img { display: block; width: 100%; height: 100%; will-change: transform; }
 #overlay .cov-ready .cov-layer { opacity: 1; }   /* 分層圖全部下載好：換成會動的 */
@@ -1681,7 +1684,6 @@ body:has(#overlay.title-screen:not(.hidden)) #buildToolbar, body:has(#overlay.bo
 
 /* ===== 送禮與好感度 ===== */
 .dialogue-head { justify-content:flex-start; }
-#dialogueProgress { margin-left:auto; }
 /* 好感度：顏色跟著等級變（--favor-color 由 js/gifts.js 依 data/gifts.js 每一級的 color 設定） */
 #dialogueFavor { --favor-color:#ff9ccf; position:relative; display:flex; align-items:center; gap:8px; padding:3px 10px; border:1px solid color-mix(in srgb, var(--favor-color) 45%, transparent); border-radius:99px; background:color-mix(in srgb, var(--favor-color) 10%, transparent); font-size: 16px; cursor:help; }   /* 12-13 整個放大 1.25 倍（原本 13px）*/
 #dialogueFavor b { color:var(--favor-color); font-weight:700; }

@@ -104,14 +104,10 @@ const AssetGate = (() => {
     if (typeof x === 'object') for (const v of Object.values(x)) if (v && typeof v === 'object') need(v);   // 一整套精靈圖（裡面有陣列、物件）
   }
 
-  // 載入畫面上跟著進度條飛的小鳥（兩張圖輪流＝拍翅膀）；先在背景下載好，載入畫面出現時就有圖
-  const BIRD = ['images/loading/bird-fly01.png', 'images/loading/bird-fly02.png'];
-  quietDepth++; BIRD.forEach(src => { new Image().src = src; }); quietDepth--;
-
   function build() {
     el = document.createElement('div');
     el.id = 'assetGate';
-    el.innerHTML = '<div class="ag-box"><div class="ag-title">載入中…</div><div class="ag-track"><b class="ag-bird"></b><div class="ag-bar"><i></i></div></div>'
+    el.innerHTML = '<div class="ag-box"><div class="ag-title">載入中…</div><div class="ag-track"><b class="ag-bird fly-bird"><i></i></b><div class="ag-bar"><i></i></div></div>'
       + '<div class="ag-text"></div><div class="ag-note">第一次開啟要下載遊戲圖片和音效，網路比較慢時需要等一下。</div>'
       + '<button type="button" class="ag-skip" hidden>先開始遊戲</button></div>';
     const css = document.createElement('style');
@@ -122,9 +118,7 @@ const AssetGate = (() => {
       #assetGate .ag-box { width:min(360px, calc(100vw - 32px)); text-align:center; }
       #assetGate .ag-title { font-size:20px; font-weight:700; margin-bottom:14px; letter-spacing:2px }
       #assetGate .ag-track { position:relative; padding-top:34px }
-      #assetGate .ag-bird { position:absolute; top:-5px; left:0; width:40px; height:40px; margin-left:-20px; transition:left .2s;
-        background:url(${BIRD[0]}) center/contain no-repeat; image-rendering:pixelated; animation:ag-flap .3s step-end infinite, ag-bob .6s ease-in-out infinite }
-      @keyframes ag-flap { 0% { background-image:url(${BIRD[0]}) } 50% { background-image:url(${BIRD[1]}) } }
+      #assetGate .ag-bird { top:-5px; left:0; transition:left .2s; animation:ag-bob .6s ease-in-out infinite }   /* 大小、圖、拍翅膀：css/style.css 的 .fly-bird（跟開頁面「載入中…」同一隻） */
       @keyframes ag-bob { 0%,100% { transform:translateY(0) scaleX(-1) } 50% { transform:translateY(-3px) scaleX(-1) } }   /* scaleX(-1)：圖是朝左畫的，翻成朝右飛 */
       #assetGate .ag-bar { height:10px; border-radius:99px; background:#1f2a36; border:1px solid #3a4b60; overflow:hidden }
       #assetGate .ag-bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,#5fb3c4,#a98bff); transition:width .2s }

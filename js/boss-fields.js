@@ -106,7 +106,7 @@ const BOSS_LIST = [
   "file": "js/final-boss.js",
   "base": "",
   "artDir": "",
-  "desc": "===== 最終 BOSS：雙蛇纏繞的異質核心（台北車站大廳中心） =====\n   目前這一版只有「外觀」：把拆開的圖層疊回去，讓兩條蛇和核心各自用不同的節奏在空中飄。\n   還不能打、不會動手（機制還在討論）。\n\n   圖片在 images/monster/finalboss/，每張圖都是同一張 311×342 的畫布、位置已經排好，\n   所以只要照順序疊在同一個點就會組回原圖（BOSS.png 是使用者給的組合樣子，只拿來對照，不會畫）。\n\n   遊戲和「最終BOSS預覽.html」都用這裡的 drawFinalBossArt，兩邊看到的一定一樣。",
+  "desc": "===== 最終 BOSS：雙蛇纏繞的異質核心（台北車站大廳中心） =====\n   這個檔案只管「外觀」：把拆開的圖層疊回去，讓兩條蛇和核心各自用不同的節奏在空中飄。\n   戰鬥（血條、招式、幻影 BOSS、地板裂開、時間倒帶、淹水）在 js/final-fight.js。\n\n   圖片在 images/monster/finalboss/，每張圖都是同一張 311×342 的畫布、位置已經排好，\n   所以只要照順序疊在同一個點就會組回原圖（BOSS.png 是使用者給的組合樣子，只拿來對照，不會畫）。\n\n   遊戲和「最終BOSS預覽.html」都用這裡的 drawFinalBossArt，兩邊看到的一定一樣。",
   "group": "boss",
   "thumb": "images/monster/finalboss/BOSS.png"
  },
@@ -218,7 +218,7 @@ const BOSS_LIST = [
   "file": "js/loofah-lady.js",
   "base": "loofah_lady",
   "artDir": "",
-  "desc": "===== 絲瓜小姐（behavior: \"vine\"）=====\n   ・看到玩家或哨兵就走近；進到射程後抬腳（stomp 圖）→ 重踏地面，畫面震一下。\n   ・絲瓜藤鑽進地底，朝目標「踏下去那一刻的位置」往前鑽：地上一路冒出煙塵、留下裂痕，提示藤蔓往哪裡去。\n   ・鑽到底就從地面冒出來：範圍內的玩家和隊友都會被纏住，LOOFAH.rootTime 秒不能移動（還是可以開槍、攻擊），之後放開。\n   ・看到煙塵就快點閃開！被纏住時連按方向鍵可以掙扎，縮短被纏的時間（隊友會自己扭動，但時間照舊）。\n   ・幫隊友掙脫：隊友被纏住時，溫特在手槍射程內（data/characters.js 溫特的 playerAttack.range 格）、看得到隊友，就能用手槍朝他身上的藤蔓開槍，\n     把藤蔓射斷：每打中一發縮短的時間跟自己被纏住時按一下方向鍵一樣（LOOFAH.struggleCut）。開槍照常扣子彈、要裝填，不會打傷隊友。\n   必須在 enemy-ai.js 之後、game.js 之前載入。數值在下面的 LOOFAH。",
+  "desc": "===== 絲瓜小姐（behavior: \"vine\"）=====\n   ・看到玩家或哨兵就走近；進到射程後抬腳（stomp 圖）→ 重踏地面，畫面震一下。\n   ・絲瓜藤鑽進地底，朝目標「踏下去那一刻的位置」往前鑽：地上一路冒出煙塵、留下裂痕，提示藤蔓往哪裡去。\n   ・鑽到底就從地面冒出來：範圍內的玩家和隊友都會被纏住，溫特 LOOFAH.rootTime 秒、隊員 LOOFAH.mateRootTime 秒不能移動（還是可以開槍、攻擊），之後放開。\n   ・看到煙塵就快點閃開！被纏住時連按方向鍵可以掙扎，縮短被纏的時間（隊友會自己扭動，但時間照舊）。\n   ・幫隊友掙脫：隊友被纏住時，溫特在手槍射程內（data/characters.js 溫特的 playerAttack.range 格）、看得到隊友，就能用手槍朝他身上的藤蔓開槍，\n     打中難度設定的 vineHits 發（困難 5、其他 3，跟森林的倒吊藤蔓同一個數字）就斷；隊友頭上的小圓點＝還要幾發。開槍照常扣子彈、要裝填，不會打傷隊友。\n   必須在 enemy-ai.js 之後、game.js 之前載入。數值在下面的 LOOFAH。",
   "group": "monster"
  },
  {
@@ -263,7 +263,7 @@ const BOSS_LIST = [
   "file": "js/human-face-butterfly.js",
   "base": "human_face_butterfly",
   "artDir": "",
-  "desc": "===== 人面蝶（behavior: \"moth\"）=====\n   ・在空中慢慢地飛（上下輕輕飄、左右微微晃），飛得過牆、踩不到地雷；近戰的隊員（雷德、路德、阿瓦倫、柯林）有一半打不到牠。\n   ・撒鱗粉：每一輪隨機選一種顏色，翅膀先發出那種顏色的光（預告），接著一邊飛一邊撒，地上留下一團一團會擴散、慢慢飄散的鱗粉霧。\n       綠＝毒：持續扣血（MOTH.poison）\n       紫＝混亂：隊員改打自己人；溫特開槍有八成打偏（MOTH.confuse）\n       藍＝睡眠：溫特、隊員睡 20 秒，不能動、不能攻擊；被打到就會醒（MOTH.sleep）\n   ・吸滿才發作：站在霧裡頭上會出現那種顏色的量表，吸滿才中招；離開霧量表會慢慢退掉。\n   ・粉塵爆炸：鱗粉可燃。火（照明彈、火海、著火的怪物、希奧妮／安柏打中的地方、油桶爆炸、地雷、燃燒彈）碰到鱗粉霧就會炸開，\n     相連的霧一團接一團連鎖引爆，範圍內的人、怪物（包括人面蝶自己，但人面蝶只受 blast.mothMul＝3 成傷害）、油桶都會被炸到。人面蝶身上著火時撒不出粉。\n   ・趨光：附近有露營燈、探照燈就會飛過去停在燈上休息（停著的時候不撒粉），休息完那盞燈一陣子內不會再吸引牠。\n   ・死掉時炸出一大團鱗粉。\n   必須在 enemy-ai.js 之後、game.js 之前載入。數值都在下面的 MOTH。",
+  "desc": "===== 人面蝶（behavior: \"moth\"）=====\n   ・在空中慢慢地飛（上下輕輕飄、左右微微晃），飛得過牆、踩不到地雷；近戰的隊員（雷德、路德、阿瓦倫、柯林）有一半打不到牠。\n   ・撒鱗粉：每一輪隨機選一種顏色，翅膀先發出那種顏色的光（預告），接著一邊飛一邊撒，地上留下一團一團會擴散、慢慢飄散的鱗粉霧。\n       綠＝毒：持續扣血（MOTH.poison）\n       紫＝混亂：隊員改打自己人；溫特開槍有八成打偏（MOTH.confuse）\n       藍＝睡眠：隊員睡 10 秒、溫特睡 5 秒，不能動、不能攻擊；被打到就會醒（MOTH.sleep）\n   ・吸滿才發作：站在霧裡頭上會出現那種顏色的量表，吸滿才中招；離開霧量表會慢慢退掉。\n   ・粉塵爆炸：鱗粉可燃。火（照明彈、火海、著火的怪物、希奧妮／安柏打中的地方、油桶爆炸、地雷、燃燒彈）碰到鱗粉霧就會炸開，\n     相連的霧一團接一團連鎖引爆，範圍內的人、怪物（包括人面蝶自己，但人面蝶只受 blast.mothMul＝3 成傷害）、油桶都會被炸到。人面蝶身上著火時撒不出粉。\n   ・趨光：附近有露營燈、探照燈就會飛過去停在燈上休息（停著的時候不撒粉），休息完那盞燈一陣子內不會再吸引牠。\n   ・死掉時炸出一大團鱗粉。\n   必須在 enemy-ai.js 之後、game.js 之前載入。數值都在下面的 MOTH。",
   "group": "monster"
  },
  {
@@ -476,7 +476,7 @@ const BOSS_FIELD_ROWS = {"ELITE_BIRD":[{"d":0,"t":"以原型鳥頭人（data/mon
 {"d":1,"t":"她倒下後：地上長出來的藤把核心撐在離地多高（像素；從她頭上慢慢降到這個高度）","k":[["core.hungH","hungH"]]},
 {"d":1,"t":"降下來的速度（像素／秒）","k":[["core.lowerSpeed","lowerSpeed"]]},
 {"d":1,"t":"她倒下後：火海離核心正下方多近（像素）就把藤蔓燒斷","k":[["core.fireR","fireR"]]},
-{"d":1,"t":"溫特開槍打中吊著核心的藤蔓幾發就斷（跟救倒吊的隊友 VINES.hangHits 一樣）","k":[["core.shotHits","shotHits"]]},
+{"d":1,"t":"溫特開槍打中吊著核心的藤蔓幾發就斷","k":[["core.shotHits","shotHits"]]},
 {"d":1,"t":"她活著時，掉在地上的核心少受幾成傷害","k":[["core.shield","shield"]]},
 {"d":1,"t":"每次重踏，核心被收上去換位置：藤蔓垂到地上抓核心幾秒（核心在地上時）、收上去幾秒、換到新位置放下來幾秒、收多高（像素）；新位置離她原位幾～幾格、至少離舊位置幾格","k":[["core.move.grab","move．grab"],["core.move.up","move．up"],["core.move.down","move．down"],["core.move.high","move．high"],["core.move.near","move．near"],["core.move.far","move．far"],["core.move.minMove","move．minMove"]]},
 {"d":1,"t":"掉下來的重力","k":[["core.fall","fall"]]},
@@ -685,7 +685,7 @@ const BOSS_FIELD_ROWS = {"ELITE_BIRD":[{"d":0,"t":"以原型鳥頭人（data/mon
 {"d":0,"t":"出場演出：range＝溫特走到起點幾格內（同一層）就開演、shadow＝黑影掠過畫面幾秒、shadowScale＝黑影是本體的幾倍大、shadowAlpha＝黑影多黑（0～1）、 dive＝從鏡頭俯衝下來幾秒、diveRise＝俯衝一開始比平常飛的高度再高幾像素（太高會在畫面外看不到）、diveAlpha＝俯衝一開始多透明（0～1，越小越透明）、land＝落地亮相停幾秒才開始戰鬥","k":[["intro.range","intro．range"],["intro.shadow","intro．shadow"],["intro.shadowScale","intro．shadowScale"],["intro.shadowAlpha","intro．shadowAlpha"],["intro.dive","intro．dive"],["intro.diveRise","intro．diveRise"],["intro.diveAlpha","intro．diveAlpha"],["intro.land","intro．land"]]},
 {"d":0,"t":"出場前的預兆（還沒甦醒、溫特在這張地圖探索時）：偶爾有巨大的蝶后影子從畫面一邊飛過去、伴隨拍翅聲。 每次飛的方向都不一樣（任何角度都有可能：橫的、斜的、直的，跟上一次至少差 60 度）。 every＝每隔幾秒一次（最短～最長）、first＝進地圖後第一次最快幾秒、time＝影子飛過畫面要幾秒（2026-11-23 使用者要慢一半：2.4 → 4.8）、scale＝影子是本體的幾倍大、 alpha＝影子多黑（0～1）、flapEvery＝拍翅聲每幾秒一下、volume＝拍翅聲音量","k":[["omen.every","omen．every"],["omen.first","omen．first"],["omen.time","omen．time"],["omen.scale","omen．scale"],["omen.alpha","omen．alpha"],["omen.flapEvery","omen．flapEvery"],["omen.volume","omen．volume"]]},
 {"d":0,"t":"飛走前在原地大範圍撒粉：預告幾秒（撒的團數、範圍跟 burst 一樣）","k":[["leaveTelegraph","leaveTelegraph"]]},
-{"d":0,"t":"抓人：every＝每隔幾秒抓一次（最短～最長）、first＝到巢後第一次等幾秒、range＝離溫特／隊員幾格內才會去抓（一半機率抓溫特、一半抓隊員）、 warn＝俯衝前預告幾秒（尖叫、地上紅圈）、dive＝俯衝最久幾秒（沒碰到就撲空）、diveSpeedMul＝俯衝的速度倍率、diveLift＝俯衝時飛多低（像素）、 reach＝離目標幾格內算抓到、circle＝抓起來後在高空繞幾秒才丟下、carryLift＝抓著人時飛多高（像素）、 circleR＝繞圈的半徑（格，繞著抓人的地方）、circleSpeed＝繞圈多快（每秒轉幾弧度，6.28＝一秒一圈）、carrySpeedMul＝抓著人繞圈時的飛行速度倍率、 playerCircleMul＝抓到溫特時在空中多繞幾倍時間（2＝溫特繞 circle × 2 秒）、 eightW／eightH＝抓到溫特時飛的固定「∞」字路線（以那一區的巢為中心）：左右多寬、上下多高（像素）、eightLoops＝飛幾圈、eightTime＝飛完全部要幾秒、 eightEase＝開頭、結尾各用多少比例的時間慢慢加速、減速（0～0.5）、eightJoin＝被抓後幾秒內從抓人的地方順順地滑進這條路線、 mateAway＝抓到隊員時：蝶后帶著隊員往鏡頭飛走（跟換區的「飛向鏡頭」一樣變大、淡出），消失後隊員幾秒才從空中掉下來、 mateDropMin／mateDropMax＝隊員掉在離被抓的地方幾格遠（地圖編輯器有放「🦋 BOSS 丟人落點」時不用，B56 有放）、 breakDmg＝抓著人時被打掉多少血（最大血量的幾成）就鬆手、 struggleAngle＝溫特被抓在手上時左右掙扎的角度（度，以手抓的地方為支點、腳左右甩；跟著蝶后拍翅膀的圖換格，在左右兩個姿勢之間切換）、struggleShake＝掙扎時身體往左右偏幾像素","k":[["grab.every","grab．every"],["grab.first","grab．first"],["grab.range","grab．range"],["grab.warn","grab．warn"],["grab.dive","grab．dive"],["grab.diveSpeedMul","grab．diveSpeedMul"],["grab.diveLift","grab．diveLift"],["grab.reach","grab．reach"],["grab.circle","grab．circle"],["grab.carryLift","grab．carryLift"],["grab.circleR","grab．circleR"],["grab.circleSpeed","grab．circleSpeed"],["grab.carrySpeedMul","grab．carrySpeedMul"],["grab.playerCircleMul","grab．playerCircleMul"],["grab.eightW","grab．eightW"],["grab.eightH","grab．eightH"],["grab.eightLoops","grab．eightLoops"],["grab.eightTime","grab．eightTime"],["grab.eightEase","grab．eightEase"],["grab.eightJoin","grab．eightJoin"],["grab.mateAway","grab．mateAway"],["grab.mateDropMin","grab．mateDropMin"],["grab.mateDropMax","grab．mateDropMax"],["grab.breakDmg","grab．breakDmg"],["grab.struggleAngle","grab．struggleAngle"],["grab.struggleShake","grab．struggleShake"]]},
+{"d":0,"t":"抓人：every＝每隔幾秒抓一次（最短～最長）、first＝到巢後第一次等幾秒、range＝離溫特／隊員幾格內才會去抓（一半機率抓溫特、一半抓隊員）、 warn＝俯衝前預告幾秒（尖叫、地上紅圈）、dive＝俯衝最久幾秒（沒碰到就撲空）、diveSpeedMul＝俯衝的速度倍率、diveLift＝俯衝時飛多低（像素）、 reach＝離目標幾格內算抓到、circle＝抓起來後在高空繞幾秒才丟下、carryLift＝抓著人時飛多高（像素）、 circleR＝繞圈的半徑（格，繞著抓人的地方）、circleSpeed＝繞圈多快（每秒轉幾弧度，6.28＝一秒一圈）、carrySpeedMul＝抓著人繞圈時的飛行速度倍率、 playerCircleMul＝抓到溫特時在空中多繞幾倍時間（2＝溫特繞 circle × 2 秒）、 eightW／eightH＝抓到溫特時飛的固定「∞」字路線（以那一區的巢為中心）：左右多寬、上下多高（像素）、eightLoops＝飛幾圈、eightTime＝飛完全部要幾秒、 eightEase＝開頭、結尾各用多少比例的時間慢慢加速、減速（0～0.5）、eightJoin＝被抓後幾秒內從抓人的地方順順地滑進這條路線、 mateAway＝抓到隊員時：蝶后帶著隊員往鏡頭飛走（跟換區的「飛向鏡頭」一樣變大、淡出），消失後隊員幾秒才從空中掉下來、 mateDropMin／mateDropMax＝隊員掉在離被抓的地方幾格遠（地圖編輯器有放「🦋 BOSS 丟人落點」時不用，B56 有放）、 breakDmg＝抓著人時被打掉多少血（最大血量的幾成）就鬆手、 struggleAngle＝溫特被抓在手上時左右掙扎的角度（度，以手抓的地方為支點、腳左右甩；跟著蝶后拍翅膀的圖換格，在左右兩個姿勢之間切換）、struggleShake＝掙扎時身體往左右偏幾像素、 clearDark＝溫特被抓走時黑幕變淡幾成（.8＝只剩兩成黑，飛過沒有燈的地方也看得到地圖）、clearIn／clearOut＝變淡、落地後恢復各要幾秒","k":[["grab.every","grab．every"],["grab.first","grab．first"],["grab.range","grab．range"],["grab.warn","grab．warn"],["grab.dive","grab．dive"],["grab.diveSpeedMul","grab．diveSpeedMul"],["grab.diveLift","grab．diveLift"],["grab.reach","grab．reach"],["grab.circle","grab．circle"],["grab.carryLift","grab．carryLift"],["grab.circleR","grab．circleR"],["grab.circleSpeed","grab．circleSpeed"],["grab.carrySpeedMul","grab．carrySpeedMul"],["grab.playerCircleMul","grab．playerCircleMul"],["grab.eightW","grab．eightW"],["grab.eightH","grab．eightH"],["grab.eightLoops","grab．eightLoops"],["grab.eightTime","grab．eightTime"],["grab.eightEase","grab．eightEase"],["grab.eightJoin","grab．eightJoin"],["grab.mateAway","grab．mateAway"],["grab.mateDropMin","grab．mateDropMin"],["grab.mateDropMax","grab．mateDropMax"],["grab.breakDmg","grab．breakDmg"],["grab.struggleAngle","grab．struggleAngle"],["grab.struggleShake","grab．struggleShake"],["grab.clearDark","grab．clearDark"],["grab.clearIn","grab．clearIn"],["grab.clearOut","grab．clearOut"]]},
 {"d":0,"t":"人面蝶后活著時，核心少受幾成傷害（0.5＝只受一半）","k":[["coreShield","coreShield"]]},
 {"d":0,"t":"音量：尖叫、拍翅膀","k":[["sound.wake","sound．wake"],["sound.flap","sound．flap"]]}],
 "RAT_KING":[{"d":0,"t":"體型：花蓮版權老鼠原圖（110×90）的幾倍","k":[["scale","scale"]]},
@@ -1044,7 +1044,8 @@ const BOSS_FIELD_ROWS = {"ELITE_BIRD":[{"d":0,"t":"以原型鳥頭人（data/mon
 {"d":0,"t":"鑽到離目標腳下幾像素就冒出來","k":[["vineReach","vineReach"]]},
 {"d":0,"t":"藤蔓最多鑽幾格（追不到就在那裡冒出來）","k":[["vineMaxTravel","vineMaxTravel"]]},
 {"d":0,"t":"冒出來時抓人的範圍（像素）","k":[["eruptRadius","eruptRadius"]]},
-{"d":0,"t":"被纏住幾秒","k":[["rootTime","rootTime"]]},
+{"d":0,"t":"溫特被纏住幾秒","k":[["rootTime","rootTime"]]},
+{"d":0,"t":"隊員被纏住幾秒（沒人救的話，時間到自己掙脫）","k":[["mateRootTime","mateRootTime"]]},
 {"d":0,"t":"藤蔓冒出來後在地上停留幾秒：這段時間內有人碰到也會被抓住","k":[["linger","linger"]]},
 {"d":0,"t":"被纏住時每「按一下」方向鍵，少纏幾秒（拚命連按約 2 秒就能掙脫）","k":[["struggleCut","struggleCut"]]},
 {"d":0,"t":"至少被纏幾秒才可能掙脫          // 被纏住幾秒","k":[["struggleMin","struggleMin"]]},
@@ -1233,7 +1234,7 @@ const BOSS_FIELD_ROWS = {"ELITE_BIRD":[{"d":0,"t":"以原型鳥頭人（data/mon
 {"d":0,"t":"發作後幾秒內同一種鱗粉不再累積","k":[["immune","immune"]]},
 {"d":0,"t":"中毒：持續幾秒、每幾秒扣一次、每次扣多少","k":[["poison.time","poison．time"],["poison.tick","poison．tick"],["poison.dmg","poison．dmg"]]},
 {"d":0,"t":"混亂：持續幾秒、溫特開槍打偏的機率、打到自己人的台詞至少隔幾秒（混亂時也不打的人：data/balance.js 的 CHAOS_SPARE）","k":[["confuse.time","confuse．time"],["confuse.playerMiss","confuse．playerMiss"],["confuse.lineGap","confuse．lineGap"]]},
-{"d":0,"t":"睡眠：睡幾秒（被打到就醒）","k":[["sleep.time","sleep．time"]]},
+{"d":0,"t":"睡眠：隊員睡幾秒、溫特睡幾秒（被打到就醒）","k":[["sleep.time","sleep．time"],["sleep.playerTime","sleep．playerTime"]]},
 {"d":0,"t":"近戰隊員打牠打不到的機率（飛得高，只有 5% 打得到）","k":[["meleeMiss","meleeMiss"]]},
 {"d":0,"t":"半徑（格）、對怪物／隊員／溫特的傷害、連鎖引爆的間隔（秒）、人面蝶（一般和人面蝶后）被炸到的傷害倍率","k":[["blast.radius","blast．radius"],["blast.enemy","blast．enemy"],["blast.sentry","blast．sentry"],["blast.player","blast．player"],["blast.chainDelay","blast．chainDelay"],["blast.mothMul","blast．mothMul"]]},
 {"d":0,"t":"連在一起的霧至少幾團，碰到火才會爆炸（只有一團不會炸）","k":[["blastMin","blastMin"]]},
