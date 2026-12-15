@@ -106,7 +106,7 @@ const BOSS_LIST = [
   "file": "js/final-boss.js",
   "base": "",
   "artDir": "",
-  "desc": "===== 最終 BOSS：雙蛇纏繞的異質核心（台北車站大廳中心） =====\n   目前這一版只有「外觀」：把拆開的圖層疊回去，讓兩條蛇和核心各自用不同的節奏在空中飄。\n   還不能打、不會動手（機制還在討論）。\n\n   圖片在 images/monster/finalboss/，每張圖都是同一張 311×342 的畫布、位置已經排好，\n   所以只要照順序疊在同一個點就會組回原圖（BOSS.png 是使用者給的組合樣子，只拿來對照，不會畫）。\n\n   遊戲和「最終BOSS預覽.html」都用這裡的 drawFinalBossArt，兩邊看到的一定一樣。",
+  "desc": "===== 最終 BOSS：雙蛇纏繞的異質核心（台北車站大廳中心） =====\n   這個檔案只管「外觀」：把拆開的圖層疊回去，讓兩條蛇和核心各自用不同的節奏在空中飄。\n   戰鬥（血條、招式、幻影 BOSS、地板裂開、時間倒帶、淹水）在 js/final-fight.js。\n\n   圖片在 images/monster/finalboss/，每張圖都是同一張 311×342 的畫布、位置已經排好，\n   所以只要照順序疊在同一個點就會組回原圖（BOSS.png 是使用者給的組合樣子，只拿來對照，不會畫）。\n\n   遊戲和「最終BOSS預覽.html」都用這裡的 drawFinalBossArt，兩邊看到的一定一樣。",
   "group": "boss",
   "thumb": "images/monster/finalboss/BOSS.png"
  },
@@ -263,7 +263,7 @@ const BOSS_LIST = [
   "file": "js/human-face-butterfly.js",
   "base": "human_face_butterfly",
   "artDir": "",
-  "desc": "===== 人面蝶（behavior: \"moth\"）=====\n   ・在空中慢慢地飛（上下輕輕飄、左右微微晃），飛得過牆、踩不到地雷；近戰的隊員（雷德、路德、阿瓦倫、柯林）有一半打不到牠。\n   ・撒鱗粉：每一輪隨機選一種顏色，翅膀先發出那種顏色的光（預告），接著一邊飛一邊撒，地上留下一團一團會擴散、慢慢飄散的鱗粉霧。\n       綠＝毒：持續扣血（MOTH.poison）\n       紫＝混亂：隊員改打自己人；溫特開槍有八成打偏（MOTH.confuse）\n       藍＝睡眠：溫特、隊員睡 20 秒，不能動、不能攻擊；被打到就會醒（MOTH.sleep）\n   ・吸滿才發作：站在霧裡頭上會出現那種顏色的量表，吸滿才中招；離開霧量表會慢慢退掉。\n   ・粉塵爆炸：鱗粉可燃。火（照明彈、火海、著火的怪物、希奧妮／安柏打中的地方、油桶爆炸、地雷、燃燒彈）碰到鱗粉霧就會炸開，\n     相連的霧一團接一團連鎖引爆，範圍內的人、怪物（包括人面蝶自己，但人面蝶只受 blast.mothMul＝3 成傷害）、油桶都會被炸到。人面蝶身上著火時撒不出粉。\n   ・趨光：附近有露營燈、探照燈就會飛過去停在燈上休息（停著的時候不撒粉），休息完那盞燈一陣子內不會再吸引牠。\n   ・死掉時炸出一大團鱗粉。\n   必須在 enemy-ai.js 之後、game.js 之前載入。數值都在下面的 MOTH。",
+  "desc": "===== 人面蝶（behavior: \"moth\"）=====\n   ・在空中慢慢地飛（上下輕輕飄、左右微微晃），飛得過牆、踩不到地雷；近戰的隊員（雷德、路德、阿瓦倫、柯林）有一半打不到牠。\n   ・撒鱗粉：每一輪隨機選一種顏色，翅膀先發出那種顏色的光（預告），接著一邊飛一邊撒，地上留下一團一團會擴散、慢慢飄散的鱗粉霧。\n       綠＝毒：持續扣血（MOTH.poison）\n       紫＝混亂：隊員改打自己人；溫特開槍有八成打偏（MOTH.confuse）\n       藍＝睡眠：隊員睡 10 秒、溫特睡 5 秒，不能動、不能攻擊；被打到就會醒（MOTH.sleep）\n   ・吸滿才發作：站在霧裡頭上會出現那種顏色的量表，吸滿才中招；離開霧量表會慢慢退掉。\n   ・粉塵爆炸：鱗粉可燃。火（照明彈、火海、著火的怪物、希奧妮／安柏打中的地方、油桶爆炸、地雷、燃燒彈）碰到鱗粉霧就會炸開，\n     相連的霧一團接一團連鎖引爆，範圍內的人、怪物（包括人面蝶自己，但人面蝶只受 blast.mothMul＝3 成傷害）、油桶都會被炸到。人面蝶身上著火時撒不出粉。\n   ・趨光：附近有露營燈、探照燈就會飛過去停在燈上休息（停著的時候不撒粉），休息完那盞燈一陣子內不會再吸引牠。\n   ・死掉時炸出一大團鱗粉。\n   必須在 enemy-ai.js 之後、game.js 之前載入。數值都在下面的 MOTH。",
   "group": "monster"
  },
  {
@@ -1233,7 +1233,7 @@ const BOSS_FIELD_ROWS = {"ELITE_BIRD":[{"d":0,"t":"以原型鳥頭人（data/mon
 {"d":0,"t":"發作後幾秒內同一種鱗粉不再累積","k":[["immune","immune"]]},
 {"d":0,"t":"中毒：持續幾秒、每幾秒扣一次、每次扣多少","k":[["poison.time","poison．time"],["poison.tick","poison．tick"],["poison.dmg","poison．dmg"]]},
 {"d":0,"t":"混亂：持續幾秒、溫特開槍打偏的機率、打到自己人的台詞至少隔幾秒（混亂時也不打的人：data/balance.js 的 CHAOS_SPARE）","k":[["confuse.time","confuse．time"],["confuse.playerMiss","confuse．playerMiss"],["confuse.lineGap","confuse．lineGap"]]},
-{"d":0,"t":"睡眠：睡幾秒（被打到就醒）","k":[["sleep.time","sleep．time"]]},
+{"d":0,"t":"睡眠：隊員睡幾秒、溫特睡幾秒（被打到就醒）","k":[["sleep.time","sleep．time"],["sleep.playerTime","sleep．playerTime"]]},
 {"d":0,"t":"近戰隊員打牠打不到的機率（飛得高，只有 5% 打得到）","k":[["meleeMiss","meleeMiss"]]},
 {"d":0,"t":"半徑（格）、對怪物／隊員／溫特的傷害、連鎖引爆的間隔（秒）、人面蝶（一般和人面蝶后）被炸到的傷害倍率","k":[["blast.radius","blast．radius"],["blast.enemy","blast．enemy"],["blast.sentry","blast．sentry"],["blast.player","blast．player"],["blast.chainDelay","blast．chainDelay"],["blast.mothMul","blast．mothMul"]]},
 {"d":0,"t":"連在一起的霧至少幾團，碰到火才會爆炸（只有一團不會炸）","k":[["blastMin","blastMin"]]},

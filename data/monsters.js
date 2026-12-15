@@ -3023,7 +3023,8 @@ const BOSS_SETTINGS_DEFAULT = {
       "lineGap": 5
     },
     "sleep": {
-      "time": 20
+      "time": 10,
+      "playerTime": 5
     },
     "meleeMiss": 0.95,
     "blast": {
