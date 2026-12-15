@@ -163,7 +163,7 @@ function questReportOne(q) {
   }
   if (typeof updateHUD === 'function') updateHUD();
   const reward = questRewardText(q);
-  return questLinesOf(q, 'done', '{call}支線「{name}」完成了，應變中心撥下獎勵' + (reward ? '：' + reward : '') + '。');
+  return questLinesOf(q, 'done', brieferLine('anySideDone', { name: q.name, reward: reward || '無' }));
 }
 // 「聽取支線指令」：派這一件新的指令；對話框關掉時跳資訊卡（js/task-card.js）；回傳要說的台詞
 function questDispatchOne(q) {
@@ -172,7 +172,7 @@ function questDispatchOne(q) {
   questState.returned = questState.returned.filter(id => id !== q.id);
   saveQuests();
   if (typeof taskCardQueue === 'function') taskCardQueue({ kind: 'side', id: q.id, name: q.name, goal: (q.goal.text || '目標') + ' 0 / ' + q.goal.count });
-  return questLinesOf(q, 'brief', '{call}應變中心派了新的支線：「{name}」——' + (q.goal.text || '目標') + ' {count}。');
+  return questLinesOf(q, 'brief', brieferLine('anySideNew', { name: q.name, goal: q.goal.text || '目標', count: q.goal.count }));
 }
 
 // ---- 退回指令：作戰桌、T-Pad 都看得到，只有作戰桌能按 ----

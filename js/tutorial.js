@@ -18,7 +18,7 @@
        隊員汙染升高／受傷 → 先用箭頭帶玩家走過去（不暫停），走到旁邊才暫停教 C 疏導／F 急救
    ・營地的箱子：箱子上面浮一顆 Space 鍵，沒打開過就一直顯示（裝備箱要把頭盔穿上才算）。
    ・每段提示只跳一次：死掉重來不會再跳。看過哪些記在瀏覽器（TUTORIAL_KEY），開新遊戲會清掉（js/new-game.js）。
-   ・台詞都在下面的 TUTORIAL.hints（一個字串＝一句，按 Space 換下一句）；動畫卡片上的字在 TUTORIAL.cards。
+   ・台詞都在 data/dialogues.js（對話編輯器「新手教學」分頁；一句一格，按 Space 換下一句）：艾德林的提示是 tut_<代號>，開場劇情是 tutBoom、tutRadio、tutRescue、tutGo；動畫卡片上的字在 TUTORIAL.cards。
    必須在 js/game.js、js/camp-interactions.js、js/build.js、js/quick-slots.js、js/equipment.js 之後載入。
 */
 const TUTORIAL_KEY = 'tudrc_tutorial_v1';
@@ -37,91 +37,23 @@ const TUTORIAL = {
   openingScene: 'y25_opening',   // 最開頭先播的劇情（data/story-scenes.js 的 id，在 Y25區地下街演雷德小隊和虱目魚小子）；空白＝不播
   // 開場劇情：一步一步往下演。wait＝等幾秒；sfx＝音效（volume＝音量，小一點聽起來比較遠）；shake＝畫面搖晃幾秒（power＝多用力）；
   // debris＝天花板掉碎石和粉塵幾秒（rocks＝每秒掉幾顆碎石、dust＝每秒飄幾團粉塵）；flicker＝畫面像電路不穩一樣閃黑幾下；
-  // who＋lines＝誰說話（winter＝溫特，其他用隊員 id：eldrin 艾德林、theonie 希奧妮…）；radio＝用無線電說（名字後面加「（無線電）」）
+  // who＋say＝誰說話、說哪一格台詞（台詞在 data/dialogues.js 那個人的 say 格子，對話編輯器「新手教學」分頁改；winter＝溫特，其他用隊員 id：eldrin 艾德林、theonie 希奧妮…）；radio＝用無線電說（名字後面加「（無線電）」）
   // caption＝[小字, 大字]：整個畫面黑底的過場字卡，這一步結束時淡出
   story: [
     { caption: ['同一時間', 'Y25區入口'], wait: 2.6 },   // 過場字卡：從雷德小隊的開場切到溫特這邊（黑底白字，結束時淡出）
     { wait: .8 },
     { sfx: 'bigBoom', volume: .45, shake: 1.8, power: 9, debris: 1.6, rocks: 20, dust: 15, flicker: 2 },
     { wait: 1.2 },
-    { who: 'winter', lines: ['……！？', '好大的爆炸聲……是從裡面傳來的？'] },
+    { who: 'winter', say: 'tutBoom' },
     { sfx: 'radio', wait: .7 },   // 無線電接起來
-    { who: 'eldrin', lines: ['隊長，有無線電。'] },
-    { who: 'theonie', radio: true, lines: ['這裡是希奧妮……我們在 Y25 區，剛才...發生了意外！', '雷德受傷了……請求醫療組立即支援！重複，請求醫療組立即支援！'] },
+    { who: 'eldrin', say: 'tutRadio' },
+    { who: 'theonie', radio: true, say: 'tutRescue' },
     { sfx: 'radio', wait: .6 },   // 無線電掛斷
-    { who: 'eldrin', lines: ['收到，我們馬上過去！', '隊長，Y25 區就在這個入口裡面，我們出發吧。'] },
+    { who: 'eldrin', say: 'tutGo' },
   ],
   // 開場突襲：cells＝史萊姆冒出來的格子 [欄, 列]（路障北邊；那格是牆或被佔住就找旁邊最近的空格）、
   // delay＝冒出來幾秒後艾德林才提醒（讓玩家先看到牠們衝過來）
   opening: { monster: 'slime', cells: [[14, 43], [17, 43], [20, 43]], delay: 1.2 },
-  hints: {
-    intro: [
-      '出發前先準備一下。',
-      '營地這邊有物資箱和裝備箱，走到箱子前面就能打開。',
-    ],
-    wave: [
-      '小心！上方有史萊姆襲擊！',
-      'WASD 移動，滑鼠瞄準，按住左鍵開槍，把牠們打掉！',
-    ],
-    supply: [
-      '這是物資箱，裡面有急救包和杏仁水。',
-      '我身上的急救包、杏仁水用完了，會自己回來這裡拿。你也可以按打開，把東西拿出來或放進去。',
-    ],
-    armor: [
-      '這是裝備箱，裡面放了一頂防護頭盔。',
-      '把頭盔穿上，被打到會比較不痛。',
-    ],
-    refill: [
-      '這是彈藥箱。每次出勤，照明彈和開發好的子彈都會放一組在這裡。',
-      '子彈用完了，按打開就能補；也可以把身上的子彈放進去。',
-    ],
-    hp: [   // 溫特自己受傷（沒有隊員受傷時）
-      '隊長，你受傷了！用急救包包紮一下。',
-      '急救包能治療自己，也順便治療附近的隊員',
-    ],
-    almond: [
-      '疏導會用掉 SP。SP 太低會頭暈，還會聽到奇怪的聲音。',
-      '喝杏仁水可以把 SP 補回來。',
-    ],
-    spLow: [   // SP 偏低、身上有杏仁水
-      '隊長，你的臉色不太好……SP 剩不多了。',
-      'SP 太低會頭暈、看到殘影，還會聽到奇怪的聲音。站在全黑的地方、幫隊員疏導，都會用掉 SP。',
-      '趁現在喝一瓶杏仁水，把 SP 補回來。',
-    ],
-    spLowNone: [   // SP 偏低、身上沒有杏仁水
-      '隊長，你的臉色不太好……SP 剩不多了。',
-      '身上沒有杏仁水了，回營地的物資箱拿幾瓶吧，拿到就喝一瓶。',
-    ],
-    dark: [
-      '前面太暗了，我們在黑暗裡看不到怪物，也沒辦法過去巡邏。',
-      '先用照明彈把那一帶照亮。',
-    ],
-    light: [
-      '照明彈過一陣子就會熄掉。',
-      '在亮的地方蓋一盞探照燈，那裡就會一直亮著。',
-    ],
-    enemy: [
-      '有異質體！叫一個隊員過去守著。',
-    ],
-    taint: [
-      '{name}的汙染升高了！哨兵的汙染太高會暴走而失去理智，會不分敵我攻擊的！',
-      '快去幫他疏導。疏導會用掉 SP。',
-    ],
-    aid: [   // 隊員受傷：先帶玩家走過去
-      '{name}受傷了！',
-      '走到他旁邊用急救包。急救包可以治療自己附近的隊員，也可以治療自己。',
-    ],
-    core: [
-      '那個就是異質核心，異質體都是從它那裡跑出來的。',
-      '把它打破，這一區就能控制住。小心，攻擊會讓它醒過來，召喚出更多異質體。',
-    ],
-    exit: [
-      '這裡通往 Y25 區，希奧妮求救的訊號就是從這裡發出來的。',
-    ],
-    key: [   // 打破核心、拿到異質鑰匙（關掉鑰匙的說明視窗後馬上說；跳過教學也會說）
-      '拿到異質鑰匙了，趕快前往Y25區地下街吧！',
-    ],
-  },
   // 動畫卡片上的字（{key}＝快捷鍵、{name}＝隊員名字；可以用 <small> 寫小字）
   cards: {
     firstaid: '按 <b>{key}</b> 用急救包<br><small>發光的人都會補到血（身邊受傷的人，包括你）<br>走到受傷的隊員旁邊按 F 也可以</small>',
@@ -152,7 +84,7 @@ const tutorialCells = n => n * CELL;
 // 艾德林說一段提示（對話框開著時遊戲會暫停）；回傳 true＝真的說了
 function tutorialSay(id, vars = {}) {
   if (tutorialSeen(id) || dialogueState || typeof openTextDialogue !== 'function') return false;
-  const lines = (TUTORIAL.hints[id] || []).map(s => s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? ''));
+  const lines = (dialogueLines(TUTORIAL.speaker, 'tut_' + id) || []).map(s => s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? ''));
   if (!lines.length) return false;
   const who = TUTORIAL.speaker, set = typeof sentrySprites !== 'undefined' && sentrySprites[who];
   const face = set && set.front && set.front[0];
@@ -267,7 +199,8 @@ function tutStoryFrame(dt) {
       if (st.debris) tutDebrisStart(st.debris, st.rocks ?? 28, st.dust ?? 22);
       if (st.flicker && typeof powerFlicker === 'function') powerFlicker(st.flicker);   // js/flicker-light.js
       if (st.caption) tutCaption(st.caption);
-      if (st.lines && st.lines.length) { tutSpeak(st.who || TUTORIAL.speaker, st.lines, st.radio); return; }
+      const who = st.who || TUTORIAL.speaker, lines = (st.say && dialogueLines(who, st.say)) || [];   // 對話編輯器「新手教學」；沒填就跳過這一步
+      if (lines.length) { tutSpeak(who, lines, st.radio); return; }
     }
     S.t += dt;
     if (S.t < (st.wait || 0)) return;

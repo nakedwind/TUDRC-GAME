@@ -10,6 +10,10 @@ const clone = v => JSON.parse(JSON.stringify(v));
 // 遊戲裡角色說的每一句話都從這裡來（程式裡不寫台詞）
 // 對話第二、三階段的好感度門檻（data/gifts.js 的 FAVOR_TALK_TIERS，好感編輯器改）
 const favorTalkTier = k => (typeof FAVOR_TALK_TIERS !== 'undefined' && FAVOR_TALK_TIERS[k] != null) ? FAVOR_TALK_TIERS[k] : (k === 'talk2' ? 35 : 75);
+// 某些格子只有特定的人有（SITUATIONS 的 who）：通訊員（艾德林；艾德林帶隊時是溫特）、慶功宴會點餐的人（艾德林、諾亞是幫手，球球不點餐）、慶功宴每個來的人
+const REPORTERS = ['eldrin', 'winter'];
+const PARTY_ALL = Object.keys(CHARACTERS).filter(id => CHARACTERS[id].kind !== 'player');
+const PARTY_GUESTS = PARTY_ALL.filter(id => !['eldrin', 'noah', 'ball'].includes(id));
 const SITUATIONS = [
   // 找他說話：有填「第一次見面／平常說話／偶爾閒聊」任何一格，就只用這三格；三格都空才用「找他說話（舊）」（js/dialogue.js 的 openDialogue）
   { group: '找他說話', key: 'firstTalk', label: '第一次見面', ordered: true, when: '第一次走到他旁邊按 <b>Space</b>，會<b>依序</b>一句一句說完（只說一次）。' },
@@ -43,6 +47,11 @@ const SITUATIONS = [
   { group: '戰鬥中', key: 'askAlmond', label: '嚮導：跟部隊長要杏仁水', when: '同上，要的是<b>杏仁水</b>（SP 少到可以喝一瓶時才會來要）。' },
   { group: '戰鬥中', key: 'askThanks', label: '嚮導：部隊長給了補給', when: '嚮導跑來要東西、部隊長點他的頭像按「給急救包」「給杏仁水」給他時說一句。' },
   { group: '戰鬥中', key: 'grabBag', label: '嚮導：直接從部隊長背包拿東西', when: '<b>只有克莉思會這樣做</b>（CAMP_SUPPLY.grabbers）：急救包或杏仁水用完時，走到部隊長旁邊直接從背包拿走，同時說這句。其他嚮導填了也不會用。' },
+  // 嚮導自動發動技能時喊的話：技能格 id → 名字（標題會換成角色自己的技能名稱；js/guide-skills.js 讀）
+  ...[['a-1', '上排技能（A 系列）'], ['b-1', '下排技能（B 系列）'], ['ult', '終極核心大招']].map(([id, name]) => ({
+    group: '戰鬥中', key: 'skill_' + id, label: '發動技能時喊的話：' + name, skill: id,
+    when: '嚮導學會這一招後，戰鬥中<b>自動發動的瞬間</b>頭上喊一句（隨機一句）。沒填就不喊。技能的名稱、效果、條件在 🧑‍🚀 Y102隊員裝備／技能編輯器改。',
+  })),
   { group: '戰鬥中', key: 'ultimate', label: '放大招時喊的話', when: '大招冷卻好、<b>放大招的瞬間</b>。' },
   { group: '戰鬥中', key: 'bitten', label: '在黑暗中被咬', when: '待在暗處被 Smiler 咬到、還站得住時。' },
   { group: '戰鬥中', key: 'fogThick', label: '霧變濃了', when: '森林的霧<b>變濃</b>時，站在霧裡的其中一位隊友說一句（霧會隨機變濃、變淡；變濃時隊友看不遠、命中率下降、走路變慢）。' },
@@ -50,6 +59,7 @@ const SITUATIONS = [
   { group: '戰鬥中', key: 'drown', label: '溺水', when: '池核的水漲回來時還待在深水區、沒坐救生圈，<b>每秒扣 1 HP</b>，每隔 <b>6～10 秒</b>喊一句（js/pool-tide.js）。' },
   { group: '戰鬥中', key: 'poolFall', label: '掉進水池', when: '走在深水區旁邊太靠近水邊、或硬往深水走，<b>失足搖晃的那一刻</b>說一句，接著掉進水裡掙扎（js/pool-fall.js）。溫特也可以填。' },
   { group: '戰鬥中', key: 'poolStruggle', label: '被噴進水裡（慌張）', when: '被魚頭王的水柱噴飛、<b>直接掉進深水的那一刻</b>喊一句（js/pool-fall.js）。溫特也可以填。' },
+  { group: '戰鬥中', key: 'wantRing', label: '沒有游泳圈，只能在池邊看', when: '溫特坐游泳圈下水、他跟到池邊，但<b>身上沒有游泳圈</b>、只能留在岸上時說一句（隔一陣子才會再說；js/swim-ring.js）。沒填就不說。' },
   { group: '戰鬥中・被怪物攻擊', key: 'hurt', label: '一般被打', when: '被怪物打到時<b>有時候</b>說一句（大約一半機率，說完至少隔 <b>7 秒</b>）。數值在 js/mate-hurt-talk.js 的 MATE_HURT_TALK。' },
   { group: '戰鬥中・被怪物攻擊', key: 'lowHp', label: '快沒血', when: '血量掉到 <b>3 成</b>以下時說一句；回到 5 成以上後，下次掉下去會再說。' },
   { group: '戰鬥中・被怪物攻擊', key: 'down', label: '倒下（失去戰鬥能力）', when: '血量歸零、倒下的那一刻說一句。' },
@@ -94,16 +104,79 @@ const SITUATIONS = [
   })),
   { group: '報告任務（通訊員）', key: 'zoneReward_all', label: '台北車站大廳過關獎勵', ordered: true,
     when: '每次<b>打完台北車站大廳</b>（🏅 獎勵編輯器選的最後一區）回到應變中心，他會報告過關獎勵（固定金額，每次都給）。<b>{money}</b>、<b>{crystals}</b> 會換成經費、異質碎片。金額在 🏅 獎勵編輯器改。沒填就用預設的一句。' },
+  // 通訊員共用的問話、預設台詞（js/missions.js 的 brieferLine、js/quests.js）；沒填會說「……」
+  { group: '報告任務（通訊員）', who: REPORTERS, key: 'askBounty', label: '問：領取 BOSS 特別獎金', sub: '❓ 先問要不要聽', vars: {name: 'BOSS 的名字'}, short: '有 BOSS 特別獎金可以領時，先問的一句。', when: '有 BOSS 特別獎金可以領時，先問的一句。 有好幾句就隨機說一句。' },
+  { group: '報告任務（通訊員）', who: REPORTERS, key: 'askZone', label: '問：領取區域控制獎勵', sub: '❓ 先問要不要聽', vars: {name: '區域的名字'}, short: '有區域控制獎勵可以領時，先問的一句。', when: '有區域控制獎勵可以領時，先問的一句。 有好幾句就隨機說一句。' },
+  { group: '報告任務（通訊員）', who: REPORTERS, key: 'askZoneAll', label: '問：領取最後一區的過關獎勵', sub: '❓ 先問要不要聽', vars: {name: '最後一區的名字'}, short: '有台北車站大廳的過關獎勵可以領時，先問的一句。', when: '有台北車站大廳的過關獎勵可以領時，先問的一句。 有好幾句就隨機說一句。' },
+  { group: '報告任務（通訊員）', who: REPORTERS, key: 'askMain', label: '問：聽主要任務', sub: '❓ 先問要不要聽', short: '有新的主要任務要報告時，先問的一句。', when: '有新的主要任務要報告時，先問的一句。 有好幾句就隨機說一句。' },
+  { group: '報告任務（通訊員）', who: REPORTERS, key: 'askSealed', label: '問：聽捷運入口的提醒', sub: '❓ 先問要不要聽', short: '要提醒捷運入口還封著時，先問的一句。', when: '要提醒捷運入口還封著時，先問的一句。 有好幾句就隨機說一句。' },
+  { group: '報告任務（通訊員）', who: REPORTERS, key: 'askSideDone', label: '問：聽支線回報', sub: '❓ 先問要不要聽', vars: {name: '支線的名字'}, short: '支線完成、可以回報時，先問的一句。', when: '支線完成、可以回報時，先問的一句。 有好幾句就隨機說一句。' },
+  { group: '報告任務（通訊員）', who: REPORTERS, key: 'askSideNew', label: '問：聽新的支線', sub: '❓ 先問要不要聽', vars: {name: '支線的名字'}, short: '有新的支線指令時，先問的一句。', when: '有新的支線指令時，先問的一句。 有好幾句就隨機說一句。' },
+  { group: '報告任務（通訊員）', who: REPORTERS, key: 'anyBounty', label: 'BOSS 特別獎金（共用）', sub: '📄 沒寫專屬台詞時說的', vars: {name: 'BOSS 的名字', reward: '獎勵內容（經費、碎片…）'}, short: '某隻 BOSS 的「特別獎金」格子沒填時，改說這句。', when: '某隻 BOSS 的「特別獎金」格子沒填時，改說這句。 有好幾句就隨機說一句。' },
+  { group: '報告任務（通訊員）', who: REPORTERS, key: 'anyZone', label: '區域控制獎勵（共用）', sub: '📄 沒寫專屬台詞時說的', vars: {name: '區域的名字', reward: '獎勵內容（經費、碎片…）'}, short: '某一區的「控制獎勵」格子沒填時，改說這句。', when: '某一區的「控制獎勵」格子沒填時，改說這句。 有好幾句就隨機說一句。' },
+  { group: '報告任務（通訊員）', who: REPORTERS, key: 'anyZoneAll', label: '最後一區的過關獎勵（共用）', sub: '📄 沒寫專屬台詞時說的', vars: {name: '最後一區的名字', reward: '獎勵內容（經費、碎片…）'}, short: '「台北車站大廳過關獎勵」格子沒填時，改說這句。', when: '「台北車站大廳過關獎勵」格子沒填時，改說這句。 有好幾句就隨機說一句。' },
+  { group: '報告任務（通訊員）', who: REPORTERS, key: 'anySideDone', label: '支線完成（共用）', sub: '📄 沒寫專屬台詞時說的', vars: {name: '支線的名字', reward: '獎勵內容（經費、碎片…）'}, short: '那條支線在獎勵編輯器沒寫完成台詞時，改說這句。', when: '那條支線在獎勵編輯器沒寫完成台詞時，改說這句。 有好幾句就隨機說一句。' },
+  { group: '報告任務（通訊員）', who: REPORTERS, key: 'anySideNew', label: '新的支線（共用）', sub: '📄 沒寫專屬台詞時說的', vars: {name: '支線的名字', goal: '目標', count: '目標數量'}, short: '那條支線在獎勵編輯器沒寫派發台詞時，改說這句。', when: '那條支線在獎勵編輯器沒寫派發台詞時，改說這句。 有好幾句就隨機說一句。' },
   { group: '報告任務（通訊員）', key: 'endingReturn', label: '結局：回到應變中心', ordered: true,
     when: '打倒最終 BOSS、搭列車逃出台北車站大廳、看完工作人員名單後回到應變中心，他會走過來<b>依序</b>說完這幾句（每次看完結局都會說，排在獎金報告前面）。說完後跳出「全部地圖控制成功」成就和感謝視窗（js/final-ending.js）。' },
   // 結局：最終 BOSS 後搭上紅色列車，在車廂裡跑工作人員名單（js/final-ending.js）
   { group: '結局（最後的列車）', key: 'escapeTrain', label: '崩塌時在列車裡等溫特', when: '打倒最終 BOSS、大廳崩塌時，他（有出勤的隊員）自己逃進列車車廂後，會<b>隨機</b>在頭上冒泡泡說一句（催溫特快上車）。還在路上跑的時候不說話。沒填就不說話。' },
   { group: '結局（最後的列車）', key: 'endingTrain', label: '列車車廂裡的閒聊', when: '打倒最終 BOSS、搭上列車後的結局車廂：跑工作人員名單時，他（有出勤的隊員）會<b>隨機</b>在頭上冒泡泡說一句；溫特走到他旁邊按 Space 也會說一句。沒填就不說話。' },
+  // 慶功宴（js/party.js）
+  { group: '慶功宴', who: ['eldrin'], key: 'partyAsk', label: '問要不要辦', sub: '🎤 主持慶功宴', short: '在作戰桌旁選「🎉 慶功宴」時，問溫特要不要辦。', when: '在作戰桌旁選「🎉 慶功宴」時，問溫特要不要辦。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: ['eldrin'], key: 'partyFundAsk', label: '提醒有士氣補助', sub: '🎤 主持慶功宴', short: '接在「問要不要辦」後面的一句（測試模式不說）。', when: '接在「問要不要辦」後面的一句（測試模式不說）。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: ['eldrin'], key: 'partyYes', label: '決定要辦', sub: '🎤 主持慶功宴', short: '選「辦慶功宴」之後說，說完就去餐廳。', when: '選「辦慶功宴」之後說，說完就去餐廳。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: ['eldrin'], key: 'partyNo', label: '決定不辦', sub: '🎤 主持慶功宴', short: '選「不辦」之後說。', when: '選「不辦」之後說。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: ['eldrin'], key: 'partyReady', label: '開始前的說明', sub: '🎤 主持慶功宴', short: '到餐廳後、按「開始！」之前的說明。', when: '到餐廳後、按「開始！」之前的說明。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: ['eldrin'], key: 'partyEnd', label: '結束（結算畫面）', sub: '🎤 主持慶功宴', short: '結算畫面最上面的一句。拿到補助時多說的話在 🏅 獎勵編輯器「慶功宴士氣補助」改。', when: '結算畫面最上面的一句。拿到補助時多說的話在 🏅 獎勵編輯器「慶功宴士氣補助」改。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: ['eldrin'], key: 'partyNoFund', label: '沒有補助', sub: '🎤 主持慶功宴', short: '大家不太開心、補助是 $0 時，結算多說的一句。', when: '大家不太開心、補助是 $0 時，結算多說的一句。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: ['eldrin'], key: 'partyEarlyNoFund', label: '提早結束、沒有補助', sub: '🎤 主持慶功宴', short: '按「提早結束」散場時，結算多說的一句。', when: '按「提早結束」散場時，結算多說的一句。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: ['noah'], key: 'partyHelp', label: '起身幫忙端餐', sub: '🎤 主持慶功宴', short: '艾德林忙不過來、諾亞起身幫忙端餐時說。', when: '艾德林忙不過來、諾亞起身幫忙端餐時說。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: PARTY_GUESTS, key: 'partyOrder', label: '點餐', sub: '🍽️ 點餐和吃飯', vars: {dish: '菜名'}, short: '溫特來點餐時說。', when: '溫特來點餐時說。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: PARTY_GUESTS, key: 'partyWaitOrder', label: '等太久：還沒人來點餐', sub: '🍽️ 點餐和吃飯', short: '等人來點餐等太久時抱怨。', when: '等人來點餐等太久時抱怨。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: PARTY_GUESTS, key: 'partyWaitFood', label: '等太久：餐還沒來', sub: '🍽️ 點餐和吃飯', short: '點完餐等太久時抱怨。', when: '點完餐等太久時抱怨。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: PARTY_GUESTS, key: 'partyThanks', label: '餐送到了', sub: '🍽️ 點餐和吃飯', short: '送對餐點時道謝。', when: '送對餐點時道謝。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: ['red'], key: 'partyBurnt', label: '吃到烤焦的菜', sub: '🍽️ 點餐和吃飯', short: '收到烤焦的菜時說（只有雷德連烤焦的也吃，其他人會跳「裝錯了」）。', when: '收到烤焦的菜時說（只有雷德連烤焦的也吃，其他人會跳「裝錯了」）。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: PARTY_GUESTS, key: 'partyAgainTray', label: '追加：第二盤', sub: '🍽️ 點餐和吃飯', short: '吃完想再吃一盤時說。', when: '吃完想再吃一盤時說。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: PARTY_GUESTS, key: 'partyAgainSweet', label: '追加：甜點', sub: '🍽️ 點餐和吃飯', vars: {dish: '甜點的名字'}, short: '吃完想吃甜點時說。', when: '吃完想吃甜點時說。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: PARTY_GUESTS, key: 'partyAgainSoup', label: '追加：湯', sub: '🍽️ 點餐和吃飯', short: '吃完想喝湯時說。', when: '吃完想喝湯時說。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: ['avaren'], key: 'partyRefuse', label: '拒絕不是艾德林拿來的餐', sub: '🍽️ 點餐和吃飯', short: '不是艾德林送來的餐，阿瓦倫都不收，會說這句。', when: '不是艾德林送來的餐，阿瓦倫都不收，會說這句。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: ['taana'], key: 'partyWontEat', label: '絕對不吃的菜', sub: '🍽️ 點餐和吃飯', vars: {dish: '菜名'}, short: '餐盤裡有絕對不吃的菜（三色豆）時拒絕。', when: '餐盤裡有絕對不吃的菜（三色豆）時拒絕。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: ['chris'], key: 'partySneakGo', label: '起身去偷吃', sub: '🧀 偷吃', short: '離開座位、走去開冰箱時說。', when: '離開座位、走去開冰箱時說。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: ['chris'], key: 'partySneakEat', label: '正在偷吃', sub: '🧀 偷吃', short: '站在冰箱前開始偷吃時說。', when: '站在冰箱前開始偷吃時說。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: ['chris'], key: 'partySneakDone', label: '偷吃完了', sub: '🧀 偷吃', short: '沒人阻止、偷吃完時說。', when: '沒人阻止、偷吃完時說。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: ['chris'], key: 'partySneakReply', label: '被阻止後的回話', sub: '🧀 偷吃', short: '被溫特阻止之後回的話。', when: '被溫特阻止之後回的話。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: ['winter'], key: 'partyStop', label: '阻止克莉思偷吃', sub: '🧀 偷吃', short: '走到偷吃的克莉思旁邊按互動鍵時說。', when: '走到偷吃的克莉思旁邊按互動鍵時說。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: PARTY_ALL, key: 'partyHigh', label: '評語：很滿意', sub: '💬 結算的評語', short: '結算按「看評語」、滿意程度 75 以上。', when: '結算按「看評語」、滿意程度 75 以上。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: PARTY_ALL, key: 'partyMid', label: '評語：普通', sub: '💬 結算的評語', short: '結算按「看評語」、滿意程度 45～74。', when: '結算按「看評語」、滿意程度 45～74。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: PARTY_ALL, key: 'partyLow', label: '評語：不太滿意', sub: '💬 結算的評語', short: '結算按「看評語」、滿意程度不到 45。', when: '結算按「看評語」、滿意程度不到 45。 有好幾句就隨機說一句。' },
+  // 新手教學（新手區戰鬥地圖，js/tutorial.js）：who＝這一格是誰說的，只有那個人會有
+  { group: '新手教學', who: 'winter', key: 'tutBoom', label: '開場：聽到爆炸聲', ordered: true, when: '第一次進新手區，遠處傳來爆炸聲、畫面搖晃後，溫特說的話。<b>依序</b>說完（只說一次）。沒填就跳過。' },
+  { group: '新手教學', who: 'eldrin', key: 'tutRadio', label: '開場：無線電響了', ordered: true, when: '爆炸後無線電接起來時，提醒溫特。<b>依序</b>說完（只說一次）。沒填就跳過。' },
+  { group: '新手教學', who: 'theonie', key: 'tutRescue', label: '開場：無線電求救', ordered: true, when: '希奧妮從無線電求救（名字後面會加「（無線電）」）。<b>依序</b>說完（只說一次）。沒填就跳過。' },
+  { group: '新手教學', who: 'eldrin', key: 'tutGo', label: '開場：出發救人', ordered: true, when: '無線電掛斷後，回應並催溫特出發。<b>依序</b>說完（只說一次）。沒填就跳過。' },
+  { group: '新手教學', who: 'eldrin', key: 'tut_intro', label: '出發前準備', ordered: true, when: '開場演完、選了「看教學」之後的第一段提示。<b>依序</b>說完（只說一次）。沒填就跳過。' },
+  { group: '新手教學', who: 'eldrin', key: 'tut_wave', label: '史萊姆突襲', ordered: true, when: '路障北邊冒出史萊姆時提醒，順便教移動和開槍。<b>依序</b>說完（只說一次）。沒填就跳過。' },
+  { group: '新手教學', who: 'eldrin', key: 'tut_supply', label: '物資箱', ordered: true, when: '第一次走到物資箱旁邊。<b>依序</b>說完（只說一次）。沒填就跳過。' },
+  { group: '新手教學', who: 'eldrin', key: 'tut_armor', label: '裝備箱', ordered: true, when: '第一次走到裝備箱旁邊。<b>依序</b>說完（只說一次）。沒填就跳過。' },
+  { group: '新手教學', who: 'eldrin', key: 'tut_refill', label: '彈藥箱', ordered: true, when: '第一次走到彈藥箱旁邊。<b>依序</b>說完（只說一次）。沒填就跳過。' },
+  { group: '新手教學', who: 'eldrin', key: 'tut_hp', label: '溫特受傷', ordered: true, when: '溫特 HP 偏低、沒有隊員受傷時，教他用急救包。<b>依序</b>說完（只說一次）。沒填就跳過。' },
+  { group: '新手教學', who: 'eldrin', key: 'tut_aid', label: '隊員受傷', ordered: true, name: '那位隊員', when: '隊員 HP 偏低時，帶溫特走過去用急救包。<b>依序</b>說完（只說一次）。沒填就跳過。' },
+  { group: '新手教學', who: 'eldrin', key: 'tut_almond', label: '杏仁水', ordered: true, when: '第一次疏導完、SP 有少時，教他喝杏仁水。<b>依序</b>說完（只說一次）。沒填就跳過。' },
+  { group: '新手教學', who: 'eldrin', key: 'tut_spLow', label: 'SP 偏低（有杏仁水）', ordered: true, when: '溫特 SP 偏低、身上有杏仁水。<b>依序</b>說完（只說一次）。沒填就跳過。' },
+  { group: '新手教學', who: 'eldrin', key: 'tut_spLowNone', label: 'SP 偏低（沒有杏仁水）', ordered: true, when: '溫特 SP 偏低、身上沒有杏仁水。<b>依序</b>說完（只說一次）。沒填就跳過。' },
+  { group: '新手教學', who: 'eldrin', key: 'tut_dark', label: '站在暗處', ordered: true, when: '溫特在暗處站一下時，教他用照明彈。<b>依序</b>說完（只說一次）。沒填就跳過。' },
+  { group: '新手教學', who: 'eldrin', key: 'tut_light', label: '蓋探照燈', ordered: true, when: '照明彈教完後，教他蓋探照燈。<b>依序</b>說完（只說一次）。沒填就跳過。' },
+  { group: '新手教學', who: 'eldrin', key: 'tut_enemy', label: '看到怪物', ordered: true, when: '第一次看到怪物，教他指派隊員巡邏。<b>依序</b>說完（只說一次）。沒填就跳過。' },
+  { group: '新手教學', who: 'eldrin', key: 'tut_taint', label: '隊員汙染升高', ordered: true, name: '那位隊員', when: '隊員汙染升高時，教他疏導。<b>依序</b>說完（只說一次）。沒填就跳過。' },
+  { group: '新手教學', who: 'eldrin', key: 'tut_core', label: '異質核心', ordered: true, when: '第一次看到異質核心。<b>依序</b>說完（只說一次）。沒填就跳過。' },
+  { group: '新手教學', who: 'eldrin', key: 'tut_exit', label: '出口', ordered: true, when: '走到出口附近。<b>依序</b>說完（只說一次）。沒填就跳過。' },
+  { group: '新手教學', who: 'eldrin', key: 'tut_key', label: '拿到異質鑰匙', ordered: true, when: '打破核心、拿到異質鑰匙後（跳過教學也會說）。<b>依序</b>說完（只說一次）。沒填就跳過。' },
   { group: '保留（遊戲不會用）', key: 'reserve', label: '保留台詞', when: '先收起來的台詞，<b>遊戲不會說</b>。之後要用時，複製到上面的情境就好（例如角色搬到別的地方時）。' },
 ];
 // 每一組的小圖示（右邊最上面的跳轉按鈕、分組標題用）
 const GROUP_ICON = { '找他說話': '💬', '日常（基地裡）': '🏠', '送禮與委託': '🎁', '戰鬥中': '⚔️', '戰鬥中・被怪物攻擊': '🩹', '汙染與暴走': '☣️',
-  '玩家自己說的話': '🙋', '報告任務（通訊員）': '📋', '結局（最後的列車）': '🚇', '保留（遊戲不會用）': '📦', '狂戰士人格（高汙染時性格大變）': '🔥' };
+  '玩家自己說的話': '🙋', '報告任務（通訊員）': '📋', '結局（最後的列車）': '🚇', '新手教學': '🎓', '慶功宴': '🎉', '保留（遊戲不會用）': '📦', '狂戰士人格（高汙染時性格大變）': '🔥' };
 // ---- 右邊的分頁：一次只顯示一組情境（分頁只是畫面怎麼排，不影響存檔內容） ----
 // groups＝這個分頁放哪些 SITUATIONS 的 group；rage＝狂戰士人格那一頁
 const TABS = [
@@ -116,14 +189,18 @@ const TABS = [
   { id: 'rage', icon: '🔥', name: '狂戰士', rage: true },
   { id: 'player', icon: '🙋', name: '自己說的話', groups: ['玩家自己說的話'], intro: '溫特（玩家）自己碰到狀況時說的話。艾德林帶隊時先用艾德林自己填的，沒填才用溫特的。' },
   { id: 'report', icon: '📋', name: '通訊員報告', groups: ['報告任務（通訊員）'], intro: '回到應變中心時，通訊員走過來依序報告的內容。' },
+  { id: 'party', icon: '🎉', name: '慶功宴', groups: ['慶功宴'], intro: '辦慶功宴（食堂出餐小遊戲）時說的話。' },
+  { id: 'tutorial', icon: '🎓', name: '新手教學', groups: ['新手教學'], intro: '新手區的開場和教學時說的話。動畫卡片上的操作說明（例如「按 C 疏導」）不是角色說的，在 js/tutorial.js 的 TUTORIAL.cards。' },
   { id: 'ending', icon: '🚇', name: '結局', groups: ['結局（最後的列車）'], intro: '打倒最終 BOSS 後，在最後的列車上說的話。' },
   { id: 'reserve', icon: '📦', name: '保留', groups: ['保留（遊戲不會用）'], intro: '先收起來的台詞，遊戲不會說。要用的時候複製到其他格子。' },
 ];
 // 分頁裡再分小段（沒寫的放在最前面、不加小標題）
 function subOf(s) {
   const k = s.key;
+  if (s.sub) return s.sub;
+  if (s.skill) return '🧰 嚮導專用';
   if (['lowSp', 'askFirstAid', 'askAlmond', 'askThanks', 'grabBag'].includes(k)) return '🧰 嚮導專用';
-  if (['drown', 'poolFall', 'poolStruggle'].includes(k)) return '🌊 掉進水裡';
+  if (['drown', 'poolFall', 'poolStruggle', 'wantRing'].includes(k)) return '🌊 掉進水裡';
   if (k.startsWith('gift')) return '🎁 收到禮物';
   if (k.startsWith('request')) return '🍙 今日想吃委託';
   if (k.startsWith('brief_')) return '📋 任務簡報';
@@ -145,6 +222,7 @@ const SHORT = {
   battle: '出勤時頭上偶爾冒一句。', lowSp: '嚮導 SP 太低、頭暈時說。', askFirstAid: '急救包用完，跑來跟部隊長要。', askAlmond: '杏仁水用完，跑來跟部隊長要。',
   askThanks: '部隊長給了補給時道謝。', grabBag: '只有克莉思會用：直接從部隊長背包拿東西。', ultimate: '放大招的那一刻喊的話。',
   bitten: '在黑暗中被 Smiler 咬到時。', fogThick: '森林的霧變濃時。', guard: '衝過去保護部隊長時。',
+  wantRing: '沒有游泳圈、只能留在池邊看時說。',
   drown: '在深水區溺水時，每隔幾秒喊一句。', poolFall: '太靠近水邊、失足掉進水池的那一刻。', poolStruggle: '被魚頭王的水柱噴進深水的那一刻。',
   hurt: '被怪物打到時偶爾說一句。', lowHp: '血量掉到 3 成以下時。', down: '血量歸零、倒下的那一刻。', swallowed: '被虱目魚小子吞掉時。',
   rooted: '被絲瓜小姐的藤蔓纏住時。', slammed: '被葫蘆猴壓到時。', rammed: '被鳥頭人撞飛時。', vineGrab: '被森林藤蔓抓走時。', vineLand: '被藤蔓丟下來、摔在地上時。',
@@ -158,6 +236,9 @@ const SHORT = {
 };
 function shortOf(s) {
   if (SHORT[s.key]) return SHORT[s.key];
+  if (s.short) return s.short;
+  if (s.skill) return '戰鬥中自動發動這一招時，頭上喊的話。';
+  if (s.who) return s.when.replace(/<b>依序<\/b>.*$/, '');
   if (s.key.startsWith('brief_')) return '任務開放後回基地，依序報告這個任務（只報告一次）。';
   if (s.key.startsWith('bounty_')) return '打倒這隻 BOSS 後回基地，報告特別獎金。';
   if (s.key.startsWith('zoneReward_')) return '徹底控制這一區後回基地，報告控制獎勵。';
@@ -177,7 +258,7 @@ const RAGE_FIELDS = [
 ];
 // 可以收禮的角色（data/gifts.js 的 GIFT_PREFS）都有「送禮與委託」這幾格
 // 被怪物攻擊時的台詞（js/mate-hurt-talk.js）：出勤隊員都有這幾格
-const MATE_HURT_SITUATIONS = ['hurt', 'lowHp', 'down', 'swallowed', 'rooted', 'slammed', 'rammed', 'vineGrab', 'vineLand', 'confusedAttack', 'confusedHit', 'drown', 'poolFall', 'poolStruggle'];   // drown：池核溺水（js/pool-tide.js）；poolFall：失足掉進深水、poolStruggle：被噴進深水（js/pool-fall.js）
+const MATE_HURT_SITUATIONS = ['hurt', 'lowHp', 'down', 'swallowed', 'rooted', 'slammed', 'rammed', 'vineGrab', 'vineLand', 'confusedAttack', 'confusedHit', 'drown', 'poolFall', 'poolStruggle', 'wantRing'];   // drown：池核溺水（js/pool-tide.js）；poolFall：失足掉進深水、poolStruggle：被噴進深水（js/pool-fall.js）
 const GIFT_SITUATIONS = ['giftLove', 'giftLike', 'giftNormal', 'giftDislike', 'giftCostume', 'giftAfter', 'giftRefuse', 'requestAsk', 'requestKey', 'requestReward'];
 const SOOTHERS = { winter: '溫特', eldrin: '艾德林', chris: '克莉思' };
 const KIND_LABEL = { sentinel: '哨兵', guide: '嚮導', support: '非戰鬥人員', player: '玩家' };
@@ -194,7 +275,7 @@ try {
 if (usingDraft && typeof DIALOGUES !== 'undefined') {
   for (const [id, entry] of Object.entries(DIALOGUES.characters || {})) {
     if (!draft.characters[id]) continue;
-    for (const [key, lines] of Object.entries(entry)) if ((key.startsWith('brief_') || key.startsWith('bounty_') || key.startsWith('zoneReward_') || ['lowSp', 'askFirstAid', 'askAlmond', 'askThanks', 'grabBag', 'endingTrain', 'escapeTrain', 'endingReturn'].includes(key) || GIFT_SITUATIONS.includes(key) || MATE_HURT_SITUATIONS.includes(key) || PLAYER_SITUATIONS.includes(key)) && !(key in draft.characters[id])) draft.characters[id][key] = clone(lines);
+    for (const [key, lines] of Object.entries(entry)) if ((key.startsWith('brief_') || key.startsWith('bounty_') || key.startsWith('zoneReward_') || key.startsWith('skill_') || key.startsWith('tut') || key.startsWith('party') || /^(ask|any)[A-Z]/.test(key) || ['lowSp', 'askFirstAid', 'askAlmond', 'askThanks', 'grabBag', 'endingTrain', 'escapeTrain', 'endingReturn'].includes(key) || GIFT_SITUATIONS.includes(key) || MATE_HURT_SITUATIONS.includes(key) || PLAYER_SITUATIONS.includes(key)) && !(key in draft.characters[id])) draft.characters[id][key] = clone(lines);
   }
 }
 // 通訊員還沒有某個任務的報告格時，補一個空的，編輯器才會顯示（data/missions.js 的 MISSION_BASE.briefer）
@@ -228,7 +309,7 @@ if (typeof CHARACTERS !== 'undefined') {   // 原本有的照原本的順序（�
 // 補上的格子沒寫台詞的話，匯出時會拿掉（autoAdded），檔案不會多一堆空資料。
 const COMBAT_SITUATIONS = {
   sentinel: ['battle', 'ultimate', 'bitten', ...MATE_HURT_SITUATIONS, 'friendlyHit', 'taintWarn', 'berserk', 'relief', 'soothed'],
-  guide: ['battle', 'bitten', ...MATE_HURT_SITUATIONS, 'friendlyHit', 'lowSp', 'askFirstAid', 'askAlmond', 'askThanks'],
+  guide: ['battle', 'bitten', ...MATE_HURT_SITUATIONS, 'friendlyHit', 'lowSp', 'askFirstAid', 'askAlmond', 'askThanks', 'skill_a-1', 'skill_b-1', 'skill_ult'],
 };
 const NO_ULTIMATE = ['tino'];   // 沒有大招的哨兵（大招數值在 data/characters.js 的 combat.ultimate），不補「放大招時喊的話」
 const autoAdded = new Set();
@@ -288,6 +369,13 @@ if (typeof CHARACTERS !== 'undefined') for (const [id, c] of Object.entries(CHAR
     if (!(k in entry)) entry[k] = inFile[k] ? clone(inFile[k]) : [];   // 暫存是舊的：用正式檔案裡的台詞
     if (!(k in inFile) && Array.isArray(entry[k]) && !entry[k].length) autoAdded.add(id + '.' + k);
   }
+}
+// 新手教學、慶功宴、通訊員的問話：只有台詞表上寫的人（SITUATIONS 的 who，一個或好幾個）有這幾格
+for (const s of SITUATIONS) for (const id of s.who ? [].concat(s.who) : []) {
+  const entry = draft.characters[id]; if (!entry) continue;
+  const inFile = (typeof DIALOGUES !== 'undefined' && DIALOGUES.characters && DIALOGUES.characters[id]) || {};
+  if (!(s.key in entry)) entry[s.key] = inFile[s.key] ? clone(inFile[s.key]) : [];   // 暫存是舊的：用正式檔案裡的台詞
+  if (!(s.key in inFile) && Array.isArray(entry[s.key]) && !entry[s.key].length) autoAdded.add(id + '.' + s.key);
 }
 // 自動補上、沒動過的格子拿掉（匯出、存暫存都用）：空的情境格子、完全沒動過的狂戰士人格
 function stripAuto(d) {
@@ -489,6 +577,13 @@ let view = { tab: 'talk', blankOnly: false };
 try { view = Object.assign(view, JSON.parse(localStorage.getItem(VIEW_KEY) || '{}')); } catch (_) {}
 const saveView = () => { try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)); } catch (_) {} };
 
+// 嚮導技能那幾格：標題顯示這個角色的技能名稱（讀技能資料，跟遊戲一樣：編輯器存過的優先）
+const situationLabel = s => {
+  if (!s.skill) return s.label;
+  const saved = ((SQUAD_SKILLS.members || {})[selected] || {})[s.skill], def = (GUIDE_SKILL_TEXTS[selected] || {})[s.skill];
+  const name = (saved || def || {}).name;
+  return name ? '發動「' + name + '」時喊的話' : s.label;
+};
 // 一格情境：標題、句數、可以用的代號、短說明、詳細說明、台詞
 function renderSituation(parent, entry, s, q, prefix = '') {
   const lines = allLines(entry[s.key]);
@@ -500,16 +595,18 @@ function renderSituation(parent, entry, s, q, prefix = '') {
   if (s.ordered) chips.push('依序說完');
   if (s.name) chips.push('可用 {name}');
   if (s.item) chips.push('可用 {item}');
+  if (s.vars) chips.push('可用 ' + Object.keys(s.vars).map(k => '{' + k + '}').join(' '));
   if (/^(bounty_|zoneReward_)/.test(s.key)) chips.push('可用 {money} {crystals}');
   if (s.key === 'brief_sealed') chips.push('可用 {from} {area}');
   const head = document.createElement('div'); head.className = 'sit-head';
-  head.innerHTML = '<h3>' + esc(prefix + s.label) + '</h3><span class="count' + (lines.length ? '' : ' none') + '">' + (lines.length ? lines.length + ' 句' : '未填') + '</span>' +
+  head.innerHTML = '<h3>' + esc(prefix + situationLabel(s)) + '</h3><span class="count' + (lines.length ? '' : ' none') + '">' + (lines.length ? lines.length + ' 句' : '未填') + '</span>' +
     chips.map(c => '<span class="hint-chip">' + esc(c) + '</span>').join('');
   box.appendChild(head);
   const menu = boxMenu(head);
   // 詳細說明：原本的完整說明，加上代號的意思
   let when = s.when;
   if (s.name) when += ' <code>{name}</code> 會換成' + (typeof s.name === 'string' ? s.name : '攻擊他的人') + '的名字。';   // name 寫文字＝{name} 代表誰
+  for (const [k, v] of Object.entries(s.vars || {})) when += ' <code>{' + k + '}</code> 會換成' + v + '。';
   if (s.item) when += ' <code>{item}</code> 會換成東西的名稱。';
   if (s.ordered) when += ' 用每句右邊的 ↑↓ 調整順序。';
   const short = shortOf(s);

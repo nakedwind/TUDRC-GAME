@@ -33,7 +33,6 @@ const SWIM_RING = {
   split: .5,           // 救生圈圖上半部＝後半圈（畫在人後面）、下半部＝前半圈（畫在人前面）
   allyDelay: [.6, .8], // 溫特下水後，隊員隔幾秒拿救生圈下水（每個隊員之間也隔這麼久）
   allyWantSecs: .5,    // 隊員多久以內「想走進深水區」才算（js/sentry.js 的 moveSentryWithPath 記下來）
-  wantText: '我也想要游泳圈……',   // 沒有游泳圈的隊員在池邊冒的泡泡
   wantSecs: 2.5,       // 泡泡停多久（秒）
   wantGap: 7,          // 同一個隊員多久才再冒一次（秒）
   pickReach: 28,       // 隊員走到離地上的游泳圈多近就撿起來（點）
@@ -334,8 +333,9 @@ function swimRingAllyBoard(t, spot, clearPath = false) {
 // 沒有游泳圈的隊員走到池邊：頭上冒「想要游泳圈」的泡泡（隔 wantGap 秒才再冒，正在說別的話就不打斷）
 function swimRingWantBubble(t, now) {
   if (t.say || now < (t.ringWantAt || 0)) return;
-  t.say = { text: SWIM_RING.wantText, life: SWIM_RING.wantSecs };
   t.ringWantAt = now + SWIM_RING.wantGap * 1000;
+  const line = pickDialogueLine(t.type, 'wantRing');   // 對話編輯器「沒有游泳圈，只能在池邊看」；沒填就不說
+  if (line) t.say = { text: line, life: SWIM_RING.wantSecs };
 }
 
 // ---- 地上的游泳圈：離它最近、還沒有游泳圈的隊員去撿（js/sentry.js 的 updateSentryMain 呼叫；回傳 true＝這一幀在走去撿）----
