@@ -22,6 +22,11 @@ function mapSeats() {
     const x0 = s.c * CELL + (s.ox || 0), y0 = s.r * CELL + (s.oy || 0);
     const w = mapTileW(t) * CELL, h = mapTileH(t) * CELL;
     const extra = (typeof CHAIR_EXTRA_SEATS !== 'undefined' && CHAIR_EXTRA_SEATS[s.id]) || [];
+    // 靠近的判定範圍：只算椅子擋路的那幾格（圖片上半截的椅背、留白不算，站在椅子後面一格才不會跳「坐」）；不擋路的床用整張圖
+    const tw = mapStampW(s, t), th = mapStampH(s, t);   // 椅子翻面、轉向時擋路格跟著翻（跟 js/maploader.js 的 addChairSolid 一樣）
+    const solid = mapStampCells(cfg.solid, mapTileW(t), mapTileH(t), mapStampTurn(s)).map(([a, b]) => [s.fx ? tw - 1 - a : a, s.fy ? th - 1 - b : b]), cs = solid.map(q => q[0]), rs = solid.map(q => q[1]);
+    const near = solid.length ? { x0: x0 + Math.min(...cs) * CELL, x1: x0 + (Math.max(...cs) + 1) * CELL, y0: y0 + Math.min(...rs) * CELL, y1: y0 + (Math.max(...rs) + 1) * CELL }
+      : { x0, x1: x0 + w, y0, y1: y0 + h };
     const spots = [cfg.seat, ...extra.map(e => ({ ...cfg.seat, ...e }))], multi = spots.length > 1;   // 長椅：一張坐好幾個人
     for (const spot of spots) {
     let dir = spot.dir || 'front';
@@ -32,7 +37,7 @@ function mapSeats() {
       floor: stampDrawFloor(s),   // 椅子在幾樓：照那張圖的樓層（js/maploader.js）
       x: x0 + (s.fx ? w - spot.x : spot.x),
       y: sy,
-      top: multi ? sy - 50 : y0, dir, x0, y0, w, h, multi,
+      top: multi ? sy - 50 : y0, dir, x0, y0, w, h, near, multi,
       rotation: (Number(cfg.seat.rotation) || 0) * (s.fx ? -1 : 1),   // 床左右翻轉：躺的方向也跟著翻
       prompt: /bed|床/i.test(s.id) ? '躺' : '坐',
       bed: /bed|床/i.test(s.id),
@@ -56,12 +61,12 @@ function mapSeats() {
 }
 function seatNearPlayer() {
   const p = G.player; if (!p) return null;
-  let best = null, bd = SIT.radius, bSeat = Infinity;
+  let best = null, bd = SIT.reach, bSeat = Infinity;
   for (const s of mapSeats()) {
     if (seatTaken(s, G.player)) continue;   // NPC 坐著的位子
-    // 大床中央可能被碰撞格包住；互動距離要從家具外緣算，不能只量床中央。
-    const dx = Math.max(s.x0 - p.x, 0, p.x - (s.x0 + s.w));
-    const dy = Math.max(s.y0 - p.y, 0, p.y - (s.y0 + s.h));
+    // 大床中央可能被碰撞格包住；互動距離要從擋路範圍的外緣算，不能只量床中央。
+    const dx = Math.max(s.near.x0 - p.x, 0, p.x - s.near.x1);
+    const dy = Math.max(s.near.y0 - p.y, 0, p.y - s.near.y1);
     const d = Math.hypot(dx, dy), seatD = Math.hypot(s.x - p.x, s.y - p.y);
     if (d < bd || (d === bd && seatD < bSeat)) { bd = d; bSeat = seatD; best = s; }   // 長椅：同一張椅子外緣一樣近，挑離自己最近的位子
   }
