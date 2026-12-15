@@ -552,10 +552,23 @@ function poolSurgeCellSortY() {
   }
   return out;
 }
+// 水池裡的擋路格（例如水裡的彈藥箱、發電機壓著的格子）：是深水、但不能走。這種格子要照樣畫水，不然水浪會缺一塊方洞。
+// 怎麼分辨它和「池邊的牆面」：往左或往右一路經過擋路的深水格，會碰到能游過去的深水＝在水池裡；碰不到＝是牆面，不畫水
+// 只管畫不畫，水會流到哪、推到誰不看這個
+function poolSurgeWetBlock(c, r) {
+  const deep = deepWaterCells();
+  if (!deep.has(c + ',' + r)) return false;
+  for (const dir of [-1, 1]) {
+    let x = c + dir;
+    while (deep.has(x + ',' + r) && isWall(x, r)) x += dir;
+    if (deep.has(x + ',' + r)) return true;
+  }
+  return false;
+}
 // 溢出來的水（js/render.js 呼叫，放進畫面排序清單）
 // 層級：每一格切一塊。人物、怪物照腳的位置排，立著的物件照底部排 → 都畫在水的上面；
 //   地板、水池畫在最底層 → 水蓋在上面；標成地板、但跟人物一起排前後的圖（池畔平台）→ 見 poolSurgeCellSortY
-// 牆的格子不畫（水不會漫到牆上）
+// 牆的格子不畫（水不會漫到牆上）；水池裡的擋路格照畫，見 poolSurgeWetBlock
 // 這片水浪有沒有一部分在畫面裡（範圍＝水波經過、溢上岸的所有格子，第一次算好記在 s.bbox）
 function poolSurgeInView(s, v) {
   if (!s.bbox) {
@@ -575,7 +588,7 @@ function poolSurgeSortables(out) {
     const sh = poolSurgeSheet(s); if (!sh || !sh.cells.size) continue;
     const floorY = s.floorY || (s.floorY = poolSurgeCellSortY());   // 每次溢水算一次就好（地圖不會變）
     for (const k of sh.cells) {
-      const [c, r] = k.split(',').map(Number); if (!inGrid(c, r) || (isWall(c, r) && !poolSurgePass(c, r))) continue;   // 牆不畫水（懸崖石壁這種 poolSurgePass 的格子例外，照樣畫）
+      const [c, r] = k.split(',').map(Number); if (!inGrid(c, r) || (isWall(c, r) && !poolSurgePass(c, r) && !poolSurgeWetBlock(c, r))) continue;   // 牆不畫水（懸崖石壁這種 poolSurgePass 的格子、水池裡的擋路格例外，照樣畫）
       const x = OX + c * CELL, y = OY + r * CELL;
       if (v && (x + CELL < v.x0 || x > v.x1 || y + CELL < v.y0 || y > v.y1)) continue;   // 在畫面外
       out.push({ floor: 1, y: Math.max(y + W.sortDy, floorY.get(k) ?? -Infinity), draw: () => {

@@ -20,6 +20,7 @@ const GRAFFITI = {
   colors: { red: null, blue: '#3f7cff', black: '#1c1e22' },   // 可以選的顏色（順序＝選單排列）；null＝用原圖的紅色
   colorNames: { red: '紅', blue: '藍', black: '黑' },
   scale: 1.5,          // 畫在地圖上放大幾倍（素材很小）
+  wallSlack: 10,       // 隔壁那塊牆的前後位置差幾像素以內，算同一面牆（塗鴉畫在接縫上才不會被切掉一半）
   reach: 2.5,          // 離溫特幾格內才畫得到
   eraseReach: 1.8,     // 離塗鴉幾格內可以擦
   eraseTime: 1,        // 擦掉要站著幾秒
@@ -133,17 +134,34 @@ function graffitiLists() {
     if (!onOcc.has(it)) onOcc.set(it, []);
     onOcc.get(it).push(g);
   }
-  return (graffitiCache = { map: MAP, ground, onOcc });
+  return (graffitiCache = { map: MAP, ground, onOcc, sortY: new Map() });   // sortY：每個塗鴉排在哪裡（graffitiSortY）
 }
 // render.js：地板塗鴉畫在地面層之後、角色之前
 // 地板塗鴉在幾樓：畫的時候記下的（舊的沒記：那格只有 2 樓＝2）
 const graffitiFloor = g => g.floor || (hasFloors ? spawnFloorAt(...cellAt(g.x, g.y)) : 1);
 function drawGraffitiGround(ctx) { for (const g of graffitiLists().ground) if (!fxSkip(graffitiFloor(g))) drawGraffitiMark(ctx, g); }
+// 塗鴉要排在哪裡：一面牆是好幾塊圖拼起來的，塗鴉跨到隔壁那塊時，要等那幾塊都畫完再畫，不然會被隔壁蓋掉一半。
+// 「同一面牆」＝同一個圖層、同一樓，而且前後位置只差 GRAFFITI.wallSlack 像素以內；差更多的是前面的別的東西，照樣會擋住塗鴉。門不算（會打開）
+// 算一次就記在 graffitiCache 裡（換地圖、畫新的、擦掉時會重算），不用每一幀找
+function graffitiSortY(it, g) {
+  const cache = graffitiLists().sortY, old = cache.get(g); if (old !== undefined) return old;
+  const img = graffitiMarkImage(g); if (!img) return it.y;   // 圖還沒下載好：先照原本的，下一幀再算
+  const w = img.width * GRAFFITI.scale / 2, h = img.height * GRAFFITI.scale / 2;
+  let y = it.y;
+  for (const o of mapOccluders()) {
+    if (o.li !== it.li || o.floor !== it.floor || o.band !== it.band || o.y <= y || o.y - it.y > GRAFFITI.wallSlack) continue;
+    if (o.x0 >= g.x + w || o.x1 <= g.x - w || o.y0 >= g.y + h || o.y1 <= g.y - h) continue;   // 沒碰到塗鴉
+    if (o.kind === 'stamp' && isDoorStamp(o.stamp)) continue;
+    y = o.y;
+  }
+  cache.set(g, y);
+  return y;
+}
 // render.js：畫在物品上的塗鴉，緊接在那個物品之後畫（人走到物品後面時一起被擋住）
 function graffitiSortables(out) {
   for (const [it, list] of graffitiLists().onOcc) {
     if (it.kind === 'cell' && G.mapDestroyed.has(MAP_LAYER_ORDER[it.li] + ':' + it.c + ',' + it.r)) continue;
-    out.push({ floor: it.floor, band: it.band, y: it.y + .01, draw: () => { for (const g of list) drawGraffitiMark(ctx, g); } });   // 跟著那張圖的樓層、層
+    for (const g of list) out.push({ floor: it.floor, band: it.band, y: graffitiSortY(it, g) + .01, draw: () => drawGraffitiMark(ctx, g) });   // 跟著那張圖的樓層、層
   }
 }
 
