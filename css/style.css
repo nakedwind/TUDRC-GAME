@@ -1104,20 +1104,33 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 @keyframes boot-bird-bob { 0%, 100% { top: 6px; } 50% { top: 1px; } }
 #overlay button.ov-secondary:hover { color: #fff; border-color: rgba(143,211,255,.7); background: rgba(62,142,208,.15); }
 /* ===== 開始畫面＝遊戲封面（js/game.js 的 showTitleScreen 加上 title-screen；開頁面載入中 booting 也用同一張封面）=====
-   背景：images/遊戲封面/game-bg.png，左邊和下面疊一層淡淡的暗色，讓按鈕看得清楚
+   背景：會動的分層封面（images/遊戲封面/layers/，js/title-cover.js），左邊和下面疊一層淡淡的暗色，讓按鈕看得清楚
    LOGO 和按鈕的位置、大小、背景對準哪裡：data/title-cover.js（🎬 封面編輯器調），由 js/title-cover.js 寫成下面用到的 --tc-… 變數
    按鈕往上推的方法：#overlay 是直排、內容靠下，最後墊一塊 ::after，它的高度＝「按鈕離下面多遠」（flex-basis 的 % 是照框的高度算） */
 #overlay .title-logo { display: none; }
 #overlay.title-screen, #overlay.booting {
   background:
-    linear-gradient(90deg, rgba(4,6,10,calc(.6 * var(--tc-shade, 1))), rgba(4,6,10,0) 50%),
-    linear-gradient(0deg, rgba(4,6,10,calc(.7 * var(--tc-shade, 1))), rgba(4,6,10,0) 38%),
-    #05080c url(../images/遊戲封面/game-bg.png) var(--tc-bg-pos, 50% 50%) / cover no-repeat;
-  backdrop-filter: none; align-items: flex-start; justify-content: flex-end; padding: 0 0 0 var(--tc-btn-x, 5%);
+#05080c;   /* 圖在 .cov-stage（js/title-cover.js 疊的分層圖） */
+  backdrop-filter: none; overflow: hidden; align-items: flex-start; justify-content: flex-end; padding: 0 0 0 var(--tc-btn-x, 5%);
 }
 #overlay.title-screen::after, #overlay.booting::after { content: ''; flex: 0 0 var(--tc-btn-y, 6%); }
+/* 會動的封面（js/title-cover.js 的 titleCoverAttach 疊的圖）：
+   .cov-stage 鋪滿整個框、.cov-art 是 PSD 畫布大小（JS 每一幀算放大和位置）、.cov-layer 是每一層 */
+#overlay .cov-stage { display: none; }
+#overlay.title-screen .cov-stage, #overlay.booting .cov-stage { display: block; position: absolute; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; border-radius: inherit; }
+#overlay .cov-art { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+#overlay .cov-full, #overlay .cov-layer { position: absolute; left: 0; top: 0; }
+#overlay .cov-layer { will-change: transform; opacity: 0; }
+#overlay .cov-layer img { display: block; width: 100%; height: 100%; will-change: transform; }
+#overlay .cov-ready .cov-layer { opacity: 1; }   /* 分層圖全部下載好：換成會動的 */
+#overlay .cov-ready .cov-full { visibility: hidden; }
+/* 四邊的漸層（讓按鈕看得清楚）：上、下、左、右各自的範圍、濃度、顏色在 data/title-cover.js（shadeTop…／shadeBottom…／shadeLeft…／shadeRight…），
+   由 js/title-cover.js 組成一整串背景寫進 --tc-shade-bg */
+#overlay .cov-stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--tc-shade-bg, none); }
+/* LOGO、按鈕、載入中的字要蓋在圖上面 */
+#overlay.title-screen > button, #overlay.booting > .overlay-card { position: relative; z-index: 1; }
 #overlay.title-screen .title-logo, #overlay.booting .title-logo {
-  display: block; position: absolute; left: var(--tc-logo-x, 3%); top: var(--tc-logo-y, 4%); width: var(--tc-logo-w, 36%); height: auto;
+  display: block; position: absolute; z-index: 2; left: var(--tc-logo-x, 3%); top: var(--tc-logo-y, 4%); width: var(--tc-logo-w, 36%); height: auto;
   pointer-events: none; user-select: none; filter: drop-shadow(0 6px 18px rgba(0,0,0,.55));
 }
 #overlay.title-screen .overlay-card { display: none; }   /* 封面不顯示說明框 */

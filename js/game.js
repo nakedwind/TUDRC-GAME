@@ -1726,7 +1726,7 @@ function showStart() {
 }
 // 開頁面時的標題畫面（緊急簡報）：不管上次停在哪張地圖（js/resume-map.js），開頁面都先看到這個
 function showTitleScreen() {
-  // 開始畫面＝遊戲封面（背景 images/遊戲封面/game-bg.png ＋ 左上 LOGO，樣式在 css/style.css 的 #overlay.title-screen）
+  // 開始畫面＝遊戲封面（會動的分層封面 js/title-cover.js ＋ 左上 LOGO，樣式在 css/style.css 的 #overlay.title-screen）
   // 下面的標題和說明文字在封面樣式裡不顯示，留著是因為其他畫面（結算、安全區域）共用同一個框
   showOverlay('台北地下災害應變中心', '', '開始防禦');
   overlay.classList.add('title-screen');

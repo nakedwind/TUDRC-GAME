@@ -24,7 +24,41 @@ const TC_FIELDS = [
   { group: '背景' },
   { key: 'bgX', label: '對準左右', min: 0, max: 100, step: 1, desc: '背景圖對準哪裡（左右，%：畫面比例跟圖不一樣、被裁掉時，0＝留左邊、100＝留右邊）' },
   { key: 'bgY', label: '對準上下', min: 0, max: 100, step: 1, desc: '背景圖對準哪裡（上下，%：0＝留上面、100＝留下面）' },
-  { key: 'shade', label: '暗色濃度', min: 0, max: 1.5, step: .05, desc: '左邊和下面暗色的濃度（0＝不加暗色、1＝原本）' },
+  { group: '四邊漸層（上、下、左、右各自調）' },
+  { key: 'shadeTopSize', label: '上面：範圍（%）', min: 0, max: 100, step: 1, desc: '上面漸層：從上面往下蓋多寬（封面的 %）' },
+  { key: 'shadeTopAlpha', label: '上面：濃度', min: 0, max: 1, step: .01, desc: '上面漸層：最邊邊有多濃（0＝沒有、1＝完全蓋住）' },
+  { key: 'shadeTopColor', label: '上面：顏色', type: 'color', desc: '上面漸層：顏色' },
+  { key: 'shadeBottomSize', label: '下面：範圍（%）', min: 0, max: 100, step: 1, desc: '下面漸層：從下面往上蓋多寬（封面的 %）' },
+  { key: 'shadeBottomAlpha', label: '下面：濃度', min: 0, max: 1, step: .01, desc: '下面漸層：最邊邊有多濃（0＝沒有、1＝完全蓋住）' },
+  { key: 'shadeBottomColor', label: '下面：顏色', type: 'color', desc: '下面漸層：顏色' },
+  { key: 'shadeLeftSize', label: '左邊：範圍（%）', min: 0, max: 100, step: 1, desc: '左邊漸層：從左邊往右蓋多寬（封面的 %）' },
+  { key: 'shadeLeftAlpha', label: '左邊：濃度', min: 0, max: 1, step: .01, desc: '左邊漸層：最邊邊有多濃（0＝沒有、1＝完全蓋住）' },
+  { key: 'shadeLeftColor', label: '左邊：顏色', type: 'color', desc: '左邊漸層：顏色' },
+  { key: 'shadeRightSize', label: '右邊：範圍（%）', min: 0, max: 100, step: 1, desc: '右邊漸層：從右邊往左蓋多寬（封面的 %）' },
+  { key: 'shadeRightAlpha', label: '右邊：濃度', min: 0, max: 1, step: .01, desc: '右邊漸層：最邊邊有多濃（0＝沒有、1＝完全蓋住）' },
+  { key: 'shadeRightColor', label: '右邊：顏色', type: 'color', desc: '右邊漸層：顏色' },
+  { group: '鏡頭（畫面遠近、左右移動、推近、滑鼠景深）' },
+  { key: 'overscan', label: '畫面遠近', min: .7, max: 1.5, step: .01, desc: '畫面遠近（1＝剛好蓋滿 PSD 畫布、小於 1＝拉遠看到更多、大於 1＝拉近；最多拉遠到 PSD 畫布外有畫的範圍）' },
+  { key: 'camPan', label: '鏡頭左右移（點）', min: 0, max: 60, step: 1, desc: '鏡頭微微左右移動幾點（0＝不動；最多移到圖的邊緣）' },
+  { key: 'camSecs', label: '鏡頭一輪幾秒', min: 4, max: 120, step: 1, desc: '鏡頭左右移動一輪要幾秒' },
+  { key: 'zoomAmt', label: '推近幅度', min: 0, max: .2, step: .005, desc: '背景慢慢推近：最多放大多少（0.04＝放大 4%；0＝不推近）' },
+  { key: 'zoomSecs', label: '推近一輪幾秒', min: 4, max: 120, step: 1, desc: '推近再拉回來一輪要幾秒' },
+  { key: 'parallax', label: '滑鼠景深', min: 0, max: 60, step: 1, desc: '滑鼠景深：最前面的東西最多跟著滑鼠移動幾點（0＝不要景深）' },
+  { group: '動畫（會動的封面）' },
+  { key: 'animSpeed', label: '整體速度', min: 0, max: 3, step: .05, desc: '動畫整體速度（0＝全部停住、1＝原本、2＝兩倍快）' },
+  { key: 'boom', label: '爆炸脈動', min: 0, max: 4, step: .1, desc: '爆炸脈動的強度（0＝不動、1＝原本）' },
+  { key: 'spark', label: '火星閃爍', min: 0, max: 3, step: .1, desc: '火星閃爍、往上飄的強度（0＝不動）' },
+  { key: 'glow', label: '光一明一暗', min: 0, max: 3, step: .1, desc: '最上層的光一明一暗的強度（0＝不閃）' },
+  { key: 'vine', label: '藤蔓晃（度）', min: 0, max: 8, step: .1, desc: '藤蔓左右晃的角度（度）' },
+  { key: 'swing', label: '阿瓦倫擺盪（度）', min: 0, max: 8, step: .1, desc: '阿瓦倫倒吊擺盪的角度（度）' },
+  { key: 'breathe', label: '角色呼吸（%）', min: 0, max: 3, step: .1, desc: '溫特、艾德林呼吸起伏（%）' },
+  { key: 'breatheMob', label: '怪物呼吸（%）', min: 0, max: 5, step: .1, desc: '地上的怪物（雷德、鳥頭人）呼吸起伏（%，以腳為底）' },
+  { key: 'float', label: '空中東西飄（點）', min: 0, max: 30, step: .5, desc: '飛在空中的東西上下飄幾點' },
+  { group: '角色站位（也可以在預覽上直接拖溫特、艾德林）' },
+  { key: 'winterX', label: '溫特左右', min: -600, max: 600, step: 1, desc: '溫特往右挪幾點（負數＝往左；PSD 畫布的點，畫布 2214 寬）' },
+  { key: 'winterY', label: '溫特上下', min: -400, max: 400, step: 1, desc: '溫特往下挪幾點（負數＝往上）' },
+  { key: 'eldrinX', label: '艾德林左右', min: -600, max: 600, step: 1, desc: '艾德林往右挪幾點（負數＝往左）' },
+  { key: 'eldrinY', label: '艾德林上下', min: -400, max: 400, step: 1, desc: '艾德林往下挪幾點（負數＝往上）' },
 ];
 const TC_KEYS = TC_FIELDS.filter(f => f.key);
 
@@ -72,20 +106,22 @@ function tcUpdateDirty() {
 // 改了一個數值：套到預覽、存暫存、更新欄位
 function tcSet(key, v) {
   const f = TC_KEYS.find(x => x.key === key);
-  tcData[key] = round(clampF(f, v), f.step);
+  tcData[key] = f.type === 'color' ? String(v) : round(clampF(f, v), f.step);   // 顏色＝#rrggbb 文字，不用算
   const box = document.querySelector('.field[data-key="' + key + '"]');
-  if (box) { box.querySelector('[data-r]').value = tcData[key]; box.querySelector('[data-n]').value = tcData[key]; }
+  if (box) for (const el of box.querySelectorAll('[data-r],[data-n],[data-c]')) el.value = tcData[key];
   tcApply(); tcSaveDraft(); tcUpdateDirty();
 }
 function tcRenderFields() {
   $('fields').innerHTML = TC_FIELDS.map(f => f.group ? '<div class="group-title">' + f.group + '</div>' :
     '<div class="field" data-key="' + f.key + '"><div class="f-top"><span class="f-label">' + f.label + '</span><span class="was"></span>' +
     '<button class="small revert" hidden>改回專案檔</button></div><div class="f-row">' +
+    (f.type === 'color' ? '<input type="color" data-c value="' + tcData[f.key] + '">' :
     '<input type="range" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" data-r value="' + tcData[f.key] + '">' +
-    '<input type="number" step="' + f.step + '" data-n value="' + tcData[f.key] + '"></div></div>').join('');
+    '<input type="number" step="' + f.step + '" data-n value="' + tcData[f.key] + '">') + '</div></div>').join('');
   for (const f of TC_KEYS) {
     const box = document.querySelector('.field[data-key="' + f.key + '"]');
-    for (const sel of ['[data-r]', '[data-n]']) box.querySelector(sel).addEventListener('input', e => { const n = parseFloat(e.target.value); if (Number.isFinite(n)) tcSet(f.key, n); });
+    if (f.type === 'color') box.querySelector('[data-c]').addEventListener('input', e => tcSet(f.key, e.target.value));
+    else for (const sel of ['[data-r]', '[data-n]']) box.querySelector(sel).addEventListener('input', e => { const n = parseFloat(e.target.value); if (Number.isFinite(n)) tcSet(f.key, n); });
     box.querySelector('.revert').addEventListener('click', () => tcSet(f.key, tcFile[f.key]));
   }
 }
@@ -114,6 +150,9 @@ function pvState() {
   ok.textContent = '繼續遊戲';
   if (st === 'first') { ok.hidden = true; fresh.textContent = '開始遊戲'; fresh.classList.remove('ov-secondary'); fresh.dataset.firstRun = '1'; }
   tcApply(); pvBindDrag();
+  // 會動的封面：用遊戲同一支 titleCoverAttach，每一幀拿編輯器裡最新的數值；勾「預覽時停住」＝動畫和景深先停
+  titleCoverAttach(pvOverlay, () => $('pvStill').checked ? Object.assign({}, tcData, { animSpeed: 0, parallax: 0 }) : tcData);
+  pvBindChars();
 }
 function pvLoad() {
   // 抓遊戲裡真正的開始畫面（HTML 一字不改），預覽才不會跟遊戲長得不一樣
@@ -129,6 +168,7 @@ function pvLoad() {
       '#wrap{position:relative;width:100%;height:100%;max-width:none;margin:0;box-sizing:border-box}' +
       /* 編輯器專用：LOGO、按鈕可以抓著拖（遊戲裡 LOGO 不接滑鼠） */
       '#overlay .title-logo,#overlay button{pointer-events:auto!important;cursor:move!important;transition:none!important}' +
+      '#overlay .cov-winter,#overlay .cov-eldrin{pointer-events:auto;cursor:move}#overlay .cov-winter:hover,#overlay .cov-eldrin:hover{outline:3px dashed #ffd27a;outline-offset:-3px}' +
       '#overlay .title-logo:hover,#overlay button:hover{outline:2px dashed #5ac8f0;outline-offset:3px}' +
       '#overlay .title-logo,#overlay button{-webkit-user-drag:none}</style></head><body><div id="wrap"></div></body></html>';
     pvFit();
@@ -159,6 +199,20 @@ function pvBindDrag() {
   };
   drag(pvOverlay.querySelector('.title-logo'), 'logo');
   for (const b of pvOverlay.querySelectorAll('button')) drag(b, 'btn');
+}
+
+// 拖溫特、艾德林：改 winterX／winterY、eldrinX／eldrinY（圖上的點）；拖的時候景深先停，角色才不會跟著滑鼠跑
+function pvBindChars() {
+  for (const who of ['winter', 'eldrin']) {
+    const box = pvOverlay.querySelector('.cov-' + who); if (!box) continue;
+    box.addEventListener('pointerdown', e => {
+      e.preventDefault(); box.setPointerCapture(e.pointerId); pvOverlay.covHold = true;
+      const sx = e.clientX, sy = e.clientY, a = [tcData[who + 'X'], tcData[who + 'Y']], k = pvOverlay.covScale || 1;
+      const move = ev => { tcSet(who + 'X', a[0] + (ev.clientX - sx) / k); tcSet(who + 'Y', a[1] + (ev.clientY - sy) / k); };
+      const up = () => { pvOverlay.covHold = false; box.removeEventListener('pointermove', move); box.removeEventListener('pointerup', up); box.removeEventListener('pointercancel', up); };
+      box.addEventListener('pointermove', move); box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    });
+  }
 }
 
 // ---- 按鈕 ----
