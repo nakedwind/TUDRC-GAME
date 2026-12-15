@@ -274,6 +274,11 @@ function supplyIcon(k) {
   if (!supplyIconImgs[k]) { const img = new Image(); img.src = itemById(k).image; supplyIconImgs[k] = img; }
   return supplyIconImgs[k];
 }
+// 思考泡泡平常的頂端；隊員被絲瓜藤纏住時，整個排到小圓點上面（js/squad-battery.js 也用）
+function thoughtBubbleTop(t, h) {
+  const lift = vineDotsLift(t), top = t.y - 92;
+  return lift ? Math.min(top, (t.headTopY ?? t.y - 66) - lift - h - 16) : top;
+}
 function drawGuideSupplyBubbles(ctx) {
   if (MAP_SAFE || !G || !G.towers) return;
   for (const t of G.towers) {
@@ -281,7 +286,7 @@ function drawGuideSupplyBubbles(ctx) {
     const missing = guideMissing(t); if (!missing.length) continue;
     const bob = Math.sin(performance.now() / 400 + t.x * .01) * 2;
     const w = 14 + missing.length * 22, h = 26, x = Math.round(t.x + 6);
-    let top = t.y - 92;
+    let top = thoughtBubbleTop(t, h);
     if (t.bubbleAt && performance.now() - t.bubbleAt < 120) top = Math.min(top, t.bubbleTop - h - 16);   // 頭上正在說話：排到對話泡泡上面
     const y = Math.round(top + bob);
     ctx.save();

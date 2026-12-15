@@ -298,7 +298,8 @@ function drawTower(t) {
   // 「暴走」「瀕臨暴走」標籤：黑底＋外框
   const tagText = t.berserk && t.hp > 0 ? '暴走' : taintDanger ? '瀕臨暴走' : '';
   if (tagText) drawTaintTag(t.x, nameY - 15, tagText, t.berserk ? '#ff4d4d' : '#ffb24d');
-  if (t.say && t.say.text && !t.berserk && !(t.sleepT > 0)) queueTowerBubble(t, t.x, nameY - (tagText ? 30 : 13), t.say.text, t.say.col || BUBBLE_COLORS[t.type]);   // 哨兵對話泡泡（有標籤時往上移；等頭上的選項畫完才畫）
+  t.headTopY = nameY - (tagText ? 30 : 13);   // 名字（和負荷標籤）的上緣：對話泡泡、絲瓜藤的小圓點（js/loofah-lady.js）都放在這上面
+  if (t.say && t.say.text && !t.berserk && !(t.sleepT > 0)) queueTowerBubble(t, t.x, t.headTopY - vineDotsLift(t), t.say.text, t.say.col || BUBBLE_COLORS[t.type]);   // 哨兵對話泡泡（有標籤時往上移；等頭上的選項畫完才畫）
 }
 function drawTaintTag(cx, centerY, text, color) {
   ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -872,7 +873,7 @@ function drawTowerPrompts(actor, topY) {
   const keyFont = 'bold 10px sans-serif', keyW = it => { if (!it.key) return 0; ctx.font = keyFont; const w = ctx.measureText(it.key).width + 8; ctx.font = 'bold 13px sans-serif'; return w + 4; };
   const boxW = Math.max(...items.map(it => ctx.measureText(it.label).width + keyW(it))) + 14;   // 寬：按鍵小框＋字寬＋左右各 7px
   const x = Math.round(actor.x - boxW / 2);
-  let y = Math.round(topY - 5 - items.length * boxH - (items.length - 1) * gap);   // 縮小後底邊往上 2px，讓按鈕中心留在原本的位置
+  let y = Math.round(topY - 5 - vineDotsLift(actor) - items.length * boxH - (items.length - 1) * gap);   // 縮小後底邊往上 2px，讓按鈕中心留在原本的位置
   for (const it of items) {
     const st = TOWER_PROMPT_STYLE[it.kind];
     towerPrompts.push({ x, y, w: boxW, h: boxH, kind: it.kind, actor });

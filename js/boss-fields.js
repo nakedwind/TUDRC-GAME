@@ -218,7 +218,7 @@ const BOSS_LIST = [
   "file": "js/loofah-lady.js",
   "base": "loofah_lady",
   "artDir": "",
-  "desc": "===== 絲瓜小姐（behavior: \"vine\"）=====\n   ・看到玩家或哨兵就走近；進到射程後抬腳（stomp 圖）→ 重踏地面，畫面震一下。\n   ・絲瓜藤鑽進地底，朝目標「踏下去那一刻的位置」往前鑽：地上一路冒出煙塵、留下裂痕，提示藤蔓往哪裡去。\n   ・鑽到底就從地面冒出來：範圍內的玩家和隊友都會被纏住，LOOFAH.rootTime 秒不能移動（還是可以開槍、攻擊），之後放開。\n   ・看到煙塵就快點閃開！被纏住時連按方向鍵可以掙扎，縮短被纏的時間（隊友會自己扭動，但時間照舊）。\n   ・幫隊友掙脫：隊友被纏住時，溫特在手槍射程內（data/characters.js 溫特的 playerAttack.range 格）、看得到隊友，就能用手槍朝他身上的藤蔓開槍，\n     把藤蔓射斷：每打中一發縮短的時間跟自己被纏住時按一下方向鍵一樣（LOOFAH.struggleCut）。開槍照常扣子彈、要裝填，不會打傷隊友。\n   必須在 enemy-ai.js 之後、game.js 之前載入。數值在下面的 LOOFAH。",
+  "desc": "===== 絲瓜小姐（behavior: \"vine\"）=====\n   ・看到玩家或哨兵就走近；進到射程後抬腳（stomp 圖）→ 重踏地面，畫面震一下。\n   ・絲瓜藤鑽進地底，朝目標「踏下去那一刻的位置」往前鑽：地上一路冒出煙塵、留下裂痕，提示藤蔓往哪裡去。\n   ・鑽到底就從地面冒出來：範圍內的玩家和隊友都會被纏住，溫特 LOOFAH.rootTime 秒、隊員 LOOFAH.mateRootTime 秒不能移動（還是可以開槍、攻擊），之後放開。\n   ・看到煙塵就快點閃開！被纏住時連按方向鍵可以掙扎，縮短被纏的時間（隊友會自己扭動，但時間照舊）。\n   ・幫隊友掙脫：隊友被纏住時，溫特在手槍射程內（data/characters.js 溫特的 playerAttack.range 格）、看得到隊友，就能用手槍朝他身上的藤蔓開槍，\n     打中難度設定的 vineHits 發（困難 5、其他 3，跟森林的倒吊藤蔓同一個數字）就斷；隊友頭上的小圓點＝還要幾發。開槍照常扣子彈、要裝填，不會打傷隊友。\n   必須在 enemy-ai.js 之後、game.js 之前載入。數值在下面的 LOOFAH。",
   "group": "monster"
  },
  {
@@ -476,7 +476,7 @@ const BOSS_FIELD_ROWS = {"ELITE_BIRD":[{"d":0,"t":"以原型鳥頭人（data/mon
 {"d":1,"t":"她倒下後：地上長出來的藤把核心撐在離地多高（像素；從她頭上慢慢降到這個高度）","k":[["core.hungH","hungH"]]},
 {"d":1,"t":"降下來的速度（像素／秒）","k":[["core.lowerSpeed","lowerSpeed"]]},
 {"d":1,"t":"她倒下後：火海離核心正下方多近（像素）就把藤蔓燒斷","k":[["core.fireR","fireR"]]},
-{"d":1,"t":"溫特開槍打中吊著核心的藤蔓幾發就斷（跟救倒吊的隊友 VINES.hangHits 一樣）","k":[["core.shotHits","shotHits"]]},
+{"d":1,"t":"溫特開槍打中吊著核心的藤蔓幾發就斷","k":[["core.shotHits","shotHits"]]},
 {"d":1,"t":"她活著時，掉在地上的核心少受幾成傷害","k":[["core.shield","shield"]]},
 {"d":1,"t":"每次重踏，核心被收上去換位置：藤蔓垂到地上抓核心幾秒（核心在地上時）、收上去幾秒、換到新位置放下來幾秒、收多高（像素）；新位置離她原位幾～幾格、至少離舊位置幾格","k":[["core.move.grab","move．grab"],["core.move.up","move．up"],["core.move.down","move．down"],["core.move.high","move．high"],["core.move.near","move．near"],["core.move.far","move．far"],["core.move.minMove","move．minMove"]]},
 {"d":1,"t":"掉下來的重力","k":[["core.fall","fall"]]},
@@ -1044,7 +1044,8 @@ const BOSS_FIELD_ROWS = {"ELITE_BIRD":[{"d":0,"t":"以原型鳥頭人（data/mon
 {"d":0,"t":"鑽到離目標腳下幾像素就冒出來","k":[["vineReach","vineReach"]]},
 {"d":0,"t":"藤蔓最多鑽幾格（追不到就在那裡冒出來）","k":[["vineMaxTravel","vineMaxTravel"]]},
 {"d":0,"t":"冒出來時抓人的範圍（像素）","k":[["eruptRadius","eruptRadius"]]},
-{"d":0,"t":"被纏住幾秒","k":[["rootTime","rootTime"]]},
+{"d":0,"t":"溫特被纏住幾秒","k":[["rootTime","rootTime"]]},
+{"d":0,"t":"隊員被纏住幾秒（沒人救的話，時間到自己掙脫）","k":[["mateRootTime","mateRootTime"]]},
 {"d":0,"t":"藤蔓冒出來後在地上停留幾秒：這段時間內有人碰到也會被抓住","k":[["linger","linger"]]},
 {"d":0,"t":"被纏住時每「按一下」方向鍵，少纏幾秒（拚命連按約 2 秒就能掙脫）","k":[["struggleCut","struggleCut"]]},
 {"d":0,"t":"至少被纏幾秒才可能掙脫          // 被纏住幾秒","k":[["struggleMin","struggleMin"]]},

@@ -1,10 +1,10 @@
 /* ===== 絲瓜小姐（behavior: "vine"）=====
    ・看到玩家或哨兵就走近；進到射程後抬腳（stomp 圖）→ 重踏地面，畫面震一下。
    ・絲瓜藤鑽進地底，朝目標「踏下去那一刻的位置」往前鑽：地上一路冒出煙塵、留下裂痕，提示藤蔓往哪裡去。
-   ・鑽到底就從地面冒出來：範圍內的玩家和隊友都會被纏住，LOOFAH.rootTime 秒不能移動（還是可以開槍、攻擊），之後放開。
+   ・鑽到底就從地面冒出來：範圍內的玩家和隊友都會被纏住，溫特 LOOFAH.rootTime 秒、隊員 LOOFAH.mateRootTime 秒不能移動（還是可以開槍、攻擊），之後放開。
    ・看到煙塵就快點閃開！被纏住時連按方向鍵可以掙扎，縮短被纏的時間（隊友會自己扭動，但時間照舊）。
    ・幫隊友掙脫：隊友被纏住時，溫特在手槍射程內（data/characters.js 溫特的 playerAttack.range 格）、看得到隊友，就能用手槍朝他身上的藤蔓開槍，
-     把藤蔓射斷：每打中一發縮短的時間跟自己被纏住時按一下方向鍵一樣（LOOFAH.struggleCut）。開槍照常扣子彈、要裝填，不會打傷隊友。
+     打中難度設定的 vineHits 發（困難 5、其他 3，跟森林的倒吊藤蔓同一個數字）就斷；隊友頭上的小圓點＝還要幾發。開槍照常扣子彈、要裝填，不會打傷隊友。
    必須在 enemy-ai.js 之後、game.js 之前載入。數值在下面的 LOOFAH。
 */
 // 數字以 data/monsters.js 的 BOSS_SETTINGS_DEFAULT 為準（怪物編輯器「👑 BOSS 數值」）；這裡的數字只在那邊沒有這一格時才用。
@@ -23,7 +23,8 @@ const LOOFAH = applyBossSettings('LOOFAH', {
   vineReach: 12,        // 鑽到離目標腳下幾像素就冒出來
   vineMaxTravel: 9,     // 藤蔓最多鑽幾格（追不到就在那裡冒出來）
   eruptRadius: 34,      // 冒出來時抓人的範圍（像素）
-  rootTime: 7,          // 被纏住幾秒
+  rootTime: 7,          // 溫特被纏住幾秒
+  mateRootTime: 5,      // 隊員被纏住幾秒（沒人救的話，時間到自己掙脫）
   linger: 3,            // 藤蔓冒出來後在地上停留幾秒：這段時間內有人碰到也會被抓住
   struggleCut: 0.25,    // 被纏住時每「按一下」方向鍵，少纏幾秒（拚命連按約 2 秒就能掙脫）
   struggleMin: 1,       // 至少被纏幾秒才可能掙脫          // 被纏住幾秒
@@ -226,7 +227,7 @@ function llCatchNearby(v) {
   }
   for (const t of G.towers) {
     if (t.hp <= 0 || t.berserk || !inR(t)) continue;
-    v.caught.push(t); t.rootT = C.rootTime; t.rootT0 = C.rootTime; t.helpCount = 0; t.knockT = 0; t.navPath = null; t.navGoal = null;
+    v.caught.push(t); t.rootT = C.mateRootTime; t.rootT0 = C.mateRootTime; t.helpCount = 0; t.knockT = 0; t.navPath = null; t.navGoal = null;
     if (C.eruptDamage && e && !e.dead) { e.atkCd = 0; enemyAttackSentry(e, t, 0); t.knockT = 0; }
     if (typeof mateHurtSay === 'function') mateHurtSay(t, 'rooted');   // 對話編輯器「被絲瓜藤纏住」
   }
@@ -266,7 +267,7 @@ function loofahStruggle(p, dir) {
   if (p.rootT <= 0) loofahBreakFree(p);
 }
 // ---- 幫隊友掙脫：隊友被纏住時，用手槍（一般子彈）朝他身上的藤蔓開槍，把藤蔓射斷 ----
-// 每打中一發少纏 struggleCut 秒（跟自己按一下方向鍵一樣），一樣至少要被纏 struggleMin 秒；溫特要在手槍射程內、看得到隊友（中間沒有牆、隊友不在黑暗裡）
+// 打中難度設定的 vineHits 發就斷（js/monster-data.js 的 DIFFICULTY_FIELDS）；沒人救的話時間到照樣自己放開。溫特要在手槍射程內、看得到隊友（中間沒有牆、隊友不在黑暗裡）
 // 開槍照常：舉槍、槍口火光、彈殼、扣彈匣、要裝填，射速也跟平常一樣（js/player-attack.js 的 updatePlayerAttack 呼叫 vineShotTarget、shootVine）
 // 換成特殊子彈時照特殊子彈的效果打，不會射斷藤蔓
 function rootedTeammateAt(x, y) {   // 滑鼠點到哪位被纏住的隊員（身體範圍：腳底往上約一個人高）
@@ -295,7 +296,7 @@ function vineShotTarget(aim) {
   const t = rootedTeammateAt(aim.x, aim.y);
   return t && canHelpFree(t) ? t : null;
 }
-// 開一槍打在隊友身上的藤蔓：子彈曳光飛到藤蔓上、碎葉噴出，藤蔓鬆一點（彈匣已經在 game.js 扣過了）
+// 開一槍打在隊友身上的藤蔓：子彈曳光飛到藤蔓上、碎葉噴出，頭上的圓點暗一顆（彈匣已經在 game.js 扣過了）
 function shootVine(p, t, aim, aimAng) {
   const hx = Math.max(t.x - 13, Math.min(t.x + 13, aim.x)), hy = Math.max(t.y - 4, Math.min(t.y + 12, aim.y));   // 子彈打在纏住身體的那一圈藤上
   const { x: mx, y: my } = gunMuzzleAt(p, aimAng);
@@ -311,13 +312,11 @@ function shootVine(p, t, aim, aimAng) {
   else if (PLAYER_ATK.double && Math.random() < PLAYER_ATK.double) p.atkCd = .07;   // 快速射擊（手槍 Lv3 起）
 }
 function loofahHelpFree(t, x, y) {
-  const C = LOOFAH, p = G.player, held = (t.rootT0 || C.rootTime) - t.rootT;
   t.helpCount = (t.helpCount || 0) + 1;
   t.struggleT = .18; t.struggleDir = [x < t.x ? 1 : -1, 0];   // 藤蔓被扯：隊友往另一邊歪一下
-  t.rootT = Math.max(t.rootT - C.struggleCut, C.struggleMin - held, 0);   // 至少要被纏 struggleMin 秒
   for (let i = 0; i < 3; i++) G.effects.push({ particle: true, kind: 'spark', x, y, vx: (Math.random() - .5) * 80, vy: -(20 + Math.random() * 40), r: 1.5 + Math.random(), life: .3, life0: .3, color: i % 2 ? '#6fae4a' : '#a7dd7a' });   // 射斷的碎葉
   if (typeof sfxAt === 'function') sfxAt('knock2', t.x, t.y, .3, 'loofah-help');
-  if (t.rootT <= 0) loofahBreakFree(t);
+  if (t.helpCount >= difficultyValue('vineHits')) loofahBreakFree(t);
 }
 // 掙脫：藤蔓斷開、碎葉彈出來
 function loofahBreakFree(p) {
@@ -364,6 +363,8 @@ function drawStruggleKeys(ctx, cx, bottom, now) {
   ctx.restore();
 }
 function isRooted(a) { return !!(a && a.rootT > 0); }
+// 隊員頭上有小圓點時，名字上方的其他東西要再往上讓幾像素（js/render.js 的對話泡泡、急救選項，js/camp-supply.js 的思考泡泡）
+function vineDotsLift(t) { return isRooted(t) && t.hp > 0 ? 12 : 0; }
 
 // ---- 繪圖 ----
 // 地面：鑽地時的裂痕（畫在角色下面）
@@ -408,13 +409,9 @@ function drawLoofahVines(ctx) {
       if ((p.struggleCount || 0) < 4) drawStruggleKeys(ctx, p.x, by - 3, now);   // [A] [D] 連打提示＋「掙扎」
       ctx.globalAlpha = 1;
     }
-    for (const t of v.caught) {   // 被纏住的隊友頭上：掙脫進度條（跟溫特的一樣，從滿的往下減；不另外跳文字提示）
+    for (const t of v.caught) {   // 被纏住的隊友頭上：還要打幾發的小圓點（跟森林的倒吊藤蔓一樣，js/vines.js）
       if (!G.towers.includes(t) || !(t.rootT > 0) || t.hp <= 0) continue;
-      const T0 = t.rootT0 || LOOFAH.rootTime, prog = Math.min(1, t.rootT / T0), bx = t.x - 22, by = t.y - 64;
-      ctx.globalAlpha = .9; ctx.fillStyle = '#0d1218'; ctx.fillRect(bx - 1, by - 1, 46, 7);
-      ctx.fillStyle = '#5f9c3e'; ctx.fillRect(bx, by, 44 * prog, 5);
-      ctx.strokeStyle = '#c8f59a'; ctx.lineWidth = 1; ctx.strokeRect(bx - .5, by - .5, 45, 6);
-      ctx.globalAlpha = 1;
+      drawVineHitDots(ctx, t.x, (t.headTopY ?? t.y - 66) - 5, t.helpCount || 0);   // 固定在名字正上方；對話泡泡、思考泡泡、急救選項會往上讓開（vineDotsLift）
     }
     if (!(p && p.rootT > 0 && v.caught.includes(p))) {   // 沒抓到人：三根高矮不一的捲鬚從洞裡竄出來，中段繞成彈簧圈、頂端有葉子和勾起的捲尖
       if (grow >= 1) drawLoofahTuftCached(ctx, v, now);   // 長好了：貼預先畫好的圖（省效能，外觀一樣）

@@ -2773,6 +2773,7 @@ const BOSS_SETTINGS_DEFAULT = {
     "vineMaxTravel": 9,
     "eruptRadius": 34,
     "rootTime": 7,
+    "mateRootTime": 5,
     "linger": 3,
     "struggleCut": 0.25,
     "struggleMin": 1,
@@ -3207,6 +3208,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "bossBounty": 1,
     "hazardDamage": 0.5,
     "dropRate": 1,
+    "vineHits": 3,
     "revives": 3,
     "reviveHp": 1
   },
@@ -3220,6 +3222,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "bossBounty": 1,
     "hazardDamage": 1,
     "dropRate": 1,
+    "vineHits": 3,
     "revives": 1,
     "reviveHp": 0.5
   },
@@ -3233,6 +3236,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "bossBounty": 1,
     "hazardDamage": 1,
     "dropRate": 1,
+    "vineHits": 3,
     "revives": 0,
     "reviveHp": 0.5
   },
@@ -3246,6 +3250,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "bossBounty": 1.3,
     "hazardDamage": 1,
     "dropRate": 1.3,
+    "vineHits": 5,
     "revives": 0,
     "reviveHp": 0.5
   },

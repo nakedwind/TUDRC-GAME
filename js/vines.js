@@ -6,7 +6,7 @@
    ・剛摔下來的人 VINES.safeTime 秒內不會又被抓
    ・藤蔓抓過人會縮上去，VINES.regrowTime 秒後再慢慢垂下來
    ・倒吊藤蔓（地圖編輯器「🪢 倒吊藤蔓」）：抓到隊友不丟下來，而是把他倒吊在半空中晃來晃去；
-     溫特要開槍把藤蔓打斷（VINES.hangHits 發）才能救下來；沒人救的話吊 VINES.hangRelease 秒後藤蔓自己放開。溫特碰到倒吊藤蔓照樣被捲走、丟回來
+     溫特要開槍把藤蔓打斷（難度設定的 vineHits 發：困難 5、其他 3）才能救下來；沒人救的話吊 VINES.hangRelease 秒後藤蔓自己放開。溫特碰到倒吊藤蔓照樣被捲走、丟回來
    ・三種藤蔓用同一張圖：倒吊藤蔓偏藍、傳送藤蔓偏紅（VINES.tint 疊一層淡淡的顏色；身上的纏繞也跟著換色 VINES.wrapColKind）
    ・藤蔓怕火：被火海（燃燒彈、油桶）或希奧妮的火燒到就縮回去，VINES.fireRegrow 秒後才重新垂下來；
      正在纏人、倒吊隊友的藤蔓被燒到會放開（倒吊的隊友會掉下來）
@@ -59,7 +59,6 @@ const VINES = {
   hangH: 70,         // 隊友被倒吊在離地多高（像素）
   hangLiftTime: .9,  // 拉上去要幾秒
   hangSwing: 12,     // 倒吊時左右晃多大（像素）
-  hangHits: 3,       // 溫特要打中幾發才打得斷
   hangRelease: 45,   // 沒人救的話，倒吊幾秒後藤蔓自己放開（隊友掉下來，跟被打斷一樣）
   // 怕火
   fireR: 34,         // 火海離藤蔓尖端（或被倒吊的隊友正下方）多近算燒到（像素）
@@ -263,7 +262,7 @@ function shootHangVine(p, cap, aim, aimAng) {
   for (let i = 0; i < 4; i++) G.effects.push({ particle: true, kind: 'spark', x: hx, y: hy, vx: (Math.random() - .5) * 90, vy: -(10 + Math.random() * 40), r: 1.5 + Math.random(), life: .35, life0: .35, color: i % 2 ? '#7a8432' : '#a6ae52' });
   if (typeof sfxAt === 'function') sfxAt('knock2', hx, hy, .3, 'vine-hit');
   cap.hits = (cap.hits || 0) + 1; cap.kick = aim.x < a.x ? 1 : -1;   // 被打中：晃一下
-  if (cap.hits >= VINES.hangHits) {
+  if (cap.hits >= difficultyValue('vineHits')) {
     vineDropHung(cap); cap.v.state = 'retract'; cap.v.len = 1; cap.v.regrowAfter = VINES.regrowTime;
     if (typeof sfxAt === 'function') sfxAt('swordSwing', hx, hy, .4, 'vine-snap');
   }
@@ -567,12 +566,15 @@ function drawVineActor(a, baseDraw, overlay = false) {
   }
   ctx.restore();
   if (cap.phase === 'hang') {   // 藤蔓還要打幾發：幾顆小點（打中一發暗一顆）；倒吊的畫在腳上面，從地面撐起來的（頭上腳下）畫在頭頂上，不要蓋住臉
-    const n = VINES.hangHits, left = n - (cap.hits || 0), by = cap.ground ? py - 50 * s : ay - 10;
-    for (let i = 0; i < n; i++) {
-      const x = ax + (i - (n - 1) / 2) * 7;
-      ctx.fillStyle = i < left ? '#c8d46a' : 'rgba(40,44,20,.6)'; ctx.strokeStyle = '#1e220c'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(x, by, 2.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    }
+    drawVineHitDots(ctx, ax, cap.ground ? py - 50 * s : ay - 10, cap.hits || 0);
+  }
+}
+// 藤蔓還要打幾發的小圓點（打中一發暗一顆）；x＝整排的中間。倒吊藤蔓、絲瓜藤（js/loofah-lady.js）共用
+function drawVineHitDots(ctx, x, y, hits) {
+  const n = difficultyValue('vineHits'), left = n - hits;
+  for (let i = 0; i < n; i++) {
+    ctx.fillStyle = i < left ? '#c8d46a' : 'rgba(40,44,20,.6)'; ctx.strokeStyle = '#1e220c'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(x + (i - (n - 1) / 2) * 7, y, 2.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
 }
 function drawVineOverlay(ctx) {
