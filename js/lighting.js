@@ -167,6 +167,11 @@ function computeLightField() {
 // 頭燈、手電筒畫面上照得到的格子：格子擴散（不限扇形，讓柔邊也有地方亮；範圍多一點給柔邊）＋從燈到格子要「直線看得到」。
 // 只靠格子擴散的話，光會從門口繞過牆角、或穿過比一格薄的牆，跑到牆的另一邊。
 function markBeamMask(l) {
+  if (!l.squad && mothPlayerAloft()) {   // 溫特被人面蝶后抓在空中（js/moth-boss.js）：飛過牆時燈不會被牆擋掉，不然光會一下有一下沒有
+    const R = l.r * 1.25, [c0, r0] = cellAt(l.x - R, l.y - R), [c1, r1] = cellAt(l.x + R, l.y + R);
+    for (let r = Math.max(0, r0); r <= Math.min(ROWS - 1, r1); r++) for (let c = Math.max(0, c0); c <= Math.min(COLS - 1, c1); c++) beamMask[r * COLS + c] = 1;
+    return;
+  }
   const cone = l.cone, ca = cone ? Math.cos(cone.ang) : 0, sa = cone ? Math.sin(cone.ang) : 0, wide = cone ? Math.cos(Math.min(Math.PI, cone.half + .45)) : -2;
   spreadLight({ ...l, cone: null, r: l.r * 1.25 }, (i, b) => {
     if (b <= 0) return;
@@ -584,6 +589,7 @@ function drawDarknessLayers() {
   // 劇情（js/story-scene.js）設的黑幕顏色、濃度：LIGHT.storyDark＝{ rgb: [r, g, b], amount: 0～1 }；不是劇情就照舊全黑
   const sd = window.STORY_MODE && LIGHT.storyDark, [dr, dg, db] = sd?.rgb || [0, 0, 0];
   if (sd && Number.isFinite(sd.amount)) darkness = sd.amount;
+  darkness *= mothDarkMul();   // 溫特被人面蝶后抓走：黑幕變淡（js/moth-boss.js）
   const px = fieldImg.data, maxA = Math.round(darkness * 255);
   for (let i = 0; i < lightField.length; i++) {
     // 只改視覺曲線：中段亮度更柔順，實際的 isLit 判定仍使用原始 lightField。

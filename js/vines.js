@@ -530,7 +530,7 @@ function drawVineActor(a, baseDraw, overlay = false) {
   if (cap.ground && cap.phase !== 'fall') ang = cap.phase === 'thrown' ? cap.spin || 0 : Math.sin(now * 2.2 + a.x * .01) * .08 + (cap.kick || 0) * .2;   // 從地面撐起來的（絲瓜女王，js/loofah-queen.js）：頭上腳下、微微晃；被甩出去：在空中翻滾
   const flipK = cap.phase === 'fall' ? 1 : Math.min(1, ang / Math.PI);
   const { s, alpha } = vineNear(near);
-  const air = (cap.phase === 'lift' && !hangMode) || (cap.phase === 'fall' && h > 50 && !cap.cut);   // 快落地、彈跳時畫回一般那層（跟躺在地上的樣子接得起來）
+  const air = (cap.phase === 'lift' && !hangMode) || (cap.phase === 'fall' && h > 50 && (!cap.cut || cap.mothCarry));   // 快落地、彈跳時畫回一般那層（跟躺在地上的樣子接得起來）；mothCarry＝被人面蝶后丟下來，也畫在黑幕上面
   if (!overlay) {   // 地上的影子：離地越高越小越淡
     ctx.fillStyle = 'rgba(0,0,0,' + Math.max(.05, .3 - h * .002).toFixed(3) + ')';
     ctx.beginPath(); ctx.ellipse(a.x, a.y + 15, Math.max(4, 15 - h * .05) + 12 * lieK * Math.max(0, 1 - h / 80), Math.max(2, 5 - h * .02), 0, 0, Math.PI * 2); ctx.fill();   // 躺的姿勢快落地時影子變寬
