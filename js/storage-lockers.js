@@ -11,6 +11,12 @@ const WORLD_PICKUPS = {
   medkit: { item: 'firstaid', name: '急救包' },   // 地圖上舊的「醫療包」拾取點：11-29 合併後撿到急救包
   firstaid: { item: 'firstaid', name: '急救包' },
   anomalyFirstaid: { item: 'anomaly-firstaid', name: '異質急救包' },
+  swimRing: { item: 'swim-ring', name: '救生圈', shown: true },   // 地圖上擺的救生圈（W118 的泳圈裝飾）：圖照常畫，撿走才消失
+};
+// 擺在地圖上、可以直接撿走的物件圖（不是拾取亮點）：素材 id → 撿到什麼（WORLD_PICKUPS 的名字）
+// 這類東西的圖照常畫出來、旁邊有亮點；撿走之後圖就不見。換一張圖也想變成可以撿：加在這裡
+const SHOWN_PICKUP_TILES = {
+  tile_mw4d9qnu: 'swimRing',   // Poolcore_swimring：W118區地下水池擺的泳圈（2026-12-15 改成可以撿）
 };
 // 水上拾取物（地圖編輯器「互動與道具」裡的「水上拾取（…）」，data/tiles.js 標了 waterFloat）：
 // 擺在深水裡時畫成小圖、浮在水面上載浮載沉（不是藏起來只剩亮點）；水被抽乾就躺在地上。撿的方式跟拾取亮點一樣（靠近按空白鍵）
@@ -31,6 +37,7 @@ function storagePropKind(id){
   const name=String(tile?.name||'').trim().toLowerCase();
   // 編輯器上傳會把圖片轉成 data URL，需同時認素材 ID 與名稱。
   if(GRAFFITI_PICKUP_TILES[id])return GRAFFITI_PICKUP_TILES[id];
+  if(SHOWN_PICKUP_TILES[id])return SHOWN_PICKUP_TILES[id];   // 可以撿的泳圈等
   if(WATER_PICKUP_TILES[id])return WATER_PICKUP_TILES[id];   // 水上拾取物
   if(id==='tile_interactive_pickup_backroom_door_key')return 'doorKey';
   if(id==='tile_interactive_pickup_adrenaline')return 'adrenaline';
@@ -344,6 +351,7 @@ function storagePropDisplayTile(id,c,r,layer,stamp=null){
   if(kind==='power')return powerSwitchTileFor(id,mapPowerIsOn(circuitOf(stamp)));
   const token=storagePropToken(id,c,r,layer,stamp?.ox||0,stamp?.oy||0);
   if(kind==='dynamo')return dynamoTileFor(id,dynamoIsOn(token));
+  if(isWorldPickup(kind)&&WORLD_PICKUPS[kind].shown)return collectedStorageKeys.has(token)?false:null;   // 泳圈這類：沒撿之前照原圖畫，撿走就不畫
   if(isWorldPickup(kind))return false; // 實際物品藏起來，統一由小亮點顯示。
   if(kind==='closed'&&unlockedStorageLockers.has(token))return mapTileById('tile_interactive_storage_locker_open');
   return null;
