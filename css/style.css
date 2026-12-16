@@ -3040,6 +3040,7 @@ img[src$="anomalous-shard.png"][src] { filter: drop-shadow(0 0 3px rgba(200,130,
 /* 等級標籤放大 1.5 倍（字、高度、左右留白一起放大）：工坊格子右上角、紙娃娃格子、背包裡的裝備；背包的紙娃娃也一樣 */
 .ws-tile em { padding: 0 7.5px; font-size: 13.5px; line-height: 21px; }
 .doll-slots .doll-slot em { top: -8px; padding: 0 7.5px; font-size: 15px; line-height: 22.5px; }
+#equipPanel .doll-slot em { font-family: Arial, sans-serif; }   /* 背包左邊裝備格的 Lv：跟右邊道具格的 Lv、數量同一種字型 */
 .wss-item em { font-size: 13.5px; }
 @media (max-width: 760px) { .ws-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* 開發建築物頁：格子小一點，一排 8 格（上面一區未開發、下面一區已開發，js/workshop-config.js 的 workshopBuildGroups） */
@@ -3804,6 +3805,8 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 .bag-cell.bullet.out img { filter: grayscale(.8) brightness(.6); }
 .bag-cell.bullet img { inset: 0 !important; width: 80% !important; height: 80% !important; object-fit: contain; image-rendering: pixelated; }
 .bag-weapon-hint { grid-column: 1 / -1; margin: 4px 0 -2px; color: #c9d6e2; font-size: 12px; font-weight: 700; }
+.bag-bullet-hint { display: flex; align-items: baseline; gap: 4px; }   /* 「子彈」標題和說明各自一塊，背包編輯器才能分開調 */
+.bag-bullet-hint span { flex: none; }
 .bag-weapon-hint small { margin-left: 6px; color: #7f8e9c; font-weight: 400; }
 .bag-detail-image.bullet img { width: 100%; max-width: 144px; height: auto; aspect-ratio: 3; object-fit: contain; image-rendering: pixelated; }
 
@@ -3821,7 +3824,7 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 .bag-cell.gear.weapon { align-self:stretch; aspect-ratio:auto; }   /* 跟旁邊的彈匣架一樣高 */
 .bag-cell.gear.weapon img { inset:auto 0 0 0 !important; top:41px !important; width:100% !important; height:62px !important; max-width:none; max-height:none; margin:0; object-fit:contain; }   /* 放大 1.1 倍、往下放 */
 .bag-cell.gear.weapon .bag-cell-name { bottom:16px; }
-.bag-cell.gear.weapon:is(.tier-2,.tier-3,.tier-4,.tier-5)::before { content:''; position:absolute; inset:17px 0 21px; z-index:-1; background:radial-gradient(ellipse,rgba(var(--tier),.5),rgba(var(--tier),.16) 45%,transparent 72%); pointer-events:none; }
+.bag-cell.gear.weapon:is(.tier-2,.tier-3,.tier-4,.tier-5) .bag-gun-glow { position:absolute; inset:17px 0 21px; z-index:-1; background:radial-gradient(ellipse,rgba(var(--tier),.5),rgba(var(--tier),.16) 45%,transparent 72%); }   /* 手槍後面的光暈：位置、大小在背包編輯器調 */
 .bag-cell.gear.weapon:is(.tier-2,.tier-3,.tier-4,.tier-5) img { filter:drop-shadow(0 0 5px rgba(var(--tier),.65)); }
 
 /* ===== 背包「武器」分頁：手槍右邊的「彈匣架」（js/backpack.js 的 renderWeaponGrid）=====

@@ -208,7 +208,7 @@ function renderWeaponGrid(items, columns) {
   const pistol = items.find(x => x.weapon === 'pistol');
   const bullets = items.filter(x => x.bullet).flatMap(b => Array.from({ length: bulletStacks(b.bullet, b.count) }, (_, i) => ({ ...b, stackCount: Math.max(0, Math.min(b.max, b.count - i * b.max)) })));   // 超過一組的分成好幾格
   const m = typeof magState === 'function' ? magState() : { load: [] }, n = typeof magSlotCount === 'function' ? magSlotCount() : 0, maxSlots = typeof MAGAZINE !== 'undefined' ? MAGAZINE.slots[MAGAZINE.slots.length - 1] : 0;
-  let row = pistol ? `<button type="button" class="bag-cell gear weapon${equipTier(pistol.lv)}${pistol.id === backpackSel ? ' sel' : ''}" data-bag-item="${pistol.id}" aria-pressed="${pistol.id === backpackSel}"><img src="${pistol.image}" alt=""><b>Lv${pistol.lv}</b><span class="bag-cell-name">${pistol.name}</span></button>` : '';
+  let row = pistol ? `<button type="button" class="bag-cell gear weapon${equipTier(pistol.lv)}${pistol.id === backpackSel ? ' sel' : ''}" data-bag-item="${pistol.id}" aria-pressed="${pistol.id === backpackSel}"><span class="bag-gun-glow" aria-hidden="true"></span><img src="${pistol.image}" alt=""><b>Lv${pistol.lv}</b><span class="bag-cell-name">${pistol.name}</span></button>` : '';
   // 彈匣架：手槍右邊一整塊，裡面每一格中間有凹槽（可以把子彈拖進去）
   let slots = '';
   for (let i = 0; i < maxSlots; i++) {
@@ -224,7 +224,7 @@ function renderWeaponGrid(items, columns) {
   for (let i = bullets.length; i < total; i++) rest += '<span class="bag-cell empty" aria-hidden="true"></span>';
   backpackGrid.classList.add('no-anim');
   // 手槍＋彈匣架包成一排（bag-weapon-top）：往下捲子彈時，這一排會固定在最上面（css/style.css）
-  backpackGrid.innerHTML = `<div class="bag-weapon-top">${row}</div>` + `<p class="bag-weapon-hint">子彈 <small>拖曳到上面的彈匣格就能換子彈；每格最多一組（${BULLET_SET} 發），多的會再佔一格；只有一般子彈不佔格子</small></p>` + rest;
+  backpackGrid.innerHTML = `<div class="bag-weapon-top">${row}</div>` + `<p class="bag-weapon-hint bag-bullet-hint"><span>子彈</span><small>拖曳到上面的彈匣格就能換子彈；每格最多一組（${BULLET_SET} 發），多的會再佔一格；只有一般子彈不佔格子</small></p>` + rest;
   requestAnimationFrame(() => requestAnimationFrame(() => backpackGrid.classList.remove('no-anim')));
 }
 function afterMagazineChange() { renderBackpack(); if (typeof updateAmmoHud === 'function' && typeof G !== 'undefined' && G && G.player) { ammoHudKey = ''; updateAmmoHud(); } }
