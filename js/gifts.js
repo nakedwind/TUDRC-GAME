@@ -227,7 +227,10 @@ function giveCostumeGift(costumeId) {
 // 好感度升級時，系統訊息後面接上新的出勤加成（例：「出勤時 ⚔️ 攻擊 +5%」）；這一級沒有加成就不接
 function favorUpBonusText(id, lv) {
   const text = typeof favorBonusText === 'function' ? favorBonusText(favorBonusAt(lv, id), TYPES[id] && TYPES[id].guide) : '';
-  return text ? `一起出勤時：${text}` : '';
+  if (!text) return '';
+  const items = text.split('　'), rows = [];   // 加成一行排 3 個，「攻擊 +8%」才不會斷在中間（換行靠 css/style.css 的 .no-portrait #dialogueText）
+  for (let i = 0; i < items.length; i += 3) rows.push(items.slice(i, i + 3).join('　'));
+  return '一起出勤時：\n' + rows.join('\n');
 }
 // ---- 今日想吃委託 ----
 const giftItemList = () => allItems().filter(item => item.kind === 'snack' || item.kind === 'drink');

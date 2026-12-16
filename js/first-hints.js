@@ -189,23 +189,25 @@ function drawFirstHints(ctx) {
       const baseY = Math.min(s.y, (s.artBottom ?? b.bottom) - 14);   // 固定在物件頭上（圖很矮時不要飄到物件下面去）；不跟著鏡頭移動
       ctx.font = 'bold 14px sans-serif';
       const w = Math.ceil((ctx.measureText(label).width + 24) / 2) * 2;   // 泡泡寬度（跟 js/render.js 的 drawSpeechBubble 同一個算法）
-      list.push({ s, k, label, baseY, w, bx: s.x });
+      const d = Math.hypot(Math.max(b.left - p.x, 0, p.x - b.right), Math.max(b.top - p.y, 0, p.y - b.bottom));
+      list.push({ s, k, label, baseY, w, bx: s.x, near: d < FIRST_HINT_STYLE.hideNear });   // near：溫特已經在旁邊，讓位給互動提示
     }
   });
   // 兩個提示太近、框會疊在一起（例如並排的零食販賣機、飲料販賣機）：框往左右推開，下面的小三角形還是指著原本的物件
+  // 溫特在旁邊的那一個（換成互動提示）不推，固定在物件正中間；要讓位就由另一個自己讓
   for (let pass = 0; pass < 4; pass++) {
     list.sort((a, b) => a.bx - b.bx);
     for (let i = 1; i < list.length; i++) {
       const a = list[i - 1], c = list[i];
       if (Math.abs(a.baseY - c.baseY) > 26) continue;   // 高度差很多就不會疊到
       const over = (a.w + c.w) / 2 + FIRST_HINT_STYLE.apart - (c.bx - a.bx);
-      if (over > 0) { a.bx -= over / 2; c.bx += over / 2; }
+      if (over <= 0 || (a.near && c.near)) continue;
+      a.bx -= a.near ? 0 : c.near ? over : over / 2; c.bx += c.near ? 0 : a.near ? over : over / 2;
     }
   }
-  for (const { s, k, label, baseY, bx } of list) {
-    const b = s.near, d = Math.hypot(Math.max(b.left - p.x, 0, p.x - b.right), Math.max(b.top - p.y, 0, p.y - b.bottom));
-    if (s.obj) firstHintPlaced.push({ x: bx, y: baseY, near: b });
-    if (d < FIRST_HINT_STYLE.hideNear) continue;   // 溫特已經在旁邊：讓位給互動提示（互動提示會畫在同一個位置）
+  for (const { s, k, label, baseY, bx, near } of list) {
+    if (s.obj) firstHintPlaced.push({ x: bx, y: baseY, near: s.near });
+    if (near) continue;   // 溫特已經在旁邊：讓位給互動提示（互動提示會畫在同一個位置）
     const y = Math.round(baseY + Math.sin(now * 3 + k) * 2.5);   // 上下輕輕飄（每一項錯開一點）
     drawSpeechBubble(bx, y + 17, label, FIRST_HINT_STYLE.color, s.x);   // 跟隊友的對話泡泡同一個畫法；y＝泡泡中間，y+17＝下面小三角形的尖端（指著物件 s.x）
   }
