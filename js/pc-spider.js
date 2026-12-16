@@ -237,7 +237,7 @@ function pcsHint(g) {
   if (m) { g.hint = m; g.note = ''; sfx('switch'); }
   else {
     g.hint = null;
-    g.note = g.cols.some(c => !c.length) ? '💡 可以把一疊牌搬到空的那排' : g.stock.length ? '💡 沒有可以搬的了，點右下角的牌堆發牌' : '沒有牌可以走了…按「復原」或「重玩這局」';
+    g.note = g.cols.some(c => !c.length) ? '💡 可以把一疊牌搬到空的那排' : g.stock.length ? '💡 沒有可以搬的了，點右下角的牌堆發牌' : '沒有牌可以走了……按「復原」或「重玩這局」';
     sfx('error');
   }
   renderPcSpider(true);
@@ -477,6 +477,6 @@ function playPcGiftStory(id) {   // 關掉電腦、先存檔（劇情播放中�
   sfx('button');
   closePcDesktop();
   if (typeof saveGame === 'function') saveGame();
-  if (!StoryScene.playFromGame(gift.scene, () => systemNotice(gift.done))) systemNotice('禮物打不開…找不到劇情「' + gift.scene + '」', true);
+  if (!StoryScene.playFromGame(gift.scene, () => systemNotice(gift.done))) systemNotice('禮物打不開……找不到劇情「' + gift.scene + '」', true);
 }
 const playJJGiftStory = () => playPcGiftStory('jj');

@@ -21,7 +21,7 @@ const ULT_SWING = { wind: .6, impact: .8, duration: 1.2 };   // 大招：長前�
 // 哨兵的精神負荷增加（出勤補給可以減少）；到 100 暴走。嚮導沒有負荷
 function addSentryTaint(t, amount) {
   if (!TYPES[t.type].guide) t.taint = Math.min(100, t.taint + amount * Math.max(0, 1 - sortieBuff(t, 'calm')));   // 出勤補給：負荷累積變慢
-  if (t.taint >= 100 && !t.berserk) { t.berserk = true; sfx('berserk'); flash('暴走!', t.x, t.y - 30, '#ff4d4d', 3); systemNotice(TYPES[t.type].name + '污染達到極限，陷入暴走，開始無差別攻擊！', true); }
+  if (t.taint >= 100 && !t.berserk) { t.berserk = true; sfx('berserk'); flash('暴走！', t.x, t.y - 30, '#ff4d4d', 3); systemNotice(TYPES[t.type].name + '污染達到極限，陷入暴走，開始無差別攻擊！', true); }
 }
 // 柯林的突擊連刺：每到一個刺擊時間點就刺一下；目標死了或跑出射程，剩下的就不刺
 function colynStabStep(t, spec, swing) {

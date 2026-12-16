@@ -64,7 +64,7 @@ function renderSaveRestore() {
   saveRestoreEl.querySelector('.sr-body').innerHTML =
     '<section><h3>💾 備份</h3><p class="sr-hint">存檔只存在這台電腦的瀏覽器裡，清除瀏覽器的網站資料時會一起不見。清除之前先匯出一份，之後可以用匯入還原。</p>' +
     '<div class="sr-btns"><button type="button" class="set-btn primary" data-sr-act="export">⬇ 匯出存檔檔案</button><button type="button" class="set-btn" data-sr-act="import">⬆ 匯入存檔檔案</button><input type="file" accept=".json,application/json" data-sr-file hidden></div></section>' +
-    '<section><h3>🛠 找回進度</h3><p class="sr-hint">存檔不見又沒有備份時，把記得的進度填回去，按最下面的「套用」。面板上沒有的東西（服裝、成就、好感度…）不會變；套用後遊戲會重新整理。</p>' +
+    '<section><h3>🛠 找回進度</h3><p class="sr-hint">存檔不見又沒有備份時，把記得的進度填回去，按最下面的「套用」。面板上沒有的東西（服裝、成就、好感度……）不會變；套用後遊戲會重新整理。</p>' +
     '<h4>已控制的區域</h4><div class="sr-grid">' + missions.map(m => chk('m:' + m.id, cleared(m), m.name)).join('') + '</div>' +
     chk('storySeen', !!(missions[0] && cleared(missions[0])), '新手教學、新手區的救援劇情都當作看過了（勾了就不會再播）') +
     '<h4>資源</h4><div class="sr-grid"><label>異質碎片 ' + num('crystals', training.crystals | 0, 0, null, 90) + '</label><label>經費 $' + num('money', walletGet(), 0, null, 90) + '</label></div>' +
@@ -120,7 +120,7 @@ function applySaveRestore() {
   // 背包
   for (const it of items) { const c = n('i:' + it.id); if (c > 0) Map.prototype.set.call(supplyInventory, it.id, c); else supplyInventory.delete(it.id); }
   saveGame(true);
-  systemNotice('進度已套用，重新整理中…');
+  systemNotice('進度已套用，重新整理中……');
   setTimeout(reloadWithoutAutosave, 600);
 }
 function openSaveRestore() {

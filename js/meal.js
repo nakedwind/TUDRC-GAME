@@ -217,7 +217,7 @@ function mealPlayerAction(dry) {   // dry＝只問現在按互動鍵會做什麼
   const p = G && G.player; if (!p || p.hp <= 0 || !mealMapReady()) return null;
   if (p.sitting) {
     const t = trayAtSeat(p.sitting);
-    if (t && t.owner === 'player' && !t.dirty) return t.eating ? { label: '吃飯中…', x: p.x, y: p.y - 62, run: () => {} } : { label: '開動！', x: p.x, y: p.y - 62, run: () => { t.eating = true; } };
+    if (t && t.owner === 'player' && !t.dirty) return t.eating ? { label: '吃飯中……', x: p.x, y: p.y - 62, run: () => {} } : { label: '開動！', x: p.x, y: p.y - 62, run: () => { t.eating = true; } };
     if (!t && p.tray && !p.tray.dirty && p.tray.foods.length && trayPosForSeat(p.sitting)) return { label: '放下餐盤', x: p.x, y: p.y - 60, run: () => { placeTrayAt(p.sitting, p.tray, 'player'); p.tray = null; sfx('place'); } };
     return null;
   }

@@ -155,7 +155,7 @@ function pvState() {
   pvOverlay = pvDoc.getElementById('overlay');
   const st = $('pvState').value, ok = pvDoc.getElementById('ov-btn'), fresh = pvOverlay.querySelector('[data-new-game-from-start]');
   pvOverlay.className = st === 'boot' ? 'booting' : 'title-screen';
-  pvDoc.getElementById('ov-title').textContent = st === 'boot' ? '載入中…' : '台北地下災害應變中心';
+  pvDoc.getElementById('ov-title').textContent = st === 'boot' ? '載入中……' : '台北地下災害應變中心';
   ok.textContent = '繼續遊戲';
   if (st === 'first') { ok.hidden = true; fresh.textContent = '開始遊戲'; fresh.classList.remove('ov-secondary'); fresh.dataset.firstRun = '1'; }
   tcApply(); pvBindDrag();

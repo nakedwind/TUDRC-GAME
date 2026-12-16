@@ -28,7 +28,7 @@ const CONTROLS_DOC = {
       note: '看「鍵盤上的位置」判斷，開著注音輸入法也不會卡鍵' },
     { id: 'dash', keys: ['Shift'], does: '衝刺：短時間走比較快，之後要等冷卻',
       file: 'js/game.js（DASH）' },
-    { id: 'interact', keys: ['Space', 'Enter'], does: '互動：撿東西、開門、搭電梯、進出入口、跟人說話、坐下、開箱子、用各種機台…（看站在什麼旁邊）',
+    { id: 'interact', keys: ['Space', 'Enter'], does: '互動：撿東西、開門、搭電梯、進出入口、跟人說話、坐下、開箱子、用各種機台……（看站在什麼旁邊）',
       file: 'js/interact.js（INTERACTIONS 清單：照順序，第一個在旁邊的就做；js/game.js 的 keydown 呼叫它）',
       note: '按住不放＝連續撿東西（js/portals.js 的 HOLD_PICKUP）。頭上的提示也讀同一份清單（2026-12-15 合併）' },
     { id: 'reload', keys: ['R'], does: '手槍裝填；旁邊有受損的建築、身上又有工具箱時＝修理',
@@ -113,7 +113,7 @@ const CONTROLS_DOC = {
   // ---- 滑鼠（戰場）----
   mouse: [
     { id: 'shoot', keys: ['左鍵'], does: '點空地＝開槍（按住連射、朝游標方向）；放建築、確認選單', file: 'js/canvas-mouse.js' },
-    { id: 'switchAmmo', keys: ['滾輪'], does: '換子彈（一般子彈、照明彈、燃燒彈、麻醉彈、漆彈…）', file: 'js/flare.js' },
+    { id: 'switchAmmo', keys: ['滾輪'], does: '換子彈（一般子彈、照明彈、燃燒彈、麻醉彈、漆彈……）', file: 'js/flare.js' },
     { id: 'groundMenu', keys: ['右鍵（點一下）'], does: '點地面＝召喚選單；放建築中＝取消', file: 'js/canvas-mouse.js、js/ground-menu.js',
       note: '跟下面的「右鍵按住」是同一顆鍵，靠按多久分辨（memo 第九節「問題三」，要跟 nakedwind 討論）' },
     { id: 'grab', keys: ['右鍵（按住）'], does: '抓起隊友、搬建築', file: 'js/grab.js' },

@@ -107,7 +107,7 @@ const AssetGate = (() => {
   function build() {
     el = document.createElement('div');
     el.id = 'assetGate';
-    el.innerHTML = '<div class="ag-box"><div class="ag-title">載入中…</div><div class="ag-track"><b class="ag-bird fly-bird"><i></i></b><div class="ag-bar"><i></i></div></div>'
+    el.innerHTML = '<div class="ag-box"><div class="ag-title">載入中……</div><div class="ag-track"><b class="ag-bird fly-bird"><i></i></b><div class="ag-bar"><i></i></div></div>'
       + '<div class="ag-text"></div><div class="ag-note">第一次開啟要下載遊戲圖片和音效，網路比較慢時需要等一下。</div>'
       + '<button type="button" class="ag-skip" hidden>先開始遊戲</button></div>';
     const css = document.createElement('style');

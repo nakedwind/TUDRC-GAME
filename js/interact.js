@@ -34,7 +34,7 @@ const INTERACTIONS = [
 
   // ---- ② 換地圖、跨越地形 ----
   { id: '電梯', find: () => G.running && !G.player.sitting ? elevatorNearPlayer() : null,
-    prompt: e => ({ x: e.x, y: e.top, label: e.mode === 'opening' ? '開門中…' : e.mode === 'inside' ? '選擇樓層' : '電梯' }),
+    prompt: e => ({ x: e.x, y: e.top, label: e.mode === 'opening' ? '開門中……' : e.mode === 'inside' ? '選擇樓層' : '電梯' }),
     run: e => {
       if (e.mode === 'closed') { startElevatorOpen(e.stamp); sfx('elevator'); setTimeout(() => finishElevatorOpen(e.stamp), 550); }
       else if (e.mode === 'inside') openElevatorMenu();
@@ -152,7 +152,7 @@ const INTERACTIONS = [
     },
     run: a => openDialogue(a) },
   { id: '塗鴉', find: () => graffitiNearPlayer(),   // js/graffiti.js
-    prompt: g => ({ x: g.x, y: g.y - 14, label: graffitiErasing() ? '擦掉中…' : '擦掉塗鴉' }),
+    prompt: g => ({ x: g.x, y: g.y - 14, label: graffitiErasing() ? '擦掉中……' : '擦掉塗鴉' }),
     run: g => startGraffitiErase(g) },
   { id: '椅子、床', find: () => G.player.sitting || seatNearPlayer(),   // 坐下；已經坐著＝站起來（js/sit.js）
     prompt: s => ({ x: s.x, y: s.top, label: s.prompt || '坐' }),
