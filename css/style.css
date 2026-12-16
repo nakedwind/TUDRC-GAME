@@ -1683,6 +1683,14 @@ body:has(#overlay.title-screen:not(.hidden)) #buildToolbar, body:has(#overlay.bo
 .save-slot > div { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
 .save-slot strong { color:#e6eef4; font-size:14px; }
 .save-slot small { color:#8fabbf; font-size:12px; overflow-wrap:anywhere; }
+/* 存檔頁的文字整體放大 2px（2026-12-16）：標題、自動存檔提示、上次存檔時間、按鈕、每格存檔的名稱和說明 */
+#settings-save .save-heading h3 { font-size:14px; }
+.tpad-settings-app #settings-save .save-heading h3 { font-size:24px; }
+#settings-save .set-hint { font-size:13px; }
+#settings-save #saveInfo { font-size:15px; }
+#settings-save .set-btn { font-size:15px; }
+#settings-save .save-slot strong { font-size:16px; }
+#settings-save .save-slot small { font-size:14px; }
 @media (max-width:560px) {
   .settings-body.settings-layout { grid-template-columns:104px minmax(0,1fr); }
   .settings-nav { padding:12px 6px; }
