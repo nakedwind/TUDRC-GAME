@@ -850,7 +850,7 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 .captain-impression-close { width: 30px; height: 30px; border: 1px solid #52758a; border-radius: 50%; background: #172632; color: #d9ebf4; cursor: pointer; font-size: 18px; }
 .captain-impression-body { display: flex; align-items: flex-start; gap: 17px; padding: 22px 22px 18px; }
 .captain-impression-body img { width: 82px; height: 96px; flex: none; object-fit: contain; image-rendering: pixelated; border-radius: 9px; background: rgba(4,8,13,.54); }
-.captain-impression-body blockquote { margin: 0; color: #dce7ef; font-size: 14px; line-height: 1.9; }
+.captain-impression-body blockquote { margin: 0; color: #dce7ef; font-size: 14px; line-height: 1.9; white-space: pre-line; }   /* pre-line：照角色資料頁「部隊長印象」打的換行分段 */
 .captain-impression-card footer { padding: 0 22px 20px; color: #83a8ba; font-size: 11px; text-align: right; }
 @media (max-width: 620px) {
   #captainImpressionPanel { padding: 14px; }

@@ -218,7 +218,7 @@ function squadMembers() {
 }
 const CAPTAIN_IMPRESSIONS = Object.fromEntries(Object.values(CHARACTERS)
   .filter(character => character.captainImpression)
-  .map(character => [character.id, character.captainImpression]));
+  .map(character => [character.id, character.captainImpression.trim()]));   // trim：最後多打的換行拿掉，收尾的「」」才不會自己掉到下一行
 function openCaptainImpression(type) {
   ensureTeamUI();
   const spec = TYPES[type]; if (!spec || !impressionPanel) return;
