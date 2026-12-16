@@ -120,14 +120,6 @@ const UI_LAYOUT = {
       ],
       "y": 5
     },
-    "#workshop button.ws-tile:is([data-ws-pick=\"g\\:detector\"],[data-ws-pick^=\"g\\:detector#\"]) > span.ws-tile-icon > img": {
-      "baseScale": [
-        "var(--ws-img-scale, 1)"
-      ],
-      "name": "圖片「異質探測器」（同一種裝備全部）",
-      "scene": "combat",
-      "scale": 0.85
-    },
     "#workshop button.ws-tile:is([data-ws-pick=\"g\\:navrecorder\"],[data-ws-pick^=\"g\\:navrecorder#\"]) > span.ws-tile-icon > img": {
       "baseScale": [
         "var(--ws-img-scale, 1)"
@@ -139,6 +131,7 @@ const UI_LAYOUT = {
         "var(--ws-img-x, 0px)",
         "var(--ws-img-y, 0px)"
       ],
+      "x": 1.48,
       "y": 4
     },
     "#workshop button.ws-tile:is([data-ws-pick=\"g\\:gloves\"],[data-ws-pick^=\"g\\:gloves#\"]) > span.ws-tile-icon > img": {
@@ -170,8 +163,8 @@ const UI_LAYOUT = {
       ],
       "name": "圖片「無線電」（同一種裝備全部）",
       "scene": "combat",
-      "x": 1.52,
-      "y": 5
+      "y": 5,
+      "x": 2
     },
     "#workshop button.ws-tile:is([data-ws-pick=\"g\\:sneakers\"],[data-ws-pick^=\"g\\:sneakers#\"]) > span.ws-tile-icon > img": {
       "baseScale": [
@@ -184,7 +177,6 @@ const UI_LAYOUT = {
         "var(--ws-img-x, 0px)",
         "var(--ws-img-y, 0px)"
       ],
-      "x": 2.52,
       "y": 6
     },
     "#workshop button.ws-tile:is([data-ws-pick=\"g\\:fireboots\"],[data-ws-pick^=\"g\\:fireboots#\"]) > span.ws-tile-icon > img": {
@@ -322,6 +314,58 @@ const UI_LAYOUT = {
       "scale": 0.9,
       "y": 3,
       "x": 4
+    },
+    "#workshop p.bag-desc": {
+      "name": "文字「照亮周圍，要耗電池。（隊…」",
+      "scene": "base",
+      "font": 12
+    },
+    "#workshop button.ws-btn.ws-btn-price:is([data-ws=\"mk\\:lamphelmet\"],[data-ws^=\"mk\\:lamphelmet#\"])": {
+      "base": [
+        "var(--ws-act-x, 0px)",
+        "var(--ws-act-y, 0px)"
+      ],
+      "name": "按鈕「製作一件 $ 30 17」（同一種裝備全部）",
+      "scene": "base",
+      "y": 9.38
+    },
+    "#workshop button.ws-btn.ws-btn-price:is([data-ws=\"mk\\:detector\"],[data-ws^=\"mk\\:detector#\"])": {
+      "base": [
+        "var(--ws-act-x, 0px)",
+        "var(--ws-act-y, 0px)"
+      ],
+      "name": "按鈕「製作一件 $ 80 40」（同一種裝備全部）",
+      "scene": "base",
+      "y": -1.63
+    },
+    "#workshop button.ws-tile:is([data-ws-pick=\"g\\:detector\"],[data-ws-pick^=\"g\\:detector#\"]) > span.ws-tile-icon > img": {
+      "baseScale": [
+        "var(--ws-img-scale, 1)"
+      ],
+      "name": "圖片「異質探測器」（同一種裝備全部）",
+      "scene": "combat",
+      "scale": 0.85
+    },
+    "#dialogueNext": {
+      "name": "按鈕「/ 下一句」",
+      "scene": "dialogue",
+      "scale": 0.9,
+      "x": 16
+    },
+    "#dialogueText": {
+      "name": "文字「部隊長！我也喜歡芋頭，下…」",
+      "scene": "dialogue",
+      "y": 7
+    },
+    "#dialogueName": {
+      "name": "文字「雷德」",
+      "scene": "dialogue",
+      "y": 12
+    },
+    "#dialogueFavor": {
+      "name": "區塊「♥ 熟悉」",
+      "scene": "dialogue",
+      "y": 12
     }
   },
   "texts": {
@@ -336,6 +380,10 @@ const UI_LAYOUT = {
       },
       "；溫特、隊員戴都要耗電，隊員的": {
         "to": "；隊員的",
+        "scene": "base"
+      },
+      "一起帶，就能在T-Pad 地圖上看到附近怪物。（部隊長專用）": {
+        "to": "一起帶，就能在T-Pad 地圖上看到附近怪物。",
         "scene": "base"
       }
     }
