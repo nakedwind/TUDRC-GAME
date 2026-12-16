@@ -928,7 +928,7 @@ function drawPlayerDeath(p) {
   drawFallDown(p, playerSprites, age, false);   // 溫特：不左右晃，只閃白
 }
 // 原地復活動畫：倒下 → 躺著 → 全身發光（光圈變大、光點往上飄）→ 白光中站起來，白光慢慢退掉
-// 每段幾秒在 js/difficulty.js 的 DIFFICULTY_REVIVE_FX
+// 每段幾秒在難度設定的 reviveWait／reviveGlow／reviveRise（怪物編輯器「🎚️ 難度」改；js/difficulty.js 的 difficultyReviveTimes 算）
 // 分兩層畫：身體跟著其他角色一起畫（drawPlayerRevive），光畫在黑幕上面（drawPlayerReviveGlow），暗處也看得到在發光
 function playerReviveState(p) {
   const d = G && G.playerDeath; if (!p || !d || !d.revive) return null;

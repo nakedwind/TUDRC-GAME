@@ -3217,7 +3217,10 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "dropRate": 1,
     "vineHits": 3,
     "revives": 3,
-    "reviveHp": 1
+    "reviveHp": 1,
+    "reviveWait": 2,
+    "reviveGlow": 0.8,
+    "reviveRise": 0.45
   },
   "easy": {
     "spawnRate": 0.5,
@@ -3231,7 +3234,10 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "dropRate": 1,
     "vineHits": 3,
     "revives": 1,
-    "reviveHp": 0.5
+    "reviveHp": 0.5,
+    "reviveWait": 2,
+    "reviveGlow": 0.8,
+    "reviveRise": 0.45
   },
   "normal": {
     "spawnRate": 0.5,
@@ -3245,7 +3251,10 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "dropRate": 1,
     "vineHits": 3,
     "revives": 0,
-    "reviveHp": 0.5
+    "reviveHp": 0.5,
+    "reviveWait": 2,
+    "reviveGlow": 0.8,
+    "reviveRise": 0.45
   },
   "hard": {
     "spawnRate": 0.6,
@@ -3259,7 +3268,10 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "dropRate": 1.3,
     "vineHits": 5,
     "revives": 0,
-    "reviveHp": 0.5
+    "reviveHp": 0.5,
+    "reviveWait": 2,
+    "reviveGlow": 0.8,
+    "reviveRise": 0.45
   },
   "texts": {
     "title": "選擇難度",

@@ -123,6 +123,10 @@ const DIFFICULTY_FIELDS = [
   { key: 'vineHits', min: 1, name: '射斷藤蔓要幾發', desc: '隊員被森林的倒吊藤蔓吊住、被絲瓜藤纏住時，溫特要開槍打中幾發才救得下來（頭上的小圓點就是還要幾發）', step: 1, int: true },
   { key: 'revives', name: '原地復活次數', desc: '每一場溫特倒下時可以原地站起來幾次（0＝不行，照原本撤退）', step: 1, int: true },
   { key: 'reviveHp', name: '復活時的血量', desc: '原地站起來時回到最大血量的幾成（0.5＝一半）', step: .05, max: 1 },
+  // 復活動畫的秒數（2026-12-16 加；畫法在 js/render.js 的 drawPlayerRevive）。def＝檔案裡沒寫時用的數字
+  { key: 'reviveWait', name: '復活前躺幾秒', desc: '原地復活動畫：倒地之後躺在地上幾秒才開始發光', step: .1, def: 2 },
+  { key: 'reviveGlow', min: .05, name: '復活發光幾秒', desc: '原地復活動畫：躺著全身發光、越來越亮的時間', step: .05, def: .8 },
+  { key: 'reviveRise', min: .05, name: '復活站起來幾秒', desc: '原地復活動畫：在白光中站起來、光慢慢退掉的時間；這段結束才可以動', step: .05, def: .45 },
 ];
 // ---- 選難度畫面的文字（怪物編輯器「🎚️ 難度」下面的「📝 畫面文字」改；存在 DIFFICULTY_SETTINGS_DEFAULT 的 texts 裡）----
 // 每段難度的圖示、名稱、說明（上面 DIFFICULTY_LEVELS 寫的是沒設定時的預設），加上畫面其他地方的字
@@ -167,7 +171,7 @@ function validDifficultySettings(raw) {
     return [id, Object.fromEntries(DIFFICULTY_FIELDS.map(f => {
       let n = Number(own[f.key]);
       if (!Number.isFinite(n) || own[f.key] === null || own[f.key] === '') n = Number(def[f.key]);
-      if (!Number.isFinite(n)) n = f.key === 'revives' ? 0 : f.key === 'reviveHp' ? .5 : 1;
+      if (!Number.isFinite(n)) n = f.def != null ? f.def : f.key === 'revives' ? 0 : f.key === 'reviveHp' ? .5 : 1;
       n = Math.max(f.min || 0, n); if (f.max) n = Math.min(f.max, n); if (f.int) n = Math.round(n);
       return [f.key, n];
     }))];

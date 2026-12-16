@@ -52,15 +52,15 @@ try {
 // ---- 寶寶、簡單難度：每一場倒下時原地站起來（次數看難度設定的 revives）----
 // 次數、站起來回幾成血在難度設定的 revives／reviveHp；站起來後 DIFFICULTY_REVIVE_GRACE 秒內怪物的直接攻擊打不到（js/combat-feel.js 的受傷無敵）
 // 復活動畫（2026-12-16 nakedwind 定）：先播跟陣亡一樣的倒下動畫、戰場定格、畫面變暗 →
-//   倒地後躺 DIFFICULTY_REVIVE_FX.wait 秒 → 全身發光 glow 秒（畫面亮回來）→ 白光中站起來 rise 秒 → 戰場恢復、可以動
-//   畫法在 js/render.js 的 drawPlayerDeath（G.playerDeath.revive 時多畫發光、站起來）
+//   倒地後躺 reviveWait 秒 → 全身發光 reviveGlow 秒（畫面亮回來）→ 白光中站起來 reviveRise 秒 → 戰場恢復、可以動
+//   三個秒數在難度設定裡（data/monsters.js 的 DIFFICULTY_SETTINGS_DEFAULT，「怪物編輯器 → 🎚️ 難度」改）
+//   畫法在 js/render.js 的 drawPlayerRevive／drawPlayerReviveGlow
 const DIFFICULTY_REVIVE_GRACE = 2;
-const DIFFICULTY_REVIVE_FX = { wait: 2, glow: .8, rise: .45 };
 // 從倒下開始，各段在第幾秒（倒地＝PLAYER_DEATH.stagger＋fall）
 function difficultyReviveTimes() {
-  const landed = PLAYER_DEATH.stagger + PLAYER_DEATH.fall, F = DIFFICULTY_REVIVE_FX;
-  const glow = landed + F.wait, rise = glow + F.glow;
-  return { landed, glow, rise, end: rise + F.rise };
+  const landed = PLAYER_DEATH.stagger + PLAYER_DEATH.fall;
+  const glow = landed + difficultyValue('reviveWait'), rise = glow + difficultyValue('reviveGlow');
+  return { landed, glow, rise, end: rise + difficultyValue('reviveRise') };
 }
 function difficultyTryRevive(cause) {
   if (typeof G === 'undefined' || !G || G.over || !G.player || MAP_SAFE) return false;
