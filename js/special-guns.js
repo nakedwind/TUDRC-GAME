@@ -5,13 +5,14 @@
    - 麻醉彈：直線飛出去，打中的怪物睡著（不動、沒有傷害）；打中暴走的隊員：睡一下，醒來恢復正常。
      打中沒暴走的隊員：一樣睡著（不動、不攻擊），負荷不變。生命體沒有效果，大型怪物睡一半的時間。
    - 分裂彈：一次扇形噴出好幾顆小子彈（每顆各自算打到誰）。
-   - 閃光彈：拋過去落地爆出強光，範圍內的怪物暈眩；隊員也會被閃到（站著不動、不攻擊）。生命體沒有效果。
+   - 閃光彈：拋過去落地爆出強光，範圍內的怪物暈眩；隊員也會被閃到（站著不動、不攻擊）。生命體沒有效果。落在深水裡沒有效果。
    - 雷電彈：直線打中的怪物觸電受傷、麻痺，電流再跳到附近幾隻；打到的地方旁邊有隊員也會被電到。
    - 治療彈：直線打中誰就補誰的 HP（隊員、怪物都會補；暴走的隊員也補）。瞄準線上有隊員就優先補隊員，前面擋著怪物也會穿過去。
    - 黏著彈：直線打出去，落地（打中怪物就落在牠腳下）噴出一灘黏膠，留在地上 BULLETS.sticky.stick 秒。
      踩進去的都會變很慢：怪物、溫特、隊員都一樣（js/build.js 的 slowFactorAt 問 glueSlowAt）。飛在空中的人面蝶、珍珠小童，鑽在地底的版權老鼠不受影響。
    - 擊退彈：直線打中的怪物被往後推開；推去撞到牆壁或建築：暈一下、再受一點傷。
      推到捷運軌道邊：掉進軌道裡（js/mrt-track.js 的 trackKnockFall），不算撞牆。
+     推到深水邊：掉進水裡（js/pool-monster-fall.js 的 poolMonsterKnockIn），不算撞牆；會溺水還是游回來照怪物種類。
      推不動：鳥頭大隊長、葫蘆猴（unpushable）、躲在洞裡的版權老鼠（knockMul 0）；生命體、虱目魚小子比較重，推得比較近；
      人面蝶飛在空中：推得開，但會飛過牆，不會撞牆；生命體撞牆不會暈（noStun）。
    - 混亂彈：直線打中的怪物陷入混亂 BULLETS.confuse.confuse 秒：不理溫特和隊員，改打身邊其他怪物（js/enemy-ai.js 的 stepConfusedEnemy）；
@@ -304,6 +305,7 @@ function fireFlashBang(p, aim, b) {
   sfx('shotFlash');
 }
 function flashBangLand(s) {
+  if (shotLandsInWater(s.x1, s.y1, s.floor, true)) return;   // 落在深水裡：沒有效果，不會閃（js/swim-ring.js）
   const x = s.x1, y = s.y1, R = s.lv.r * CELL, stun = s.lv.stun;
   for (const e of liveEnemies()) {
     if (!onFloor(s.floor, e) || Math.hypot(e.x - x, (e.y - y) / .8) > R) continue;   // 不同樓層閃不到
@@ -508,6 +510,7 @@ function updateKnocks(dt) {
     const k = e.knock; if (!k) continue;
     if (e.dead || e.hp <= 0) { e.knock = null; continue; }
     if (e.trackJump) continue;   // 正在跳進／掉進捷運軌道
+    if (e.poolMFall && e.poolMFall.phase === 'fall') { e.knock = null; continue; }   // 正在掉進深水（js/pool-monster-fall.js）：不用再推
     let move = Math.min(k.left, k.speed * dt), wall = false;
     k.left -= move;
     while (move > 0) {
@@ -515,6 +518,7 @@ function updateKnocks(dt) {
       const nx = e.x + k.dx * s, ny = e.y + k.dy * s;
       if (!knockFree(e, k, nx, ny)) {
         if (typeof trackKnockFall === 'function' && trackKnockFall(e, k, nx, ny)) { k.left = 0; break; }   // 推到捷運軌道邊：掉進軌道（不算撞牆）
+        if (!k.air && poolMonsterKnockIn(e, k.dx, k.dy)) { k.left = 0; break; }   // 推到深水邊：掉進水裡（不算撞牆，js/pool-monster-fall.js）
         wall = true; k.left = 0; break;
       }
       e.x = nx; e.y = ny;

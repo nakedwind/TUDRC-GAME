@@ -14750,6 +14750,22 @@ const BASE_MAPS = [
         "sortDepth": 1.75
       },
       {
+        "id": "tile_field_ammo_crate_open",
+        "c": 4,
+        "r": 10,
+        "layer": "overlay",
+        "sortDepth": 1.75,
+        "ox": 34,
+        "oy": 0
+      },
+      {
+        "id": "tile_field_ammo_crate_open",
+        "c": 18,
+        "r": 10,
+        "layer": "overlay",
+        "sortDepth": 1.75
+      },
+      {
         "id": "tile_prop_single_bed",
         "c": 0,
         "r": 22,
