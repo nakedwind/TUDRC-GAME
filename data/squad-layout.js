@@ -131,13 +131,14 @@ const SQUAD_LAYOUT = {
       "y": -8
     },
     "box.lockIcon": {
-      "size": 60
+      "y": -20,
+      "size": 55
     },
     "img.lockIcon": {
       "size": 40
     },
     "text.lockHint": {
-      "y": -16
+      "y": -42
     },
     "text.noSkill": {
       "y": 95
@@ -854,13 +855,98 @@ const SQUAD_LAYOUT = {
     "lookSlotImg:skin": {
       "size": 32
     },
+    "text.skillNote@trait": {
+      "y": -80,
+      "font": 12,
+      "x": 0
+    },
     "text.skillNote@other": {
-      "y": -58,
+      "y": -60,
       "font": 12,
       "x": 0
     },
     "text.skillNote@theonie/a-2": {
-      "y": -35,
+      "y": -60,
+      "font": 12,
+      "x": 0
+    },
+    "panel.skillInfo": {
+      "y": 45,
+      "h": 165
+    },
+    "text.skillNote@red/trait-1": {
+      "y": -80,
+      "font": 12,
+      "x": 0
+    },
+    "text.lockDesc": {
+      "y": -32,
+      "font": 12
+    },
+    "text.skillEffect@avaren/a-2": {
+      "y": -60,
+      "w": 340,
+      "h": 20,
+      "font": 15,
+      "x": 0
+    },
+    "text.skillNote@avaren/trait-1": {
+      "y": -80,
+      "font": 12,
+      "x": 0
+    },
+    "text.skillNote@theonie/a-1": {
+      "y": -60,
+      "font": 12,
+      "x": 0
+    },
+    "text.skillNote@theonie/trait-2": {
+      "y": -60,
+      "font": 12,
+      "x": 0
+    },
+    "text.skillNote@theonie/trait-1": {
+      "y": -80,
+      "font": 12,
+      "x": 0
+    },
+    "text.skillNote@theonie/core-3": {
+      "y": -60,
+      "font": 12,
+      "x": 0
+    },
+    "text.skillNote@theonie/core-2": {
+      "y": -60,
+      "font": 12,
+      "x": 0
+    },
+    "text.skillNote@theonie/core-1": {
+      "y": -60,
+      "font": 12,
+      "x": 0
+    },
+    "text.skillNote@theonie/b-1": {
+      "y": -60,
+      "font": 12,
+      "x": 0
+    },
+    "text.skillNote@theonie/b-2": {
+      "y": -60,
+      "font": 12,
+      "x": 0
+    },
+    "text.skillNote@theonie/ult": {
+      "y": -60,
+      "font": 12,
+      "x": 0
+    },
+    "text.skillNote@theonie/aux-1": {
+      "y": -60,
+      "font": 12,
+      "x": 0
+    },
+    "text.skillNote@theonie/aux-2": {
+      "y": -60,
       "font": 12,
       "x": 0
     }
