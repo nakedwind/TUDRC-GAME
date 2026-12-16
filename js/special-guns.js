@@ -142,7 +142,7 @@ function tranqHit(o, lv) {
     return true;
   }
   if (o.dead || o.hp <= 0) return false;
-  if (sleepFlashProof(o)) { flash('沒有效果', o.x, o.y - 40, '#9aa4b2'); return false; }   // 生命體（葫蘆猴例外，見 sleepFlashProof）
+  if (tranqProof(o)) { flash('沒有效果', o.x, o.y - 40 - (o.mothBoss ? o.slimeLift || 0 : 0), '#9aa4b2'); return false; }   // 生命體（葫蘆猴例外，見 sleepFlashProof）
   const dur = foeMul(lv.sleep) * ((o.maxhp || 0) >= SPECIAL_GUN.tranq.bigHp ? .5 : 1);   // 隊員睡的秒數在上面，照原本
   o.stunT = Math.max(o.stunT || 0, dur); o.sleepT = Math.max(o.sleepT || 0, dur); o.shockT = 0;
   o.hitT = Math.max(o.hitT || 0, .12); o.hitColor = '#b9a7ff';
@@ -580,6 +580,8 @@ function incShotPos(s) {
 // 麻醉彈、閃光彈沒效果的怪物：「不會被定住」（noStun）的，但一般葫蘆猴例外（2026-11-22 使用者要求；葫蘆猴王照樣沒效果）
 // 電擊麻痺、擊退撞牆暈眩還是照 noStun（葫蘆猴不會）
 const sleepFlashProof = e => !!e.noStun && !(e.behavior === 'gourd' && !e.gourdKing);
+// 只有麻醉彈沒效果的：上面那些，再加上人面蝶后（2026-12-16 nakedwind 要求；閃光彈、雷電彈對牠照舊有效）
+const tranqProof = e => sleepFlashProof(e) || !!e.mothBoss;
 // ---- 混亂彈：直線打出去，只打怪物（穿過隊員），打中的怪物陷入混亂 ----
 // 頭目（大隊長、宮主、珍珠大童、絲瓜女王、金蕉大王…）、生命體、鑽在地底的版權老鼠沒有效果
 // 虱目魚王、人面蝶后也不會混亂：以前漏掉，被阿瓦倫的腐蝕（每次攻擊混亂 3 秒）一直打，就會整場站在原地發呆、不攻擊

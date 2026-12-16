@@ -375,7 +375,7 @@ function missionTravel(mapId, after) {
       try { updateCamera(); draw(); } catch (err) { failed = failed || err; console.error('換地圖後畫畫面出錯', err); }
       requestAnimationFrame(() => mapTransition.classList.remove('visible'));
       setTimeout(() => { mapTransitioning = false; }, PORTAL_FADE_MS);
-      if (failed && typeof systemNotice === 'function') systemNotice('換地圖時出錯：' + ((failed && failed.message) || failed) + '（請截圖給 Claude）', true);
+      if (failed && typeof systemNotice === 'function') systemNotice('換地圖時出錯：' + ((failed && failed.message) || failed) + '（重新整理頁面再試試看）', true);
     }, PORTAL_BLACK_MS), PORTAL_FADE_MS);
   });
 }

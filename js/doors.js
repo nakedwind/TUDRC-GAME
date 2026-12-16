@@ -215,6 +215,7 @@ function doorNearPlayer() {
   let best = null, bd = DOOR.radius;
   for (const d of mapDoors) {
     if (d.mode !== 'manual' && d.mode !== 'memory' && !doorLocked(d)) continue;
+    if (d.mode === 'memory' && d.unlocked && memorySpot(d)) continue;   // 解開的記憶之門：改在房間中間的光圈看回憶（js/memory-doors.js）
     const dd = Math.hypot(d.x - p.x, Math.max(d.rowTopY, Math.min(d.rowBotY, p.y)) - p.y);   // 量到擋路那幾排最近的地方（門擋兩排時，從上方也搆得到）
     if (dd < bd) { bd = dd; best = d; }
   }
@@ -351,6 +352,7 @@ function updateDoorKnocks() {
 function updateDoorFx(dt) {
   updateDoorKnocks();
   if (typeof updateMemoryShards === 'function') updateMemoryShards(dt);
+  updateMemorySpots(dt);   // 記憶之門房間裡的光圈（js/memory-doors.js）
   if (!G.doorChainFx || !G.doorChainFx.length) return;
   for (const f of G.doorChainFx) { f.t += dt; f.vy += 600 * dt; f.drop += f.vy * dt; f.spin += dt * 1.5; }
   G.doorChainFx = G.doorChainFx.filter(f => f.t < f.life);

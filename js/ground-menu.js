@@ -27,14 +27,14 @@ function addGroundCloseButton() {
 }
 function assignSentryToGround(t, guard = false) {
   if (!groundTarget) return;
-  const { c, r } = groundTarget, [x, y] = center(c, r);
+  const { c, r, floor = 1 } = groundTarget, [x, y] = center(c, r);   // floor：點的地方在幾樓
   if (t.berserk) { sfx('error'); flash(TYPES[t.type].name + '暴走中', x, y, '#ff8f8f'); return; }
   if (!isLit(x, y)) { sfx('error'); flash('太黑了', x, y, '#ffd24a'); return; }
-  if (isWall(c, r) || isEntrance(c, r) || G.grid[c + ',' + r]) { sfx('error'); flash('不能巡邏', x, y, '#ff8f8f'); return; }
-  const blocked = sentryBlockReason(t, x, y, { dark: true, where: '巡邏點' });   // 走不到：說原因，不要寫「正前往」（js/sentry-blocked.js）
+  if (onFloorDo(floor, () => isWall(c, r)) || isEntrance(c, r) || G.grid[c + ',' + r]) { sfx('error'); flash('不能巡邏', x, y, '#ff8f8f'); return; }
+  const blocked = sentryBlockReason(t, x, y, { dark: true, floor, where: '巡邏點' });   // 走不到：說原因，不要寫「正前往」（js/sentry-blocked.js）
   if (blocked) { sfx('error'); sayBlocked(t, '巡邏點', blocked); return; }
   leaveCampBed(t);   // 正在走去／躺在行軍床上：先下床（js/camp-beds.js）
-  t.mode = 'goto'; t.target = { x, y }; t.anchor = null; t.waitT = 0; t.navPath = null; t.navGoal = null;
+  t.mode = 'goto'; t.target = { x, y, floor }; t.anchor = null; t.waitT = 0; t.navPath = null; t.navGoal = null;
   t.summonDark = true;   // 召喚：途中遇到黑暗也照走（js/sentry.js 的 escapeDarkness）
   t.guardSummoned = guard;
   t.guardBase = null;
@@ -59,11 +59,12 @@ function summonAllSentriesToGround() {
 function summonNearestSentryToGround() {
   if (!groundTarget) return;
   const { c, r } = groundTarget, [x, y] = center(c, r);
-  if (!sentryCellWalkable(c, r)) {
+  const floor = groundTarget.floor || 1;
+  if (!onFloorDo(floor, () => sentryCellWalkable(c, r))) {
     sfx('error'); flash('不能駐守', x, y, '#ff8f8f'); return;
   }
   const choices = G.towers.filter(t => t.hp > 0 && !t.berserk && !TYPES[t.type].guide)
-    .map(t => ({ t, path: buildSentryPath(t, x, y, true) }))   // 召喚：可以穿過黑暗
+    .map(t => ({ t, path: buildSentryPath(t, x, y, true, floor) }))   // 召喚：可以穿過黑暗
     .filter(choice => choice.path !== null)
     .sort((a, b) => a.path.length - b.path.length ||
       Math.hypot(a.t.x - x, a.t.y - y) - Math.hypot(b.t.x - x, b.t.y - y));
@@ -381,9 +382,9 @@ function renderGroundActions() {
   }
   if (!groundMenu.classList.contains('hidden')) positionGroundMenu(groundTarget.clientX, groundTarget.clientY);
 }
-function openGroundMenu(c, r, clientX, clientY) {
+function openGroundMenu(c, r, clientX, clientY, floor = 1) {   // floor：點的地方在幾樓
   closeBuildMenu();
-  groundTarget = { c, r, clientX, clientY };
+  groundTarget = { c, r, clientX, clientY, floor };
   closeSentryMenu();
   renderGroundActions();
   groundMenu.classList.remove('hidden');

@@ -129,7 +129,7 @@ function mmDetail(e) {
   const keyLine = '<div class="mm-key' + (e.hasKey ? ' got' : '') + '"><img src="' + key.image + '" alt=""><span>' + mappEsc(key.name) + (e.hasKey ? '（已拿到）' : '') + '</span></div>';
   const how = e.state === 'closed' ? '這段回憶還沒有開放，之後的更新會加入。'
     : e.state === 'key' && e.noDoor ? '已經拿到鑰匙了。這段回憶的記憶之門還沒開放，之後的更新會加入。'
-    : e.state === 'key' ? '已經拿到鑰匙了。到「' + mappEsc(e.mapName) + '」找到被鎖鏈鎖住的記憶之門，帶著鑰匙按 Space 就能打開。'
+    : e.state === 'key' ? '已經拿到鑰匙了。到「' + mappEsc(e.mapName) + '」找到被鎖鏈鎖住的記憶之門，帶著鑰匙按 Space 打開，再走進房間站到中間的光圈上，就能看到回憶。'
     : '還沒拿到「' + mappEsc(key.name) + '」。<br><small>' + (e.owner === 'winter' ? '這張地圖的捷運入口都解封後，打破異質核心會掉出來。' : '完成' + mappEsc(charName(e.owner) || '那個人') + '的「今日想吃」委託，就會把鑰匙交給你。') + '</small>';
   return mappBack('回憶') + hero + '<div class="ma-card">' + shards + keyLine + '<p>' + how + '</p></div>';
 }
@@ -141,5 +141,5 @@ function playMemoryFromTPad(id) {
     return;
   }
   if (typeof saveGame === 'function') saveGame();   // 劇情播放中不存檔：進去前先存
-  if (!StoryScene.playFromGame(id, () => systemNotice('……回到了現實'))) systemNotice('這段回憶打不開', true);
+  if (!StoryScene.playFromGame(id, () => { rememberMemorySeen(id); systemNotice('……回到了現實'); })) systemNotice('這段回憶打不開', true);
 }

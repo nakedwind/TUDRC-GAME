@@ -428,7 +428,7 @@ function drawEnemy(e) {
     ctx.save(); ctx.globalAlpha = .28; ctx.fillStyle = '#0b0906'; ctx.beginPath(); ctx.ellipse(e.x, e.y + 16, 18, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     applyGourdTossTransform(ctx, e);
   }
-  if (e.hitT > 0) ctx.translate((Math.random() * 2 - 1) * 2.5, (Math.random() * 2 - 1) * 1.5);
+  if (e.hitT > 0 && !e.mothBoss) ctx.translate((Math.random() * 2 - 1) * 2.5, (Math.random() * 2 - 1) * 1.5);
   else if (e.shockT > 0) ctx.translate((Math.random() * 2 - 1) * 1.3, (Math.random() * 2 - 1) * .6);   // 麻痺：微微顫抖
   const lift = e.slimeLift || 0, size = e.sizeMul || 1;
   // 受擊壓扁回彈：被打瞬間變扁變寬，0.16 秒內彈回
@@ -481,9 +481,12 @@ function drawEnemy(e) {
       if (base.naturalWidth) { fw = baseSprite.naturalWidth * slimeW / base.naturalWidth; fh = baseSprite.naturalHeight * slimeH / base.naturalHeight; }
     }
     const eyeDy = typeof waterEyeShift === 'function' ? waterEyeShift(e, walkFrame && walkFrame.file, fh, baseSprite.naturalHeight) : 0;   // 在水裡游：每張圖的眼睛對齊站姿圖（js/water.js 的 WATER_EYE_Y）
-    const dx = Math.round(e.x - fw / 2), dy = Math.round(bottomY - fh + eyeDy), dw = Math.round(fw), dh = Math.round(fh);
+    // 人面蝶后：位置不取整數、用放大過的圖平滑地畫（js/moth-boss.js 的 mothCrisp），慢慢飛、傾斜時才不會一格一格抖；被打中只閃白不亂震（上面的 hitT）
+    const snap = e.mothBoss ? v => v : Math.round;
+    const dx = snap(e.x - fw / 2), dy = snap(bottomY - fh + eyeDy), dw = snap(fw), dh = snap(fh);
     if (e.bigSlime && typeof drawBigSlimeCore === 'function') drawBigSlimeCore(ctx, e, dx, dy, dw, dh);   // 大史萊姆肚子裡的核心：先畫，半透明的身體再蓋上去（js/big-slime.js）
-    ctx.drawImage(sprite, dx, dy, dw, dh);
+    if (e.mothBoss) { ctx.imageSmoothingEnabled = true; ctx.drawImage(mothCrisp(sprite), dx, dy, dw, dh); ctx.imageSmoothingEnabled = false; }
+    else ctx.drawImage(sprite, dx, dy, dw, dh);
     // 受擊閃紅；自爆引信點燃時越閃越快
     const fuseP = e.fuseT > 0 ? 1 - e.fuseT / SLIME_BOMB.fuse : 0;
     const fuseFlash = fuseP > 0 ? (Math.sin(fuseP * fuseP * 60) > 0 ? .85 : .15) : 0;
@@ -1153,6 +1156,7 @@ function draw() {
     [() => drawScorchMarks(ctx), true],   // 地上腐蝕焦痕（焦黑燒痕，還在扣血時透出紫色餘燼）
     [() => drawAcidWarnings(ctx), true],   // 腐蝕池的危險範圍圈（js/attack-fx.js）
     [() => typeof drawSootheGroundV2 === 'function' && drawSootheGroundV2(ctx), true],   // 疏導 V2：法陣、光柱畫在地上（js/soothe-fx-v2.js）
+    [() => drawMemorySpots(ctx), true],   // 記憶之門房間中間的光圈（js/memory-doors.js）
     [() => drawFlares(ctx), true],   // 地上燃燒的照明彈
     [() => drawLandmines(ctx), true],   // 地雷（js/landmine.js）
     [() => typeof drawBananaEmperorGround === 'function' && drawBananaEmperorGround(ctx), false],   // 金蕉大王敲地的發光裂縫（js/banana-emperor.js）
@@ -1468,6 +1472,7 @@ function drawWorldEffects() {
   if (typeof drawBlastsV2 === 'function') drawBlastsV2(ctx);   // 爆炸特效 V2（js/blast-fx-v2.js）
   if (typeof drawLightningV2 === 'function') drawLightningV2(ctx);   // 雷電特效 V2（js/lightning-fx-v2.js）
   if (typeof drawMeleeV2 === 'function') drawMeleeV2(ctx);   // 近戰特效 V2（js/melee-fx-v2.js）
+  drawMemorySpotLights(ctx);   // 記憶之門房間光圈的光柱、光點（js/memory-doors.js）
   if (typeof drawSootheV2 === 'function') drawSootheV2(ctx);   // 疏導特效 V2（js/soothe-fx-v2.js）
   if (typeof drawFlareV2Smoke === 'function') drawFlareV2Smoke(ctx);   // 照明彈 V2 的煙（js/flare-fx-v2.js）
   if (typeof drawFogV2Leaves === 'function') drawFogV2Leaves(ctx, 'air');   // 起霧 V2：還在空中飄的葉子（js/fog-fx-v2.js）

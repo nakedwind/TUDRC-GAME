@@ -241,7 +241,7 @@ function squadCard(actor, safe) {
   const support = spec.guide ? '疏導 ' + Math.round(spec.aura.rate * 10) / 10 + '/秒' : (spec.splash > 0 ? '範圍 ' + spec.splash.toFixed(1) + ' 格' : '單體攻擊');
   const learned = typeof training !== 'undefined' && training.skills ? (training.skills[actor.type] || []).length : 0;
   const trainingAction = typeof SKILL_TREES !== 'undefined' && !SKILL_TREES[actor.type]
-    ? '<button class="squad-upgrade squad-skill-btn" disabled>技能樹<small>還沒有技能樹（data/skills.js）</small></button>'   // 新加入的隊員還沒設計技能樹
+    ? '<button class="squad-upgrade squad-skill-btn" disabled>技能樹<small>還沒有技能樹</small></button>'   // 新加入的隊員還沒設計技能樹
     : '<button class="squad-upgrade squad-skill-btn" data-skill-tree="' + actor.type + '">技能樹<small>已學 ' + learned + ' / ' + (typeof skillTotalFor === 'function' ? skillTotalFor(actor.type) : 10) + (safe ? '' : '・回基地才能學') + '</small></button>';
   const loadBar = spec.guide
     ? '<div><span>SP <b>' + Math.floor(guideSPFor(actor.type)) + ' / ' + guideSPMax(actor.type) + '</b></span><i class="sp-bar"><u style="width:' + (guideSPFor(actor.type) / guideSPMax(actor.type) * 100) + '%"></u></i></div>'

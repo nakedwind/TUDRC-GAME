@@ -116795,114 +116795,9 @@ const BATTLE_MAPS = [
         "fx": true
       },
       {
-        "id": "tile_mrt_floor_tile_1f",
-        "c": 72,
-        "r": 14,
-        "layer": "ground5",
-        "fx": true
-      },
-      {
-        "id": "tile_mrt_floor_tile_1f",
-        "c": 75,
-        "r": 14,
-        "layer": "ground5",
-        "fx": true
-      },
-      {
-        "id": "tile_mrt_floor_tile_1f",
-        "c": 72,
-        "r": 11,
-        "layer": "ground5",
-        "fx": true
-      },
-      {
-        "id": "tile_mrt_floor_tile_1f",
-        "c": 75,
-        "r": 11,
-        "layer": "ground5",
-        "fx": true
-      },
-      {
-        "id": "tile_mrt_floor_tile_1f",
-        "c": 72,
-        "r": 8,
-        "layer": "ground5",
-        "fx": true
-      },
-      {
-        "id": "tile_mrt_floor_tile_1f",
-        "c": 75,
-        "r": 8,
-        "layer": "ground5",
-        "fx": true
-      },
-      {
-        "id": "tile_mrt_room_pillar",
-        "c": 71,
-        "r": 4,
-        "layer": "object9",
-        "fx": true
-      },
-      {
-        "id": "tile_mrt_room_pillar",
-        "c": 77,
-        "r": 4,
-        "layer": "object9",
-        "fx": true
-      },
-      {
-        "id": "tile_mwayj4gp",
-        "c": 73,
-        "r": 4,
-        "layer": "object9",
-        "fx": true
-      },
-      {
-        "id": "tile_mwayj4gp",
-        "c": 74,
-        "r": 4,
-        "layer": "object9",
-        "fx": true
-      },
-      {
-        "id": "tile_mwayj4gp",
-        "c": 75,
-        "r": 4,
-        "layer": "object9",
-        "fx": true
-      },
-      {
-        "id": "tile_mwayj4gp",
-        "c": 76,
-        "r": 4,
-        "layer": "object9",
-        "fx": true
-      },
-      {
         "id": "tile_containment_wall_top_straight",
         "c": 71,
         "r": 5,
-        "layer": "object10",
-        "fx": true
-      },
-      {
-        "id": "tile_containment_wall_top_straight",
-        "c": 71,
-        "r": 6,
-        "layer": "object10",
-        "fx": true
-      },
-      {
-        "id": "tile_containment_wall_top_straight",
-        "c": 71,
-        "r": 7,
-        "layer": "object10",
-        "fx": true
-      },
-      {
-        "id": "tile_containment_wall_top_straight",
-        "c": 71,
-        "r": 8,
         "layer": "object10",
         "fx": true
       },
@@ -116916,35 +116811,7 @@ const BATTLE_MAPS = [
       {
         "id": "tile_containment_wall_top_straight",
         "c": 71,
-        "r": 10,
-        "layer": "object10",
-        "fx": true
-      },
-      {
-        "id": "tile_containment_wall_top_straight",
-        "c": 71,
-        "r": 11,
-        "layer": "object10",
-        "fx": true
-      },
-      {
-        "id": "tile_containment_wall_top_straight",
-        "c": 71,
         "r": 12,
-        "layer": "object10",
-        "fx": true
-      },
-      {
-        "id": "tile_containment_wall_top_straight",
-        "c": 71,
-        "r": 13,
-        "layer": "object10",
-        "fx": true
-      },
-      {
-        "id": "tile_containment_wall_top_straight",
-        "c": 71,
-        "r": 14,
         "layer": "object10",
         "fx": true
       },
@@ -116965,21 +116832,7 @@ const BATTLE_MAPS = [
       {
         "id": "tile_containment_wall_top_straight",
         "c": 77,
-        "r": 6,
-        "layer": "object10",
-        "fx": true
-      },
-      {
-        "id": "tile_containment_wall_top_straight",
-        "c": 77,
         "r": 7,
-        "layer": "object10",
-        "fx": true
-      },
-      {
-        "id": "tile_containment_wall_top_straight",
-        "c": 77,
-        "r": 8,
         "layer": "object10",
         "fx": true
       },
@@ -117007,13 +116860,6 @@ const BATTLE_MAPS = [
       {
         "id": "tile_containment_wall_top_straight",
         "c": 77,
-        "r": 12,
-        "layer": "object10",
-        "fx": true
-      },
-      {
-        "id": "tile_containment_wall_top_straight",
-        "c": 77,
         "r": 13,
         "layer": "object10",
         "fx": true
@@ -117023,27 +116869,6 @@ const BATTLE_MAPS = [
         "c": 77,
         "r": 14,
         "layer": "object10",
-        "fx": true
-      },
-      {
-        "id": "tile_containment_wall_top_straight",
-        "c": 77,
-        "r": 15,
-        "layer": "object10",
-        "fx": true
-      },
-      {
-        "id": "tile_mwayj4gp",
-        "c": 72,
-        "r": 4,
-        "layer": "object9",
-        "fx": true
-      },
-      {
-        "id": "tile_bg_backroom_door_wood",
-        "c": 73,
-        "r": 6,
-        "layer": "object9",
         "fx": true
       },
       {
@@ -123808,7 +123633,67 @@ const BATTLE_MAPS = [
       "34,62",
       "34,63",
       "52,62",
-      "52,63"
+      "52,63",
+      "73,9",
+      "74,9",
+      "75,9",
+      "73,10",
+      "74,10",
+      "75,10",
+      "73,11",
+      "74,11",
+      "75,11",
+      "73,8",
+      "74,8",
+      "75,8",
+      "72,8",
+      "72,9",
+      "72,10",
+      "72,11",
+      "72,12",
+      "73,12",
+      "74,12",
+      "72,13",
+      "73,13",
+      "74,13",
+      "72,14",
+      "73,14",
+      "74,14",
+      "75,13",
+      "75,14",
+      "73,15",
+      "74,15",
+      "75,15",
+      "73,16",
+      "74,16",
+      "75,16",
+      "72,15",
+      "72,16",
+      "72,17",
+      "73,17",
+      "74,17",
+      "72,18",
+      "73,18",
+      "74,18",
+      "72,19",
+      "73,19",
+      "74,19",
+      "75,17",
+      "75,18",
+      "75,19",
+      "76,17",
+      "76,18",
+      "76,19",
+      "76,16",
+      "76,15",
+      "76,14",
+      "76,13",
+      "75,12",
+      "76,12",
+      "76,11",
+      "76,10",
+      "76,9",
+      "76,8"
     ],
     "breakable": [],
     "coreSpots": [
@@ -126872,60 +126757,6 @@ const BATTLE_MAPS = [
       "25,81"
     ],
     "deckDel": [
-      "72,8",
-      "73,8",
-      "74,8",
-      "75,8",
-      "76,8",
-      "77,8",
-      "72,9",
-      "73,9",
-      "74,9",
-      "75,9",
-      "76,9",
-      "77,9",
-      "72,10",
-      "73,10",
-      "74,10",
-      "75,10",
-      "76,10",
-      "77,10",
-      "72,11",
-      "73,11",
-      "74,11",
-      "75,11",
-      "76,11",
-      "77,11",
-      "72,12",
-      "73,12",
-      "74,12",
-      "75,12",
-      "76,12",
-      "77,12",
-      "72,13",
-      "73,13",
-      "74,13",
-      "75,13",
-      "76,13",
-      "77,13",
-      "72,14",
-      "73,14",
-      "74,14",
-      "75,14",
-      "76,14",
-      "77,14",
-      "72,15",
-      "73,15",
-      "74,15",
-      "75,15",
-      "76,15",
-      "77,15",
-      "72,16",
-      "73,16",
-      "74,16",
-      "75,16",
-      "76,16",
-      "77,16",
       "37,25",
       "38,25",
       "39,25",

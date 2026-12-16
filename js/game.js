@@ -870,10 +870,11 @@ function handleMapClick(e, isLeft) {
     spawnGroundRipple(e.clientX, e.clientY); closeGroundMenu();
     const t = assigning;
     if (!isLit(x, y)) { sfx('error'); flash('太黑了', x, y, '#ffd24a'); return false; }
-    if (isWall(c, r) || isEntrance(c, r) || G.grid[c + ',' + r]) { sfx('error'); flash('不能巡邏', x, y, '#ff8f8f'); return false; }
-    const blocked = sentryBlockReason(t, x, y, { dark: !!(t.summonDark || t.followDark), where: '巡邏點' });   // 走不到：說原因（js/sentry-blocked.js）
+    const floor = clickFloorAt(c, r);   // 點的地方算幾樓：2 樓的地面照 2 樓的牆判斷（js/pathfinding.js）
+    if (onFloorDo(floor, () => isWall(c, r)) || isEntrance(c, r) || G.grid[c + ',' + r]) { sfx('error'); flash('不能巡邏', x, y, '#ff8f8f'); return false; }
+    const blocked = sentryBlockReason(t, x, y, { dark: !!(t.summonDark || t.followDark), floor, where: '巡邏點' });   // 走不到：說原因（js/sentry-blocked.js）
     if (blocked) { sfx('error'); assigning = null; sayBlocked(t, '巡邏點', blocked); return false; }
-    t.mode = 'goto'; t.guardSummoned = false; t.guardBase = null; t.target = { x, y }; t.anchor = null; t.waitT = 0; t.navPath = null; t.navGoal = null; assigning = null;
+    t.mode = 'goto'; t.guardSummoned = false; t.guardBase = null; t.target = { x, y, floor }; t.anchor = null; t.waitT = 0; t.navPath = null; t.navGoal = null; assigning = null;
     sfx('button'); flash(TYPES[t.type].name + '：前往巡邏點', t.x, t.y - 24, '#8fd3ff', 3); systemNotice(TYPES[t.type].name + '正前往巡邏點');
     return false;
   }
@@ -908,15 +909,17 @@ function handleMapClick(e, isLeft) {
   }
   // 點到牆、出入口、地圖上的物件：右鍵不開選單；左鍵照樣開槍
   // （高個子怪物、異質核心站在牆邊時，頭會畫在牆那一格上面，以前點頭會被當成點到牆而不開槍）
-  if (buildAt(c, r) || isWall(c, r) || isEntrance(c, r)) {
+  // 點的地方算幾樓就照那一層的牆判斷（2 樓地面底下的 1 樓是牆，以前一律照 1 樓算，站在 2 樓就叫不了隊員）
+  const floor = clickFloorAt(c, r);
+  if (buildAt(c, r) || onFloorDo(floor, () => isWall(c, r)) || isEntrance(c, r)) {
     closeGroundMenu();
-    if (!isLeft) rcWhy(buildAt(c, r) ? '有' + rcBlockerName(buildAt(c, r)) + '擋著' : isEntrance(c, r) ? '出入口' : rcWallReason(c, r), x, y);   // 右鍵：說是哪一種東西擋著
+    if (!isLeft) rcWhy(buildAt(c, r) ? '有' + rcBlockerName(buildAt(c, r)) + '擋著' : isEntrance(c, r) ? '出入口' : rcWallReason(c, r, floor), x, y);   // 右鍵：說是哪一種東西擋著
     return isLeft;
   }
 
   // ── 空地：右鍵開召喚選單；左鍵交給射擊 ──
   if (isLeft) return true;
-  spawnGroundRipple(e.clientX, e.clientY); openGroundMenu(c, r, e.clientX, e.clientY);
+  spawnGroundRipple(e.clientX, e.clientY); openGroundMenu(c, r, e.clientX, e.clientY, floor);
   return false;
 }
 
