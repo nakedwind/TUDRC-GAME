@@ -32,6 +32,11 @@ function combatGraphDecode(graph, stamps) {
 function combatMapSignature() {
   return JSON.stringify([MAP.cols, MAP.rows, MAP.solid, (MAP.stamps || []).map(s => [s.id, s.c, s.r, s.ox, s.oy, s.rot, s.fx, s.fy])]);
 }
+// 戰場存檔的格式版本（保留的作戰進度、存檔欄位的現場共用）。以後改了存進去的內容、舊的讀不懂時，把數字加 1：
+// 舊版本的戰場會乾淨地重新部署，不會硬讀壞掉。只影響那一場戰鬥，背包、任務、錢都不受影響。
+// 2026-12-17 以前的存檔沒有記版本，一律當成第 1 版。
+const COMBAT_SAVE_VERSION = 1;
+const combatSaveOutdated = saved => (saved.v || 1) !== COMBAT_SAVE_VERSION;
 function readCombatProgress() {
   try { return JSON.parse(localStorage.getItem(COMBAT_PROGRESS_KEY) || '{}'); } catch (error) { warnRestoreFailed('保留的作戰進度', '整份存檔讀不出來', error); return {}; }
 }
@@ -48,7 +53,7 @@ const COMBAT_SKIP_CACHES = ['flickerLightsMap', 'secretOwner'];
 function suspendCombatProgress() {
   const all = readCombatProgress(), state = { ...G, effects: [] };
   COMBAT_SKIP_CACHES.forEach(k => delete state[k]);
-  all[MAP.id] = { signature: combatMapSignature(), graph: combatGraphEncode({
+  all[MAP.id] = { v: COMBAT_SAVE_VERSION, signature: combatMapSignature(), graph: combatGraphEncode({
     state, walls: mapWalls, doors: mapDoors, doorWalls: doorAddedWalls,
     offsets: mapSolidOffsets, activeSupply: sortie.active, power: [...mapPowerOn], elevator: openElevatorStamp,
     dynamos: typeof dynamoSnapshot === 'function' ? dynamoSnapshot() : null,   // 開著的發電機（js/storage-lockers.js）
@@ -181,6 +186,7 @@ function restoreCombatProgress() {
   if (MAP_SAFE || !MAP) return false;
   const saved = readCombatProgress()[MAP.id]; if (!saved) return false;
   const lastSafe = sortieLastSafe;
+  if (combatSaveOutdated(saved)) { warnRestoreFailed('保留的作戰進度', '戰場存檔是第 ' + (saved.v || 1) + ' 版，現在是第 ' + COMBAT_SAVE_VERSION + ' 版'); clearCombatProgress(MAP.id); systemNotice('遊戲已更新，本次作戰重新部署'); return false; }
   if (saved.signature !== combatMapSignature()) { warnRestoreFailed('保留的作戰進度', '存檔之後地圖改過（大小、擋路格或物件不一樣）'); clearCombatProgress(MAP.id); systemNotice('地圖已更新，本次作戰重新部署'); return false; }
   try {
     const data = combatGraphDecode(saved.graph, MAP.stamps || []);
@@ -214,7 +220,7 @@ function snapshotSceneForSlot() {
   if (!MAP || !G || !G.player || G.over || window.STORY_MODE || window.STORY_PREVIEW) return null;   // 戰敗畫面、回憶劇情中：不記現場
   const state = { ...G, effects: [] };   // 爆炸、閃光之類一下就消失的特效不用記
   COMBAT_SKIP_CACHES.forEach(k => delete state[k]);
-  return { mapId: MAP.id, signature: combatMapSignature(), graph: combatGraphEncode({
+  return { v: COMBAT_SAVE_VERSION, mapId: MAP.id, signature: combatMapSignature(), graph: combatGraphEncode({
     state, walls: mapWalls, doors: mapDoors, doorWalls: doorAddedWalls,
     offsets: mapSolidOffsets, power: [...mapPowerOn], elevator: openElevatorStamp,
     dynamos: typeof dynamoSnapshot === 'function' ? dynamoSnapshot() : null,
@@ -226,6 +232,7 @@ function queueSlotScene(saved) { pendingSlotScene = saved || null; }
 function restoreSlotScene() {
   const saved = pendingSlotScene; pendingSlotScene = null;
   if (!saved || !saved.graph || !MAP || saved.mapId !== MAP.id) return false;
+  if (combatSaveOutdated(saved)) { warnRestoreFailed('存檔欄位', '戰場存檔是第 ' + (saved.v || 1) + ' 版，現在是第 ' + COMBAT_SAVE_VERSION + ' 版'); systemNotice('遊戲已更新，存檔當下的現場無法還原，改從地圖起點開始'); return false; }
   if (saved.signature !== combatMapSignature()) { warnRestoreFailed('存檔欄位', '存檔之後地圖改過（大小、擋路格或物件不一樣）'); systemNotice('地圖已更新，存檔當下的現場無法還原，改從地圖起點開始'); return false; }
   try {
     const data = combatGraphDecode(saved.graph, MAP.stamps || []);
