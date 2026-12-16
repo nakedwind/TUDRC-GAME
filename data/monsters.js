@@ -3032,7 +3032,7 @@ const BOSS_SETTINGS_DEFAULT = {
     },
     "sleep": {
       "time": 10,
-      "playerTime": 5
+      "playerTime": 10
     },
     "meleeMiss": 0.95,
     "blast": {
