@@ -98,7 +98,7 @@ function difficultyFinishRevive(max, hazard) {
   p.hurtGraceT = Math.max(p.hurtGraceT || 0, DIFFICULTY_REVIVE_GRACE);
   p.hitT = 0;
   const left = max - G.difficultyRevived;
-  flash('🌱 重新站起來了！', p.x, p.y - 80, '#8fe3a8', 1.6);
+  flash('重新站起來了！', p.x, p.y - 80, '#8fe3a8', 1.6);
   systemNotice((currentDifficulty() || {}).name + '難度：部隊長' + (hazard ? '回到營地' : '') + '重新站起來了' + (left > 0 ? '（這場還能再站起來 ' + left + ' 次）' : '（這場不能再站起來了）'));
   updateHUD();
 }
