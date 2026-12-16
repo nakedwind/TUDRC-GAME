@@ -200,7 +200,7 @@ const BACKPACK_BASE_CSS =
   // 武器、裝備的說明跟一般物品同一個高度：標題那一行一樣高、說明放在同一列（「目前效果」接在說明下面）
   '#backpack .backpack-body > #backpackDetail > :is(.bag-item-heading,.bag-gear-heading){min-height:27px;}' +
   '#backpack .backpack-body > #backpackDetail.gear-detail{padding-bottom:5px;}' +
-  '#backpack .backpack-body > #backpackDetail.gear-detail > .bag-desc{grid-row:3;min-height:auto;overflow:visible;}' +
+  '#backpack .backpack-body > #backpackDetail.gear-detail > .bag-desc{grid-row:3;height:auto !important;min-height:auto !important;overflow:visible;}' +
   '#backpack .backpack-body > #backpackDetail.gear-detail > .bag-desc ~ .bag-gear-stats{grid-row:4;}' +
   '#backpack .backpack-body > #backpackDetail > .bag-desc{margin-top:25px;}' +   // 裝備、武器的說明也一樣（同一個 Y 才會在名稱正下方）
   // 說明欄左邊的圖片框：永遠 100×100（正方形），不管裡面的圖調多大都不會跟著變（框的大小要改請在背包編輯器調「說明欄的圖片框」）

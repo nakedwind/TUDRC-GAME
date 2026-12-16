@@ -41,10 +41,10 @@ const BACKPACK_LAYOUT = {
       "size": 46
     },
     "item:storage-locker-key": {
-      "size": 60
+      "size": 50
     },
     "item:anomaly-key": {
-      "size": 24
+      "size": 20
     },
     "item:graffiti": {
       "y": 3,
@@ -75,8 +75,10 @@ const BACKPACK_LAYOUT = {
       "align": "center"
     },
     "text.desc": {
-      "x": 3,
+      "x": 8,
       "y": -31,
+      "w": 385,
+      "h": 79,
       "font": 15,
       "align": "left"
     },
@@ -186,7 +188,7 @@ const BACKPACK_LAYOUT = {
       "size": 30
     },
     "text.name": {
-      "x": 3,
+      "x": 8,
       "y": 4,
       "font": 18
     },
@@ -272,6 +274,7 @@ const BACKPACK_LAYOUT = {
       "h": 110
     },
     "text.catTag": {
+      "x": 5,
       "y": 4
     },
     "text.effectTag": {
@@ -362,6 +365,27 @@ const BACKPACK_LAYOUT = {
     },
     "img.doll": {
       "size": 135
+    },
+    "item:bullet:knock": {
+      "size": 65
+    },
+    "item:bullet:tranq": {
+      "size": 75
+    },
+    "item:bullet:split": {
+      "size": 70
+    },
+    "item:bullet:flash": {
+      "size": 75
+    },
+    "item:bullet:incendiary": {
+      "size": 75
+    },
+    "detailImg:anomaly-key": {
+      "size": 25
+    },
+    "detailImg:storage-locker-key": {
+      "size": 70
     }
   },
   "texts": {
