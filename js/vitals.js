@@ -169,6 +169,21 @@ function putInBed(t) {
   t.sitting = bed; t.seatGoal = null; t.sitT = Infinity; t.x = bed.x; t.y = bed.y; t.dir = bed.dir; t.target = null; t.navPath = null;
   return true;
 }
+// 溫特戰敗撤退（js/missions.js 的 onOverlayButton）：不回作戰桌，直接送到 1F醫院，躺在空的病床上睡覺（頭上冒 ZZZ，js/bed-zzz.js）
+// 按 Space 就能起床（跟平常躺床一樣，js/sit.js 的 toggleSit）。找不到醫院地圖就照舊回作戰桌前
+function returnToHospital() {
+  const m = mapList().find(x => x && x.name === VITALS.hospitalMap);
+  if (!m) { returnToBase(); return; }
+  missionTravel(m.id, () => {
+    const p = G.player, bed = mapSeats().find(s => s.bed && !seatTaken(s, p));
+    if (!p || !bed) return;   // 病床都被住院的隊員躺滿了：站在醫院裡
+    p.sitFrom = seatApproachPoint(bed) || { x: p.x, y: p.y };   // 起床時站到床邊
+    p.sitting = bed; p.x = bed.x; p.y = bed.y; p.dir = bed.dir;
+    p.moving = false; p.anim = 0; p.blinkTime = -1; p.target = null;
+    updateCamera();
+    setTimeout(() => systemNotice('溫特被送回醫院，躺在病床上休養（按 Space 起床）'), PORTAL_BLACK_MS + PORTAL_FADE_MS);
+  });
+}
 const inBed = a => !!(a && a.sitting && a.sitting.bed) && onHospitalMap();
 // 這張地圖上下一個該去找病床的傷員（先住院的先）
 const nextForBed = () => { for (const id of hospitalPatients()) { const t = G.towers.find(o => o.type === id); if (t && !t.sitting && !t.seatGoal) return t; } return null; };

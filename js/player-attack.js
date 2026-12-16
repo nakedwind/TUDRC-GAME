@@ -276,7 +276,9 @@ function updatePlayerAttack(dt) {
 }
 // 右下角：目前裝的子彈（上面名稱；下面子彈圖＋剩幾發）
 // 子彈圖跟以前換槍一樣疊兩張：正在用的在前面、後面露出滾輪往下會換到的那顆，換的時候彈一下
-let ammoHudEl = null, ammoGunEls = null, ammoTextEl = null, ammoNameEl = null, ammoHudKey = '';
+// 新手區：有第二種子彈可以換時，子彈區上方多一個「滑鼠滾輪＋切換子彈」提示（滑鼠圖跟新手教學用的是同一個，樣子在 css/style.css 的 td-mouse）
+let ammoHudEl = null, ammoGunEls = null, ammoTextEl = null, ammoNameEl = null, ammoWheelEl = null, ammoHudKey = '';
+const AMMO_WHEEL_UIEDIT = /[?&]uiedit=1(&|$)/.test(location.search);   // UI 編輯器預覽：滾輪提示一直顯示，才選得到、調得到（js/ui-layout.js 的 ammoWheel）
 function buildAmmoHud() {
   const css = document.createElement('style');
   css.textContent = `
@@ -293,7 +295,16 @@ function buildAmmoHud() {
     #ammoHud .bullet-stack img.off { transform:scale(.5); opacity:0; }
     #ammoHud .ammo-text { height:20px; line-height:20px; font:700 16px sans-serif; color:#dbe7ff; letter-spacing:1px; white-space:nowrap; text-align:right; text-shadow:0 1px 2px #000, 0 0 3px #000; }
     #ammoHud .ammo-text small { position:absolute; right:0; bottom:100%; margin-bottom:4px; font-size:12px; color:#ff9f7a; letter-spacing:0; white-space:nowrap; }   /* 打完的提示浮在最上面，不把整塊往上推 */
-    #ammoHud .ammo-text.empty b { color:#ff9f7a; }`;
+    #ammoHud .ammo-text.empty b { color:#ff9f7a; }
+    #ammoHud .ammo-wheel-hint { display:none; align-items:center; gap:5px; margin-bottom:4px; color:#ffd479; font:700 12px 'Microsoft JhengHei',sans-serif; white-space:nowrap; text-shadow:0 1px 2px #000, 0 0 3px #000; }
+    #ammoHud .ammo-wheel-hint.on { display:flex; }
+    #ammoHud .ammo-wheel-hint .td-mouse { width:21px; height:31px; border-width:1.5px; border-radius:11px 11px 9px 9px; }   /* 教學那個滑鼠縮成一半大 */
+    #ammoHud .ammo-wheel-hint .td-mouse .td-l, #ammoHud .ammo-wheel-hint .td-mouse .td-r { border-bottom-width:1.5px; }
+    #ammoHud .ammo-wheel-hint .td-mouse .td-l { border-right-width:1.5px; border-radius:10px 0 0 0; }
+    #ammoHud .ammo-wheel-hint .td-mouse .td-r { border-radius:0 10px 0 0; }
+    #ammoHud .ammo-wheel-hint .td-mouse .td-w { top:4px; width:3px; height:6px; margin-left:-1.5px; }
+    #ammoHud .ammo-wheel-hint .td-wheel-arrows { font-size:8px; }`
+    + (AMMO_WHEEL_UIEDIT ? '#ammoHud .ammo-wheel-hint { pointer-events:auto; }' : '');   // UI 編輯器裡點得到、拖得動（遊戲裡照舊點不到，不擋開槍）
   document.head.appendChild(css);
   ammoHudEl = document.createElement('div');
   ammoHudEl.id = 'ammoHud';
@@ -303,7 +314,9 @@ function buildAmmoHud() {
   ammoGunEls = WEAPONS.map(w => { const img = new Image(); img.src = w.image || ''; img.alt = w.name; img.className = 'off'; stack.appendChild(img); return img; });
   ammoTextEl = document.createElement('div'); ammoTextEl.className = 'ammo-text';
   row.append(stack, ammoTextEl);
-  ammoHudEl.append(ammoNameEl, row);
+  ammoWheelEl = document.createElement('div'); ammoWheelEl.className = 'ammo-wheel-hint';
+  ammoWheelEl.innerHTML = '<span class="td-mouse td-wheel"><i class="td-l"></i><i class="td-r"></i><i class="td-w"></i></span><span class="td-wheel-arrows">▲<br>▼</span><span>切換</span>';
+  ammoHudEl.append(ammoWheelEl, ammoNameEl, row);
   document.getElementById('wrap').appendChild(ammoHudEl);
 }
 function updateAmmoHud() {
@@ -315,11 +328,13 @@ function updateAmmoHud() {
   const text = w.id === 'pistol' ? ((p && p.reloadT > 0) ? 'Reload' : ammo + ' / ∞')
     : '<b>' + (n === Infinity ? '∞' : n) + '</b> 發' + (empty ? '<small>沒有子彈了・滾輪換子彈</small>' : '');
   const usable = WEAPONS.map((x, i) => weaponUsable(i) ? 1 : 0).join('') + weaponCycleOrder().join(',');   // 彈匣順序換了也要重畫
-  const key = w.id + '|' + text + '|' + usable;
+  const newbie = isNewbieMap();
+  const key = w.id + '|' + text + '|' + usable + '|' + newbie;
   if (key === ammoHudKey) return;   // 沒變就不動 DOM（每幀都會呼叫）
   ammoHudKey = key;
   const nx = weaponStep(wi, 1), pv = weaponStep(wi, -1);   // 順序跟背包的彈匣格一樣（js/flare.js 的 weaponCycleOrder）   // 滾輪往下、往上會換到的那顆（只有兩種時上面不重複顯示）
   const hasNext = nx !== wi, hasPrev = pv !== wi && pv !== nx;
+  ammoWheelEl.classList.toggle('on', (newbie && hasNext) || AMMO_WHEEL_UIEDIT);   // 新手區、而且滾輪換得到別的子彈才顯示（UI 編輯器預覽裡一直顯示）
   ammoHudEl.style.setProperty('--stack-height', (24 + (hasNext ? 22 : 0) + (hasPrev ? 22 : 0)) + 'px');
   ammoHudEl.style.setProperty('--stack-top', (hasPrev ? 24 : 2) + 'px');
   ammoGunEls.forEach((img, i) => { img.className = i === wi ? 'front' : i === nx && nx !== wi ? 'next' : i === pv && pv !== wi && pv !== nx ? 'prev' : 'off'; });

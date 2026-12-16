@@ -2509,15 +2509,15 @@ body:has(#overlay.title-screen:not(.hidden)) #buildToolbar, body:has(#overlay.bo
 /* 按鍵 */
 #tutFocus .td-key { display: grid; place-items: center; min-width: 46px; height: 46px; padding: 0 8px; box-sizing: border-box; border: 1px solid rgba(232,238,243,.45); border-bottom-width: 4px; border-radius: 8px;
   background: #1b222c; color: #e8eef3; font: 800 22px Consolas, monospace; animation: td-press 1.2s infinite; }
-/* 滑鼠：td-left／td-right 點那一邊、td-wheel 滾輪上下滾 */
-#tutFocus .td-mouse { position: relative; display: inline-block; width: 42px; height: 62px; box-sizing: border-box; border: 2px solid rgba(232,238,243,.75); border-radius: 21px 21px 18px 18px; background: #1b222c; }
-#tutFocus .td-mouse .td-l, #tutFocus .td-mouse .td-r { position: absolute; top: 0; width: 50%; height: 44%; box-sizing: border-box; border-bottom: 2px solid rgba(232,238,243,.45); }
-#tutFocus .td-mouse .td-l { left: 0; border-right: 2px solid rgba(232,238,243,.45); border-radius: 19px 0 0 0; }
-#tutFocus .td-mouse .td-r { right: 0; border-radius: 0 19px 0 0; }
-#tutFocus .td-mouse .td-w { position: absolute; left: 50%; top: 8px; width: 5px; height: 11px; margin-left: -2.5px; border-radius: 3px; background: rgba(232,238,243,.6); z-index: 1; }
-#tutFocus .td-left .td-l, #tutFocus .td-right .td-r { animation: tc-click 1.2s infinite; }
-#tutFocus .td-wheel .td-w { background: #ffd479; animation: td-roll .9s ease-in-out infinite; }
-#tutFocus .td-wheel-arrows { color: #ffd479; font-size: 12px; line-height: 1.1; animation: tf-blink .9s ease-in-out infinite; }
+/* 滑鼠：td-left／td-right 點那一邊、td-wheel 滾輪上下滾（右下角子彈區的滾輪提示 #ammoHud 也用同一個圖，js/player-attack.js） */
+:is(#tutFocus, #ammoHud) .td-mouse { position: relative; display: inline-block; width: 42px; height: 62px; box-sizing: border-box; border: 2px solid rgba(232,238,243,.75); border-radius: 21px 21px 18px 18px; background: #1b222c; }
+:is(#tutFocus, #ammoHud) .td-mouse .td-l, :is(#tutFocus, #ammoHud) .td-mouse .td-r { position: absolute; top: 0; width: 50%; height: 44%; box-sizing: border-box; border-bottom: 2px solid rgba(232,238,243,.45); }
+:is(#tutFocus, #ammoHud) .td-mouse .td-l { left: 0; border-right: 2px solid rgba(232,238,243,.45); border-radius: 19px 0 0 0; }
+:is(#tutFocus, #ammoHud) .td-mouse .td-r { right: 0; border-radius: 0 19px 0 0; }
+:is(#tutFocus, #ammoHud) .td-mouse .td-w { position: absolute; left: 50%; top: 8px; width: 5px; height: 11px; margin-left: -2.5px; border-radius: 3px; background: rgba(232,238,243,.6); z-index: 1; }
+:is(#tutFocus, #ammoHud) .td-left .td-l, :is(#tutFocus, #ammoHud) .td-right .td-r { animation: tc-click 1.2s infinite; }
+:is(#tutFocus, #ammoHud) .td-wheel .td-w { background: #ffd479; animation: td-roll .9s ease-in-out infinite; }
+:is(#tutFocus, #ammoHud) .td-wheel-arrows { color: #ffd479; font-size: 12px; line-height: 1.1; animation: tf-blink .9s ease-in-out infinite; }
 /* 拖曳：東西跟著滑鼠從左邊移到右邊（td-left＝按住左鍵、td-right＝按住右鍵） */
 #tutFocus .td-drag { position: relative; width: 210px; height: 70px; }
 #tutFocus .td-track { position: absolute; left: 24px; right: 24px; top: 34px; border-top: 2px dashed rgba(255,212,121,.45); }
@@ -4210,3 +4210,13 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 #settingsMenu.continue-pick [data-slot-action="save"] { display: none !important; }
 #settingsMenu .save-slot-auto { border-color: rgba(143,211,255,.55); background: rgba(62,142,208,.12); }
 #settingsMenu.continue-pick .settings-body.settings-layout { grid-template-columns: minmax(0,1fr); }   /* 左邊分頁藏起來了：內容佔滿整個寬度 */
+/* 新手區倒下的結算畫面：重新挑戰前可以順便換難度（js/difficulty.js 的 loseOverlay） */
+.newbie-retry { margin-top:12px; }
+.newbie-retry-tip { margin:0 0 8px !important; color:#ffd58a !important; font-size:14px !important; }
+#overlay .newbie-retry .difficulty-option { padding:10px 8px; gap:4px; border:1px solid rgba(143,211,255,.2); border-radius:12px; background:rgba(0,0,0,.25); color:#e6eef7; box-shadow:none; font-size:inherit; }   /* 蓋掉結算畫面藍色大按鈕的樣式（#overlay button） */
+.newbie-retry .difficulty-option strong { font-size:16px; }
+.newbie-retry .difficulty-icon { width:26px; height:26px; }
+#overlay .newbie-retry .difficulty-baby:is(.active, :hover) { border-color:#f5b8d6; background:rgba(170,90,130,.28); }
+#overlay .newbie-retry .difficulty-easy:is(.active, :hover) { border-color:#7fd69a; background:rgba(64,140,90,.28); }
+#overlay .newbie-retry .difficulty-normal:is(.active, :hover) { border-color:#8fd3ff; background:rgba(60,120,170,.28); }
+#overlay .newbie-retry .difficulty-hard:is(.active, :hover) { border-color:#ff9b7a; background:rgba(170,70,50,.3); }

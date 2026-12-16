@@ -1720,6 +1720,10 @@ const PLAYER_DEATH = { stagger: .3, fall: .25, dark: .4, total: 2.4 };
 function lose(reason, cause) {
   if ((practiceOn())) return;
   if (reason === 'player' && G.player && !G.over && typeof battleLogAdd === 'function') battleLogAdd(PLAYER_CHARACTER, cause);   // T-Pad 作戰紀錄（js/tpad-battle-log.js）
+  if (reason === 'player' && G.player && !G.over) {   // 成就「對，一家人最要緊是整整齊齊」：溫特倒下時，帶出去的隊員（不算球球）也全部倒著（js/achievements.js）
+    const mates = (G.towers || []).filter(t => TYPES[t.type]);
+    if (mates.length && mates.every(t => !(t.hp > 0)) && achieveNotPractice()) addStat('teamWipes');
+  }
   if (reason === 'player' && G.player && !G.over) {
     G.over = true; G.running = false; G.phase = 'lost'; setPaused(false);
     const run = G, death = G.playerDeath = { at: performance.now() };

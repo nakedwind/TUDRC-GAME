@@ -22,6 +22,7 @@ const ACHIEVE_STATS = [
   // ---- 10/23 加的（成就編輯器的自訂條件）----
   { id: 'revives', name: '溫特用異質急救包把倒下的隊員救回來' },
   { id: 'acidDeaths', name: '溫特被阿瓦倫的腐蝕波及而倒下' },
+  { id: 'teamWipes', name: '隊伍全滅（溫特倒下時，出勤的隊員也全部倒下）' },
   { id: 'pistolDamage', name: '溫特用手槍造成的傷害（累計）' },
   { id: 'flawlessWins', name: '守住營地，而且營地完全沒受傷' },
   { id: 'controlNoMedkit', name: '一場戰鬥都沒用急救包就徹底控制區域' },

@@ -53,10 +53,15 @@ const UI_ELEMENTS = [
       P('gap', '物件按鈕之間', '#buildQuickSlots', ['gap']),
       P('tbtn', '建造／拆除按鈕', '#buildToolbar .tbtn', ['w', 'h', 'font', 'radius']) ] },
   { key: 'ammo',          group: '畫面下方', label: '武器與彈藥',       sel: '#ammoHud',                 origin: 'right bottom', parts: [
-      P('gun', '槍的圖', '#ammoHud .gun-stack img', ['w', 'h']),
-      P('stack', '槍圖的範圍', '#ammoHud .gun-stack', ['w', 'h']),
+      // 代號 gun／stack／name 是舊版（換槍）留下來的，存檔用它對應，不要改；畫面零件已換成現在的子彈區（js/player-attack.js 的 buildAmmoHud）
+      P('gun', '子彈的圖', '#ammoHud .bullet-stack img', ['w', 'h']),
+      P('stack', '子彈圖的範圍', '#ammoHud .bullet-stack', ['w', 'h']),
       P('count', '子彈數字', '#ammoHud .ammo-text', ['font']),
-      P('name', '武器名稱', '#ammoHud .ammo-text .weapon-name', ['font']) ] },
+      P('name', '子彈名稱（一般子彈、照明彈…）', '#ammoHud .ammo-name', ['font']) ] },
+  // 切換子彈的滾輪提示：遊戲裡只在新手區、有第二種子彈時出現；UI 編輯器預覽裡一直顯示（js/player-attack.js 的 updateAmmoHud）。放在「武器與彈藥」後面，點到時才會優先選到它
+  { key: 'ammoWheel',     group: '畫面下方', label: '切換子彈的滾輪提示（只在新手區出現）', sel: '#ammoHud .ammo-wheel-hint', origin: 'right bottom', parts: [
+      P('text', '文字（切換）', '#ammoHud .ammo-wheel-hint', ['font']),
+      P('gap', '滑鼠圖和文字之間', '#ammoHud .ammo-wheel-hint', ['gap']) ] },
   { key: 'baseMinimap',   group: '畫面下方', label: '小地圖（基地）',   sel: '#baseMinimap',             origin: 'right bottom', parts: [
       P('title', '標題（樓層・房間）', '#baseMinimap .bmap-title', ['font']),
       P('btn', '右上的按鈕', '#baseMinimap button', ['w', 'h', 'radius']) ] },
@@ -162,6 +167,7 @@ if (/[?&]uiedit=1(&|$)/.test(location.search)) (() => {
       const ov = document.getElementById('overlay'); if (ov) ov.style.display = 'none';
       G.running = true;
       if (combat && typeof setPaused === 'function') setPaused(true);
+      if (combat && G.player) { ammoHudKey = ''; updateAmmoHud(); }   // 一開就暫停、遊戲迴圈還沒畫過右下角子彈區：先畫一次，「武器與彈藥」「切換子彈的滾輪提示」才看得到（js/player-attack.js）
       document.querySelectorAll('#itemIntro, #pauseBadge').forEach(el => el.classList.add('hidden'));
       const editors = document.getElementById('editors'); if (editors) editors.style.display = 'none';
       if (result && typeof coreClearUiPreview === 'function') setTimeout(() => { if (curMode !== 'result') return; coreClearUiPreview(); if (ov) ov.style.display = ''; }, 600);   // 用遊戲真的結算程式畫一張範例（等地圖載完的提示跑完再畫，才不會被蓋掉）
