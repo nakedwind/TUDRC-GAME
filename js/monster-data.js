@@ -220,6 +220,9 @@ const BOSS_DAMAGE_PATHS = {
 // 哪些怪物算 BOSS（跟 js/sfx.js 的 isBossVoice 同一份名單；抓人的老鼠手不算）
 const isDifficultyBoss = e => !!e && !e.ratKingHand && !!(e.elite || e.capKing || e.pearlBoss || e.bigSlime || e.mothBoss || e.loofahQueen
   || e.bananaEmperor || e.gourdKing || e.ratKing || e.poolBoss || e.fishKing || e.finalBoss || e.behavior === 'milkfishKing');   // finalBoss：最終 BOSS（js/final-fight.js）
+// 各怪物記「上一幀血量」用的欄位（用來算這一幀被打了多少）：game.js 的 prevHp、珍珠大童 peHp、珍珠小童 pkHp、人面蝶后 mbHp、
+// 花蓮老鼠王 rkHp／rkIntroHp、魚頭君 fhHp、BOSS 守核心 bclHp、葫蘆猴王 gkIntroHp。新增這種欄位時也加進來
+const DIFFICULTY_HP_TRACKERS = ['prevHp', 'peHp', 'pkHp', 'mbHp', 'rkHp', 'rkIntroHp', 'fhHp', 'bclHp', 'gkIntroHp'];
 // 怪物出生時（createMonster）血量、攻擊力乘的是「怪物」倍率；BOSS 出場後第一次經過這裡，換成「BOSS」倍率（js/game.js 每一幀呼叫）
 function applyEnemyDifficulty(e) {
   if (!e || e.difficultyDone) return;
@@ -227,7 +230,13 @@ function applyEnemyDifficulty(e) {
   if (!isDifficultyBoss(e)) return;
   const hpMul = difficultyValue('bossHp') / (difficultyValue('monsterHp') || 1);
   const dmgMul = difficultyValue('bossDamage') / (difficultyValue('monsterDamage') || 1);
-  if (hpMul !== 1 && e.maxhp > 0) { const ratio = e.hp / e.maxhp; e.maxhp = Math.max(1, Math.round(e.maxhp * hpMul)); if (e.hp > 0) e.hp = Math.max(1, Math.round(e.maxhp * ratio)); }
+  if (hpMul !== 1 && e.maxhp > 0) {
+    const ratio = e.hp / e.maxhp; e.maxhp = Math.max(1, Math.round(e.maxhp * hpMul)); if (e.hp > 0) e.hp = Math.max(1, Math.round(e.maxhp * ratio));
+    // 很多 BOSS 是看「這一幀血比上一幀少了多少」來判斷有沒有被打（被打就甦醒、閉殼、減傷…）。
+    // 這裡換倍率讓血變少（例如寶寶難度：BOSS 4 成、一般怪物 5 成）不是受傷：把牠們記的「上一幀血量」一起改成現在的血，
+    // 不然珍珠大童一進地圖就會以為被打、直接開打（2026-12-16 修）
+    for (const k of DIFFICULTY_HP_TRACKERS) if (typeof e[k] === 'number') e[k] = e.hp;
+  }
   if (dmgMul !== 1) for (const k of ['playerDamage', 'sentryDamage', 'buildingDamage']) if (typeof e[k] === 'number') e[k] = Math.round(e[k] * dmgMul);
 }
 let bossSettingsCache = null;
