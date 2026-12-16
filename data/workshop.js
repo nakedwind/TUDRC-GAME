@@ -378,7 +378,7 @@ const WORKSHOP_CONFIG = {
       }
     },
     "navrecorder": {
-      "ownedDesc": "裝備後在戰鬥區域也能打開 T-Pad 的「地圖」",
+      "ownedDesc": "裝備後在戰鬥區域也能打開 T-Pad 的「地圖」。",
       "infoParts": {
         "name": {
           "y": -20

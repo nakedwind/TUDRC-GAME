@@ -138,7 +138,7 @@ function tranqHit(o, lv) {
     o.meleeSwing = null; o.gunSwing = null; o.target = null; o.moving = false;
     if (typeof mothTranqSleep === 'function') mothTranqSleep(o);   // 播跟睡眠鱗粉一樣的睡覺動畫：搖晃、閉眼、倒在地上、醒來爬起來（js/human-face-butterfly.js）
     flash('💤', o.x, o.y - 44, '#b9a7ff', 1);   // 不設 hitT：隊員的 hitT＝被怪物打（行軍床、反擊都看它）
-    sentryStatus(o, wasBerserk ? '睡著了…' : '被麻醉針打中，睡著了…', '#b9a7ff');
+    sentryStatus(o, wasBerserk ? '睡著了……' : '被麻醉針打中，睡著了……', '#b9a7ff');
     return true;
   }
   if (o.dead || o.hp <= 0) return false;
@@ -398,7 +398,7 @@ function fireHeal(p, aim, b) {
     o.hp = Math.min(o.maxhp || o.hp + b.heal, o.hp + b.heal);
     const got = Math.round(o.hp - before), enemy = G.enemies.includes(o);
     flash('+' + got, o.x, o.y - (enemy ? 30 : 40), enemy ? '#ff9a9a' : b.color, 1);
-    if (enemy) flash('幫怪物補血了…', o.x, o.y - 56, '#ff9a9a', 1.2);
+    if (enemy) flash('幫怪物補血了……', o.x, o.y - 56, '#ff9a9a', 1.2);
     for (let i = 0; i < 8; i++) G.effects.push({ ember: true, x: end.x + (Math.random() - .5) * 18, y: end.y + (Math.random() - .5) * 10, vx: (Math.random() - .5) * 12, vy: -20 - Math.random() * 25, r: 2 + Math.random() * 2, life: .7, life0: .7, color: b.color });
     sfx('hitHeal');
   } else sfx('switch');

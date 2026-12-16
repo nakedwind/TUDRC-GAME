@@ -40,5 +40,6 @@ function applyResumePos() {
   const rec = resumeScenePos; resumeScenePos = null;
   if (!rec || typeof G === 'undefined' || !G?.player || !MAP || MAP.id !== rec.mapId || !MAP_SAFE) return;
   if (!Number.isFinite(rec.x) || !Number.isFinite(rec.y) || playerBlocked(rec.x, rec.y)) return;
+  if (!inReachable(reachableThroughDoors(), rec.x, rec.y)) return;   // 地圖改過大小、搬過位置：舊座標可能在牆的另一邊，就留在出生點
   G.player.x = rec.x; G.player.y = rec.y;
 }

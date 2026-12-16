@@ -115,7 +115,7 @@ function updatePoolTide(dt) {
   } else if (s.phase === 'low' && s.t >= s.riseAt) {
     s.phase = 'rising';
     const mates = poolMatesInDeep();
-    if (!mates.length && !s.ffTide) { s.winterText = typeof playerLine === 'function' ? playerLine('tideSwitch') : null; s.winterUntil = performance.now() + POOL_TIDE.winterSecs * 1000; }   // 深水區沒有隊友：溫特自言自語（沒填就不說）；最終關卡的水抽不掉，不說
+    if (!mates.length && !s.ffTide && !poolNearestDeepIsKeep()) { s.winterText = typeof playerLine === 'function' ? playerLine('tideSwitch') : null; s.winterUntil = performance.now() + POOL_TIDE.winterSecs * 1000; }   // 深水區沒有隊友：溫特自言自語（沒填就不說）；最終關卡的水抽不掉，不說
   } else if (s.phase === 'rising') {
     s.deep = Math.min(1, s.deep + dt / poolTideSecs(s, 'riseSecs'));
     if (s.deep >= 1) s.phase = 'high';
@@ -237,6 +237,20 @@ function drawSmallBanner(ctx, cv, text, t, out, y, color) {
 function poolMatesInDeep() {
   if (typeof deepWaterAtPoint !== 'function') return [];
   return (G.towers || []).filter(t => t.hp > 0 && !t.swimRing && !t.eatenBy && !t.mrtRide && !t.grabbed && !t.grabFall && !t.vineCap && poolPointInDeepZone(t.x, t.y));   // 被溫特抓在空中（js/grab.js）不算
+}
+// 溫特身邊最近的那片水是「永遠深水」（地圖編輯器「🔒 永遠深水」，例如 W118 右邊的超深水區）：抽水抽不乾，
+// 這時候不要說「得想辦法抽走」這種提示（2026-12-16 nakedwind）。只看 15 格內；附近沒有水就照常說
+function poolNearestDeepIsKeep() {
+  const p = G && G.player, keep = MAP && MAP.deepWaterKeep, list = MAP && MAP.deepWater;
+  if (!p || !Array.isArray(keep) || !keep.length) return false;
+  const [c0, r0] = cellAt(p.x, p.y), R = 15;
+  let best = Infinity, bestKeep = false;
+  const check = (arr, isKeep) => { for (const k of arr || []) {
+    const [c, r] = k.split(',').map(Number), d = Math.hypot(c - c0, r - r0);
+    if (d <= R && d < best) { best = d; bestKeep = isKeep; }
+  } };
+  check(list, false); check(keep, true);
+  return bestKeep;
 }
 // 不管現在水位，這個點在不在畫好的深水區範圍裡
 function poolPointInDeepZone(x, y) {

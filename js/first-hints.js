@@ -17,7 +17,7 @@
    ・溫特走到旁邊換成「按空白鍵」的互動提示時，互動提示也畫在同一個位置（firstHintPromptAt，js/render.js 的 drawInteractPrompt 呼叫）
    ・物件的提示對準「圖片上真的有畫東西的地方」：素材圖四周常有透明空白（例如櫃子只畫在圖的左下角），
      照整張圖的框放會偏一邊、飄太高，所以第一次用到時讀一次圖片的透明度，找出看得到的範圍（hintArtFrac）
-   ・戰鬥地圖的營地（帳篷、物資箱、彈藥箱、防具箱）：只在 FIRST_HINT_STYLE.campMaps 列出的地圖飄（現在只有 02. Y25區-地下街），
+   ・戰鬥地圖的營地（帳篷、物資箱、彈藥箱、防具箱）：只在 FIRST_HINT_STYLE.campMaps 列出的地圖飄（現在有 01. Y25區入口-新手教學、02. Y25區-地下街），
      打開過一次就不再飄（一樣每張地圖分開記、記進存檔）。要別張地圖也開：把那張地圖的 id 或名稱加進 campMaps。
      記錄「用過」：帳篷＝js/camp-interactions.js 的 openCampPlanDialog、物資箱／彈藥箱＝js/camp-supply.js 的 openCampSupply、防具箱同上
    ・要新增一個提示：在 FIRST_HINTS 加一項（label＝顯示的字、spots＝回傳要畫在哪些位置），再在「打開它」的函式裡呼叫 firstHintDone('那一項的名字')
@@ -30,8 +30,9 @@ const FIRST_HINT_STYLE = {
   persistent: false,    // true＝所有地方的提示都常駐；false＝只有下面兩種常駐，其他用過一次就不再飄
   alwaysMaps: ['2F應變中心'],   // 這些地圖（地圖名稱）的提示一直都在
   alwaysIds: ['meal', 'partyFridge'],   // 這些提示不管在哪都一直在（meal＝餐廳的拿餐盤、partyFridge＝慶功宴的冰箱）
-  campMaps: ['map_mvtnqrs7'],   // 戰鬥地圖裡，營地的帳篷、物資箱、彈藥箱、防具箱也飄提示的地圖（地圖 id 或名稱；map_mvtnqrs7＝02. Y25區-地下街，新手區的下一張）
+  campMaps: ['map_a46c5e1a-9802-4db5-a3b9-486b4649c206', 'map_mvtnqrs7'],   // 戰鬥地圖裡，營地的帳篷、物資箱、彈藥箱、防具箱也飄提示的地圖（地圖 id 或名稱；前面＝01. Y25區入口-新手教學、後面＝02. Y25區-地下街）
   campIds: ['tent', 'supply', 'refill', 'armor'],   // 上面那些地圖要飄的是哪幾項（FIRST_HINTS 的名字）
+  campRow: [320, 70],   // 營地的提示左右、上下差幾像素以內算同一排：排成一樣高、一起飄（alignCampHints）
   gap: 2,               // 泡泡下面小三角形的尖端離物件（看得到的部分）頂端幾像素
   apart: 6,             // 兩個提示靠太近時，框和框之間至少留幾像素（會往左右推開）
 };
@@ -140,7 +141,9 @@ function shopHintSpots(cfg, keep = () => true) {
 // 置物櫃、裝備箱：用 js/camp-interactions.js 的 mapBoxes 找位置（跟靠近判定同一套範圍）
 function boxHintSpots(kind) {
   if (typeof mapBoxes !== 'function') return [];
-  return mapBoxes().filter(b => b.kind === kind).map(b => Object.assign(rectHintSpot({ x: b.x, top: b.top, x0: b.left, x1: b.right, y0: b.top, y1: b.bottom, stamp: b.stamp }), { near: b }));
+  const boxes = mapBoxes();   // 兩個箱子疊在同一個位置（例如 01. 新手教學的物資箱、彈藥箱各疊了一份）：只算後擺的、看得到的那一個
+  const covered = (b, i) => boxes.some((o, j) => j > i && Math.abs(o.x - b.x) < 8 && Math.abs(o.top - b.top) < 8);
+  return boxes.filter((b, i) => b.kind === kind && !covered(b, i)).map(b => Object.assign(rectHintSpot({ x: b.x, top: b.top, x0: b.left, x1: b.right, y0: b.top, y1: b.bottom, stamp: b.stamp }), { near: b }));
 }
 // 並排的同一種東西合成一個：中間放一個提示，靠近判定用整排的範圍
 function mergeHintSpots(spots, gap = FIRST_HINT_STYLE.merge) {
@@ -168,6 +171,16 @@ function firstHintPromptAt(cx, topY) {
 // 目前這張是不是要飄營地提示的戰鬥地圖（FIRST_HINT_STYLE.campMaps）
 const firstHintCampMap = () => typeof MAP !== 'undefined' && MAP && !MAP_SAFE
   && (FIRST_HINT_STYLE.campMaps.includes(MAP.id) || FIRST_HINT_STYLE.campMaps.includes(MAP.name));
+// 同一個營地的提示（帳篷、物資箱、彈藥箱、防具箱）排成一樣高：都對齊最高的那一個。離太遠的（地圖上另一個營地）分開算
+function alignCampHints(list) {
+  const left = list.slice();
+  while (left.length) {
+    const group = [left.pop()];
+    for (let i = 0; i < group.length; i++) for (let j = left.length - 1; j >= 0; j--)
+      if (Math.abs(left[j].s.x - group[i].s.x) < FIRST_HINT_STYLE.campRow[0] && Math.abs(left[j].baseY - group[i].baseY) < FIRST_HINT_STYLE.campRow[1]) group.push(...left.splice(j, 1));
+    const y = Math.min(...group.map(h => h.baseY)); group.forEach(h => { h.baseY = y; });
+  }
+}
 function drawFirstHints(ctx) {
   firstHintPlaced = [];
   if (typeof MAP_SAFE === 'undefined' || !G || !G.player || G.over) return;
@@ -175,38 +188,43 @@ function drawFirstHints(ctx) {
   if (!MAP_SAFE && !camp) return;   // 戰鬥地圖：只有 campMaps 列出的地圖飄營地的提示
   // 醫院病床：溫特在醫院躺上病床就算用過（躺床是 js/sit.js 的 toggleSit，這裡每幀看一下就好）
   if (!firstHintSeen[firstHintKeyOf('hospital')] && G.player.sitting && G.player.sitting.bed && typeof onHospitalMap === 'function' && onHospitalMap()) firstHintDone('hospital');
-  const ids = Object.keys(FIRST_HINTS).filter(id => (camp ? FIRST_HINT_STYLE.campIds.includes(id) : !FIRST_HINTS[id].campOnly)
-    && (firstHintAlways(id) || !firstHintSeen[firstHintKeyOf(id)]));
-  if (!ids.length) return;
+  const showing = id => firstHintAlways(id) || !firstHintSeen[firstHintKeyOf(id)];
+  let ids = Object.keys(FIRST_HINTS).filter(id => camp ? FIRST_HINT_STYLE.campIds.includes(id) : !FIRST_HINTS[id].campOnly);
+  if (!ids.some(showing)) return;
+  if (!camp) ids = ids.filter(showing);   // 營地：用過的也先排進來一起對齊高度（下面再拿掉），用掉一個，其他的才不會忽然變高低
   const p = G.player, now = performance.now() / 1000;
   ctx.save();
   // 先排好每個提示的位置（溫特在旁邊、暫時藏起來的也算進去，這樣靠不靠近位置都一樣）
-  const list = [];
-  ids.forEach((id, k) => {
+  let list = [];
+  ids.forEach((id, i) => {
+    const k = camp ? 0 : i;   // 飄動錯開多少：營地的一起上下，不錯開
     const hint = FIRST_HINTS[id];
     for (const s of mergeHintSpots(hint.spots(), hint.merge)) {
       const b = s.near, label = s.label || hint.label;
       const baseY = Math.min(s.y, (s.artBottom ?? b.bottom) - 14);   // 固定在物件頭上（圖很矮時不要飄到物件下面去）；不跟著鏡頭移動
       ctx.font = 'bold 14px sans-serif';
       const w = Math.ceil((ctx.measureText(label).width + 24) / 2) * 2;   // 泡泡寬度（跟 js/render.js 的 drawSpeechBubble 同一個算法）
-      list.push({ s, k, label, baseY, w, bx: s.x });
+      const d = Math.hypot(Math.max(b.left - p.x, 0, p.x - b.right), Math.max(b.top - p.y, 0, p.y - b.bottom));
+      list.push({ id, s, k, label, baseY, w, bx: s.x, near: d < FIRST_HINT_STYLE.hideNear });   // near：溫特已經在旁邊，讓位給互動提示
     }
   });
+  if (camp) { alignCampHints(list); list = list.filter(h => showing(h.id)); }
   // 兩個提示太近、框會疊在一起（例如並排的零食販賣機、飲料販賣機）：框往左右推開，下面的小三角形還是指著原本的物件
+  // 溫特在旁邊的那一個（換成互動提示）不推，固定在物件正中間；要讓位就由另一個自己讓
   for (let pass = 0; pass < 4; pass++) {
     list.sort((a, b) => a.bx - b.bx);
     for (let i = 1; i < list.length; i++) {
       const a = list[i - 1], c = list[i];
       if (Math.abs(a.baseY - c.baseY) > 26) continue;   // 高度差很多就不會疊到
       const over = (a.w + c.w) / 2 + FIRST_HINT_STYLE.apart - (c.bx - a.bx);
-      if (over > 0) { a.bx -= over / 2; c.bx += over / 2; }
+      if (over <= 0 || (a.near && c.near)) continue;
+      a.bx -= a.near ? 0 : c.near ? over : over / 2; c.bx += c.near ? 0 : a.near ? over : over / 2;
     }
   }
-  for (const { s, k, label, baseY, bx } of list) {
-    const b = s.near, d = Math.hypot(Math.max(b.left - p.x, 0, p.x - b.right), Math.max(b.top - p.y, 0, p.y - b.bottom));
-    if (s.obj) firstHintPlaced.push({ x: bx, y: baseY, near: b });
-    if (d < FIRST_HINT_STYLE.hideNear) continue;   // 溫特已經在旁邊：讓位給互動提示（互動提示會畫在同一個位置）
-    const y = Math.round(baseY + Math.sin(now * 3 + k) * 2.5);   // 上下輕輕飄（每一項錯開一點）
+  for (const { s, k, label, baseY, bx, near } of list) {
+    if (s.obj) firstHintPlaced.push({ x: bx, y: baseY, near: s.near });
+    if (near) continue;   // 溫特已經在旁邊：讓位給互動提示（互動提示會畫在同一個位置）
+    const y = Math.round(baseY + Math.sin(now * 3 + k) * 2.5);   // 上下輕輕飄（每一項錯開一點；營地的四個同步）
     drawSpeechBubble(bx, y + 17, label, FIRST_HINT_STYLE.color, s.x);   // 跟隊友的對話泡泡同一個畫法；y＝泡泡中間，y+17＝下面小三角形的尖端（指著物件 s.x）
   }
   ctx.restore();

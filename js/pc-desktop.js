@@ -10,6 +10,7 @@
        🎱 彈珠檯：Z／／ 控制擋板、空白鍵發射，遊戲在 js/pc-pinball.js
        🎁 給JJ的禮物：玩單色連環新接龍，贏了可以看朔的生日劇情（js/pc-spider.js 的 PC_GIFTS）
        🎁 給Zukaa的禮物：15 分鐘內贏一局雙色連環新接龍，可以看塔納的生日劇情（同上）
+          ↑ 這兩份禮物只在自己的電腦上出現，網路版沒有（PCD_DEV_ONLY）
        📊 遊戲紀錄：每款小遊戲玩了幾局、花了多少時間，在 js/pc-stats.js
        📕 怪物圖鑑：打開原本的圖鑑視窗（js/bestiary.js 的 openBestiary）
    ・左下「開始」選單、右下的電源按鈕都可以關機
@@ -17,6 +18,7 @@
 */
 let pcDesktopOpen = false;
 const pcd = { el: null, z: 10, sel: null, wins: {}, tracks: null, mine: null, clock: 0 };
+const PCD_DEV_ONLY = ['jjgift', 'zukaagift'];   // 私人的生日禮物：只在自己的電腦上出現，網路版（GitHub Pages）的桌面和「開始」選單都沒有（js/config.js 的 ON_DEV_PC）
 const PCD_APPS = [
   { id: 'music', name: '音樂播放器', icon: '<img class="pcd-app-img" src="images/ui/desktop-icons/48/music-player.png" srcset="images/ui/desktop-icons/96/music-player.png 2x" alt="" draggable="false">', title: '音樂播放器－基地音樂' },
   { id: 'mines', name: '踩地雷', icon: '<img class="pcd-app-img" src="images/ui/desktop-icons/48/minesweeper.png" srcset="images/ui/desktop-icons/96/minesweeper.png 2x" alt="" draggable="false">', title: '踩地雷' },
@@ -30,7 +32,7 @@ const PCD_APPS = [
   { id: 'zukaagift', name: '給Zukaa的禮物', icon: '<img class="pcd-app-img" src="images/ui/desktop-icons/48/gift.png" srcset="images/ui/desktop-icons/96/gift.png 2x" alt="" draggable="false">' },   // 同上：雙色、15 分鐘內贏（js/pc-spider.js 的 openZukaaGift）
   { id: 'stats', name: '遊戲紀錄', icon: '<img class="pcd-app-img" src="images/ui/desktop-icons/48/game-records.png" srcset="images/ui/desktop-icons/96/game-records.png 2x" alt="" draggable="false">', title: '遊戲紀錄' },
   { id: 'bestiary', name: '怪物圖鑑', icon: '<img class="pcd-app-img" src="images/ui/desktop-icons/48/monster-book.png" srcset="images/ui/desktop-icons/96/monster-book.png 2x" alt="" draggable="false">' },
-];
+].filter(a => ON_DEV_PC || !PCD_DEV_ONLY.includes(a.id));
 // 列不出資料夾內容時（直接雙擊 HTML 打開、或放到網路上的版本）用這份清單；在本機用 editor-server 開的話會自動讀 music/基地音樂/ 裡實際有的檔案
 // music/基地音樂/ 加了新歌、改了檔名，這份清單也要跟著加（檔名要一模一樣，含大小寫和空白）
 const PCD_TRACK_FALLBACK = [
@@ -63,7 +65,7 @@ function buildPcDesktop() {
         '<div class="pcd-start-foot"><button type="button" class="pcd-off" data-off="1"><span>⏻</span>關機</button></div></div>' +
       '<div class="pcd-bar"><button type="button" class="pcd-startbtn"><span class="pcd-orb">Y</span>開始</button>' +
         '<div class="pcd-tasks"></div><div class="pcd-tray"><span class="pcd-clock"></span><button type="button" class="pcd-power" data-off="1" title="關機，回到遊戲">⏻</button></div></div>' +
-      '<div class="pcd-bye hidden">正在關機…</div>' +
+      '<div class="pcd-bye hidden">正在關機……</div>' +
     '</div>';
   document.getElementById('wrap').appendChild(el);
   const screen = el.querySelector('.pcd-screen');
@@ -213,7 +215,7 @@ function renderPcTasks() {
 function initPcMusic(body) {
   body.innerHTML = '<div class="pcd-music"><div class="pcd-now"></div>' +
     '<label class="pcd-vol"><span>🔊 音量</span><input type="range" min="0" max="100" step="1"><b class="pcd-volval"></b></label>' +
-    '<div class="pcd-tracks">讀取中…</div>' +
+    '<div class="pcd-tracks">讀取中……</div>' +
     '<p class="pcd-hint">點一首歌，基地的背景音樂就會換成那首，下次打開遊戲也會記得。' +
     (ON_DEV_PC ? '<br>想加新的歌：把音樂檔放進 <b>music/基地音樂/</b> 資料夾。' : '') + '</p></div>';   // 加歌的說明是給製作方看的：玩家玩的網路版不出現
   body.addEventListener('click', e => {
@@ -355,7 +357,7 @@ function renderPcMines() {
   const m = pcd.mine;
   renderPcMinesHead();
   setPcFace(m.won ? '😎' : m.over ? '😵' : '🙂');
-  m.body.querySelector('.pcd-mmsg').textContent = m.won ? '全部找出來了！花了 ' + m.time + ' 秒。按笑臉再玩一次' : m.over ? '踩到地雷了…按笑臉重新開始' : '左鍵翻開、右鍵插旗';
+  m.body.querySelector('.pcd-mmsg').textContent = m.won ? '全部找出來了！花了 ' + m.time + ' 秒。按笑臉再玩一次' : m.over ? '踩到地雷了……按笑臉重新開始' : '左鍵翻開、右鍵插旗';
   m.body.querySelectorAll('.pcd-cell').forEach((b, i) => {
     const c = m.cells[i];
     let cls = 'pcd-cell', txt = '';

@@ -41,20 +41,17 @@ const BACKPACK_LAYOUT = {
       "size": 46
     },
     "item:storage-locker-key": {
-      "size": 60
+      "size": 50
     },
     "item:anomaly-key": {
-      "size": 24
+      "size": 20
     },
     "item:graffiti": {
-      "x": -4,
-      "y": 3
-    },
-    "tab:key": {
-      "x": -8,
-      "y": -4
+      "y": 3,
+      "size": 31
     },
     "text.hint": {
+      "y": 8,
       "align": "center"
     },
     "text.useNote": {
@@ -66,6 +63,7 @@ const BACKPACK_LAYOUT = {
     },
     "text.dragNote": {
       "x": 15,
+      "y": -38,
       "w": 150,
       "h": 16,
       "align": "center"
@@ -77,7 +75,10 @@ const BACKPACK_LAYOUT = {
       "align": "center"
     },
     "text.desc": {
-      "y": -36,
+      "x": 8,
+      "y": -31,
+      "w": 385,
+      "h": 79,
       "font": 15,
       "align": "left"
     },
@@ -156,6 +157,8 @@ const BACKPACK_LAYOUT = {
       "size": 65
     },
     "text.cellCount": {
+      "x": -1,
+      "y": 1,
       "w": 32,
       "h": 16,
       "font": 10
@@ -185,16 +188,20 @@ const BACKPACK_LAYOUT = {
       "size": 30
     },
     "text.name": {
-      "font": 20
+      "x": 8,
+      "y": 4,
+      "font": 18
     },
     "panel.battery": {
-      "w": 191
+      "w": 175,
+      "h": 64
     },
     "detailImg:battery": {
       "size": 59
     },
     "text.batteryLabel": {
-      "font": 15,
+      "y": -1,
+      "font": 13,
       "align": "center"
     },
     "text.batteryCount": {
@@ -202,11 +209,9 @@ const BACKPACK_LAYOUT = {
       "align": "center"
     },
     "btn.use": {
-      "x": -3,
-      "y": 5,
-      "w": 185,
-      "h": 40,
-      "align": "center"
+      "y": 8,
+      "w": 180,
+      "h": 40
     },
     "btn.drop": {
       "y": -15,
@@ -234,6 +239,153 @@ const BACKPACK_LAYOUT = {
     },
     "panel.grid": {
       "x": 6
+    },
+    "item:gear:w:pistol": {
+      "x": 23,
+      "y": -11,
+      "size": 75
+    },
+    "text.gunLv": {
+      "x": 5,
+      "y": 5
+    },
+    "panel.weaponRow": {
+      "h": 135
+    },
+    "text.gunName": {
+      "x": 4,
+      "y": 10
+    },
+    "box.gunGlow": {
+      "x": 4
+    },
+    "text.bulletTitle": {
+      "x": 3,
+      "y": -2,
+      "font": 13
+    },
+    "text.bulletHint": {
+      "y": -2,
+      "font": 12
+    },
+    "box.detailImage": {
+      "y": 7,
+      "w": 110,
+      "h": 110
+    },
+    "text.catTag": {
+      "x": 5,
+      "y": 4
+    },
+    "text.effectTag": {
+      "y": 4
+    },
+    "text.gearStatLabel": {
+      "font": 12
+    },
+    "text.gearStatValue": {
+      "font": 14
+    },
+    "text.slotLv": {
+      "w": 37,
+      "h": 23,
+      "font": 11
+    },
+    "text.gearName": {
+      "x": 3,
+      "y": 4
+    },
+    "text.wornTag": {
+      "y": 4
+    },
+    "item:egg": {
+      "y": 4,
+      "size": 35
+    },
+    "item:eye-drops": {
+      "y": 1,
+      "size": 60
+    },
+    "item:almond-water": {
+      "y": 2,
+      "size": 65
+    },
+    "item:milkfish-belly": {
+      "y": 4,
+      "size": 60
+    },
+    "item:grilled-milkfish-belly": {
+      "y": 4,
+      "size": 60
+    },
+    "item:sashimi": {
+      "y": 4,
+      "size": 65
+    },
+    "item:grilled-fish-slice": {
+      "y": 4,
+      "size": 65
+    },
+    "item:roasted-egg": {
+      "y": 4,
+      "size": 35
+    },
+    "detailImg:roasted-egg": {
+      "size": 50
+    },
+    "detailImg:egg": {
+      "size": 50
+    },
+    "btn.magLoad": {
+      "y": 32
+    },
+    "text.otherTag": {
+      "y": 4
+    },
+    "btn.magUnload": {
+      "y": 33
+    },
+    "text.helmetBatteryLabel": {
+      "x": -12,
+      "y": -1,
+      "font": 13,
+      "align": "center"
+    },
+    "panel.helmetBattery": {
+      "y": -7,
+      "h": 43
+    },
+    "text.magName": {
+      "y": 3
+    },
+    "text.magCount": {
+      "h": 14,
+      "font": 10,
+      "align": "center"
+    },
+    "img.doll": {
+      "size": 135
+    },
+    "item:bullet:knock": {
+      "size": 65
+    },
+    "item:bullet:tranq": {
+      "size": 75
+    },
+    "item:bullet:split": {
+      "size": 70
+    },
+    "item:bullet:flash": {
+      "size": 75
+    },
+    "item:bullet:incendiary": {
+      "size": 75
+    },
+    "detailImg:anomaly-key": {
+      "size": 25
+    },
+    "detailImg:storage-locker-key": {
+      "size": 70
     }
   },
   "texts": {

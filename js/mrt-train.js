@@ -33,7 +33,7 @@
    （數值在物件編輯器的「🚇 捷運列車」調，存在 data/mrt-train.js；下面 MRT_TRAIN 是沒有設定檔時的預設）
 */
 const MRT_TRAIN = {
-  cars: { tile_mrt_train_car_head: 'head', tile_mrt_train_car_middle: 'middle', tile_mrt_train_car_head_red: 'head', tile_mrt_train_car_middle_red: 'middle' },
+  cars: { tile_mrt_train_car_head: 'head', tile_mrt_train_car_middle: 'middle', tile_mrt_train_car_head_red: 'head', tile_mrt_train_car_middle_red: 'middle', tile_mrt_train_car_head_purple: 'head', tile_mrt_train_car_middle_purple: 'middle' },
   // 別種顏色的列車（車頭圖章的 id → 這班車用的中段車廂、車門圖、搭上車開去哪張地圖）。設定在 data/mrt-train.js 的 variants
   //   dest：搭這班車一律開到這張地圖（不照 stations 隨機）；別站的車開進這站時不會挑這班車
   variants: {},
@@ -240,7 +240,7 @@ function setupMrtTrains() {
   for (const cars of rows.values()) {
     for (const car of cars) G.mapDestroyed.add(car.stamp);
     const head = cars.find(c => c.kind === 'head') || cars[0];
-    const variant = (MRT_TRAIN.variants || {})[head.stamp.id] || null;   // 別種顏色的列車（例如 O666 的紅色列車）
+    const variant = (MRT_TRAIN.variants || {})[head.stamp.id] || null;   // 別種顏色的列車（例如 O666 的紫黑色列車）
     if (variant) [variant.outerDoor, variant.farDoor].filter(Boolean).forEach(mrtTrainImg);
     // 車頭後面自動接的車廂（車頭朝右就往左接）
     const midTile = mapTileById((variant && variant.middle) || MRT_TRAIN.middleTile), extra = Math.min(MRT_TRAIN.maxCars, Math.max(0, Math.floor(+head.stamp.cars || 0)));
@@ -797,7 +797,7 @@ function mrtTrainSeatRiders(tr, actors) {
   });
 }
 // 隊員回站要搭哪台車：離溫特最近的那台（同一層的優先）。
-// 不算：通道列車（不會開走再進站）、指定開去別處的車（例如 O666 紅色列車）、被花蓮老鼠王卡住的車、溫特正坐著的車、沒電停著的車
+// 不算：通道列車（不會開走再進站）、指定開去別處的車（例如 O666 紫黑色列車）、被花蓮老鼠王卡住的車、溫特正坐著的車、沒電停著的車
 function mrtNearestReturnTrain() {
   const p = G.player, trains = G.mrtTrains || [];
   if (!p) return null;
@@ -884,7 +884,7 @@ function mrtArriveAtStation(mates) {
   const crew = [G.player, ...mates.map(id => G.towers.find(t => t.type === id)).filter(Boolean)];
   const dog = (G.npcs || []).find(n => n.id === 'ball');   // 球球跟著部隊一起來
   if (dog) crew.push(dog);
-  // 別站開過來：不挑被老鼠王卡住的車、不挑指定開去別處的車（例如 O666 的紅色列車）、不挑通道列車（一直停著不動）
+  // 別站開過來：不挑被老鼠王卡住的車、不挑指定開去別處的車（例如 O666 的紫黑色列車）、不挑通道列車（一直停著不動）
   // 剩下的車裡，一定挑離營地最近的那台（mrtTrainNearCamp），下車就在營地附近
   const usable = t => !(t.variant && t.variant.dest) && !(typeof ratKingBlocksTrain === 'function' && ratKingBlocksTrain(t));
   const normal = trains.filter(t => usable(t) && !t.fixed), loose = trains.filter(usable);
@@ -899,7 +899,7 @@ function mrtArriveAtStation(mates) {
 }
 // ---- 搭車到別站：畫面上方出現「這是哪一站」的橫幅 ----
 // 站名、線的顏色在物件編輯器「🚇 捷運列車」的互通車站設（data/mrt-train.js 的 stations：name、color）；
-// 不在車站名單裡的地方（例如紅色列車開去的台北車站大廳）用地圖名稱，去掉前面的編號
+// 不在車站名單裡的地方（例如紫黑色列車開去的台北車站大廳）用地圖名稱，去掉前面的編號
 const MRT_STATION_BANNER = { time: 7.2, fadeIn: .4, fadeOut: .7 };   // 顯示幾秒、淡入、淡出秒數
 let mrtStationBannerNow = null;
 function mrtShowStationBanner() {

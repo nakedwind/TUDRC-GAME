@@ -109,6 +109,7 @@ const BAG_ICON = (() => {
     gift: svg('<path d="M3 8.5A1.5 1.5 0 0 1 4.5 7H10.6V11.6H3Z"/><path d="M13.4 7H19.5A1.5 1.5 0 0 1 21 8.5V11.6H13.4Z"/><path d="M4.3 13.4H10.6V21H5.8A1.5 1.5 0 0 1 4.3 19.5Z"/><path d="M13.4 13.4H19.7V19.5A1.5 1.5 0 0 1 18.2 21H13.4Z"/><path d="M12 6.4C10.4 3.2 6.6 2.6 6.4 4.8 6.3 6.3 9 6.8 12 6.8 15 6.8 17.7 6.3 17.6 4.8 17.4 2.6 13.6 3.2 12 6.4Z"/>'),
     material: svg('<path fill-rule="evenodd" d="M12 1.8 20.8 6.9V17.1L12 22.2 3.2 17.1V6.9ZM12 8.4A3.6 3.6 0 1 0 12 15.6 3.6 3.6 0 1 0 12 8.4Z"/>'),
     key: svg('<g transform="rotate(-45 12 12)"><path fill-rule="evenodd" d="M12 0.6A5.6 5.6 0 1 1 12 11.8 5.6 5.6 0 1 1 12 0.6ZM12 3.8A2.4 2.4 0 1 0 12 8.6 2.4 2.4 0 1 0 12 3.8Z"/><rect x="10.6" y="10.8" width="2.8" height="12.4" rx="1"/><rect x="12.6" y="16.2" width="4.4" height="2.4" rx=".6"/><rect x="12.6" y="20" width="3.4" height="2.4" rx=".6"/></g>'),   // 鑰匙：圓環＋鑰匙桿＋兩個齒，斜放
+    squadgear: svg('<path fill-rule="evenodd" d="M5 2.5H8.4L12 8.6 15.6 2.5H19V6.5C19 8.8 19.8 10 21 10.8V20A1.6 1.6 0 0 1 19.4 21.6H12.7V10.4H11.3V21.6H4.6A1.6 1.6 0 0 1 3 20V10.8C4.2 10 5 8.8 5 6.5ZM5.4 15V16.8H9V15ZM15 15V16.8H18.6V15Z"/>'),   // 隊員背心：V 領、中間拉鍊、左右兩個口袋
     equip: svg('<path fill-rule="evenodd" d="M12 1.8 20.5 5V11.2C20.5 16.6 16.9 20.3 12 22.3 7.1 20.3 3.5 16.6 3.5 11.2V5ZM12 5.6 7.2 7.5V11.4C7.2 14.4 9 16.8 12 18.3Z"/>'),
     weapon: svg('<rect x="18.8" y="3" width="2" height="2.2" rx=".5"/><rect x="2.4" y="3.2" width="2.6" height="2" rx=".5"/><path d="M2.4 4.6H21A1.4 1.4 0 0 1 22.4 6V10.4H2.4A1.2 1.2 0 0 1 1.2 9.2V5.8A1.2 1.2 0 0 1 2.4 4.6Z"/><path d="M4.2 10H11.4L10.6 13.4 7.6 21.4A1.2 1.2 0 0 1 6.5 22.2H2.1A.9.9 0 0 1 1.3 21Z"/><path fill-rule="evenodd" d="M10.8 10H16.8V11.8C16.8 14.6 14.8 16.6 12 16.6H9.4L10.4 13.6ZM12.7 11.8 12.2 14.6C13.9 14.6 14.9 13.6 14.9 12.2V11.8Z"/>'),   // 手槍側面：滑套＋前後準星、往後斜的握把、扳機護弓
   };
@@ -207,7 +208,7 @@ function renderWeaponGrid(items, columns) {
   const pistol = items.find(x => x.weapon === 'pistol');
   const bullets = items.filter(x => x.bullet).flatMap(b => Array.from({ length: bulletStacks(b.bullet, b.count) }, (_, i) => ({ ...b, stackCount: Math.max(0, Math.min(b.max, b.count - i * b.max)) })));   // 超過一組的分成好幾格
   const m = typeof magState === 'function' ? magState() : { load: [] }, n = typeof magSlotCount === 'function' ? magSlotCount() : 0, maxSlots = typeof MAGAZINE !== 'undefined' ? MAGAZINE.slots[MAGAZINE.slots.length - 1] : 0;
-  let row = pistol ? `<button type="button" class="bag-cell gear weapon${equipTier(pistol.lv)}${pistol.id === backpackSel ? ' sel' : ''}" data-bag-item="${pistol.id}" aria-pressed="${pistol.id === backpackSel}"><img src="${pistol.image}" alt=""><b>Lv${pistol.lv}</b><span class="bag-cell-name">${pistol.name}</span></button>` : '';
+  let row = pistol ? `<button type="button" class="bag-cell gear weapon${equipTier(pistol.lv)}${pistol.id === backpackSel ? ' sel' : ''}" data-bag-item="${pistol.id}" aria-pressed="${pistol.id === backpackSel}"><span class="bag-gun-glow" aria-hidden="true"></span><img src="${pistol.image}" alt=""><b>Lv${pistol.lv}</b><span class="bag-cell-name">${pistol.name}</span></button>` : '';
   // 彈匣架：手槍右邊一整塊，裡面每一格中間有凹槽（可以把子彈拖進去）
   let slots = '';
   for (let i = 0; i < maxSlots; i++) {
@@ -223,7 +224,7 @@ function renderWeaponGrid(items, columns) {
   for (let i = bullets.length; i < total; i++) rest += '<span class="bag-cell empty" aria-hidden="true"></span>';
   backpackGrid.classList.add('no-anim');
   // 手槍＋彈匣架包成一排（bag-weapon-top）：往下捲子彈時，這一排會固定在最上面（css/style.css）
-  backpackGrid.innerHTML = `<div class="bag-weapon-top">${row}</div>` + `<p class="bag-weapon-hint">子彈 <small>拖曳到上面的彈匣格就能換子彈；每格最多一組（${BULLET_SET} 發），多的會再佔一格；只有一般子彈不佔格子</small></p>` + rest;
+  backpackGrid.innerHTML = `<div class="bag-weapon-top">${row}</div>` + `<p class="bag-weapon-hint bag-bullet-hint"><span>子彈</span><small>拖曳到上面的彈匣格就能換子彈；每格最多一組（${BULLET_SET} 發），多的會再佔一格；只有一般子彈不佔格子</small></p>` + rest;
   requestAnimationFrame(() => requestAnimationFrame(() => backpackGrid.classList.remove('no-anim')));
 }
 function afterMagazineChange() { renderBackpack(); if (typeof updateAmmoHud === 'function' && typeof G !== 'undefined' && G && G.player) { ammoHudKey = ''; updateAmmoHud(); } }
@@ -276,7 +277,7 @@ function renderGearDetail(g) {
     <div class="bag-gear-heading"><h3>${g.name}</h3><div class="bag-tags"><span class="bag-tag">${g.weapon ? BAG_ICON.weapon + '武器' : BAG_ICON.equip + (GEAR_KIND_NAME[d.kind] || '裝備')}</span><span class="bag-tag effect">Lv${g.lv}</span>${g.worn ? `<span class="bag-tag worn">${g.wornAs || '穿戴中'}</span>` : ''}${g.extraTags || ''}</div></div>
     ${(d.bagDesc || d.ownedDesc || d.desc) ? `<p class="bag-desc">${d.bagDesc || d.ownedDesc || d.desc}</p>` : ''}<!-- 說明：跟開發工坊連通（js/backpack-layout.js 的 applyWorkshopTexts） -->
     <div class="bag-gear-stats"><div class="bag-gear-stat"><small>目前效果</small><b>${d.stat(d.levels[g.lv - 1])}</b></div></div>
-    <div class="bag-actions">${gearButtons(g)}<p class="bag-note gear-hint">升級找諾亞</p>${g.weapon || g.worn ? '' : armorScrapHTML(d.id)}</div>`;
+    <div class="bag-actions">${gearButtons(g)}${g.lv < d.levels.length ? '<p class="bag-note gear-hint">升級找諾亞</p>' : ''}${g.weapon || g.worn ? '' : armorScrapHTML(d.id)}</div>`;
 }
 // ---- 防具箱的「分解」：跟諾亞的開發工坊同一套規則、退回一樣多（js/gear-v2.js 的 wsScrapInfo、gearScrapNow）----
 // 穿在身上的要先卸下（說明欄寫原因；最後一件也可以分解）。按「分解」會跳出確認視窗，裡面寫會返還什麼，按視窗裡的「分解」才真的分解

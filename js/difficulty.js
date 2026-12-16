@@ -50,12 +50,13 @@ try {
 } catch (_) {}
 
 // ---- 寶寶、簡單難度：每一場倒下時原地站起來（次數看難度設定的 revives）----
-// 次數、站起來回幾成血在難度設定的 revives／reviveHp；站起來後 DIFFICULTY_REVIVE_GRACE 秒內怪物的直接攻擊打不到（js/combat-feel.js 的受傷無敵）
+// 次數、站起來回幾成血在難度設定的 revives／reviveHp
+// 站起來後 reviveInvuln 秒（預設 5 秒，2026-12-17 nakedwind 定）完全無敵：怪物攻擊、爆炸、火、酸液、溺水都不扣血，也不會倒下
+// 倒在深水裡：在最近的岸邊站起來；被列車撞到：人已經被撞飛到月台上，就在那裡站起來（2026-12-17 nakedwind 定：都不回營地）
 // 復活動畫（2026-12-16 nakedwind 定）：先播跟陣亡一樣的倒下動畫、戰場定格、畫面變暗 →
 //   倒地後躺 reviveWait 秒 → 全身發光 reviveGlow 秒（畫面亮回來）→ 白光中站起來 reviveRise 秒 → 戰場恢復、可以動
 //   三個秒數在難度設定裡（data/monsters.js 的 DIFFICULTY_SETTINGS_DEFAULT，「怪物編輯器 → 🎚️ 難度」改）
 //   畫法在 js/render.js 的 drawPlayerRevive／drawPlayerReviveGlow
-const DIFFICULTY_REVIVE_GRACE = 2;
 // 從倒下開始，各段在第幾秒（倒地＝PLAYER_DEATH.stagger＋fall）
 function difficultyReviveTimes() {
   const landed = PLAYER_DEATH.stagger + PLAYER_DEATH.fall;
@@ -81,7 +82,7 @@ function difficultyTryRevive(cause) {
   setTimeout(() => {   // 開始發光：畫面亮回來，播一聲
     if (!still()) return;
     shade.classList.remove('player-dying');
-    if (hazard) difficultyReviveToCamp(G.player);
+    if (hazard || difficultyInDeepWater(G.player)) difficultyReviveToShore(G.player);   // 躺著的時候水漲上來也算
     sfx('sootheEnd');
   }, T.glow * 1000);
   setTimeout(() => {   // 站好了：戰場恢復
@@ -95,25 +96,70 @@ function difficultyTryRevive(cause) {
 function difficultyFinishRevive(max, hazard) {
   const p = G.player, maxhp = p.maxhp || (typeof PLAYER !== 'undefined' ? PLAYER.hp : 100);
   p.hp = Math.max(1, Math.round(maxhp * difficultyValue('reviveHp')));
-  p.hurtGraceT = Math.max(p.hurtGraceT || 0, DIFFICULTY_REVIVE_GRACE);
+  difficultyReviveShield(p, difficultyValue('reviveInvuln'));
   p.hitT = 0;
   const left = max - G.difficultyRevived;
   flash('重新站起來了！', p.x, p.y - 80, '#8fe3a8', 1.6);
-  systemNotice((currentDifficulty() || {}).name + '難度：部隊長' + (hazard ? '回到營地' : '') + '重新站起來了' + (left > 0 ? '（這場還能再站起來 ' + left + ' 次）' : '（這場不能再站起來了）'));
+  const inv = difficultyValue('reviveInvuln');
+  systemNotice((currentDifficulty() || {}).name + '難度：部隊長' + (hazard ? '爬上岸' : '') + '重新站起來了' + (inv > 0 ? '，' + inv + ' 秒內無敵' : '') + (left > 0 ? '（這場還能再站起來 ' + left + ' 次）' : '（這場不能再站起來了）'));
   updateHUD();
 }
-// 倒在深水裡、捷運軌道上：原地站起來馬上又會倒，改成回營地站起來（開始發光時搬過去，在營地發光站起來）
-function difficultyReviveHazard(p, cause) {
-  return !!(p.drowning || (p.poolFall && p.poolFall.phase === 'struggle') || /溺水|列車/.test(cause || ''));
+// 復活後的無敵：
+//   1. 受傷無敵（js/combat-feel.js 的 hurtGraceT）拉長到 sec 秒：怪物的直接攻擊整招跳過，不會被打退、不閃紅
+//   2. 把溫特的血量鎖住：這段時間內任何地方想扣血（爆炸、火、酸液…）都扣不下去，補血照樣有效
+//   reviveShieldT 是剩幾秒，跟受傷無敵一起在 js/combat-feel.js 的 updateHurtGrace 倒數（暫停時不減），歸零就解鎖
+function difficultyReviveShield(p, sec) {
+  if (!(sec > 0)) return;
+  p.hurtGraceT = Math.max(p.hurtGraceT || 0, sec);
+  p.reviveShieldT = Math.max(p.reviveShieldT || 0, sec);
+  if (Object.getOwnPropertyDescriptor(p, 'hp').get) return;   // 已經鎖住了
+  let hp = p.hp;
+  Object.defineProperty(p, 'hp', {
+    configurable: true, enumerable: true,
+    get() { return hp; },
+    set(v) {
+      if ((this.reviveShieldT || 0) > 0) { if (v > hp) hp = v; return; }   // 無敵中：只准變多
+      delete this.hp; this.hp = v;   // 無敵結束：變回普通的血量
+    },
+  });
 }
-function difficultyReviveToCamp(p) {
-  const [x, y] = playerSpawnPos();
-  p.x = x; p.y = y; p.moving = false; p.drowning = false; p.poolFall = null; p.trackJump = null;
+function difficultyShielded() {
+  const p = typeof G !== 'undefined' && G && G.player;
+  return !!(p && (p.reviveShieldT || 0) > 0);
+}
+// 倒在深水裡（溺水、掉進水裡掙扎）：原地站起來馬上又會溺水，改成在最近的岸邊站起來（開始發光時搬過去）
+// 被列車撞到不用搬：撞飛的人已經落在月台上了
+function difficultyReviveHazard(p, cause) {
+  return !!(p.drowning || (p.poolFall && p.poolFall.phase === 'struggle') || /溺水/.test(cause || ''));
+}
+// 現在腳下是深水（水位是深的、沒坐救生圈）
+function difficultyInDeepWater(p) {
+  return !p.swimRing && deepWaterAtPoint(p.x, p.y);
+}
+function difficultyReviveToShore(p) {
+  const spot = difficultyShoreSpot(p) || playerSpawnPos();   // 真的找不到岸邊（很少見）才回營地
+  if (p.poolFall) poolFallEnd(p);   // 結束掙扎（js/pool-fall.js；剛上岸幾秒內不會又腳滑）
+  p.x = spot[0]; p.y = spot[1]; p.moving = false; p.drowning = false; p.poolFall = null; p.trackJump = null;
   updateCamera();
+}
+// 最近的岸邊：沿著深水格找到第一格不是深水的（js/pool-tide.js 的 poolShorePath），再確認溫特站在那裡不會卡住
+function difficultyShoreSpot(p) {
+  const path = poolShorePath(p), end = path[path.length - 1];
+  if (!end) return null;
+  const keep = [p.poolFall, p.drowning];
+  p.poolFall = null; p.drowning = false;   // 用「已經上岸的人」來判斷站不站得住
+  try {
+    for (let d = 0; d <= 40; d += 4) for (let i = 0; i < (d ? 16 : 1); i++) {
+      const a = i / 16 * Math.PI * 2, x = end[0] + Math.cos(a) * d, y = end[1] + Math.sin(a) * d;
+      if (!poolPointInDeepZone(x, y) && !playerBlocked(x, y)) return [x, y];
+    }
+  } finally { [p.poolFall, p.drowning] = keep; }
+  return null;
 }
 const difficultyBaseLose = lose;
 lose = function (reason, cause) {
   if (G && G.playerDeath && G.playerDeath.revive) return;   // 正在播復活動畫：同一瞬間別的傷害又叫一次倒下，不理它
+  if (reason === 'player' && difficultyShielded() && !/崩塌/.test(cause || '')) return;   // 復活後無敵中：不算倒下（最終關卡大廳崩塌的時間到了例外）
   if (reason === 'player' && difficultyTryRevive(cause)) return;
   return difficultyBaseLose.apply(this, arguments);
 };

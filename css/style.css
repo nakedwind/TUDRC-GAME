@@ -130,7 +130,7 @@ canvas {
   max-width: 100%; padding: 8px 11px; border: 0;
   border-radius: 8px; background: rgba(0,0,0,.55); color: #e8f5ff;
   box-shadow: 0 4px 16px rgba(0,0,0,.24); backdrop-filter: blur(5px);
-  font-size: 14px; line-height: 1.45; text-align: right;
+  font-size: 14px; line-height: 1.45; text-align: left;
   animation: system-notice-in .2s ease-out both;
 }
 .system-notice.warning { color: #ffe1ca; }
@@ -267,13 +267,14 @@ canvas {
 #skillUnlockCard .skill-card-effect { display: block; font-size: 13px; line-height: 1.4; color: #c8d4de; }
 #skillUnlockCard .skill-card-note { display: block; margin-top: 8px; font-size: 12px; color: #c9a3b8; }
 /* 「飯後加成」彈窗的內容（js/meal.js 的 showMealBuffPopup，視窗本身是 js/item-intro.js 的 #itemIntro） */
-#itemIntro .meal-pop-dishes { display: flex; align-items: center; justify-content: center; gap: 6px; }
-#itemIntro .meal-pop-dishes .mbp-thumb { flex: none; display: block; border-radius: 6px; background-repeat: no-repeat; image-rendering: pixelated; transform: scale(1.6); margin: 0 10px; }
+#itemIntro .item-intro-card:has(.meal-pop-list) { width: min(390px, calc(100% - 32px)); }   /* 三種加成排得下一行 */
+#itemIntro .meal-pop-dishes { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+#itemIntro .meal-pop-dishes .mbp-thumb { flex: none; display: block; border-radius: 8px; image-rendering: pixelated; }
 #itemIntro .meal-pop-list { display: grid; gap: 6px; margin: 10px 0 4px; padding: 10px 14px; border-radius: 10px; background: rgba(123,228,149,.08); box-shadow: inset 0 0 0 1px rgba(123,228,149,.3); text-align: left; }
-#itemIntro .meal-pop-list > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; }
+#itemIntro .meal-pop-list > div { display: grid; grid-template-columns: 1fr repeat(var(--kinds, 1), 78px); align-items: center; gap: 6px; font-size: 15px; white-space: nowrap; }
 #itemIntro .meal-pop-list b { color: #e8eef5; }
-#itemIntro .meal-pop-list em { display: flex; gap: 10px; font-style: normal; font-weight: 700; }
-#itemIntro .meal-pop-total { margin-top: 4px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,.12); font-size: 16px !important; }
+#itemIntro .meal-pop-list span { text-align: right; font-weight: 700; }
+#itemIntro .meal-pop-total { margin-top: 4px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,.12); }
 #itemIntro .meal-pop-total b { color: #9ff0c0 !important; }
 #mapTransition {
   position: absolute; inset: 0; z-index: 30; border-radius: 18px;
@@ -849,7 +850,7 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 .captain-impression-close { width: 30px; height: 30px; border: 1px solid #52758a; border-radius: 50%; background: #172632; color: #d9ebf4; cursor: pointer; font-size: 18px; }
 .captain-impression-body { display: flex; align-items: flex-start; gap: 17px; padding: 22px 22px 18px; }
 .captain-impression-body img { width: 82px; height: 96px; flex: none; object-fit: contain; image-rendering: pixelated; border-radius: 9px; background: rgba(4,8,13,.54); }
-.captain-impression-body blockquote { margin: 0; color: #dce7ef; font-size: 14px; line-height: 1.9; }
+.captain-impression-body blockquote { margin: 0; color: #dce7ef; font-size: 14px; line-height: 1.9; white-space: pre-line; }   /* pre-line：照角色資料頁「部隊長印象」打的換行分段 */
 .captain-impression-card footer { padding: 0 22px 20px; color: #83a8ba; font-size: 11px; text-align: right; }
 @media (max-width: 620px) {
   #captainImpressionPanel { padding: 14px; }
@@ -3039,6 +3040,7 @@ img[src$="anomalous-shard.png"][src] { filter: drop-shadow(0 0 3px rgba(200,130,
 /* 等級標籤放大 1.5 倍（字、高度、左右留白一起放大）：工坊格子右上角、紙娃娃格子、背包裡的裝備；背包的紙娃娃也一樣 */
 .ws-tile em { padding: 0 7.5px; font-size: 13.5px; line-height: 21px; }
 .doll-slots .doll-slot em { top: -8px; padding: 0 7.5px; font-size: 15px; line-height: 22.5px; }
+#equipPanel .doll-slot em { font-family: Arial, sans-serif; }   /* 背包左邊裝備格的 Lv：跟右邊道具格的 Lv、數量同一種字型 */
 .wss-item em { font-size: 13.5px; }
 @media (max-width: 760px) { .ws-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* 開發建築物頁：格子小一點，一排 8 格（上面一區未開發、下面一區已開發，js/workshop-config.js 的 workshopBuildGroups） */
@@ -3803,6 +3805,8 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 .bag-cell.bullet.out img { filter: grayscale(.8) brightness(.6); }
 .bag-cell.bullet img { inset: 0 !important; width: 80% !important; height: 80% !important; object-fit: contain; image-rendering: pixelated; }
 .bag-weapon-hint { grid-column: 1 / -1; margin: 4px 0 -2px; color: #c9d6e2; font-size: 12px; font-weight: 700; }
+.bag-bullet-hint { display: flex; align-items: baseline; gap: 4px; }   /* 「子彈」標題和說明各自一塊，背包編輯器才能分開調 */
+.bag-bullet-hint span { flex: none; }
 .bag-weapon-hint small { margin-left: 6px; color: #7f8e9c; font-weight: 400; }
 .bag-detail-image.bullet img { width: 100%; max-width: 144px; height: auto; aspect-ratio: 3; object-fit: contain; image-rendering: pixelated; }
 
@@ -3820,7 +3824,7 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 .bag-cell.gear.weapon { align-self:stretch; aspect-ratio:auto; }   /* 跟旁邊的彈匣架一樣高 */
 .bag-cell.gear.weapon img { inset:auto 0 0 0 !important; top:41px !important; width:100% !important; height:62px !important; max-width:none; max-height:none; margin:0; object-fit:contain; }   /* 放大 1.1 倍、往下放 */
 .bag-cell.gear.weapon .bag-cell-name { bottom:16px; }
-.bag-cell.gear.weapon:is(.tier-2,.tier-3,.tier-4,.tier-5)::before { content:''; position:absolute; inset:17px 0 21px; z-index:-1; background:radial-gradient(ellipse,rgba(var(--tier),.5),rgba(var(--tier),.16) 45%,transparent 72%); pointer-events:none; }
+.bag-cell.gear.weapon:is(.tier-2,.tier-3,.tier-4,.tier-5) .bag-gun-glow { position:absolute; inset:17px 0 21px; z-index:-1; background:radial-gradient(ellipse,rgba(var(--tier),.5),rgba(var(--tier),.16) 45%,transparent 72%); }   /* 手槍後面的光暈：位置、大小在背包編輯器調 */
 .bag-cell.gear.weapon:is(.tier-2,.tier-3,.tier-4,.tier-5) img { filter:drop-shadow(0 0 5px rgba(var(--tier),.65)); }
 
 /* ===== 背包「武器」分頁：手槍右邊的「彈匣架」（js/backpack.js 的 renderWeaponGrid）=====
@@ -3890,12 +3894,6 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 #buildToolbar .build-toolbar-actions #buildToggle { position: relative; width: 33px; height: 52px; flex-direction: column; justify-content: center; padding: 2px; }
 /* 「更多建築」按鈕：只放背包「全部」分頁的四格圖示（js/backpack.js 的 BAG_ICON.all），不放字 */
 #buildToolbar #buildToggle .build-more-ico { width: 24px; height: 24px; filter: drop-shadow(0 0 1px #000) drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
-/* 設定 → 快捷鍵：道具快捷欄格數（− 8 ＋） */
-.set-stepper { display:flex; align-items:center; justify-content:space-between; color:#dfe8ef; font-size:13px; margin-bottom:10px; }
-.set-stepper-ctrl { display:flex; align-items:center; gap:8px; }
-.set-stepper-ctrl button { width:28px; height:28px; border-radius:7px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.08); color:#dfe8ef; font-size:16px; cursor:pointer; }
-.set-stepper-ctrl button:disabled { opacity:.35; cursor:default; }
-.set-stepper-ctrl output { min-width:20px; text-align:center; font-weight:700; font-size:15px; }
 /* 快捷欄跟背包按鈕之間的空隙：gap 6px＋這裡 14px＝20px（下方資訊條放大 1.2 倍，畫面上量起來 24px） */
 #hud .hud-supplies #quickSupplies { margin-right: 14px; }
 
@@ -4153,8 +4151,8 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 .meal-buff-panel li { display: flex; align-items: center; gap: 8px; }
 .meal-buff-panel li b { flex: 1; font-weight: 700; }
 .meal-buff-panel em, .meal-buff-panel footer em { display: flex; gap: 8px; font-style: normal; font-weight: 700; font-size: 11px; }
-.meal-buff-panel .mbp-thumb { flex: none; display: block; border-radius: 4px; background-repeat: no-repeat; image-rendering: pixelated; transform: scale(.8); margin: -2px; }
-.meal-buff-panel footer { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,.08); color: #8e9aa7; font-size: 11px; }
+.meal-buff-panel .mbp-thumb { flex: none; display: block; border-radius: 4px; background-repeat: no-repeat; image-rendering: pixelated; }
+.meal-buff-panel footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; white-space: nowrap; margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,.08); color: #8e9aa7; font-size: 11px; }
 
 /* Custom desktop icons: transparent PNGs, high-DPI source. */
 .pcd-app-img { display: inline-block; width: 20px; height: 20px; object-fit: contain; vertical-align: middle; }
@@ -4253,7 +4251,8 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 /* 「系統」的台詞、沒有圖的對話框（例如餐廳菜單）（js/dialogue.js 的 renderDialogueLine）：不顯示頭像，但保留頭像框的高度；
    第二行放到「下一句」按鈕左邊的空位，所以對話框高度、名字和文字的位置都跟角色說一句話時一樣 */
 #dialogueBox.no-portrait #dialoguePortraitFrame { visibility: hidden; width: 0; margin-right: -16px; border-left: 0; border-right: 0; }
-#dialogueBox.no-portrait #dialogueText { display: flow-root; min-height: 74px; margin-bottom: 0; }
+#dialogueBox.no-portrait #dialogueFavor { visibility: hidden; }   /* 說話的不是角色：名字旁邊不顯示好感度（位置留著，對話框高度才不會變） */
+#dialogueBox.no-portrait #dialogueText { display: flow-root; min-height: 74px; margin-bottom: 0; white-space: pre-line; }
 #dialogueBox.no-portrait #dialogueText::before { content: ''; float: right; width: 146px; height: 74px; shape-outside: inset(34px 0 0 0); }   /* 第二行起避開按鈕 */
 #dialogueBox.no-portrait .dialogue-actions { position: relative; z-index: 1; width: fit-content; margin: -34px 0 0 auto; }
 

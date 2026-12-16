@@ -101,7 +101,7 @@ function accPlacementInfo(acc, id, dir) {
 }
 const accPlacement = (acc, id, dir) => accPlacementInfo(acc, id, dir).pl;
 // 這個角色可不可以擁有／戴這個配件（服裝編輯器勾「這個角色不能擁有這個配件」＝不行）
-// 不能戴：服裝編輯器勾的「不能擁有」，或配件寫了 char（角色專屬，例如溫特的狼耳、狼尾巴）而不是這個角色
+// 不能戴：服裝編輯器勾的「不能擁有」，或配件寫了 char（角色專屬，例如溫特的貓耳、貓尾巴）而不是這個角色
 const costumeAllowed = (id, accId) => {
   const acc = typeof COSTUME_ACCESSORIES !== 'undefined' && COSTUME_ACCESSORIES.find(a => a.id === accId);
   if (acc && acc.char && acc.char !== id) return false;

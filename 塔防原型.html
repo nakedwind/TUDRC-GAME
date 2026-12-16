@@ -71,22 +71,19 @@
               <label class="set-toggle"><span>🖼️ 平滑放大（減少鋸齒） <kbd>F9</kbd></span><input id="crispScale" type="checkbox"><i aria-hidden="true"></i></label>
             </section>
 <section id="settings-keys" class="set-group keys settings-page" role="tabpanel" aria-labelledby="settings-tab-keys" hidden><h3>快捷鍵</h3>
-            <div class="set-stepper"><span>🎒 道具快捷欄格數</span><span class="set-stepper-ctrl"><button type="button" data-qs-count="-1" aria-label="減少一格">−</button><output id="quickCountVal">8</output><button type="button" data-qs-count="1" aria-label="增加一格">＋</button></span></div>   <!-- js/quick-slots.js 的 changeQuickCount -->
             <dl class="keys-list">
               <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>移動</dd>
               <dt><kbd>Shift</kbd></dt><dd>衝刺：0.5 秒內走路速度 ×2（腎上腺素中也會再 ×2），冷卻 3 秒</dd>
               <dt><kbd>左鍵</kbd></dt><dd>點空地開槍（按住連射）</dd>
-              <dt><kbd>Ctrl</kbd>＋<kbd>左鍵</kbd></dt><dd>強制開槍</dd>
               <dt><kbd>右鍵</kbd></dt><dd>點哨兵／空地開選單</dd>
               <dt><kbd>R</kbd></dt><dd>裝填</dd>
               <dt><kbd>滾輪</kbd></dt><dd>換子彈（一般子彈、照明彈、燃燒彈、麻醉彈、漆彈）</dd>
               <dt><kbd>Space</kbd></dt><dd>對話、互動、撿東西</dd>
               <dt><kbd>C</kbd></dt><dd>靠近需要疏導的隊員時：疏導（疏導中再按一次＝取消）</dd>
-              <dt id="quickKeysRange"><kbd>1</kbd>～<kbd>8</kbd></dt><dd>快捷欄（預設 1 急救包、2 杏仁水；新拿到的補品會自動放進空格；打開背包把道具拖到下方就能換）</dd>
+              <dt><kbd>1</kbd>～<kbd>8</kbd></dt><dd>快捷欄（預設 1 急救包、2 杏仁水；新拿到的補品會自動放進空格；打開背包把道具拖到下方就能換）</dd>
               <dt><kbd>F</kbd></dt><dd>靠近受傷／倒下的隊員時：急救</dd>
               <dt><kbd>B</kbd></dt><dd>背包</dd>
-              <dt><kbd>Tab</kbd></dt><dd>T-Pad（隊員、任務、成就、怪物圖鑑…）</dd>
-              <dt><kbd>G</kbd></dt><dd>對話中送禮</dd>
+              <dt><kbd>Tab</kbd></dt><dd>T-Pad（隊員、任務、成就、怪物圖鑑……）</dd>
               <dt><kbd>P</kbd></dt><dd>暫停</dd>
               <dt><kbd>M</kbd></dt><dd>地圖（基地；戰鬥區域要裝備慣性導航記錄器）</dd>
               <dt><kbd>Esc</kbd></dt><dd>關閉視窗／設定</dd>
@@ -110,7 +107,7 @@
       <p class="title-story"></p>
       <div class="overlay-card">
         <div class="panel-kicker">緊急簡報</div>
-        <h2 id="ov-title">載入中…</h2>
+        <h2 id="ov-title">載入中……</h2>
         <!-- 載入中時來回飛的小鳥（圖跟 js/asset-gate.js 的載入畫面同一隻：css/style.css 的 .fly-bird），只有 booting 時顯示 -->
         <div class="boot-bird-track"><b class="boot-bird fly-bird"><i></i></b></div>
         <p id="ov-text"></p>
@@ -294,6 +291,7 @@
   <!-- ===== 程式檔案，順序很重要，要由上往下依序載入 ===== -->
   <script src="js/asset-gate.js"></script>   <!-- 0. 載入畫面：圖片還沒下載完先擋住（必須最先載入） -->
   <script src="js/config.js"></script>       <!-- 1. 格線與座標設定 -->
+  <script src="data/game-icons.js"></script><script src="js/game-icons.js"></script>   <!-- 1. 文字裡的 emoji 一律換成我們自己畫的圖示（圖在 data/game-icons.js） -->
   <script src="data/title-cover.js"></script>   <!-- 開始畫面（封面）LOGO、按鈕的位置（🎬 封面編輯器存的） -->
   <script src="data/title-cover-layers.js"></script>   <!-- 會動的封面：分層圖的位置（tools/cover-layers.py 從 PSD 產生） -->
   <script src="js/title-cover.js"></script>   <!-- 把上面的位置套到開始畫面；放這麼前面＝載入中就用對的位置 -->
@@ -547,7 +545,7 @@
   <script src="js/stuck-hint.js"></script>   <!-- 卡太久：艾德林問要不要幫忙，答應後出現箭頭指向核心／捷運入口 -->
   <script src="js/mission-hud.js"></script>   <!-- 左上角「目前任務」：跟著進度換字、發光、點開說明（文字在 data/mission-hud.js） -->   <!-- 核心全破：異質鑰匙、結算、留下來清場、徹底控制 -->
   <script src="js/graffiti.js"></script>   <!-- 塗鴉筆：在牆上、地板、物品上畫記號 -->
-  <script src="js/quick-slots.js"></script>   <!-- 下方快捷欄 1～0：把背包的道具拖進去（必須在 shop、backpack、equipment、graffiti 之後） -->
+  <script src="js/quick-slots.js"></script>   <!-- 下方快捷欄 1～8：把背包的道具拖進去（必須在 shop、backpack、equipment、graffiti 之後） -->
   <script src="js/hover-tip.js"></script>   <!-- 懸停提示：快捷欄、建造欄的小道具，游標停 0.2 秒出現（上方框＝效果、下方＝名稱） -->
   <script src="js/item-intro.js"></script>   <!-- 第一次拿到新東西：說明視窗 -->
   <script src="js/tutorial.js"></script>   <!-- 新手區教學：開場劇情（爆炸、無線電）、要不要看教學、動畫教學 -->

@@ -586,7 +586,7 @@ const CHAIRS_DEFAULT = {
   },
   "tile_hospital_waiting_bench_side": {
     "enabled": true,
-    "depth": 70,
+    "depth": 86,
     "solid": [
       [
         0,
@@ -598,8 +598,8 @@ const CHAIRS_DEFAULT = {
       ]
     ],
     "seat": {
-      "x": 20,
-      "y": 66,
+      "x": 19,
+      "y": 59,
       "dir": "right"
     }
   },
@@ -798,7 +798,7 @@ const CHAIRS_DEFAULT = {
     }
   },
   "tile_mvmum9xe": {
-    "enabled": false,
+    "enabled": true,
     "depth": 72,
     "solid": [
       [
@@ -818,7 +818,7 @@ const CHAIRS_DEFAULT = {
     }
   },
   "tile_mvmums35": {
-    "enabled": false,
+    "enabled": true,
     "depth": 72,
     "solid": [
       [
@@ -998,7 +998,7 @@ const CHAIRS_DEFAULT = {
     }
   },
   "tile_delin_bg_room_dhair01": {
-    "enabled": true,
+    "enabled": false,
     "depth": 76,
     "solid": [
       [
@@ -1091,6 +1091,54 @@ const CHAIRS_DEFAULT = {
       "x": 20,
       "y": 50,
       "dir": "front"
+    }
+  },
+  "tile_mwg0mkxt": {
+    "enabled": true,
+    "depth": 56,
+    "solid": [
+      [
+        0,
+        0.6000000000000001
+      ]
+    ],
+    "seat": {
+      "x": 32,
+      "y": 36,
+      "dir": "front",
+      "rotation": 0
+    }
+  },
+  "tile_mwg0mky1": {
+    "enabled": true,
+    "depth": 47,
+    "solid": [
+      [
+        0,
+        0.375
+      ]
+    ],
+    "seat": {
+      "x": 24,
+      "y": 31,
+      "dir": "front",
+      "rotation": 0
+    }
+  },
+  "tile_mwg0mkym": {
+    "enabled": true,
+    "depth": 32,
+    "solid": [
+      [
+        0,
+        0
+      ]
+    ],
+    "seat": {
+      "x": 20,
+      "y": 22,
+      "dir": "front",
+      "rotation": 0
     }
   }
 };

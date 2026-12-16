@@ -133216,9 +133216,9 @@ const BATTLE_MAPS = [
       {
         "id": "tile_interactive_power_switch_off",
         "c": 74,
-        "r": 5,
+        "r": 6,
         "layer": "object3",
-        "oy": 30,
+        "oy": 10,
         "ox": 10,
         "circuit": 3
       },
@@ -148373,7 +148373,7 @@ const BATTLE_MAPS = [
         "oy": -13.333333
       },
       {
-        "id": "tile_mrt_train_car_head_red",
+        "id": "tile_mrt_train_car_head_purple",
         "c": 20,
         "r": 4,
         "layer": "object",
@@ -150011,6 +150011,29 @@ const BATTLE_MAPS = [
         "c": 52,
         "r": 109,
         "layer": "object"
+      },
+      {
+        "id": "tile_obstacle_camping_lights",
+        "c": 36,
+        "r": 70,
+        "layer": "overlay",
+        "ox": 20,
+        "oy": 10
+      },
+      {
+        "id": "tile_obstacle_camping_lights",
+        "c": 31,
+        "r": 58,
+        "layer": "overlay",
+        "ox": 30,
+        "oy": 20
+      },
+      {
+        "id": "tile_obstacle_camping_lights",
+        "c": 37,
+        "r": 20,
+        "layer": "overlay",
+        "ox": 10
       }
     ],
     "solid": [
@@ -180457,9 +180480,7 @@ const BATTLE_MAPS = [
       "81,12",
       "82,12",
       "86,10",
-      "86,11",
       "87,10",
-      "87,11",
       "88,10",
       "89,10",
       "88,11",
@@ -181847,10 +181868,6 @@ const BATTLE_MAPS = [
       "64,69",
       "64,73",
       "83,11",
-      "84,11",
-      "84,10",
-      "85,10",
-      "85,11",
       "39,78",
       "40,79",
       "40,78",
@@ -182551,7 +182568,9 @@ const BATTLE_MAPS = [
       "109,93",
       "110,93",
       "107,93",
-      "48,2"
+      "48,2",
+      "85,10",
+      "84,10"
     ],
     "breakable": [],
     "coreSpots": [
@@ -186045,6 +186064,26 @@ const BATTLE_MAPS = [
         "c": 24,
         "r": 29,
         "to": "map_mvnjr2ze"
+      },
+      {
+        "c": 84,
+        "r": 11,
+        "to": "map_mvxz356e"
+      },
+      {
+        "c": 85,
+        "r": 11,
+        "to": "map_mvxz356e"
+      },
+      {
+        "c": 86,
+        "r": 11,
+        "to": "map_mvxz356e"
+      },
+      {
+        "c": 87,
+        "r": 11,
+        "to": "map_mvxz356e"
       }
     ],
     "cols": 116,
@@ -194611,14 +194650,14 @@ const BATTLE_MAPS = [
         "oy": 20
       },
       {
-        "id": "tile_mrt_train_car_head_red",
+        "id": "tile_mrt_train_car_head_purple",
         "c": 13,
         "r": 79,
         "layer": "ground3",
         "bothDoors": true
       },
       {
-        "id": "tile_mrt_train_car_head_red",
+        "id": "tile_mrt_train_car_head_purple",
         "c": 13,
         "r": 79,
         "layer": "ground3"

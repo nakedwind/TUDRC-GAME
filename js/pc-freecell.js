@@ -189,7 +189,7 @@ function pcfStartDrag(g, slot, i) {
 // 拖曳放不下去的原因（to＝放開時蓋住最多的位置），顯示在牌桌下方那行字
 function pcfWhyNot(g, slot, i, to) {
   const run = pcfRun(g, slot, i), n = run.length;
-  if (to[0] === 'h') return n > 1 ? '回收區一次只能收 1 張' : '這張還不能收：要照 A、2、3… 的順序收';
+  if (to[0] === 'h') return n > 1 ? '回收區一次只能收 1 張' : '這張還不能收：要照 A、2、3……的順序收';
   if (to[0] === 'f') return n > 1 ? '暫存格一次只能放 1 張' : '這格暫存格已經有牌了';
   const col = g.cols[+to[1]];
   if (col.length && !pcfFits(run[0], col[col.length - 1])) return '接不上：要紅黑相間、由大到小';

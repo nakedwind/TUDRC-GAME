@@ -6,7 +6,7 @@
 const POSTERS = {
   tile_new_decor_poster: { title: '宣導海報', text: '「尊重彼此，拒絕騷擾。」\n應變中心到處都貼著這張海報，聽說是溫特部隊長親自印、親自一張一張貼上去的。', art: 'images/posters/anti-harassment-poster-art.png' },
   tile_eoc_distance_poster: { title: '安全距離海報', text: '「請與他人保持 1.5 公尺安全距離。」\n溫特親自製作的文宣海報，用色之大膽驚艷了應變中心的所有隊員。', art: 'images/posters/winter-ugly-poster-art.jpg' },
-  tile_eoc_no_entry_poster: { title: '禁止進入', text: '「哨兵與狗不得進入。」\n……好吧球球可以進來。', art: 'images/posters/no-entry-poster-art.png' },
+  tile_eoc_no_entry_poster: { title: '不得進入海報', text: '「哨兵與狗不得進入。」\n……好吧球球可以進來。', art: 'images/posters/no-entry-poster-art.png' },
   tile_hq_poster: { title: '好乖', text: '聽說放在機器上，機器就會乖乖，這實在太迷信了。' },
   tile_station_hall_lightbox: { title: '大廳告示燈箱', text: '台北車站大廳的告示燈箱。燈管有點接觸不良，一閃一閃的。' },
   tile_mrt_info_board_map: { title: '路線圖', text: '捷運路線圖。有幾站的名字被人用麥克筆塗掉了。' },

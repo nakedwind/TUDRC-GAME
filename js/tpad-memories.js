@@ -54,11 +54,11 @@ function memoryEntries() {
 function endingEntries() {
   if (typeof finalEndingStart !== 'function') return [];
   const seen = typeof finalEndingSeen === 'function' && finalEndingSeen();
-  return [{ id: 'end', ending: true, owner: 'winter', title: '回程的列車', data: { title: '回程的列車', subtitle: '打倒最終 BOSS 之後，搭上紅色列車回應變中心（工作人員名單）' }, state: seen ? 'open' : 'closed' }];
+  return [{ id: 'end', ending: true, owner: 'winter', title: '回程的列車', data: { title: '回程的列車', subtitle: '打倒最終 BOSS 之後，搭上紫黑色列車回應變中心（工作人員名單）' }, state: seen ? 'open' : 'closed' }];
 }
 // 電腦桌面上的禮物（只列有「限時／指定色數」說明、而且劇情存在的；給JJ的禮物照舊只在電腦上看）
 function giftEntries() {
-  if (typeof PC_GIFTS === 'undefined') return [];
+  if (!ON_DEV_PC || typeof PC_GIFTS === 'undefined') return [];   // 私人的生日禮物：網路版就算以前打開過也不列（電腦桌面的圖示也藏起來：js/pc-desktop.js 的 PCD_DEV_ONLY）
   const opened = typeof pcGiftsOpened === 'function' ? pcGiftsOpened() : new Set();
   return Object.entries(PC_GIFTS).filter(([id, g]) => id !== 'jj' && memorySceneData(g.scene)).map(([id, g]) => ({
     id: 'g:' + id, gift: g, owner: g.owner, scene: g.scene, data: memorySceneData(g.scene), title: g.memTitle, state: opened.has(id) ? 'open' : 'gift' }));

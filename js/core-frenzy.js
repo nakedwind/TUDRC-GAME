@@ -152,7 +152,7 @@ function drawCoreBossUI(ctx, cv) {
   const slide = (1 - ease) * 60;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = 'bold 40px "Microsoft JhengHei", sans-serif';
-  ctx.fillStyle = '#ffffff'; ctx.fillText('⚠ ' + b.text + ' ⚠', cv.width / 2 + slide, cy - 12);
+  ctx.fillStyle = '#ffffff'; ctx.fillText('⚠ ' + b.text + ' ⚠', cv.width / 2 + slide, b.sub ? cy - 12 : cy);   // 有小字：大字往上讓位置；沒有小字：放在黑色條正中間
   if (b.sub) { ctx.font = 'bold 17px "Microsoft JhengHei", sans-serif'; ctx.fillStyle = '#ff5a62'; ctx.fillText(b.sub, cv.width / 2 - slide, cy + 26); }
   ctx.restore();
 }

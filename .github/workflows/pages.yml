@@ -5,7 +5,7 @@
 #      README.md 轉成介紹頁 about.html（介紹＋「開始遊戲」按鈕，網址後面加 about.html 看得到）
 #   3. 跑 tools/stamp-versions.py：幫每個 HTML 的 <script src>、<link href> 加上檔案指紋 ?v=…
 #      （專案裡的 HTML 不寫版本號，只有放上網的那份有）
-#   4. 放上 https://nakedwind.github.io/TUDRC-GAME/
+#   4. 放上 https://nakedwind.github.io/TUDRC-GAME/（失敗會自動等 30 秒再試一次，兩次都失敗才寄信）
 # 失敗的話網路版會停在上一版（不會壞掉），原因看 GitHub 的「Actions」頁面。
 # 需要：GitHub 的 Settings → Pages →「Build and deployment」的 Source 選「GitHub Actions」。
 name: 發佈網路版
@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
     steps:
       - name: 抓下最新的 main
         uses: actions/checkout@v7
@@ -53,6 +53,20 @@ jobs:
         with:
           path: .
 
+      # 剛打包完 GitHub 有時還沒登記好，馬上放上網會說「No artifacts named "github-pages"」：先等一下，還是失敗就再等久一點重試一次
+      - name: 等 GitHub 登記好打包的檔案
+        run: sleep 10
+
       - name: 放上網
         id: deployment
+        continue-on-error: true   # 第一次失敗先不算失敗，交給下面重試
+        uses: actions/deploy-pages@v5
+
+      - name: 剛剛沒成功，等 30 秒再試
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - name: 放上網（第二次）
+        id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5

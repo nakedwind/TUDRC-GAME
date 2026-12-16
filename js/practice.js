@@ -129,10 +129,10 @@ window.addEventListener('keydown', e => {
 // ---- 門：訓練中在門邊按 Space 打開選單；平常按了提醒要找塔納（game.js 的互動鍵、render.js 的提示呼叫）----
 function practiceDoorNear() {
   if (!isPracticeMap() || !G || !G.player || G.player.sitting) return null;
-  const p = G.player;   // 門的正上方（訓練場裡、玻璃牆前）或正下方（門外）都算
-  return mapDoors.find(d => d.mode === 'practice' && Math.abs(p.x - d.x) < CELL * 1.5 && p.y > d.top - CELL * 1.3 && p.y < d.y + CELL * 1.6) || null;
+  const p = G.player;   // 門的正上方（訓練場裡、玻璃牆前）或正下方（門外）都算；要走到門前（離門不到 1 格、左右各 1 格內）才跳提示
+  return mapDoors.find(d => d.mode === 'practice' && Math.abs(p.x - d.x) < CELL && p.y > d.top - CELL * .4 && p.y < d.y + CELL * .8) || null;
 }
-function practiceDoorPrompt() { return practice.active ? '結束訓練／訓練選單' : '訓練場（找塔納開始訓練）'; }
+function practiceDoorPrompt() { return practice.active ? '結束訓練／訓練選單' : '訓練場'; }
 function usePracticeDoorNearPlayer() {
   const d = practiceDoorNear(); if (!d) return false;
   if (practice.active) openPracticePanel(true);

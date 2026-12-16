@@ -212,7 +212,7 @@ function exportSource() {
   const credit = it => it.gap ? '{ gap: true }' : it.title != null ? '{ title: ' + J(it.title) + ' }' : it.sub != null ? '{ sub: ' + J(it.sub) + ' }'
     : it.cast ? '{ role: ' + J(it.role) + ', cast: true }' : '{ role: ' + J(it.role) + ', names: [' + it.names.map(J).join(', ') + '] }';
   const lines = [
-    '/* 結局（打倒最終 BOSS、搭上紅色列車之後）的設定：工作人員名單、感謝視窗、時間。',
+    '/* 結局（打倒最終 BOSS、搭上紫黑色列車之後）的設定：工作人員名單、感謝視窗、時間。',
     '   用「🚇 結局編輯器」改（結局編輯器.html），按「💾 存到專案」就會寫進這個檔案；遊戲由 js/final-ending.js 讀這份。',
     '   ・隊員在車廂裡說的話：對話編輯器 → 每位隊員的「結局（最後的列車）」',
     '   ・回到應變中心艾德林說的話：對話編輯器 → 艾德林的「報告任務（通訊員）→ 結局：回到應變中心」',
