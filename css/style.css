@@ -4254,6 +4254,7 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
    第二行放到「下一句」按鈕左邊的空位，所以對話框高度、名字和文字的位置都跟角色說一句話時一樣 */
 #dialogueBox.no-portrait #dialoguePortraitFrame { visibility: hidden; width: 0; margin-right: -16px; border-left: 0; border-right: 0; }
 #dialogueBox.no-portrait #dialogueText { display: flow-root; min-height: 74px; margin-bottom: 0; }
+#dialogueBox.no-portrait #dialogueFavor { visibility: hidden; }   /* 說話的不是角色：名字旁邊不顯示好感度（位置留著，對話框高度才不會變） */
 #dialogueBox.no-portrait #dialogueText::before { content: ''; float: right; width: 146px; height: 74px; shape-outside: inset(34px 0 0 0); }   /* 第二行起避開按鈕 */
 #dialogueBox.no-portrait .dialogue-actions { position: relative; z-index: 1; width: fit-content; margin: -34px 0 0 auto; }
 
