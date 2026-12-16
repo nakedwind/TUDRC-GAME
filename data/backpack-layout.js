@@ -50,10 +50,6 @@ const BACKPACK_LAYOUT = {
       "x": -4,
       "y": 3
     },
-    "tab:key": {
-      "x": -8,
-      "y": -4
-    },
     "text.hint": {
       "align": "center"
     },
