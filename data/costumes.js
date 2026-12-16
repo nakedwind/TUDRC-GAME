@@ -70,7 +70,7 @@ const COSTUME_ACCESSORIES = [
   { id: 'halo', name: '天使光環', slot: 'head', rarity: 'R', art: { front: 'images/costumes/01.head/Halo/Halo.png' } },
   { id: 'devil-horns', name: '惡魔角', slot: 'head', rarity: 'R', art: { front: 'images/costumes/01.head/devil_horns/Head_devil horns_front.png', side: 'images/costumes/01.head/devil_horns/Head_devil horns_side.png' } },
   { id: 'minnie-ribbon', name: '鼠耳蝴蝶結', slot: 'head', rarity: 'R', art: { front: 'images/costumes/01.head/minnie_ribon/Head_minnie_front.png', side: 'images/costumes/01.head/minnie_ribon/Head_minnie_side.png', back: 'images/costumes/01.head/minnie_ribon/Head_minnie_back.png' } },
-  { id: 'wolf-ears', name: '狼耳', slot: 'head', char: 'winter', rarity: 'R', art: { front: 'images/costumes/01.head/furry_ear_winter/Head_winter animal ear_front.png', side: 'images/costumes/01.head/furry_ear_winter/Head_winter animal ear_side.png', back: 'images/costumes/01.head/furry_ear_winter/Head_winter animal ear_back.png' } },
+  { id: 'wolf-ears', name: '貓耳', slot: 'head', char: 'winter', rarity: 'R', art: { front: 'images/costumes/01.head/furry_ear_winter/Head_winter animal ear_front.png', side: 'images/costumes/01.head/furry_ear_winter/Head_winter animal ear_side.png', back: 'images/costumes/01.head/furry_ear_winter/Head_winter animal ear_back.png' } },
   { id: 'santa-hat', name: '聖誕帽', slot: 'head', rarity: 'N', art: { front: 'images/costumes/01.head/Santahat/Head_Santa hat.png' } },
   // 生日派對：帽子只有一張圖（側面、背面都用它）；眼鏡有正面＋側面（背面看不到）
   { id: 'birthday-hat', name: '生日帽', slot: 'head', rarity: 'N', art: { front: 'images/costumes/01.head/birthday_hat/birthday-hat.png' } },
@@ -87,7 +87,7 @@ const COSTUME_ACCESSORIES = [
   { id: 'devil-wings', name: '惡魔翅膀', slot: 'back', rarity: 'SR', art: { front: 'images/costumes/04.back/devil_wings/Back_devil_front.png', side: 'images/costumes/04.back/devil_wings/Back_devil_side.png', back: 'images/costumes/04.back/devil_wings/Back_devil_back.png' } },
   { id: 'devil-wings-small', name: '小惡魔翅膀', slot: 'back', rarity: 'R', art: { front: 'images/costumes/04.back/devil_wings_small/devil_wings_small_front.png', side: 'images/costumes/04.back/devil_wings_small/devil_wings_small_side.png' } },
   { id: 'devil-tail', name: '惡魔尾巴', slot: 'lower', rarity: 'R', art: { front: 'images/costumes/04.back/tail_devil/Tail_devil.png' } },
-  { id: 'wolf-tail', name: '狼尾巴', slot: 'lower', char: 'winter', rarity: 'R', art: { front: 'images/costumes/04.back/tail_wolf_winter/Tail_winter wolf_front.png', side: 'images/costumes/04.back/tail_wolf_winter/Tail_winter wolf_side.png' } },
+  { id: 'wolf-tail', name: '貓尾巴', slot: 'lower', char: 'winter', rarity: 'R', art: { front: 'images/costumes/04.back/tail_wolf_winter/Tail_winter wolf_front.png', side: 'images/costumes/04.back/tail_wolf_winter/Tail_winter wolf_side.png' } },
   { id: 'star-wand', name: '星星魔杖', slot: 'hand', rarity: 'N', art: { front: 'images/costumes/05.hand_R/satr_wand/Hand_star.png' } },
   { id: 'striped-bag', name: '條紋提袋', slot: 'hand', rarity: 'N', icon: 'images/costumes/05.hand_R/gaji_bag/Hand_gaji bag_side.png', art: { front: 'images/costumes/05.hand_R/gaji_bag/Hand_gaji bag_front.png', side: 'images/costumes/05.hand_R/gaji_bag/Hand_gaji bag_side.png' } },
 ];
