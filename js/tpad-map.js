@@ -755,6 +755,16 @@ function tmapMiniSetHidden(v) {
   if (typeof sfx === 'function') sfx(v ? 'switch' : 'blip');
   tmapMiniUpdate();
 }
+// 小地圖被拖動過（不在原本的右下角）：子彈先放回右下角，如果還是跟小地圖疊在一起，就移到小地圖左邊（2026-12-16 修：
+// 以前只要小地圖被拖動過一點點，子彈就整個回到右下角，跟小地圖重疊）。回傳子彈的 right（'' ＝ 照原本的右下角）
+function tmapAmmoDodge(ammo) {
+  ammo.style.right = '';
+  const a = ammo.getBoundingClientRect(), b = tmapMiniEl.getBoundingClientRect(), box = ammo.offsetParent;
+  const overlap = a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  if (!overlap || !box) return '';
+  const r = box.getBoundingClientRect(), k = box.offsetWidth ? r.width / box.offsetWidth : 1;   // 畫面有縮放時，換回 CSS 的 px
+  return Math.max(0, Math.ceil((r.right - b.left) / k) + TMAP_MINI.gap) + 'px';
+}
 function tmapMiniUpdate() {
   const ammo = document.getElementById('ammoHud');
   const on = typeof MAP_FIELD !== 'undefined' && MAP_FIELD && typeof MAP !== 'undefined' && MAP && typeof G !== 'undefined' && G && G.player &&
@@ -767,7 +777,7 @@ function tmapMiniUpdate() {
   tmapMiniShowBtn.style.display = hidden ? '' : 'none';
   // 子彈往左讓位：小地圖在原本的右下角才需要讓；收起時只讓出小按鈕的寬度；拖去別的地方就不用讓
   const p = hidden ? { x: 0, y: 0 } : minimapPlace(tmapMiniEl, 'field', TMAP_MINI);
-  if (ammo) ammo.style.right = hidden ? (TMAP_MINI.right + 34 + TMAP_MINI.gap) + 'px' : (p.x === 0 && p.y === 0) ? (TMAP_MINI.right + TMAP_MINI.w + TMAP_MINI.gap) + 'px' : '';
+  if (ammo) ammo.style.right = hidden ? (TMAP_MINI.right + 34 + TMAP_MINI.gap) + 'px' : (p.x === 0 && p.y === 0) ? (TMAP_MINI.right + TMAP_MINI.w + TMAP_MINI.gap) + 'px' : tmapAmmoDodge(ammo);
   if (hidden) return;
   const m = MAP, st = tmapExploreState(m), ctx = tmapMiniCtx, S = TMAP_MINI.cell, W = TMAP_MINI.w, H = TMAP_MINI.h;
   const [pc, pr] = tmapCellOf(G.player), ox = W / 2 - pc * S, oy = H / 2 - pr * S;   // 格子 → 小地圖上的 px（溫特在正中間）
