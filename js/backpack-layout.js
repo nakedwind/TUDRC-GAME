@@ -35,7 +35,9 @@ const BACKPACK_PARTS = {
   'text.count':   { group: '文字與按鈕', label: '件數', sel: '#backpack .backpack-title p' },
   'text.equipTitle': { group: '文字與按鈕', label: '「部隊長裝備」標題', sel: '#equipPanel > h3', text: 'fixed' },
   'text.cellName':  { group: '道具一覽的文字', label: '道具格名稱（全部一起）', sel: '#backpackGrid .bag-cell-name' },
-  'text.cellCount': { group: '道具一覽的文字', label: '道具格數量（全部一起）', sel: '#backpackGrid .bag-cell > b' },
+  'text.cellCount': { group: '道具一覽的文字', label: '道具格數量（全部一起）', sel: '#backpackGrid .bag-cell:not(.gear) > b' },
+  'text.gunLv':     { group: '道具一覽的文字', label: '手槍的等級（Lv）', sel: '#backpackGrid .bag-cell.gear.weapon > b' },
+  'text.gearLv':    { group: '道具一覽的文字', label: '防具的等級（Lv，全部一起）', sel: '#backpackGrid .bag-cell.gear:not(.weapon) > b' },
   'text.name':      { group: '文字與按鈕', label: '物品名稱', sel: '#backpackDetail .bag-item-heading h3', text: 'item.name' },
   'text.catTag':    { group: '文字與按鈕', label: '分類標籤', sel: '#backpackDetail .bag-tags > .bag-tag:first-child', text: 'category' },
   'text.effectTag': { group: '文字與按鈕', label: '效果標籤', sel: '#backpackDetail .bag-tags > .bag-tag.effect', text: 'item.effect' },
@@ -165,6 +167,8 @@ applyItemTexts();
 
 // ---- 位置、大小、字級：產生一份 CSS 蓋在原本的樣式上 ----
 const BACKPACK_BASE_CSS =
+  // 手槍、防具的等級標籤（Lv）：以前跟道具格數量綁在一起調，拆開後維持當時調好的大小
+  '#backpackGrid .bag-cell.gear > b{width:32px;height:16px;font-size:10px;}' +
   // 物品說明：從框的左上角開始往下寫（不置中）
   '#backpackDetail .bag-desc{text-align:left;align-self:start;justify-self:stretch;margin:0;overflow-wrap:anywhere;}' +
   // 說明欄每個物品的說明文字都從同一個高度開始：

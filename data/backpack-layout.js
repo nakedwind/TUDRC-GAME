@@ -230,6 +230,9 @@ const BACKPACK_LAYOUT = {
     },
     "panel.grid": {
       "x": 6
+    },
+    "item:gear:w:pistol": {
+      "x": 4
     }
   },
   "texts": {
