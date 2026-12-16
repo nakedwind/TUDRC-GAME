@@ -468,9 +468,19 @@ function missionLoseButton() {
   return missionCanRetreat() ? '送回醫院休養（戰場暫停，之後接續）' : '重新部署';
 }
 // 結算畫面的大按鈕：打贏了就回基地（回傳 true＝這裡處理掉了）
+// 打完核心的結算畫面按「返回應變中心」：跟帳篷的「保留進度」一樣把戰場存起來（js/combat-progress.js），
+// 下次再進這張地圖，打破的核心、打倒的 BOSS 都還是打完的樣子；想全部重來，到作戰桌按「重新部署」（2026-12-16）
+// 最終關卡（逃出來就結束）不存
+function keepClearedBattle() {
+  if (G.finalFight) return;
+  G.over = false; G.won = false; G.running = true; G.phase = 'playing';   // 存成「留下來繼續探索」的樣子：接續時不會又跳結算畫面
+  if (G.fullControl) G.fullControlShown = true;
+  document.getElementById('coreStay')?.remove();
+  try { suspendCombatProgress(); } catch (_) { systemNotice('無法儲存作戰進度，請確認儲存空間', true); }
+}
 function onOverlayButton() {
   if (newbieRetryPending()) { newbieRetry(); return false; }   // 新手區倒下：只能重新挑戰（可以順便換難度，js/difficulty.js），回傳 false＝接著由 begin() 重新開始
-  if (G && G.over && G.won && !MAP_SAFE && missionOfMap(MAP && MAP.id)) { sfx('button'); returnToBase(); return true; }
+  if (G && G.over && G.won && !MAP_SAFE && missionOfMap(MAP && MAP.id)) { sfx('button'); keepClearedBattle(); returnToBase(); return true; }
   if (G && G.over && !G.won && missionCanRetreat()) { sfx('button'); suspendDefeatedBattle(); returnToHospital(); return true; }   // 戰敗：強制撤退，醒來時躺在 1F醫院的病床上（js/vitals.js），戰場暫停（之後從作戰桌接續或重新部署）
   if (G && G.over && !G.won && !MAP_SAFE && MAP) { redeployCombat(MAP.id); keepBattleMoney(); }   // 沒有應變中心可回（例如測試地圖）：才當場重新部署，一切重來（js/combat-progress.js）
   return false;
