@@ -1517,6 +1517,7 @@ function update(dt) {
   updateDarkDrain(dt);   // 站在全黑的地方：SP 慢慢下降（js/sanity.js）
   updateChannel(dt);   // 疏導、急救、包紮的進度條（js/channel-actions.js）
   updateVitals(dt);   // 應變中心：HP、SP 慢慢恢復，醫院病床上恢復得快（js/vitals.js）
+  updateStuckHint(dt);   // 卡太久沒有進展：艾德林問要不要幫忙、箭頭指路（js/stuck-hint.js）
   updateCampRaid(dt);   // 定時突襲營地：每隔幾分鐘派幾隻怪物衝營地（js/camp-raid.js）
   updateCampBeds(dt);   // 戰鬥地圖：殘血的隊員回營地躺行軍床、溫特躺床（js/camp-beds.js）
   updatePractice(dt);   // 訓練室：不扣血、不耗物資、補史萊姆（js/practice.js）

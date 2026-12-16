@@ -12,6 +12,7 @@ const clone = v => JSON.parse(JSON.stringify(v));
 const favorTalkTier = k => (typeof FAVOR_TALK_TIERS !== 'undefined' && FAVOR_TALK_TIERS[k] != null) ? FAVOR_TALK_TIERS[k] : (k === 'talk2' ? 35 : 75);
 // 某些格子只有特定的人有（SITUATIONS 的 who）：通訊員（艾德林；艾德林帶隊時是溫特）、慶功宴會點餐的人（艾德林、諾亞是幫手，球球不點餐）、慶功宴每個來的人
 const REPORTERS = ['eldrin', 'winter'];
+const HELPERS = ['eldrin', 'noah'];   // 卡太久時幫忙指路的人（js/stuck-hint.js）：艾德林，住院或倒下時換諾亞
 const PARTY_ALL = Object.keys(CHARACTERS).filter(id => CHARACTERS[id].kind !== 'player');
 const PARTY_GUESTS = PARTY_ALL.filter(id => !['eldrin', 'noah', 'ball'].includes(id));
 const SITUATIONS = [
@@ -118,6 +119,12 @@ const SITUATIONS = [
   { group: '報告任務（通訊員）', who: REPORTERS, key: 'anyZoneAll', label: '最後一區的過關獎勵（共用）', sub: '📄 沒寫專屬台詞時說的', vars: {name: '最後一區的名字', reward: '獎勵內容（經費、碎片…）'}, short: '「台北車站大廳過關獎勵」格子沒填時，改說這句。', when: '「台北車站大廳過關獎勵」格子沒填時，改說這句。 有好幾句就隨機說一句。' },
   { group: '報告任務（通訊員）', who: REPORTERS, key: 'anySideDone', label: '支線完成（共用）', sub: '📄 沒寫專屬台詞時說的', vars: {name: '支線的名字', reward: '獎勵內容（經費、碎片…）'}, short: '那條支線在獎勵編輯器沒寫完成台詞時，改說這句。', when: '那條支線在獎勵編輯器沒寫完成台詞時，改說這句。 有好幾句就隨機說一句。' },
   { group: '報告任務（通訊員）', who: REPORTERS, key: 'anySideNew', label: '新的支線（共用）', sub: '📄 沒寫專屬台詞時說的', vars: {name: '支線的名字', goal: '目標', count: '目標數量'}, short: '那條支線在獎勵編輯器沒寫派發台詞時，改說這句。', when: '那條支線在獎勵編輯器沒寫派發台詞時，改說這句。 有好幾句就隨機說一句。' },
+  // 卡太久沒有進展：問要不要幫忙指路（js/stuck-hint.js）
+  { group: '報告任務（通訊員）', who: HELPERS, key: 'askStuck', label: '卡太久：問要不要幫忙（無線電）', sub: '🧭 卡太久時幫忙指路', short: '戰鬥地圖裡太久沒有進展時，用無線電問要不要幫忙。', when: '戰鬥地圖裡<b>一直沒有進展</b>（幾分鐘在 UI 編輯器「目前任務文字」調）時，用無線電問的一句。沒填就不會問。艾德林住院或倒下時由諾亞問。 有好幾句就隨機說一句。' },
+  { group: '報告任務（通訊員）', who: HELPERS, key: 'askStuckNear', label: '卡太久：問要不要幫忙（就在旁邊）', sub: '🧭 卡太久時幫忙指路', short: '同上，但他就在隊伍裡、站在溫特附近時說的。', when: '跟上一格一樣，但他<b>就在隊伍裡、站在溫特附近</b>時說的。沒填就用上一格。 有好幾句就隨機說一句。' },
+  { group: '報告任務（通訊員）', who: HELPERS, key: 'askStuckCore', label: '答應幫忙：指向異質核心', sub: '🧭 卡太久時幫忙指路', short: '玩家按「麻煩你了」，箭頭指向最近的異質核心時。', when: '玩家按「麻煩你了」、箭頭指向最近的<b>異質核心</b>時說的。沒填就只出現箭頭。 有好幾句就隨機說一句。' },
+  { group: '報告任務（通訊員）', who: HELPERS, key: 'askStuckExit', label: '答應幫忙：指向捷運入口', sub: '🧭 卡太久時幫忙指路', short: '玩家按「麻煩你了」，箭頭指向封住的捷運入口時。', when: '玩家按「麻煩你了」、箭頭指向<b>還封著的捷運入口</b>時說的（核心全部打破之後）。沒填就只出現箭頭。 有好幾句就隨機說一句。' },
+  { group: '報告任務（通訊員）', who: HELPERS, key: 'askStuckNo', label: '拒絕幫忙', sub: '🧭 卡太久時幫忙指路', short: '玩家按「不用，我再找找」時。', when: '玩家按「不用，我再找找」時說的。沒填就直接收起來。 有好幾句就隨機說一句。' },
   { group: '報告任務（通訊員）', key: 'endingReturn', label: '結局：回到應變中心', ordered: true,
     when: '打倒最終 BOSS、搭列車逃出台北車站大廳、看完工作人員名單後回到應變中心，他會走過來<b>依序</b>說完這幾句（每次看完結局都會說，排在獎金報告前面）。說完後跳出「全部地圖控制成功」成就和感謝視窗（js/final-ending.js）。' },
   // 結局：最終 BOSS 後搭上紅色列車，在車廂裡跑工作人員名單（js/final-ending.js）

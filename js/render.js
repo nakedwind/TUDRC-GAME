@@ -1315,6 +1315,7 @@ function draw() {
   if (typeof drawPoolJumpStars === 'function') drawPoolJumpStars(ctx);   // 從抽水機平台跳下來摔暈的星星（js/pool-platform.js）
   if (typeof drawSlipDizzyStars === 'function') drawSlipDizzyStars(ctx);   // 踩香蕉皮撞到東西頭暈的星星（js/golden-banana-king.js）
   if (typeof drawLootV2KeyBeams === 'function') drawLootV2KeyBeams(ctx);   // V2：地上鑰匙／碎片腳下的光柱（js/loot-fx-v2.js）
+  drawStuckArrow(ctx);   // 艾德林幫忙指路的箭頭：畫在黑幕上面（js/stuck-hint.js）
   if (typeof drawCoreKeyDrops === 'function') drawCoreKeyDrops(ctx);   // 核心掉出的異質鑰匙：畫在黑幕上面（js/core-clear.js）
   if (typeof drawPearlElderTelegraphs === 'function') drawPearlElderTelegraphs(ctx);   // 珍珠落點的陰影圈、大童暈眩的星星：畫在黑幕上面（js/pearl-elder.js）
   if (typeof drawEliteTelegraphs === 'function') drawEliteTelegraphs(ctx);   // 菁英鳥頭人的衝撞路線：畫在黑幕上面，暗處也閃得開（js/elite-bird-head.js）
