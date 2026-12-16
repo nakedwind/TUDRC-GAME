@@ -9,10 +9,13 @@
 let seatCache = null, seatCacheFor = null;
 function mapSeats() {
   if (seatCache && seatCacheFor === MAP) return seatCache;
-  const occByStamp = new Map(), occByCell = new Map();
+  const occByStamp = new Map(), occByCell = new Map(), patchedOver = new Map();
   for (const it of mapOccluders()) {
     if (it.kind === 'stamp') occByStamp.set(it.stamp, it);
     else if (it.kind === 'cell') occByCell.set(MAP_LAYER_ORDER[it.li] + ':' + it.c + ',' + it.r, it);
+    // 椅子壓在牆上（例如沙發往上擺、跟後面的壁紙重疊）：牆排在椅子前面，椅子是靠「上層圖補畫回來」才看得到。
+    // 記下每張椅子被補畫在哪些圖上、那些圖排到多前面，坐上去的人要排在它們後面，才不會被牆蓋掉只剩一截（2026-12-16）
+    for (const od of it.overdraw || []) if (od.a) patchedOver.set(od.a, Math.max(patchedOver.get(od.a) || -Infinity, it.y));
   }
   const seats = [];
   function addSeat(s, occ) {
@@ -43,7 +46,7 @@ function mapSeats() {
       bed: /bed|床/i.test(s.id),
       // 背面的椅子：人背對鏡頭坐著，椅背擋在人前面 → 椅子要畫在人物上面（床不算）
       chairInFront: dir === 'back' && !/bed|床/i.test(s.id),
-      sortY: occ ? occ.y : y0 + cfg.depth,
+      sortY: occ ? (dir !== 'back' && patchedOver.has(occ) ? Math.max(occ.y, patchedOver.get(occ)) : occ.y) : y0 + cfg.depth,
       key: s.id + '@' + s.c + ',' + s.r,   // 這張椅子的編號（成就「坐過每張椅子」，js/achievements.js）
     });
     }
