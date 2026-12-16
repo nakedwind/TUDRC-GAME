@@ -118,7 +118,10 @@ function foLand(k) {
     if (typeof addShake === 'function') addShake(R.landShake ?? 6);   // 每顆砸到地上再震一下
     if (typeof sfxAt === 'function') sfxAt('gourdTossLand', k.x, k.y, .5, 'ff-rock');
     foHitArea(k.x, k.y, R.radius, R.playerDamage, R.sentryDamage, R.monsterDamage, '落石');
-    if (k.kind === 'rock') { F.rubble.push({ x: k.x, y: k.y, file: k.art, sc: k.size * .75 * (k.artMul || 1), flip: Math.random() < .5, rot: 0, life: 30, life0: 30 }); if (F.rubble.length > 160) F.rubble.shift(); }
+    // 一般落石落地：有 rockfall.block 那幾成變成擋路的大石頭（跟葫蘆猴王的同一套：2×2 格、怪物會去打、爆炸一炸就碎、留幾秒照葫蘆猴王 rocks.big.life）；
+    // 落點有人、有東西放不下，或沒抽到的，才照 rubbleKeep 的機率留一塊不擋路的碎石
+    const blocked = k.kind === 'rock' && Math.random() < (R.block ?? 0) && gkPlaceBoulder({ x: k.x, y: k.y, floor: gkRockFloor(k.x, k.y), art: ROCK_ART.big[Math.floor(Math.random() * ROCK_ART.big.length)] });
+    if (k.kind === 'rock' && !blocked && Math.random() < (FINAL_FIGHT.rubbleKeep ?? 1)) { F.rubble.push({ x: k.x, y: k.y, file: k.art, sc: k.size * .75 * (k.artMul || 1), flip: Math.random() < .5, rot: 0, life: 30, life0: 30 }); if (F.rubble.length > 160) F.rubble.shift(); }
   } else if (typeof sfxAt === 'function') sfxAt('knock2', k.x, k.y, .5, 'ff-item-drop');
   if (k.kind === 'ore') {   // 異質礦：碎掉噴出碎片
     foShatter(FO_ORE_ART, k.x, k.y, '#c78bff', k.seed);

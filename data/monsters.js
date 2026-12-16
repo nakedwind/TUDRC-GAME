@@ -2210,7 +2210,8 @@ const BOSS_SETTINGS_DEFAULT = {
       "oreShards": 3,
       "oreSize": 112,
       "quake": 9,
-      "landShake": 6
+      "landShake": 6,
+      "block": 0.5
     },
     "oreFx": {
       "weights": [
@@ -2305,6 +2306,7 @@ const BOSS_SETTINGS_DEFAULT = {
       "bigRocks": 0.25,
       "dust": 10
     },
+    "rubbleKeep": 0.5,
     "death": 3,
     "ascent": {
       "first": 5,
