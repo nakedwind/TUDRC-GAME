@@ -78,7 +78,8 @@ cv.addEventListener('pointerdown', e => {
   if (!actor) return;
   e.preventDefault();
   npcDrag = { actor, x: actor.x, y: actor.y, wasPosed: actor.npcPosed,
-    dx: actor.x - p.x, dy: actor.y - p.y, pointerId: e.pointerId };
+    dx: actor.x - p.x, dy: actor.y - p.y, pointerId: e.pointerId,
+    reach: reachableThroughDoors([cellAt(actor.x, actor.y)]) };   // 只能放在走得到的地方（或他原本在的那一區），不能拖到牆外
   cv.setPointerCapture(e.pointerId);
   cv.classList.add('npc-dragging');
   faceNpcFront(actor);
@@ -86,7 +87,7 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointermove', e => {
   if (!npcDrag || npcDrag.pointerId !== e.pointerId) return;
   const p = npcPointerPosition(e), x = p.x + npcDrag.dx, y = p.y + npcDrag.dy;
-  if (!sentryBlocked(x, y) && isLit(x, y)) {
+  if (!sentryBlocked(x, y) && isLit(x, y) && inReachable(npcDrag.reach, x, y)) {
     npcDrag.actor.x = x; npcDrag.actor.y = y;
   }
 });

@@ -170,8 +170,8 @@ function npcHomeHere(id) {
 // 在整張地圖隨機挑一個站得住、沒人的格子（平時在這張地圖、又沒有指定活動範圍的人用）
 // 溫特走得到的格子：從這張地圖的出生點、出入口往外找。房間外面看不見、但不算牆的空白區走不到，就不會把人放到那裡
 // （放隊員時溫特還沒移到這張地圖，所以用 playerSpawnPos 跟出入口，不用 G.player 的位置）
-function reachableFromPlayer() {
-  const seeds = [];
+function reachableFromPlayer(more = []) {   // more：多從哪幾格開始找
+  const seeds = more.slice();
   if (typeof playerSpawnPos === 'function') seeds.push(cellAt(...playerSpawnPos()));
   for (const p of (typeof mapPortals !== 'undefined' && mapPortals) || []) seeds.push([p.c, p.r]);
   if (!seeds.length) return null;
@@ -186,6 +186,22 @@ function reachableFromPlayer() {
     }
   }
   return seen.size > 1 ? seen : null;
+}
+// 基地裡走得到的地方（關著的門當成開著，門後的房間也算）：讀檔放回溫特（js/resume-map.js）、「移動 NPC」拖曳（js/canvas-mouse.js）用，
+// 只看「那裡站不站得下」會把人放到牆的另一邊
+function reachableThroughDoors(more = []) {
+  const shut = [...doorAddedWalls].filter(k => mapWalls.has(k));
+  for (const k of shut) mapWalls.delete(k);
+  try { return reachableFromPlayer(more); } finally { for (const k of shut) mapWalls.add(k); }
+}
+// 這個位置在不在 reach（上面算出來的格子）裡：貼著牆站時，自己那格的正中間可能是牆，這時候旁邊一格走得到也算
+function inReachable(reach, x, y) {
+  if (!reach) return true;
+  const [c, r] = cellAt(x, y);
+  if (reach.has(c + ',' + r)) return true;
+  if (!sentryBlocked(...center(c, r))) return false;   // 這格明明站得下卻走不到：隔著牆或被家具圍住
+  for (let dc = -1; dc <= 1; dc++) for (let dr = -1; dr <= 1; dr++) if (reach.has((c + dc) + ',' + (r + dr))) return true;
+  return false;
 }
 function placeAnywhere(a) {
   const taken = new Set([...(G.towers || []), ...(G.npcs || [])].filter(o => o !== a).map(o => cellAt(o.x, o.y).join(',')));
