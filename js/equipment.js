@@ -540,7 +540,7 @@ function finishAreaFirstAid() {
 function reviveNearest() {
   const p = G.player;
   if (itemCount('anomaly-firstaid') <= 0) { sfx('error'); flash('沒有異質急救包了', p.x, p.y - 54, '#c9d3dc'); return; }
-  const down = (G.towers || []).filter(t => t.hp <= 0).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+  const down = (G.towers || []).filter(t => t.hp <= 0 && !t.reviveFx).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
   if (!down) { showFirstAidTip('沒有倒下的隊員'); return; }
   firstAidOn(down);
 }
@@ -568,6 +568,7 @@ function firstAidOn(t) {
   const p = G && G.player;
   if (!p || !t || p.hp <= 0 || firstAid.channel) return;
   if (t.hp > 0) { startAreaFirstAid(); return; }
+  if (t.reviveFx) return;   // 已經救了、正在發光站起來
   if (itemCount('anomaly-firstaid') <= 0) { showFirstAidTip('要用異質急救包才能救回來'); return; }   // 倒下的隊員：一般急救包救不回來
   if (MAP_SAFE) { sfx('error'); flash('戰鬥中才能用', p.x, p.y - 54, '#c9d3dc'); return; }
   if (Math.hypot(t.x - p.x, t.y - p.y) > equipAidReach()) { showFirstAidTip('距離太遠了'); return; }   // 要走到隊員旁邊
@@ -590,9 +591,17 @@ function finishFirstAid() {   // 異質急救包救人跑完
   const t = c.target;
   if (!t || t.hp > 0) return;   // 救到一半自己站起來了（例如被別人救了）：不用掉
   if (itemCount('anomaly-firstaid') <= 0) return;
+  if (t.reviveFx) return;   // 已經在發光站起來了
   consumeItem('anomaly-firstaid');
   if (typeof battleStatAdd === 'function') battleStatAdd(PLAYER_CHARACTER, 'heal');   // 戰績：救回倒下的隊員也算補血一次（js/tpad-battle-log.js）
-  t.hp = Math.max(1, Math.round(t.maxhp * FIRST_AID.reviveHp)); flash('✚ 救回來了！HP ' + t.hp, t.x, t.y - 50, '#79dbad', 1.8);   // HP 變 30%
+  // 復活動畫（跟溫特原地復活同一套，畫法在 js/render.js 的 mateReviveState）：先躺著全身發光 reviveGlow 秒，才真的站起來回血
+  const fx = t.reviveFx = { at: performance.now() }, run = G;
+  sfx('sootheEnd');
+  setTimeout(() => { if (G === run && t.reviveFx === fx && t.hp <= 0) mateReviveStand(t); }, difficultyValue('reviveGlow') * 1000);
+}
+// 發光完：站起來、回血、加好感、成就
+function mateReviveStand(t) {
+  t.hp = Math.max(1, Math.round(t.maxhp * FIRST_AID.reviveHp)); flash('救回來了！HP ' + t.hp, t.x, t.y - 50, '#79dbad', 1.8);   // HP 變 30%
   if (typeof sentryStatus === 'function') sentryStatus(t, '獲救了！', '#79dbad');
   if (typeof battleFavor === 'function') battleFavor(t.type, 'revive');   // 救回倒下的隊員：他對溫特的好感度增加（js/gifts.js）
   if (typeof addStat === 'function') addStat('revives');   // 成就：把倒下的隊員救回來

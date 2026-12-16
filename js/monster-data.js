@@ -125,8 +125,8 @@ const DIFFICULTY_FIELDS = [
   { key: 'reviveHp', name: '復活時的血量', desc: '原地站起來時回到最大血量的幾成（0.5＝一半）', step: .05, max: 1 },
   // 復活動畫的秒數（2026-12-16 加；畫法在 js/render.js 的 drawPlayerRevive）。def＝檔案裡沒寫時用的數字
   { key: 'reviveWait', name: '復活前躺幾秒', desc: '原地復活動畫：倒地之後躺在地上幾秒才開始發光', step: .1, def: 2 },
-  { key: 'reviveGlow', min: .05, name: '復活發光幾秒', desc: '原地復活動畫：躺著全身發光、越來越亮的時間', step: .05, def: .8 },
-  { key: 'reviveRise', min: .05, name: '復活站起來幾秒', desc: '原地復活動畫：在白光中站起來、光慢慢退掉的時間；這段結束才可以動', step: .05, def: .45 },
+  { key: 'reviveGlow', min: .05, name: '復活發光幾秒', desc: '原地復活動畫：躺著全身發光、越來越亮的時間（用異質急救包救隊員也用這個秒數）', step: .05, def: .8 },
+  { key: 'reviveRise', min: .05, name: '復活站起來幾秒', desc: '原地復活動畫：在白光中站起來、光慢慢退掉的時間；這段結束才可以動（用異質急救包救隊員也用這個秒數）', step: .05, def: .45 },
 ];
 // ---- 選難度畫面的文字（怪物編輯器「🎚️ 難度」下面的「📝 畫面文字」改；存在 DIFFICULTY_SETTINGS_DEFAULT 的 texts 裡）----
 // 每段難度的圖示、名稱、說明（上面 DIFFICULTY_LEVELS 寫的是沒設定時的預設），加上畫面其他地方的字

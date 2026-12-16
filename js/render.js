@@ -250,6 +250,8 @@ function drawTower(t) {
       if (t.hp > 0) costumeLayer(t.type, t, t.x - size / 2 + shX, t.y - size + 18, size, 'behind');   // 倒下時不畫配件（人躺著）
       ctx.drawImage(img, t.x - size / 2 + shX, t.y - size + 18, size, size);
       if (t.hp > 0) costumeLayer(t.type, t, t.x - size / 2 + shX, t.y - size + 18, size, 'front');
+      const rs = t.reviveFx && mateReviveState(t, img, t.x - size / 2 + shX, t.y - size + 18, size);
+      if (rs) reviveGlowQueue.push({ who: t, s: rs });   // 被異質急救包救起來：光在黑幕上面另外畫（drawPlayerReviveGlow）
     }
     const redFlash = sentryRedFlash(t);   // 瀕臨暴走慢閃紅、暴走快閃紅
     const redSil = redFlash > 0.01 ? flashSprite(img, '#ff3b3b') : null;
@@ -951,10 +953,27 @@ function drawPlayerRevive(p) {
   ctx.drawImage(s.img, s.x, s.y, s.size, s.size);
   ctx.restore();
 }
-// 黑幕上面的光（js/render.js 的 draw 在畫完黑幕後呼叫）
+// 黑幕上面的光（js/render.js 的 draw 在畫完黑幕後呼叫）：溫特原地復活、隊員被異質急救包救回來都用這一套
 function drawPlayerReviveGlow(c) {
   const p = G && G.player, s = playerReviveState(p);
-  if (!s || s.age < s.T.glow || p.rkHeld) return;
+  if (s && s.age >= s.T.glow && !p.rkHeld) drawReviveLight(c, p, s);
+  for (const it of reviveGlowQueue) drawReviveLight(c, it.who, it.s);   // 這一格有畫到的、正在被救起來的隊員
+  reviveGlowQueue.length = 0;
+}
+// 隊員被異質急救包救起來（js/equipment.js 的 finishFirstAid 設 t.reviveFx）：躺著發光 reviveGlow 秒 → 站起來、光退掉 reviveRise 秒
+// 秒數跟溫特原地復活同一份（難度設定，怪物編輯器「🎚️ 難度」改）；隊員本來就躺在地上，不用再倒一次
+const reviveGlowQueue = [];
+function mateReviveState(t, img, x, y, size) {
+  const fx = t.reviveFx; if (!fx) return null;
+  const G1 = difficultyValue('reviveGlow'), R1 = difficultyValue('reviveRise'), age = (performance.now() - fx.at) / 1000;
+  if (t.hp > 0 && (age > G1 + R1 || age < 0)) { t.reviveFx = null; return null; }   // 播完了
+  // 發光到一半存檔、讀檔（計時器不見了，時間也對不上）：直接站起來，從站起來那段接著播
+  if (t.hp <= 0 && (age < 0 || age > G1 + .5)) { mateReviveStand(t); fx.at = performance.now() - G1 * 1000; return null; }
+  const g = Math.min(1, age / G1), r = t.hp > 0 ? Math.max(0, Math.min(1, (age - G1) / R1)) : 0, lying = r <= 0;
+  return { age, size, img, x, y, glow: r > 0 ? 1 - r * .6 : g, k: lying ? g * (.8 + .2 * Math.sin(age * 18)) : 1 - r };
+}
+// 腳下光圈、身上柔光和白光、往上飄的光點（who＝站的位置，s＝playerReviveState／mateReviveState 算好的強度和圖）
+function drawReviveLight(c, p, s) {
   c.save(); c.imageSmoothingEnabled = false;
   // 腳下的光圈
   const cy = p.y + 12, rad = 26 + s.glow * 34;
