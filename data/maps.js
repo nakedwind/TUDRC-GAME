@@ -20511,8 +20511,35 @@ const BATTLE_MAPS = [
   {
     "id": "map_mvtnqrs7",
     "seekBaseChance": 20,
-    "raidEvery": 12,
-    "raidSize": 4,
+    "raid": {
+      "first": 20,
+      "every": 25,
+      "warn": 120,
+      "batches": 6,
+      "gap": 20,
+      "near": 12,
+      "far": 20,
+      "loot": 2,
+      "leaderLoot": 5,
+      "batch": {
+        "baby": [
+          2,
+          4
+        ],
+        "easy": [
+          3,
+          6
+        ],
+        "normal": [
+          4,
+          8
+        ],
+        "hard": [
+          6,
+          10
+        ]
+      }
+    },
     "name": "02. Y25區-地下街",
     "desc": "",
     "layers": {
@@ -36601,8 +36628,35 @@ const BATTLE_MAPS = [
   {
     "id": "map_mvvdbiyx",
     "seekBaseChance": 20,
-    "raidEvery": 12,
-    "raidSize": 4,
+    "raid": {
+      "first": 20,
+      "every": 25,
+      "warn": 120,
+      "batches": 6,
+      "gap": 20,
+      "near": 12,
+      "far": 20,
+      "loot": 2,
+      "leaderLoot": 5,
+      "batch": {
+        "baby": [
+          2,
+          4
+        ],
+        "easy": [
+          3,
+          6
+        ],
+        "normal": [
+          4,
+          8
+        ],
+        "hard": [
+          6,
+          10
+        ]
+      }
+    },
     "name": "02-a. Z62區-地下街",
     "desc": "",
     "layers": {
@@ -59415,8 +59469,35 @@ const BATTLE_MAPS = [
   {
     "id": "map_mvxz356e",
     "seekBaseChance": 20,
-    "raidEvery": 12,
-    "raidSize": 4,
+    "raid": {
+      "first": 20,
+      "every": 25,
+      "warn": 120,
+      "batches": 6,
+      "gap": 20,
+      "near": 12,
+      "far": 20,
+      "loot": 2,
+      "leaderLoot": 5,
+      "batch": {
+        "baby": [
+          2,
+          4
+        ],
+        "easy": [
+          3,
+          6
+        ],
+        "normal": [
+          4,
+          8
+        ],
+        "hard": [
+          6,
+          10
+        ]
+      }
+    },
     "name": "R89區-紅線捷運站",
     "desc": "",
     "layers": {
@@ -110526,14 +110607,68 @@ const BATTLE_MAPS = [
       "107,77"
     ],
     "seekBaseChance": 20,
-    "raidEvery": 12,
-    "raidSize": 4
+    "raid": {
+      "first": 20,
+      "every": 25,
+      "warn": 120,
+      "batches": 6,
+      "gap": 20,
+      "near": 12,
+      "far": 20,
+      "loot": 2,
+      "leaderLoot": 5,
+      "batch": {
+        "baby": [
+          2,
+          4
+        ],
+        "easy": [
+          3,
+          6
+        ],
+        "normal": [
+          4,
+          8
+        ],
+        "hard": [
+          6,
+          10
+        ]
+      }
+    }
   },
   {
     "id": "map_mwizzi7s",
     "seekBaseChance": 20,
-    "raidEvery": 12,
-    "raidSize": 4,
+    "raid": {
+      "first": 20,
+      "every": 25,
+      "warn": 120,
+      "batches": 6,
+      "gap": 20,
+      "near": 12,
+      "far": 20,
+      "loot": 2,
+      "leaderLoot": 5,
+      "batch": {
+        "baby": [
+          2,
+          4
+        ],
+        "easy": [
+          3,
+          6
+        ],
+        "normal": [
+          4,
+          8
+        ],
+        "hard": [
+          6,
+          10
+        ]
+      }
+    },
     "name": "B56區-藍線捷運站",
     "desc": "",
     "underMap": {
@@ -127026,8 +127161,35 @@ const BATTLE_MAPS = [
   {
     "id": "map_mwm655e8",
     "seekBaseChance": 20,
-    "raidEvery": 12,
-    "raidSize": 4,
+    "raid": {
+      "first": 20,
+      "every": 25,
+      "warn": 120,
+      "batches": 6,
+      "gap": 20,
+      "near": 12,
+      "far": 20,
+      "loot": 2,
+      "leaderLoot": 5,
+      "batch": {
+        "baby": [
+          2,
+          4
+        ],
+        "easy": [
+          3,
+          6
+        ],
+        "normal": [
+          4,
+          8
+        ],
+        "hard": [
+          6,
+          10
+        ]
+      }
+    },
     "name": "G11區-綠線捷運站",
     "desc": "",
     "layers": {
@@ -144149,8 +144311,35 @@ const BATTLE_MAPS = [
   {
     "id": "map_691cf40a-884b-423d-b1df-beef88b16f00",
     "seekBaseChance": 20,
-    "raidEvery": 12,
-    "raidSize": 4,
+    "raid": {
+      "first": 20,
+      "every": 25,
+      "warn": 120,
+      "batches": 6,
+      "gap": 20,
+      "near": 12,
+      "far": 20,
+      "loot": 2,
+      "leaderLoot": 5,
+      "batch": {
+        "baby": [
+          2,
+          4
+        ],
+        "easy": [
+          3,
+          6
+        ],
+        "normal": [
+          4,
+          8
+        ],
+        "hard": [
+          6,
+          10
+        ]
+      }
+    },
     "name": "O666區-橘線捷運站",
     "desc": "",
     "layers": {
@@ -187592,6 +187781,35 @@ const BATTLE_MAPS = [
       "36,14"
     ],
     "seekBaseChance": 20,
+    "raid": {
+      "first": 20,
+      "every": 25,
+      "warn": 120,
+      "batches": 6,
+      "gap": 20,
+      "near": 12,
+      "far": 20,
+      "loot": 2,
+      "leaderLoot": 5,
+      "batch": {
+        "baby": [
+          2,
+          4
+        ],
+        "easy": [
+          3,
+          6
+        ],
+        "normal": [
+          4,
+          8
+        ],
+        "hard": [
+          6,
+          10
+        ]
+      }
+    },
     "tileBoxes": {
       "tile_poolcore_pillar": [
         [

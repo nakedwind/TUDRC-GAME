@@ -317,9 +317,32 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
   position: absolute; top: 24px; left: 26px; z-index: 5;
   color: #f4f8fc; font-size: 16px; font-weight: 700; letter-spacing: .04em;
   text-shadow: 0 2px 4px rgba(0,0,0,.95), 0 0 12px rgba(0,0,0,.85);
-  pointer-events: none;
+  cursor: pointer;   /* 點一下看詳細說明（js/mission-hud.js） */
 }
 #missionText .mission-secondary { font-size: 13px; }
+/* 滑鼠移上去：放大一點、發金光，提示可以點（說明卡片開著時不放大，免得卡片跟著變大）。
+   用 transform 放大，不會跟 UI 編輯器設定的大小（scale）互相蓋掉 */
+#missionText { transform-origin: left center; transition: transform .15s ease-out, color .15s, text-shadow .15s;
+  --mh-glow-color: #ffbe50; --mh-glow-scale: 1.08; --mh-hover-scale: 1.08; }   /* 預設值；UI 編輯器「目前任務文字」的效果可以改（js/ui-layout.js 的 fx） */
+/* 發光的樣子：字維持白色，先描一圈很細的深色邊，再往外發金光（金光不會蓋到白字） */
+#missionText:not(.mh-open):hover { transform: scale(var(--mh-hover-scale));
+  text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 6px var(--mh-glow-color), 0 0 14px color-mix(in srgb, var(--mh-glow-color) 92%, transparent), 0 0 26px color-mix(in srgb, var(--mh-glow-color) 75%, transparent); }
+/* 任務換了、或停太久：字稍微放大、外圍金光亮幾下（次數、秒數照 data/mission-hud.js 的 MISSION_HUD.glow） */
+#missionText.mh-glow { animation: mh-glow var(--mh-glow-sec, 1.3s) ease-in-out var(--mh-glow-n, 3); }
+@keyframes mh-glow {
+  0%, 100% { transform: none; text-shadow: 0 2px 4px rgba(0,0,0,.95), 0 0 12px rgba(0,0,0,.85); }
+  50% { transform: scale(var(--mh-glow-scale)); text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 6px var(--mh-glow-color), 0 0 14px color-mix(in srgb, var(--mh-glow-color) 92%, transparent), 0 0 26px color-mix(in srgb, var(--mh-glow-color) 75%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { #missionText.mh-glow { animation-duration: 2.5s; animation-iteration-count: 1; } }
+/* 點開的說明卡片（在任務文字下面，跟著任務文字一起移動） */
+#missionDetail { position: absolute; left: 0; top: 100%; margin-top: 8px; width: 300px; box-sizing: border-box; padding: 10px 13px 9px;
+  border: 1px solid rgba(255,212,121,.45); border-radius: 10px; background: rgba(14,20,28,.92); box-shadow: 0 6px 18px rgba(0,0,0,.5);
+  color: #dfe7ef; font: 500 14px/1.6 'Microsoft JhengHei', sans-serif; letter-spacing: .02em; text-shadow: none; cursor: default; white-space: normal; }
+#missionDetail.hidden { display: none; }
+#missionText.mh-open { z-index: 12; }   /* 卡片打開時疊在左上隊員欄（z-index 8）上面 */
+#missionDetail b { display: block; margin-bottom: 4px; color: #ffd479; font-size: 14px; font-weight: 700; }
+#missionDetail p { margin: 0; }
+#missionDetail small { display: block; margin-top: 6px; color: #8d99a6; font-size: 11px; }
 .tbtn {
   background: linear-gradient(180deg, #2a3443, #1c2430); border: 1px solid #405167; color: #e6e9ee;
   padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 13px; text-align: left; min-width: 120px;

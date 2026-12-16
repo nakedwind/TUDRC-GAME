@@ -22,7 +22,7 @@ function renderMissionApp(el) {
   const mems = typeof memoryQuests === 'function' ? memoryQuests() : [];
   const ready = typeof readyCount === 'function' ? readyCount() : 0;
   const cleared = MISSIONS.filter(missionCleared).length;
-  const hud = (typeof missionHudText === 'function' && missionHudText()) || (document.getElementById('missionText')?.textContent || '');
+  const hud = missionHudLine();   // 跟畫面左上的任務文字一樣（js/mission-hud.js）
   const tabs = [['main', '主線', cleared + '/' + MISSIONS.length, ''], ['side', '支線', '', ready ? ready : ''], ['memory', '回憶', mems.length ? String(mems.length) : '', '']];
   const side = '<nav class="aa-side ma-side"><div class="ma-now"><small>目前任務</small><b>' + mappEsc(hud.replace(/^目前任務：/, '') || '—') + '</b></div>' +
     tabs.map(([k, label, count, badge]) => '<button type="button" class="aa-tab' + (k === mappTab ? ' on' : '') + '" data-mapp-tab="' + k + '"><span>' + label + '</span>' +

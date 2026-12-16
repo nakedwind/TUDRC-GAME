@@ -79,7 +79,7 @@ function renderTPad() {
       (a.soon ? '<em>即將推出</em>' : a.baseOnly && !safe ? '<em>基地限定</em>' : '') + '</button>';
   }).join('');
   // 小卡片：目前任務（跟畫面左上的任務文字一樣）＋所在地
-  const mission = (document.getElementById('missionText')?.textContent || '').replace(/^目前任務：/, '').trim();
+  const mission = missionHudLine();   // 跟畫面左上的任務文字一樣（js/mission-hud.js）
   const where = typeof MAP !== 'undefined' && MAP ? MAP.name : '';
   tpadEl.querySelector('.tpad-widget').innerHTML = '<small>目前任務</small><b>' + (mission || '—') + '</b>' + (where ? '<span>📍 ' + where + (safe ? '（基地）' : '（戰鬥區域）') + '</span>' : '');
   updateTPadClock();

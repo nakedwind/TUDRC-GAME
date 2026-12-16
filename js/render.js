@@ -510,6 +510,8 @@ function drawEnemy(e) {
   if (!e.hideBar) {   // 劇情裡的怪物不畫血條（js/story-scene.js）
     ctx.fillStyle = '#000'; ctx.fillRect(e.x - barW / 2, barY, barW, 3);
     ctx.fillStyle = e.variant === 'giant' ? '#c79bff' : '#7CFC7C'; ctx.fillRect(e.x - barW / 2, barY, barW * Math.max(0, e.hp) / e.maxhp, 3);
+
+    if (e.raidSpawn) drawCampRaidMark(ctx, e, e.x - barW / 2, barY);   // 定時突襲生出來的怪：血條左邊紅色小三角形（js/camp-raid.js）
   }
   if (e.variant === 'giant') {
     ctx.fillStyle = '#e3c8ff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
@@ -1431,6 +1433,7 @@ function draw() {
   drawBerserkFxScreen(ctx, cv);   // 哨兵汙染偏高：畫面四周紫色暗角；暴走瞬間閃暗紅
   if (typeof drawSmilerScreenFlash === 'function') drawSmilerScreenFlash(ctx, cv);   // 被 Smiler 咬：畫面邊框閃紅（js/smiler.js）
   drawBaseHpTopBar(ctx, cv);   // 戰鬥區域：畫面最上方的基地血條
+  drawCampRaidHud(ctx, cv);   // 基地血條下面：突襲集結倒數／突襲中剩幾隻（js/camp-raid.js）
   if (typeof drawFinalStageHud === 'function') drawFinalStageHud(ctx, cv);
   if (typeof drawFinalFightScreen === 'function') drawFinalFightScreen(ctx, cv);   // 最終 BOSS 戰：變灰、時鐘、BOSS 血條（js/final-fight.js）   // 最終關卡：倒數、核心已破幾顆（js/final-stage.js）
   if (typeof drawBossCinemaBars === 'function') drawBossCinemaBars(ctx, cv);   // BOSS 出場演出的上下黑邊（js/boss-cinema.js）；畫在橫幅底下

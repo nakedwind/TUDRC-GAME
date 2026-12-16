@@ -1645,17 +1645,7 @@ function updateHUD() {
   if (spEl && spEl.textContent !== spText) spEl.textContent = spText;
   playerEnergyBar.parentElement.setAttribute('aria-valuemax', G.guideMax);
   playerEnergyBar.parentElement.setAttribute('aria-valuetext', `${Math.floor(G.guide)} / ${G.guideMax} SP`);
-  const mission = document.getElementById('missionText');
-  if (mission) {
-    if (MAP_SAFE) {
-      const text = (missionHudText()) || '目前任務：休息一下（安全區域）';   // js/missions.js
-      if (mission.dataset.mode !== 'safe' || mission.textContent !== text) mission.textContent = text;
-      mission.dataset.mode = 'safe';
-    } else {
-      if (mission.dataset.mode !== 'combat') mission.innerHTML = '目前任務：守住營地 <span class="mission-secondary">| 破壞異質核心</span>';
-      mission.dataset.mode = 'combat';
-    }
-  }
+  updateMissionHud();   // 左上角「目前任務」：跟著進度換字、發光、點開說明（js/mission-hud.js）
 }
 const overlay = document.getElementById('overlay');
 const ovTitle = document.getElementById('ov-title'), ovText = document.getElementById('ov-text'), ovBtn = document.getElementById('ov-btn');

@@ -6,10 +6,28 @@
 */
 // 細節（parts）：UI 裡面的零件，可以分開調 寬 w、高 h、文字大小 font、間距 gap、圓角 radius（px；沒填＝原本的大小）
 const P = (key, label, sel, props) => ({ key, label, sel, props });
+// 效果（fx）：UI 的動態效果設定，例如發光次數、放大比例、顏色（2026-12-16 起）。存在 items[元素].fx，遊戲程式用 uiFx(元素, 代號) 讀。
+//   unit：欄位旁邊顯示的單位；css：要變成哪個 CSS 變數（toCss 把數字換成 CSS 寫法）；沒寫 css 的由程式自己讀（例如 js/mission-hud.js）
+const FX = (key, label, unit, min, max, step, def, css, toCss) => ({ key, label, unit, min, max, step, def, css, toCss });
+const FX_COLOR = (key, label, def, css) => ({ key, label, type: 'color', def, css });
+const fxPercent = v => v / 100;   // 「108%」→ 1.08
 const UI_ELEMENTS = [
   // group：編輯器裡的分組；sel：CSS 選擇器；origin：放大縮小的中心點；label：顯示名稱；parts：細節
   { key: 'mission',       group: '畫面左上', label: '目前任務文字',     sel: '#missionText',             origin: 'left top', parts: [
-      P('text', '主要文字', '#missionText', ['font']), P('sub', '後面的小字（｜破壞異質核心）', '#missionText .mission-secondary', ['font']) ] },
+      P('text', '主要文字', '#missionText', ['font']), P('sub', '後面的小字（｜破壞異質核心）', '#missionText .mission-secondary', ['font']) ],
+    fx: [   // 任務提示的發光、放大（js/mission-hud.js、css/style.css 的 #missionText）
+      FX('glowPulses', '提示時亮幾下', '下', 1, 10, 1, 3),
+      FX('glowSec', '每亮一下幾秒', '秒', .3, 5, .1, 1.3),
+      FX('idleMinutes', '同一個任務停多久再亮一次（暫停不算）', '分鐘', .5, 30, .5, 3),
+      FX('glowScale', '提示時放大', '%', 100, 150, 1, 108, '--mh-glow-scale', fxPercent),
+      FX('hoverScale', '滑鼠移上去放大', '%', 100, 150, 1, 108, '--mh-hover-scale', fxPercent),
+      FX_COLOR('glowColor', '光的顏色', '#ffbe50', '--mh-glow-color') ] },
+  // 點任務文字展開的說明卡片（js/mission-hud.js）：放在任務文字裡面，移動任務文字時會一起跟著走；這裡可以再單獨微調。UI 編輯器預覽裡一直開著
+  { key: 'missionDetail', group: '畫面左上', label: '目前任務的說明卡片（點任務文字展開）', sel: '#missionDetail', origin: 'left top', parts: [
+      P('self', '卡片', '#missionDetail', ['w', 'radius']),
+      P('title', '標題（目前任務那一行）', '#missionDetail b', ['font']),
+      P('text', '說明文字', '#missionDetail p', ['font']) ],
+    fx: [ FX('detailSec', '打開後幾秒自動收起', '秒', 2, 30, 1, 8) ] },
   { key: 'squadButton',   group: '畫面左上', label: 'Y102隊員 按鈕',    sel: '#squadStatusButton',       origin: 'left top', parts: [P('self', '按鈕', '#squadStatusButton', ['w', 'h', 'font', 'radius'])] },
   { key: 'teamButton',    group: '畫面左上', label: '出勤配置 按鈕',    sel: '#teamEditButton',          origin: 'left top', parts: [P('self', '按鈕', '#teamEditButton', ['w', 'h', 'font', 'radius'])] },
   { key: 'achieveButton', group: '畫面左上', label: '成就 按鈕',        sel: '#achievementButton',       origin: 'left top', parts: [P('self', '按鈕', '#achievementButton', ['w', 'h', 'font', 'radius'])] },
@@ -119,6 +137,13 @@ const UI_PROP_CSS = {
   radius: v => 'border-radius:' + v + 'px !important',
 };
 const UI_ITEM_DEFAULT = { x: 0, y: 0, scale: 1, opacity: 1, hidden: false };
+let uiLayoutNow = null;   // 現在套用中的版面（遊戲：data/ui-layout.js；UI 編輯器預覽：編輯器傳來的）
+// 讀某個 UI 的效果設定：有調過用調過的，沒調過用 UI_ELEMENTS 裡寫的預設值
+function uiFx(elKey, fxKey) {
+  const el = UI_ELEMENTS.find(e => e.key === elKey), def = el && (el.fx || []).find(f => f.key === fxKey);
+  const v = (((uiLayoutNow && uiLayoutNow.items) || {})[elKey] || {}).fx;
+  return v && v[fxKey] != null ? v[fxKey] : def ? def.def : undefined;
+}
 function uiLayoutCss(layout) {
   const items = (layout && layout.items) || {}, rules = [];
   for (const el of UI_ELEMENTS) {
@@ -133,6 +158,8 @@ function uiLayoutCss(layout) {
       const pd = part.props.filter(k => typeof v[k] === 'number' && isFinite(v[k])).map(k => UI_PROP_CSS[k](v[k]));
       if (pd.length) rules.push(part.sel + '{' + pd.join(';') + '}');
     }
+    const fd = (el.fx || []).filter(f => f.css && it.fx && it.fx[f.key] != null).map(f => f.css + ':' + (f.toCss ? f.toCss(it.fx[f.key]) : it.fx[f.key]) + ' !important');   // 效果：變成 CSS 變數
+    if (fd.length) rules.push(el.sel + '{' + fd.join(';') + '}');
   }
   return rules.join('\n');
 }
@@ -141,6 +168,7 @@ function applyUiLayout(layout) {
   let st = document.getElementById('uiLayoutCSS');
   if (!st) { st = document.createElement('style'); st.id = 'uiLayoutCSS'; document.head.appendChild(st); }
   st.textContent = uiLayoutCss(layout);
+  uiLayoutNow = layout;
 }
 applyUiLayout(typeof UI_LAYOUT !== 'undefined' ? UI_LAYOUT : null);
 
@@ -177,6 +205,7 @@ if (/[?&]uiedit=1(&|$)/.test(location.search)) (() => {
     const m = e.data; if (!m || m.src !== 'uiedit-editor') return;
     if (m.type === 'layout') { layout = m.layout || { items: {} }; applyUiLayout(layout); }
     else if (m.type === 'select') { selKey = m.key; measure(m.key); }
+    else if (m.type === 'fxPreview') window.dispatchEvent(new CustomEvent('uiFxPreview', { detail: m.key }));   // 「▶ 預覽效果」：交給那個 UI 自己的程式播一次（例如 js/mission-hud.js）
     else if (m.type === 'setup') setup(m.mode);
     else if (m.type === 'ping' && document.readyState !== 'loading') post({ type: 'ready' });   // 編輯器在問「好了沒」：程式都載完就回答（不用等圖片下載完）
   });

@@ -88,7 +88,6 @@ function showCampPlanConfirmation(action, trigger) {
   const text = {
     abort: ['中止本次作戰？', '本次戰場進度將放棄，並撤退回應變中心。'],
     preserve: ['保留進度並撤退？', '保存目前戰場並返回應變中心，下次進入會接續作戰。'],
-    restart: ['重新開始本次作戰？', '本次戰場將重設，並立即重新部署。'],
   }[action];
   if (!text) return;
   campPlanPending = action; campPlanConfirmFocus = trigger;
@@ -111,11 +110,9 @@ function closeCampPlanDialog() {
 // 直接寫在這裡、不讀外部 svg 檔：雙擊 html 開遊戲（file://）時，CSS 遮罩讀不到本機圖檔
 const PLAN_ICON = (() => {
   const svg = (id, body) => '<svg class="plan-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="planIcon-' + id + '">' + body + '</mask></defs><rect width="24" height="24" fill="currentColor" mask="url(#planIcon-' + id + ')"/></svg>';
-  const arrow = 'd="M10.2 12H18.6M15.6 7.9L19.8 12L15.6 16.1" fill="none" stroke-linecap="round" stroke-linejoin="round"';
   return {
-    abort: svg('abort', '<rect x="3" y="2.5" width="11.5" height="19" rx="2.4" fill="#fff"/><circle cx="6.6" cy="12" r="1.25" fill="#000"/><path ' + arrow + ' stroke="#000" stroke-width="7"/><path ' + arrow + ' stroke="#fff" stroke-width="3.2"/>'),   // 門＋往外走的箭頭
+    abort: svg('abort', '<path d="M16.6 5.6A7.6 7.6 0 1 1 7.4 5.9" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M10.4 3.6L8.7 8.7L5.1 3.9Z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>'),   // 繞一圈的箭頭（原本「重新開始」的圖示，2026-12-16 改給中止並撤退用）
     preserve: svg('preserve', '<path d="M7 2.6H17A1.9 1.9 0 0 1 18.9 4.5V20.6L12 16.2L5.1 20.6V4.5A1.9 1.9 0 0 1 7 2.6Z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/><path d="M8.6 9.4L11.1 11.9L15.6 7.3" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'),   // 書籤＋打勾（進度存好了）
-    restart: svg('restart', '<path d="M16.6 5.6A7.6 7.6 0 1 1 7.4 5.9" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M10.4 3.6L8.7 8.7L5.1 3.9Z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>'),   // 繞一圈的箭頭
   };
 })();
 const planIcon = name => PLAN_ICON[name];
@@ -126,7 +123,8 @@ function openCampPlanDialog() {
   if (typeof firstHintDone === 'function') firstHintDone('tent');   // 帳篷的首次提示不再飄（js/first-hints.js）
   if (!campPlanDialog) {
     campPlanDialog = document.createElement('div'); campPlanDialog.id = 'campPlanDialog'; campPlanDialog.className = 'hidden';
-    campPlanDialog.innerHTML = '<section class="camp-plan-card" role="dialog" aria-modal="true" aria-labelledby="campPlanTitle"><header><div><h2 id="campPlanTitle">作戰計畫</h2></div><button type="button" data-plan-close aria-label="關閉">×</button></header><div class="camp-plan-options"><button type="button" data-plan="abort"><i>01</i>' + planIcon('abort') + '<span><b>中止並撤退</b><small>返回應變中心，不保留戰場進度。</small></span></button><button type="button" data-plan="preserve"><i>02</i>' + planIcon('preserve') + '<span><b>保留進度並撤退</b><small>返回應變中心，下次接續作戰。</small></span></button><button type="button" data-plan="restart"><i>03</i>' + planIcon('restart') + '<span><b>重新開始</b><small>重設戰場，立即重新部署。</small></span></button></div><footer><button type="button" data-plan-close>繼續作戰</button><span>Esc 關閉</span></footer></section>';
+    // 作戰計畫只有兩個選項：中止並撤退、保留進度並撤退（2026-12-16 nakedwind：拿掉「重新開始」）
+    campPlanDialog.innerHTML = '<section class="camp-plan-card" role="dialog" aria-modal="true" aria-labelledby="campPlanTitle"><header><div><h2 id="campPlanTitle">作戰計畫</h2></div><button type="button" data-plan-close aria-label="關閉">×</button></header><div class="camp-plan-options"><button type="button" data-plan="abort"><i>01</i>' + planIcon('abort') + '<span><b>中止並撤退</b><small>返回應變中心，不保留戰場進度。</small></span></button><button type="button" data-plan="preserve"><i>02</i>' + planIcon('preserve') + '<span><b>保留進度並撤退</b><small>返回應變中心，下次接續作戰。</small></span></button></div><footer><button type="button" data-plan-close>繼續作戰</button><span>Esc 關閉</span></footer></section>';
     document.getElementById('wrap').appendChild(campPlanDialog);
     campPlanDialog.addEventListener('click', e => {
       if (campPlanPending) {

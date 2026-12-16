@@ -243,15 +243,14 @@ function restoreSlotScene() {
   } catch (error) { warnRestoreFailed('存檔欄位', error.message, error); systemNotice('存檔當下的現場無法還原，改從地圖起點開始', true); return false; }
 }
 function executeCampPlan(action) {
-  if (!['abort', 'preserve', 'restart'].includes(action)) return false;
-  if (action !== 'restart' && mapIndexOf(MISSION_BASE.map) < 0) { systemNotice('找不到應變中心地圖', true); return; }
+  if (!['abort', 'preserve'].includes(action)) return false;   // 帳篷作戰計畫的兩個選項（js/camp-interactions.js）
+  if (mapIndexOf(MISSION_BASE.map) < 0) { systemNotice('找不到應變中心地圖', true); return; }
   if (mapTransitioning) return;
   try {
     if (action === 'preserve') suspendCombatProgress(); else redeployCombat(MAP.id);
   } catch (_) { systemNotice('無法儲存作戰進度，請確認儲存空間後重試', true); return; }
   closeGroundMenu(); saveGame();
-  if (action === 'restart') { keepBattleMoney(); begin(false); updateCamera(); }
-  else returnToBase();
+  returnToBase();
   return true;
 }
 
