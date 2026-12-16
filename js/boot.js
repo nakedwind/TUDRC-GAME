@@ -29,5 +29,9 @@ if (PREVIEW) {                 // 從地圖編輯器來的預覽：直接進場�
 document.getElementById('overlay').classList.remove('booting');
 requestAnimationFrame(loop);
 
+// 戰鬥中定時把剩下的經費存回錢包，關掉或重新整理網頁前再存一次（js/progression.js）
+setInterval(syncSortieMoney, 5000);
+addEventListener('pagehide', syncSortieMoney);
+
 // 新手區開場的黑幕（js/tutorial.js）：要在上面換到上次玩到的地圖之後才判斷得出「是不是在新手區」，所以放在開機之後
 if (typeof tutOpeningCover === 'function') tutOpeningCover();

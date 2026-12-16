@@ -36,6 +36,15 @@ function walletSet(n) {
   wallet = Math.max(0, Math.floor(Number(n) || 0));
   try { localStorage.setItem(WALLET_KEY, String(wallet)); } catch (_) {}
 }
+// 戰鬥中：把剩下的作戰經費先存回錢包（js/boot.js 每 5 秒叫一次，關網頁前再叫一次）。
+// 不然打到一半關掉網頁，再按「繼續」會拿到出勤前的舊金額：花掉的錢退回來，第一次進場給的作戰經費卻不見了。
+function syncSortieMoney() {
+  if (window.TEST_MODE || window.STORY_MODE || window.STORY_PREVIEW || PREVIEW || MONSTER_PREVIEW_ID || practiceOn()) return;   // 測試、預覽、看回憶、訓練室：錢是假的，不存
+  const g = pausedBattle ? pausedBattle.G : MAP_SAFE ? null : G;   // 走進時間暫停的房間時，存暫停中那場戰鬥的錢
+  if (!g || g.moneySettled || g.phase === 'ready') return;   // 已經結算過、或還沒開始作戰：不存
+  const left = Math.max(0, Math.floor(g.money || 0));
+  if (left !== walletGet()) walletSet(left);
+}
 // 離開戰鬥地圖時（換地圖之前呼叫）：剩下的作戰經費帶回錢包
 function settleSortieMoney() {
   if (typeof G === 'undefined' || !G || MAP_SAFE || G.moneySettled || window.TEST_MODE) return;
