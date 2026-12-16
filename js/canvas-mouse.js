@@ -59,12 +59,6 @@ cv.addEventListener('mousemove', e => { aimClient = { x: e.clientX, y: e.clientY
 cv.addEventListener('mousedown', e => {
   if (e.button !== 0) return;
   aimClient = { x: e.clientX, y: e.clientY };
-  if (e.ctrlKey && MAP_GUN && G?.running && !G.over && !dialogueState && !elevatorMenuOpen && !supplyShopOpen && !backpackOpen && !settingsOpen) {
-    e.preventDefault();
-    closeGroundMenu(); closeSentryMenu();
-    aimHeld = true; shotQueuedAt = performance.now();
-    return;
-  }
   aimHeld = handleMapClick(e, true);   // 回傳 true（點空地）才開始射擊；開了選單/放建築則不射
   if (aimHeld) shotQueuedAt = performance.now();   // 連點：每按一下至少開一槍（js/player-attack.js 的 updatePlayerAttack）
 });

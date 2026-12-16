@@ -57,7 +57,6 @@ const CONTROLS_DOC = {
       note: 'js/tab-key.js 最先擋掉瀏覽器原本的「Tab 切換焦點」' },
     { id: 'tpadMap', keys: ['M'], does: '打開／關上 T-Pad 的地圖', file: 'js/tpad-map.js',
       when: '有小地圖的時候（戰鬥區帶著記錄器，或基地）' },
-    { id: 'gift', keys: ['G'], does: '對話中送禮（打開禮物選單）', file: 'js/gifts.js', when: '對話框有「送禮」按鈕時' },
   ],
 
   // ---- Esc：關掉視窗、打開設定 ----
@@ -114,7 +113,6 @@ const CONTROLS_DOC = {
   // ---- 滑鼠（戰場）----
   mouse: [
     { id: 'shoot', keys: ['左鍵'], does: '點空地＝開槍（按住連射、朝游標方向）；放建築、確認選單', file: 'js/canvas-mouse.js' },
-    { id: 'aim', keys: ['Ctrl＋左鍵'], does: '原地瞄準開槍（不開選單、不放建築）', file: 'js/canvas-mouse.js' },
     { id: 'switchAmmo', keys: ['滾輪'], does: '換子彈（一般子彈、照明彈、燃燒彈、麻醉彈、漆彈…）', file: 'js/flare.js' },
     { id: 'groundMenu', keys: ['右鍵（點一下）'], does: '點地面＝召喚選單；放建築中＝取消', file: 'js/canvas-mouse.js、js/ground-menu.js',
       note: '跟下面的「右鍵按住」是同一顆鍵，靠按多久分辨（memo 第九節「問題三」，要跟 nakedwind 討論）' },
