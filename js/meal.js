@@ -493,14 +493,22 @@ function renderMealBuffButton() {
   if (!mealBuff) closeMealBuffPanel();
   else if (document.getElementById('mealBuffPanel')) fillMealBuffPanel();
 }
-// 這餐吃了什麼、各加多少、合計（BUFF 小框、飯後加成卡共用）
+// 菜的小圖：跟牆上的餐廳菜單用同一份裁切位置（MEAL_MENU.crops），只看到食物、置中，不會看到鐵盤邊；size＝邊長（像素）
+function mealDishIcon(d, size) {
+  const ids = Object.keys(MEAL_MENU.crops).filter(id => MEAL_DISHES[id].some(m => m.name === d.name));   // 同名的菜（白飯、三色豆）不只一台有：優先用當時打飯的那一台
+  const id = ids.find(i => (mapTileById(i) || {}).file === d.file) || ids[0]; if (!id) return '';
+  const crop = MEAL_MENU.crops[id][MEAL_DISHES[id].findIndex(m => m.name === d.name)], k = size / MEAL_MENU.crop, soup = crop === MEAL_SOUP_ART;
+  const file = soup ? MEAL_SOUP_ART : (mapTileById(id) || {}).file; if (!file) return '';
+  const art = soup ? 'center / contain' : (-crop[0] * k) + 'px ' + (-crop[1] * k) + 'px / ' + MEAL.panImg[0] * k + 'px ' + MEAL.panImg[1] * k + 'px';
+  return '<i class="mbp-thumb" style="width:' + size + 'px;height:' + size + 'px;background:url(\'' + encodeURI(file) + '\') ' + art + ' no-repeat"></i>';
+}
+const mealEffText = (eff, k) => '<span style="color:' + MEAL_EFF[k].color + '">' + MEAL_EFF[k].name + ' +' + Math.round(eff[k] * 100) + '%</span>';
+const mealEffHtml = eff => Object.keys(eff).map(k => mealEffText(eff, k)).join('');
+// 這餐吃了什麼、各加多少、合計（BUFF 小框）
 function mealBuffHtml() {
-  const pct = v => '+' + Math.round(v * 100) + '%';
-  const effHtml = eff => Object.keys(eff).map(k => '<span style="color:' + MEAL_EFF[k].color + '">' + MEAL_EFF[k].name + ' ' + pct(eff[k]) + '</span>').join('');
-  const thumb = d => { const [x, y, w, h] = d.rect || [0, 0, 0, 0]; return '<i class="mbp-thumb" style="background-image:url(\'' + encodeURI(d.file) + '\');background-position:-' + x + 'px -' + y + 'px;width:' + w + 'px;height:' + h + 'px"></i>'; };   // 菜的小圖：打飯台圖上那一盤
   return '<header><b>' + MEAL_UP_ICON + '飯後加成</b><small>' + (mealBuff.active ? '出勤中・回到基地就結束' : '有效到下一次出勤結束') + '</small></header>' +
-    '<ul>' + mealBuff.dishes.map(d => '<li>' + thumb(d) + '<b>' + d.name + '</b><em>' + effHtml(d.eff) + '</em></li>').join('') + '</ul>' +
-    '<footer><span>合計</span><em>' + effHtml(mealBuffTotal()) + '</em></footer>';
+    '<ul>' + mealBuff.dishes.map(d => '<li>' + mealDishIcon(d, 22) + '<b>' + d.name + '</b><em>' + mealEffHtml(d.eff) + '</em></li>').join('') + '</ul>' +
+    '<footer><span>合計</span><em>' + mealEffHtml(mealBuffTotal()) + '</em></footer>';
 }
 function fillMealBuffPanel() {
   const box = document.getElementById('mealBuffPanel'); if (!box || !mealBuff) return;
@@ -514,15 +522,13 @@ const MEAL_BUFF_POPUP = {
 let mealBuffPopupTimer = 0;
 function showMealBuffPopup() {
   if (!mealBuff || typeof itemIntro !== 'function') return;
-  const pct = v => '+' + Math.round(v * 100) + '%';
-  const effHtml = eff => Object.keys(eff).map(k => '<span style="color:' + MEAL_EFF[k].color + '">' + MEAL_EFF[k].name + ' ' + pct(eff[k]) + '</span>').join('');
-  const thumb = d => { const [x, y, w, h] = d.rect || [0, 0, 0, 0]; return d.file ? '<i class="mbp-thumb" style="background-image:url(\'' + encodeURI(d.file) + '\');background-position:-' + x + 'px -' + y + 'px;width:' + w + 'px;height:' + h + 'px"></i>' : ''; };
+  const total = mealBuffTotal(), kinds = Object.keys(MEAL_EFF).filter(k => total[k]);   // 每種加成固定一欄，每道菜和合計上下對齊
+  const row = (name, eff, cls = '') => '<div class="' + cls + '"><b>' + name + '</b>' + kinds.map(k => eff[k] ? mealEffText(eff, k) : '<span></span>').join('') + '</div>';
   itemIntro({ key: 'meal-buff', always: true, headline: '飯後加成', sound: 'noticePopup', okLabel: '確定',
-    imageHtml: '<span class="meal-pop-dishes">' + mealBuff.dishes.map(thumb).join('') + '</span>',   // 圖：這一餐的菜（打飯台圖上那幾盤）
-    name: '吃飽了！獲得飯後加成',
+    imageHtml: '<span class="meal-pop-dishes">' + mealBuff.dishes.map(d => mealDishIcon(d, MEAL_MENU.icon)).join('') + '</span>',   // 圖：這一餐的菜（打飯台圖上那幾盤）
+    name: '吃飽了！獲得飯後加成！',
     desc: MEAL_BUFF_POPUP.desc,
-    extraHtml: '<div class="meal-pop-list">' + mealBuff.dishes.map(d => '<div><b>' + d.name + '</b><em>' + effHtml(d.eff) + '</em></div>').join('') +
-      '<div class="meal-pop-total"><b>合計</b><em>' + effHtml(mealBuffTotal()) + '</em></div></div>' });
+    extraHtml: '<div class="meal-pop-list" style="--kinds:' + kinds.length + '">' + mealBuff.dishes.map(d => row(d.name, d.eff)).join('') + row('合計', total, 'meal-pop-total') + '</div>' });
 }
 function toggleMealBuffPanel() {
   if (document.getElementById('mealBuffPanel')) { closeMealBuffPanel(); return; }
