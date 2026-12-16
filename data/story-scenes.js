@@ -166,8 +166,8 @@ const STORY_SCENES = {
         "wait": 0.3,
         "textSize": 23
       },
-      { "speaker": "耶魯的母親", "text": "我的寶貝兒子……當初就不該讓你從軍……\n嗚嗚嗚……", "shout": { "mother": true }, "wait": 0.3, "textSize": 17 },
-      { "speaker": "耶魯的父親", "text": "他跟我們約好下次放假……要帶我們去海邊玩水的……", "shout": { "father": true }, "wait": 0.3, "textSize": 17 },
+      { "speaker": "耶魯的母親", "text": "我的寶貝兒子……當初就不該讓你從軍……\n嗚嗚嗚……", "wait": 0.3, "textSize": 17, "tremble": { "red": true } },
+      { "speaker": "耶魯的父親", "text": "他跟我們約好下次放假……要帶我們去海邊玩水的……", "wait": 0.3, "textSize": 17, "tremble": { "red": true } },
       {
         "speaker": "",
         "text": "溫特沒有做任何辯解。\n他站在原地，替雷德擔下了這個無處安放的悲痛。他知道現在說什麼也對情況無濟於事，已然逝去的生命是不會再回來的。身後的雷德緊緊抱著紙箱，低著頭，一語不發。",
@@ -4441,7 +4441,6 @@ const STORY_SCENES = {
       { "speaker": "溫特", "text": "（……不顧他人意願，用力量讓對方閉嘴。）", "wait": 1 },
       { "speaker": "溫特", "text": "（我跟那些傢伙……有什麼不一樣。）", "wait": 1 },
       { "speaker": "", "text": "蒼白的雙手正緊緊抓著辦公椅的扶手，指尖泛白、微微顫抖。", "wait": 1, "tremble": { "winter": true } },
-      { "speaker": "", "text": "", "wait": 0.4, "auto": 1.6, "caption": ["", "深夜 11:50"] },
       { "speaker": "", "text": "", "wait": 0.4, "auto": 1.6, "caption": ["", "凌晨 0:30"] },
       { "speaker": "", "text": "叩、叩。", "wait": 0.6, "sfx": "doorKnock", "tremble": { "winter": false } },
       { "speaker": "雷德", "text": "部隊長～你在嗎？\n你還好嗎？我很擔心你！", "wait": 0.8 },
@@ -4464,7 +4463,7 @@ const STORY_SCENES = {
     "portraits": { "溫特": "winter_A", "雷德": "red_A" },
     "actors": [
       { "id": "winter", "sprite": "winter_A", "name": "溫特", "at": [37.2, 34.2], "dir": "left", "speed": 55 },
-      { "id": "red", "sprite": "red_A", "name": "雷德", "at": [35.4, 36.4], "dir": "right", "speed": 60, "hidden": true }
+      { "id": "red", "sprite": "red_A", "name": "雷德", "at": [35.4, 36.4], "dir": "right", "speed": 60, "hidden": true, "equip": { "head": "acc-mvmpnysg" } }
     ],
     "beats": [
       {
@@ -4507,7 +4506,7 @@ const STORY_SCENES = {
       { "speaker": "溫特", "text": "……你的臉。", "wait": 0.6, "holdAt": { "red": [36.2, 34.3] }, "face": { "red": "right", "winter": "left" } },
       { "speaker": "溫特", "text": "還痛嗎？", "wait": 0.6 },
       { "speaker": "雷德", "text": "這個？我早就好啦！你看！", "wait": 0.3, "hop": { "red": true }, "emote": { "red": "flower" } },
-      { "speaker": "", "text": "雷德在原地轉了一圈。", "wait": 0.4, "face": { "red": "front" } },
+      { "speaker": "", "text": "雷德在原地轉了一圈。", "wait": 0.4, "face": { "red": "left" } },
       { "speaker": "雷德", "text": "倒是部隊長，你還好嗎？\n手有沒有受傷？", "wait": 0.3, "face": { "red": "right" } },
       { "speaker": "溫特", "text": "……被打的人是你吧。", "wait": 0.6 },
       { "speaker": "溫特", "text": "......", "wait": 0.3 },
@@ -4532,7 +4531,7 @@ const STORY_SCENES = {
         "speaker": "",
         "text": "溫特走到雷德面前。",
         "wait": 0.4,
-        "move": { "winter": [36.7, 32.5] },
+        "move": { "winter": [37.4, 32.4] },
         "holdAt": { "winter": [37.05, 34.3] },
         "face": { "red": "right", "winter": "left" }
       },
@@ -4541,7 +4540,7 @@ const STORY_SCENES = {
         "speaker": "",
         "text": "溫特往雷德臉上打了一個響亮的巴掌。",
         "wait": 0.4,
-        "move": { "winter": [37.8, 32.5] },
+        "move": { "winter": [38.1, 32.4] },
         "backstep": { "winter": true },
         "tremble": { "red": false }
       },
@@ -4563,27 +4562,28 @@ const STORY_SCENES = {
         "auto": 2.6,
         "camera": "辦公室",
         "sit": { "red": [35, 27] },
-        "move": { "winter": [36.8, 29.4], "red": [35.4, 29.5] },
+        "move": { "winter": [36.7, 29.3], "red": [35.4, 29.5] },
         "carry": { "red": false, "winter": false },
-        "sitFrom": { "red": "warp" }
+        "sitFrom": { "red": "warp" },
+        "face": { "winter": "back" }
       },
       {
         "speaker": "",
         "text": "溫特替雷德疏導。\n就像是靜謐的夜光，慢慢包住了雷德。",
         "wait": 1.2,
         "camera": "沙發",
-        "face": { "winter": "left" },
+        "face": { "winter": "back" },
         "heal": { "from": "winter", "to": "red" },
         "sfx": "soothe"
       },
-      { "speaker": "溫特", "text": "……你之後如果累了，就到我辦公室。", "wait": 0.6, "face": { "winter": "front" } },
+      { "speaker": "溫特", "text": "……你之後如果累了，就到我辦公室。", "wait": 0.6 },
       { "speaker": "溫特", "text": "我的能力作用範圍很廣，\n哨兵光是和我待在同個空間，就會獲得舒緩。", "wait": 0.6 },
       { "speaker": "溫特", "text": "前提是你安安靜靜，不打擾我辦公的話。", "wait": 0.4 },
       { "speaker": "雷德", "text": "真的嗎？謝謝部隊長！你人真的好好！", "wait": 0.6, "emote": { "red": "flower" }, "heal": false, "sfx": "sootheEnd" },
       { "speaker": "", "text": "", "wait": 0.4, "auto": 1.2, "screen": "black", "screenFade": 1, "emote": { "red": "" } },
       {
         "speaker": "",
-        "text": "沒過多久，雷德就抱著空杯子，在沙發上睡著了。",
+        "text": "沒過多久，雷德就在沙發上睡著了。",
         "wait": 0.8,
         "screen": "clear",
         "screenFade": 1.2,
