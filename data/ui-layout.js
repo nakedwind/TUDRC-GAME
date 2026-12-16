@@ -7,9 +7,6 @@ const UI_LAYOUT = {
   "items": {
     "mission": {
       "scale": 1.1
-    },
-    "questCard": {
-      "opacity": 0.1
     }
   },
   "free": {
