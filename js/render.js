@@ -1227,15 +1227,15 @@ function draw() {
   if (typeof drawMothClouds === 'function') drawMothClouds(ctx);
   // 記下來的人面蝶，等一下「底下透出的地圖」蓋上來後要在空格那一塊再畫一次（js/under-map.js 的 redrawOverUnderMap），不然會被底圖切掉
   // 人面蝶后飛向鏡頭時淡出（e.mbFade，js/moth-boss.js）：用 filter 讓整隻（影子、身體、核心、手）一起變透明
-  // 溫特被人面蝶后抓在手上時（mothHoldsPlayer）：這裡和黑幕後面都不畫，最後才整隻畫在最上層（下面的 heldMoths）
+  // 溫特被人面蝶后抓在手上、剛被牠丟下來時（mothOnTop）：這裡和黑幕後面都不畫，最後才整隻畫在最上層（下面的 heldMoths）
   const mothItem = e => ({ who: e, draw: () => {
-    const fade = e.mbFade != null && e.mbFade < 1, prevFilter = ctx.filter;
-    if (fade) ctx.filter = 'opacity(' + Math.round(e.mbFade * 100) + '%)';
+    const a = Math.min(e.mbFade ?? 1, mothOnTop(e) ? mothTopAlpha(e) : 1), fade = a < 1, prevFilter = ctx.filter;
+    if (fade) ctx.filter = 'opacity(' + Math.round(a * 100) + '%)';
     if (e.frenzy && typeof drawFrenzyAura === 'function') drawFrenzyAura(ctx, e); drawEnemy(e);
     if (fade) ctx.filter = prevFilter;
   } });
-  const heldMoths = G.enemies.filter(mothHoldsPlayer).map(mothItem);
-  const mothItems = G.enemies.filter(e => e.behavior === 'moth' && !mothHoldsPlayer(e) && (enemyVisible(e) || (e.mb && e.mb.intro)) && !(e.mbFade <= 0)).map(mothItem);
+  const heldMoths = G.enemies.filter(e => mothOnTop(e) && !(e.mbFade <= 0)).map(mothItem);
+  const mothItems = G.enemies.filter(e => e.behavior === 'moth' && !mothOnTop(e) && (enemyVisible(e) || (e.mb && e.mb.intro)) && !(e.mbFade <= 0)).map(mothItem);
   for (const it of mothItems) it.draw();
   // 互動提示（靠近且還沒坐下時）：顯示什麼、誰優先，看 js/interact.js 的互動清單
   // 在黑幕之後才畫（下面 drawInteractionPrompts()），暗處的門、物件提示才不會被黑幕蓋住
@@ -1334,8 +1334,8 @@ function draw() {
   if (typeof drawFirstHints === 'function') drawFirstHints(ctx);   // 首次遊玩：諾亞、置物櫃、衣櫃、防具箱頭上飄名字（js/first-hints.js）
   flushTowerBubbles();   // 所有角色的對話泡泡（隊員頭上有「急救／疏導」選項時排到選項上面）
   if (typeof drawNpcChatMarks === 'function') drawNpcChatMarks(ctx);   // 有人在閒聊、等溫特來聽：中間的「● ● ●」（js/npc-chats.js）
-  for (const it of heldMoths) it.draw();   // 抓著溫特的人面蝶后：不管亮暗，永遠在牆、黑幕、別人的泡泡上面（js/moth-boss.js）
-  drawTextEffects();            // 「這裡不能放置建築」之類的提示字：畫在黑幕上面
+  const mothTop = heldMoths.length > 0 || mothPlayerAloft();   // 溫特被人面蝶后抓走到落地：蝶后和溫特最後才畫（下面），提示字再疊在他們上面
+  if (!mothTop) drawTextEffects();            // 「這裡不能放置建築」之類的提示字：畫在黑幕上面
   if (typeof drawSmilers === 'function') drawSmilers(ctx);
   if (typeof drawDetector === 'function') drawDetector(ctx);   // 異質探測器：黑暗中的礦物、核心微微發光（js/equipment.js）   // Smiler 的眼睛和笑臉（黑暗中才看得到，js/smiler.js）
   drawSensedEnemies();   // 堤諾的「感知」：黑暗中的怪物只對玩家顯示輪廓（畫在黑幕之上）
@@ -1347,6 +1347,11 @@ function draw() {
   if (typeof drawMothOverlay === 'function') drawMothOverlay(ctx);   // 人面蝶：暗處的鱗粉光、翅膀預告光、吸入量表、中毒／混亂記號、溫特睡著（js/human-face-butterfly.js）
   if (typeof drawPaintMarks === 'function') drawPaintMarks(ctx);   // 漆彈標記的怪物：螢光漆、準心（黑暗中也看得到）
   if (typeof drawRadioMarks === 'function') drawRadioMarks(ctx);   // 異質探測器：標記溫特附近黑暗中的怪物（js/equipment.js）
+  if (mothTop) {   // 抓著溫特的人面蝶后、被丟下來的溫特：不管亮暗，永遠在牆、黑幕、泡泡、鱗粉光和其他東西上面（js/moth-boss.js）
+    for (const it of heldMoths) it.draw();
+    drawVineOverlay(ctx, true);
+    drawTextEffects();
+  }
   drawHitMarker();       // 溫特開槍打中時，準星（游標）旁閃一下 ✕
   // 選好建築並移到地圖上時，在預覽圖上方提示快捷鍵：［R］旋轉、［ESC］取消（取消後就切回槍）。
   if (hoverCell && G.running && G.selType && G.selType.startsWith('build:')) {
@@ -1693,7 +1698,7 @@ function drawWorldEffects() {
       ctx.beginPath(); ctx.arc(f.x + wob, f.y, rad, 0, Math.PI * 2); ctx.fill();
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     } else if (f.ring) {                                   // 命中衝擊環：快速擴張＋淡出
-      const p = Math.max(0, f.life / f.life0), rr = f.r + (f.r2 - f.r) * (1 - p);
+      const p = Math.min(1, Math.max(0, f.life / f.life0)), rr = f.r + (f.r2 - f.r) * (1 - p);
       ctx.globalAlpha = p * 0.9; ctx.strokeStyle = f.color; ctx.lineWidth = 1.5 + p * 2.5;
       ctx.beginPath(); ctx.arc(f.x, f.y, rr, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
     } else if (f.dmg) {                             // 彈出傷害數字：先放大一下再定住、上飄淡出

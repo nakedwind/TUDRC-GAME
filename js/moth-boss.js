@@ -108,8 +108,8 @@ const MOTH_BOSS = applyBossSettings('MOTH_BOSS', {
   // mateDropMin／mateDropMax＝隊員掉在離被抓的地方幾格遠（地圖編輯器有放「🦋 BOSS 丟人落點」時不用，B56 有放）、
   // breakDmg＝抓著人時被打掉多少血（最大血量的幾成）就鬆手、
   // struggleAngle＝溫特被抓在手上時左右掙扎的角度（度，以手抓的地方為支點、腳左右甩；跟著蝶后拍翅膀的圖換格，在左右兩個姿勢之間切換）、struggleShake＝掙扎時身體往左右偏幾像素、
-  // clearDark＝溫特被抓走時黑幕變淡幾成（.8＝只剩兩成黑，飛過沒有燈的地方也看得到地圖）、clearIn／clearOut＝變淡、落地後恢復各要幾秒
-  grab: { every: [10, 14], first: 4, range: 10, warn: .8, dive: 1.6, diveSpeedMul: 4, diveLift: 40, reach: .8, circle: 3, carryLift: 260, circleR: 2.5, circleSpeed: .9, carrySpeedMul: 1.2, playerCircleMul: 2, eightW: 640, eightH: 160, eightLoops: 1, eightTime: 7, eightEase: .12, eightJoin: .8, mateAway: 3, mateDropMin: 2, mateDropMax: 5, breakDmg: .05, struggleAngle: 8, struggleShake: 2, clearDark: .8, clearIn: .4, clearOut: 1 },
+  // clearDark＝溫特被抓走時黑幕變淡幾成（1＝完全沒有黑幕，飛過沒有燈的地方也看得到地圖，亮度不會忽明忽暗；.8＝剩兩成黑）、clearIn／clearOut＝變淡、落地後恢復各要幾秒
+  grab: { every: [10, 14], first: 4, range: 10, warn: .8, dive: 1.6, diveSpeedMul: 4, diveLift: 40, reach: .8, circle: 3, carryLift: 260, circleR: 2.5, circleSpeed: .9, carrySpeedMul: 1.2, playerCircleMul: 2, eightW: 640, eightH: 160, eightLoops: 1, eightTime: 7, eightEase: .12, eightJoin: .8, mateAway: 3, mateDropMin: 2, mateDropMax: 5, breakDmg: .05, struggleAngle: 8, struggleShake: 2, clearDark: 1, clearIn: .4, clearOut: 1 },
   coreShield: .5,                // 人面蝶后活著時，核心少受幾成傷害（0.5＝只受一半）
   sound: { wake: 1.8, flap: .7 },   // 音量：尖叫、拍翅膀
 });
@@ -1017,6 +1017,7 @@ function mbRelease(e) {
   if (spot.floor) a.floor = spot.floor;   // 樓層照落點那一格設好（不會被當成在 1 樓）
   cap.phase = 'fall'; cap.t = 0; cap.fallV = 0; cap.cut = true;   // cut：從半空中掉下來（不往鏡頭靠近）
   cap.fallH0 = Math.max(1, cap.h); cap.lieSide = Math.random() < .5 ? -1 : 1;
+  if (cap.isPlayer) mb.topA = 1;   // 剛丟下溫特：繼續畫在最上層（mothOnTop）
   if (cap.isPlayer) flash('被丟下來了！', a.x, a.y - 60, '#ff8fb0', .8);
 }
 // 這裡能不能讓這個人落地：在地圖裡、不在隱藏區、跟他同一層的地面、他走得進去（不會卡在牆、建築裡）
@@ -1135,11 +1136,20 @@ function mbHeldActor(e) {
 }
 // 溫特正被這隻抓在手上：整隻（連同溫特）不管亮暗都畫在最上層（js/render.js）
 const mothHoldsPlayer = e => !!G.player && mbHeldActor(e) === G.player;
+// 要不要整隻畫在最上層：抓著溫特時；丟下溫特之後到黑幕恢復為止也是（mb.topA），不然一鬆手牠在暗處會突然整隻不見
+const mothOnTop = e => mothHoldsPlayer(e) || !!(e.mb && e.mb.topA > 0);
+// 最上層那隻現在多不透明（0～1）：溫特落地後，牠在暗處就跟著黑幕一起慢慢淡掉，在亮處照樣看得到
+const mothTopAlpha = e => mothHoldsPlayer(e) ? 1 : e.mb.topA;
 // 溫特被抓走到落地為止：黑幕慢慢變淡（G.mothClear 0～1），落地後慢慢恢復；不然飛過沒有燈的地方整個畫面是黑的
 function mothPlayerAloft() { return !!(G && G.vineCaps && G.vineCaps.some(c => c.isPlayer && c.mothCarry)); }
 function mbClearDarkStep(dt) {
   const C = MOTH_BOSS.grab, k = G.mothClear || 0;
   G.mothClear = mothPlayerAloft() ? Math.min(1, k + dt / C.clearIn) : Math.max(0, k - dt / C.clearOut);
+  for (const e of G.enemies) {
+    if (!e.mothBoss || !e.mb || !(e.mb.topA > 0) || mothPlayerAloft()) continue;   // 溫特還在空中：保持全部看得到
+    if (G.mothClear <= 0) e.mb.topA = 0;   // 黑幕恢復完：交回一般規則（亮處才看得到）
+    else e.mb.topA = Math.max(.01, Math.min(1, e.mb.topA + (enemyVisible(e) ? dt : -dt) / C.clearOut));
+  }
 }
 // 黑幕要乘的倍率（js/lighting.js 的 drawDarknessLayers）
 const mothDarkMul = () => 1 - ((G && G.mothClear) || 0) * MOTH_BOSS.grab.clearDark;

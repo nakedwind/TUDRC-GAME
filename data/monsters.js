@@ -1531,7 +1531,7 @@ const BOSS_SETTINGS_DEFAULT = {
       "breakDmg": 0.05,
       "struggleAngle": 8,
       "struggleShake": 2,
-      "clearDark": 0.8,
+      "clearDark": 1,
       "clearIn": 0.4,
       "clearOut": 1
     },

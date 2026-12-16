@@ -1046,7 +1046,7 @@ function warningLineAreas() {
 }
 const insideWarningLine = (x, y) => warningLineAreas().some(a => x >= a.x && x < a.x + a.w && y >= a.y && y < a.y + a.h);
 function frame(ts) {
-  const dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts;
+  const dt = Math.max(0, Math.min(0.05, (ts - last) / 1000 || 0)); last = ts;   // 最少 0：時間不能倒退，不然特效的壽命會變長、大小算成負數，整格畫面畫到一半就中斷
   if (StoryScene.active()) { StoryScene.tick(dt); return; }
   const frozen = hitstop > 0; if (frozen) hitstop = Math.max(0, hitstop - dt);   // 命中頓格：短暫凍結戰場
   const sdt = dt * battleTimeScale(dt);   // 哨兵暴走瞬間的慢動作（js/berserk-fx.js）
