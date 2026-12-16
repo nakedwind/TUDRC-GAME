@@ -24,6 +24,11 @@ function memoryDoorList() {
       out.push({ map: m, stamp: s, key: s.memoryKey || (memoryDoorTileOf(s) || {}).memoryKey, scene: storyChainStart(s.memoryScene) });   // 分好幾段的劇情一律從第一段算（js/memory-door-editor.js）
   return out;
 }
+// 這段回憶的記憶之門解開過沒（任何一扇播這段劇情的門解開過就算；例如雷德能不能進溫特辦公室：js/meal-invite.js 的 enterRules）
+function memoryUnlocked(scene) {
+  const opened = memoryDoorsOpened(), want = storyChainStart(scene);
+  return opened.size > 0 && memoryDoorList().some(d => d.scene === want && opened.has(d.map.id + '@' + d.stamp.c + ',' + d.stamp.r));
+}
 const memorySceneData = id => (typeof STORY_SCENES !== 'undefined' && STORY_SCENES[id]) || (typeof STORY_KAI !== 'undefined' && STORY_KAI[id]) || null;   // 舊劇情或「劇情編輯器（改）」做的（data/story-kai.js）
 function memoryEntries() {
   const opened = typeof memoryDoorsOpened === 'function' ? memoryDoorsOpened() : new Set(), doors = memoryDoorList(), list = [];
