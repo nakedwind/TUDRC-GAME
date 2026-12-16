@@ -41,7 +41,7 @@ const INTERACTIONS = [
     } },
   { id: '出入口', find: () => G.running && !G.player.sitting ? portalNearPlayer() : null,   // js/portals.js
     // at＝同地圖傳送點：不顯示地圖名稱；樓梯不顯示提示（已經有箭頭，走進去會自動上下樓）
-    prompt: n => isStairPortal(n.portal) ? null : { x: n.x, y: n.y - CELL / 2, label: n.portal.locked ? '鎖住了' : n.portal.at ? '進入' : '進入 ' + portalTargetName(n.portal) },
+    prompt: n => isStairPortal(n.portal) ? null : { ...portalPromptSpot(n), label: n.portal.locked ? '鎖住了' : n.portal.at ? '進入' : '進入 ' + portalTargetName(n.portal) },
     run: n => enterPortal(n.portal) },
   { id: '梯子', find: () => ladderNearPlayer(),   // 坐救生圈到梯子底下：收起救生圈爬上去（js/swim-ring.js）
     prompt: l => ({ x: l.x, y: l.topY - 6, label: LADDER.prompt }),
