@@ -151,6 +151,7 @@ function ensureTeamUI() {
     };
     fieldSquadHud.addEventListener('pointermove', e => { const av = e.target.closest('.field-member-avatar'); setAidHover(av ? av.dataset.type : null); });
     fieldSquadHud.addEventListener('pointerleave', () => setAidHover(null));
+    fieldSquadHud.addEventListener('mousedown', e => e.preventDefault());   // 點頭像不要把鍵盤焦點搶走
     fieldSquadHud.addEventListener('contextmenu', e => { if (e.target.closest('.field-member-avatar')) e.preventDefault(); });   // 右鍵不要跳出瀏覽器的選單
     wrap.appendChild(fieldSquadHud);
   }
@@ -201,8 +202,7 @@ function memberCondition(actor, safe) {
   if (actor.live.berserk) return { text: '暴走', cls: 'danger' };
   const taint = actor.live.taint || 0;
   if (taint > 85) return { text: '瀕臨暴走', cls: 'danger' };
-  if (taint >= 70) return { text: '危險', cls: 'danger' };
-  if (taint >= 40) return { text: '負荷上升', cls: 'warning' };
+  if (taint >= FIELD_TAINT.from) return { text: '汙染', cls: 'warning' };   // 跟左上角隊員欄的標籤同一套說法
   return { text: '正常', cls: 'ready' };
 }
 function squadMembers() {
@@ -360,17 +360,19 @@ function commandFieldMember(type, destination) {
   if (typeof sentryStatus === 'function') sentryStatus(member, destination === 'player' ? '前往部隊長身邊巡邏' : '返回基地巡邏');
   closeFieldCommandMenu();
 }
-// 嚮導頭像選單的「給急救包」「給杏仁水」：從背包給他（一次最多 CAMP_SUPPLY.ask.take 個，js/camp-supply.js 的 giveGuideFromBag）。
-// 嚮導用完跑來跟溫特要時就按這個；身上帶滿、背包沒有就不能按。基地裡不顯示
-function guideGiveButtons(member) {
-  if (MAP_SAFE || typeof giveGuideFromBag !== 'function') return '';
-  const kit = guideKit(member), asking = member.askTrip && member.askTrip.asked ? guideAskWants(member) : [];
+// 嚮導的「給3個急救包」「給3瓶杏仁水」：從背包給他（一次 CAMP_SUPPLY.ask.take 個，js/camp-supply.js 的 giveGuideFromBag）；
+// 背包不到 3 個、或他快帶滿時，按鈕就寫實際會給的數量。左上角頭像選單、點地圖上的嚮導跳出的選單（js/sentry.js 的 openSentryMenu）共用這份清單。
+// 嚮導用完跑來跟溫特要時就按這個；身上帶滿、背包沒有就不能按（off）。基地裡沒有
+function guideGiveList(member) {
+  if (MAP_SAFE || !TYPES[member.type].guide || member.hp <= 0 || member.berserk) return [];
+  const kit = guideKit(member), want = member.askTrip && member.askTrip.asked ? guideAskWants(member) : [];
   return CAMP_SUPPLY.guideItems.map(k => {
-    const bag = supplyInventory.get(k) || 0, on = kit[k] || 0, n = Math.min(bag, CAMP_SUPPLY.ask.take, CAMP_SUPPLY.carry - on);
-    return '<button type="button" class="field-command-option' + (asking.includes(k) ? ' active' : '') + '" data-guide-give="' + k + '"' + (n <= 0 ? ' disabled' : '') + '>' + (asking.includes(k) ? '❗' : '') + '給' + itemById(k).name +
-      '<small>背包 ' + bag + '・他 ' + on + '/' + CAMP_SUPPLY.carry + '</small></button>';   // ❗＝他正在跟你要
-  }).join('');
+    const item = itemById(k), asking = want.includes(k), n = Math.min(supplyInventory.get(k) || 0, CAMP_SUPPLY.ask.take, CAMP_SUPPLY.carry - (kit[k] || 0));
+    return { id: k, image: item.image, asking, off: n <= 0, text: (asking ? '❗' : '') + '給' + (n > 0 ? n : CAMP_SUPPLY.ask.take) + (k === 'almond-water' ? '瓶' : '個') + item.name };   // ❗＝他正在跟你要
+  });
 }
+const guideGiveButtons = member => guideGiveList(member).map(g =>
+  '<button type="button" class="field-command-option' + (g.asking ? ' active' : '') + '" data-guide-give="' + g.id + '"' + (g.off ? ' disabled' : '') + '><span><img src="' + g.image + '" alt="">' + g.text + '</span></button>').join('');
 function openFieldCommandMenu(type, avatar) {
   const member = G && G.towers && G.towers.find(t => t.type === type), spec = TYPES[type];
   if (!member || !spec || !fieldCommandMenu) return;
@@ -382,11 +384,9 @@ function openFieldCommandMenu(type, avatar) {
     (unavailable ? '<p>' + (member.hp <= 0 ? '目前無法行動' : '暴走中，無法接受指令') + '</p>' :
     '<button type="button" class="field-command-option" data-destination="base">返回基地巡邏</button>' +
     '<button type="button" class="field-command-option' + (escorting ? ' active' : '') + '" data-destination="escort">跟隨護衛部隊長' + (escorting ? '<small>護衛中</small>' : '') + '</button>' +
-    (spec.guide ? guideGiveButtons(member) : '') +
-    (spec.guide && !guideSPPractice() ? '<button type="button" class="field-command-option" data-guide-drink' + ((supplyInventory.get('almond-water') || 0) <= 0 || guideSP(member) >= guideSPMax(member.type) || member.soothingT > 0 || member.sleepT > 0 || member.frozenT > 0 || member.eatenBy ? ' disabled' : '') + '>喝杏仁水<small>背包 ' + (supplyInventory.get('almond-water') || 0) + ' 瓶・恢復 ' + supplyById('almond-water').restore + ' SP</small></button>' : ''));
+    guideGiveButtons(member));
   fieldCommandMenu.querySelector('.field-command-close').addEventListener('click', () => { if (typeof sfx === 'function') sfx('switch'); closeFieldCommandMenu(); });
   fieldCommandMenu.querySelectorAll('[data-destination]').forEach(button => button.addEventListener('click', () => commandFieldMember(type, button.dataset.destination)));
-  fieldCommandMenu.querySelector('[data-guide-drink]')?.addEventListener('click', () => { drinkGuideAlmond(member, true); closeFieldCommandMenu(); });
   fieldCommandMenu.querySelectorAll('[data-guide-give]').forEach(button => button.addEventListener('click', () => { giveGuideFromBag(member, button.dataset.guideGive); closeFieldCommandMenu(); }));
   fieldCommandMenu.dataset.type = type;
   const wrapRect = document.getElementById('wrap').getBoundingClientRect(), avatarRect = avatar.getBoundingClientRect();
@@ -397,19 +397,40 @@ function openFieldCommandMenu(type, avatar) {
 }
 
 const FIELD_HP_LOW = 30;   // 隊員 HP 低於這個數字：左上角頭像閃紅光
+// 把畫面上的舊元素改成新內容的樣子：只動有變的地方，不整個換掉。
+// （隊員欄每 0.3 秒更新一次，整個換掉的話，滑鼠停在頭像上的效果會一閃一閃）
+function patchElement(now, next) {
+  for (const a of [...now.attributes]) if (!next.hasAttribute(a.name)) now.removeAttribute(a.name);
+  for (const a of next.attributes) if (now.getAttribute(a.name) !== a.value) now.setAttribute(a.name, a.value);
+  patchChildren(now, next);
+}
+function patchChildren(now, next) {
+  const olds = [...now.childNodes], news = [...next.childNodes];
+  news.forEach((n, i) => {
+    const o = olds[i];
+    if (!o) now.appendChild(n);
+    else if (o.nodeName !== n.nodeName || (n.dataset && o.dataset.type !== n.dataset.type)) o.replaceWith(n);   // 種類不同、換了隊員：才整個換
+    else if (n.nodeType === Node.TEXT_NODE) { if (o.data !== n.data) o.data = n.data; }
+    else patchElement(o, n);
+  });
+  olds.slice(news.length).forEach(o => o.remove());
+}
+// 哨兵的汙染（精神負荷）看起來多危險：條的顏色從紅慢慢變紫紅（from → full），from 以上頭像開始慢慢閃紅、越滿越紅
+const FIELD_TAINT = { from: 50, full: 90, red: 356, purple: 316, glowMin: .15, glowMax: .65, slow: 1.8 };   // red、purple＝色相；glow＝閃紅最濃時的濃度；slow＝閃一次幾秒
 function renderFieldSquadHud() {
   if (!fieldSquadHud) return;
   const safe = (typeof MAP_SAFE !== 'undefined') && MAP_SAFE;
   if (safe) { fieldSquadHud.classList.add('hidden'); return; }
   const members = (typeof G !== 'undefined' && G && Array.isArray(G.towers)) ? G.towers : [];
-  // 收合鈕和名單外框只建一次（每 0.3 秒只更新名單內容），收起／展開的動畫才不會被重畫打斷
+  // 收合鈕和名單外框只建一次（每 0.3 秒只更新名單內容），收起／展開的動畫才不會被打斷
   let list = fieldSquadHud.querySelector('.field-squad-list');
   if (!list) {
     fieldSquadHud.innerHTML = '<button class="hud-collapse" type="button"></button><div class="field-squad-fold"><div class="field-squad-list"></div></div>';
     list = fieldSquadHud.querySelector('.field-squad-list');
     applySquadCollapse();
   }
-  list.innerHTML = ''.concat(
+  const next = document.createElement('div');
+  next.innerHTML = ''.concat(
     (members.length ? members.map(member => {
       const spec = TYPES[member.type]; if (!spec) return '';
       const hp = Math.max(0, Math.round(member.hp || 0));
@@ -418,35 +439,33 @@ function renderFieldSquadHud() {
       const taint = Math.max(0, Math.min(100, Math.round(member.taint || 0)));
       const sp = spec.guide ? Math.floor(guideSP(member)) : 0;
       const lowSP = spec.guide && sp < SANITY.swayBelow;
-      const loadWidth = spec.guide ? sp / guideSPMax(member.type) * 100 : taint;
       const sootheAction = '';   // 正式遊戲停用隊友欄的手動疏導按鈕（靠近哨兵仍可疏導）
-      const stateLabel = hp <= 0 ? ''   // 倒下時不顯示汙染標籤，改由下方的「重傷」橫條說明
-        : member.berserk
-        ? '<em class="taint-tag berserk">暴走</em>'
-        : (lowSP ? '<em class="taint-tag">頭暈</em>' : !spec.guide && taint > 85 ? '<em class="taint-tag danger">瀕臨暴走</em>' : '');
-      const hasUlt = ((typeof ULTIMATES !== 'undefined') && ULTIMATES[member.type]) || spec.aura;   // 有大招（嚮導＝疏導）才顯示冷卻條
-      const cdRemain = hasUlt ? ultCooldownRemain(member) : 0;
-      const barStyle = '';   // 冷卻條顏色：哨兵、嚮導都用白色（css/style.css 的 .field-cd-bar）
-      const cdRing = hasUlt
-        ? '<span class="field-cd-bar" data-type="' + member.type + '"' + (cdRemain > .001 ? '' : ' hidden') + '><i style="' + barStyle + 'width:' + (cdRemain * 100).toFixed(1) + '%"></i></span>'
-        : '';
-      const taintCls = hp <= 0 ? '' : member.berserk ? ' berserk' : (!spec.guide && taint > 85 ? ' danger' : '');   // 整個隊員框閃紅／紅色濾鏡
+      // 哨兵的汙染標籤：寫在血條下面（倒下時不顯示，改由「重傷」橫條說明）
+      const taintTag = hp <= 0 ? '' : member.berserk ? '<em class="taint-tag berserk">暴走</em>' : !spec.guide && taint > 85 ? '<em class="taint-tag danger">瀕臨暴走</em>'
+        : !spec.guide && taint >= FIELD_TAINT.from ? '<em class="taint-tag mild">汙染</em>' : '';
+      const taintK = member.berserk ? 1 : Math.max(0, Math.min(1, (taint - FIELD_TAINT.from) / (FIELD_TAINT.full - FIELD_TAINT.from)));
+      const taintHue = FIELD_TAINT.red + (FIELD_TAINT.purple - FIELD_TAINT.red) * taintK;
+      // 哨兵的精神負荷：頭像框內最上面的一條（以前在血條下面，會被誤會成 SP）
+      const loadBar = spec.guide ? '' : '<span class="field-load" aria-label="精神負荷"><i style="width:' + taint + '%;background:hsl(' + taintHue.toFixed(0) + ',88%,50%)"></i></span>';
+      const loadTip = spec.guide ? '' : '<span class="field-load-tip">負荷值：<b>' + taint + '%</b></span>';   // 滑鼠移到頭像上：浮出來的小框
+      const taintCls = hp <= 0 ? '' : member.berserk ? ' berserk' : (!spec.guide && taint > 85 ? ' danger' : !spec.guide && taint >= FIELD_TAINT.from ? ' taint-hot' : '');   // 整個隊員框閃紅／紅色濾鏡
       const hpLowCls = hp > 0 && hp < FIELD_HP_LOW ? ' hp-low' : '';   // HP 過低：頭像閃紅光（css/style.css）
-      // 這個面板每 0.3 秒重畫一次；用負的 animation-delay 對齊時鐘，閃爍才不會每次重畫就從頭開始
-      const nowS = performance.now() / 1000;
-      const syncStyle = taintCls || hpLowCls ?' style="--blink-sync:-' + (nowS % 1.1).toFixed(2) + 's;--blink-sync-fast:-' + (nowS % .38).toFixed(2) + 's"' : '';
+      const blinkS = taintCls === ' taint-hot' && !hpLowCls ? FIELD_TAINT.slow : 1.1;   // 還沒到瀕臨暴走：閃慢一點
+      const glow = Math.max(hpLowCls ? .5 : 0, spec.guide ? 0 : FIELD_TAINT.glowMin + (FIELD_TAINT.glowMax - FIELD_TAINT.glowMin) * Math.max(0, taint - FIELD_TAINT.from) / (100 - FIELD_TAINT.from));   // 閃紅最濃時多濃
+      const syncStyle = taintCls || hpLowCls ? ' style="--taint-glow:' + glow.toFixed(2) + ';--blink-time:' + blinkS + 's"' : '';
       // 急救包選隊員（js/equipment.js）：發光（大小兩張圖交替淡入淡出）＋箭頭；滑鼠停在頭像上才看得到
       const aid = typeof firstAid !== 'undefined' ? firstAid : null;
       const aidPick = !!(aid && aid.picking);
       const aidCls = aidPick && aid.hover === member.type ? ' aid-hover' : '';
-      const aidFx = aidPick ? '<span class="aid-glow" style="--aid-sync:-' + (nowS % 3.2).toFixed(2) + 's"><i class="s"></i><i class="m"></i></span><span class="aid-arrow"></span>' : '';
+      const aidFx = aidPick ? '<span class="aid-glow"><i class="s"></i><i class="m"></i></span><span class="aid-arrow"></span>' : '';
       return '<article class="field-member' + (hp <= 0 ? ' down' : '') + (member.eatenBy || member.vineCap ? ' eaten' : '') + (lowSP ? ' sp-low' : '') + taintCls + hpLowCls + aidCls + '" data-type="' + member.type + '"' + syncStyle + '>' + aidFx +
-        '<button class="field-member-avatar" type="button" data-type="' + member.type + '" aria-label="命令' + spec.name + '" style="position:relative"><img src="' + memberPortraitPath(spec) + '" alt="' + spec.name + '">' + cdRing +
+        '<button class="field-member-avatar" type="button" data-type="' + member.type + '" aria-label="命令' + spec.name + '" style="position:relative"><img src="' + memberPortraitPath(spec) + '" alt="' + spec.name + '">' + loadBar +
           (member.ownRing && typeof SWIM_RING !== 'undefined' ? '<img class="field-ring-badge" src="' + SWIM_RING.image + '" alt="游泳圈" title="有游泳圈（溫特下水時會跟著下水）" style="position:absolute;right:-3px;bottom:-3px;width:16px;height:auto;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 0 1px #000)">' : '') +   // 有自己的游泳圈（js/swim-ring.js）
-          '</button><div class="field-member-status"><b>' + spec.name + roleIconHtml(spec) + stateLabel + '</b>' +
-        // 嚮導顯示 SP；哨兵顯示精神負荷。
+          '</button>' + loadTip + '<div class="field-member-status"><b>' + spec.name + roleIconHtml(spec) + '</b>' +
+        // 血條下面：只有嚮導有 SP 條（哨兵的精神負荷在頭像上面）
         '<div><i class="field-hp" aria-label="HP"><u style="width:' + hpPercent + '%"></u></i><span class="field-bar-num">' + hp + '/' + maxhp + '</span></div>' +
-        '<div><i class="' + (spec.guide ? 'field-sp' : 'field-load') + '" aria-label="' + (spec.guide ? 'SP' : '精神負荷') + '"><u style="width:' + loadWidth + '%"></u></i><span class="field-bar-num">' + (spec.guide ? sp + '/' + guideSPMax(member.type) : taint + '/100') + '</span></div>' +
+        (spec.guide ? '<div><i class="field-sp" aria-label="SP"><u style="width:' + sp / guideSPMax(member.type) * 100 + '%"></u></i><span class="field-bar-num">' + sp + '/' + guideSPMax(member.type) + '</span></div>' : '') +
+        (taintTag ? '<div class="field-taint-row">' + taintTag + '</div>' : '') +
         guideKitHudHtml(member, spec) +
         '</div>' + sootheAction +
         (hp <= 0 ? '<div class="field-down-banner">重傷｜失去戰鬥能力</div>' : '') +   // 倒下：資訊條上壓一條橫幅
@@ -455,6 +474,7 @@ function renderFieldSquadHud() {
     fieldAwayMembers().map(fieldAwayCard).join('') +
     ((G.npcs || []).some(npc => npc.id === 'ball') && getTeam().includes('ball')
       ? '<article class="field-member field-member-support" data-type="ball"><span class="field-member-avatar" data-char="ball" style="cursor:pointer" title="選球球要跟誰"><img src="' + memberPortraitPath(CHARACTERS.ball) + '" alt="球球"></span><div class="field-member-status"><b>球球</b><span>搜救犬・跟著' + dogFollowName(dogFollowAnchor()) + '</span></div></article>' : ''));
+  patchChildren(list, next);
   fieldSquadHud.classList.remove('hidden');
 }
 // 搭捷運還沒到的隊員（js/mrt-train.js 的 mrtAway）：血條那一塊先藏起來，改寫兩行說明＋倒數
@@ -488,26 +508,6 @@ function applySquadCollapse() {
   fieldSquadHud.classList.toggle('aid-picking', picking);
   if (btn) { btn.textContent = ''; btn.title = folded ? '展開隊員欄' : '收起隊員欄'; btn.setAttribute('aria-expanded', !folded); }
 }
-// 每幀更新隊員頭像的大招冷卻環（內緣藍線，隨充能繞一圈）
-// 大招還要冷卻多久（1＝剛放完 → 0＝可以再放）。嚮導的「大招」就是疏導。
-function ultCooldownRemain(member) {
-  if (!member) return 0;
-  const ult = typeof ULTIMATES !== 'undefined' && ULTIMATES[member.type];
-  if (ult) return Math.max(0, Math.min(1, (member.ultCd || 0) / ult.cd));
-  const spec = TYPES[member.type];
-  if (spec && spec.aura && typeof SOOTHE_AURA_CD !== 'undefined') return Math.max(0, Math.min(1, (member.auraCd || 0) / SOOTHE_AURA_CD));
-  return 0;
-}
-// 頭像框內上方的藍色冷卻條：剛放完大招是滿的，隨冷卻縮短，冷卻好就消失（每幀由 game.js 呼叫）
-function updateFieldCdRings() {
-  if (!fieldSquadHud || typeof G === 'undefined' || !G || !Array.isArray(G.towers)) return;
-  for (const bar of fieldSquadHud.querySelectorAll('.field-cd-bar')) {
-    const remain = ultCooldownRemain(G.towers.find(t => t.type === bar.dataset.type));
-    bar.hidden = remain <= .001;
-    bar.firstChild.style.width = (remain * 100).toFixed(1) + '%';
-  }
-}
-
 const TEAM_PROFILES = Object.fromEntries(Object.values(CHARACTERS)
   .filter(character => character.intro)
   .map(character => [character.id, { intro: character.intro }]));

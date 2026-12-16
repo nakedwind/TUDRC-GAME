@@ -1101,7 +1101,6 @@ function frame(ts) {
     && !insideWarningLine(G.player.x, G.player.y) && !placingThing;
   if (armed !== cv.classList.contains('cursor-crosshair')) cv.classList.toggle('cursor-crosshair', armed);
   sanityAfterDraw();   // SP 低於 20：殘影（js/sanity.js）
-  if (!MAP_SAFE && typeof updateFieldCdRings === 'function') updateFieldCdRings();   // 隊員頭像大招冷卻環
 }
 function update(dt) {
   G.navClock = (G.navClock || 0) + dt;   // 遊戲時間（秒）：隊員找路「找不到等一下再找」用（js/sentry.js 的 sentryNavClock）

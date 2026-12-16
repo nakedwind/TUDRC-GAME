@@ -967,7 +967,7 @@ function drawDashTrail(p, img, size) {
   }
   ctx.restore();
 }
-// 冷卻條：跟左上角隊員頭像的大招冷卻條（css/style.css 的 .field-cd-bar）同一個樣子——剛衝完是滿的，往左慢慢縮短
+// 衝刺冷卻條：剛衝完是滿的，往左慢慢縮短
 // hpY＝血條的 y（戰鬥地圖：畫在血條上方 DASH_BAR.gap；基地沒有血條：畫在血條的位置再往上 DASH_BAR.lift，才不會擋到頭飾）
 const DASH_BAR = { w: 34, h: 2, gap: 2, lift: 7, color: '#ffffff' };
 function drawDashCooldown(p, hpY) {

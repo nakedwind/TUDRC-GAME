@@ -1241,15 +1241,16 @@ function mrtTrainSortables(list) {
 // （例如 G11 最上面那排月台柵欄門）：不處理的話整個車殼會蓋在它上面、兩張圖混在一起，所以也排到車殼前面。
 const mrtStandsBelow = (it, y, top, bottom) => y >= top && OY + it.y1 > bottom;
 function mrtMapItemSortY(it, y) {
-  if (!G || !G.mrtTrains || it.part || it.floor === 2) return y;   // 2 樓的東西、上下拆開的柱子不管
+  if (!G || !G.mrtTrains || it.part) return y;   // 上下拆開的柱子不管
   for (const tr of G.mrtTrains) {
-    if (tr.state === 'away') continue;
+    if (tr.state === 'away' || (it.floor || 1) !== mrtTrainFloor(tr)) continue;   // 只跟同一層樓的列車比（B56 上方月台的列車和柵欄門都在 2 樓）
     const lo = tr.bottom + Math.min(MRT_TRAIN.doorSortDy, MRT_TRAIN.frontSortDy), hi = tr.bottom + Math.max(MRT_TRAIN.doorSortDy, MRT_TRAIN.frontSortDy);
     if (y > hi || (y < lo && !mrtStandsBelow(it, y, tr.top, tr.bottom))) continue;
     if (OX + it.x1 <= tr.clipL || OX + it.x0 >= tr.clipR || OY + it.y0 >= tr.bottom) continue;   // 不在軌道範圍、或整個在列車下面
     return hi + 0.5;
   }
   for (const st of mrtStaticTrains) {   // 只是圖片的列車也一樣（左右看整張圖的範圍）
+    if ((it.floor || 1) !== stampDrawFloor(st.stamp)) continue;
     const lo = st.bottom + Math.min(MRT_TRAIN.doorSortDy, MRT_TRAIN.frontSortDy), hi = st.bottom + Math.max(MRT_TRAIN.doorSortDy, MRT_TRAIN.frontSortDy);
     if (y > hi || (y < lo && !mrtStandsBelow(it, y, st.top, st.bottom))) continue;
     const L = Math.min(...st.cars.map(c => c.x)), R = Math.max(...st.cars.map(c => c.x + c.w));
