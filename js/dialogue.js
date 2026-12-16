@@ -102,6 +102,7 @@ function renderDialogueLine() {
   const { actor, lines, index } = dialogueState, profile = actor ? (dialogueProfile(actor) || { name: '？？？' }) : { name: dialogueState.name || '' };
   const line = lines[index], text = typeof line === 'string' ? line : line.text;
   dialogueName.textContent = typeof line === 'object' && line.speaker ? line.speaker : profile.name;
+  dialogueBox.classList.toggle('speaker-system', line.speaker === '系統');   // 系統說明：不顯示頭像，對話框高度跟角色說話時一樣（css/style.css）
   dialogueText.classList.remove('line-in'); void dialogueText.offsetWidth; dialogueText.classList.add('line-in');
   startDialogueTyping(text || '……');
 }
@@ -230,6 +231,7 @@ function advanceDialogue() {
   dialogueState.index++; renderDialogueLine(); sfx('blip');
 }
 function closeDialogue(silent = false) {
+  dialogueBox.classList.remove('speaker-system');
   clearDialogueTypeTimer();
   if (!dialogueState) { dialogueBox.classList.add('hidden'); return; }
   const actor = dialogueState.actor;
