@@ -349,11 +349,14 @@ function drawMissionMarks(ctx) {
       ctx.beginPath(); ctx.moveTo(x - 6, y + h / 2 - 1); ctx.lineTo(x, y + h / 2 + tail); ctx.lineTo(x + 6, y + h / 2 - 1); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.moveTo(x - 6, y + h / 2); ctx.lineTo(x, y + h / 2 + tail); ctx.lineTo(x + 6, y + h / 2); ctx.stroke();
     }
-    ctx.fillStyle = '#3b2304'; ctx.fillText(text, x, y + 1);
+    // 照筆畫實際的範圍放在框的正中間（字型的「中線」會讓「！」偏低）；小圖示（js/game-icons.js）本來就以 y 為中心
+    const m = ctx.measureText(text), icon = hasGameIcon(text);
+    const dx = icon ? 0 : (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, dy = icon ? 0 : (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+    ctx.fillStyle = '#3b2304'; ctx.fillText(text, x + dx, y + dy);
     ctx.restore();
   };
   const ash = brieferNpc();
-  if (ash && briefAnything()) { const sideOnly = !briefPending() && !sealedBriefPending() && !bossBountyReady(); mark(ash.x, ash.y - 70 + bob, sideOnly ? '📋' : '！', sideOnly ? '#8ee08a' : '#ffd479'); }   // 只剩支線：綠色📋；主線、獎金：黃色！
+  if (ash && briefAnything()) { const sideOnly = !briefPending() && !sealedBriefPending() && !bossBountyReady(); mark(ash.x, ash.y - 78 + bob, sideOnly ? '📋' : '！', sideOnly ? '#8ee08a' : '#ffd479'); }   // 只剩支線：綠色📋；主線、獎金：黃色！
   else if (((nextMission() && nextMission().map) || missionSealedHint()) && !missionTableNear()) { const t = missionTablePos(); mark(t.x, t.top + 11 + bob, '作戰', '#ffd479', 6); }   // 往下 15px（原本 t.top - 4）、加上向下的小三角形
 }
 
