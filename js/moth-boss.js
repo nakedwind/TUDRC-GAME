@@ -1198,7 +1198,7 @@ function drawMothBossCore(ctx, e, dx, dy, dw, dh) {
   drawMothFrontHand(ctx, e, dx, dy, dw, dh);
   if (held && held === G.player && e.mb.state === 'carry' && MOTH_BOSS.grab.sapSp > 0 && G.guide > 0) drawMothSap(ctx, e, dx, dy, dw, dh);
 }
-// 吸 SP 的紫色光點：從溫特身上一顆一顆飄進蝶后嘴裡（畫在手的前面）
+// 吸 SP 的藍色光點：從溫特身上一顆一顆飄進蝶后嘴裡（畫在手的前面；2026-12-16 nakedwind 說紫色改藍色）
 const MOTH_BOSS_MOUTH_ART = { x: .255, y: .39 };   // 蝶后的嘴巴在圖上的位置（圖寬、圖高的比例）
 function drawMothSap(ctx, e, dx, dy, dw, dh) {
   const A = MOTH_BOSS_HOLD_ART, M = MOTH_BOSS_MOUTH_ART, now = performance.now() / 1000, N = 14;
@@ -1209,8 +1209,8 @@ function drawMothSap(ctx, e, dx, dy, dw, dh) {
     const wave = Math.sin(k * Math.PI) * (5 + (i * 5) % 9) * (i % 2 ? 1 : -1), start = (1 - k) * (((i * 37) % 25) - 12);   // 各走各的弧線、從身上不同地方飄出來
     const x = x0 + (x1 - x0) * s + start, y = y0 + (y1 - y0) * s + wave;
     const a = Math.sin(k * Math.PI), r = 3.5 * (1 - k * .5);
-    ctx.globalAlpha = a * .45; ctx.fillStyle = '#a050ff'; ctx.beginPath(); ctx.arc(x, y, r * 2.2, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = a; ctx.fillStyle = '#e6c8ff'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = a * .45; ctx.fillStyle = '#3a8cff'; ctx.beginPath(); ctx.arc(x, y, r * 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = a; ctx.fillStyle = '#c8e4ff'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
 }
