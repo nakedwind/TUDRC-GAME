@@ -277,7 +277,7 @@ function renderGearDetail(g) {
     <div class="bag-gear-heading"><h3>${g.name}</h3><div class="bag-tags"><span class="bag-tag">${g.weapon ? BAG_ICON.weapon + '武器' : BAG_ICON.equip + (GEAR_KIND_NAME[d.kind] || '裝備')}</span><span class="bag-tag effect">Lv${g.lv}</span>${g.worn ? `<span class="bag-tag worn">${g.wornAs || '穿戴中'}</span>` : ''}${g.extraTags || ''}</div></div>
     ${(d.bagDesc || d.ownedDesc || d.desc) ? `<p class="bag-desc">${d.bagDesc || d.ownedDesc || d.desc}</p>` : ''}<!-- 說明：跟開發工坊連通（js/backpack-layout.js 的 applyWorkshopTexts） -->
     <div class="bag-gear-stats"><div class="bag-gear-stat"><small>目前效果</small><b>${d.stat(d.levels[g.lv - 1])}</b></div></div>
-    <div class="bag-actions">${gearButtons(g)}<p class="bag-note gear-hint">升級找諾亞</p>${g.weapon || g.worn ? '' : armorScrapHTML(d.id)}</div>`;
+    <div class="bag-actions">${gearButtons(g)}${g.lv < d.levels.length ? '<p class="bag-note gear-hint">升級找諾亞</p>' : ''}${g.weapon || g.worn ? '' : armorScrapHTML(d.id)}</div>`;
 }
 // ---- 防具箱的「分解」：跟諾亞的開發工坊同一套規則、退回一樣多（js/gear-v2.js 的 wsScrapInfo、gearScrapNow）----
 // 穿在身上的要先卸下（說明欄寫原因；最後一件也可以分解）。按「分解」會跳出確認視窗，裡面寫會返還什麼，按視窗裡的「分解」才真的分解
