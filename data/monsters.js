@@ -1410,10 +1410,8 @@ const BOSS_SETTINGS_DEFAULT = {
     "crystalMul": 8,
     "scale": 2.16,
     "height": 120,
-    "sleepHeight": 60,
     "speedMul": 2,
     "flySpeedMul": 1.8,
-    "wakeRange": 2,
     "scream": 1.4,
     "flyDefense": 0.34,
     "flyFloor": 0.06,
@@ -1435,10 +1433,10 @@ const BOSS_SETTINGS_DEFAULT = {
       "lean": 5,
       "tiltSpeed": 6,
       "flapEvery": [
-        0.28,
-        0.55
+        0.5,
+        0.8
       ],
-      "flapDown": 0.12,
+      "flapDown": 0.18,
       "flapKick": 90,
       "sink": 140,
       "bobSpring": 6,
@@ -1479,14 +1477,17 @@ const BOSS_SETTINGS_DEFAULT = {
     },
     "meleeLift": 70,
     "intro": {
-      "range": 12,
       "shadow": 1.6,
       "shadowScale": 2.6,
       "shadowAlpha": 0.55,
       "dive": 1.8,
       "diveRise": 80,
       "diveAlpha": 0.35,
-      "land": 0.9
+      "land": 0.9,
+      "reach": 0.9,
+      "reachLift": 24,
+      "pull": 0.8,
+      "hold": 0.5
     },
     "omen": {
       "every": [
@@ -1528,9 +1529,14 @@ const BOSS_SETTINGS_DEFAULT = {
       "mateAway": 3,
       "mateDropMin": 2,
       "mateDropMax": 5,
+      "sapSp": 5,
       "breakDmg": 0.05,
       "struggleAngle": 8,
-      "struggleShake": 2
+      "struggleShake": 2,
+      "clearDark": 0.9,
+      "clearR": 7,
+      "clearIn": 0.4,
+      "clearOut": 1
     },
     "coreShield": 0.5,
     "sound": {
@@ -1878,7 +1884,8 @@ const BOSS_SETTINGS_DEFAULT = {
       "splashSink": 0.7,
       "deepChance": 0.9,
       "deepDistMax": 16,
-      "drift": 22
+      "drift": 22,
+      "maxHits": 10
     },
     "shoreGap": 0,
     "surfaceRise": 1.2,
@@ -2773,6 +2780,7 @@ const BOSS_SETTINGS_DEFAULT = {
     "vineMaxTravel": 9,
     "eruptRadius": 34,
     "rootTime": 7,
+    "mateRootTime": 5,
     "linger": 3,
     "struggleCut": 0.25,
     "struggleMin": 1,
@@ -3023,7 +3031,8 @@ const BOSS_SETTINGS_DEFAULT = {
       "lineGap": 5
     },
     "sleep": {
-      "time": 20
+      "time": 10,
+      "playerTime": 5
     },
     "meleeMiss": 0.95,
     "blast": {
@@ -3206,6 +3215,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "bossBounty": 1,
     "hazardDamage": 0.5,
     "dropRate": 1,
+    "vineHits": 3,
     "revives": 3,
     "reviveHp": 1
   },
@@ -3219,6 +3229,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "bossBounty": 1,
     "hazardDamage": 1,
     "dropRate": 1,
+    "vineHits": 3,
     "revives": 1,
     "reviveHp": 0.5
   },
@@ -3232,6 +3243,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "bossBounty": 1,
     "hazardDamage": 1,
     "dropRate": 1,
+    "vineHits": 3,
     "revives": 0,
     "reviveHp": 0.5
   },
@@ -3245,6 +3257,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "bossBounty": 1.3,
     "hazardDamage": 1,
     "dropRate": 1.3,
+    "vineHits": 5,
     "revives": 0,
     "reviveHp": 0.5
   },

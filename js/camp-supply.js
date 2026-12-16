@@ -1,5 +1,5 @@
 // ============================================================
-//  營地物資箱：放急救包、杏仁水、電池（溫特也可以拿、可以補；嚮導拿杏仁水和急救包）
+//  營地物資箱：背包裡的「物品」「隊員物資」都能放（重要物品、防具、子彈不行）；嚮導拿杏仁水和急救包、戴照明頭盔的隊友拿電池
 //  ・箱子是地圖上放的「物資箱」物件（地圖編輯器的素材 tile_field_supply_box）；同一張地圖放幾個都共用同一份物資。第一次在這張地圖出任務時補滿 start 的數量，
 //    之後用掉就少了；第一次出勤只給 start 的數量，之後每次從應變中心出勤，急救包、杏仁水、電池各「多給」sortie 的數量（箱子放不下就只給放得下的；醫療包不補，要自己帶）。
 //    直接「重新開始」不算出勤，不會補。
@@ -15,7 +15,7 @@
 const CAMP_SUPPLY = {
   slots: 12,                                   // 箱子幾格
   stack: 20,                                   // 一格放幾個（同種物品每 20 個佔一格，跟背包一樣）：12 格最多 240 個
-  items: ['firstaid', 'almond-water', 'battery'],  // 能放什麼（電池：戴照明頭盔的隊友沒有備用電池時回來拿，js/squad-battery.js）
+  items: ['firstaid', 'almond-water', 'battery'],  // 箱子一開始就有、出勤會補的基本物資（能放什麼看下面 supplyBoxItemIds）（電池：戴照明頭盔的隊友沒有備用電池時回來拿，js/squad-battery.js）
   start: { firstaid: 10, 'almond-water': 6, battery: 2 },   // 第一次出任務時箱子裡有多少（11-29 醫療包 7＋急救包 7 合併成急救包 10）
   sortie: { 'almond-water': 2, firstaid: 2, battery: 2 },                 // 第二次出勤起，每次從應變中心出勤多給幾個（應變中心配發；第一次只有 start 的數量）
   guideItems: ['firstaid', 'almond-water'],                   // 嚮導身上帶的
@@ -58,8 +58,12 @@ function campBox() {
   }
   return campSupplyData[id];
 }
-const campBoxTotal = () => CAMP_SUPPLY.items.reduce((sum, k) => sum + (campBox()[k] || 0), 0);
-const campBoxUsed = () => CAMP_SUPPLY.items.reduce((sum, k) => sum + Math.ceil(Math.max(0, campBox()[k] || 0) / CAMP_SUPPLY.stack), 0);
+// 能放進物資箱的：基本物資排最前面，後面是背包「物品」「隊員物資」分頁的所有東西（跟置物櫃一樣，js/storage-cabinet.js 的 CABINET_TABS）
+const supplyBoxItemIds = () => [...CAMP_SUPPLY.items, ...allItems().filter(it => CABINET_TABS.includes(it.category) && !CAMP_SUPPLY.items.includes(it.id)).map(it => it.id)];
+// 箱子裡每種東西的數量（campBox 裡還記了 sortied 之類的「是／否」記號，那些不算）
+const campBoxCounts = () => Object.values(campBox()).filter(n => typeof n === 'number' && n > 0);
+const campBoxTotal = () => campBoxCounts().reduce((sum, n) => sum + n, 0);
+const campBoxUsed = () => campBoxCounts().reduce((sum, n) => sum + Math.ceil(n / CAMP_SUPPLY.stack), 0);
 // 還能放幾個 k：空格數 × 每格幾個，加上 k 最後一格沒放滿的部分
 function campBoxRoom(k) {
   const n = campBox()[k] || 0, st = CAMP_SUPPLY.stack;
@@ -274,6 +278,11 @@ function supplyIcon(k) {
   if (!supplyIconImgs[k]) { const img = new Image(); img.src = itemById(k).image; supplyIconImgs[k] = img; }
   return supplyIconImgs[k];
 }
+// 思考泡泡平常的頂端；隊員被絲瓜藤纏住時，整個排到小圓點上面（js/squad-battery.js 也用）
+function thoughtBubbleTop(t, h) {
+  const lift = vineDotsLift(t), top = t.y - 92;
+  return lift ? Math.min(top, (t.headTopY ?? t.y - 66) - lift - h - 16) : top;
+}
 function drawGuideSupplyBubbles(ctx) {
   if (MAP_SAFE || !G || !G.towers) return;
   for (const t of G.towers) {
@@ -281,7 +290,7 @@ function drawGuideSupplyBubbles(ctx) {
     const missing = guideMissing(t); if (!missing.length) continue;
     const bob = Math.sin(performance.now() / 400 + t.x * .01) * 2;
     const w = 14 + missing.length * 22, h = 26, x = Math.round(t.x + 6);
-    let top = t.y - 92;
+    let top = thoughtBubbleTop(t, h);
     if (t.bubbleAt && performance.now() - t.bubbleAt < 120) top = Math.min(top, t.bubbleTop - h - 16);   // 頭上正在說話：排到對話泡泡上面
     const y = Math.round(top + bob);
     ctx.save();
@@ -304,7 +313,8 @@ function drawGuideSupplyBubbles(ctx) {
 //    AMMO_BOX.sortie 裡拿到過（照明彈一開始就有、其他要買過）的子彈，箱子裡各補到至少一組（BULLET_SET 發）；
 //    之後再出勤到同一張地圖就不送了（子彈到諾亞的開發工坊「彈藥」頁買）。送過的地圖記在 campAmmoData._sortie，開新遊戲會清掉
 // ============================================================
-const AMMO_BOX = { sortie: ['flare', 'tranq', 'paint', 'split', 'knock', 'confuse'], image: 'images/field-camp/ammo-crate-open.png',
+const AMMO_BOX = { slots: 12,   // 箱子幾格（跟物資箱一樣）；一格放一組（BULLET_SET 發），同一種超過一組就再佔一格
+  sortie: ['flare', 'tranq', 'paint', 'split', 'knock', 'confuse'], image: 'images/field-camp/ammo-crate-open.png',
   // 不是從基地出勤進去的地圖（新手區、Y25區地下街）：第一次進去時箱子裡先放好這些（地圖 id → { 子彈 id: 幾發 }）；開新遊戲會重新放
   mapStart: {
     'map_a46c5e1a-9802-4db5-a3b9-486b4649c206': { flare: 20 },   // Y25區入口（新手區）
@@ -315,6 +325,12 @@ let campAmmoData = {};
 try { const d = JSON.parse(localStorage.getItem(CAMP_AMMO_KEY) || '{}'); if (d && typeof d === 'object') campAmmoData = d; } catch (_) {}
 function saveCampAmmo() { try { localStorage.setItem(CAMP_AMMO_KEY, JSON.stringify(campAmmoData)); } catch (_) {} }
 function campAmmo() { const id = campSupplyMapId(); return campAmmoData[id] || (campAmmoData[id] = {}); }
+// 彈藥箱用了幾格、還能放幾發這種子彈（算法跟物資箱的 campBoxUsed、campBoxRoom 一樣）；舊存檔放超過 12 格的不會不見，只是拿掉一些之前不能再放新的
+const ammoBoxUsed = () => Object.values(campAmmo()).reduce((sum, n) => sum + Math.ceil(Math.max(0, n) / BULLET_SET), 0);
+function ammoBoxRoom(id) {
+  const n = campAmmo()[id] || 0;
+  return Math.max(0, AMMO_BOX.slots - ammoBoxUsed()) * BULLET_SET + (n % BULLET_SET ? BULLET_SET - n % BULLET_SET : 0);
+}
 // 這張地圖有沒有彈藥箱
 const mapHasAmmoBox = () => !!MAP && (MAP.stamps || []).some(s => { const t = mapTileById(s.id); return AMMO_REFILL.ids.includes(s.id) || (t && AMMO_REFILL.file.test(String(t.file || ''))); });
 // 出勤：這張地圖第一次出勤才送，箱子裡每種補到一組；回傳補了哪些（送過了＝空的）
@@ -326,7 +342,8 @@ function stockCampAmmoForSortie() {
   const box = campAmmo(), got = [];
   for (const id of AMMO_BOX.sortie) {
     const b = BULLETS[id]; if (!b || b.removed || !bulletOwned(id)) continue;
-    if ((box[id] || 0) < BULLET_SET) { box[id] = BULLET_SET; got.push(b.icon + b.name); }
+    const add = Math.min(BULLET_SET - (box[id] || 0), ammoBoxRoom(id));   // 箱子滿了就不放
+    if (add > 0) { box[id] = (box[id] || 0) + add; got.push(b.icon + b.name); }
   }
   saveCampAmmo();
   return got;
@@ -349,14 +366,14 @@ function stockCampAmmoForMapStart() {
 const ammoIdsOf = () => WEAPONS.map(w => w.id).filter(id => id !== 'pistol' && BULLETS[id] && !BULLETS[id].removed);
 const CAMP_BOXES = {
   supply: {
-    title: '營地物資箱', sub: '嚮導的急救包、杏仁水，戴照明頭盔的隊友的電池，用完會自己回來拿', icon: () => CAMP_SUPPLY.box.art.full, bagName: () => playerName() + '的背包', unit: '個',
-    ids: () => CAMP_SUPPLY.items,
+    title: '營地物資箱', sub: '背包裡的物品都可以放進來；隊員會自己來拿急救包、杏仁水和電池', icon: () => CAMP_SUPPLY.box.art.full, bagName: () => playerName() + '的背包', unit: '個',
+    ids: supplyBoxItemIds,
     box: k => campBox()[k] || 0, bag: k => supplyInventory.get(k) || 0, bagRoom: () => Infinity,
     boxRoom: k => campBoxRoom(k), boxCount: () => '', minCells: () => CAMP_SUPPLY.slots, stack: CAMP_SUPPLY.stack,   // stack：同種物品每幾個分一格顯示
     fullMsg: () => '箱子滿了（' + CAMP_SUPPLY.slots + ' 格，每格 ' + CAMP_SUPPLY.stack + ' 個）',
     name: k => itemById(k).name, image: k => itemById(k).image, desc: k => typeof itemDesc === 'function' ? itemDesc(itemById(k)) : '',
     clickTake: () => 1, clickPut: () => 1,
-    take(k, n) { const box = campBox(); n = Math.min(n, box[k] || 0); const got = n > 0 ? supplyGain(k, n) : 0; box[k] -= got; return got; },   // 溫特拿不下（背包滿了）：留在箱子裡
+    take(k, n) { const box = campBox(); n = Math.min(n, box[k] || 0); const got = n > 0 ? supplyGain(k, n) : 0; box[k] = (box[k] || 0) - got; if (!box[k] && !CAMP_SUPPLY.items.includes(k)) delete box[k]; return got; },   // 溫特拿不下（背包滿了）：留在箱子裡
     put(k, n) { const box = campBox(), bag = supplyInventory.get(k) || 0; n = Math.min(n, bag, campBoxRoom(k)); if (n <= 0) return 0;
       if (bag - n <= 0) supplyInventory.delete(k); else supplyInventory.set(k, bag - n); box[k] = (box[k] || 0) + n; return n; },
     save: () => saveCampSupply(),
@@ -366,14 +383,15 @@ const CAMP_BOXES = {
         .concat(lamps.filter(t => !guides.includes(t)).map(t => TYPES[t.type].name + '身上：電池 ' + squadBattery(t).n)).join('　'); },
   },
   ammo: {
-    title: '營地彈藥箱', sub: '每次出勤，照明彈和開發好的子彈會各放一組（' + BULLET_SET + ' 發）進來', icon: () => AMMO_BOX.image, bagName: () => playerName() + '的彈藥包', unit: '發',
+    title: '營地彈藥箱', sub: '一格放一組（' + BULLET_SET + ' 發）。第一次到這張地圖出勤時，照明彈和買過的子彈會各放一組進來', icon: () => AMMO_BOX.image, bagName: () => playerName() + '的彈藥包', unit: '發',
     ids: ammoIdsOf,
     box: id => campAmmo()[id] || 0, bag: id => bulletOwned(id) ? bulletCount(id) : 0, bagRoom: id => bulletRoom(id),
-    boxRoom: () => Infinity, boxCount: () => '',
+    boxRoom: id => ammoBoxRoom(id), boxCount: () => '', minCells: () => AMMO_BOX.slots, stack: BULLET_SET,   // 一組（20 發）一格，跟彈藥包、物資箱一樣
+    fullMsg: () => '箱子滿了（' + AMMO_BOX.slots + ' 格，每格 ' + BULLET_SET + ' 發）',
     name: id => BULLETS[id].name, image: id => BULLETS[id].image, desc: id => BULLETS[id].desc || '',
-    clickTake: id => bulletRoom(id), clickPut: id => bulletCount(id),   // 點一下：彈藥包放得下的全部拿／全部放回去
+    clickTake: (id, n) => Math.min(n, bulletRoom(id)), clickPut: (id, n) => n,   // 點一下：搬點到的那一格（n＝那格有幾發，最多一組）；彈藥包放不下的留著
     take(id, n) { const box = campAmmo(); n = Math.min(n, box[id] || 0, bulletRoom(id)); const got = n > 0 ? addBullets(id, n) : 0; box[id] -= got; return got; },   // 彈藥包滿了：放不下的留在箱子裡
-    put(id, n) { n = Math.min(n, bulletOwned(id) ? bulletCount(id) : 0); if (n <= 0) return 0; bulletState().n[id] -= n; bulletSave(); const box = campAmmo(); box[id] = (box[id] || 0) + n; return n; },
+    put(id, n) { n = Math.min(n, bulletOwned(id) ? bulletCount(id) : 0, ammoBoxRoom(id)); if (n <= 0) return 0; bulletState().n[id] -= n; bulletSave(); const box = campAmmo(); box[id] = (box[id] || 0) + n; return n; },
     save: () => saveCampAmmo(),
     fillAll: true,
   },
@@ -393,20 +411,20 @@ function openCampSupply(mode = 'supply') {
     campSupplyEl.addEventListener('click', e => {
       if (e.target === campSupplyEl || e.target.closest('.camp-supply-close')) { closeCampSupply(); return; }
       const cell = e.target.closest('[data-cb-cell]');
-      if (cell) { const [side, id] = cell.dataset.cbCell.split(':'); campBoxClickCell(side, id); return; }
+      if (cell) { const [side, id] = cell.dataset.cbCell.split(':'); campBoxClickCell(side, id, +cell.dataset.cbN); return; }
       const q = e.target.closest('[data-cb-qty]'); if (q) { campBoxQty += +q.dataset.cbQty; renderCampSupply(); return; }
       const mv = e.target.closest('[data-cb-move]'); if (mv && campBoxSel) { campBoxMove(campBoxSel.id, mv.dataset.cbMove, campBoxQty); return; }
       if (e.target.closest('[data-cb-fillall]')) campBoxFillAll();
     });
     // 拖曳：箱子的格子拖到背包那邊＝拿；背包的格子拖到箱子那邊＝放
-    campSupplyEl.addEventListener('dragstart', e => { const cell = e.target.closest && e.target.closest('[data-cb-cell]'); if (!cell) return; e.dataTransfer.setData('text/x-camp-box', cell.dataset.cbCell); e.dataTransfer.effectAllowed = 'move'; });
+    campSupplyEl.addEventListener('dragstart', e => { const cell = e.target.closest && e.target.closest('[data-cb-cell]'); if (!cell) return; e.dataTransfer.setData('text/x-camp-box', cell.dataset.cbCell + ':' + cell.dataset.cbN); e.dataTransfer.effectAllowed = 'move'; });
     campSupplyEl.addEventListener('dragover', e => { const side = e.target.closest && e.target.closest('[data-cb-side]'); if (!side || ![...e.dataTransfer.types].includes('text/x-camp-box')) return; e.preventDefault(); side.classList.add('drop-over'); });
     campSupplyEl.addEventListener('dragleave', e => { const side = e.target.closest && e.target.closest('[data-cb-side]'); if (side && !side.contains(e.relatedTarget)) side.classList.remove('drop-over'); });
     campSupplyEl.addEventListener('drop', e => {
       const side = e.target.closest && e.target.closest('[data-cb-side]'); if (!side) return;
       e.preventDefault(); side.classList.remove('drop-over');
-      const [from, id] = (e.dataTransfer.getData('text/x-camp-box') || '').split(':');
-      if (id && from !== side.dataset.cbSide) campBoxDragCell(from, id);
+      const [from, id, n] = (e.dataTransfer.getData('text/x-camp-box') || '').split(':');
+      if (id && from !== side.dataset.cbSide) campBoxDragCell(from, id, +n);
     });
     (document.getElementById('wrap') || document.body).appendChild(campSupplyEl);
   }
@@ -415,19 +433,19 @@ function openCampSupply(mode = 'supply') {
   setTimeout(() => campSupplyEl.querySelector('.camp-supply-close')?.focus(), 0);
 }
 function closeCampSupply() { if (!campSupplyOpen) return; campSupplyOpen = false; campSupplyEl.classList.add('hidden'); sfx('switch'); }
-// 點格子：選它，並搬到另一邊（物資一次 1 個；子彈：箱子→補滿、背包→全部放回去）
+// 點格子：選它，並搬到另一邊（物資一次 1 個；子彈一次一格，最多一組 20 發。n＝點到的那格有幾個）
 // 選取框留在點的那一邊，所以說明列的「＋」最多只能加到那一邊有的數量（例如點箱子的急救包，最多就是箱子裡急救包的數量）；
 // 那一邊搬空了才會自動換到另一邊（renderCampSupply 開頭）
-function campBoxClickCell(side, id) {
+function campBoxClickCell(side, id, n) {
   const B = campBoxDef();
   campBoxSel = { side, id };
-  campBoxMove(id, side === 'box' ? 'take' : 'put', side === 'box' ? B.clickTake(id) : B.clickPut(id));
+  campBoxMove(id, side === 'box' ? 'take' : 'put', side === 'box' ? B.clickTake(id, n) : B.clickPut(id, n));
 }
-// 拖過去：物資箱一次搬一整格（最多 20 個，跟背包「同種物品每 20 個佔一格」一樣）；彈藥箱跟點一下一樣（補滿／全部放回去）
+// 拖過去：物資箱一次搬一整格（最多 20 個，跟背包「同種物品每 20 個佔一格」一樣）；彈藥箱跟點一下一樣（搬那一格）
 const CAMP_DRAG_STACK = 20;
-function campBoxDragCell(side, id) {
+function campBoxDragCell(side, id, n) {
   const B = campBoxDef();
-  if (campSupplyMode === 'ammo') { campBoxClickCell(side, id); return; }
+  if (campSupplyMode === 'ammo') { campBoxClickCell(side, id, n); return; }
   campBoxSel = { side: side === 'box' ? 'bag' : 'box', id };
   campBoxMove(id, side === 'box' ? 'take' : 'put', Math.min(CAMP_DRAG_STACK, side === 'box' ? B.box(id) : B.bag(id)));
 }
@@ -436,6 +454,7 @@ function campBoxMove(id, dir, n, quiet) {
   const from = dir === 'take' ? 'box' : 'bag', start = campBoxFlyStart(from, id);   // 搬之前先記下格子在哪（動畫從這裡飛出去）
   const B = campBoxDef(), got = n > 0 ? B[dir](id, n) : 0;
   if (quiet) return got;
+  if (campSupplyMode === 'ammo') campBoxQtyKey = '';   // 子彈搬完一次，說明列的數量回到預設（一組）
   if (got > 0) {
     B.save(); sfx(campSupplyMode === 'ammo' && dir === 'take' ? 'ammoRefill' : 'button');
     updateHUD(); if (typeof saveGame === 'function') saveGame();
@@ -450,7 +469,7 @@ function campBoxMove(id, dir, n, quiet) {
 function campBoxFillAll() {
   const B = campBoxDef(), flies = []; let n = 0;
   for (const id of B.ids()) if (B.box(id) > 0) {
-    const start = campBoxFlyStart('box', id), got = campBoxMove(id, 'take', B.clickTake(id), true);
+    const start = campBoxFlyStart('box', id), got = campBoxMove(id, 'take', Math.min(B.box(id), B.bagRoom(id)), true);
     if (got > 0) { n += got; flies.push([start, id, got]); }
   }
   if (n > 0) { B.save(); sfx('ammoRefill'); updateHUD(); if (typeof saveGame === 'function') saveGame(); } else sfx('error');
@@ -530,13 +549,13 @@ function renderCampSupply() {
     campBoxSel = other.includes(campBoxSel.id) ? { side: campBoxSel.side === 'box' ? 'bag' : 'box', id: campBoxSel.id } : null;
   }
   if (!campBoxSel) campBoxSel = boxIds[0] ? { side: 'box', id: boxIds[0] } : bagIds[0] ? { side: 'bag', id: bagIds[0] } : null;
-  // 有寫 B.stack（物資箱、置物櫃）：同種物品每 stack 個分一格，跟背包一樣；選取框畫在最後一格
+  // 有寫 B.stack（物資箱、彈藥箱、置物櫃）：同種物品每 stack 個分一格，跟背包一樣；選取框畫在最後一格
   const stacks = (side, id) => { const n = side === 'box' ? B.box(id) : B.bag(id); if (!B.stack) return [n];
     return Array.from({ length: Math.ceil(n / B.stack) }, (_, i) => Math.min(B.stack, n - i * B.stack)); };
   const cells = side => (side === 'box' ? boxIds : bagIds).flatMap(id => stacks(side, id).map((n, i, all) => cell(side, id, n, i === all.length - 1)));
   const cell = (side, id, n, last) => {
     const sel = last && campBoxSel && campBoxSel.side === side && campBoxSel.id === id;
-    return '<button type="button" class="bag-cell' + (campSupplyMode === 'ammo' ? ' bullet' : '') + (sel ? ' sel' : '') + '" data-cb-cell="' + side + ':' + id + '" draggable="true"' +
+    return '<button type="button" class="bag-cell' + (campSupplyMode === 'ammo' ? ' bullet' : '') + (sel ? ' sel' : '') + '" data-cb-cell="' + side + ':' + id + '" data-cb-n="' + n + '" draggable="true"' +
       (campSupplyMode === 'ammo' ? ' style="--bc:' + BULLETS[id].color + '"' : '') + ' title="' + (side === 'box' ? '點一下：拿到背包' : '點一下：放進' + campBoxName(B)) + '" aria-label="' + B.name(id) + ' ' + n + '">' +
       '<img src="' + B.image(id) + '" alt=""><b>' + n + '</b><span class="bag-cell-name">' + B.name(id) + '</span></button>';
   };
@@ -552,7 +571,7 @@ function renderCampSupply() {
     const id = campBoxSel.id, inBox = B.box(id), inBag = B.bag(id);
     const canTake = Math.min(inBox, B.bagRoom(id)), canPut = Math.min(inBag, B.boxRoom(id)), qMax = Math.max(1, campBoxSel.side === 'box' ? canTake : canPut);
     const key = campSupplyMode + ':' + campBoxSel.side + ':' + id;
-    if (key !== campBoxQtyKey) { campBoxQtyKey = key; campBoxQty = campSupplyMode === 'ammo' ? qMax : 1; }   // 換選別的：子彈預設整批、物資預設 1 個
+    if (key !== campBoxQtyKey) { campBoxQtyKey = key; campBoxQty = campSupplyMode === 'ammo' ? BULLET_SET : 1; }   // 換選別的：子彈預設一組、物資預設 1 個
     campBoxQty = Math.max(1, Math.min(qMax, campBoxQty | 0));
     detail = '<div class="bag-detail-image cb-image"><img src="' + B.image(id) + '" alt=""></div>' +
       '<div class="cb-info"><h3>' + B.name(id) + '</h3>' +

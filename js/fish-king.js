@@ -1,6 +1,6 @@
 /* ===== 魚頭王（魚頭君放大 2.4 倍的菁英 BOSS，住在 W118區 地下水池右上角那一池永遠不會抽乾的深水裡）=====
    ・開戰前：躲在水裡看不到。每隔 peek.every 秒會在地圖右邊的深水（maps 的 area）隨機冒出頭來，盯著溫特看 peek.stay 秒，
-     不攻擊、打不到，看完就潛下去消失（冒頭的地方盡量挑照得到的；在暗處的話，黑暗中只看得到兩顆紅眼睛）
+     不攻擊、打不到，看完就潛下去消失；被打回水裡 peek.maxHits 次就不再冒頭，等核心被打到（冒頭的地方盡量挑照得到的；在暗處的話，黑暗中只看得到兩顆紅眼睛）
    ・正式登場：牠守的那顆異質核心被打到（扣血）→ 從離那顆核心最近的右邊深水躍出來（大水花、畫面震動）→ 開戰（畫面上方出現 BOSS 血條）；
      之後在登場的那一池水裡游（偶爾海豚跳換到別的水池）
    ・潛水／浮上來：大部分時間潛在水裡（只看得到淡淡的影子、打不到），游到靠近岸邊的地方才浮上來（打得到）；
@@ -46,7 +46,7 @@ const FISH_KING = applyBossSettings('FISH_KING', {
   hp: 4200,                   // 血量（再乘整體難度）
   rewardMul: 6, crystalMul: 6,
   // 開戰前冒頭偷看：每隔幾秒（隨機）一次、盯著看幾秒、慢慢浮出來要幾秒、慢慢沉下去要幾秒、離溫特幾格（最近～最遠）的深水才冒
-  peek: { every: [.5, 1.5], stay: 9, rise: 2.2, sink: 2.4, distMin: 4, distMax: 10, splashRise: .5, splashSink: .7, deepChance: .9, deepDistMax: 16, drift: 22 },   // splashRise／splashSink＝浮出來、沉下去時，水花散開的寬度大約是身體寬的幾倍；deepChance＝有幾成挑右邊的超深水區冒頭；deepDistMax＝超深水區離溫特幾格內都可以冒；drift＝冒頭時慢慢游的速度（像素／秒，0＝不動）
+  peek: { every: [.5, 1.5], stay: 9, rise: 2.2, sink: 2.4, distMin: 4, distMax: 10, splashRise: .5, splashSink: .7, deepChance: .9, deepDistMax: 16, drift: 22, maxHits: 10 },   // splashRise／splashSink＝浮出來、沉下去時，水花散開的寬度大約是身體寬的幾倍；deepChance＝有幾成挑右邊的超深水區冒頭；deepDistMax＝超深水區離溫特幾格內都可以冒；drift＝冒頭時慢慢游的速度（像素／秒，0＝不動）；maxHits＝開戰前總共被打回水裡幾次就不再冒頭，等核心被打到才正式登場（0＝不限次數，一直冒）
   shoreGap: 0,                // 身體邊緣離岸邊至少幾格（其他水中怪物是 1；0＝可以游到身體快碰到岸邊）
   surfaceRise: 1.2,           // 開戰後：從水裡浮上來要幾秒（慢慢浮出來，不是一下子跳出來）
   fadeAt: .7,                 // 淡入淡出：浮到幾成高之前身體是半透明的（沉下去時反過來慢慢淡掉；0＝不淡入淡出）
@@ -226,6 +226,7 @@ function updateFishKing(dt) {
     const hit = fkHitCore(K);
     if (hit) { fkIntroStart(K, hit); return; }
     if (K.phase === 'peek') { if (playerHit) fkPeekFlinch(K); fkPeekStep(K, dt); return; }
+    if (fkPeekScared(K)) return;   // 被打回水裡太多次：不再冒頭，等核心被打到
     if ((K.peekT -= dt) <= 0) { K.peekT = fkRand(P.peek.every); fkPeekStart(K); }
     return;
   }
@@ -335,6 +336,9 @@ const fkInPeekZone = (K, c, r) => !K.peekZones || K.peekZones.some(([a, b, cc, d
 const fkInLeapZone = (K, c, r) => !K.leapZones || K.leapZones.some(([a, b, cc, d]) => c >= a && c <= cc && r >= b && r <= d);
 // 這格在不在右邊的超深水區（maps 的 deep）
 const fkInDeep = (K, c, r) => !!K.deep && c >= K.deep[0] && c <= K.deep[2] && r >= K.deep[1] && r <= K.deep[3];
+// 開戰前被打回水裡幾次了（溫特打的、被雷電電到的都算；每次冒頭最多算一次，因為一被打就會潛下去）。夠多次就不再冒頭
+// 次數記在 G.fishKing 上，暫停的戰場會一起存；重新出勤（戰場重來）就從 0 開始
+const fkPeekScared = K => FISH_KING.peek.maxHits > 0 && (K.peekHits || 0) >= FISH_KING.peek.maxHits;
 function fkPeekStart(K) {
   const p = G.player; if (!p || p.hp <= 0) return;
   const P = FISH_KING.peek, m = fkMargin(K.e.drawWidth), pick = { deep: [[], []], near: [[], []] };   // [照得到的, 暗處的]
@@ -406,6 +410,7 @@ function fkPeekStep(K, dt) {
 function fkPeekFlinch(K) {
   const e = K.e, Pk = K.peek; if (!Pk || Pk.dive != null) return;
   Pk.dive = 0; Pk.diveFrom = e.fkRise ?? 1;
+  K.peekHits = (K.peekHits || 0) + 1;
   fkFlashWhite(e); e.faceRight = !e.faceRight;   // 轉身（背對溫特）
   if (typeof poolCrownSplash === 'function') poolCrownSplash(G.poolSplash || (G.poolSplash = []), e.x, fkWaterY(e), fkSplashSc(e, FISH_KING.peek.splashSink));
   if (typeof sfxAt === 'function') sfxAt('poolWaterDrop', e.x, e.y, .8, 'fish-king-peek-dive');
@@ -1161,6 +1166,7 @@ function fkPushToWater(a, ux, uy, dist, maxDeg) {
 // ---- 被雷電打到：發抖 → 轉 30 度露出背面垂直掉下來 → 擱淺或沉下去消失 ----
 function fkShockStart(K, pre) {
   const e = K.e;
+  if (pre) K.peekHits = (K.peekHits || 0) + 1;   // 開戰前冒頭時被電：也算被打一次（fkPeekScared）
   K.shock = { stage: 'shake', t: 0, pre, x: e.x, y: e.y, lift: Math.max(0, e.slimeLift || 0), vy: 0 };
   K.shock.air = !pre && K.shock.lift > 20;   // 在空中被電：掉下來之後先麻痺（FISH_KING.landShock.secs）
   K.phase = 'shocked'; K.cannon = null; K.turnT = 0; K.leap = null; K.landJump = null; K.riseT = null; K.approach = false;

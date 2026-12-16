@@ -20,6 +20,7 @@
     'tudrc_dynamos_v1',   // 捷運站打開過的發電機，永遠開著（js/storage-lockers.js）
     'tudrc_mrt_gates_v1',   // 刷卡打開過的捷運閘門，重新部署前一直開著（js/mrt-locks.js）
     'tudrc_memory_doors_v1',   // 已經解開鎖鏈的記憶之門（js/memory-doors.js）
+    'tudrc_memory_seen_v1',   // 看過的回憶：看過的房間不再亮光圈（js/memory-doors.js）
     'tudrc_costumes_v1',   // 擁有的服裝、每個人穿什麼（js/costumes.js）
     'tudrc_claw_machine_v2',   // 夾娃娃機裡還剩什麼、剩幾次、保夾累積（js/claw-machine.js）
     'tudrc_bestiary_v1',   // 怪物圖鑑：每種怪物消滅過幾次（js/bestiary.js）

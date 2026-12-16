@@ -358,6 +358,7 @@ function slimeExplodeNow(e, mul) {
 
 // ---- 死亡表演 ----
 function onEnemyDeath(e) {
+  campRaidEnemyDown(e);   // 定時突襲的菁英隊長：一定掉一樣好東西（js/camp-raid.js）
   if (typeof corelessEnemyKilled === 'function') corelessEnemyKilled(e);   // 打完不再補的地圖（例如 F307 的月湖）：記下少了一隻（js/anomalous-core.js）
   if (typeof bestiaryRecordKill === 'function') bestiaryRecordKill(e);   // 怪物圖鑑的消滅次數（js/bestiary.js）
   if (typeof battleKillCredit === 'function') battleKillCredit(e);   // T-Pad 作戰紀錄的戰績：算給最後打中牠的人（js/tpad-battle-log.js）

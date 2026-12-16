@@ -1,81 +1,54 @@
-/* ===== 定時突襲營地 =====
-   戰鬥地圖每隔一段時間，從場上的怪物挑幾隻「離營地最近（走路步數最少）」的，派牠們衝去打營地。
-   - 多久一次、一次幾隻：每張地圖自己設（地圖編輯器「📋 地圖規則」的「⏰ 定時突襲」），存在 data/maps.js 的
-     raidEvery（幾分鐘一次，0 或空白＝不突襲）、raidSize（一次幾隻，空白＝RAID_DEFAULT_SIZE）。
-   - 被派去的怪物身上記 raider = true：附近沒有溫特、隊員、燈、建築時就一路往營地走（js/enemy-ai.js 的 enemyWantsBase、enemySeekBase），
-     路上碰到人照樣先打人。
-   - 突襲前 RAID_WARN_BEFORE 秒先跳一次提醒，突襲開始時畫面中間跳大橫幅、響營地警報。
-   - BOSS、守核心的菁英、在水裡游的、有自己特別行動方式的怪物（鳥頭人、珍珠小童、夯吉寶、絲瓜小姐、地鼠、葫蘆猴、金蕉王、人面蝶）不會被派去。
-   - 每次突襲，小隊裡有一隻菁英體當隊長（e.raidLeader）：已經有菁英體就用牠，沒有就把離營地最近的那隻變成菁英體（js/elite-mob.js）。
-   - 基地（安全區域）、劇情地圖、訓練室不會突襲。
-   - 這張地圖的異質核心全部打破之後就不再突襲（留下來清場時只要專心追殘存的怪物）。
-   - 打 BOSS 的時候（campRaidBossFight）：突襲倒數暫停；BOSS 戰結束後至少再等 RAID_AFTER_BOSS 秒才會突襲。
-     平常會自己晃去打營地的怪物，BOSS 戰時也先不去（js/enemy-ai.js 的 enemyWantsBase）。
-     已經出發的突襲小隊照樣會來（事前有提醒）。 */
-const RAID_DEFAULT_SIZE = 4;     // 地圖沒填「一次幾隻」時用這個
-const RAID_WARN_BEFORE = 30;     // 突襲前幾秒先提醒
-const RAID_AFTER_BOSS = 60;      // BOSS 戰結束後，至少再過幾秒才會突襲（讓玩家喘口氣、回營地整理）
+/* ===== 定時突襲營地（2026-12-16 nakedwind 定的新版）=====
+   流程（數字都是每張地圖自己設，存在 data/maps.js 那張地圖的 raid；沒填的格子用 data/camp-raid.js 的 CAMP_RAID_DEFAULT）：
+   1. 等待：進地圖後 first 分鐘第一次突襲；之後每次「擊退」後再過 every 分鐘。
+   2. 集結：畫面跳「異質體集結中」，營地血條下面倒數 warn 秒（最後 10 秒變紅、響警報）。
+   3. 突襲：在營地附近（走路 near～far 格）分 batches 批生怪，每 gap 秒一批；每批幾隻照難度（batch）。
+      怪物從這張地圖的「怪物組合」（monsterMix）抽，生出來就往營地走（e.raider，js/enemy-ai.js 的 enemyWantsBase），路上碰到人照樣先打人。
+      每一批從不同方向來；最後一批裡有一隻「菁英隊長」（js/elite-mob.js）。
+      營地血條下面改顯示「突襲中　剩幾隻」。
+   4. 擊退：全部生完、也全部打倒，跳「突襲擊退！」，回到 1。
+   - 獎勵不是另外給的：突襲怪掉的結晶碎片 ×loot，菁英隊長 ×leaderLoot，而且一定掉一樣 leaderItems 裡的東西。
+   - 突襲怪血條左邊有紅色小三角形（drawCampRaidMark），看得出哪些是突襲怪（掉比較多）。
+   - 打 BOSS 的時候（campRaidBossFight），等待和集結的倒數都停住（不跳提示）；已經開始生怪就照常進行。
+   - 基地（安全區域）、劇情地圖、訓練室不會突襲；營地被打爆就停。
+   - 這張地圖的異質核心全部打破之後不再「開始」新的突襲（正在進行的照樣打完）。 */
 const RAID_BOSS_RANGE = 12;      // BOSS 離溫特幾格以內，而且「真的在打」（見下面），才算「正在打 BOSS」
 const RAID_BOSS_ENGAGE = 15;     // BOSS 最後一次掉血後幾秒內，還算「真的在打」（停手超過這麼久就算打完）
-const RAID_BOSS_NOTICE_GAP = 60; // 「BOSS 戰中：暫停突襲」的提示，至少隔幾秒才會再跳一次（不會一直重複跳）
-// 會走去打營地的怪物種類（其他種類有自己的行動方式，派了也不會去）：沒有 behavior 的一般怪物（史萊姆等）＋這幾種
+const RAID_ALARM_AT = 10;        // 集結倒數剩幾秒時倒數框變紅、響警報
+const RAID_AWAY = 6;             // 離溫特、隊員幾格以內不生突襲怪（不要憑空出現在眼前）
+// 會往營地走的怪物種類：沒有 behavior 的一般怪物（史萊姆等）＋這幾種。其他種類有自己的行動方式，不從突襲生出來
 const RAID_BEHAVIORS = ['clownfish', 'fishhead', 'milkfish', 'milkfishSmall'];
 
-// 這張地圖幾分鐘突襲一次（0＝不突襲）
-function campRaidEvery() {
-  if (typeof MAP === 'undefined' || !MAP) return 0;
-  const m = Number(MAP.raidEvery);
-  return Number.isFinite(m) && m > 0 ? m : 0;
+// 這張地圖的突襲設定（地圖資料＋預設值）；沒開突襲回傳 null
+function campRaidCfg() {
+  if (typeof MAP === 'undefined' || !MAP) return null;
+  const raw = MAP.raid;
+  if (!raw || !(Number(raw.every) > 0)) return null;
+  const d = CAMP_RAID_DEFAULT, num = (k, min = 0) => { const v = Number(raw[k]); return Number.isFinite(v) && v >= min ? v : d[k]; };
+  const batch = {};
+  for (const id of Object.keys(d.batch)) {
+    const r = raw.batch && Array.isArray(raw.batch[id]) ? raw.batch[id] : d.batch[id];
+    const lo = Math.max(0, Math.floor(Number(r[0]) || 0)), hi = Math.max(lo, Math.floor(Number(r[1]) || 0));
+    batch[id] = [lo, hi];
+  }
+  return {
+    first: num('first'), every: num('every'), warn: num('warn'), batches: Math.max(1, Math.floor(num('batches', 1))), gap: num('gap'),
+    batch, near: num('near'), far: Math.max(num('near'), num('far')), loot: num('loot'), leaderLoot: num('leaderLoot'),
+    leaderItems: Array.isArray(raw.leaderItems) ? raw.leaderItems : d.leaderItems,
+  };
 }
-// 這張地圖一次派幾隻
-function campRaidSize() {
-  const n = Math.floor(Number(MAP && MAP.raidSize));
-  return Number.isFinite(n) && n > 0 ? n : RAID_DEFAULT_SIZE;
-}
+// 這張地圖幾分鐘突襲一次（0＝不突襲）；js/enemy-ai.js 的 mapSeekBaseOn 也用（有突襲的地圖，關著的手動門算走得過去）
+function campRaidEvery() { const c = campRaidCfg(); return c ? c.every : 0; }
 // 現在這個場景能不能突襲
 function campRaidActiveHere() {
   if (typeof MAP_SAFE !== 'undefined' && MAP_SAFE) return false;
   if (typeof MAP_STORY !== 'undefined' && MAP_STORY) return false;
-  if (typeof isPracticeMap === 'function' && isPracticeMap()) return false;
+  if (isPracticeMap()) return false;
   if (!G || G.over || !G.obstacles || !G.obstacles.some(o => o.isBase && o.hp > 0)) return false;   // 沒有營地（或已經被打爆）就不用派
-  if (G.cores && G.cores.length && G.cores.every(c => c.dead)) return false;   // 核心全部打破了：不再突襲
-  return campRaidEvery() > 0;
+  return !!campRaidCfg();
 }
-// 這隻怪物能不能被派去突襲
-function campRaidCanSend(e) {
-  if (!e || e.hp <= 0 || e.raider || e.dummy || e.mrtRide || e.aqua || e.squadLeader || e.guardPose || e.ratKingHand) return false;
-  if (typeof isDifficultyBoss === 'function' && isDifficultyBoss(e)) return false;
-  if (e.behavior && !RAID_BEHAVIORS.includes(e.behavior)) return false;
-  return true;
-}
-// 走到營地要幾步（走不到＝Infinity）
-function campRaidSteps(e) {
-  const [c, r] = cellAt(e.x, e.y);
-  const f = typeof onFloorDo === 'function' ? onFloorDo(e, () => flowAt(c, r)) : flowAt(c, r);
-  return Number.isFinite(f) ? f : Infinity;
-}
-// 派出一波突襲；回傳派了幾隻
-function launchCampRaid() {
-  const picks = G.enemies.filter(campRaidCanSend)
-    .map(e => ({ e, d: campRaidSteps(e) }))
-    .filter(x => Number.isFinite(x.d))
-    .sort((a, b) => a.d - b.d)
-    .slice(0, campRaidSize());
-  // 隊長：小隊裡已經是菁英體的那隻；沒有的話，挑第一隻（離營地最近）變成菁英體（js/elite-mob.js）
-  let leader = picks.find(x => x.e.eliteMob || (x.e.type === 'slime' && x.e.variant === 'giant'));   // 巨型史萊姆＝史萊姆的菁英體
-  if (!leader && typeof makeEliteMob === 'function') leader = picks.find(x => makeEliteMob(x.e));
-  for (const { e } of picks) {
-    e.raider = true;
-    e.wanderCell = null; e.aiPath = null; e.seekRestUntil = 0;   // 不再閒晃，馬上出發
-    if (leader && e === leader.e) e.raidLeader = true;
-    if (typeof flash === 'function') flash(e.raidLeader ? '菁英隊長！' : '突襲！', e.x, e.y - (e.drawHeight || 52) / 2, e.raidLeader ? '#ff5b4a' : '#ff9a3c', e.raidLeader ? 1.6 : 1.2);
-  }
-  if (!picks.length) return 0;
-  if (typeof coreBanner === 'function') coreBanner('異質體突襲營地', '回防或派隊員守住！', '#ff9a3c');
-  if (typeof systemNotice === 'function') systemNotice('⚠ ' + picks.length + ' 隻異質體正朝營地突襲！', true);
-  if (typeof sfx === 'function') sfx('campWarning');
-  return picks.length;
-}
+const campRaidCoresGone = () => !!(G.cores && G.cores.length && G.cores.every(c => c.dead));   // 核心全部打破了
+
 // 現在是不是在打 BOSS：有甦醒中的異質核心（畫面上方有核心血條），或溫特附近有 BOSS「真的在打」
 // 「真的在打」＝這隻 BOSS 在 RAID_BOSS_ENGAGE 秒內被打掉過血，或剛剛打到溫特；而且跟溫特在同一層樓、RAID_BOSS_RANGE 格以內。
 // （2026-12-14 修正：以前只要站在 BOSS 附近就算，站在沒在打的鳥頭人旁邊，營地就永遠不會被突襲）
@@ -83,7 +56,7 @@ function campRaidBossFight() {
   if (!G || G.over) return false;
   if (G.cores && G.cores.some(c => c.awake && !c.dead)) return true;
   const p = G.player;
-  if (!p || typeof isDifficultyBoss !== 'function') return false;
+  if (!p) return false;
   const range = RAID_BOSS_RANGE * CELL, now = G.navClock || 0;   // navClock：遊戲時間（暫停時不會走）
   let fight = false;
   for (const e of G.enemies || []) {
@@ -92,7 +65,7 @@ function campRaidBossFight() {
     if (e.raidHpSeen !== undefined && e.hp < e.raidHpSeen) e.raidHitAt = now;
     e.raidHpSeen = e.hp;
     if (fight || !(e.hp > 0)) continue;
-    if (typeof sameFloor === 'function' && !sameFloor(e, p)) continue;   // 不同樓層不算
+    if (!sameFloor(e, p)) continue;   // 不同樓層不算
     if (Math.hypot(e.x - p.x, e.y - p.y) > range) continue;
     const hitRecently = e.raidHitAt !== undefined && now - e.raidHitAt < RAID_BOSS_ENGAGE;
     const hitPlayer = p.lastAttacker === e && (p.underAttackT || 0) > 0;   // 剛打到溫特（js/enemy-ai.js 記的）
@@ -100,35 +73,157 @@ function campRaidBossFight() {
   }
   return fight;
 }
-// 每一幀呼叫（js/game.js 的 update）
+
+// ---- 生怪 ----
+// 突襲可以生哪些怪：這張地圖的怪物組合裡，會往營地走的那幾種（一種都沒有就用史萊姆）
+function campRaidCatalog() {
+  const list = ACTIVE_MONSTERS.filter(m => !m.behavior || RAID_BEHAVIORS.includes(m.behavior));
+  return list.length ? list : ACTIVE_MONSTERS;
+}
+function campRaidMix() {
+  const ok = new Set(campRaidCatalog().map(m => m.id));
+  const mix = (Array.isArray(MAP.monsterMix) ? MAP.monsterMix : []).filter(x => ok.has(x.id) && Number(x.weight) > 0);
+  return mix.length ? mix : [{ id: ok.has('slime') ? 'slime' : [...ok][0], weight: 1 }];
+}
+// 營地附近可以生突襲怪的格子，照方向分成 4 塊（每一批從其中一塊出來）
+function campRaidSpawnSectors(cfg) {
+  const base = G.obstacles.find(o => o.isBase && o.hp > 0); if (!base) return [];
+  const bc = Math.floor(base.c + (base.w || 1) / 2), br = Math.floor(base.r + (base.h || 1) / 2), [bx, by] = center(bc, br);   // 營地正中間那一格（分方向用）
+  const floors = mapFloorCells(), people = [G.player, ...G.towers].filter(o => o && o.hp > 0);
+  const away = RAID_AWAY * CELL, far = cfg.far, box = far + Math.ceil(Math.max(base.w || 1, base.h || 1) / 2);   // box：從營地中間往外找幾格（營地本身有大小）
+  const sectors = [[], [], [], []], dark = [[], [], [], []];
+  const turn = G.campRaid.turn;   // 每次突襲把 4 塊的分界轉一個隨機角度，方向才不會每次都一樣
+  for (let r = Math.max(0, br - box); r <= Math.min(ROWS - 1, br + box); r++) for (let c = Math.max(0, bc - box); c <= Math.min(COLS - 1, bc + box); c++) {
+    const k = c + ',' + r;
+    if (!floors.has(k) || G.grid[k] || spawnWallAt(c, r) || spawnInDeepWater(c, r) || escalatorNoMonsterCell(c, r)) continue;
+    const f = spawnFloorAt(c, r), steps = onFloorDo(f, () => flowAt(c, r));   // 走到營地要幾步（走不到＝Infinity）
+    if (!Number.isFinite(steps) || steps < cfg.near || steps > far) continue;
+    const [x, y] = center(c, r);
+    if (inHiddenArea(x, y)) continue;   // 還沒炸開的隱藏區
+    if (people.some(o => Math.hypot(x - o.x, y - o.y) < away)) continue;
+    const a = (Math.atan2(y - by, x - bx) + turn + Math.PI * 4) % (Math.PI * 2), s = Math.floor(a / (Math.PI / 2)) % 4;
+    const cell = { c, r, x, y, f };
+    sectors[s].push(cell);
+    if (!cellLit(c, r) || MAP.noDark) dark[s].push(cell);   // 優先生在暗處
+  }
+  return sectors.map((all, i) => dark[i].length >= 3 ? dark[i] : all).filter(s => s.length);
+}
+// 生一批；last＝最後一批（裡面有一隻菁英隊長）
+function campRaidSpawnBatch(cfg, count, last) {
+  const R = G.campRaid, sectors = campRaidSpawnSectors(cfg);
+  if (!sectors.length) return 0;
+  const cells = sectors[R.wave % sectors.length].slice(), mix = { monsterMix: campRaidMix() }, catalog = campRaidCatalog();
+  let made = 0, leaderDone = !last;
+  for (let i = 0; i < count && cells.length; i++) {
+    const [cell] = cells.splice(Math.floor(Math.random() * cells.length), 1);
+    const spec = chooseMonster(mix, catalog);
+    const m = createMonster(spec, cell.x + (Math.random() - .5) * 10, cell.y + (Math.random() - .5) * 10);
+    if (hasFloors) m.floor = cell.f;
+    m.raider = true; m.raidSpawn = true;
+    if (!leaderDone && makeEliteMob(m)) { m.raidLeader = true; leaderDone = true; }
+    m.crystals = Math.round((m.crystals ?? 3) * (m.raidLeader ? cfg.leaderLoot : cfg.loot));   // 突襲怪掉比較多（死掉時 js/game.js 照 e.crystals 掉碎片）
+    G.enemies.push(m); made++;
+    // 冒出來的樣子：紫色衝擊環＋一點黑霧
+    G.effects.push({ ring: true, x: m.x, y: m.y, r: 6, r2: 34, life: .45, life0: .45, color: m.raidLeader ? '#ff5b4a' : '#ff9a3c' });
+    if (m.raidLeader) flash('菁英隊長！', m.x, m.y - (m.drawHeight || 52) / 2, '#ff5b4a', 1.6);
+  }
+  return made;
+}
+// 菁英隊長倒下：一定掉一樣好東西（從 leaderItems 抽一樣）
+function campRaidLeaderDrop(e) {
+  const cfg = campRaidCfg() || CAMP_RAID_DEFAULT;
+  const list = (cfg.leaderItems || []).filter(it => it && itemById(it.id));
+  if (!list.length) return;
+  const it = list[Math.floor(Math.random() * list.length)], qty = Math.max(1, it.qty || 1);
+  G.groundItems = G.groundItems || [];
+  G.groundItems.push({ id: it.id, qty, x: e.x + (Math.random() - .5) * 16, y: e.y + 8, at: performance.now() / 1000, floor: actorFloor(e) });
+  flash(itemById(it.id).name + ' ×' + qty, e.x, e.y - 60, '#ffe066');
+}
+// 怪物死掉時呼叫（js/combat-feel.js 的 onEnemyDeath）
+function campRaidEnemyDown(e) {
+  if (!e || !e.raidLeader || e.raidLootDone) return;
+  e.raidLootDone = true;
+  campRaidLeaderDrop(e);
+}
+// 突襲怪還有幾隻活著
+const campRaidAlive = () => (G.enemies || []).filter(e => e.raidSpawn && e.hp > 0 && !e.dead).length;
+// 這次突襲還剩幾隻：活著的＋還沒生出來的
+const campRaidLeft = R => campRaidAlive() + R.sizes.slice(R.wave).reduce((a, b) => a + b, 0);
+
+// ---- 每一幀呼叫（js/game.js 的 update）----
+// G.campRaid：phase＝'wait'（等下一次）／'warn'（集結倒數）／'raid'（生怪、打怪中）
 function updateCampRaid(dt) {
   // 先記下「現在是不是在打 BOSS」，閒晃的怪物要不要去打營地也看這個（js/enemy-ai.js 的 enemyWantsBase）
   const bossNow = campRaidBossFight();
-  const wasBoss = !!G.bossFightNow;
   G.bossFightNow = bossNow;
   if (!campRaidActiveHere()) return;
-  const every = campRaidEvery() * 60;
-  if (bossNow) {
-    // BOSS 戰中：倒數停住；第一次停的時候說一聲
-    const now = G.navClock || 0;
-    if (!wasBoss && !(now - (G.campRaidBossNoticeAt ?? -Infinity) < RAID_BOSS_NOTICE_GAP) && typeof systemNotice === 'function') {
-      G.campRaidBossNoticeAt = now;
-      systemNotice('BOSS 戰中：異質體暫停突襲營地');
+  const cfg = campRaidCfg();
+  const R = G.campRaid = G.campRaid || { phase: 'wait', t: 0, done: 0 };
+  if (R.phase === 'wait') {
+    if (bossNow || campRaidCoresGone()) return;   // BOSS 戰中：倒數停住（不跳提示，2026-12-16 nakedwind 定）；核心全破：不再突襲
+    R.t += dt;
+    if (R.t >= (R.done ? cfg.every : cfg.first) * 60) {
+      Object.assign(R, { phase: 'warn', t: cfg.warn, alarmed: false });
+      coreBanner('異質體集結中', Math.round(cfg.warn) + ' 秒後突襲營地，快回防、擺好建築！', '#ff9a3c');
+      systemNotice('⚠ 異質體正在集結，' + Math.round(cfg.warn) + ' 秒後突襲營地', true);
+      sfx('campWarning');
     }
     return;
   }
-  if (wasBoss) {
-    // BOSS 戰剛結束：離下次突襲至少留 RAID_AFTER_BOSS 秒，提醒也重新算
-    G.campRaidT = Math.min(G.campRaidT || 0, Math.max(0, every - RAID_AFTER_BOSS));
-    if (G.campRaidT < every - RAID_WARN_BEFORE) G.campRaidWarned = false;
+  if (R.phase === 'warn') {
+    if (bossNow) return;   // BOSS 戰中：集結倒數也停住
+    R.t -= dt;
+    if (!R.alarmed && R.t <= RAID_ALARM_AT) { R.alarmed = true; sfx('campWarning'); }
+    if (R.t > 0) return;
+    // 開始突襲：先決定每一批幾隻（剩幾隻才算得出來）
+    const [lo, hi] = cfg.batch[currentDifficultyId()] || cfg.batch.normal;
+    const sizes = Array.from({ length: cfg.batches }, () => lo + Math.floor(Math.random() * (hi - lo + 1)));
+    Object.assign(R, { phase: 'raid', t: 0, wave: 0, sizes, turn: Math.random() * Math.PI * 2 });
+    coreBanner('異質體突襲營地！', '守住營地！', '#ff5b4a');
+    sfx('campWarning');
   }
-  G.campRaidT = (G.campRaidT || 0) + dt;
-  if (!G.campRaidWarned && every > RAID_WARN_BEFORE && G.campRaidT >= every - RAID_WARN_BEFORE) {
-    G.campRaidWarned = true;
-    if (typeof systemNotice === 'function') systemNotice('異質體正在集結，' + RAID_WARN_BEFORE + ' 秒後可能突襲營地', true);
+  if (R.phase === 'raid') {
+    R.t -= dt;
+    while (R.wave < R.sizes.length && R.t <= 0) {
+      const last = R.wave === R.sizes.length - 1;
+      campRaidSpawnBatch(cfg, R.sizes[R.wave], last);
+      R.wave++; R.t += cfg.gap;
+    }
+    if (R.wave >= R.sizes.length && !campRaidAlive()) {
+      Object.assign(R, { phase: 'wait', t: 0, done: R.done + 1 });
+      coreBanner('突襲擊退！', '營地守住了，去撿掉下來的結晶碎片吧', '#59d26f');
+      systemNotice('突襲擊退！營地守住了');
+      sfx('itemPickup');
+    }
   }
-  if (G.campRaidT >= every) {
-    G.campRaidT = 0; G.campRaidWarned = false;
-    launchCampRaid();
-  }
+}
+
+// ---- 營地血條下面的倒數框（js/render.js 在基地血條後面呼叫；樣式跟台北車站大廳的倒數一樣）----
+const RAID_HUD_Y = 31;   // 倒數框中心離畫面上緣幾像素（基地血條在 2～20）
+function drawCampRaidHud(ctx, cv) {
+  const R = G && G.campRaid;
+  if (!R || R.phase === 'wait' || MAP_SAFE || !campRaidActiveHere()) return;
+  const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const left = R.phase === 'raid' ? campRaidLeft(R) : 0;
+  const text = R.phase === 'warn' ? '異質體集結中　｜　突襲倒數 ' + mmss(R.t) + (G.bossFightNow ? '　⏸' : '')
+    : '⚠ 異質體突襲中　｜　剩 ' + left + ' 隻';
+  const hot = R.phase === 'raid' || R.t <= RAID_ALARM_AT;
+  const blink = R.phase === 'warn' && R.t <= RAID_ALARM_AT && Math.floor(performance.now() / 300) % 2 === 0;
+  ctx.save();
+  ctx.font = 'bold 13px "Microsoft JhengHei", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const w = ctx.measureText(text).width + 24, x = cv.width / 2, y = RAID_HUD_Y;
+  ctx.fillStyle = blink ? 'rgba(90,10,10,.9)' : 'rgba(22,10,8,.85)'; roundRect(x - w / 2, y - 9, w, 18, 9); ctx.fill();
+  ctx.strokeStyle = hot ? '#ff5a4a' : '#ff9a3c'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#ffe9dc'; ctx.fillText(text, x, y + 1);
+  ctx.restore();
+}
+// 突襲怪血條左邊的紅色小三角形（js/render.js 畫怪物血條時呼叫；x、y＝血條左端）
+function drawCampRaidMark(ctx, e, x, y) {
+  if (!e.raidSpawn || !(e.hp > 0)) return;
+  const s = e.raidLeader ? 5 : 3.5, cx = x - s - 3, cy = y + 1.5;
+  ctx.save();
+  ctx.fillStyle = e.raidLeader ? '#ff3b2e' : '#ff7a3c'; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(cx, cy + s); ctx.lineTo(cx - s, cy - s * .7); ctx.lineTo(cx + s, cy - s * .7); ctx.closePath();   // 朝下的小三角形
+  ctx.fill(); ctx.stroke();
+  ctx.restore();
 }

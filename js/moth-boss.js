@@ -1,10 +1,9 @@
 /* ===== 菁英人面蝶「人面蝶后」（抱著異質核心在 4 個區域之間飛來飛去的地圖 BOSS）=====
    - 出場前的預兆：還沒出場時，溫特在這張地圖探索，偶爾會有巨大的蝶后影子從畫面一邊飛過去、伴隨拍翅聲（MOTH_BOSS.omen）。
-   - 出場演出：開場時不在場上；溫特走到起點 intro.range 格內 → 時間停住、鏡頭滑過去（js/boss-cinema.js）→ 巨大黑影掠過畫面 →
-           從鏡頭方向俯衝下來（越來越小、越來越清楚）→ 落地翅膀一拍、鱗粉炸開一圈、畫面震、核心亮起來 → 驚醒（見下）。
-   - 沉睡：（沒有出場演出時，例如自動測試）抱著還沒醒的異質核心，停在地圖的核心候選點上（核心原本的位置），翅膀慢慢拍。
-   - 驚醒：溫特走到 wakeRange 格內（看得到）、或打中牠 → 尖叫，核心跟著甦醒（異質體狂暴化），
-           畫面上方出現 BOSS 血條，然後牠抱著核心飛走。
+   - 出場：開場時蝶后不在場上，地圖上只有一顆沉睡的核心放在地上；溫特開槍打到它、核心醒來 → 時間停住、鏡頭滑過去（js/boss-cinema.js）→
+           巨大黑影掠過畫面 → 從鏡頭方向俯衝下來（越來越小、越來越清楚）→ 落地翅膀一拍、鱗粉炸開一圈、畫面震 →
+           飛低靠到核心旁邊，把核心從地上吸到手上 → 開始戰鬥（見下）。
+   - 開始戰鬥：尖叫、畫面上方出現 BOSS 血條，在原地撒滿鱗粉，然後抱著核心飛走。
    - 換區：照 route 的順序飛往下一個區域（飛得過牆），一路灑下下一區顏色的鱗粉當路標（也是陷阱，吸滿一樣會中招）。
            有時候（MOTH_BOSS.sky.chance）改成「飛向鏡頭」：往上飛、越來越大，飛出畫面外消失一下（這段時間打不到），
            再從畫面外又大又高地飛下來，邊飛邊變回原本大小，降落在下一區的巢上。
@@ -12,7 +11,7 @@
    - 築巢：飛到那一區後把核心放在地上（這時候核心打得到），在附近繞著目標飛、撒那一區的鱗粉：
            左下＝睡眠、左上＝毒、右上＝混亂、最後回到右下＝三種輪流撒。
    - 大面積撒粉：築巢時有人在這一區，每隔幾秒翅膀發光、地上出現那一區顏色的圓圈預告，接著把整個區域撒滿鱗粉（MOTH_BOSS.burst）。
-   - 平常飛在高空：近戰隊員打不到（meleeLift），只能靠槍；俯衝下來抓人、掠過頭頂撒粉、睡覺時飛得低才打得到。
+   - 平常飛在高空：近戰隊員打不到（meleeLift），只能靠槍；俯衝下來抓人、掠過頭頂撒粉時飛得低才打得到。
    - 飛行手感（MOTH_BOSS.flight）：速度＋加速度（起飛漸快、停下滑行、轉彎畫弧線）、轉彎傾斜、拍翅膀一頓一頓（拍一下往上竄、滑翔下沉）、
            影子照高度變大變小；築巢時在高空繞大圈盤旋，撒粉那一輪改成俯衝掠過目標頭頂再拉高繞回來。
    - 抓人（畫法跟抱核心一樣：人畫在身體和前方手中間，js/vines.js 那邊只畫地上的影子）：築巢時偶爾盯上溫特或隊員（一半機率抓溫特、一半抓隊員；MOTH_BOSS.grab）：尖叫預告、地上紅圈 → 俯衝，碰到就抓起來飛到空中，
@@ -20,12 +19,13 @@
            抓到隊員時改成帶著他飛向鏡頭（往上、變大、淡出消失），grab.mateAway 秒後隊員從空中掉下來（js/vines.js 摔人那一套），蝶后再飛回巢。
            睡著的人（睡眠鱗粉、麻醉彈）也會被抓，一抓起來就在空中醒過來。
            抓著人的時候被打到一定的傷害（grab.breakDmg）就會鬆手，提早把人丟下來。
+           抓著溫特時會一路吸走他的 SP（每秒 grab.sapSp 點），紫色光點從溫特身上飄進蝶后嘴裡。隊員沒有 SP，不受影響。
    - 核心護盾：人面蝶后活著的時候，牠的核心受到的傷害 × (1 - coreShield)。
-   - 每掉 1/4 血 → 尖叫、先在原地把整區撒滿鱗粉（驚醒時也一樣），再飛回去撿起核心，抱著飛往下一區（同一區打不死牠，血會停在那一段的底線）。
+   - 每掉 1/4 血 → 尖叫、先在原地把整區撒滿鱗粉（剛出場時也一樣），再飛回去撿起核心，抱著飛往下一區（同一區打不死牠，血會停在那一段的底線）。
    - 最後一區被打倒 → 核心掉在牠倒下的地方；核心如果先被打破，牠照樣換區，只是沒有東西可抱。
    - 不會趨光（2026-11-21 拿掉）：一般人面蝶會飛去停在燈上，人面蝶后不會。
    - 鱗粉霧、粉塵爆炸、中毒／混亂／睡眠都沿用一般人面蝶（js/human-face-butterfly.js）。
-   出現在哪張地圖：MOTH_BOSS.maps（地圖 id → 起點、各區巢的位置）。起點會抱走離起點最近的那顆地圖核心。
+   出現在哪張地圖：MOTH_BOSS.maps（地圖 id → 起點、各區巢的位置）。離起點最近的那顆地圖核心就是牠的。
    數值都在下面的 MOTH_BOSS。必須在 human-face-butterfly.js、anomalous-core.js 之後、game.js 之前載入。
 */
 // 數字以 data/monsters.js 的 BOSS_SETTINGS_DEFAULT 為準（怪物編輯器「👑 BOSS 數值」）；這裡的數字只在那邊沒有這一格時才用。
@@ -58,11 +58,9 @@ const MOTH_BOSS = applyBossSettings('MOTH_BOSS', {
   rewardMul: 8, crystalMul: 8,   // 以一般人面蝶（data/monsters.js）為基準
   scale: 2.16,                   // 體型放大倍率（以一般人面蝶為基準）
   height: 110,                   // 平常飛多高（像素）
-  sleepHeight: 46,               // 沉睡時停多高
   speedMul: 2,                   // 在巢附近飛的速度倍率（以一般人面蝶為基準）
   flySpeedMul: 1.2,              // 換區時再乘這個倍率（抱著核心飛走；2026-11-23 使用者要慢一半：2.4 → 1.2）
-  wakeRange: 7,                  // 溫特走到幾格內（看得到）就驚醒
-  scream: 1.4,                   // 尖叫幾秒（驚醒、換區前）
+  scream: 1.4,                   // 尖叫幾秒（剛出場、換區前）
   flyDefense: .35,               // 飛行換區時受到的傷害倍率
   flyFloor: .06,                 // 飛行途中血量最少留到「這一段的底線 + 幾成血」（才不會一到巢就馬上又飛走）
   trailEvery: .55,               // 飛行時每幾秒在身後灑一團鱗粉（路標）
@@ -79,7 +77,7 @@ const MOTH_BOSS = applyBossSettings('MOTH_BOSS', {
   // strafeLift＝掠過目標頭頂時飛多低（像素）、strafeRise＝離目標幾格內開始往下俯衝、strafeLen＝掠過頭頂後再衝幾格才拉高繞回來、strafeSpeedMul＝掠過時的速度倍率、
   // circleRest＝兩輪掠過之間至少在高空盤旋幾秒、liftSpeed＝高度變化跟上的快慢（越大俯衝、拉高越快）、
   // shadowLow／shadowHigh＝影子最大最深／最小最淡時的飛行高度（像素）、shadowMinW／shadowMaxW＝影子寬是身體寬的幾成、shadowMinA／shadowMaxA＝影子多黑（0～1）
-  flight: { accel: 260, brake: 1.5, tilt: 13, lean: 5, tiltSpeed: 6, flapEvery: [.28, .55], flapDown: .12, flapKick: 90, sink: 140, bobSpring: 6, bobRange: 26, wobble: 22,
+  flight: { accel: 260, brake: 1.5, tilt: 13, lean: 5, tiltSpeed: 6, flapEvery: [.5, .8], flapDown: .18, flapKick: 90, sink: 140, bobSpring: 6, bobRange: 26, wobble: 22,
     cruiseLift: 170, circleR: 4, circleSpeed: .45, cruiseSpeedMul: 1.6, strafeLift: 35, strafeRise: 4, strafeLen: 4, strafeSpeedMul: 3, circleRest: 3, liftSpeed: 6,
     shadowLow: 40, shadowHigh: 260, shadowMinW: .18, shadowMaxW: .5, shadowMinA: .12, shadowMaxA: .42 },
   orbit: { min: 1.6, max: 3.2 }, // 繞著目標飛：離目標最近、最遠幾格（舊的盤旋方式，現在改用 flight 的 circleR）
@@ -87,10 +85,11 @@ const MOTH_BOSS = applyBossSettings('MOTH_BOSS', {
   // 大面積撒粉（築巢時、這一區有目標才會撒）：every＝每隔幾秒一次（最短～最長）、first＝到巢後第一次等幾秒、
   // telegraph＝預告幾秒（翅膀發光、地上圓圈）、time＝幾秒內撒完、puffs＝撒幾團（大團）、cover＝撒滿這一區半徑的幾成
   burst: { every: [7, 10], first: 2.5, telegraph: 1.6, time: 1.2, puffs: 16, cover: .95 },
-  meleeLift: 70,                 // 飛得比這個高（像素）時，近戰隊員（雷德、路德、阿瓦倫、柯林）打不到牠；俯衝抓人、睡覺時飛得低才打得到
-  // 出場演出：range＝溫特走到起點幾格內（同一層）就開演、shadow＝黑影掠過畫面幾秒、shadowScale＝黑影是本體的幾倍大、shadowAlpha＝黑影多黑（0～1）、
-  // dive＝從鏡頭俯衝下來幾秒、diveRise＝俯衝一開始比平常飛的高度再高幾像素（太高會在畫面外看不到）、diveAlpha＝俯衝一開始多透明（0～1，越小越透明）、land＝落地亮相停幾秒才開始戰鬥
-  intro: { range: 12, shadow: 1.6, shadowScale: 2.6, shadowAlpha: .55, dive: 1.8, diveRise: 80, diveAlpha: .35, land: .9 },
+  meleeLift: 70,                 // 飛得比這個高（像素）時，近戰隊員（雷德、路德、阿瓦倫、柯林）打不到牠；俯衝抓人時飛得低才打得到
+  // 出場演出（溫特打到地上的核心就開演）：shadow＝黑影掠過畫面幾秒、shadowScale＝黑影是本體的幾倍大、shadowAlpha＝黑影多黑（0～1）、
+  // dive＝從鏡頭俯衝下來幾秒、diveRise＝俯衝一開始比平常飛的高度再高幾像素（太高會在畫面外看不到）、diveAlpha＝俯衝一開始多透明（0～1，越小越透明）、land＝落地亮相停幾秒才去拿核心、
+  // reach＝從落地的地方飛低、靠到核心旁邊要幾秒、reachLift＝拿核心時飛多低（像素）、pull＝核心從地上飄到手上幾秒、hold＝拿到後停幾秒才開始戰鬥
+  intro: { shadow: 1.6, shadowScale: 2.6, shadowAlpha: .55, dive: 1.8, diveRise: 80, diveAlpha: .35, land: .9, reach: .9, reachLift: 24, pull: .8, hold: .5 },
   // 出場前的預兆（還沒甦醒、溫特在這張地圖探索時）：偶爾有巨大的蝶后影子從畫面一邊飛過去、伴隨拍翅聲。
   // 每次飛的方向都不一樣（任何角度都有可能：橫的、斜的、直的，跟上一次至少差 60 度）。
   // every＝每隔幾秒一次（最短～最長）、first＝進地圖後第一次最快幾秒、time＝影子飛過畫面要幾秒（2026-11-23 使用者要慢一半：2.4 → 4.8）、scale＝影子是本體的幾倍大、
@@ -106,9 +105,11 @@ const MOTH_BOSS = applyBossSettings('MOTH_BOSS', {
   // eightEase＝開頭、結尾各用多少比例的時間慢慢加速、減速（0～0.5）、eightJoin＝被抓後幾秒內從抓人的地方順順地滑進這條路線、
   // mateAway＝抓到隊員時：蝶后帶著隊員往鏡頭飛走（跟換區的「飛向鏡頭」一樣變大、淡出），消失後隊員幾秒才從空中掉下來、
   // mateDropMin／mateDropMax＝隊員掉在離被抓的地方幾格遠（地圖編輯器有放「🦋 BOSS 丟人落點」時不用，B56 有放）、
+  // sapSp＝抓著溫特時每秒吸走多少 SP（0＝不吸）、
   // breakDmg＝抓著人時被打掉多少血（最大血量的幾成）就鬆手、
-  // struggleAngle＝溫特被抓在手上時左右掙扎的角度（度，以手抓的地方為支點、腳左右甩；跟著蝶后拍翅膀的圖換格，在左右兩個姿勢之間切換）、struggleShake＝掙扎時身體往左右偏幾像素
-  grab: { every: [10, 14], first: 4, range: 10, warn: .8, dive: 1.6, diveSpeedMul: 4, diveLift: 40, reach: .8, circle: 3, carryLift: 260, circleR: 2.5, circleSpeed: .9, carrySpeedMul: 1.2, playerCircleMul: 2, eightW: 640, eightH: 160, eightLoops: 1, eightTime: 7, eightEase: .12, eightJoin: .8, mateAway: 3, mateDropMin: 2, mateDropMax: 5, breakDmg: .05, struggleAngle: 8, struggleShake: 2 },
+  // struggleAngle＝溫特被抓在手上時左右掙扎的角度（度，以手抓的地方為支點、腳左右甩；跟著蝶后拍翅膀的圖換格，在左右兩個姿勢之間切換）、struggleShake＝掙扎時身體往左右偏幾像素、
+  // clearR＝溫特被抓走時，蝶后和溫特身邊照亮幾格（外面照常是黑的，才不會看到還沒走到的房間、隱藏的地方）、clearDark＝那一圈中間的黑幕變淡幾成（1＝中間完全不黑，往外慢慢變暗）、clearIn／clearOut＝亮起來、落地後暗回去各要幾秒
+  grab: { every: [10, 14], first: 4, range: 10, warn: .8, dive: 1.6, diveSpeedMul: 4, diveLift: 40, reach: .8, circle: 3, carryLift: 260, circleR: 2.5, circleSpeed: .9, carrySpeedMul: 1.2, playerCircleMul: 2, eightW: 640, eightH: 160, eightLoops: 1, eightTime: 7, eightEase: .12, eightJoin: .8, mateAway: 3, mateDropMin: 2, mateDropMax: 5, sapSp: 5, breakDmg: .05, struggleAngle: 8, struggleShake: 2, clearDark: .9, clearR: 7, clearIn: .4, clearOut: 1 },
   coreShield: .5,                // 人面蝶后活著時，核心少受幾成傷害（0.5＝只受一半）
   sound: { wake: 1.8, flap: .7 },   // 音量：尖叫、拍翅膀
 });
@@ -117,7 +118,7 @@ const mbSpot = () => typeof MAP !== 'undefined' && MAP ? MOTH_BOSS.maps[MAP.id] 
 const mothBosses = () => (G && G.enemies ? [...G.enemies, ...(G.mothBossAway || [])].filter(e => e.mothBoss && !e.dead && e.hp > 0) : []);
 const mbDist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-// ---- 開場（game.js 在 seedCores 之後呼叫）：生在起點，抱起離起點最近的核心 ----
+// ---- 開場（game.js 在 seedCores 之後呼叫）：核心放在地上，蝶后先躲在畫面外 ----
 function seedMothBoss() {
   G.mothBossPathCache = null; G.mothBossAway = [];
   const spot = mbSpot();
@@ -125,7 +126,7 @@ function seedMothBoss() {
   const base = ACTIVE_MONSTERS.find(m => m.id === 'human_face_butterfly');
   if (!base || !inGrid(spot.start.c, spot.start.r)) return;
   let [x, y] = center(spot.start.c, spot.start.r);
-  // 抱走地圖上的核心（核心候選點那顆）；沒有就自己帶一顆
+  // 牠的核心：地圖上離起點最近的那顆（核心候選點）；沒有就在起點放一顆
   let core = null, best = Infinity;
   for (const c of G.cores) { if (c.dead || c.carried || c.hidden) continue; const d = Math.hypot(c.x - x, c.y - y); if (d < best) { best = d; core = c; } }
   if (core && best <= CELL * 3) { x = core.x; y = core.y; }
@@ -148,17 +149,16 @@ function seedMothBoss() {
   e.speed = base.speed * P.speedMul;
   e.knockMul = 0; e.staggerTime = 0; e.unpushable = true; e.noHitSquash = true; e.wide = true;   // 推不動、不硬直；大型怪物：一格的門口、捷運車廂過不去
   e.floor = spawnFloorAt(...cellAt(x, y));
-  e.carryCore = core; core.carried = true; core.x = x; core.y = y;
-  core.hp = core.maxhp = core.lastHp = Math.round(P.coreHp * core.maxhp / CORE.hp);   // 照地圖難度的比例（seedCores 給的是 CORE.hp × 難度）；carried：打不到、阿瓦倫靠近也不會醒
-  e.mo = { phase: Math.random() * 6, cd: 1, wait: 0, lift: P.sleepHeight, orbit: 0 };
+  e.carryCore = core;   // 先放在地上沉睡（不是抱著：溫特打得到、看得到），出場演出最後才拿起來（mbIntroTick 的 pull）
+  core.hp = core.maxhp = core.lastHp = Math.round(P.coreHp * core.maxhp / CORE.hp);   // 照地圖難度的比例（seedCores 給的是 CORE.hp × 難度）
+  e.mo = { phase: Math.random() * 6, cd: 1, wait: 0, lift: P.height, orbit: 0 };
   e.flying = true;
-  e.mb = { state: 'sleep', t: 0, stage: 0, nest: null, path: null, trail: 0, mixIdx: 0 };
+  e.mb = { state: 'hidden', t: 0, stage: 0, nest: null, path: null, trail: 0, mixIdx: 0 };
   e.mbHp = e.hp;
   // 先把拍翅膀的圖（含前方手）載好：出場演出的黑影、俯衝第一格就要用，不然會閃一下空白
   for (const f of [e.sprite, ...Object.values(e.frames || {}).flat()]) if (typeof f === 'string') { monsterImage(f); monsterImage(f.replace(/\.png$/i, '-前方手.png')); }
-  // 出場演出：一開始躲在畫面外（不在怪物清單裡，打不到），溫特走近才從鏡頭俯衝下來（mbIntroCheck）
-  if (typeof startBossCinema === 'function' && !window.NO_BOSS_CINEMA) { e.mb.state = 'hidden'; G.mothBossAway.push(e); return; }
-  G.enemies.push(e);
+  // 一開始躲在畫面外（不在怪物清單裡，打不到），核心被打醒才出場（mbIntroCheck）
+  G.mothBossAway.push(e);
 }
 
 // ---- 每一段的血量底線：第 stage 段（0 開始）打到這裡就換區；最後一段是 0 ----
@@ -178,7 +178,6 @@ function mothBossArmor() {
     if (lost <= 0) continue;
     if (mb.state === 'fly' || mb.state === 'grab' || mb.state === 'skyUp' || mb.state === 'skyDown') lost *= MOTH_BOSS.flyDefense;
     e.hp = e.mbHp - lost;
-    if (mb.state === 'sleep') mothBossWake(e);
     if ((mb.state === 'carry' || mb.state === 'toDrop' || mb.state === 'skyUp') && mb.carry) mb.carry.hurt += lost;   // 抓著人時被打：打夠了就鬆手（mbCarry、飛向鏡頭時也一樣）
     const floor = mbStageFloor(e, mb.stage);
     if (mb.state === 'nest' || mb.state === 'swoop' || mb.state === 'carry' || mb.state === 'toDrop') {
@@ -188,14 +187,12 @@ function mothBossArmor() {
   }
 }
 
-// ---- 驚醒：尖叫、核心甦醒，然後飛往第一區 ----
+// ---- 開始戰鬥（出場演出最後，拿到核心之後）：尖叫、血條出現，在原地撒粉後飛往第一區 ----
 function mothBossWake(e) {
   const mb = e.mb;
   if (e.eliteAwake) return;
   e.eliteAwake = true;
-  const core = e.carryCore;
-  if (core && !core.dead && !core.awake) { wakeCore(core); core.lastHp = core.hp; mbCorePool(core, false); }
-  mbScream(e, MOTH_BOSS.name + '驚醒了');
+  mbScream(e, MOTH_BOSS.name + '出現了');
   mb.next = 'fly';
   mb.farewell = { zone: mbZone(e, mbSpot().route.length - 1), home: { x: e.x, y: e.y } };   // 飛走前先在原地撒粉（起點＝路線最後一區）
   systemNotice(MOTH_BOSS.name + '抱著異質核心要飛走了！', true);   // 不說飛去哪一區（讓玩家自己找）
@@ -292,16 +289,20 @@ function mbNestFor(e, z) {
 function stepMothBoss(e, dt) {
   const P = MOTH_BOSS, m = e.mo, mb = e.mb, f = e.frames || {};
   m.phase += dt; mb.t -= dt;
-  // 拍翅膀一頓一頓、上下竄、傾斜（沉睡時拍得慢、不傾斜）
-  const slow = mb.state === 'sleep';
-  mbFlightLook(e, dt, slow);
+  // 拍翅膀一頓一頓、上下竄、傾斜
+  mbFlightLook(e, dt, false);
   e.forceFlip = !!e.faceRight;   // 原圖朝左
   const diving = mb.state === 'swoop' && mb.swoopT >= P.grab.warn;
-  const goalLift = mb.state === 'sleep' ? P.sleepHeight : diving ? P.grab.diveLift : (mb.state === 'carry' || mb.state === 'toDrop') ? P.grab.carryLift
+  const goalLift = diving ? P.grab.diveLift : (mb.state === 'carry' || mb.state === 'toDrop') ? P.grab.carryLift
     : mb.state === 'nest' ? (mb.liftGoal ?? P.flight.cruiseLift) : P.height;   // 築巢時：盤旋飛高、掠過時飛低（mbCircle、mbStrafe 設 liftGoal）
   if (mb.state !== 'nest') mb.liftGoal = goalLift;
-  m.lift += (goalLift - m.lift) * Math.min(1, dt * (mb.state === 'nest' ? P.flight.liftSpeed : 3));   // 築巢時俯衝、拉高比較快
-  e.slimeLift = Math.max(4, m.lift + (mb.bobY || 0));
+  // 高度慢慢加速、慢慢停地追上去（目標高度突然變的時候才不會頓一下）；築巢時俯衝、拉高比較快
+  const lw = (mb.state === 'nest' ? P.flight.liftSpeed : 3) * 1.6, lh = Math.min(dt, .05);
+  mb.goalSoft = (mb.goalSoft ?? m.lift) + (goalLift - (mb.goalSoft ?? m.lift)) * (1 - Math.exp(-lh * 12));
+  mb.liftV = (mb.liftV || 0) + ((mb.goalSoft - m.lift) * lw * lw - (mb.liftV || 0) * lw * 2) * lh;
+  m.lift += mb.liftV * lh;
+  const bobR = Math.max(1, P.flight.bobRange);
+  e.slimeLift = Math.max(4, m.lift + bobR * Math.tanh((mb.bobY || 0) / bobR));   // 上下竄：越接近上限越慢，不會撞到上限頓一下
   if (mb.state === 'skyUp' || mb.state === 'skyDown') mbSkyLook(e);   // 飛向鏡頭：飛得更高、變大
   m.fleeT = 0;   // 一般人面蝶「撒完就逃」不適用：BOSS 自己決定去哪
   const core = e.carryCore;
@@ -313,11 +314,6 @@ function stepMothBoss(e, dt) {
     return;
   }
   switch (mb.state) {
-    case 'sleep': {
-      const p = G.player;
-      if (p && p.hp > 0 && sameFloor(e, p) && mbDist(p, e) <= P.wakeRange * CELL && hasLineOfSight(e.x, e.y, p.x, p.y)) mothBossWake(e);
-      return;
-    }
     case 'scream':
       e.tremble = true;
       if (mb.t <= 0) {
@@ -417,13 +413,14 @@ function mbSkyLeave(e) {
 }
 // 每幀（game.js 呼叫）：飛到畫面外的人面蝶后倒數，時間到就放回怪物清單、從畫面外飛下來
 function updateMothBossAway(dt) {
+  mbClearDarkStep(dt);
   const list = G && G.mothBossAway;
   if (!list || !list.length) return;
   for (const e of [...list]) {
     const core = e.carryCore;
     if (core && core.carried) { core.x = e.x; core.y = e.y; }
     if (e.dead || e.hp <= 0) { G.mothBossAway = G.mothBossAway.filter(o => o !== e); continue; }
-    if (e.mb.state === 'hidden') { mbOmenTick(e, dt); mbIntroCheck(e); continue; }   // 還沒出場：偶爾影子飛過去（預兆）、等溫特走近
+    if (e.mb.state === 'hidden') { mbOmenTick(e, dt); mbIntroCheck(e); continue; }   // 還沒出場：偶爾影子飛過去（預兆）、等核心被打醒
     e.mb.t -= dt;
     if (e.mb.t > 0) continue;
     G.mothBossAway = G.mothBossAway.filter(o => o !== e);
@@ -433,14 +430,17 @@ function updateMothBossAway(dt) {
   }
 }
 // ===== 出場演出（js/boss-cinema.js 的共用演出：時間停住、溫特不能動、鏡頭滑過去、上下黑邊）=====
-// 開場時蝶后不在場上（躲在畫面外，G.mothBossAway、狀態 'hidden'），溫特走到起點 intro.range 格內（同一層）就開演：
+// 開場時蝶后不在場上（躲在畫面外，G.mothBossAway、狀態 'hidden'），核心沉睡在地上；溫特打到核心、核心醒來就開演：
 //   1. shadow：一個巨大的蝶后黑影從畫面一邊掠過整個畫面，伴隨拍翅聲
-//   2. dive：蝶后從鏡頭方向俯衝下來（一開始很大、很近、半透明，邊降邊縮小、變清楚），落到起點、原本的大小（跟「飛向鏡頭／飛回來」同一套 mbSkyLook）
-//   3. land：落地時翅膀一拍，鱗粉往外炸開一圈＋畫面震一下，手上的核心亮起來（核心甦醒），接著照原本的驚醒流程：尖叫 → 在原地撒粉 → 飛走
-// 自動測試關掉演出（window.NO_BOSS_CINEMA）時，直接出現並驚醒。
+//   2. dive：蝶后從鏡頭方向俯衝下來（一開始很大、很近、半透明，邊降邊縮小、變清楚），落到核心上方、原本的大小（跟「飛向鏡頭／飛回來」同一套 mbSkyLook）
+//   3. land：落地時翅膀一拍，鱗粉往外炸開一圈＋畫面震一下
+//   4. reach：飛低、靠到核心旁邊（手對準核心）
+//   5. pull：核心從地上飄到牠手上（畫在 drawMothCoreArt），身體跟著拉高；hold：停一下
+// 接著開始戰鬥（mothBossWake）：尖叫 → 在原地撒粉 → 飛走。
+// 自動測試關掉演出（window.NO_BOSS_CINEMA）時，直接出現、拿走核心、開始戰鬥。
 function mbIntroCheck(e) {
-  const I = MOTH_BOSS.intro, p = G.player;
-  if (!p || p.hp <= 0 || !sameFloor(e, p) || mbDist(p, e) > I.range * CELL) return;
+  const core = e.carryCore;
+  if (core && !core.dead && !core.awake) return;   // 核心還在睡：繼續等
   mbIntroStart(e);
 }
 function mbIntroStart(e) {
@@ -457,13 +457,15 @@ function mbIntroStart(e) {
     holdAfter: BOSS_CINEMA.moth.holdAfter,
     zoom: BOSS_CINEMA.moth.zoom, bars: BOSS_CINEMA.moth.bars,   // 不拉遠、不要上下黑邊（怪物編輯器可改）
   });
-  if (!ok) { mb.intro = null; e.mbFade = 1; mbIntroLand(e); }   // 沒有演出（自動測試）：直接落地驚醒
+  if (!ok) { e.mbFade = 1; mbIntroLand(e); mbIntroTake(e); mbIntroFight(e); }   // 沒有演出（自動測試）：直接落地、拿走核心、開打
 }
 // 停住的時候每一幀跑：黑影掠過 → 俯衝 → 落地
 function mbIntroTick(e, dt) {
   const I = MOTH_BOSS.intro, S = MOTH_BOSS.sky, mb = e.mb, it = mb.intro;
   if (!it) return;
   it.t += dt;
+  const core = e.carryCore;
+  if (core && !core.dead) { if (!core.carried) core.awakeT += dt; if (core.hitT > 0) core.hitT -= dt; }   // 地上的核心照樣浮起來（平常在 updateCores 做，演出時時間停住）
   mbIntroFlap(e, dt, it.phase === 'dive' ? 1.4 : 1);
   if (it.phase === 'pan') {   // 鏡頭還在滑過去
     if (it.t >= BOSS_CINEMA.pan) { it.phase = 'shadow'; it.t = 0; }
@@ -478,8 +480,49 @@ function mbIntroTick(e, dt) {
     if (it.t >= I.dive) { e.drawWidth = e.mbW; e.drawHeight = e.mbH; e.mbFade = 1; e.slimeLift = MOTH_BOSS.height; e.mo.lift = MOTH_BOSS.height; it.phase = 'land'; it.t = 0; mbIntroLand(e); }
   } else if (it.phase === 'land') {   // 落地亮相：停一下才開始戰鬥
     e.slimeLift = MOTH_BOSS.height + Math.sin(it.t * 9) * 4 * Math.max(0, 1 - it.t / I.land);
-    if (it.t >= I.land) mb.intro = null;   // 演完（js/boss-cinema.js 收尾、鏡頭滑回溫特）
+    if (it.t >= I.land) {
+      it.phase = 'reach'; it.t = 0;
+      it.from = { x: e.x, y: e.y }; it.to = mbIntroReachSpot(e);
+      if (!core || core.dead) mbIntroFight(e);   // 沒有核心可拿（保險）
+    }
+  } else if (it.phase === 'reach') {   // 飛低、靠到核心旁邊
+    const k = Math.min(1, it.t / I.reach), s = k * k * (3 - 2 * k);
+    e.x = it.from.x + (it.to.x - it.from.x) * s; e.y = it.from.y + (it.to.y - it.from.y) * s;
+    e.slimeLift = MOTH_BOSS.height + (I.reachLift - MOTH_BOSS.height) * s;
+    if (k >= 1) { it.phase = 'pull'; it.t = 0; mbIntroTake(e); }
+  } else if (it.phase === 'pull') {   // 核心飄到手上，後半段身體跟著拉高
+    const k = Math.min(1, it.t / I.pull), s = Math.max(0, (k - .4) / .6);
+    it.pullK = k * k * (3 - 2 * k);
+    e.slimeLift = I.reachLift + (MOTH_BOSS.height - I.reachLift) * s * s * (3 - 2 * s);
+    if (k >= 1) { it.phase = 'hold'; it.t = 0; }
+  } else if (it.phase === 'hold') {
+    e.slimeLift = MOTH_BOSS.height + Math.sin(it.t * 6) * 3;
+    if (it.t >= I.hold) mbIntroFight(e);   // 演完（js/boss-cinema.js 收尾、鏡頭滑回溫特）
   }
+}
+// 拿核心時身體要停在哪裡：手剛好在核心那裡（手在圖的左半邊，所以身體停在核心右邊、靠前一點）；那邊飛不過去就停在原地，讓核心自己飄上來
+function mbIntroReachSpot(e) {
+  const core = e.carryCore, A = MOTH_BOSS_CORE_ART;
+  if (!core || core.dead) return { x: e.x, y: e.y };
+  const x = core.x + e.mbW * (.5 - A.x) * (e.faceRight ? -1 : 1), y = core.y + CELL;
+  return mothCanFly(x, y) ? { x, y } : { x: e.x, y: e.y };
+}
+// 把地上的核心拿起來：收掉腳下的腐蝕痕跡，從現在的位置飄到手上
+function mbIntroTake(e) {
+  const core = e.carryCore, it = e.mb.intro;
+  if (!core || core.dead) return;
+  if (it) { it.coreFrom = { x: core.x, y: core.y + 20 - CORE.h / 2 - coreLift(core) }; it.pullK = 0; }
+  core.carried = true; mbCorePool(core, false);
+  G.effects.push({ ring: true, x: core.x, y: core.y - 40, r: 6, r2: 90, life: .5, life0: .5, color: '#b56bff' });
+  sfxAt('corrosionImpact', core.x, core.y, .7, 'moth-boss-take-core');
+}
+// 演出結束、開始戰鬥
+function mbIntroFight(e) {
+  const core = e.carryCore;
+  e.mb.intro = null;
+  e.slimeLift = e.mo.lift = MOTH_BOSS.height;
+  if (core && core.carried) { core.x = e.x; core.y = e.y; }
+  mothBossWake(e);
 }
 // 演出中拍翅膀（平常在 stepMothBoss 做；演出時時間停住，這裡自己換圖）
 function mbIntroFlap(e, dt, mul) {
@@ -488,7 +531,7 @@ function mbIntroFlap(e, dt, mul) {
   e.forceFrame = wings[Math.floor(m.flapT) % wings.length];
   e.forceFlip = !!e.faceRight;
 }
-// 落地：翅膀一拍、鱗粉往外炸開一圈（只是畫面，不會讓人中招）、畫面震一下、核心亮起來，然後照原本的驚醒流程
+// 落地：翅膀一拍、鱗粉往外炸開一圈（只是畫面，不會讓人中招）、畫面震一下
 function mbIntroLand(e) {
   const top = e.y - (e.slimeLift || 0) - e.drawHeight * .5;
   for (let i = 0; i < 4; i++) { const life = .5 + i * .15; G.effects.push({ ring: true, x: e.x, y: e.y + 6, r: 10 + i * 8, r2: (3 + i * 1.6) * CELL, life, life0: life, color: ['#e7c8ff', '#7dff6a', '#c98bff', '#7fc4ff'][i] }); }
@@ -498,9 +541,6 @@ function mbIntroLand(e) {
   }
   if (typeof sfxAt === 'function') sfxAt('mothSpray', e.x, e.y, 1.2, 'moth-boss-intro-land');
   bossImpact(e.x, e.y, 10, .12);
-  const core = e.carryCore;
-  if (core && !core.dead) G.effects.push({ ring: true, x: e.x, y: top, r: 6, r2: 90, life: .6, life0: .6, color: '#b56bff' });   // 手上的核心亮一下
-  mothBossWake(e);   // 核心甦醒（異質體狂暴、核心發光）、橫幅；尖叫、撒粉、飛走在演出結束後照常進行
 }
 // 黑影（js/render.js 在黑幕上面畫）：巨大、半透明的蝶后剪影從畫面一邊掠過另一邊
 function drawMothBossIntro(ctx) {
@@ -586,18 +626,27 @@ function mbFlyToward(e, x, y, dt, mul = 1, noBrake = false) {   // noBrake：經
   const dx = x - e.x, dy = y - e.y, d = Math.hypot(dx, dy), max = e.speed * mul;
   const want = d > .5 ? max * (noBrake ? 1 : Math.min(1, d / (F.brake * CELL))) : 0;   // 想要的速度：快到了就慢下來
   const tvx = d > .5 ? dx / d * want : 0, tvy = d > .5 ? dy / d * want : 0;
-  let ax = tvx - mb.vx, ay = tvy - mb.vy;
+  const ease = 1 - Math.exp(-dt * 7);   // 差一點點就輕輕補、差很多才用力加速（不會一下踩油門一下放開）
+  let ax = (tvx - mb.vx) * ease, ay = (tvy - mb.vy) * ease;
   const al = Math.hypot(ax, ay), amax = F.accel * Math.max(1, mul) * dt;   // 飛得越快的模式加速度也越大
   if (al > amax) { ax *= amax / al; ay *= amax / al; }
   mb.vx += ax; mb.vy += ay; mb.ax = ax / dt; mb.ay = ay / dt;
-  const nx = e.x + mb.vx * dt, ny = e.y + mb.vy * dt;
+  // 蛾的歪扭：每拍一下換一個偏的方向（mbFlightLook 的 wobX、wobY），這裡慢慢偏過去，不會突然跳一下
+  const wk = 1 - Math.exp(-dt * 3);
+  mb.driftX = (mb.driftX || 0) + ((mb.wobX || 0) - (mb.driftX || 0)) * wk;
+  mb.driftY = (mb.driftY || 0) + ((mb.wobY || 0) - (mb.driftY || 0)) * wk;
+  const near = Math.min(1, d / (F.brake * CELL));   // 快到目的地就不歪了，才停得準
+  const nx = e.x + (mb.vx + mb.driftX * near) * dt, ny = e.y + (mb.vy + mb.driftY * near) * dt;
   if (mothCanFly(nx, ny) || !mothCanFly(e.x, e.y)) { e.x = nx; e.y = ny; }   // 飛得過牆，只是不能飛出地圖（地圖外的黑色區）
   else if (mothCanFly(nx, e.y)) { e.x = nx; mb.vy *= .3; }
   else if (mothCanFly(e.x, ny)) { e.y = ny; mb.vx *= .3; }
   else { mb.vx *= .3; mb.vy *= .3; }
-  if (Math.abs(mb.vx) > 12) e.faceRight = mb.vx > 0;   // 照真的飛的方向轉身（太慢不轉，免得原地一直翻）
+  // 照真的飛的方向轉身：要往另一邊飛得夠快、而且持續 0.15 秒才轉（免得在原地左右翻來翻去）
+  if (Math.abs(mb.vx) > 20 && (mb.vx > 0) !== !!e.faceRight) { mb.turnT = (mb.turnT || 0) + dt; if (mb.turnT > .15) { e.faceRight = mb.vx > 0; mb.turnT = 0; } }
+  else mb.turnT = 0;
   return Math.hypot(x - e.x, y - e.y) < 6;
 }
+const MB_FLAP_PUSH = .26;   // 拍一下翅膀，往上的力道分成幾秒給
 // 每幀：拍翅膀（一頓一頓）、上下竄動、身體傾斜（stepMothBoss 開頭呼叫）
 function mbFlightLook(e, dt, slow) {
   const F = MOTH_BOSS.flight, mb = e.mb, m = e.mo, f = e.frames || {};
@@ -608,20 +657,26 @@ function mbFlightLook(e, dt, slow) {
   if (mb.flapCd <= 0) {   // 拍一下：往上竄、身體歪一下、播拍翅膀聲
     mb.flapCd = mothRand(F.flapEvery[0], F.flapEvery[1]);
     mb.flapHold = F.flapDown;
-    mb.bobV += F.flapKick * (slow ? .35 : 1);
-    if (!slow) { mb.vx = (mb.vx || 0) + mothRand(-1, 1) * F.wobble; mb.vy = (mb.vy || 0) + mothRand(-1, 1) * F.wobble * .5; }   // 蛾的歪扭：每拍一下方向亂偏一點
+    mb.pushT = MB_FLAP_PUSH;   // 往上的力道分成一小段時間慢慢給（下面），不是一下子跳上去
+    mb.wobX = mothRand(-1, 1) * F.wobble; mb.wobY = mothRand(-1, 1) * F.wobble * .5;   // 蛾的歪扭：每拍一下換一個偏的方向（mbFlyToward 慢慢偏過去）
     m.flapT = (Math.floor(m.flapT || 0) + 1);   // 拍了第幾下（被抓的人掙扎跟這個換邊）
     if (typeof sfxAt === 'function') sfxAt('mothFlap', e.x, e.y, MOTH_BOSS.sound.flap * (slow ? .5 : 1), 'moth-boss-flap');
   }
   mb.flapHold -= dt;
   e.forceFrame = wings[mb.flapHold > 0 && wings.length > 1 ? 1 : 0];   // 拍下去那一下換成第二張圖，其他時間翅膀張開滑翔
   // 上下：拍一下往上竄，之後像滑翔一樣慢慢往下沉（彈簧拉回原本的高度）
+  if (mb.pushT > 0) {   // 拍翅膀的推力：先變大再變小，加起來剛好是 flapKick
+    const u = 1 - mb.pushT / MB_FLAP_PUSH, h = Math.min(dt, mb.pushT);
+    mb.bobV += F.flapKick * Math.sin((u + h / MB_FLAP_PUSH / 2) * Math.PI) * Math.PI / 2 * h / MB_FLAP_PUSH;
+    mb.pushT -= dt;
+  }
   mb.bobV -= (F.sink + mb.bobY * F.bobSpring) * dt;
   mb.bobV *= Math.pow(.35, dt);
-  mb.bobY = Math.max(-F.bobRange, Math.min(F.bobRange, mb.bobY + mb.bobV * dt));
+  mb.bobY += mb.bobV * dt;   // 上限在 stepMothBoss 算高度時才套（bobRange）
   // 傾斜：往轉向的那一邊傾（照左右的加速度），往前衝時微微前傾（照左右的速度）
   const maxS = Math.max(1, e.speed * F.strafeSpeedMul);
-  const turn = Math.max(-1, Math.min(1, (mb.ax || 0) / (F.accel * 1.5)));
+  mb.axSoft = (mb.axSoft || 0) + ((mb.ax || 0) - (mb.axSoft || 0)) * (1 - Math.exp(-dt * 5));   // 先把加速度抹平，身體才不會跟著小修正一直晃
+  const turn = Math.max(-1, Math.min(1, mb.axSoft / (F.accel * 1.5)));
   const lean = Math.max(-1, Math.min(1, (mb.vx || 0) / maxS));
   const goal = slow ? 0 : (turn * F.tilt + lean * F.lean) * Math.PI / 180;
   mb.tilt += (goal - mb.tilt) * Math.min(1, dt * F.tiltSpeed);
@@ -868,6 +923,7 @@ function mbCarry(e, dt) {
   c.t += dt;
   if (c.cap.isPlayer) {   // 抓到溫特：照固定的「∞」字路線飛（mbEightStep），飛完 eightLoops 圈回到巢的上空
     mbEightStep(e, c, dt);
+    mbSapSp(c, dt);
   } else {
     c.ang += C.circleSpeed * dt;
     const R = C.circleR * CELL;
@@ -879,11 +935,36 @@ function mbCarry(e, dt) {
   if (c.hurt >= e.maxhp * C.breakDmg) { flash('鬆手了！', e.x, e.y - e.slimeLift - e.drawHeight * .5, '#fff2b0', .9); mbRelease(e); return; }
   if (c.t >= (c.cap.isPlayer ? C.eightTime : C.circle)) { mbSet(e, 'toDrop'); c.dropT = 0; c.drop = null; }   // 繞完：找站得住的地方，飛過去再丟
 }
+// 抓著溫特：一路吸走 SP（畫面下方的 SP 條跟著少），每吸滿 1 秒頭上跳一次少了多少
+function mbSapSp(c, dt) {
+  const rate = MOTH_BOSS.grab.sapSp, before = G.guide;
+  if (!(rate > 0) || !(before > 0) || practiceOn()) return;
+  G.guide = Math.max(0, before - rate * dt);
+  c.sap = (c.sap || 0) + before - G.guide; c.sapT = (c.sapT || 0) + dt;
+  if (c.sapT >= 1 || G.guide <= 0) {
+    if (c.sap >= .5) flash('SP -' + Math.round(c.sap), c.cap.x0, c.cap.y0 - c.cap.h - 70, '#c98bff', .9);
+    c.sap = 0; c.sapT = 0;
+  }
+  if (Math.floor(before) !== Math.floor(G.guide)) updateHUD();   // 每少 1 點更新一次畫面
+}
 // 固定的「∞」字路線：以那一區的巢為中心，左右 eightW、上下 eightH，eightTime 秒飛 eightLoops 圈。
 // 直接照路線擺位置（不是追著目標點飛），所以不會切內圈、忽快忽慢；中間最快、兩端像鐘擺一樣慢下來轉身。
 // 開頭、結尾各 eightEase 的時間慢慢加速、減速；被抓後 eightJoin 秒內從抓人的地方順順地滑進路線。
-// ∞ 的中心：對準固定落點（離巢最近的安全落點；飛完最後一圈往右飛停下時，手剛好在落點正上方，直接鬆手），
-// 整條路線伸進地圖外的黑色區時才左右、上下一格一格挪；同一個巢每次都一樣（固定路線、固定落點）
+// ∞ 的中心：在固定落點（離巢最近的安全落點）附近 EIGHT_SEARCH 格內，挑「整條路線都在地圖裡、飛的時候鏡頭拍到最多地板」的地方
+//   （蝶后飛得高，鏡頭也跟著抬高；照落點飛的話畫面常常大半是地圖外的黑色）。離落點越遠扣越多分；快飛完時 mbEightStep 會滑回落點上方鬆手。
+//   同一個巢每次都一樣（固定路線、固定落點）
+const EIGHT_SEARCH = 12, EIGHT_FAR_COST = .015;   // 找幾格內、每遠一格扣幾成分數（分數＝鏡頭裡有幾成是地板）
+// 回傳 (世界座標) => 鏡頭對準那裡時，畫面裡有幾成是地板（先把整張地圖加總成表，查起來很快）
+function mbFloorViewRate() {
+  const W = COLS + 1, sum = new Int32Array(W * (ROWS + 1));
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++)
+    sum[(r + 1) * W + c + 1] = sum[r * W + c + 1] + sum[(r + 1) * W + c] - sum[r * W + c] + (mothCanFly(...center(c, r)) ? 1 : 0);
+  const cw = Math.min(COLS, Math.round(viewW() / CELL)), ch = Math.min(ROWS, Math.round(viewH() / CELL));
+  return (x, y) => {
+    const c = Math.max(0, Math.min(COLS - cw, Math.round((x - OX) / CELL - cw / 2))), r = Math.max(0, Math.min(ROWS - ch, Math.round((y - OY) / CELL - ch / 2)));
+    return (sum[(r + ch) * W + c + cw] - sum[r * W + c + cw] - sum[(r + ch) * W + c] + sum[r * W + c]) / (cw * ch);
+  };
+}
 function mbEightCenter(e, c) {
   const C = MOTH_BOSS.grab, mb = e.mb, home = mb.nest || c.from;
   if (!c.fixedDrop) c.fixedDrop = mbSafeDrop(c.cap.actor, home.x, home.y);
@@ -891,14 +972,19 @@ function mbEightCenter(e, c) {
   const base = { x: c.fixedDrop.x - off, y: c.fixedDrop.y };
   const key = Math.round(base.x) + ',' + Math.round(base.y) + ',' + C.eightW + ',' + C.eightH;   // 落點、大小一樣就沿用算好的中心
   if (mb.eightCenter && mb.eightCenter.key === key) return mb.eightCenter;
-  const fits = (cx, cy) => { for (let i = 0; i < 48; i++) { const ph = Math.PI * 2 * i / 48; if (!mothCanFly(cx + Math.sin(ph) * C.eightW / 2, cy + Math.sin(ph * 2) * C.eightH / 2)) return false; } return true; };
-  let best = { x: base.x, y: base.y };
-  search: for (let R = 0; R <= 10; R++) for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
-    if (Math.max(Math.abs(dx), Math.abs(dy)) !== R) continue;
-    const cx = base.x + dx * CELL, cy = base.y + dy * CELL * .5;
-    if (fits(cx, cy)) { best = { x: cx, y: cy }; break search; }
+  const onEight = (cx, cy, i, n) => { const ph = Math.PI * 2 * i / n; return [cx + Math.sin(ph) * C.eightW / 2, cy + Math.sin(ph * 2) * C.eightH / 2]; };
+  const fits = (cx, cy) => { for (let i = 0; i < 48; i++) if (!mothCanFly(...onEight(cx, cy, i, 48))) return false; return true; };
+  const bh = e.mbH || e.drawHeight, camUp = C.carryLift - 13 + bh - (bh * MOTH_BOSS_HOLD_ART.y + MOTH_BOSS_HOLD_ART.feet) / 2;   // 鏡頭中心比蝶后的地面位置高多少（跟 mbCarryHold 擺鏡頭同一套）
+  const view = mbFloorViewRate();
+  let best = { x: base.x, y: base.y }, bestScore = -Infinity;
+  for (let dy = -EIGHT_SEARCH; dy <= EIGHT_SEARCH; dy++) for (let dx = -EIGHT_SEARCH; dx <= EIGHT_SEARCH; dx++) {
+    const cx = base.x + dx * CELL, cy = base.y + dy * CELL;
+    if (!fits(cx, cy)) continue;
+    let s = 0; for (let i = 0; i < 12; i++) { const [x, y] = onEight(cx, cy, i, 12); s += view(x, y - camUp) / 12; }
+    s -= Math.hypot(dx, dy) * EIGHT_FAR_COST;
+    if (s > bestScore) { bestScore = s; best = { x: cx, y: cy }; }
   }
-  return (mb.eightCenter = { key, x: best.x, y: best.y });
+  return (mb.eightCenter = { key, x: best.x, y: best.y, backX: base.x - best.x, backY: base.y - best.y });   // back：中心到落點上方差多少
 }
 function mbEightStep(e, c, dt) {
   const C = MOTH_BOSS.grab, mb = e.mb, center = mbEightCenter(e, c);
@@ -907,8 +993,11 @@ function mbEightStep(e, c, dt) {
   const ph = Math.PI * 2 * C.eightLoops * p;
   let tx = center.x + Math.sin(ph) * C.eightW / 2, ty = center.y + Math.sin(ph * 2) * C.eightH / 2;
   if (c.join == null) c.join = { x: e.x - tx, y: e.y - ty };   // 被抓那一刻蝶后跟路線起點差多少：慢慢收掉
-  const j = Math.max(0, 1 - c.t / C.eightJoin), jk = j * j * (3 - 2 * j);
+  const joinT = Math.max(C.eightJoin, Math.hypot(c.join.x, c.join.y) / 300);   // 離路線很遠時滑久一點，才不會突然衝過去
+  const j = Math.max(0, 1 - c.t / joinT), jk = j * j * (3 - 2 * j);
   tx += c.join.x * jk; ty += c.join.y * jk;
+  const backT = Math.max(C.eightJoin, Math.hypot(center.backX, center.backY) / 200), b = Math.max(0, Math.min(1, 1 - (C.eightTime - c.t) / backT)), bk = b * b * (3 - 2 * b);
+  tx += center.backX * bk; ty += center.backY * bk;   // 快飛完：整條路線慢慢滑回落點上方
   const ox = e.x, oy = e.y, k = dt > 0 ? 1 - Math.exp(-dt * 18) : 0;   // 緊緊跟著路線（一點點平滑：路線被擋住時不會瞬間移動）
   const nx = e.x + (tx - e.x) * k, ny = e.y + (ty - e.y) * k;
   if (mothCanFly(nx, ny)) { e.x = nx; e.y = ny; }   // 飛得過牆，只是不能飛出地圖（地圖外的黑色區）
@@ -994,6 +1083,7 @@ function mbRelease(e) {
   if (spot.floor) a.floor = spot.floor;   // 樓層照落點那一格設好（不會被當成在 1 樓）
   cap.phase = 'fall'; cap.t = 0; cap.fallV = 0; cap.cut = true;   // cut：從半空中掉下來（不往鏡頭靠近）
   cap.fallH0 = Math.max(1, cap.h); cap.lieSide = Math.random() < .5 ? -1 : 1;
+  if (cap.isPlayer) mb.topA = 1;   // 剛丟下溫特：繼續畫在最上層（mothOnTop）
   if (cap.isPlayer) flash('被丟下來了！', a.x, a.y - 60, '#ff8fb0', .8);
 }
 // 這裡能不能讓這個人落地：在地圖裡、不在隱藏區、跟他同一層的地面、他走得進去（不會卡在牆、建築裡）
@@ -1104,11 +1194,58 @@ function drawMothBossCore(ctx, e, dx, dy, dw, dh) {
   if (held) drawMothHeld(ctx, e, held, dx, dy, dw, dh);   // 抓著的人：畫在身體和前方手中間（跟核心一樣）
   if (coreOn) drawMothCoreArt(ctx, e, core, dx, dy, dw, dh);
   drawMothFrontHand(ctx, e, dx, dy, dw, dh);
+  if (held && held === G.player && e.mb.state === 'carry' && MOTH_BOSS.grab.sapSp > 0 && G.guide > 0) drawMothSap(ctx, e, dx, dy, dw, dh);
+}
+// 吸 SP 的紫色光點：從溫特身上一顆一顆飄進蝶后嘴裡（畫在手的前面）
+const MOTH_BOSS_MOUTH_ART = { x: .255, y: .39 };   // 蝶后的嘴巴在圖上的位置（圖寬、圖高的比例）
+function drawMothSap(ctx, e, dx, dy, dw, dh) {
+  const A = MOTH_BOSS_HOLD_ART, M = MOTH_BOSS_MOUTH_ART, now = performance.now() / 1000, N = 14;
+  const x0 = dx + dw * A.x, y0 = dy + dh * A.y, x1 = dx + dw * M.x, y1 = dy + dh * M.y;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < N; i++) {
+    const k = (now * .9 + i / N) % 1, s = k * k * (3 - 2 * k);   // 0＝剛離開溫特、1＝被吸進嘴裡
+    const wave = Math.sin(k * Math.PI) * (5 + (i * 5) % 9) * (i % 2 ? 1 : -1), start = (1 - k) * (((i * 37) % 25) - 12);   // 各走各的弧線、從身上不同地方飄出來
+    const x = x0 + (x1 - x0) * s + start, y = y0 + (y1 - y0) * s + wave;
+    const a = Math.sin(k * Math.PI), r = 3.5 * (1 - k * .5);
+    ctx.globalAlpha = a * .45; ctx.fillStyle = '#a050ff'; ctx.beginPath(); ctx.arc(x, y, r * 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = a; ctx.fillStyle = '#e6c8ff'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
 }
 // 現在抓在手上的人（還在空中、還沒丟下來）
 function mbHeldActor(e) {
   const c = e.mb && e.mb.carry, cap = c && c.cap;
   return cap && cap.phase === 'mothCarry' && G.vineCaps && G.vineCaps.includes(cap) ? cap.actor : null;
+}
+// 溫特正被這隻抓在手上：整隻（連同溫特）不管亮暗都畫在最上層（js/render.js）
+const mothHoldsPlayer = e => !!G.player && mbHeldActor(e) === G.player;
+// 要不要整隻畫在最上層：抓著溫特時；丟下溫特之後到黑幕恢復為止也是（mb.topA），不然一鬆手牠在暗處會突然整隻不見
+const mothOnTop = e => mothHoldsPlayer(e) || !!(e.mb && e.mb.topA > 0);
+// 最上層那隻現在多不透明（0～1）：溫特落地後，牠在暗處就跟著黑幕一起慢慢淡掉，在亮處照樣看得到
+const mothTopAlpha = e => mothHoldsPlayer(e) ? 1 : e.mb.topA;
+// 溫特被抓走到落地為止：身邊一圈慢慢亮起來（G.mothClear 0～1），落地後慢慢暗回去；不然飛過沒有燈的地方整個畫面是黑的
+function mothPlayerAloft() { return !!(G && G.vineCaps && G.vineCaps.some(c => c.isPlayer && c.mothCarry)); }
+function mbClearDarkStep(dt) {
+  const C = MOTH_BOSS.grab, k = G.mothClear || 0;
+  G.mothClear = mothPlayerAloft() ? Math.min(1, k + dt / C.clearIn) : Math.max(0, k - dt / C.clearOut);
+  for (const e of G.enemies) {
+    if (!e.mothBoss || !e.mb || !(e.mb.topA > 0) || mothPlayerAloft()) continue;   // 溫特還在空中：保持全部看得到
+    if (G.mothClear <= 0) e.mb.topA = 0;   // 黑幕恢復完：交回一般規則（亮處才看得到）
+    else e.mb.topA = Math.max(.01, Math.min(1, e.mb.topA + (enemyVisible(e) ? dt : -dt) / C.clearOut));
+  }
+}
+// 蝶后和溫特身邊那一圈光（js/lighting.js 的 drawDarknessLayers 每幀問一次）：回傳 (欄, 列) → 這格多亮（0～1）；沒有被抓＝null。
+// 只是畫面變亮：不影響怪物、隊員「亮處／暗處」的判定
+function mothCarryGlow() {
+  const C = MOTH_BOSS.grab, k = (G && G.mothClear) || 0, p = G && G.player;
+  if (!(k > 0) || !p) return null;
+  const e = G.enemies.find(mothHoldsPlayer), cap = G.vineCaps && G.vineCaps.find(c => c.isPlayer && c.mothCarry);
+  // 光圈中間：抓在手上＝蝶后的身體；正在掉下來、落地後＝溫特。換的時候滑過去，不會跳一下
+  const tx = e ? e.x : p.x, ty = e ? e.y - (e.slimeLift || 0) - (e.mbH || e.drawHeight || 0) / 2 : p.y - 30 - ((cap && cap.h) || 0);
+  const at = G.mothGlowAt, near = at && Math.hypot(at.x - tx, at.y - ty) < CELL * 12;
+  G.mothGlowAt = near ? { x: at.x + (tx - at.x) * .25, y: at.y + (ty - at.y) * .25 } : { x: tx, y: ty };
+  const c0 = (G.mothGlowAt.x - OX) / CELL - .5, r0 = (G.mothGlowAt.y - OY) / CELL - .5, R = C.clearR;
+  return (c, r) => { const d = Math.hypot(c - c0, r - r0) / R; if (d >= 1) return 0; const s = 1 - d * d; return s * s * C.clearDark * k; };
 }
 // 把抓著的人畫在手的位置：手抓在他的肩膀（跟核心同一個點），整個人跟著蝶后的圖一起動（被打發抖、上下飄都一起）
 //   一般畫人的地方（js/vines.js 的 drawVineActor）這時候只畫地上的影子，人在這裡畫
@@ -1140,9 +1277,15 @@ function drawMothCoreArt(ctx, e, core, dx, dy, dw, dh) {
   const grow = e.mbH ? e.drawHeight / e.mbH : 1;   // 飛向鏡頭變大時，核心跟著一起變大
   const A = MOTH_BOSS_CORE_ART, len = CORE.h * grow, w = CORE.w * grow, now = performance.now() / 1000;
   ctx.save();
-  ctx.translate(dx + dw * A.x, dy + dh * A.y); ctx.rotate(A.angle * Math.PI / 180);
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(coreImg, -w / 2, -len / 2, w, len);
+  let cx = dx + dw * A.x, cy = dy + dh * A.y, ang = A.angle;
+  const it = e.mb.intro;
+  if (it && it.coreFrom) {   // 出場演出：正從地上飄到手上（faceRight 時整張圖是左右翻過來畫的，位置也要跟著翻）
+    const k = it.pullK, fx = e.forceFlip ? 2 * e.x - it.coreFrom.x : it.coreFrom.x;
+    cx = fx + (cx - fx) * k; cy = it.coreFrom.y + (cy - it.coreFrom.y) * k; ang *= k;
+  }
+  ctx.translate(cx, cy); ctx.rotate(ang * Math.PI / 180);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(mothCrisp(coreImg), -w / 2, -len / 2, w, len);
   const glow = flashSprite(coreImg, '#c99bff');   // 核心微微發紫光，一明一暗
   if (glow) {
     ctx.globalAlpha = .12 + .14 * (.5 + .5 * Math.sin(now * 3 + core.seed));
@@ -1153,13 +1296,25 @@ function drawMothCoreArt(ctx, e, core, dx, dy, dw, dh) {
   ctx.restore();
 }
 // 前方那隻手蓋在核心、抓著的人上面：每張動作圖都有一張同名加「-前方手」的圖（跟本體一樣大、只畫前面那隻手），疊在同一個位置
+// 像素圖先放大 4 倍（保持一格一格的樣子）存起來，再縮放、旋轉著畫：傾斜時邊緣平順，不會一格一格閃來閃去（js/render.js 畫蝶后身體也用）
+const mothCrispCache = new WeakMap();
+function mothCrisp(img) {
+  let c = mothCrispCache.get(img);
+  if (c) return c;
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  if (!w || !h) return img;
+  c = document.createElement('canvas'); c.width = w * 4; c.height = h * 4;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0, c.width, c.height);
+  mothCrispCache.set(img, c);
+  return c;
+}
 function drawMothFrontHand(ctx, e, dx, dy, dw, dh) {
   const file = e.forceFrame || e.sprite;
   const hand = file && monsterImage(file.replace(/\.png$/i, '-前方手.png'));
   if (hand && hand.complete && hand.naturalWidth) {
     const smooth = ctx.imageSmoothingEnabled;
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(hand, dx, dy, dw, dh);
+    ctx.imageSmoothingEnabled = true;   // 跟身體同一套畫法（mothCrisp），才會對齊
+    ctx.drawImage(mothCrisp(hand), dx, dy, dw, dh);
     if (e.hitT > 0) drawHitFlash(hand, Math.min(1, e.hitT / .16), e.hitColor, dx, dy, dw, dh);   // 被打時手也跟身體一起閃
     ctx.imageSmoothingEnabled = smooth;
   }

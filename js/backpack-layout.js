@@ -50,8 +50,10 @@ const BACKPACK_PARTS = {
   'btn.gearScrap':  { group: '文字與按鈕', label: '防具箱「分解」按鈕（按了會跳出確認視窗，只能調位置大小）', sel: '#backpackDetail [data-armor-scrap]' },
   'text.scrapNote': { group: '文字與按鈕', label: '防具箱「不能分解」的原因（穿著、最後一件）', sel: '#backpackDetail .scrap-hint' },
   'btn.gearOff':    { group: '文字與按鈕', label: '裝備「卸下」按鈕（字跟著格子變，只能調位置大小）', sel: '#backpackDetail [data-gear-off]' },
-  'btn.drop':       { group: '文字與按鈕', label: '「放在地上」按鈕', sel: '#backpackDetail .bag-drop', text: 'fixed' },
-  'btn.dropQty':    { group: '文字與按鈕', label: '「放在地上」的數量 −／＋（有 2 個以上才出現）', sel: '#backpackDetail .bag-qty' },
+  'btn.drop':       { group: '文字與按鈕', label: '「放在地上」按鈕', sel: '#backpackDetail .bag-drop-row:not(.bullet) .bag-drop', text: 'fixed' },   // 子彈的有自己的項目（下面）
+  'btn.dropQty':    { group: '文字與按鈕', label: '「放在地上」的數量 −／＋（有 2 個以上才出現）', sel: '#backpackDetail .bag-drop-row:not(.bullet) .bag-qty' },
+  'btn.bulletDrop': { group: '文字與按鈕', label: '子彈「放在地上」按鈕', sel: '#backpackDetail .bag-drop-row.bullet .bag-drop', text: 'fixed' },
+  'btn.bulletQty':  { group: '文字與按鈕', label: '子彈「放在地上」的發數 −／＋（有 2 發以上才出現）', sel: '#backpackDetail .bag-drop-row.bullet .bag-qty' },
   'btn.close':      { group: '文字與按鈕', label: '關閉按鈕 ×', sel: '#backpackClose' },
   'text.dragNote':  { group: '文字與按鈕', label: '子彈「也可以直接拖曳到武器分頁的彈匣格」提示', sel: '#backpackDetail .bag-actions > .bag-note.drag-hint', text: 'fixed' },
   'text.freeNote':  { group: '文字與按鈕', label: '一般子彈「不佔彈匣格子」提示', sel: '#backpackDetail .bag-actions > .bag-note.free-hint', text: 'fixed' },

@@ -4413,10 +4413,7 @@ function loadRules() {
   document.getElementById('f_npcs').checked = !!m.npcs;
   const seekBaseField = document.getElementById('f_seekBase');   // 👾 去打基地的怪物比例（js/enemy-ai.js 的 mapSeekBaseChance）；劇情地圖編輯器沒有這欄
   if (seekBaseField) seekBaseField.value = Number.isFinite(Number(m.seekBaseChance)) ? m.seekBaseChance : (m.seekBase ? 100 : '');   // 舊資料只有打勾 seekBase:true ＝ 100%
-  const raidEveryField = document.getElementById('f_raidEvery');   // ⏰ 定時突襲（js/camp-raid.js）
-  if (raidEveryField) raidEveryField.value = m.raidEvery > 0 ? m.raidEvery : '';
-  const raidSizeField = document.getElementById('f_raidSize');
-  if (raidSizeField) raidSizeField.value = m.raidSize > 0 ? m.raidSize : '';
+  loadRaidFields(m);   // ⏰ 定時突襲（js/camp-raid.js）
   const storyField = document.getElementById('f_story');
   if (storyField) storyField.checked = !!m.story;
   const safeField = document.getElementById('f_safe');
@@ -4599,13 +4596,41 @@ document.getElementById('f_seekBase')?.addEventListener('change', e => {   // �
   e.target.value = p > 0 ? p : '';
   setStatus(p > 0 ? '這張地圖有 ' + p + '% 的怪物沒目標時會去打基地（路上會推開手動門）' : '這張地圖的怪物沒目標時照原本在黑暗處遊蕩', '#8fd3ff');
 });
-['f_raidEvery', 'f_raidSize'].forEach(id => document.getElementById(id)?.addEventListener('change', e => {   // ⏰ 定時突襲：raidEvery＝幾分鐘一次、raidSize＝一次幾隻（js/camp-raid.js）
-  const key = id === 'f_raidEvery' ? 'raidEvery' : 'raidSize';
-  const n = Math.max(0, Number(e.target.value) || 0), v = key === 'raidSize' ? Math.floor(n) : Math.round(n * 10) / 10;
-  pushUndo(); const m = curMap(); if (v > 0) m[key] = v; else delete m[key]; saveMaps();
-  e.target.value = v > 0 ? v : '';
-  setStatus(m.raidEvery > 0 ? '這張地圖每 ' + m.raidEvery + ' 分鐘突襲營地一次，一次 ' + (m.raidSize || 4) + ' 隻' : '這張地圖不會定時突襲營地', '#8fd3ff');
-}));
+// ---- ⏰ 定時突襲營地：數字存在地圖的 raid（js/camp-raid.js 讀）；預設值在 data/camp-raid.js 的 CAMP_RAID_DEFAULT ----
+// 劇情地圖編輯器沒有這一區（raidBox），什麼都不做
+const RAID_NUM_KEYS = ['first', 'warn', 'batches', 'gap', 'near', 'far', 'loot', 'leaderLoot'];
+function loadRaidFields(m) {
+  const box = document.getElementById('raidBox'); if (!box) return;
+  const r = m.raid && m.raid.every > 0 ? m.raid : null, d = CAMP_RAID_DEFAULT;
+  document.getElementById('f_raidEvery').value = r ? r.every : '';
+  for (const el of box.querySelectorAll('[data-raid]')) { const k = el.dataset.raid; el.placeholder = d[k]; el.value = r && r[k] != null ? r[k] : ''; el.disabled = !r; }
+  for (const el of box.querySelectorAll('[data-raid-batch]')) {
+    const lv = el.dataset.raidBatch, i = Number(el.dataset.i), v = r && r.batch && r.batch[lv];
+    el.placeholder = d.batch[lv][i]; el.value = v ? v[i] : ''; el.disabled = !r;
+  }
+}
+function saveRaidFields() {
+  const box = document.getElementById('raidBox'); if (!box) return;
+  pushUndo(); const m = curMap(), d = CAMP_RAID_DEFAULT;
+  const every = Math.round(Math.max(0, Number(document.getElementById('f_raidEvery').value) || 0) * 10) / 10;
+  delete m.raidEvery; delete m.raidSize;   // 舊版的欄位（2026-12-16 以前）
+  if (!(every > 0)) { delete m.raid; saveMaps(); loadRaidFields(m); setStatus('這張地圖不會定時突襲營地', '#8fd3ff'); return; }
+  const old = m.raid || {}, raid = { every };
+  const numOf = (el, def) => { const v = Number(el.value); return el.value === '' || !Number.isFinite(v) || v < 0 ? def : v; };
+  for (const el of box.querySelectorAll('[data-raid]')) raid[el.dataset.raid] = numOf(el, old[el.dataset.raid] ?? d[el.dataset.raid]);
+  raid.batches = Math.max(1, Math.floor(raid.batches));
+  raid.far = Math.max(raid.near, raid.far);
+  raid.batch = {};
+  for (const lv of Object.keys(d.batch)) {
+    const ins = [...box.querySelectorAll(`[data-raid-batch="${lv}"]`)].sort((a, b) => a.dataset.i - b.dataset.i), was = (old.batch && old.batch[lv]) || d.batch[lv];
+    const lo = Math.floor(numOf(ins[0], was[0])), hi = Math.max(lo, Math.floor(numOf(ins[1], was[1])));
+    raid.batch[lv] = [lo, hi];
+  }
+  m.raid = raid; saveMaps(); loadRaidFields(m);
+  const n = raid.batch.normal;
+  setStatus('這張地圖第 ' + raid.first + ' 分鐘第一次突襲，之後每 ' + every + ' 分鐘；集結 ' + raid.warn + ' 秒後分 ' + raid.batches + ' 批、每 ' + raid.gap + ' 秒一批（普通難度每批 ' + n[0] + '～' + n[1] + ' 隻）', '#8fd3ff');
+}
+document.getElementById('raidBox')?.addEventListener('change', e => { if (e.target.matches('input')) saveRaidFields(); });
 const storyField = document.getElementById('f_story');
 if (storyField) storyField.addEventListener('change', e => {
   pushUndo(); if (e.target.checked) curMap().story = true; else delete curMap().story; saveMaps();

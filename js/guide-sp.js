@@ -48,21 +48,18 @@ function spendGuideSP(t, amount = guideSPCost(t)) {
   t.sp -= amount; saveGuideSP(t); warnGuideSP(t);
   return true;
 }
-function drinkGuideAlmond(t, fromInventory = false) {
+function drinkGuideAlmond(t) {   // 嚮導喝自己身上帶的杏仁水（SP 少到可以喝一瓶時自己喝，見下面 updateGuideSP）
   if (guideSPPractice() || !TYPES[t?.type]?.guide || t.hp <= 0 || t.berserk || t.eatenBy || t.sleepT > 0 || t.frozenT > 0 || t.soothingT > 0) return false;
   const before = guideSP(t), item = supplyById('almond-water');
   if (before >= t.maxsp || !item || !(item.restore > 0)) return false;
-  const source = fromInventory ? supplyInventory : guideKit(t);
-  const count = fromInventory ? source.get(item.id) || 0 : source[item.id] || 0;
+  const kit = guideKit(t), count = kit[item.id] || 0;
   if (count <= 0) return false;
-  if (fromInventory) { if (count === 1) source.delete(item.id); else source.set(item.id, count - 1); }
-  else source[item.id] = count - 1;
+  kit[item.id] = count - 1;
   t.sp = Math.min(t.maxsp, before + item.restore);
   t.spDrinkCd = 1.5;
   if (t.sp >= SANITY.swayBelow + 5) t.spWarned = false;
   saveGuideSP(t); sfx('drink');
   flash('杏仁水 +' + Math.round(t.sp - before) + ' SP', t.x, t.y - 54, '#8fd3ff');
-  if (fromInventory) saveGame();
   updateHUD();
   if (typeof renderFieldSquadHud === 'function') renderFieldSquadHud();
   if (typeof isSquadPanelOpen === 'function' && isSquadPanelOpen()) renderSquadPanel();

@@ -80,7 +80,7 @@ function legacySkillNodes(type) {
     'a-2': tree && tree.def3 ? n(tree.def3.name, '生存系列的專長。', tree.def3.desc, tree.def3.mods) : n('生存專長', '', '（尚未設計）'),
     'core-1': abl[1] ? n(abl[1].name, '以角色特性為核心的技能。', abl[1].desc, abl[1].mods) : n('核心技能 1', '', '（尚未設計）'),
     'core-2': abl[2] ? n(abl[2].name, '以角色特性為核心的技能。', abl[2].desc, abl[2].mods) : n('核心技能 2', '', '（尚未設計）'),
-    'core-3': abl[0] ? n(abl[0].name + '・精通', '以角色特性為核心的技能。（草稿：請在編輯器修改）', abl[0].desc, abl[0].mods) : n('核心技能 3', '', '（尚未設計）'),
+    'core-3': abl[0] ? n(abl[0].name + '・精通', '以角色特性為核心的技能。', abl[0].desc, abl[0].mods) : n('核心技能 3', '', '（尚未設計）'),
     'ult': abl[3] ? n(abl[3].name, '以角色特性為核心的終極大招：用前面的技能強化大招，不是另外一招。', abl[3].desc, abl[3].mods) : n('終極核心大招', '', '（尚未設計）'),
     'b-1': C.atk[0] ? n(C.atk[0].name, '鍛鍊攻擊技巧。', C.atk[0].desc, C.atk[0].mods) : n('鍛鍊', '', ''),
     'b-2': tree && tree.atk3 ? n(tree.atk3.name, '攻擊系列的專長。', tree.atk3.desc, tree.atk3.mods) : n('攻擊專長', '', '（尚未設計）'),
@@ -99,12 +99,9 @@ function skillNodeOf(type, id) {
   // active：嚮導會自己發動的技能（群體補血、增益、大招…）的設定；編輯器存過的優先，沒有就用 data/guide-skills.js 的 GUIDE_SKILLS
   const activeDefault = isGuideTree(type) && typeof GUIDE_SKILLS !== 'undefined' && GUIDE_SKILLS[type] && GUIDE_SKILLS[type][id];
   const active = (saved && saved.active) || activeDefault || null;
-  // say：嚮導發動技能時喊的台詞；編輯器改過的優先，沒有就用 data/guide-skills.js 寫好的
-  const say = (saved && saved.say) || (guideDefault && guideDefault.say) || null;
   return {
     name: base.name || lay.tag, desc: base.desc || '', effect: base.effect || '', effect2: base.effect2 || '', note: base.note || '', icon: base.icon || '', mods: base.mods || [],
     ...(active ? { active: JSON.parse(JSON.stringify(active)) } : {}),
-    ...(say && say.length ? { say: [...say] } : {}),
     cost: id === 'trait-1' ? 0 : base.cost != null ? Number(base.cost) || 0 : SKILL_DEFAULT_COST[id] || 0,
   };
 }

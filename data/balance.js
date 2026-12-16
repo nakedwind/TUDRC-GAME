@@ -113,7 +113,11 @@ const BUILD_RANGE = 6;
 const SLOW_BUILDINGS = {
   wirecloth: { enemy: .1, ally: .5, wear: { every: 2, dmg: 10 } },   // 鐵絲網：怪物 −90%、我軍 −50%；一隻怪每 2 秒磨掉 10，500 HP 約 100 秒壞掉
 };
-// 每次見到時隨機穿 A 或 B 造型（各 50%）的非戰鬥人員；其他人照舊：安全區穿 A、戰鬥區穿 B
+// 打太久還有異質核心沒找到：作戰時間到 first 分鐘時溫特提醒一次，之後每 every 分鐘再提醒；secs＝泡泡停幾秒（js/core-clear.js 的 coreHurryTick；台詞在對話編輯器：溫特「玩家自己說的話」）
+const CORE_HURRY = { first: 25, every: 5, secs: 5 };
+// 出勤（戰鬥地圖）穿哪一套：沒寫的人穿 B；圖在 images/character/<角色>_<字母>/（js/game.js 的 outfitSet、衣櫃的預設服裝都看這裡）
+const BATTLE_OUTFITS = { colyn: 'A' };
+// 每次見到時隨機穿 A 或 B 造型（各 50%）的非戰鬥人員；其他人照舊：安全區穿 A、戰鬥區穿 B（或上面 BATTLE_OUTFITS 寫的那套）
 const RANDOM_OUTFITS = ['ash'];
 
 const WANDERERS = Object.values(CHARACTERS)
@@ -151,8 +155,9 @@ const dialogueTable = key => Object.fromEntries(Object.values(CHARACTERS)
 const WANDER_LINES = dialogueTable('idle');
 // 戰鬥區專用泡泡台詞。安全區仍使用上面的日常內容。
 const BATTLE_WANDER_LINES = dialogueTable('battle');
-const WANDER_TALK = { minGap: 5, maxGap: 13, duration: 3.4 };   // 每隔 5~13 秒說一次、泡泡顯示 3.4 秒
-const BATTLE_WANDER_TALK = { minGap: 11, maxGap: 22, duration: 3.2 };
+const WANDER_TALK_GAP = { minGap: 13, maxGap: 18 };   // 每隔 13~18 秒說一次：應變中心和戰鬥地圖共用
+const WANDER_TALK = { ...WANDER_TALK_GAP, duration: 3.4 };   // 應變中心（不用戰鬥的地圖）：泡泡顯示 3.4 秒
+const BATTLE_WANDER_TALK = { ...WANDER_TALK_GAP, duration: 3.2 };   // 戰鬥地圖：泡泡顯示 3.2 秒
 
 // ---- 玩家主動與 NPC 對話 ----
 // 玩家走近角色後按 Space 開始對話；陣列中的每一項就是一句台詞。
@@ -188,7 +193,8 @@ const ESCORT = {
 // 每張椅子的深度、碰撞與坐下位置改在 data/chairs.js 設定。
 const SIT = {
   key: 'e',        // 互動鍵
-  radius: 28,      // 離椅子／床的圖片外框多近才會出現提示（像素）；地圖上最難靠近的家具也站得到外框 18px 內
+  reach: 24,       // 溫特離椅子／床「擋路的那幾格」多近才會出現「坐」「躺」（像素）；貼著站大約 14～18，小於 22 有些椅子會坐不到
+  radius: 28,      // 劇情播放器（改）、劇情編輯器（改）找附近的椅子用：離圖片外框多近（像素）；改了會影響已經做好的劇情
 };
 
 // ---- 障礙物（可被打破的牆）----

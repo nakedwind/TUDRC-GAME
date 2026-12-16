@@ -1085,7 +1085,6 @@ const StoryScene = (() => {
     // 從自動翻頁換成要手動點的第一頁：按鈕發光提示（字打完才亮，點了就換頁、不再亮）
     state.glowNext = index > 0 && autoSecs(state.cfg.beats[index - 1]) != null && autoSecs(beat) == null && !beat.play;
     state.shown = false; showBox(false);
-    el('dialogueProgress').textContent = (index + 1) + ' / ' + state.cfg.beats.length;
     el('dialogueText').textContent = '';
     // textSize：這頁台詞的字體大小（像素）；沒填＝預設（一般 17、大喊 23，css/story-scene.css）
     el('dialogueText').style.fontSize = Number(beat.textSize) > 0 ? Number(beat.textSize) + 'px' : '';
@@ -1740,12 +1739,13 @@ const StoryScene = (() => {
     lines.forEach((l, i) => ctx.fillText(l, x + BUBBLE.pad, y + BUBBLE.pad + i * BUBBLE.line + .5));
     ctx.restore();
   }
-  function drawEmote(a) {
+  // 劇情播放器（改）（js/story-kai.js）也用這個畫，所以時間可以從外面傳進來
+  function drawEmote(a, t = state.time) {
     if (!a.emote || a.hidden) return;
-    const size = PLAYER.drawSize, top = a.y - size + 18, t = state.time, base = Math.max(0, Math.min(1, a.alpha ?? 1));
+    const size = PLAYER.drawSize, top = a.y - size + 18, base = Math.max(0, Math.min(1, a.alpha ?? 1));
     // 可以疊兩種：'flower+sparkle'＝小花＋閃亮亮
     const kinds = String(a.emote).split('+');
-    if (kinds.length > 1) { for (const k of kinds) drawEmote({ ...a, emote: k }); return; }
+    if (kinds.length > 1) { for (const k of kinds) drawEmote({ ...a, emote: k }, t); return; }
     ctx.save(); ctx.globalAlpha = base; ctx.lineCap = 'round';
     if (a.emote === 'flower') {   // 小花：頭旁邊冒出幾朵小花，慢慢轉、輕輕上下飄，一朵一朵輪流開
       FLOWER_SPOTS.forEach(([dx, dy, lag], i) => {
@@ -2298,5 +2298,5 @@ const StoryScene = (() => {
   const listener = () => state && { x: cam.x + viewW() / 2, y: cam.y + viewH() * .42 };
   // battleAudio：劇情設定勾了「播戰鬥地圖的音樂和白噪音」→ js/music.js、js/ambience.js 看到這個就照戰鬥地圖那樣播（檔案、音量都是音效編輯器那一份）
   const battleAudio = () => !!(state && state.cfg.battleAudio && window.STORY_MODE);
-  return { BLENDS, config, previewScene, active, prepare, start, tick, draw: drawScene, leave, listener, playFromGame, ownsStamp, battleAudio, debug: () => state };   // debug：測試時在主控台看播放狀態
+  return { BLENDS, config, previewScene, active, prepare, start, tick, draw: drawScene, drawEmote, leave, listener, playFromGame, ownsStamp, battleAudio, debug: () => state };   // debug：測試時在主控台看播放狀態
 })();

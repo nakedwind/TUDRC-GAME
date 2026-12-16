@@ -166,7 +166,8 @@ const bossBountiesPending = () => window.TEST_MODE ? [] : BOSS_BOUNTIES.filter(b
 const bossBountyReady = () => MAP_SAFE && !MAP_STORY && (bossBountiesPending().length > 0 || zoneRewardsPending().length > 0);
 // 通訊員報告一筆獎金（BOSS 特別獎金 kind='bounty' 或區域控制獎勵 kind='zone'）：玩家按了「領取獎勵」才入帳，回傳要說的台詞
 // （這格台詞被清空也要交代錢是哪來的）。同一隻 BOSS／同一區好幾次的，金額已經加總成一筆（bossBountiesPending／zoneRewardsPending）
-const briefCall = () => brieferId() === 'winter' ? '艾德林，' : '隊長，';   // 艾德林稱呼溫特「隊長」；溫特代報時叫「艾德林」
+// 通訊員共用的一句（對話編輯器「通訊員報告」的 ask…＝先問要不要聽、any…＝沒寫專屬台詞時說的）；vars＝要代換的 {代號}；沒填說「……」
+const brieferLine = (key, vars = {}) => (pickDialogueLine(brieferId(), key) || '……').replace(/\{(\w+)\}/g, (all, k) => k in vars ? vars[k] : all);
 function payOneReward(kind, r) {
   G.money += r.money; walletSet(G.money);
   if (r.crystals > 0) earnCrystals(r.crystals);   // 異質碎片
@@ -177,13 +178,10 @@ function payOneReward(kind, r) {
   const title = kind === 'bounty' ? '討伐' + r.name + '・特別獎金' : r.id === 'all' ? r.name + '・全區控制獎勵' : '控制' + r.name + '・區域獎勵';
   if (typeof rewardCardQueue === 'function') rewardCardQueue({ title, money: r.money, crystals: r.crystals });
   else systemNotice('💰 ' + title + ' ' + rewardText(r.money, r.crystals));
-  const call = briefCall();
   const saidOf = [r.money > 0 ? r.money + ' 元' : '', r.crystals > 0 ? '異質碎片 ' + r.crystals + ' 個' : ''].filter(Boolean).join('，還有');
   const fill = s => s.replace(/\{money\}/g, r.money).replace(/\{crystals\}/g, r.crystals);   // {money}＝經費、{crystals}＝異質碎片
   const lines = dialogueLines(brieferId(), (kind === 'bounty' ? 'bounty_' : 'zoneReward_') + r.id);   // 對話編輯器「報告任務」的 bounty_<BOSS id>／zoneReward_<區域 id>／zoneReward_all
-  const fallback = kind === 'bounty' ? call + '討伐' + r.name + '的特別獎金撥下來了，' + saidOf + '。'
-    : call + (r.id === 'all' ? r.name + '打下來了，上面撥了獎勵，' : '控制' + r.name + '的獎勵撥下來了，') + saidOf + '。';
-  return (lines && lines.length ? lines : [fallback]).map(fill);
+  return (lines && lines.length ? lines : [brieferLine(kind === 'bounty' ? 'anyBounty' : r.id === 'all' ? 'anyZoneAll' : 'anyZone', { name: r.name, reward: saidOf })]).map(fill);
 }
 // 有沒有東西要報告：新任務、獎金、應變中心的支線（完成回報或派發新指令，js/quests.js）
 const sideReportReady = () => typeof questReportReady === 'function' && questReportReady();
@@ -238,14 +236,14 @@ function missionDialogueLines(actor) {
 // 問句＋選擇按鈕（js/game.js 的對話選擇）：「領取獎勵」／「聽取主要任務」／「聽取支線回報」／「聽取支線指令」其中一顆，再加「等一下再說」
 function briefAskLine() {
   const it = briefNextItem(); if (!it) return null;
-  const call = briefCall(), later = { label: '等一下再說', pick: () => closeDialogue() };
+  const later = { label: '等一下再說', pick: () => closeDialogue() };
   const go = (label, kind, pick) => [{ label, kind, pick }, later];
-  if (it.kind === 'bounty') return { text: call + '討伐' + it.r.name + '的特別獎金撥下來了，要現在領取嗎？', choices: go('領取獎勵', 'main', () => briefSay(payOneReward('bounty', it.r))) };
-  if (it.kind === 'zone') return { text: call + (it.r.id === 'all' ? it.r.name + '的過關獎勵' : '控制' + it.r.name + '的獎勵') + '撥下來了，要現在領取嗎？', choices: go('領取獎勵', 'main', () => briefSay(payOneReward('zone', it.r))) };
-  if (it.kind === 'sealed') return { text: call + '主要任務那邊有點狀況，要聽我說明嗎？', choices: go('聽取主要任務', 'main', briefListenSealed) };
-  if (it.kind === 'main') return { text: call + '應變中心下達了新的主要任務，要聽我報告嗎？', choices: go('聽取主要任務', 'main', briefListenMain) };
-  if (it.kind === 'sideDone') return { text: call + '支線「' + it.q.name + '」有結果了，要聽我回報嗎？', choices: go('聽取支線回報', 'side', () => briefSay(questReportOne(it.q))) };
-  return { text: call + '應變中心派了新的支線指令，要聽我報告嗎？', choices: go('聽取支線指令', 'side', () => briefSay(questDispatchOne(it.q))) };
+  if (it.kind === 'bounty') return { text: brieferLine('askBounty', { name: it.r.name }), choices: go('領取獎勵', 'main', () => briefSay(payOneReward('bounty', it.r))) };
+  if (it.kind === 'zone') return { text: brieferLine(it.r.id === 'all' ? 'askZoneAll' : 'askZone', { name: it.r.name }), choices: go('領取獎勵', 'main', () => briefSay(payOneReward('zone', it.r))) };
+  if (it.kind === 'sealed') return { text: brieferLine('askSealed'), choices: go('聽取主要任務', 'main', briefListenSealed) };
+  if (it.kind === 'main') return { text: brieferLine('askMain'), choices: go('聽取主要任務', 'main', briefListenMain) };
+  if (it.kind === 'sideDone') return { text: brieferLine('askSideDone', { name: it.q.name }), choices: go('聽取支線回報', 'side', () => briefSay(questReportOne(it.q))) };
+  return { text: brieferLine('askSideNew', { name: it.q.name }), choices: go('聽取支線指令', 'side', () => briefSay(questDispatchOne(it.q))) };
 }
 // 選了之後：對話框換成這件事的台詞，從第一句開始說；還有下一件的話，最後接一句再問
 function briefSay(lines) {
@@ -265,18 +263,20 @@ function briefListenMain() {
 }
 
 // ---- 左上角「目前任務」（game.js 的 updateHUD 呼叫）----
-function missionHudText() {
-  if (MAP_SAFE) {
-    if (bossBountyReady()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽' + standInName() + '代為報告獎金' : '聽' + brieferName() + '報告獎金');
-    const m = nextMission();
-    if (!briefPending() && !sealedBriefPending() && sideReportReady()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽' + standInName() + '代為報告支線' : '聽' + brieferName() + '報告支線');
-    if (!m && sealedBriefPending()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽' + standInName() + '代為報告主要任務' : '聽' + brieferName() + '報告主要任務');
-    if (!m) { const g = missionSealedHint(); return g ? '目前任務：用異質鑰匙解封捷運入口｜' + g.name : '目前任務：Y 區已全部控制'; }   // 還有封著的入口擋住下一區：不能說全部控制
-    if (briefPending()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽' + standInName() + '代為報告下一個任務' : '聽' + brieferName() + '報告下一個任務');
-    if (!m.map) return '目前任務：等待「' + m.name + '」的情報';
-    return '目前任務：' + (metroLocked(m) ? metroRideHint() : '到作戰桌出擊') + '｜' + m.name;
-  }
-  return null;
+// 應變中心（安全區域）裡左上角「目前任務」寫什麼：key＝哪一種（大字和說明照 data/mission-hud.js 的 MISSION_HUD.base[key]）、vars＝文字裡 {zone}、{what} 這些代號要換成什麼
+// 戰鬥地圖回傳 null（戰鬥地圖的任務文字在 js/mission-hud.js）
+function missionHudInfo() {
+  if (!MAP_SAFE) return null;
+  const say = (key, vars = {}) => ({ key, vars });
+  const hear = what => say(brieferHospitalized() ? 'reportStandIn' : 'report', { what });
+  if (bossBountyReady()) return hear('獎金');
+  const m = nextMission();
+  if (!briefPending() && !sealedBriefPending() && sideReportReady()) return hear('支線');
+  if (!m && sealedBriefPending()) return hear('主要任務');
+  if (!m) { const g = missionSealedHint(); return g ? say('unseal', { zone: g.name }) : say('allClear'); }   // 還有封著的入口擋住下一區：不能說全部控制
+  if (briefPending()) return hear('下一個任務');
+  if (!m.map) return say('waiting', { zone: m.name });
+  return metroLocked(m) ? say('metro', { zone: m.name, ride: metroRideHint() }) : say('sortie', { zone: m.name });
 }
 
 // ---- 作戰桌：靠近會出現提示，按 Space 打開（game.js、render.js 呼叫）----
@@ -377,7 +377,7 @@ function missionTravel(mapId, after) {
       try { updateCamera(); draw(); } catch (err) { failed = failed || err; console.error('換地圖後畫畫面出錯', err); }
       requestAnimationFrame(() => mapTransition.classList.remove('visible'));
       setTimeout(() => { mapTransitioning = false; }, PORTAL_FADE_MS);
-      if (failed && typeof systemNotice === 'function') systemNotice('換地圖時出錯：' + ((failed && failed.message) || failed) + '（請截圖給 Claude）', true);
+      if (failed && typeof systemNotice === 'function') systemNotice('換地圖時出錯：' + ((failed && failed.message) || failed) + '（重新整理頁面再試試看）', true);
     }, PORTAL_BLACK_MS), PORTAL_FADE_MS);
   });
 }
@@ -463,14 +463,15 @@ function missionFullControlRewards() {
 }
 // 戰敗時能不能撤退回應變中心（有基地地圖、而且不是在安全區域）
 const missionCanRetreat = () => !!MAP && !MAP_SAFE && mapIndexOf(MISSION_BASE.map) >= 0;
-// 戰敗結算畫面大按鈕上的字：能撤退就一定要撤退回應變中心（不能當場重新部署，js/game.js 的 loseOverlay）
+// 戰敗結算畫面大按鈕上的字：能撤退就一定要撤退、送回醫院（不能當場重新部署，js/game.js 的 loseOverlay）
 function missionLoseButton() {
-  return missionCanRetreat() ? '撤退回應變中心（戰場暫停，之後接續）' : '重新部署';
+  return missionCanRetreat() ? '送回醫院休養（戰場暫停，之後接續）' : '重新部署';
 }
 // 結算畫面的大按鈕：打贏了就回基地（回傳 true＝這裡處理掉了）
 function onOverlayButton() {
+  if (newbieRetryPending()) { newbieRetry(); return false; }   // 新手區倒下：只能重新挑戰（可以順便換難度，js/difficulty.js），回傳 false＝接著由 begin() 重新開始
   if (G && G.over && G.won && !MAP_SAFE && missionOfMap(MAP && MAP.id)) { sfx('button'); returnToBase(); return true; }
-  if (G && G.over && !G.won && missionCanRetreat()) { sfx('button'); suspendDefeatedBattle(); returnToBase(); return true; }   // 戰敗：強制撤退回應變中心，戰場暫停（之後從作戰桌接續或重新部署）
+  if (G && G.over && !G.won && missionCanRetreat()) { sfx('button'); suspendDefeatedBattle(); returnToHospital(); return true; }   // 戰敗：強制撤退，醒來時躺在 1F醫院的病床上（js/vitals.js），戰場暫停（之後從作戰桌接續或重新部署）
   if (G && G.over && !G.won && !MAP_SAFE && MAP) { redeployCombat(MAP.id); keepBattleMoney(); }   // 沒有應變中心可回（例如測試地圖）：才當場重新部署，一切重來（js/combat-progress.js）
   return false;
 }

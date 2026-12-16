@@ -46,8 +46,8 @@ function titleCoverAttach(el, getCfg) {
   art.style.width = L.w + 'px'; art.style.height = L.h + 'px';
   // 整張合成圖：分層圖還沒全部下載好之前先顯示這張，下載好就藏起來（不然會跟動起來的圖疊出殘影）
   const full = mk('img', 'cov-full'); full.src = L.full; full.alt = ''; full.draggable = false;
-  const fm = L.margin || 0;   // 整張圖也包含畫布外面多留的 margin 點
-  full.style.left = -fm + 'px'; full.style.top = -fm + 'px'; full.style.width = (L.w + fm * 2) + 'px'; full.style.height = (L.h + fm * 2) + 'px';
+  const [fx, fy, fw, fh] = L.fullBox;   // 整張圖放在畫布的哪裡（大小要跟圖檔一樣，人物才會跟分層圖對齊；萬一不一樣，css 的 object-fit 會裁切、不會把圖拉扁）
+  full.style.left = fx + 'px'; full.style.top = fy + 'px'; full.style.width = fw + 'px'; full.style.height = fh + 'px';
   art.appendChild(full);
   // 每一層：外面一層 div 管位置和景深，裡面的 img 管動畫（旋轉、呼吸的支點不一樣）
   const ORIGIN = { sway: '50% 0', swing: '50% 0', breathe: '50% 100%', breatheMob: '50% 100%', boom: '50% 60%' };   // 呼吸＝以腳（圖的最下面）為底

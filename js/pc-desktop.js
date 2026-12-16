@@ -214,7 +214,8 @@ function initPcMusic(body) {
   body.innerHTML = '<div class="pcd-music"><div class="pcd-now"></div>' +
     '<label class="pcd-vol"><span>🔊 音量</span><input type="range" min="0" max="100" step="1"><b class="pcd-volval"></b></label>' +
     '<div class="pcd-tracks">讀取中…</div>' +
-    '<p class="pcd-hint">點一首歌，基地的背景音樂就會換成那首，下次打開遊戲也會記得。<br>想加新的歌：把音樂檔放進 <b>music/基地音樂/</b> 資料夾。</p></div>';
+    '<p class="pcd-hint">點一首歌，基地的背景音樂就會換成那首，下次打開遊戲也會記得。' +
+    (ON_DEV_PC ? '<br>想加新的歌：把音樂檔放進 <b>music/基地音樂/</b> 資料夾。' : '') + '</p></div>';   // 加歌的說明是給製作方看的：玩家玩的網路版不出現
   body.addEventListener('click', e => {
     const b = e.target.closest('[data-track]'); if (!b) return;
     MUSIC.setBaseTrack(b.dataset.track || null); sfx('button'); renderPcMusic(body);
@@ -246,10 +247,10 @@ async function loadPcTracks() {   // 讀 music/基地音樂/ 的資料夾列表�
 }
 function renderPcMusic(body) {
   const pick = MUSIC.baseTrack, muted = typeof SFX !== 'undefined' && !SFX.enabled;
-  body.querySelector('.pcd-now').innerHTML = '🎶 現在的基地音樂：<b>' + pcdEsc(pick ? pcdTrackName(pick) : '預設（音效編輯器的設定）') + '</b>' +
+  body.querySelector('.pcd-now').innerHTML = '🎶 現在的基地音樂：<b>' + pcdEsc(pick ? pcdTrackName(pick) : '預設') + '</b>' +
     (muted ? '<span class="pcd-muted">（目前靜音中，到設定取消勾選「靜音」）</span>' : '');
   body.querySelector('.pcd-tracks').innerHTML =
-    '<button type="button" class="pcd-track' + (!pick ? ' on' : '') + '" data-track=""><span class="pcd-play">' + (!pick ? '▶' : '') + '</span>預設（音效編輯器的設定）</button>' +
+    '<button type="button" class="pcd-track' + (!pick ? ' on' : '') + '" data-track=""><span class="pcd-play">' + (!pick ? '▶' : '') + '</span>預設</button>' +
     (pcd.tracks || []).map(f => '<button type="button" class="pcd-track' + (pick === f ? ' on' : '') + '" data-track="' + pcdEsc(f) + '"><span class="pcd-play">' + (pick === f ? '▶' : '') + '</span>' + pcdEsc(pcdTrackName(f)) + '</button>').join('');
 }
 

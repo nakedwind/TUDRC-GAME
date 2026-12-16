@@ -3,7 +3,7 @@
    ・撒鱗粉：每一輪隨機選一種顏色，翅膀先發出那種顏色的光（預告），接著一邊飛一邊撒，地上留下一團一團會擴散、慢慢飄散的鱗粉霧。
        綠＝毒：持續扣血（MOTH.poison）
        紫＝混亂：隊員改打自己人；溫特開槍有八成打偏（MOTH.confuse）
-       藍＝睡眠：溫特、隊員睡 20 秒，不能動、不能攻擊；被打到就會醒（MOTH.sleep）
+       藍＝睡眠：隊員睡 10 秒、溫特睡 5 秒，不能動、不能攻擊；被打到就會醒（MOTH.sleep）
    ・吸滿才發作：站在霧裡頭上會出現那種顏色的量表，吸滿才中招；離開霧量表會慢慢退掉。
    ・粉塵爆炸：鱗粉可燃。火（照明彈、火海、著火的怪物、希奧妮／安柏打中的地方、油桶爆炸、地雷、燃燒彈）碰到鱗粉霧就會炸開，
      相連的霧一團接一團連鎖引爆，範圍內的人、怪物（包括人面蝶自己，但人面蝶只受 blast.mothMul＝3 成傷害）、油桶都會被炸到。人面蝶身上著火時撒不出粉。
@@ -37,7 +37,7 @@ const MOTH = applyBossSettings('MOTH', {
   immune: 2,            // 發作後幾秒內同一種鱗粉不再累積
   poison: { time: 8, tick: 1, dmg: 3 },      // 中毒：持續幾秒、每幾秒扣一次、每次扣多少
   confuse: { time: 6, playerMiss: .8, lineGap: 5 },   // 混亂：持續幾秒、溫特開槍打偏的機率、打到自己人的台詞至少隔幾秒（混亂時也不打的人：data/balance.js 的 CHAOS_SPARE）
-  sleep: { time: 20 },                       // 睡眠：睡幾秒（被打到就醒）
+  sleep: { time: 10, playerTime: 5 },        // 睡眠：隊員睡幾秒、溫特睡幾秒（被打到就醒）
   meleeMiss: .95,       // 近戰隊員打牠打不到的機率（飛得高，只有 5% 打得到）
   // ---- 粉塵爆炸 ----
   blast: { radius: 1.4, enemy: 45, sentry: 14, player: 12, chainDelay: .07, mothMul: .3 },   // 半徑（格）、對怪物／隊員／溫特的傷害、連鎖引爆的間隔（秒）、人面蝶（一般和人面蝶后）被炸到的傷害倍率
@@ -329,14 +329,23 @@ function mothSpray(e, dt, active) {
     m.spray = { kind: mothPick(MOTH_KINDS), phase: 'tele', t: 0 };
   }
 }
-// 落下一團鱗粉霧（floor：撒在幾樓，霧只碰得到那一層的人）
+// 霧落在幾樓：照落點的地面算（只有 1 樓地面＝1、只有 2 樓地面＝2）；上下兩層都有地面的地方才照撒粉的人在幾樓。
+// 人面蝶飛在 2 樓邊緣時記的樓層可能跟底下的地面不一樣，照牠的算的話，火、爆炸會碰不到那團霧（看起來像粉塵不會爆炸）
+function mothDustFloor(x, y, floor) {
+  if (!hasFloors || !floor) return 0;
+  const [c, r] = cellAt(x, y), k = c + ',' + r;
+  if (rampCells.has(k)) return floor;
+  if (!deckCells.has(k)) return mapWalls.has(k) ? floor : 1;
+  return spawnFloorAt(c, r) === 2 ? 2 : floor;
+}
+// 落下一團鱗粉霧（floor：撒粉的人在幾樓，霧只碰得到同一層的人）
 function mothPuff(x, y, kind, big, floor = 0, boss = false) {   // boss：人面蝶后撒的（爆炸傷害用難度的 BOSS 攻擊力）
   const C = MOTH.cloud, list = G.mothClouds = G.mothClouds || [];
-  if (list.length >= C.max) list.shift();
+  if (list.length >= C.max) { const i = list.findIndex(c => c.fuse == null); list.splice(Math.max(0, i), 1); }   // 太多團：丟掉最舊的（已經點燃、等著炸的不丟）
   const a = Math.random() * Math.PI * 2, sp = C.drift * mothRand(.3, 1);
-  list.push({ x, y, floor: hasFloors ? floor : 0, kind, r: C.r0 * (big ? 1.5 : 1), rMax: C.r1 * (big ? 1.35 : 1), age: 0, life: C.life * (big ? 1.3 : 1), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .5, seed: Math.random() * 100, boss: !!boss });
+  list.push({ x, y, floor: mothDustFloor(x, y, floor), kind, r: C.r0 * (big ? 1.5 : 1), rMax: C.r1 * (big ? 1.35 : 1), age: 0, life: C.life * (big ? 1.3 : 1), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .5, seed: Math.random() * 100, boss: !!boss });
 }
-const mothCloudDensity = c => Math.min(1, c.age / .35) * Math.min(1, (c.life - c.age) / 1.5);
+const mothCloudDensity = c => Math.min(1, c.age / .35) * Math.max(0, Math.min(1, (c.life - c.age) / 1.5));
 
 // ---- 每幀（game.js 的 update 呼叫）：鱗粉霧、吸入、中毒／混亂／睡眠、粉塵爆炸、測試生成 ----
 function updateMoths(dt) {
@@ -346,7 +355,7 @@ function updateMoths(dt) {
   if (clouds.length) {
     const C = MOTH.cloud;
     for (const c of clouds) {
-      c.age += dt;
+      if (c.fuse == null) c.age += dt;   // 已經點燃、等著輪到它炸：不再變淡消失
       c.r = Math.min(c.rMax, c.r + (c.rMax - C.r0) / C.grow * dt);
       const nx = c.x + c.vx * dt, ny = c.y + c.vy * dt;
       if (mothCanFly(nx, ny)) { c.x = nx; c.y = ny; }
@@ -354,7 +363,7 @@ function updateMoths(dt) {
       if (c.fuse != null && (c.fuse -= dt) <= 0) mothBlast(c);
     }
     mothFireCheck(clouds);
-    G.mothClouds = clouds.filter(c => !c.boom && c.age < c.life);
+    G.mothClouds = clouds.filter(c => !c.boom && (c.fuse != null || c.age < c.life));
   }
   mothExposure(dt);
   mothStatuses(dt);
@@ -378,9 +387,11 @@ function mothIgnite(c) {
   const C = MOTH, pool = (G.mothClouds || []).filter(o => o.fuse == null && !o.boom), group = [c], depth = new Map([[c, 0]]);
   for (let i = 0; i < group.length; i++)
     for (const o of pool) if (!depth.has(o) && mothCloudsTouch(group[i], o)) { depth.set(o, depth.get(group[i]) + 1); group.push(o); }
-  if (group.length < C.blastMin) return;   // 只有一團：太稀薄，燒不起來
+  // 旁邊有正在引爆（或剛炸開）的霧：算是同一片，跟著一起炸，不會因為剩下它自己一團就漏掉
+  const joined = group.some(g => (G.mothClouds || []).some(o => (o.fuse != null || o.boom) && mothCloudsTouch(g, o)));
+  if (group.length < C.blastMin && !joined) return;   // 只有一團：太稀薄，燒不起來
   const mul = group.length >= C.bigBlastAt ? C.bigBlastMul : 1;
-  for (const o of group) { o.fuse = depth.get(o) * C.blast.chainDelay; o.blastMul = mul; }
+  for (const o of group) { o.fuse = (depth.get(o) + (joined ? 1 : 0)) * C.blast.chainDelay; o.blastMul = mul; }
 }
 // 爆炸、火焰打到 (x, y) 半徑 r 內：碰到的鱗粉霧點燃（js/oil-barrels.js 的 igniteSlicksNear 呼叫，地雷、燃燒彈、希奧妮／安柏的攻擊也會經過那裡）
 function mothIgniteNear(x, y, r = 0) {
@@ -483,7 +494,7 @@ function mothAfflict(a, kind) {
     if (!isPlayer) { a.target = null; a.meleeSwing = null; a.gunSwing = null; a.navPath = null; a.navGoal = null; }
   } else {
     const already = a.mothSleep && a.sleepT > 0;   // 已經睡著：只延長時間，不要重播倒下動畫
-    a.sleepT = Math.max(a.sleepT || 0, C.sleep.time); a.mothSleep = true; a.mothSleepHp = a.hp;
+    a.sleepT = Math.max(a.sleepT || 0, isPlayer ? C.sleep.playerTime : C.sleep.time); a.mothSleep = true; a.mothSleepHp = a.hp;
     if (already) return;
     a.mothSleepAge = 0; a.mothWakeT = 0; a.mothFallSide = Math.random() < .5 ? -1 : 1;
     a.moving = false;

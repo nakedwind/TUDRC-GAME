@@ -317,9 +317,32 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
   position: absolute; top: 24px; left: 26px; z-index: 5;
   color: #f4f8fc; font-size: 16px; font-weight: 700; letter-spacing: .04em;
   text-shadow: 0 2px 4px rgba(0,0,0,.95), 0 0 12px rgba(0,0,0,.85);
-  pointer-events: none;
+  cursor: pointer;   /* 點一下看詳細說明（js/mission-hud.js） */
 }
 #missionText .mission-secondary { font-size: 13px; }
+/* 滑鼠移上去：放大一點、發金光，提示可以點（說明卡片開著時不放大，免得卡片跟著變大）。
+   用 transform 放大，不會跟 UI 編輯器設定的大小（scale）互相蓋掉 */
+#missionText { transform-origin: left center; transition: transform .15s ease-out, color .15s, text-shadow .15s;
+  --mh-glow-color: #ffbe50; --mh-glow-scale: 1.08; --mh-hover-scale: 1.08; }   /* 預設值；UI 編輯器「目前任務文字」的效果可以改（js/ui-layout.js 的 fx） */
+/* 發光的樣子：字維持白色，先描一圈很細的深色邊，再往外發金光（金光不會蓋到白字） */
+#missionText:not(.mh-open):hover { transform: scale(var(--mh-hover-scale));
+  text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 6px var(--mh-glow-color), 0 0 14px color-mix(in srgb, var(--mh-glow-color) 92%, transparent), 0 0 26px color-mix(in srgb, var(--mh-glow-color) 75%, transparent); }
+/* 任務換了、或停太久：字稍微放大、外圍金光亮幾下（次數、秒數照 data/mission-hud.js 的 MISSION_HUD.glow） */
+#missionText.mh-glow { animation: mh-glow var(--mh-glow-sec, 1.3s) ease-in-out var(--mh-glow-n, 3); }
+@keyframes mh-glow {
+  0%, 100% { transform: none; text-shadow: 0 2px 4px rgba(0,0,0,.95), 0 0 12px rgba(0,0,0,.85); }
+  50% { transform: scale(var(--mh-glow-scale)); text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 6px var(--mh-glow-color), 0 0 14px color-mix(in srgb, var(--mh-glow-color) 92%, transparent), 0 0 26px color-mix(in srgb, var(--mh-glow-color) 75%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { #missionText.mh-glow { animation-duration: 2.5s; animation-iteration-count: 1; } }
+/* 點開的說明卡片（在任務文字下面，跟著任務文字一起移動） */
+#missionDetail { position: absolute; left: 0; top: 100%; margin-top: 8px; width: 300px; box-sizing: border-box; padding: 10px 13px 9px;
+  border: 1px solid rgba(255,212,121,.45); border-radius: 10px; background: rgba(14,20,28,.92); box-shadow: 0 6px 18px rgba(0,0,0,.5);
+  color: #dfe7ef; font: 500 14px/1.6 'Microsoft JhengHei', sans-serif; letter-spacing: .02em; text-shadow: none; cursor: default; white-space: normal; }
+#missionDetail.hidden { display: none; }
+#missionText.mh-open { z-index: 12; }   /* 卡片打開時疊在左上隊員欄（z-index 8）上面 */
+#missionDetail b { display: block; margin-bottom: 4px; color: #ffd479; font-size: 14px; font-weight: 700; }
+#missionDetail p { margin: 0; white-space: pre-line; }   /* 說明裡的換行照樣換行 */
+#missionDetail small { display: block; margin-top: 6px; color: #8d99a6; font-size: 11px; }
 .tbtn {
   background: linear-gradient(180deg, #2a3443, #1c2430); border: 1px solid #405167; color: #e6e9ee;
   padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 13px; text-align: left; min-width: 120px;
@@ -490,13 +513,25 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 }
 /* 滑鼠移到隊友欄上：名字、血條、底色變淡，露出底下的戰場；頭像維持清楚，方便點擊 */
 #fieldSquadHud .field-member, #fieldSquadHud .field-member-status, #fieldSquadHud .field-down-banner { transition: opacity .15s ease, background-color .15s ease; }
-/* 大招冷卻條：頭像框內上緣的一條白線（哨兵、嚮導都一樣；溫特頭上的衝刺冷卻條也是白色，js/render.js 的 DASH_BAR） */
-.field-cd-bar {
-  position: absolute; z-index: 2; top: 2px; left: 2px; right: 2px; height: 3px;
-  border-radius: 2px; background: rgba(8,15,24,.65); pointer-events: none; overflow: hidden;
+/* 哨兵的精神負荷條：頭像框內最上面的一條，越滿越接近暴走（js/team.js 的 loadBar） */
+.field-load {
+  position: absolute; z-index: 2; top: 0; left: 0; right: 0; height: 5px;   /* 上、左、右都貼齊頭像框 */
+  background: rgba(8,15,24,.8); pointer-events: none; overflow: hidden;
 }
-.field-cd-bar[hidden] { display: none; }
-.field-cd-bar i { display: block; height: 100%; background: #fff; box-shadow: 0 0 4px rgba(255,255,255,.8); }
+.field-load i { display: block; height: 100%; border-radius: inherit; }   /* 顏色由 js/team.js 的 FIELD_TAINT 決定：紅 → 快滿時紫紅 */
+/* 滑鼠停在哨兵頭像上：頭像上方浮出小框「負荷值：幾%」 */
+.field-load-tip {
+  position: absolute; z-index: 5; left: 3px; bottom: calc(100% - 1px); padding: 5px 7px; border: 1px solid rgba(255,120,140,.75); border-radius: 5px;
+  background: rgba(14,16,22,.96); box-shadow: 0 3px 8px rgba(0,0,0,.6); color: #ffd3d8; font-size: 10px; line-height: 1; white-space: nowrap;
+  pointer-events: none; visibility: hidden; opacity: 0; transform: translateY(4px); transition: opacity .12s ease, transform .12s ease;
+}
+.field-load-tip::after {   /* 指向頭像的小尖角 */
+  content: ''; position: absolute; left: 17px; bottom: -4px; width: 6px; height: 6px; transform: rotate(45deg);
+  background: rgba(14,16,22,1); border: solid rgba(255,120,140,.75); border-width: 0 1px 1px 0;
+}
+.field-load-tip b { color: #fff; font-size: 11px; font-variant-numeric: tabular-nums; }
+.field-member-avatar:hover + .field-load-tip { visibility: visible; opacity: 1; transform: none; }
+#fieldSquadHud.aid-picking .field-load-tip { visibility: hidden; }   /* 用急救包選隊員時不顯示 */
 #fieldSquadHud.hidden { display: none; }
 #wrap.placing-building #fieldSquadHud { opacity: .35; }
 #wrap.placing-building #fieldSquadHud,
@@ -523,22 +558,24 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 /* 瀕臨暴走：只有頭像閃紅，名字變橘色 */
 .field-member.danger .field-member-avatar::after,
 .field-member.hp-low .field-member-avatar::after,
+.field-member.taint-hot .field-member-avatar::after,
 .field-member.berserk .field-member-avatar::after {   /* 頭像上的紅色疊層 */
   content: ''; position: absolute; inset: 0; pointer-events: none; background: rgba(255,30,50,0);
 }
-/* HP 過低（js/team.js 的 FIELD_HP_LOW）：頭像跟瀕臨暴走一樣閃紅 */
+/* HP 過低（js/team.js 的 FIELD_HP_LOW）：頭像跟瀕臨暴走一樣閃紅。
+   taint-hot＝汙染 50 以上、還沒瀕臨暴走：閃慢一點；越滿越紅（--taint-glow、--blink-time 由 js/team.js 的 FIELD_TAINT 算） */
+.field-member.taint-hot .field-member-avatar::after,
 .field-member.danger .field-member-avatar::after,
-.field-member.hp-low .field-member-avatar::after { animation: avatarTaintBlink 1.1s ease-in-out infinite; animation-delay: var(--blink-sync, 0s); }
+.field-member.hp-low .field-member-avatar::after { animation: avatarTaintBlink var(--blink-time, 1.1s) ease-in-out infinite; }
 .field-member.danger .field-member-avatar,
 .field-member.hp-low .field-member-avatar { border-color: rgba(255,90,90,.8); }
 .field-member.danger .field-member-status > b { color: #ffb24d; }
 /* 暴走：頭像套紅色濾鏡並快速閃紅，名字變紅色 */
 .field-member.berserk .field-member-avatar { border-color: #ff3b4a; }
 .field-member.berserk .field-member-avatar img { filter: sepia(1) saturate(6) hue-rotate(-35deg) brightness(.95); }
-.field-member.berserk .field-member-avatar::after { animation: avatarBerserkBlink .38s ease-in-out infinite; animation-delay: var(--blink-sync-fast, 0s); }
+.field-member.berserk .field-member-avatar::after { animation: avatarBerserkBlink .38s ease-in-out infinite; }
 .field-member.berserk .field-member-status > b { color: #ff4d4d; }
-.field-member.danger .field-load u, .field-member.berserk .field-load u { background: #ff4d6d !important; }
-@keyframes avatarTaintBlink { 0%, 100% { background: rgba(255,30,50,0); } 50% { background: rgba(255,30,50,.5); } }
+@keyframes avatarTaintBlink { 0%, 100% { background: rgba(255,30,50,0); } 50% { background: rgba(255,20,45,var(--taint-glow,.5)); } }
 @keyframes avatarBerserkBlink { 0%, 100% { background: rgba(255,30,50,.15); } 50% { background: rgba(255,30,50,.55); } }
 /* 「瀕臨暴走」「暴走」標籤：黑底＋外框，比較醒目 */
 .taint-tag {
@@ -546,6 +583,9 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
   font-size: 9px; font-weight: 700; font-style: normal; line-height: 1;
   background: #000; border: 1px solid currentColor; border-radius: 3px; text-shadow: none;
 }
+.field-member-status > .field-taint-row { margin: 3px 0 -4px; line-height: 0; }   /* 隊員欄：汙染標籤在血條下面、靠左；下面的負數＝標籤出現時這一格不變高，其他隊員才不會跳動 */
+.field-taint-row .taint-tag { margin-left: 0; vertical-align: top; }
+.taint-tag.mild { color: #ffe58a; }
 .taint-tag.danger { color: #ffb24d; }
 .taint-tag.berserk { color: #ff4d4d; }
 .field-member-avatar {
@@ -576,16 +616,15 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 /* 發光圖縮小到「最亮的邊緣剛好貼著頭像外框」，往外淡出約 5～6px（照示意圖量的）。
    S＝最小範圍、M＝最大範圍；想讓光再大／再小，改下面的 inset（負越多＝光越大）。 */
 .field-member .aid-glow i { position: absolute; background: center / 100% 100% no-repeat; }
-.field-member .aid-glow .s { inset: -11px; background-image: url("../images/ui/help_choose_light_S.png"); animation: aidGlowOut 1.6s ease-in-out infinite alternate; animation-delay: var(--aid-sync, 0s); }
-.field-member .aid-glow .m { inset: -13.5px; background-image: url("../images/ui/help_choose_light_M.png"); animation: aidGlowIn 1.6s ease-in-out infinite alternate; animation-delay: var(--aid-sync, 0s); }
+.field-member .aid-glow .s { inset: -11px; background-image: url("../images/ui/help_choose_light_S.png"); animation: aidGlowOut 1.6s ease-in-out infinite alternate; }
+.field-member .aid-glow .m { inset: -13.5px; background-image: url("../images/ui/help_choose_light_M.png"); animation: aidGlowIn 1.6s ease-in-out infinite alternate; }
 .field-member .aid-arrow { width: 80px; height: 80px; top: -15px; right: -52px; background: url("../images/ui/help_choose_light_arrow.png") center / 80px 80px no-repeat; }   /* 箭頭在隊員欄右邊、對齊頭像中間 */
 .field-member.aid-hover .aid-glow, .field-member.aid-hover .aid-arrow { opacity: 1; }
 @keyframes aidGlowIn { from { opacity: 0; } to { opacity: 1; } }    /* 大範圍發光：淡入 */
 @keyframes aidGlowOut { from { opacity: 1; } to { opacity: 0; } }   /* 小範圍發光：同時淡出 → 看起來是光慢慢變大再變小 */
-.field-load u { background: linear-gradient(90deg,#d8a743,#de5b63); }
 .field-sp u, .sp-bar u { background: #568fe4; }
 .field-member.sp-low .field-sp u { background: #b287de; }
-/* HP／負荷條正中間的數字：純白字＋一圈 1px、透明度 50% 的純黑外框，蓋在顏色條上面 */
+/* HP／SP 條正中間的數字：純白字＋一圈 1px、透明度 50% 的純黑外框，蓋在顏色條上面 */
 .field-member-status > div { position: relative; }
 .field-member-status .field-bar-num {
   position: absolute; left: 0; right: 0; top: 50%; display: block; transform: translateY(-50%);
@@ -831,6 +870,9 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
   padding: 7px 10px; border-radius: 7px; cursor: pointer; font-size: 13px; text-align: left;
 }
 #sentryMenu button:hover { border-color: #8fd3ff; background: #2b3a4a; }
+#sentryMenu button:disabled { opacity: .45; cursor: default; border-color: transparent; background: #1c2733; }
+#sentryMenu button img, .field-command-option img { width: 24px; height: 24px; margin: -6px 0; object-fit: contain; vertical-align: middle; position: relative; top: -1px; }
+.field-command-option img { margin-right: 6px; }   /* 給急救包、杏仁水的小圖 */
 /* 地面情境選單：點空地後召喚哨兵 */
 #groundMenu {
   position: absolute; z-index: 11; width: 180px; max-width: calc(100% - 16px);
@@ -917,7 +959,6 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 /* 對話的名字和台詞用台北黑體（css/fonts.css；沒裁到的字用正黑體補）。只有對話用，其他畫面維持正黑體 */
 #dialogueName, #dialogueText { font-family: TaipeiSans, "Microsoft JhengHei", "PingFang TC", sans-serif; }
 #dialogueName { color: #ffd479; font-size: 19px; letter-spacing: .04em; }
-#dialogueProgress { color: #8292a5; font-size: 13px; font-variant-numeric: tabular-nums; }
 #dialogueText { margin: 7px 0 12px; color: #f1f5f9; font-size: 17px; line-height: 1.65; min-height: 25px; }
 #dialogueText.line-in { animation: dialogue-line-in 150ms ease-out both; }
 #dialogueText.typing::after {
@@ -1097,10 +1138,13 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 /* 載入中的小鳥：兩張圖輪流＝拍翅膀，左右來回飛、到邊緣轉頭，飛的時候上下輕輕晃。讀完（拿掉 booting）就不顯示 */
 #overlay .boot-bird-track { display: none; }
 #overlay.booting .boot-bird-track { display: block; position: relative; width: 220px; height: 44px; margin: 6px auto 0; }
-#overlay .boot-bird { position: absolute; top: 6px; left: 0; width: 40px; height: 40px; margin-left: -20px;
-  background: url(../images/loading/bird-fly01.png) center/contain no-repeat; image-rendering: pixelated;
-  animation: boot-bird-flap .3s step-end infinite, boot-bird-fly 3.2s linear infinite, boot-bird-bob .6s ease-in-out infinite; }
-@keyframes boot-bird-flap { 0% { background-image: url(../images/loading/bird-fly01.png); } 50% { background-image: url(../images/loading/bird-fly02.png); } }
+#overlay .boot-bird { top: 6px; left: 0; animation: boot-bird-fly 3.2s linear infinite, boot-bird-bob .6s ease-in-out infinite; }
+/* 載入中的小鳥本體（開頁面的 .boot-bird、js/asset-gate.js 的 .ag-bird 共用）：<b class="fly-bird"><i></i></b>
+   圖＝images/loading/bird-fly01.png、02.png 左右併排成一張 40×20，直接寫在這裡（base64）：不用下載，不會因為排在幾百張圖後面，有一格還沒到就空白、看起來一直閃。改了那兩張圖，這裡要重新產生。
+   用平移（transform）切換兩格，程式忙著載入時也照樣拍翅膀 */
+.fly-bird { position: absolute; width: 40px; height: 40px; margin-left: -20px; overflow: hidden; }
+.fly-bird i { display: block; width: 80px; height: 40px; background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAYAAAD/Rn+7AAACRElEQVR42u2WzWsTQRiHn4lJhE1UWv+B3gzZg7ZNRdgI6tEQ9KKIB4+NqET8uCh49hiqFjSg4LXXYLx6iCBpNXpYW8SCkCBoqGAxVkNlPJhZ9mO2m4IfB/uDuczHs795Z953B7a0pX8rASClHHqBmU9JQNiNXhAmxG83GNvMZDOfkudmjgNIM5/6KxGMh0RIqyuzZ1hbX42Euk8kjGc3epHhFkJ4DZr5lLz54AafvnVY/f7R6b936RHX754F4Et/xfGhiaIYhhcVCDcv7l5w8fYpju25hpSSW/MnHXOlSoF0chSIsbLWZvLIGLmiCUB7sQtAvdoMGNDxlEqVgtaRnxcbhFK+fvqV6fH7gQWlSoHM7oMYiRF2JEe10Hq1ydHp/cJ1NKG8YeTmxQZ3RmQtA15Osth94tnt2K5xANKJEUCwULOd6OnMhfHW+z9oL3U3ZS6Yxf2dZDqXPV3vPrfYHk+DCCZ8ObHsAQfk4sWT23j74n3gONWRhvG8WZxchX3PwXdfXn14zELNBnCiV04sY15YAhD1ahO70QvWQR/vzXyHw6f3ekype27fyWh5MXfaDyZQnpoLBCNXNMkVTcpTc465UqUQWiqieCrn69WmYy6UJ6X81VoTZC1DRilrGVK2JtR8Z30UL2sZcqZ5Ql59eMhpWctQLZTndKjBjUwOxgIwnUEdL2sZQ5lTPKGp/NiNXuQfQBVp9z9Z3cEoXvH8AWqzz7TF3c/TPhb8HxdCSECoeeqjYY+FjXi+jQudsT/5+Pj/9BPb28Aatl+ocwAAAABJRU5ErkJggg==) 0 0 / 80px 40px no-repeat; image-rendering: pixelated; animation: fly-bird-flap .3s step-end infinite; }
+@keyframes fly-bird-flap { 0% { transform: translateX(0); } 50% { transform: translateX(-40px); } 100% { transform: translateX(0); } }
 /* 圖本來朝左：scaleX(-1)＝翻成朝右。往右飛時朝右、往左飛時朝左 */
 @keyframes boot-bird-fly { 0% { left: 0; transform: scaleX(-1); } 49.9% { left: 100%; transform: scaleX(-1); } 50% { left: 100%; transform: scaleX(1); } 99.9% { left: 0; transform: scaleX(1); } 100% { left: 0; transform: scaleX(-1); } }
 @keyframes boot-bird-bob { 0%, 100% { top: 6px; } 50% { top: 1px; } }
@@ -1122,6 +1166,7 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 #overlay.title-screen .cov-stage, #overlay.booting .cov-stage { display: block; position: absolute; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; border-radius: inherit; }
 #overlay .cov-art { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
 #overlay .cov-full, #overlay .cov-layer { position: absolute; left: 0; top: 0; }
+#overlay .cov-full { object-fit: cover; }   /* 圖檔比例跟 fullBox 不一樣時：裁切，不要拉扁 */
 #overlay .cov-layer { will-change: transform; opacity: 0; }
 #overlay .cov-layer img { display: block; width: 100%; height: 100%; will-change: transform; }
 #overlay .cov-ready .cov-layer { opacity: 1; }   /* 分層圖全部下載好：換成會動的 */
@@ -1681,7 +1726,6 @@ body:has(#overlay.title-screen:not(.hidden)) #buildToolbar, body:has(#overlay.bo
 
 /* ===== 送禮與好感度 ===== */
 .dialogue-head { justify-content:flex-start; }
-#dialogueProgress { margin-left:auto; }
 /* 好感度：顏色跟著等級變（--favor-color 由 js/gifts.js 依 data/gifts.js 每一級的 color 設定） */
 #dialogueFavor { --favor-color:#ff9ccf; position:relative; display:flex; align-items:center; gap:8px; padding:3px 10px; border:1px solid color-mix(in srgb, var(--favor-color) 45%, transparent); border-radius:99px; background:color-mix(in srgb, var(--favor-color) 10%, transparent); font-size: 16px; cursor:help; }   /* 12-13 整個放大 1.25 倍（原本 13px）*/
 #dialogueFavor b { color:var(--favor-color); font-weight:700; }
@@ -1723,7 +1767,6 @@ body:has(#overlay.title-screen:not(.hidden)) #buildToolbar, body:has(#overlay.bo
 #dialogueGift { padding:6px 11px; border:1px solid rgba(255,156,207,.45); border-radius:8px; background:rgba(120,40,80,.35); color:#ffe1f0; cursor:pointer; font-size: 14px; }
 #dialogueGift:hover:not(:disabled) { border-color:#ff9ccf; background:rgba(150,50,100,.5); }
 #dialogueGift:disabled { border-color:rgba(255,255,255,.1); background:transparent; color:#7d8996; cursor:default; }
-#dialogueGift span { margin-left:4px; color:#ff9ccf; font-size: 12px; }
 #giftPicker { position:absolute; z-index:32; left:50%; bottom:24px; transform:translateX(-50%); width:min(760px,calc(100% - 48px)); min-height:116px; display:flex; flex-direction:column; overflow:hidden; border:1px solid rgba(255,156,207,.45); border-radius:14px; background:linear-gradient(180deg,rgba(32,22,36,.9),rgba(14,12,20,.92)); box-shadow:0 16px 40px rgba(0,0,0,.55); backdrop-filter:blur(8px); animation:gift-in .18s cubic-bezier(.2,.9,.3,1.15) both; }
 @keyframes gift-in { from { opacity:0; transform:translate(-50%,8px); } }
 .gift-head { display:flex; align-items:center; gap:10px; padding:10px 12px 8px 16px; border-bottom:1px solid rgba(255,156,207,.15); }
@@ -2364,6 +2407,7 @@ body:has(#overlay.title-screen:not(.hidden)) #buildToolbar, body:has(#overlay.bo
 .field-squad-fold { display: grid; grid-template-rows: 1fr; opacity: 1; transform: translateY(0);
   transition: grid-template-rows .28s cubic-bezier(.3,.7,.3,1), opacity .2s ease, transform .28s cubic-bezier(.3,.7,.3,1); }
 .field-squad-fold > .field-squad-list { min-height: 0; overflow: hidden; }
+#fieldSquadHud:not(.collapsed) .field-squad-fold > .field-squad-list { overflow: visible; }   /* 展開時超出邊緣的東西（負荷值小框）不要切掉 */
 #fieldSquadHud.collapsed .field-squad-fold { grid-template-rows: 0fr; opacity: 0; transform: translateY(-6px); }
 #fieldSquadHud.collapsed .field-squad-fold * { pointer-events: none !important; }
 #buildToolbar { overflow: visible; }
@@ -2507,15 +2551,15 @@ body:has(#overlay.title-screen:not(.hidden)) #buildToolbar, body:has(#overlay.bo
 /* 按鍵 */
 #tutFocus .td-key { display: grid; place-items: center; min-width: 46px; height: 46px; padding: 0 8px; box-sizing: border-box; border: 1px solid rgba(232,238,243,.45); border-bottom-width: 4px; border-radius: 8px;
   background: #1b222c; color: #e8eef3; font: 800 22px Consolas, monospace; animation: td-press 1.2s infinite; }
-/* 滑鼠：td-left／td-right 點那一邊、td-wheel 滾輪上下滾 */
-#tutFocus .td-mouse { position: relative; display: inline-block; width: 42px; height: 62px; box-sizing: border-box; border: 2px solid rgba(232,238,243,.75); border-radius: 21px 21px 18px 18px; background: #1b222c; }
-#tutFocus .td-mouse .td-l, #tutFocus .td-mouse .td-r { position: absolute; top: 0; width: 50%; height: 44%; box-sizing: border-box; border-bottom: 2px solid rgba(232,238,243,.45); }
-#tutFocus .td-mouse .td-l { left: 0; border-right: 2px solid rgba(232,238,243,.45); border-radius: 19px 0 0 0; }
-#tutFocus .td-mouse .td-r { right: 0; border-radius: 0 19px 0 0; }
-#tutFocus .td-mouse .td-w { position: absolute; left: 50%; top: 8px; width: 5px; height: 11px; margin-left: -2.5px; border-radius: 3px; background: rgba(232,238,243,.6); z-index: 1; }
-#tutFocus .td-left .td-l, #tutFocus .td-right .td-r { animation: tc-click 1.2s infinite; }
-#tutFocus .td-wheel .td-w { background: #ffd479; animation: td-roll .9s ease-in-out infinite; }
-#tutFocus .td-wheel-arrows { color: #ffd479; font-size: 12px; line-height: 1.1; animation: tf-blink .9s ease-in-out infinite; }
+/* 滑鼠：td-left／td-right 點那一邊、td-wheel 滾輪上下滾（右下角子彈區的滾輪提示 #ammoHud 也用同一個圖，js/player-attack.js） */
+:is(#tutFocus, #ammoHud) .td-mouse { position: relative; display: inline-block; width: 42px; height: 62px; box-sizing: border-box; border: 2px solid rgba(232,238,243,.75); border-radius: 21px 21px 18px 18px; background: #1b222c; }
+:is(#tutFocus, #ammoHud) .td-mouse .td-l, :is(#tutFocus, #ammoHud) .td-mouse .td-r { position: absolute; top: 0; width: 50%; height: 44%; box-sizing: border-box; border-bottom: 2px solid rgba(232,238,243,.45); }
+:is(#tutFocus, #ammoHud) .td-mouse .td-l { left: 0; border-right: 2px solid rgba(232,238,243,.45); border-radius: 19px 0 0 0; }
+:is(#tutFocus, #ammoHud) .td-mouse .td-r { right: 0; border-radius: 0 19px 0 0; }
+:is(#tutFocus, #ammoHud) .td-mouse .td-w { position: absolute; left: 50%; top: 8px; width: 5px; height: 11px; margin-left: -2.5px; border-radius: 3px; background: rgba(232,238,243,.6); z-index: 1; }
+:is(#tutFocus, #ammoHud) .td-left .td-l, :is(#tutFocus, #ammoHud) .td-right .td-r { animation: tc-click 1.2s infinite; }
+:is(#tutFocus, #ammoHud) .td-wheel .td-w { background: #ffd479; animation: td-roll .9s ease-in-out infinite; }
+:is(#tutFocus, #ammoHud) .td-wheel-arrows { color: #ffd479; font-size: 12px; line-height: 1.1; animation: tf-blink .9s ease-in-out infinite; }
 /* 拖曳：東西跟著滑鼠從左邊移到右邊（td-left＝按住左鍵、td-right＝按住右鍵） */
 #tutFocus .td-drag { position: relative; width: 210px; height: 70px; }
 #tutFocus .td-track { position: absolute; left: 24px; right: 24px; top: 34px; border-top: 2px dashed rgba(255,212,121,.45); }
@@ -4208,3 +4252,13 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 #settingsMenu.continue-pick [data-slot-action="save"] { display: none !important; }
 #settingsMenu .save-slot-auto { border-color: rgba(143,211,255,.55); background: rgba(62,142,208,.12); }
 #settingsMenu.continue-pick .settings-body.settings-layout { grid-template-columns: minmax(0,1fr); }   /* 左邊分頁藏起來了：內容佔滿整個寬度 */
+/* 新手區倒下的結算畫面：重新挑戰前可以順便換難度（js/difficulty.js 的 loseOverlay） */
+.newbie-retry { margin-top:12px; }
+.newbie-retry-tip { margin:0 0 8px !important; color:#ffd58a !important; font-size:14px !important; }
+#overlay .newbie-retry .difficulty-option { padding:10px 8px; gap:4px; border:1px solid rgba(143,211,255,.2); border-radius:12px; background:rgba(0,0,0,.25); color:#e6eef7; box-shadow:none; font-size:inherit; }   /* 蓋掉結算畫面藍色大按鈕的樣式（#overlay button） */
+.newbie-retry .difficulty-option strong { font-size:16px; }
+.newbie-retry .difficulty-icon { width:26px; height:26px; }
+#overlay .newbie-retry .difficulty-baby:is(.active, :hover) { border-color:#f5b8d6; background:rgba(170,90,130,.28); }
+#overlay .newbie-retry .difficulty-easy:is(.active, :hover) { border-color:#7fd69a; background:rgba(64,140,90,.28); }
+#overlay .newbie-retry .difficulty-normal:is(.active, :hover) { border-color:#8fd3ff; background:rgba(60,120,170,.28); }
+#overlay .newbie-retry .difficulty-hard:is(.active, :hover) { border-color:#ff9b7a; background:rgba(170,70,50,.3); }

@@ -1,5 +1,5 @@
 /* ===== Y102隊員技能樹的內容（由「🧑‍🚀 Y102隊員裝備／技能編輯器」匯出，整段覆蓋即可）=====
-   members：隊員 id → 技能格 id → { name：名稱, desc：技能描述, effect：技能效果（顯示的數值文字）, effect2：技能效果 2（第二段亮綠色字）, note：補充說明（顯示在效果下面）, icon：圖示（emoji 或圖片路徑）, cost：要花幾個異質碎片, mods：實際改的數值, active：嚮導會自己發動的技能（數字說明見 data/guide-skills.js）, say：嚮導發動時喊的台詞（好幾句就隨機挑一句） }
+   members：隊員 id → 技能格 id → { name：名稱, desc：技能描述, effect：技能效果（顯示的數值文字）, effect2：技能效果 2（第二段亮綠色字）, note：補充說明（顯示在效果下面）, icon：圖示（emoji 或圖片路徑）, cost：要花幾個異質碎片, mods：實際改的數值, active：嚮導會自己發動的技能（數字說明見 data/guide-skills.js） }（嚮導發動時喊的台詞在 data/dialogues.js）
    技能格 id：trait-1（普通技能 Lv1＝原本的特性）、trait-2（Lv2）、a-1／a-2（A 系列－生存）、core-1～3（核心技能）、ult（終極核心大招）、b-1／b-2（B 系列－攻擊）、aux-1／aux-2（輔助技能）
    mods：{ path: 數值名稱, mul: 乘多少 } 或 { path, add: 加多少 }（數值名稱見 js/skills.js 開頭）
    這裡沒寫的隊員／格子，會從 data/skills.js（舊版技能資料）自動換算。 */
@@ -525,7 +525,7 @@ const SQUAD_SKILLS = {
         "name": "特性",
         "desc": "範圍攻擊；吸引異質體仇恨，並持續恢復生命與精神負荷。",
         "effect": "初始技能",
-        "note": "吸引異質體仇恨，並持續恢復生命與精神負荷。\n大招「盾擊衝鋒」：每 10 秒用盾牌衝撞周圍 2.8 格（傷害 2.2 倍），擊退 1.6 格，自己恢復 25 HP、降低 5 精神負荷。",
+        "note": "吸引異質體仇恨，並持續恢復生命與精神負荷。\n大招「盾擊衝鋒」：每 10 秒用盾牌衝撞周圍 2.8 格（傷害 2.2 倍），擊退 1.6 格，自己恢復 25 HP、降低 2.5 精神負荷。",
         "icon": "images/ui/skills/red/ironwall-guard.png",
         "mods": [],
         "cost": 0
@@ -1313,9 +1313,6 @@ const SQUAD_SKILLS = {
           "cd": 20,
           "range": 5
         },
-        "say": [
-          "群體補血！"
-        ],
         "cost": 40
       },
       "b-1": {
@@ -1335,9 +1332,6 @@ const SQUAD_SKILLS = {
           "cd": 30,
           "range": 5
         },
-        "say": [
-          "守護祝福！"
-        ],
         "cost": 40
       }
     },
@@ -1432,9 +1426,6 @@ const SQUAD_SKILLS = {
           "sp": 10,
           "cd": 25
         },
-        "say": [
-          "緊急疏導！"
-        ],
         "cost": 40
       },
       "ult": {
@@ -1454,9 +1445,6 @@ const SQUAD_SKILLS = {
           "time": 8,
           "cd": 60
         },
-        "say": [
-          "戰術指揮！"
-        ],
         "cost": 250
       },
       "b-1": {
@@ -1475,9 +1463,6 @@ const SQUAD_SKILLS = {
           "time": 5,
           "cd": 30
         },
-        "say": [
-          "火力支援！"
-        ],
         "cost": 40
       }
     },
@@ -1609,9 +1594,6 @@ const SQUAD_SKILLS = {
           "time": 5,
           "cd": 30
         },
-        "say": [
-          "加快腳步。"
-        ],
         "cost": 40
       }
     }

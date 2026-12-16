@@ -33,7 +33,11 @@ function combatMapSignature() {
   return JSON.stringify([MAP.cols, MAP.rows, MAP.solid, (MAP.stamps || []).map(s => [s.id, s.c, s.r, s.ox, s.oy, s.rot, s.fx, s.fy])]);
 }
 function readCombatProgress() {
-  try { return JSON.parse(localStorage.getItem(COMBAT_PROGRESS_KEY) || '{}'); } catch (_) { return {}; }
+  try { return JSON.parse(localStorage.getItem(COMBAT_PROGRESS_KEY) || '{}'); } catch (error) { warnRestoreFailed('保留的作戰進度', '整份存檔讀不出來', error); return {}; }
+}
+// 戰場放不回去時，把原因寫進瀏覽器的主控台（F12 → Console），回報問題時才查得到；玩家看到的提示另外用 systemNotice
+function warnRestoreFailed(what, why, error) {
+  console.warn('[還原戰場失敗] ' + what + '｜地圖：' + (MAP ? MAP.name + '（' + MAP.id + '）' : '還沒載入') + '｜原因：' + why, error || '');
 }
 function clearCombatProgress(mapId) {
   const all = readCombatProgress(); delete all[mapId]; localStorage.setItem(COMBAT_PROGRESS_KEY, JSON.stringify(all));
@@ -177,7 +181,7 @@ function restoreCombatProgress() {
   if (MAP_SAFE || !MAP) return false;
   const saved = readCombatProgress()[MAP.id]; if (!saved) return false;
   const lastSafe = sortieLastSafe;
-  if (saved.signature !== combatMapSignature()) { clearCombatProgress(MAP.id); systemNotice('地圖已更新，本次作戰重新部署'); return false; }
+  if (saved.signature !== combatMapSignature()) { warnRestoreFailed('保留的作戰進度', '存檔之後地圖改過（大小、擋路格或物件不一樣）'); clearCombatProgress(MAP.id); systemNotice('地圖已更新，本次作戰重新部署'); return false; }
   try {
     const data = combatGraphDecode(saved.graph, MAP.stamps || []);
     if (!data.state?.player || !(data.walls instanceof Set)) throw new Error('戰場資料不完整');
@@ -200,7 +204,7 @@ function restoreCombatProgress() {
     computeFlow(); updateCamera(); updateHUD(); updateBuildToggle();
     // 接續後消耗暫存；下次選「保留進度」才會建立新的暫存。
     clearCombatProgress(MAP.id); systemNotice('已接續上次保留的作戰進度'); return true;
-  } catch (error) { systemNotice('無法接續作戰，將重新部署', true); return false; }
+  } catch (error) { warnRestoreFailed('保留的作戰進度', error.message, error); systemNotice('無法接續作戰，將重新部署', true); return false; }
 }
 // ---- 存檔欄位（設定 → 存檔 1～6）：像時間停止一樣，把「現在這張地圖」整份記下來 ----
 // 存的東西跟「保留進度」一樣：溫特在哪、HP、怪物、核心、蓋的建築、隊友位置和狀態、計時、牆、門、電源、電梯…（G 整份）。
@@ -222,7 +226,7 @@ function queueSlotScene(saved) { pendingSlotScene = saved || null; }
 function restoreSlotScene() {
   const saved = pendingSlotScene; pendingSlotScene = null;
   if (!saved || !saved.graph || !MAP || saved.mapId !== MAP.id) return false;
-  if (saved.signature !== combatMapSignature()) { systemNotice('地圖已更新，存檔當下的現場無法還原，改從地圖起點開始'); return false; }
+  if (saved.signature !== combatMapSignature()) { warnRestoreFailed('存檔欄位', '存檔之後地圖改過（大小、擋路格或物件不一樣）'); systemNotice('地圖已更新，存檔當下的現場無法還原，改從地圖起點開始'); return false; }
   try {
     const data = combatGraphDecode(saved.graph, MAP.stamps || []);
     if (!data.state?.player || !(data.walls instanceof Set)) throw new Error('現場資料不完整');
@@ -236,18 +240,17 @@ function restoreSlotScene() {
     computeFlow(); updateCamera(); updateHUD(); updateBuildToggle();
     systemNotice('已回到存檔當下的狀態');
     return true;
-  } catch (error) { console.warn('存檔現場還原失敗', error); systemNotice('存檔當下的現場無法還原，改從地圖起點開始', true); return false; }
+  } catch (error) { warnRestoreFailed('存檔欄位', error.message, error); systemNotice('存檔當下的現場無法還原，改從地圖起點開始', true); return false; }
 }
 function executeCampPlan(action) {
-  if (!['abort', 'preserve', 'restart'].includes(action)) return false;
-  if (action !== 'restart' && mapIndexOf(MISSION_BASE.map) < 0) { systemNotice('找不到應變中心地圖', true); return; }
+  if (!['abort', 'preserve'].includes(action)) return false;   // 帳篷作戰計畫的兩個選項（js/camp-interactions.js）
+  if (mapIndexOf(MISSION_BASE.map) < 0) { systemNotice('找不到應變中心地圖', true); return; }
   if (mapTransitioning) return;
   try {
     if (action === 'preserve') suspendCombatProgress(); else redeployCombat(MAP.id);
   } catch (_) { systemNotice('無法儲存作戰進度，請確認儲存空間後重試', true); return; }
   closeGroundMenu(); saveGame();
-  if (action === 'restart') { keepBattleMoney(); begin(false); updateCamera(); }
-  else returnToBase();
+  returnToBase();
   return true;
 }
 

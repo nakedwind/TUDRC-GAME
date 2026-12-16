@@ -983,7 +983,7 @@ function updateSentryMain(t, dt) {
   // 記住「前往指令」的目的地（返回基地巡邏、指派位置、召喚…）：被藤蔓丟下來、衝去保護部隊長、嚮導躲怪之類會把要走去的地方清掉，
   // 清掉之後靠這個接著走，不會忘了指令、在半路就地開始巡邏（2026-12-13）
   if (t.mode !== 'goto') t.gotoGoal = null;
-  else if (t.target) t.gotoGoal = { x: t.target.x, y: t.target.y };   // 換了新目的地也跟著更新
+  else if (t.target) t.gotoGoal = { x: t.target.x, y: t.target.y, floor: t.target.floor };   // 換了新目的地也跟著更新
   t.followDark = false;   // 這一幀要不要穿過黑暗：跟著溫特、照顧人、撿地上的東西時才打開（moveSentryWithPath 看這個）
   if (t.hp <= 0) { t.target = null; t.moving = false; if (!(t.say && t.say.hurt)) t.say = null; return; }   // 失去戰鬥能力：頭上的泡泡也收掉（倒下時喊的那句留著，js/mate-hurt-talk.js）
   if (t.eatenBy || t.rkHeld) { t.target = null; t.moving = false; return; }   // rkHeld：被老鼠王的手抓住（js/rat-king.js）   // 卡在虱目魚小子嘴裡（js/milkfish-kid.js）
@@ -1077,7 +1077,7 @@ function updateSentryMain(t, dt) {
   // 玩家明確下達的前往指令優先於追敵與角色跟隨關係，避免目的地被接敵邏輯清除。
   if (t.mode === 'goto' && t.target) {
     const speed = (ownSpec.walkSpeed || 80) * 1.5;
-    if (moveSentryWithPath(t, t.target.x, t.target.y, speed, dt)) {
+    if (moveSentryWithPath(t, t.target.x, t.target.y, speed, dt, t.target.floor || null)) {   // floor：玩家點的地方在幾樓
       t.target = null; t.navPath = null; t.navGoal = null;
       if (typeof finalEscapeArrived === 'function' && finalEscapeArrived(t)) return;   // 大廳崩塌時逃進列車：到了就安靜站著等（js/final-collapse.js）
       t.mode = 'hold'; t.anchor = { x: t.x, y: t.y };
@@ -1086,7 +1086,7 @@ function updateSentryMain(t, dt) {
       systemNotice(TYPES[t.type].name + '已抵達巡邏點，開始巡邏');
     } else if (typeof watchSentryProgress === 'function') {   // 走不過去、站著不動：說出原因（js/sentry-blocked.js）
       const goal = t.target;
-      watchSentryProgress(t, dt, '巡邏點', () => sentryBlockReason(t, goal.x, goal.y, { dark: !!(t.summonDark || t.followDark), where: '巡邏點' }));
+      watchSentryProgress(t, dt, '巡邏點', () => sentryBlockReason(t, goal.x, goal.y, { dark: !!(t.summonDark || t.followDark), floor: goal.floor || null, where: '巡邏點' }));
     }
     return;
   }
@@ -1208,7 +1208,7 @@ function updateSentryMain(t, dt) {
     t.target = tgt; return;
   }
   const sp = (TYPES[t.type].walkSpeed || 80) * (t.mode === 'goto' ? 1.5 * (typeof equipRushMul === 'function' ? equipRushMul() : 1) : 1) * ((t.taint > 85 && !t.berserk) ? 0.5 : 1) * (t.shieldMode ? 1.7 : 1);   // 指派快一點；瀕臨暴走減半；雷德舉盾衝刺加速
-  if (moveSentryWithPath(t, t.target.x, t.target.y, sp, dt)) {
+  if (moveSentryWithPath(t, t.target.x, t.target.y, sp, dt, t.target.floor || null)) {
     t.target = null; t.navPath = null;
     if (t.mode === 'goto') { t.mode = 'hold'; t.summonDark = false; t.anchor = { x: t.x, y: t.y }; flash('開始巡邏', t.x, t.y - 24, '#7ee0c0', 3); systemNotice(TYPES[t.type].name + '已抵達巡邏點，開始巡邏'); }
     else t.waitT = 0.6 + Math.random() * 1.8;         // 到點後停一下再逛
@@ -1423,21 +1423,24 @@ function openSentryMenu(t, silent) {
   menuSentry = t; assigning = null;
   const spec = TYPES[t.type];
   sentryMenu.innerHTML =
-    '<div class="sm-title">' + spec.name + '　汙染 ' + Math.round(t.taint) +
+    '<div class="sm-title">' + spec.name + (spec.guide ? '' : '　汙染 ' + Math.round(t.taint)) +   // 嚮導沒有汙染，只寫名字
       (spec.rageDmg ? '<small style="display:block;color:#ff9a5a;font-size:11px;margin-top:2px">怪力加成：攻擊力 +' + Math.round((sentryDamageMul(t) - 1) * 100) + '%</small>' : '') + '</div>' +
     '<button data-act="free">🚶 自由走動</button>' +
     '<button data-act="hold">📍 在原地巡邏</button>' +
     '<button data-act="goto">🎯 指派位置巡邏</button>' +
     (MAP_SAFE ? '' : '<button data-act="escort">🛡️ 跟隨護衛部隊長' + (t.mode === 'escort' ? '（護衛中）' : '') + '</button>') +
+    guideGiveList(t).map(g => '<button data-give="' + g.id + '"' + (g.off ? ' disabled' : '') + '><img src="' + g.image + '" alt=""> ' + g.text + '</button>').join('') +   // 嚮導：從背包給他急救包、杏仁水（js/team.js）
     (MAP_SAFE && typeof canTalk === 'function' && canTalk(t) ? '<button data-act="talk">💬 對話</button>' : '') +   // 基地裡、有「找他說話（基地）」的台詞才有
     (typeof canSendToHospital === 'function' && canSendToHospital(t) ? '<button data-act="hospital">🏥 去醫院休息</button>' : '');   // 基地裡、HP 沒滿（js/vitals.js）   // 邀請吃飯改在對話框的選項（js/meal-invite.js）
-  sentryMenu.querySelectorAll('button').forEach(b => b.addEventListener('click', () => sentryMenuAct(b.dataset.act)));
+  sentryMenu.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.give) { giveGuideFromBag(t, b.dataset.give); closeSentryMenu(); } else sentryMenuAct(b.dataset.act);
+  }));
   // 選單位置：跟著哨兵在畫面上的位置（換算成 CSS 座標）
   const rect = cv.getBoundingClientRect();
   const sx = (t.x - cam.x) * VIEW_SCALE * (rect.width / VIEW_W), sy = (t.y - cam.y) * VIEW_SCALE * (rect.height / VIEW_H);
   sentryMenu.style.left = Math.round(Math.min(sx + 22, rect.width - 170)) + 'px';
-  sentryMenu.style.top = Math.round(Math.max(6, sy - 30)) + 'px';
   sentryMenu.classList.remove('hidden');
+  sentryMenu.style.top = Math.round(Math.max(6, Math.min(sy - 30, rect.height - sentryMenu.offsetHeight - 6))) + 'px';   // 太靠近畫面下緣就往上移，按鈕才不會跑出畫面
 }
 function closeSentryMenu() { menuSentry = null; sentryMenu.classList.add('hidden'); }
 // 跟隨護衛：持續跟在部隊長身邊，看到附近的怪會出手（哨兵選單與左上角頭像選單共用）

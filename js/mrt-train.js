@@ -218,6 +218,7 @@ function mrtStaticFromSave() {
 
 // 每局開始（js/game.js 的 newGame）：找出地圖上的車廂，同一排的組成一班列車
 function setupMrtTrains() {
+  if (MAP_SAFE && !MAP_STORY) mrtStopArriveMusic();   // 回到應變中心：捷運那邊還在播的到站音樂淡掉
   for (const tr of (G && G.mrtTrains) || []) mrtTrainRestoreCleared(tr);   // 同一張地圖重開：上一局拿掉的軌道碰撞格放回去
   for (const k of mrtTrainWalls) mapWalls.delete(k);
   mrtTrainWalls = new Set();
@@ -987,6 +988,13 @@ function mrtPlayArrive(tr, name) {
   SFX.play(name, Math.max(1e-4, mrtArriveGain(group)), group.key);   // 太遠也照樣開始播（音量幾乎 0），走近時從中間慢慢聽到
   mrtArriveGroups.push(group);
 }
+// 到站音樂全部淡出停掉（回到應變中心時用；花蓮老鼠王死亡表演的那首也算，js/rat-king.js）
+const MRT_ARRIVE_STOP_FADE = .8;   // 淡出幾秒
+function mrtStopArriveMusic() {
+  for (const g of mrtArriveGroups) SFX.fadeOut(g.key, MRT_ARRIVE_STOP_FADE);
+  SFX.fadeOut('rat-king-arrive', MRT_ARRIVE_STOP_FADE);
+  mrtArriveGroups = [];
+}
 // 每一幀：照溫特現在的位置調整到站音樂的音量
 function mrtArriveMusicTick() {
   if (!mrtArriveGroups.length || typeof SFX === 'undefined' || !SFX.setSourceGain) return;
@@ -1233,15 +1241,16 @@ function mrtTrainSortables(list) {
 // （例如 G11 最上面那排月台柵欄門）：不處理的話整個車殼會蓋在它上面、兩張圖混在一起，所以也排到車殼前面。
 const mrtStandsBelow = (it, y, top, bottom) => y >= top && OY + it.y1 > bottom;
 function mrtMapItemSortY(it, y) {
-  if (!G || !G.mrtTrains || it.part || it.floor === 2) return y;   // 2 樓的東西、上下拆開的柱子不管
+  if (!G || !G.mrtTrains || it.part) return y;   // 上下拆開的柱子不管
   for (const tr of G.mrtTrains) {
-    if (tr.state === 'away') continue;
+    if (tr.state === 'away' || (it.floor || 1) !== mrtTrainFloor(tr)) continue;   // 只跟同一層樓的列車比（B56 上方月台的列車和柵欄門都在 2 樓）
     const lo = tr.bottom + Math.min(MRT_TRAIN.doorSortDy, MRT_TRAIN.frontSortDy), hi = tr.bottom + Math.max(MRT_TRAIN.doorSortDy, MRT_TRAIN.frontSortDy);
     if (y > hi || (y < lo && !mrtStandsBelow(it, y, tr.top, tr.bottom))) continue;
     if (OX + it.x1 <= tr.clipL || OX + it.x0 >= tr.clipR || OY + it.y0 >= tr.bottom) continue;   // 不在軌道範圍、或整個在列車下面
     return hi + 0.5;
   }
   for (const st of mrtStaticTrains) {   // 只是圖片的列車也一樣（左右看整張圖的範圍）
+    if ((it.floor || 1) !== stampDrawFloor(st.stamp)) continue;
     const lo = st.bottom + Math.min(MRT_TRAIN.doorSortDy, MRT_TRAIN.frontSortDy), hi = st.bottom + Math.max(MRT_TRAIN.doorSortDy, MRT_TRAIN.frontSortDy);
     if (y > hi || (y < lo && !mrtStandsBelow(it, y, st.top, st.bottom))) continue;
     const L = Math.min(...st.cars.map(c => c.x)), R = Math.max(...st.cars.map(c => c.x + c.w));

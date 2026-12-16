@@ -298,7 +298,8 @@ function drawTower(t) {
   // 「暴走」「瀕臨暴走」標籤：黑底＋外框
   const tagText = t.berserk && t.hp > 0 ? '暴走' : taintDanger ? '瀕臨暴走' : '';
   if (tagText) drawTaintTag(t.x, nameY - 15, tagText, t.berserk ? '#ff4d4d' : '#ffb24d');
-  if (t.say && t.say.text && !t.berserk && !(t.sleepT > 0)) queueTowerBubble(t, t.x, nameY - (tagText ? 30 : 13), t.say.text, t.say.col || BUBBLE_COLORS[t.type]);   // 哨兵對話泡泡（有標籤時往上移；等頭上的選項畫完才畫）
+  t.headTopY = nameY - (tagText ? 30 : 13);   // 名字（和負荷標籤）的上緣：對話泡泡、絲瓜藤的小圓點（js/loofah-lady.js）都放在這上面
+  if (t.say && t.say.text && !t.berserk && !(t.sleepT > 0)) queueTowerBubble(t, t.x, t.headTopY - vineDotsLift(t), t.say.text, t.say.col || BUBBLE_COLORS[t.type]);   // 哨兵對話泡泡（有標籤時往上移；等頭上的選項畫完才畫）
 }
 function drawTaintTag(cx, centerY, text, color) {
   ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -427,7 +428,7 @@ function drawEnemy(e) {
     ctx.save(); ctx.globalAlpha = .28; ctx.fillStyle = '#0b0906'; ctx.beginPath(); ctx.ellipse(e.x, e.y + 16, 18, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     applyGourdTossTransform(ctx, e);
   }
-  if (e.hitT > 0) ctx.translate((Math.random() * 2 - 1) * 2.5, (Math.random() * 2 - 1) * 1.5);
+  if (e.hitT > 0 && !e.mothBoss) ctx.translate((Math.random() * 2 - 1) * 2.5, (Math.random() * 2 - 1) * 1.5);
   else if (e.shockT > 0) ctx.translate((Math.random() * 2 - 1) * 1.3, (Math.random() * 2 - 1) * .6);   // 麻痺：微微顫抖
   const lift = e.slimeLift || 0, size = e.sizeMul || 1;
   // 受擊壓扁回彈：被打瞬間變扁變寬，0.16 秒內彈回
@@ -480,9 +481,12 @@ function drawEnemy(e) {
       if (base.naturalWidth) { fw = baseSprite.naturalWidth * slimeW / base.naturalWidth; fh = baseSprite.naturalHeight * slimeH / base.naturalHeight; }
     }
     const eyeDy = typeof waterEyeShift === 'function' ? waterEyeShift(e, walkFrame && walkFrame.file, fh, baseSprite.naturalHeight) : 0;   // 在水裡游：每張圖的眼睛對齊站姿圖（js/water.js 的 WATER_EYE_Y）
-    const dx = Math.round(e.x - fw / 2), dy = Math.round(bottomY - fh + eyeDy), dw = Math.round(fw), dh = Math.round(fh);
+    // 人面蝶后：位置不取整數、用放大過的圖平滑地畫（js/moth-boss.js 的 mothCrisp），慢慢飛、傾斜時才不會一格一格抖；被打中只閃白不亂震（上面的 hitT）
+    const snap = e.mothBoss ? v => v : Math.round;
+    const dx = snap(e.x - fw / 2), dy = snap(bottomY - fh + eyeDy), dw = snap(fw), dh = snap(fh);
     if (e.bigSlime && typeof drawBigSlimeCore === 'function') drawBigSlimeCore(ctx, e, dx, dy, dw, dh);   // 大史萊姆肚子裡的核心：先畫，半透明的身體再蓋上去（js/big-slime.js）
-    ctx.drawImage(sprite, dx, dy, dw, dh);
+    if (e.mothBoss) { ctx.imageSmoothingEnabled = true; ctx.drawImage(mothCrisp(sprite), dx, dy, dw, dh); ctx.imageSmoothingEnabled = false; }
+    else ctx.drawImage(sprite, dx, dy, dw, dh);
     // 受擊閃紅；自爆引信點燃時越閃越快
     const fuseP = e.fuseT > 0 ? 1 - e.fuseT / SLIME_BOMB.fuse : 0;
     const fuseFlash = fuseP > 0 ? (Math.sin(fuseP * fuseP * 60) > 0 ? .85 : .15) : 0;
@@ -506,6 +510,8 @@ function drawEnemy(e) {
   if (!e.hideBar) {   // 劇情裡的怪物不畫血條（js/story-scene.js）
     ctx.fillStyle = '#000'; ctx.fillRect(e.x - barW / 2, barY, barW, 3);
     ctx.fillStyle = e.variant === 'giant' ? '#c79bff' : '#7CFC7C'; ctx.fillRect(e.x - barW / 2, barY, barW * Math.max(0, e.hp) / e.maxhp, 3);
+
+    if (e.raidSpawn) drawCampRaidMark(ctx, e, e.x - barW / 2, barY);   // 定時突襲生出來的怪：血條左邊紅色小三角形（js/camp-raid.js）
   }
   if (e.variant === 'giant') {
     ctx.fillStyle = '#e3c8ff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
@@ -872,7 +878,7 @@ function drawTowerPrompts(actor, topY) {
   const keyFont = 'bold 10px sans-serif', keyW = it => { if (!it.key) return 0; ctx.font = keyFont; const w = ctx.measureText(it.key).width + 8; ctx.font = 'bold 13px sans-serif'; return w + 4; };
   const boxW = Math.max(...items.map(it => ctx.measureText(it.label).width + keyW(it))) + 14;   // 寬：按鍵小框＋字寬＋左右各 7px
   const x = Math.round(actor.x - boxW / 2);
-  let y = Math.round(topY - 5 - items.length * boxH - (items.length - 1) * gap);   // 縮小後底邊往上 2px，讓按鈕中心留在原本的位置
+  let y = Math.round(topY - 5 - vineDotsLift(actor) - items.length * boxH - (items.length - 1) * gap);   // 縮小後底邊往上 2px，讓按鈕中心留在原本的位置
   for (const it of items) {
     const st = TOWER_PROMPT_STYLE[it.kind];
     towerPrompts.push({ x, y, w: boxW, h: boxH, kind: it.kind, actor });
@@ -961,7 +967,7 @@ function drawDashTrail(p, img, size) {
   }
   ctx.restore();
 }
-// 冷卻條：跟左上角隊員頭像的大招冷卻條（css/style.css 的 .field-cd-bar）同一個樣子——剛衝完是滿的，往左慢慢縮短
+// 衝刺冷卻條：剛衝完是滿的，往左慢慢縮短
 // hpY＝血條的 y（戰鬥地圖：畫在血條上方 DASH_BAR.gap；基地沒有血條：畫在血條的位置再往上 DASH_BAR.lift，才不會擋到頭飾）
 const DASH_BAR = { w: 34, h: 2, gap: 2, lift: 7, color: '#ffffff' };
 function drawDashCooldown(p, hpY) {
@@ -1152,6 +1158,7 @@ function draw() {
     [() => drawScorchMarks(ctx), true],   // 地上腐蝕焦痕（焦黑燒痕，還在扣血時透出紫色餘燼）
     [() => drawAcidWarnings(ctx), true],   // 腐蝕池的危險範圍圈（js/attack-fx.js）
     [() => typeof drawSootheGroundV2 === 'function' && drawSootheGroundV2(ctx), true],   // 疏導 V2：法陣、光柱畫在地上（js/soothe-fx-v2.js）
+    [() => drawMemorySpots(ctx), true],   // 記憶之門房間中間的光圈（js/memory-doors.js）
     [() => drawFlares(ctx), true],   // 地上燃燒的照明彈
     [() => drawLandmines(ctx), true],   // 地雷（js/landmine.js）
     [() => typeof drawBananaEmperorGround === 'function' && drawBananaEmperorGround(ctx), false],   // 金蕉大王敲地的發光裂縫（js/banana-emperor.js）
@@ -1226,12 +1233,15 @@ function draw() {
   if (typeof drawMothClouds === 'function') drawMothClouds(ctx);
   // 記下來的人面蝶，等一下「底下透出的地圖」蓋上來後要在空格那一塊再畫一次（js/under-map.js 的 redrawOverUnderMap），不然會被底圖切掉
   // 人面蝶后飛向鏡頭時淡出（e.mbFade，js/moth-boss.js）：用 filter 讓整隻（影子、身體、核心、手）一起變透明
-  const mothItems = G.enemies.filter(e => e.behavior === 'moth' && (enemyVisible(e) || (e.mb && e.mb.intro)) && !(e.mbFade <= 0)).map(e => ({ who: e, draw: () => {
-    const fade = e.mbFade != null && e.mbFade < 1, prevFilter = ctx.filter;
-    if (fade) ctx.filter = 'opacity(' + Math.round(e.mbFade * 100) + '%)';
+  // 溫特被人面蝶后抓在手上、剛被牠丟下來時（mothOnTop）：這裡和黑幕後面都不畫，最後才整隻畫在最上層（下面的 heldMoths）
+  const mothItem = e => ({ who: e, draw: () => {
+    const a = Math.min(e.mbFade ?? 1, mothOnTop(e) ? mothTopAlpha(e) : 1), fade = a < 1, prevFilter = ctx.filter;
+    if (fade) ctx.filter = 'opacity(' + Math.round(a * 100) + '%)';
     if (e.frenzy && typeof drawFrenzyAura === 'function') drawFrenzyAura(ctx, e); drawEnemy(e);
     if (fade) ctx.filter = prevFilter;
-  } }));
+  } });
+  const heldMoths = G.enemies.filter(e => mothOnTop(e) && !(e.mbFade <= 0)).map(mothItem);
+  const mothItems = G.enemies.filter(e => e.behavior === 'moth' && !mothOnTop(e) && (enemyVisible(e) || (e.mb && e.mb.intro)) && !(e.mbFade <= 0)).map(mothItem);
   for (const it of mothItems) it.draw();
   // 互動提示（靠近且還沒坐下時）：顯示什麼、誰優先，看 js/interact.js 的互動清單
   // 在黑幕之後才畫（下面 drawInteractionPrompts()），暗處的門、物件提示才不會被黑幕蓋住
@@ -1305,6 +1315,7 @@ function draw() {
   if (typeof drawPoolJumpStars === 'function') drawPoolJumpStars(ctx);   // 從抽水機平台跳下來摔暈的星星（js/pool-platform.js）
   if (typeof drawSlipDizzyStars === 'function') drawSlipDizzyStars(ctx);   // 踩香蕉皮撞到東西頭暈的星星（js/golden-banana-king.js）
   if (typeof drawLootV2KeyBeams === 'function') drawLootV2KeyBeams(ctx);   // V2：地上鑰匙／碎片腳下的光柱（js/loot-fx-v2.js）
+  drawStuckArrow(ctx);   // 艾德林幫忙指路的箭頭：畫在黑幕上面（js/stuck-hint.js）
   if (typeof drawCoreKeyDrops === 'function') drawCoreKeyDrops(ctx);   // 核心掉出的異質鑰匙：畫在黑幕上面（js/core-clear.js）
   if (typeof drawPearlElderTelegraphs === 'function') drawPearlElderTelegraphs(ctx);   // 珍珠落點的陰影圈、大童暈眩的星星：畫在黑幕上面（js/pearl-elder.js）
   if (typeof drawEliteTelegraphs === 'function') drawEliteTelegraphs(ctx);   // 菁英鳥頭人的衝撞路線：畫在黑幕上面，暗處也閃得開（js/elite-bird-head.js）
@@ -1330,7 +1341,8 @@ function draw() {
   if (typeof drawFirstHints === 'function') drawFirstHints(ctx);   // 首次遊玩：諾亞、置物櫃、衣櫃、防具箱頭上飄名字（js/first-hints.js）
   flushTowerBubbles();   // 所有角色的對話泡泡（隊員頭上有「急救／疏導」選項時排到選項上面）
   if (typeof drawNpcChatMarks === 'function') drawNpcChatMarks(ctx);   // 有人在閒聊、等溫特來聽：中間的「● ● ●」（js/npc-chats.js）
-  drawTextEffects();            // 「這裡不能放置建築」之類的提示字：畫在黑幕上面
+  const mothTop = heldMoths.length > 0 || mothPlayerAloft();   // 溫特被人面蝶后抓走到落地：蝶后和溫特最後才畫（下面），提示字再疊在他們上面
+  if (!mothTop) drawTextEffects();            // 「這裡不能放置建築」之類的提示字：畫在黑幕上面
   if (typeof drawSmilers === 'function') drawSmilers(ctx);
   if (typeof drawDetector === 'function') drawDetector(ctx);   // 異質探測器：黑暗中的礦物、核心微微發光（js/equipment.js）   // Smiler 的眼睛和笑臉（黑暗中才看得到，js/smiler.js）
   drawSensedEnemies();   // 堤諾的「感知」：黑暗中的怪物只對玩家顯示輪廓（畫在黑幕之上）
@@ -1342,6 +1354,11 @@ function draw() {
   if (typeof drawMothOverlay === 'function') drawMothOverlay(ctx);   // 人面蝶：暗處的鱗粉光、翅膀預告光、吸入量表、中毒／混亂記號、溫特睡著（js/human-face-butterfly.js）
   if (typeof drawPaintMarks === 'function') drawPaintMarks(ctx);   // 漆彈標記的怪物：螢光漆、準心（黑暗中也看得到）
   if (typeof drawRadioMarks === 'function') drawRadioMarks(ctx);   // 異質探測器：標記溫特附近黑暗中的怪物（js/equipment.js）
+  if (mothTop) {   // 抓著溫特的人面蝶后、被丟下來的溫特：不管亮暗，永遠在牆、黑幕、泡泡、鱗粉光和其他東西上面（js/moth-boss.js）
+    for (const it of heldMoths) it.draw();
+    drawVineOverlay(ctx, true);
+    drawTextEffects();
+  }
   drawHitMarker();       // 溫特開槍打中時，準星（游標）旁閃一下 ✕
   // 選好建築並移到地圖上時，在預覽圖上方提示快捷鍵：［R］旋轉、［ESC］取消（取消後就切回槍）。
   if (hoverCell && G.running && G.selType && G.selType.startsWith('build:')) {
@@ -1417,6 +1434,7 @@ function draw() {
   drawBerserkFxScreen(ctx, cv);   // 哨兵汙染偏高：畫面四周紫色暗角；暴走瞬間閃暗紅
   if (typeof drawSmilerScreenFlash === 'function') drawSmilerScreenFlash(ctx, cv);   // 被 Smiler 咬：畫面邊框閃紅（js/smiler.js）
   drawBaseHpTopBar(ctx, cv);   // 戰鬥區域：畫面最上方的基地血條
+  drawCampRaidHud(ctx, cv);   // 基地血條下面：突襲集結倒數／突襲中剩幾隻（js/camp-raid.js）
   if (typeof drawFinalStageHud === 'function') drawFinalStageHud(ctx, cv);
   if (typeof drawFinalFightScreen === 'function') drawFinalFightScreen(ctx, cv);   // 最終 BOSS 戰：變灰、時鐘、BOSS 血條（js/final-fight.js）   // 最終關卡：倒數、核心已破幾顆（js/final-stage.js）
   if (typeof drawBossCinemaBars === 'function') drawBossCinemaBars(ctx, cv);   // BOSS 出場演出的上下黑邊（js/boss-cinema.js）；畫在橫幅底下
@@ -1458,6 +1476,7 @@ function drawWorldEffects() {
   if (typeof drawBlastsV2 === 'function') drawBlastsV2(ctx);   // 爆炸特效 V2（js/blast-fx-v2.js）
   if (typeof drawLightningV2 === 'function') drawLightningV2(ctx);   // 雷電特效 V2（js/lightning-fx-v2.js）
   if (typeof drawMeleeV2 === 'function') drawMeleeV2(ctx);   // 近戰特效 V2（js/melee-fx-v2.js）
+  drawMemorySpotLights(ctx);   // 記憶之門房間光圈的光柱、光點（js/memory-doors.js）
   if (typeof drawSootheV2 === 'function') drawSootheV2(ctx);   // 疏導特效 V2（js/soothe-fx-v2.js）
   if (typeof drawFlareV2Smoke === 'function') drawFlareV2Smoke(ctx);   // 照明彈 V2 的煙（js/flare-fx-v2.js）
   if (typeof drawFogV2Leaves === 'function') drawFogV2Leaves(ctx, 'air');   // 起霧 V2：還在空中飄的葉子（js/fog-fx-v2.js）
@@ -1688,7 +1707,7 @@ function drawWorldEffects() {
       ctx.beginPath(); ctx.arc(f.x + wob, f.y, rad, 0, Math.PI * 2); ctx.fill();
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     } else if (f.ring) {                                   // 命中衝擊環：快速擴張＋淡出
-      const p = Math.max(0, f.life / f.life0), rr = f.r + (f.r2 - f.r) * (1 - p);
+      const p = Math.min(1, Math.max(0, f.life / f.life0)), rr = f.r + (f.r2 - f.r) * (1 - p);
       ctx.globalAlpha = p * 0.9; ctx.strokeStyle = f.color; ctx.lineWidth = 1.5 + p * 2.5;
       ctx.beginPath(); ctx.arc(f.x, f.y, rr, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
     } else if (f.dmg) {                             // 彈出傷害數字：先放大一下再定住、上飄淡出

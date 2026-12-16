@@ -111,8 +111,8 @@
       <div class="overlay-card">
         <div class="panel-kicker">緊急簡報</div>
         <h2 id="ov-title">載入中…</h2>
-        <!-- 載入中時來回飛的小鳥（圖跟 js/asset-gate.js 的載入畫面同一組：images/loading/bird-fly01、02），只有 booting 時顯示 -->
-        <div class="boot-bird-track"><b class="boot-bird"></b></div>
+        <!-- 載入中時來回飛的小鳥（圖跟 js/asset-gate.js 的載入畫面同一隻：css/style.css 的 .fly-bird），只有 booting 時顯示 -->
+        <div class="boot-bird-track"><b class="boot-bird fly-bird"><i></i></b></div>
         <p id="ov-text"></p>
       </div>
       <button id="ov-btn">開始</button>
@@ -136,7 +136,6 @@
         <div class="dialogue-head">
           <strong id="dialogueName"></strong>
           <span id="dialogueFavor" class="hidden"></span>
-          <span id="dialogueProgress"></span>
         </div>
         <p id="dialogueText"></p>
         <div class="dialogue-actions">
@@ -145,7 +144,7 @@
       </div>
       <!-- 右邊一欄：選項（有任何一個顯示時才出現，js/game.js 的 updateDialogueOptions） -->
       <div class="dialogue-options">
-        <button id="dialogueGift" class="hidden" type="button"><i class="dlg-ic dlg-ic-gift"></i>送禮 <span>G</span></button>
+        <button id="dialogueGift" class="hidden" type="button"><i class="dlg-ic dlg-ic-gift"></i>送禮</button>
         <button id="dialogueOutfit" class="hidden" type="button"><i class="dlg-ic dlg-ic-outfit"></i>推薦穿搭</button>   <!-- 基地裡的隊友：打開他的服裝介面（js/costumes.js） -->
         <button id="dialogueGear" class="hidden" type="button"><i class="dlg-ic dlg-ic-member"></i>隊員資訊</button>   <!-- 基地裡的隊友：打開 T-Pad 他的裝備頁（js/squad-page.js） -->
         <!-- 諾亞的開發工坊：四個選項各打開一頁（js/equipment.js 的 openWorkshop、onDialogueOpenedWorkshop） -->
@@ -318,10 +317,12 @@
   <script>document.write('<script src="data/workshop.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 開發工坊：裝備文字、圖片與外觀（開發工坊編輯器、背包編輯器都會存）；每次都讀最新的，兩邊改的說明才會馬上連動 -->
   <script src="js/workshop-config.js"></script>   <!-- 把上面的設定套用到裝備資料 -->
   <script src="data/quests.js"></script>   <!-- 支線任務：角色委託 -->
-  <script src="data/missions.js"></script>   <!-- 任務：Y 區區域、作戰桌位置、通訊員台詞 -->
+  <script src="data/missions.js"></script>
+  <script src="data/mission-hud.js"></script>   <!-- 左上角「目前任務」每個階段的文字、點開的說明、發光時機 -->   <!-- 任務：Y 區區域、作戰桌位置、通訊員台詞 -->
   <script src="data/rewards.js"></script>   <!-- 獎勵：BOSS 特別獎金、區域控制獎勵、全區控制獎勵（🏅 獎勵編輯器） -->
   <script src="data/dialogues.js"></script>  <!-- 所有台詞（對話編輯器） -->
   <script src="data/balance.js"></script>    <!-- 2. 遊戲數值（最常調整） -->
+  <script src="data/camp-raid.js"></script>   <!-- 2b. 定時突襲營地的預設數字（每張地圖在地圖編輯器設） -->
   <script src="data/npc-locations.js"></script> <!-- 2a. 基地裡每個人平時在哪張地圖、哪一區（依章節） -->
   <script src="js/dialogue-data.js"></script>
   <script src="js/mate-hurt-talk.js"></script>   <!-- 隊友被怪物攻擊時頭上冒泡泡（台詞在 data/dialogues.js） -->
@@ -488,7 +489,7 @@
   <script src="js/cooking.js"></script>   <!-- 烹飪：廚房工作台的爐灶把生食煮熟 -->
   <script src="js/meal.js"></script>   <!-- 餐廳吃飯：拿餐盤、打飯、坐下吃、回收（NPC 也會） -->
   <script src="js/meal-invite.js"></script>   <!-- 邀請隊員一起去餐廳吃飯：跟著溫特、吃完走回原本的地方 -->
-  <script src="js/base-follow.js"></script>   <!-- 雷德在基地裡跟著溫特換地圖（不進溫特辦公室、別人寢室） -->
+  <script src="js/base-follow.js"></script>   <!-- 雷德在基地裡跟著溫特換地圖（解開「特別訓練」的回憶後才進溫特辦公室，好感度 120 以上才進溫特寢室；不進別人寢室） -->
   <script src="js/ball-poses.js"></script>
   <script src="js/bed-zzz.js"></script> <!-- 躺床睡覺：頭上飄 ZZZ -->
   <script src="js/first-hints.js"></script> <!-- 首次遊玩：基地裡諾亞、置物櫃、衣櫃、防具箱頭上飄提示，用過就不再出現 -->
@@ -542,7 +543,9 @@
   <script src="js/footsteps.js"></script>   <!-- 腳步聲 -->
   <script src="js/leader-skills.js"></script>   <!-- 艾德林帶隊：範圍補血疏導、隊長的補給（兵分兩路） -->
   <script src="js/dialogue-click.js"></script>   <!-- 對話框：點畫面任何地方都能換下一句 -->
-  <script src="js/core-clear.js"></script>   <!-- 核心全破：異質鑰匙、結算、留下來清場、徹底控制 -->
+  <script src="js/core-clear.js"></script>
+  <script src="js/stuck-hint.js"></script>   <!-- 卡太久：艾德林問要不要幫忙，答應後出現箭頭指向核心／捷運入口 -->
+  <script src="js/mission-hud.js"></script>   <!-- 左上角「目前任務」：跟著進度換字、發光、點開說明（文字在 data/mission-hud.js） -->   <!-- 核心全破：異質鑰匙、結算、留下來清場、徹底控制 -->
   <script src="js/graffiti.js"></script>   <!-- 塗鴉筆：在牆上、地板、物品上畫記號 -->
   <script src="js/quick-slots.js"></script>   <!-- 下方快捷欄 1～0：把背包的道具拖進去（必須在 shop、backpack、equipment、graffiti 之後） -->
   <script src="js/hover-tip.js"></script>   <!-- 懸停提示：快捷欄、建造欄的小道具，游標停 0.2 秒出現（上方框＝效果、下方＝名稱） -->

@@ -119,6 +119,17 @@ function coreKeyLights() {
 }
 const coreClearMapName = () => (MAP && MAP.name) || '這一區';
 const coreClearTimeText = sec => typeof battleTimeText === 'function' ? battleTimeText(sec) : '';   // 分:秒（js/battle-result.js）
+// 打太久的提醒（js/game.js 的主迴圈在 battleTick 後面呼叫）：作戰時間每跨過一個提醒點，還有沒找到的核心就讓溫特頭上說一句
+// 沒找到＝還沒被叫醒、或還藏著（溫特開槍打到才會醒）；最終關卡的核心一開始就都看得到，不提醒。時間和說到第幾次跟著 G.battle 存進作戰進度
+function coreHurryTick() {
+  const b = G && G.battle, p = G && G.player; if (!b || !p || MAP_SAFE || !G.running || G.over) return;
+  const n = Math.floor((b.time / 60 - CORE_HURRY.first) / CORE_HURRY.every);   // 0＝第一次提醒、1＝再過 every 分鐘…
+  if (n < 0 || n <= (b.coreHurry ?? -1)) return;
+  b.coreHurry = n;
+  if (fsOn() || !G.cores.some(c => !c.dead && (!c.awake || c.hidden))) return;
+  const text = playerLine('coreHurry');
+  if (text) p.poolSay = { text, until: performance.now() + CORE_HURRY.secs * 1000 };   // 溫特頭上的泡泡（js/pool-tide.js 的 drawPoolTideBubble 畫）
+}
 // 每幀檢查（game.js 的 update 呼叫；取代原本「核心全破＋異質體清光才勝利」）
 function checkCoreClear(dt = 0) {
   if (MAP_SAFE || !G.cores.length || !G.cores.every(c => c.dead)) return;

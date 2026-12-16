@@ -133,3 +133,52 @@ if (typeof renderSettings === 'function') {
   renderSettings = function () { const r = difficultyBaseRenderSettings.apply(this, arguments); renderDifficultySetting(); return r; };
 }
 window.addEventListener('DOMContentLoaded', renderDifficultySetting);
+
+// ---- 新手區（教學）倒下：結算畫面只能「重新挑戰」，還可以順便換難度（2026-12-16 nakedwind 定）----
+// ・不回應變中心：大按鈕改成「🔁 重新挑戰」，按下去整張新手區重來（js/missions.js 的 onOverlayButton 先問 newbieRetryPending）
+// ・結算畫面裡放四張難度卡片（跟設定選單的「🎚️ 難度」同一套樣式），點一下選好，按重新挑戰時才換過去
+// ・營地被摧毀也一樣重新挑戰
+let newbieRetryPick = null;   // 這次選的難度（null＝沒換）
+const newbieRetryPending = () => isNewbieMap() && G && G.over && !G.won && !MAP_SAFE;
+const difficultyBaseLoseOverlay = loseOverlay;
+loseOverlay = function (...args) {
+  const r = difficultyBaseLoseOverlay.apply(this, args);
+  ovBtn.hidden = false;   // 全新玩家（還沒有存檔）從開始畫面進來時，這顆大按鈕被藏起來過（js/new-game.js）：倒下畫面一定要看得到
+  if (!isNewbieMap()) return r;
+  newbieRetryPick = null;
+  ovBtn.textContent = '🔁 重新挑戰';
+  const box = document.getElementById('ov-text');
+  const wrap = document.createElement('div'); wrap.className = 'newbie-retry';
+  const tip = document.createElement('p'); tip.className = 'newbie-retry-tip'; tip.textContent = '覺得太難或太簡單？可以順便換難度再挑戰一次：';
+  const list = document.createElement('div'); list.className = 'difficulty-options difficulty-setting';
+  const draw = () => {
+    list.textContent = '';
+    const now = newbieRetryPick || currentDifficultyId();
+    for (const level of DIFFICULTY_LEVELS) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'difficulty-option difficulty-' + level.id + (level.id === now ? ' active' : '');
+      b.setAttribute('aria-pressed', level.id === now ? 'true' : 'false');
+      const icon = document.createElement('img'); icon.className = 'difficulty-icon'; icon.src = 'images/ui/difficulty/' + level.id + '.png'; icon.alt = ''; icon.setAttribute('aria-hidden', 'true');
+      const name = document.createElement('strong'); name.textContent = level.name;
+      b.append(icon, name);
+      if (level.id === currentDifficultyId()) { const tag = document.createElement('em'); tag.className = 'difficulty-current'; tag.textContent = '目前難度'; b.append(tag); }
+      b.addEventListener('click', () => { newbieRetryPick = level.id === currentDifficultyId() ? null : level.id; sfx('blip'); draw(); });
+      list.append(b);
+    }
+  };
+  draw();
+  wrap.append(tip, list);
+  if (box) box.append(wrap);
+  const stay = document.getElementById('coreStay'); if (stay) stay.classList.add('hidden');   // 只能重新挑戰
+  return r;
+};
+// 按「重新挑戰」：有選別的難度就先換過去，再把新手區整張重來（怪物照新難度重新生）
+function newbieRetry() {
+  if (newbieRetryPick && DIFFICULTY_LEVELS.some(l => l.id === newbieRetryPick)) {
+    try { localStorage.setItem(DIFFICULTY_CHOICE_KEY, newbieRetryPick); } catch (_) {}
+    rescaleBossDamage();
+    const lv = DIFFICULTY_LEVELS.find(l => l.id === newbieRetryPick);
+    setTimeout(() => systemNotice('難度已換成：' + lv.icon + ' ' + lv.name), 600);
+  }
+  newbieRetryPick = null;
+  redeployCombat(MAP.id); keepBattleMoney();
+}

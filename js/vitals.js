@@ -51,6 +51,8 @@ function hospitalMinutesLeft(id) {
   const m = vitals.mates[id]; if (!m || !m.hospital) return 0;
   return Math.max(1, Math.ceil((vitalsMax(id) - m.hp) / (hospitalRate(id, hasBedSlot(id)) * 60)));
 }
+// 躺在病床上的隊員還要幾秒回滿出院（頭上的倒數用，js/bed-zzz.js）：跟 updateVitals 實際回血用同一個速度算
+const hospitalSecondsLeft = t => Math.max(0, (t.maxhp - t.hp) / hospitalRate(t.type, true, t.maxhp));
 let vitalsHospitalNotice = false;
 // 從戰鬥地圖回來：跳出通知，列出誰在住院（借用「獲得新物品」的說明視窗，js/item-intro.js）
 function showHospitalNotice() {
@@ -155,7 +157,7 @@ function afterVitalsSpawn() {
 function vitalsLocation(id) {
   const m = vitals.mates[id];
   if (!m || !TYPES[id]) return null;
-  if (m.hospital) return { map: VITALS.hospitalMap };   // 住院一定在醫院（通訊員也一樣：要聽報告就到醫院找他，js/missions.js 的 missionHudText）
+  if (m.hospital) return { map: VITALS.hospitalMap };   // 住院一定在醫院（通訊員也一樣：要聽報告就到醫院找他，js/missions.js 的 missionHudInfo）
   if (briefWaiting(id)) return null;   // 有任務要報告的通訊員：負荷高也先留在作戰桌旁
   if (m.taint >= VITALS.sootheRoomFrom) return { map: VITALS.sootheRoomMap };
   return null;
@@ -168,6 +170,21 @@ function putInBed(t) {
   t.sitFrom = seatApproachPoint(bed) || { x: t.x, y: t.y };
   t.sitting = bed; t.seatGoal = null; t.sitT = Infinity; t.x = bed.x; t.y = bed.y; t.dir = bed.dir; t.target = null; t.navPath = null;
   return true;
+}
+// 溫特戰敗撤退（js/missions.js 的 onOverlayButton）：不回作戰桌，直接送到 1F醫院，躺在空的病床上睡覺（頭上冒 ZZZ，js/bed-zzz.js）
+// 按 Space 就能起床（跟平常躺床一樣，js/sit.js 的 toggleSit）。找不到醫院地圖就照舊回作戰桌前
+function returnToHospital() {
+  const m = mapList().find(x => x && x.name === VITALS.hospitalMap);
+  if (!m) { returnToBase(); return; }
+  missionTravel(m.id, () => {
+    const p = G.player, bed = mapSeats().find(s => s.bed && !seatTaken(s, p));
+    if (!p || !bed) return;   // 病床都被住院的隊員躺滿了：站在醫院裡
+    p.sitFrom = seatApproachPoint(bed) || { x: p.x, y: p.y };   // 起床時站到床邊
+    p.sitting = bed; p.x = bed.x; p.y = bed.y; p.dir = bed.dir;
+    p.moving = false; p.anim = 0; p.blinkTime = -1; p.target = null;
+    updateCamera();
+    setTimeout(() => systemNotice('溫特被送回醫院，躺在病床上休養（按 Space 起床）'), PORTAL_BLACK_MS + PORTAL_FADE_MS);
+  });
 }
 const inBed = a => !!(a && a.sitting && a.sitting.bed) && onHospitalMap();
 // 這張地圖上下一個該去找病床的傷員（先住院的先）
