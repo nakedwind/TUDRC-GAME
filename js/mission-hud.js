@@ -21,6 +21,13 @@ function missionHudZone() {
   const m = MAP && missionOfMap(MAP.id);
   return m ? missionName(m) : String((MAP && MAP.name) || '這一區').replace(/^[\w-]+\.\s*/, '');
 }
+// 這張地圖的代號加「區」：從任務名稱或地圖名稱抓開頭的英文字母＋數字（「02-a. Z62區-地下街」→「Z62區」）；抓不到＝空字串
+function missionHudArea() {
+  const m = MAP && missionOfMap(MAP.id);
+  const name = String((m ? missionName(m) : '') + ' ' + ((MAP && MAP.name) || '')).replace(/^[\w-]+\.\s*/, '');
+  const code = name.match(/[A-Za-z]+\d+/);
+  return code ? code[0].toUpperCase() + '區' : '';
+}
 // 負責報告的人（住院時換成代為報告的人，js/missions.js）
 const missionHudWho = () => brieferHospitalized() ? standInName() : brieferName();
 // 這張地圖上還封著的捷運入口（js/mrt-locks.js；設成「不用鑰匙」的一開始就是開的）
@@ -49,7 +56,7 @@ function missionHudCombatStage() {
 let missionHudPreview = null;   // 選到的階段，例如 'combat.cores'；null＝照遊戲現在的狀況
 function missionHudPreviewInfo() {
   const [group, key] = missionHudPreview.split('.'), C = MISSION_HUD.combat, def = group === 'common' ? C.cores : MISSION_HUD[group][key] || {};
-  const next = nextMission() || {}, vars = { item: '異質鑰匙', zone: group === 'base' ? next.name || 'Y25區地下街' : missionHudZone(), who: key === 'reportStandIn' ? standInName() : brieferName(), sick: brieferName(), what: '下一個任務', ride: metroRideHint() };
+  const next = nextMission() || {}, vars = { item: '異質鑰匙', zone: group === 'base' ? next.name || 'Y25區地下街' : missionHudZone(), area: missionHudArea() || 'Y25區', who: key === 'reportStandIn' ? standInName() : brieferName(), sick: brieferName(), what: '下一個任務', ride: metroRideHint() };
   const main = key === 'fullUnseal' ? C.unseal.main : def.main;
   return { key: 'preview', main: missionHudFill(main, vars), sub: missionHudFill(def.sub, vars), detail: missionHudFill(def.detail, vars) };
 }
@@ -67,7 +74,7 @@ function missionHudInfoNow() {
     return { key: 'base:' + info.key + ':' + main, main, sub: '', detail: missionHudFill(def.detail, vars) };
   }
   const st = missionHudCombatStage(), C = MISSION_HUD.combat, def = C[st.key] || C.cores;
-  const vars = { item: st.item || '異質鑰匙', zone: missionHudZone(), who: missionHudWho() };
+  const vars = { item: st.item || '異質鑰匙', zone: missionHudZone(), area: missionHudArea(), who: missionHudWho() };
   const main = def.main != null ? def.main : (C[st.mainKey] || {}).main;   // ④-a：大字照有沒有道具
   const detail = st.camp === false && def.detailNoCamp ? def.detailNoCamp : def.detail;
   return { key: 'combat:' + st.key + ':' + vars.item, main: missionHudFill(main, vars), sub: missionHudFill(def.sub || '', vars), detail: missionHudFill(detail, vars) };
