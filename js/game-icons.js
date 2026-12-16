@@ -8,11 +8,12 @@
 const gameIconKey = s => s.replace(/\uFE0F/g, '');
 const GAME_ICON_RE = new RegExp('(?:' + Object.keys(GAME_ICONS).sort((a, b) => b.length - a.length).join('|') + ')\\uFE0F?', 'gu');
 const hasGameIcon = s => { GAME_ICON_RE.lastIndex = 0; return GAME_ICON_RE.test(s); };
-const gameIconMono = key => GAME_ICONS_MONO.includes(key);
+const gameIconMono = key => GAME_ICONS[key].startsWith('<');   // 我們畫的都是單色、跟著文字顏色；寫圖片路徑的照圖片原本的顏色
 const gameIconSrc = {};   // 符號 → 圖的網址
 for (const [key, art] of Object.entries(GAME_ICONS)) {
-  gameIconSrc[key] = !art.startsWith('<') ? art : 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="-.5 -.5 25 25">' +
-    (gameIconMono(key) ? art : '<style>.n{stroke:none}.l{fill:none}</style><g stroke="#1b2230" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">' + art + '</g>') + '</svg>');
+  gameIconSrc[key] = !gameIconMono(key) ? art : 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="-.5 -.5 25 25">' +
+    '<style>.k{fill:#000}.s,.t{fill:none;stroke:#fff}.t{stroke:#000}.o *{fill:#000;stroke:#000;stroke-width:inherit}</style><mask id="m" maskUnits="userSpaceOnUse" x="-1" y="-1" width="26" height="26">' +
+    '<g fill="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">' + art + '</g></mask><path fill="#fff" d="M-1-1h26v26H-1z" mask="url(#m)"/></svg>');   // 白的地方留下、黑的地方挖空
 }
 // 把一段文字拆成 [文字, 符號, 文字, …]：{ t: 文字 } 或 { icon: 符號 }
 function splitGameIcons(text) {

@@ -50,10 +50,6 @@ const BACKPACK_LAYOUT = {
       "x": -4,
       "y": 3
     },
-    "tab:key": {
-      "x": -8,
-      "y": -4
-    },
     "text.hint": {
       "align": "center"
     },
@@ -234,6 +230,9 @@ const BACKPACK_LAYOUT = {
     },
     "panel.grid": {
       "x": 6
+    },
+    "item:gear:w:pistol": {
+      "x": 4
     }
   },
   "texts": {
