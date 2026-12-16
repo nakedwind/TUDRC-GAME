@@ -51,33 +51,69 @@ try {
 
 // ---- 寶寶、簡單難度：每一場倒下時原地站起來（次數看難度設定的 revives）----
 // 次數、站起來回幾成血在難度設定的 revives／reviveHp；站起來後 DIFFICULTY_REVIVE_GRACE 秒內怪物的直接攻擊打不到（js/combat-feel.js 的受傷無敵）
+// 復活動畫（2026-12-16 nakedwind 定）：先播跟陣亡一樣的倒下動畫、戰場定格、畫面變暗 →
+//   倒地後躺 DIFFICULTY_REVIVE_FX.wait 秒 → 全身發光 glow 秒（畫面亮回來）→ 白光中站起來 rise 秒 → 戰場恢復、可以動
+//   畫法在 js/render.js 的 drawPlayerDeath（G.playerDeath.revive 時多畫發光、站起來）
 const DIFFICULTY_REVIVE_GRACE = 2;
+const DIFFICULTY_REVIVE_FX = { wait: 2, glow: .8, rise: .45 };
+// 從倒下開始，各段在第幾秒（倒地＝PLAYER_DEATH.stagger＋fall）
+function difficultyReviveTimes() {
+  const landed = PLAYER_DEATH.stagger + PLAYER_DEATH.fall, F = DIFFICULTY_REVIVE_FX;
+  const glow = landed + F.wait, rise = glow + F.glow;
+  return { landed, glow, rise, end: rise + F.rise };
+}
 function difficultyTryRevive(cause) {
   if (typeof G === 'undefined' || !G || G.over || !G.player || MAP_SAFE) return false;
   if (typeof practiceOn === 'function' && practiceOn()) return false;
   const max = difficultyValue('revives'), used = G.difficultyRevived || 0;
   if (!(max > used)) return false;
   G.difficultyRevived = used + 1;
+  // 倒下：跟陣亡一樣戰場定格、播倒下動畫、畫面慢慢變暗（js/game.js 的 lose）；但不跳結算畫面，時間到了發光站起來
+  const wasRunning = G.running;
+  G.over = true; G.running = false; setPaused(false);
+  const run = G, death = G.playerDeath = { at: performance.now(), revive: true };
+  updateHUD();   // HUD 的 HP 先顯示 0
+  G.cameraShakeT = 0; shakeAmt = 0;
+  const shade = document.getElementById('screenShade');
+  shade.classList.add('player-dying');
+  const T = difficultyReviveTimes(), still = () => G === run && G.playerDeath === death;   // 中途回到標題、換地圖：就不要再動它
+  const hazard = difficultyReviveHazard(G.player, cause);
+  setTimeout(() => {   // 開始發光：畫面亮回來，播一聲
+    if (!still()) return;
+    shade.classList.remove('player-dying');
+    if (hazard) difficultyReviveToCamp(G.player);
+    sfx('sootheEnd');
+  }, T.glow * 1000);
+  setTimeout(() => {   // 站好了：戰場恢復
+    if (!still()) return;
+    G.playerDeath = null; G.over = false; G.running = wasRunning;
+    difficultyFinishRevive(max, hazard);
+  }, T.end * 1000);
+  return true;
+}
+// 發光站起來之後：回血、短暫無敵、跳提示
+function difficultyFinishRevive(max, hazard) {
   const p = G.player, maxhp = p.maxhp || (typeof PLAYER !== 'undefined' ? PLAYER.hp : 100);
   p.hp = Math.max(1, Math.round(maxhp * difficultyValue('reviveHp')));
   p.hurtGraceT = Math.max(p.hurtGraceT || 0, DIFFICULTY_REVIVE_GRACE);
   p.hitT = 0;
-  // 倒在深水裡、捷運軌道上：原地站起來馬上又會倒，改成回營地站起來
-  const hazard = p.drowning || (p.poolFall && p.poolFall.phase === 'struggle') || /溺水|列車/.test(cause || '');
-  if (hazard && typeof playerSpawnPos === 'function') {
-    const [x, y] = playerSpawnPos();
-    p.x = x; p.y = y; p.moving = false; p.drowning = false; p.poolFall = null; p.trackJump = null;
-    if (typeof updateCamera === 'function') updateCamera();
-  }
   const left = max - G.difficultyRevived;
-  if (typeof flash === 'function') flash('🌱 重新站起來了！', p.x, p.y - 80, '#8fe3a8', 1.6);
-  if (typeof systemNotice === 'function') systemNotice((currentDifficulty() || {}).name + '難度：部隊長' + (hazard ? '回到營地' : '') + '重新站起來了' + (left > 0 ? '（這場還能再站起來 ' + left + ' 次）' : '（這場不能再站起來了）'));
-  if (typeof sfx === 'function') sfx('blip');
-  if (typeof updateHUD === 'function') updateHUD();
-  return true;
+  flash('🌱 重新站起來了！', p.x, p.y - 80, '#8fe3a8', 1.6);
+  systemNotice((currentDifficulty() || {}).name + '難度：部隊長' + (hazard ? '回到營地' : '') + '重新站起來了' + (left > 0 ? '（這場還能再站起來 ' + left + ' 次）' : '（這場不能再站起來了）'));
+  updateHUD();
+}
+// 倒在深水裡、捷運軌道上：原地站起來馬上又會倒，改成回營地站起來（開始發光時搬過去，在營地發光站起來）
+function difficultyReviveHazard(p, cause) {
+  return !!(p.drowning || (p.poolFall && p.poolFall.phase === 'struggle') || /溺水|列車/.test(cause || ''));
+}
+function difficultyReviveToCamp(p) {
+  const [x, y] = playerSpawnPos();
+  p.x = x; p.y = y; p.moving = false; p.drowning = false; p.poolFall = null; p.trackJump = null;
+  updateCamera();
 }
 const difficultyBaseLose = lose;
 lose = function (reason, cause) {
+  if (G && G.playerDeath && G.playerDeath.revive) return;   // 正在播復活動畫：同一瞬間別的傷害又叫一次倒下，不理它
   if (reason === 'player' && difficultyTryRevive(cause)) return;
   return difficultyBaseLose.apply(this, arguments);
 };

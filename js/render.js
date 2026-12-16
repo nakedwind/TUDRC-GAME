@@ -923,7 +923,61 @@ function lowHpPulse() {   // 0～1，不在低血量時回傳 0
 }
 // 溫特陣亡動畫（js/game.js 的 lose 開始；戰場定格，只有這段在動）
 function drawPlayerDeath(p) {
-  drawFallDown(p, playerSprites, (performance.now() - G.playerDeath.at) / 1000, false);   // 溫特：不左右晃，只閃白
+  const age = (performance.now() - G.playerDeath.at) / 1000;
+  if (G.playerDeath.revive) { drawPlayerRevive(p); return; }   // 寶寶、簡單難度的原地復活（js/difficulty.js）
+  drawFallDown(p, playerSprites, age, false);   // 溫特：不左右晃，只閃白
+}
+// 原地復活動畫：倒下 → 躺著 → 全身發光（光圈變大、光點往上飄）→ 白光中站起來，白光慢慢退掉
+// 每段幾秒在 js/difficulty.js 的 DIFFICULTY_REVIVE_FX
+// 分兩層畫：身體跟著其他角色一起畫（drawPlayerRevive），光畫在黑幕上面（drawPlayerReviveGlow），暗處也看得到在發光
+function playerReviveState(p) {
+  const d = G && G.playerDeath; if (!p || !d || !d.revive) return null;
+  const T = difficultyReviveTimes(), age = (performance.now() - d.at) / 1000, size = PLAYER.drawSize;
+  const ok = img => img && img.complete && img.naturalWidth;
+  const fail = playerSprites && playerSprites.fail, stand = pickCharacterFrame(playerSprites, { ...p, hp: 1, moving: false, gunT: 0, sitting: null });
+  const g = Math.max(0, Math.min(1, (age - T.glow) / (T.rise - T.glow)));   // 發光的強度 0→1
+  const r = Math.max(0, Math.min(1, (age - T.rise) / (T.end - T.rise)));   // 站起來的進度 0→1
+  const lying = r <= 0 || !ok(stand), img = lying ? fail : stand;
+  const lift = lying ? 0 : (1 - r) * 6;   // 站起來時從低一點的地方冒上來
+  return { T, age, size, g, r, lying, img: ok(img) ? img : null, x: p.x - size / 2, y: p.y - size + 18 + lift,
+    glow: r > 0 ? 1 - r * .6 : g,   // 光圈、光點：站起來時慢慢退一點（站好後不再畫）
+    k: lying ? g * (.8 + .2 * Math.sin(age * 18)) : 1 - r };   // 身上白光：躺著時一閃一閃越來越亮、站起來後退掉
+}
+function drawPlayerRevive(p) {
+  const s = playerReviveState(p); if (!s) return;
+  if (s.age < s.T.glow) { drawFallDown(p, playerSprites, s.age, false); return; }   // 倒下、躺著（跟陣亡一樣）
+  if (!s.img) return;
+  ctx.save(); ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(s.img, s.x, s.y, s.size, s.size);
+  ctx.restore();
+}
+// 黑幕上面的光（js/render.js 的 draw 在畫完黑幕後呼叫）
+function drawPlayerReviveGlow(c) {
+  const p = G && G.player, s = playerReviveState(p);
+  if (!s || s.age < s.T.glow || p.rkHeld) return;
+  c.save(); c.imageSmoothingEnabled = false;
+  // 腳下的光圈
+  const cy = p.y + 12, rad = 26 + s.glow * 34;
+  const grd = c.createRadialGradient(p.x, cy, 2, p.x, cy, rad);
+  grd.addColorStop(0, 'rgba(255,250,210,' + (.55 * s.glow) + ')'); grd.addColorStop(.5, 'rgba(170,255,200,' + (.28 * s.glow) + ')'); grd.addColorStop(1, 'rgba(170,255,200,0)');
+  c.globalCompositeOperation = 'lighter';
+  c.fillStyle = grd; c.beginPath(); c.ellipse(p.x, cy, rad, rad * .45, 0, 0, Math.PI * 2); c.fill();
+  // 身體外面一圈綠色柔光＋身上一層白光
+  if (s.img) {
+    const halo = flashSprite(s.img, '#9dffc0'), sil = flashSprite(s.img, '#fffbe0');
+    if (halo) { c.filter = 'blur(4px)'; c.globalAlpha = .75 * s.k; c.drawImage(halo, s.x - 4, s.y - 4, s.size + 8, s.size + 8); c.filter = 'none'; }
+    c.globalCompositeOperation = 'source-over';
+    if (sil) { c.globalAlpha = .6 * s.k; c.drawImage(sil, s.x, s.y, s.size, s.size); }
+  }
+  // 往上飄的光點
+  c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+  for (let i = 0; i < 12; i++) {
+    const t = (s.age * .9 + i / 12) % 1, a = Math.sin(t * Math.PI) * s.glow;
+    const px = p.x + Math.sin(i * 2.4 + s.age * 2) * (10 + (i % 4) * 5), py = cy - t * 70, w = i % 3 ? 3 : 4;
+    c.fillStyle = 'rgba(240,255,235,' + a + ')';
+    c.fillRect(Math.round(px - w / 2), Math.round(py - w / 2), w, w);
+  }
+  c.restore();
 }
 // 倒下動畫（溫特陣亡、隊員失去戰鬥能力共用）：踉蹌（站姿閃白、左右晃）→ 倒地圖從上面落下、著地壓扁回彈、揚起灰塵
 // age＝倒下後過了幾秒；時間長度沿用 js/game.js 的 PLAYER_DEATH.stagger／fall。回傳 false＝這個角色沒有倒地圖
@@ -1304,6 +1358,7 @@ function draw() {
   for (const f of G.effects) if (f.hammerHit) drawHammerHit(ctx, f);   // 拆除建築的槌子＋白光：畫在黑幕上面，暗處也看得清楚（js/attack-fx.js）
   drawPoweredLights(ctx);
   drawFlickerLights(ctx);   // 日光燈的光暈、電弧（畫在黑幕上面）
+  drawPlayerReviveGlow(ctx);   // 寶寶、簡單難度原地復活：溫特身上的光（黑幕上面，暗處也看得到）
   drawEquipmentGroundDrops(ctx);
   drawWorldPickupSparkles(ctx); // 拾取物：黑暗中仍可看到的小亮點
   if (typeof drawHiddenAreas === 'function') drawHiddenAreas(ctx);   // 再塗一次：上面這些畫在黑幕之上的發光物、亮點，在隱藏區裡也不能露出來
