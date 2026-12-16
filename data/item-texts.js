@@ -4,7 +4,7 @@
    套用的程式在 js/backpack-layout.js。 */
 const ITEM_TEXTS = {
   "toolbox": {
-    "desc": "按[R]修理身邊 1.5 格內的營地和建築。"
+    "desc": "按[R]修理身邊 1.5 格內的營地和建築。\n營地滿血或只受小傷時，也會加固營地（提高 HP 上限）。"
   },
   "firstaid": {
     "desc": "可同時治療自己與附近的隊員。"

@@ -217,6 +217,15 @@ const BACKPACK_LAYOUT = {
       "w": 69,
       "font": 13
     },
+    "btn.bulletDrop": {
+      "y": -15,
+      "align": "center"
+    },
+    "btn.bulletQty": {
+      "y": -15,
+      "w": 69,
+      "font": 13
+    },
     "item:little-noodles": {
       "y": -3
     },

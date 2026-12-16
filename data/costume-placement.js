@@ -3794,136 +3794,136 @@ const COSTUME_PLACEMENT_DEFAULT = {
     },
     "slime-splitter": {
       "taana": {
-        "front": {"x":32,"y":6},
-        "left": {"x":33,"y":6},
-        "right": {"x":31,"y":6},
-        "back": {"x":32,"y":6}
+        "front": {"x":32,"y":8,"scale":0.75},
+        "left": {"x":33,"y":8,"scale":0.75},
+        "right": {"x":31,"y":8,"scale":0.75},
+        "back": {"x":32,"y":8,"scale":0.75}
       },
       "winter": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":6,"scale":0.75},
+        "left": {"x":33,"y":6,"scale":0.75},
+        "right": {"x":31,"y":6,"scale":0.75},
+        "back": {"x":32,"y":6,"scale":0.75}
       },
       "theonie": {
-        "front": {"x":32,"y":8},
-        "left": {"x":33,"y":8},
-        "right": {"x":31,"y":8},
-        "back": {"x":32,"y":8}
+        "front": {"x":32,"y":10,"scale":0.75},
+        "left": {"x":33,"y":10,"scale":0.75},
+        "right": {"x":31,"y":10,"scale":0.75},
+        "back": {"x":32,"y":10,"scale":0.75}
       },
       "amber": {
-        "front": {"x":32,"y":7},
-        "left": {"x":33,"y":7},
-        "right": {"x":31,"y":7},
-        "back": {"x":32,"y":7}
+        "front": {"x":32,"y":9,"scale":0.75},
+        "left": {"x":33,"y":9,"scale":0.75},
+        "right": {"x":31,"y":9,"scale":0.75},
+        "back": {"x":32,"y":9,"scale":0.75}
       },
       "red": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":6,"scale":0.75},
+        "left": {"x":33,"y":6,"scale":0.75},
+        "right": {"x":31,"y":6,"scale":0.75},
+        "back": {"x":32,"y":6,"scale":0.75}
       },
       "avaren": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":6,"scale":0.75},
+        "left": {"x":33,"y":6,"scale":0.75},
+        "right": {"x":31,"y":6,"scale":0.75},
+        "back": {"x":32,"y":6,"scale":0.75}
       },
       "luther": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":6,"scale":0.75},
+        "left": {"x":33,"y":6,"scale":0.75},
+        "right": {"x":31,"y":6,"scale":0.75},
+        "back": {"x":32,"y":6,"scale":0.75}
       },
       "eldrin": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":6,"scale":0.75},
+        "left": {"x":33,"y":6,"scale":0.75},
+        "right": {"x":31,"y":6,"scale":0.75},
+        "back": {"x":32,"y":6,"scale":0.75}
       },
       "chris": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":6,"scale":0.75},
+        "left": {"x":33,"y":6,"scale":0.75},
+        "right": {"x":31,"y":6,"scale":0.75},
+        "back": {"x":32,"y":6,"scale":0.75}
       },
       "tino": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":6,"scale":0.75},
+        "left": {"x":33,"y":6,"scale":0.75},
+        "right": {"x":31,"y":6,"scale":0.75},
+        "back": {"x":32,"y":6,"scale":0.75}
       },
       "claire": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":6,"scale":0.75},
+        "left": {"x":33,"y":6,"scale":0.75},
+        "right": {"x":31,"y":6,"scale":0.75},
+        "back": {"x":32,"y":6,"scale":0.75}
       },
       "muomn": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":6,"scale":0.75},
+        "left": {"x":33,"y":6,"scale":0.75},
+        "right": {"x":31,"y":6,"scale":0.75},
+        "back": {"x":32,"y":6,"scale":0.75}
       },
       "noah": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":6,"scale":0.75},
+        "left": {"x":33,"y":6,"scale":0.75},
+        "right": {"x":31,"y":6,"scale":0.75},
+        "back": {"x":32,"y":6,"scale":0.75}
       },
       "ash": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":6,"scale":0.75},
+        "left": {"x":33,"y":6,"scale":0.75},
+        "right": {"x":31,"y":6,"scale":0.75},
+        "back": {"x":32,"y":6,"scale":0.75}
       },
       "eden": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":6,"scale":0.75},
+        "left": {"x":33,"y":6,"scale":0.75},
+        "right": {"x":31,"y":6,"scale":0.75},
+        "back": {"x":32,"y":6,"scale":0.75}
       },
       "salem": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":6,"scale":0.75},
+        "left": {"x":33,"y":6,"scale":0.75},
+        "right": {"x":31,"y":6,"scale":0.75},
+        "back": {"x":32,"y":6,"scale":0.75}
       },
       "ball": {
-        "front": {"x":15,"y":24},
-        "left": {"x":15,"y":24},
-        "right": {"x":49,"y":24},
-        "back": {"x":15,"y":24}
+        "front": {"x":15,"y":26,"scale":0.75},
+        "left": {"x":15,"y":26,"scale":0.75},
+        "right": {"x":49,"y":26,"scale":0.75},
+        "back": {"x":15,"y":26,"scale":0.75}
       },
       "colyn": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":6,"scale":0.75},
+        "left": {"x":33,"y":6,"scale":0.75},
+        "right": {"x":31,"y":6,"scale":0.75},
+        "back": {"x":32,"y":6,"scale":0.75}
       },
       "rowan": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":6,"scale":0.75},
+        "left": {"x":33,"y":6,"scale":0.75},
+        "right": {"x":31,"y":6,"scale":0.75},
+        "back": {"x":32,"y":6,"scale":0.75}
       },
       "cael": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":6,"scale":0.75},
+        "left": {"x":33,"y":6,"scale":0.75},
+        "right": {"x":31,"y":6,"scale":0.75},
+        "back": {"x":32,"y":6,"scale":0.75}
       },
       "saku": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":6,"scale":0.75},
+        "left": {"x":33,"y":6,"scale":0.75},
+        "right": {"x":31,"y":6,"scale":0.75},
+        "back": {"x":32,"y":6,"scale":0.75}
       },
       "kakuma": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":6,"scale":0.75},
+        "left": {"x":33,"y":6,"scale":0.75},
+        "right": {"x":31,"y":6,"scale":0.75},
+        "back": {"x":32,"y":6,"scale":0.75}
       }
     },
     "slime-bomber": {
@@ -4196,136 +4196,136 @@ const COSTUME_PLACEMENT_DEFAULT = {
     },
     "slime-giant": {
       "taana": {
-        "front": {"x":32,"y":6},
-        "left": {"x":33,"y":6},
-        "right": {"x":31,"y":6},
-        "back": {"x":32,"y":6}
+        "front": {"x":32,"y":2.8,"scale":1.4},
+        "left": {"x":33,"y":2.8,"scale":1.4},
+        "right": {"x":31,"y":2.8,"scale":1.4},
+        "back": {"x":32,"y":2.8,"scale":1.4}
       },
       "winter": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":0.8,"scale":1.4},
+        "left": {"x":33,"y":0.8,"scale":1.4},
+        "right": {"x":31,"y":0.8,"scale":1.4},
+        "back": {"x":32,"y":0.8,"scale":1.4}
       },
       "theonie": {
-        "front": {"x":32,"y":8},
-        "left": {"x":33,"y":8},
-        "right": {"x":31,"y":8},
-        "back": {"x":32,"y":8}
+        "front": {"x":32,"y":4.8,"scale":1.4},
+        "left": {"x":33,"y":4.8,"scale":1.4},
+        "right": {"x":31,"y":4.8,"scale":1.4},
+        "back": {"x":32,"y":4.8,"scale":1.4}
       },
       "amber": {
-        "front": {"x":32,"y":7},
-        "left": {"x":33,"y":7},
-        "right": {"x":31,"y":7},
-        "back": {"x":32,"y":7}
+        "front": {"x":32,"y":3.8,"scale":1.4},
+        "left": {"x":33,"y":3.8,"scale":1.4},
+        "right": {"x":31,"y":3.8,"scale":1.4},
+        "back": {"x":32,"y":3.8,"scale":1.4}
       },
       "red": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":0.8,"scale":1.4},
+        "left": {"x":33,"y":0.8,"scale":1.4},
+        "right": {"x":31,"y":0.8,"scale":1.4},
+        "back": {"x":32,"y":0.8,"scale":1.4}
       },
       "avaren": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":0.8,"scale":1.4},
+        "left": {"x":33,"y":0.8,"scale":1.4},
+        "right": {"x":31,"y":0.8,"scale":1.4},
+        "back": {"x":32,"y":0.8,"scale":1.4}
       },
       "luther": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":0.8,"scale":1.4},
+        "left": {"x":33,"y":0.8,"scale":1.4},
+        "right": {"x":31,"y":0.8,"scale":1.4},
+        "back": {"x":32,"y":0.8,"scale":1.4}
       },
       "eldrin": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":0.8,"scale":1.4},
+        "left": {"x":33,"y":0.8,"scale":1.4},
+        "right": {"x":31,"y":0.8,"scale":1.4},
+        "back": {"x":32,"y":0.8,"scale":1.4}
       },
       "chris": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":0.8,"scale":1.4},
+        "left": {"x":33,"y":0.8,"scale":1.4},
+        "right": {"x":31,"y":0.8,"scale":1.4},
+        "back": {"x":32,"y":0.8,"scale":1.4}
       },
       "tino": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":0.8,"scale":1.4},
+        "left": {"x":33,"y":0.8,"scale":1.4},
+        "right": {"x":31,"y":0.8,"scale":1.4},
+        "back": {"x":32,"y":0.8,"scale":1.4}
       },
       "claire": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":0.8,"scale":1.4},
+        "left": {"x":33,"y":0.8,"scale":1.4},
+        "right": {"x":31,"y":0.8,"scale":1.4},
+        "back": {"x":32,"y":0.8,"scale":1.4}
       },
       "muomn": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":0.8,"scale":1.4},
+        "left": {"x":33,"y":0.8,"scale":1.4},
+        "right": {"x":31,"y":0.8,"scale":1.4},
+        "back": {"x":32,"y":0.8,"scale":1.4}
       },
       "noah": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":0.8,"scale":1.4},
+        "left": {"x":33,"y":0.8,"scale":1.4},
+        "right": {"x":31,"y":0.8,"scale":1.4},
+        "back": {"x":32,"y":0.8,"scale":1.4}
       },
       "ash": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":0.8,"scale":1.4},
+        "left": {"x":33,"y":0.8,"scale":1.4},
+        "right": {"x":31,"y":0.8,"scale":1.4},
+        "back": {"x":32,"y":0.8,"scale":1.4}
       },
       "eden": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":0.8,"scale":1.4},
+        "left": {"x":33,"y":0.8,"scale":1.4},
+        "right": {"x":31,"y":0.8,"scale":1.4},
+        "back": {"x":32,"y":0.8,"scale":1.4}
       },
       "salem": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":0.8,"scale":1.4},
+        "left": {"x":33,"y":0.8,"scale":1.4},
+        "right": {"x":31,"y":0.8,"scale":1.4},
+        "back": {"x":32,"y":0.8,"scale":1.4}
       },
       "ball": {
-        "front": {"x":15,"y":24},
-        "left": {"x":15,"y":24},
-        "right": {"x":49,"y":24},
-        "back": {"x":15,"y":24}
+        "front": {"x":15,"y":20.8,"scale":1.4},
+        "left": {"x":15,"y":20.8,"scale":1.4},
+        "right": {"x":49,"y":20.8,"scale":1.4},
+        "back": {"x":15,"y":20.8,"scale":1.4}
       },
       "colyn": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":0.8,"scale":1.4},
+        "left": {"x":33,"y":0.8,"scale":1.4},
+        "right": {"x":31,"y":0.8,"scale":1.4},
+        "back": {"x":32,"y":0.8,"scale":1.4}
       },
       "rowan": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":0.8,"scale":1.4},
+        "left": {"x":33,"y":0.8,"scale":1.4},
+        "right": {"x":31,"y":0.8,"scale":1.4},
+        "back": {"x":32,"y":0.8,"scale":1.4}
       },
       "cael": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":0.8,"scale":1.4},
+        "left": {"x":33,"y":0.8,"scale":1.4},
+        "right": {"x":31,"y":0.8,"scale":1.4},
+        "back": {"x":32,"y":0.8,"scale":1.4}
       },
       "saku": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":0.8,"scale":1.4},
+        "left": {"x":33,"y":0.8,"scale":1.4},
+        "right": {"x":31,"y":0.8,"scale":1.4},
+        "back": {"x":32,"y":0.8,"scale":1.4}
       },
       "kakuma": {
-        "front": {"x":32,"y":4},
-        "left": {"x":33,"y":4},
-        "right": {"x":31,"y":4},
-        "back": {"x":32,"y":4}
+        "front": {"x":32,"y":0.8,"scale":1.4},
+        "left": {"x":33,"y":0.8,"scale":1.4},
+        "right": {"x":31,"y":0.8,"scale":1.4},
+        "back": {"x":32,"y":0.8,"scale":1.4}
       }
     },
     "acc-mvmpnysg": {

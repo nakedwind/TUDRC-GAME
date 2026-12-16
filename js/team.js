@@ -15,7 +15,7 @@ function normalizeTeam(list, leader = null) {
   return hasDogHandler(leader ? [...team, leader] : team) ? team : team.filter(id => id !== 'ball');   // 帶隊的艾德林自己就是領犬員
 }
 
-// 劇情上暫時不能出勤的隊員：出勤配置裡不能編入（已編入的會被拿掉），基地裡的狀態也改顯示這段文字；之後劇情好了，把他從這裡拿掉就好
+// 劇情上暫時不能出勤的隊員：出勤配置的名單裡不列出來（已編入的會被拿掉），基地裡的狀態也改顯示這段文字；之後劇情好了，把他從這裡拿掉就好
 const MEMBER_UNAVAILABLE = { tino: '負傷中：無法出勤' };
 
 // ---- 兵分兩路：溫特隊／艾德林隊（隊長、名稱在 data/missions.js 的 SQUADS；哪一區由哪一隊去＝任務的 squad）----
@@ -539,7 +539,7 @@ function renderTeamPanel() {
       '<span class="team-intro">' + (elsewhere ? '目前在' + SQUADS[elsewhere].name + '，編入會從' + SQUADS[elsewhere].name + '移過來' : hosp ? '<img class="hosp-ico" src="images/ui/hospital.svg?v=20261029" alt="">' + hospText : away ? away : locked ? RESCUE_DOG_REQUIREMENT : profile.intro || spec.role || '') + '</span></span>' +
       '<span class="team-choice">' + (selected ? '移出 −' : hosp ? '<img class="hosp-ico" src="images/ui/hospital.svg?v=20261029" alt="">住院中' : away ? '無法出勤' : locked ? '需領犬員' : '編入 ＋') + '</span></button>';
   };
-  const available = roster.filter(id => !team.includes(id) && !(split && Object.values(SQUADS).some(s => s.leader === id)));   // 隊長（艾德林）不在可選名單
+  const available = roster.filter(id => !team.includes(id) && !MEMBER_UNAVAILABLE[id] && !(split && Object.values(SQUADS).some(s => s.leader === id)));   // 隊長（艾德林）不在可選名單
   const oldAvailable = teamPanel.querySelector('#teamAvailable'), availableScroll = oldAvailable ? oldAvailable.scrollTop : 0;
   const oldSelected = teamPanel.querySelector('#teamSelected'), selectedScroll = oldSelected ? oldSelected.scrollTop : 0;
   // Keep the animated dialog and backdrop mounted while the roster changes.
