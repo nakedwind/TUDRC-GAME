@@ -61,6 +61,8 @@ const ACHIEVE_STATS = [
   { id: 'ballInteracts', name: '跟球球互動（找球球說話、送球球禮物，各算 1 次）' },
   { id: 'allControlled', name: '打倒最終 BOSS、看完結局回到應變中心（控制 Y 區全部區域＝1，js/final-ending.js）' },
   { id: 'partyAllHappy', name: '慶功宴結算時，到場每個人的滿意程度都達到高分（次數）' },
+  { id: 'mealsInRow', name: '在餐廳連續吃完幾盤飯（最多連續幾盤；進入戰鬥地圖就重算）' },
+  { id: 'demolishes', name: '拆除自己蓋好的建築（次數）' },
 ];
 // 「溫特被暴走的○○打倒」（downedBy:角色 id）、「全員戴上○○」（allWear:配件 id）：跟擊倒怪物一樣，用第二層選單選對象
 const ACHIEVE_CUSTOM = 'custom';   // 自訂條件（等 Claude 實作）

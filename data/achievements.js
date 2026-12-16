@@ -84,6 +84,7 @@ const ACHIEVEMENT_DATA = {
     { "id": "shop_spent_10000", "group": "互動．物品", "name": "在商店花費 10,000 元", "stat": "shopSpent", "goal": 10000, "desc": "在商店花費 10,000 元", "note": "包括便利商店、飲料店、後室商店" },
     { "id": "money_spent_100000", "group": "互動．物品", "name": "家財散盡", "stat": "moneySpent", "goal": 100000, "desc": "總共花費 100,000 元", "note": "商店、販賣機、蓋建築花的錢都算。" },
     { "id": "gacha_50", "group": "互動．物品", "name": "錢沒有不見，只是變成喜歡的樣子", "stat": "gachaPulls", "goal": 50, "desc": "在扭蛋機累積抽 50 次" },
+    { "id": "gacha_100", "group": "互動．物品", "name": "散財童子", "stat": "gachaPulls", "goal": 100, "desc": "在扭蛋機累積抽 100 次" },
     { "id": "crystal_spent_100000", "group": "互動．物品", "name": "一直異質花", "stat": "crystalsSpent", "goal": 100000, "desc": "消耗 100,000 個異質碎片", "note": "扭蛋、開發工坊、學技能都算。" },
     { "id": "crystal_earned_10000", "group": "互動．物品", "name": "異質礦工", "stat": "crystalsEarned", "goal": 10000, "desc": "獲得 10,000 個異質碎片" },
     { "id": "custom_10_2", "group": "隱藏成就", "name": "大藝術家", "stat": "graffitis", "goal": 50, "secret": true, "desc": "塗鴉累計達到 50 次" },
@@ -91,7 +92,9 @@ const ACHIEVEMENT_DATA = {
     { "id": "custom_10_13", "group": "隱藏成就", "name": "抱歉了錢錢，我需要這個酷東西", "stat": "gachaItems", "goal": 50, "secret": true, "desc": "累計從扭蛋機獲得 50 個商品", "note": "累計從扭蛋機獲得 50 個商品，含重複商品" },
     { "id": "custom_10_14", "group": "隱藏成就", "name": "這就是愛吧", "stat": "sortieWith:red+eldrin+avaren", "goal": 1, "secret": true, "desc": "同時帶著雷德、溫特、艾德林、阿瓦倫出勤", "note": "剛編入隊伍時不算，進入戰鬥區域後才算。" },
     { "id": "custom_30", "group": "隱藏成就", "name": "好吃的瓜", "stat": "chatsHeard", "goal": 30, "secret": true, "desc": "聽別人的閒聊 30 次", "note": "點擊「聽閒聊」算 1 次" },
-    { "id": "custom_10_15", "group": "隱藏成就", "name": "狗勾！那裡有隻可愛的狗勾！", "stat": "ballInteracts", "goal": 20, "secret": true, "desc": "跟球球互動 20 次" }
+    { "id": "custom_10_15", "group": "隱藏成就", "name": "狗勾！那裡有隻可愛的狗勾！", "stat": "ballInteracts", "goal": 20, "secret": true, "desc": "跟球球互動 20 次" },
+    { "id": "meals_row_3", "group": "隱藏成就", "name": "大胃王", "stat": "mealsInRow", "goal": 3, "secret": true, "desc": "在餐廳連續吃三次飯", "note": "溫特吃完 3 盤，中間沒有進入戰鬥地圖就算；在基地裡走動、換樓層、重開遊戲都不影響，進了戰鬥地圖才重新算。" },
+    { "id": "demolish_100", "group": "隱藏成就", "name": "守財奴", "stat": "demolishes", "goal": 100, "secret": true, "desc": "拆除已經蓋好的建築物 100 次", "note": "只算自己蓋的建築；拆地圖上本來就有的障礙物、訓練室裡拆的都不算。" }
   ],
   "board": [
     { "stat": "slimeKills", "label": "討伐史萊姆" },

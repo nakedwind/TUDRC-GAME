@@ -452,7 +452,7 @@ function drawMealFx(ctx) {
 //  ・吃完時跳出「飯後加成」彈窗（showMealBuffPopup，跟住院通知同一個視窗），列出每道菜加了什麼和合計，要按「確定」才關
 // ============================================================
 const MEAL_BUFF_KEY = 'tudrc_meal_buff_v1';
-let mealBuff = null;   // { dishes: [{ name, eff, file, rect }], active（出勤中了沒） }
+let mealBuff = null;   // { dishes: [{ name, eff, file, rect }], active（出勤中了沒）, run（連續吃了幾盤，成就用） }
 try { mealBuff = JSON.parse(localStorage.getItem(MEAL_BUFF_KEY) || 'null'); } catch (_) { mealBuff = null; }
 const saveMealBuff = () => { try { if (mealBuff) localStorage.setItem(MEAL_BUFF_KEY, JSON.stringify(mealBuff)); else localStorage.removeItem(MEAL_BUFF_KEY); } catch (_) {} };
 function mealBuffTotal(buff = mealBuff) {
@@ -464,7 +464,9 @@ const mealBuffVal = kind => mealBuff && !(typeof practiceOn === 'function' && pr
 function grantMealBuff(foods) {
   const dishes = foods.map(f => { const d = dishOf(f.key); return d && { name: d.name, eff: d.eff, file: f.file, rect: f.rect }; }).filter(Boolean);
   if (!dishes.length) return;
-  mealBuff = { dishes, active: false }; saveMealBuff(); renderMealBuffButton();
+  const run = (mealBuff && !mealBuff.active ? mealBuff.run || 0 : 0) + 1;   // 連續吃了幾盤：進過戰鬥地圖（active）就從頭算
+  mealBuff = { dishes, active: false, run }; saveMealBuff(); renderMealBuffButton();
+  achieveMax('mealsInRow', run);   // 成就：在餐廳連續吃幾盤
   if (G && G.player) G.player.mealSay = { text: MEAL.fullLine, t: 0 };   // 「吃飽了！」消失之後，頭上才冒泡泡說一句（加成的數字看 BUFF 按鈕）
   clearTimeout(mealBuffPopupTimer); mealBuffPopupTimer = setTimeout(showMealBuffPopup, MEAL_BUFF_POPUP.delay * 1000);   // 跳出「飯後加成」彈窗，按確定才關
 }
