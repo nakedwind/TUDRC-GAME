@@ -102,7 +102,7 @@ function renderDialogueLine() {
   const { actor, lines, index } = dialogueState, profile = actor ? (dialogueProfile(actor) || { name: '？？？' }) : { name: dialogueState.name || '' };
   const line = lines[index], text = typeof line === 'string' ? line : line.text;
   dialogueName.textContent = typeof line === 'object' && line.speaker ? line.speaker : profile.name;
-  dialogueBox.classList.toggle('speaker-system', line.speaker === '系統');   // 系統說明：不顯示頭像，對話框高度跟角色說話時一樣（css/style.css）
+  dialogueBox.classList.toggle('no-portrait', line.speaker === '系統' || !!dialogueState.noPortrait);   // 系統說明、沒有給圖的對話框：不顯示頭像，對話框高度跟角色說話時一樣（css/style.css）
   dialogueText.classList.remove('line-in'); void dialogueText.offsetWidth; dialogueText.classList.add('line-in');
   startDialogueTyping(text || '……');
 }
@@ -208,10 +208,10 @@ function openHospitalDialogue(actor) {
     lines: [pickDialogueLine(actor.type, 'talkHospital'),
       { speaker: '系統', text: profile.name + '正在住院休養，還需要 ' + hospitalMinutesLeft(actor.type) + ' 分鐘出院。' }].filter(Boolean) });
 }
-// 不是跟角色說話的對話框（海報、告示…）：name＝名稱欄、image＝左邊的圖、lines＝一句一句的文字
+// 不是跟角色說話的對話框（海報、告示…）：name＝名稱欄、image＝左邊的圖（不給＝不顯示頭像框）、lines＝一句一句的文字
 function openTextDialogue({ name, image, lines, kind = 'text' }) {
   if (dialogueState) return;
-  dialogueState = { actor: null, name, lines: lines && lines.length ? lines : ['……'], index: 0 };
+  dialogueState = { actor: null, name, noPortrait: !image, lines: lines && lines.length ? lines : ['……'], index: 0 };
   MOVE_KEYS.forEach(key => { keys[key] = false; });
   closeSentryMenu(); closeGroundMenu(); closeBuildMenu();
   stopPortraitBust();   // 海報、住院…：用一般的頭像框
@@ -231,7 +231,7 @@ function advanceDialogue() {
   dialogueState.index++; renderDialogueLine(); sfx('blip');
 }
 function closeDialogue(silent = false) {
-  dialogueBox.classList.remove('speaker-system');
+  dialogueBox.classList.remove('no-portrait');
   clearDialogueTypeTimer();
   if (!dialogueState) { dialogueBox.classList.add('hidden'); return; }
   const actor = dialogueState.actor;

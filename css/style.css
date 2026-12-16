@@ -1050,6 +1050,7 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
   position: absolute; left: 24px; bottom: 24px; z-index: 7;
   display: flex; align-items: center; gap: 12px; max-width: calc(100% - 48px);
 }
+#npcArrangeToggle { text-align: center; }
 #npcArrangeHint { color: #e6ebf2; background: rgba(15,23,32,.9); padding: 8px 12px; border-radius: 6px; font-size: 13px; }
 #cv.npc-arranging { cursor: grab; touch-action: none; }
 #cv.npc-dragging { cursor: grabbing; }
@@ -4241,12 +4242,12 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
   left: 50%; top: auto; bottom: 0; width: auto; height: auto; max-width: none;
   transform: translateX(-50%); image-rendering: pixelated; pointer-events: none;
 }
-/* 「系統」的台詞（js/dialogue.js 的 renderDialogueLine）：不顯示頭像，但保留頭像框的高度；
+/* 「系統」的台詞、沒有圖的對話框（例如餐廳菜單）（js/dialogue.js 的 renderDialogueLine）：不顯示頭像，但保留頭像框的高度；
    第二行放到「下一句」按鈕左邊的空位，所以對話框高度、名字和文字的位置都跟角色說一句話時一樣 */
-#dialogueBox.speaker-system #dialoguePortraitFrame { visibility: hidden; width: 0; margin-right: -16px; border-left: 0; border-right: 0; }
-#dialogueBox.speaker-system #dialogueText { display: flow-root; min-height: 74px; margin-bottom: 0; }
-#dialogueBox.speaker-system #dialogueText::before { content: ''; float: right; width: 146px; height: 74px; shape-outside: inset(34px 0 0 0); }   /* 第二行起避開按鈕 */
-#dialogueBox.speaker-system .dialogue-actions { position: relative; z-index: 1; width: fit-content; margin: -34px 0 0 auto; }
+#dialogueBox.no-portrait #dialoguePortraitFrame { visibility: hidden; width: 0; margin-right: -16px; border-left: 0; border-right: 0; }
+#dialogueBox.no-portrait #dialogueText { display: flow-root; min-height: 74px; margin-bottom: 0; }
+#dialogueBox.no-portrait #dialogueText::before { content: ''; float: right; width: 146px; height: 74px; shape-outside: inset(34px 0 0 0); }   /* 第二行起避開按鈕 */
+#dialogueBox.no-portrait .dialogue-actions { position: relative; z-index: 1; width: fit-content; margin: -34px 0 0 auto; }
 
 /* 開始畫面「繼續遊戲」打開的存檔頁（選進度模式，js/save.js 的 openContinuePicker）：只留讀取 */
 #settingsMenu.continue-pick .settings-nav,

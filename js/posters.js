@@ -36,6 +36,8 @@ function posterNearPlayer() {
 const POSTER_LIVE_ART = {
   tile_restaurant_menu_board: done => typeof mealMenuArt === 'function' && mealMenuArt(done),
 };
+// 對話框左邊不放小圖的物件：餐廳菜單上面已經有大圖了
+const POSTER_NO_ICON = ['tile_restaurant_menu_board'];
 function viewPoster(spot) {
   if (!spot || !showPosterDialogue(spot.cfg, spot.tile.file, spot.id)) return false;
   if (typeof achieveRemember === 'function') achieveRemember('posters', spot.id, 'allPosters');   // 成就：看過每一張宣導海報
@@ -49,7 +51,7 @@ function showPosterDialogue(cfg, image, id) {
     const face = typeof playerSprites !== 'undefined' && playerSprites.front && playerSprites.front[0];
     openTextDialogue({ name: typeof playerName === 'function' ? playerName() : '溫特', image: face ? face.src : '', lines,
       kind: typeof PLAYER_CHARACTER !== 'undefined' ? PLAYER_CHARACTER : 'winter' });
-  } else openTextDialogue({ name: cfg.title, image: String(image || ''), lines, kind: 'poster' });
+  } else openTextDialogue({ name: cfg.title, image: POSTER_NO_ICON.includes(id) ? '' : String(image || ''), lines, kind: 'poster' });
   if (cfg.art) showPosterArt(cfg.art);
   else if (POSTER_LIVE_ART[id]) {   // 當場畫的大圖：第一次畫好就滑上來，之後（圖片載入完重畫）只換圖
     let shown = false;
