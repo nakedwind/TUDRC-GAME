@@ -4,7 +4,8 @@
 //  ・跟著溫特：不排隊，一直在溫特周圍 radiusCells 格以內自由走來走去；溫特走開、離超過 radiusCells 格，就挑溫特附近一個點，用自己平常的速度慢慢追過去（不會加速）
 //    換樓層、換地圖也跟著，到了出現在溫特旁邊
 //  ・個人房間（名字有「寢室」「房間」又有角色名字的地圖，宿舍樓走廊、B3-管制寢室這種整層樓不算）：只有房間的主人跟進去，其他人在門外那張地圖等，溫特出來再跟上
-//  ・另外指定不能跟進去的地方：MEAL_INVITE.noEnter（地圖名字 → 誰不能進去），一樣在門外等
+//  ・要先達成條件才能跟進去的地方：MEAL_INVITE.enterRules（地圖名字 → { 誰: { memory: 要解開哪段回憶, favor: 好感度要幾點以上 } }），條件全部達成就可以進（個人寢室也行），沒達成一樣在門外等
+//    現在：雷德要解開溫特的回憶「特別訓練」（winter_training_07 的記憶之門）才能進溫特辦公室；再加上好感度 120 以上，才能進溫特寢室
 //  ・冷卻：吃完一盤（被邀請去吃、自己去餐廳吃都算）MEAL_INVITE.cooldownMin 分鐘內不能再邀請；用真實時間算，存在瀏覽器（tudrc_meal_invite_cd_v1），重新整理也不會重來
 //  ・答應時頭上說的話：對話編輯器的「接受吃飯邀請」（data/dialogues.js 的 mealInvite），沒填就不說
 //  ・到了有餐盤架、打飯台、回收區的地圖（餐廳）：自己去拿餐盤、打飯、坐下吃、回收（js/meal.js 的 NPC 吃飯流程）
@@ -12,7 +13,7 @@
 //  ・飯後加成只有溫特有：桌上的餐盤是客人的（owner 不是 'player'），吃完不會加（js/meal.js 的 updateMeal）
 //  ・只存在這一趟（沒存進存檔）；離開基地去出勤、溫特先離開餐廳（還在吃的人留下）＝邀請結束，大家回到平常的位置
 // ============================================================
-const MEAL_INVITE = { cooldownMin: 10, noEnter: { '2F溫特辦公室': ['red'] }, max: 4, radiusCells: 2, wait: [.6, 1.8], after: [8, 14], cancelWander: [4, 8], leaveTimeout: 25, npcSpeed: 65 };   // radiusCells＝跟著溫特時，離溫特幾格以內自由走動；npcSpeed＝NPC 平常走路的速度（js/sentry.js 的 updateWanderer）
+const MEAL_INVITE = { cooldownMin: 10, enterRules: { '2F溫特辦公室': { red: { memory: 'winter_training_07' } }, '2F溫特寢室': { red: { memory: 'winter_training_07', favor: 120 } } }, max: 4, radiusCells: 2, wait: [.6, 1.8], after: [8, 14], cancelWander: [4, 8], leaveTimeout: 25, npcSpeed: 65 };   // radiusCells＝跟著溫特時，離溫特幾格以內自由走動；npcSpeed＝NPC 平常走路的速度（js/sentry.js 的 updateWanderer）
 const mealInvite = { guests: [], mapId: null, mapName: null };   // guests：[{ id, stage: 'follow'|'eat'|'after', t（逛多久） }]
 const inviteId = a => a && (a.kind === 'tower' ? a.type : a.id);   // 隊員用 type、NPC 用 id（跟 npcLocation 一樣）
 const inviteName = a => a.kind === 'tower' ? TYPES[a.type].name : ((typeof CHARACTERS !== 'undefined' && CHARACTERS[a.id]) || {}).name || a.id;
@@ -25,8 +26,12 @@ function roomOwner(id, name) {
   const c = typeof CHARACTERS !== 'undefined' && CHARACTERS[id], home = npcLocationTable()[id];   // 不問 npcLocation：那裡會先問被邀請的人在哪
   return !!((c && c.name && name.includes(c.name)) || (home && home.map === name));
 }
-// 能不能跟著溫特走進這張地圖：別人的個人房間、指定不能進去的地方（例如雷德不能進溫特辦公室）不行（js/base-follow.js 也用）
-const inviteCanEnter = (id, name) => !(MEAL_INVITE.noEnter[name] || []).includes(id) && (!privateRoom(name) || roomOwner(id, name));
+// 能不能跟著溫特走進這張地圖：別人的個人房間、指定不能進去的地方（例如雷德還沒解開特別訓練的回憶時，不能進溫特辦公室）不行（js/base-follow.js 也用）
+function inviteCanEnter(id, name) {
+  const rule = (MEAL_INVITE.enterRules[name] || {})[id];
+  if (rule) return (!rule.memory || memoryUnlocked(rule.memory)) && (favorPoints[id] || 0) >= (rule.favor || 0);   // 回憶解開了沒：js/tpad-memories.js；好感點數：js/gifts.js
+  return !privateRoom(name) || roomOwner(id, name);
+}
 // 換地圖（js/sentry.js 的 npcLocation 在生人的時候就會問，所以在這裡檢查）：出勤＝全部結束；還沒到餐廳的跟過來，在餐廳吃到一半的留在原地（＝邀請結束）
 // 走進別人的個人房間：不是主人的在門外那張地圖等（waitMap），溫特走到不是個人房間的地方再跟上
 function mealInviteMapCheck() {
@@ -68,7 +73,9 @@ const inviteFinished = a => { const g = mealGuestOf(inviteId(a)); return inviteC
 // （js/dialogue.js 的 canTalk 也問這裡：沒有台詞、但可以邀請吃飯的人，靠近一樣能按空白鍵打開對話框）
 const mealInviteOffered = a => !!(a && MAP_SAFE && (mealGuest(a) || canMealInvite(a) || inviteFinished(a)));
 // 打開對話框時（js/dialogue.js 的 openDialogue 呼叫）：設定「一起去吃飯」按鈕的字、要不要顯示
+let mealInviteTick = 0;   // 冷卻倒數的計時器（每秒更新按鈕上的時間）
 function onDialogueOpenedMealInvite(a) {
+  clearTimeout(mealInviteTick);
   const b = document.getElementById('dialogueMealInvite'); if (!b) return;
   const show = mealInviteOffered(a);
   b.classList.toggle('hidden', !show); b.style.opacity = '';
@@ -76,7 +83,11 @@ function onDialogueOpenedMealInvite(a) {
   const joined = mealGuest(a) && !inviteFinished(a), left = joined ? 0 : inviteCdLeft(inviteId(a));
   const icon = '<i class="dlg-ic dlg-ic-meal"></i>';   // 一碗飯＋筷子的圖示（images/ui/dialogue/meal.svg）
   if (joined) b.innerHTML = icon + '不吃了（取消邀請）';
-  else if (left) { b.innerHTML = icon + '剛吃飽（' + Math.ceil(left / 60000) + ' 分鐘後）'; b.style.opacity = '.55'; }   // 冷卻中：按了只會跳提示
+  else if (left) {   // 冷卻中：圖示後面只放倒數時間（例如 9:58），按了會跳提示說明；時間到自動變回「邀請吃飯」
+    const sec = Math.ceil(left / 1000);
+    b.innerHTML = icon + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); b.style.opacity = '.55';
+    mealInviteTick = setTimeout(() => { if (dialogueState && dialogueState.actor === a) onDialogueOpenedMealInvite(a); }, left % 1000 + 20);   // 對話框關掉就停
+  }
   else b.innerHTML = icon + '邀請吃飯';   // 邀滿了照樣顯示，按了會跳「最多只能邀 4 人一起吃」
 }
 // 按下對話框的「一起去吃飯」：關掉對話框，邀請（或取消邀請）這個人

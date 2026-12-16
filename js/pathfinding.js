@@ -236,6 +236,8 @@ function placeFloorAt(x, y, who) {
   if (rampCells.has(k) || (deckCells.has(k) && !(typeof floor2OnlyCells === 'function' && floor2OnlyCells().has(k)) && !mapWalls.has(k))) return visualFloor(who);
   return deckCells.has(k) ? 2 : 1;
 }
+// 滑鼠點的那一格算幾樓（召喚隊員、指派巡邏點）：只有 2 樓的格子＝2、只有 1 樓的＝1；陸橋這種上下都能站的，照溫特現在在幾樓
+const clickFloorAt = (c, r) => placeFloorAt(...center(c, r), G.player) || 1;
 // ---- 範圍效果的唯一入口：找出 (x, y) 附近、同一層的怪物、隊員、溫特 ----
 // 爆炸、落石、自爆、濺射、霧…新寫的範圍技能都用這個找對象，就會自動分樓層（不用每次記得接）。
 // opts：floor＝哪一層（沒給＝withBlastFloor 設的那層；0＝不分）、squash＝上下方向壓扁的倍率（地上的橢圓範圍，例如 .7）、

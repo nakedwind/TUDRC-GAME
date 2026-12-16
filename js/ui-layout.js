@@ -7,10 +7,31 @@
 */
 // 細節（parts）：UI 裡面的零件，可以分開調 寬 w、高 h、文字大小 font、間距 gap、圓角 radius（px；沒填＝原本的大小）
 const P = (key, label, sel, props) => ({ key, label, sel, props });
+// 效果（fx）：UI 的動態效果設定，例如發光次數、放大比例、顏色（2026-12-16 起）。存在 items[元素].fx，遊戲程式用 uiFx(元素, 代號) 讀。
+//   unit：欄位旁邊顯示的單位；css：要變成哪個 CSS 變數（toCss 把數字換成 CSS 寫法）；沒寫 css 的由程式自己讀（例如 js/mission-hud.js）
+const FX = (key, label, unit, min, max, step, def, css, toCss) => ({ key, label, unit, min, max, step, def, css, toCss });
+const FX_COLOR = (key, label, def, css) => ({ key, label, type: 'color', def, css });
+const fxPercent = v => v / 100;   // 「108%」→ 1.08
 const UI_ELEMENTS = [
   // group：編輯器裡的分組；sel：CSS 選擇器；origin：放大縮小的中心點；label：顯示名稱；parts：細節
   { key: 'mission',       group: '畫面左上', label: '目前任務文字',     sel: '#missionText',             origin: 'left top', parts: [
-      P('text', '主要文字', '#missionText', ['font']), P('sub', '後面的小字（｜破壞異質核心）', '#missionText .mission-secondary', ['font']) ] },
+      P('text', '主要文字', '#missionText', ['font']), P('sub', '後面的小字（｜破壞異質核心）', '#missionText .mission-secondary', ['font']) ],
+    fx: [   // 任務提示的發光、放大（js/mission-hud.js、css/style.css 的 #missionText）
+      FX('glowPulses', '提示時亮幾下', '下', 1, 10, 1, 3),
+      FX('glowSec', '每亮一下幾秒', '秒', .3, 5, .1, 1.3),
+      FX('idleMinutes', '同一個任務停多久再亮一次（暫停不算）', '分鐘', .5, 30, .5, 3),
+      FX('glowScale', '提示時放大', '%', 100, 150, 1, 108, '--mh-glow-scale', fxPercent),
+      FX('hoverScale', '滑鼠移上去放大', '%', 100, 150, 1, 108, '--mh-hover-scale', fxPercent),
+      FX_COLOR('glowColor', '光的顏色', '#ffbe50', '--mh-glow-color'),
+      // 找太久時艾德林問要不要幫忙（js/stuck-hint.js）
+      FX('stuckAskMinutes', '幾分鐘沒有進展，艾德林就問要不要幫忙（暫停不算）', '分鐘', .5, 60, .5, 20),
+      FX('stuckArrowSec', '答應幫忙後，指路的箭頭出現幾秒', '秒', 5, 120, 1, 45) ] },
+  // 點任務文字展開的說明卡片（js/mission-hud.js）：放在任務文字裡面，移動任務文字時會一起跟著走；這裡可以再單獨微調。UI 編輯器預覽裡一直開著
+  { key: 'missionDetail', group: '畫面左上', label: '目前任務的說明卡片（點任務文字展開）', sel: '#missionDetail', origin: 'left top', parts: [
+      P('self', '卡片', '#missionDetail', ['w', 'radius']),
+      P('title', '標題（目前任務那一行）', '#missionDetail b', ['font']),
+      P('text', '說明文字', '#missionDetail p', ['font']) ],
+    fx: [ FX('detailSec', '打開後幾秒自動收起', '秒', 2, 30, 1, 8) ] },
   { key: 'squadButton',   group: '畫面左上', label: 'Y102隊員 按鈕',    sel: '#squadStatusButton',       origin: 'left top', parts: [P('self', '按鈕', '#squadStatusButton', ['w', 'h', 'font', 'radius'])] },
   { key: 'teamButton',    group: '畫面左上', label: '出勤配置 按鈕',    sel: '#teamEditButton',          origin: 'left top', parts: [P('self', '按鈕', '#teamEditButton', ['w', 'h', 'font', 'radius'])] },
   { key: 'achieveButton', group: '畫面左上', label: '成就 按鈕',        sel: '#achievementButton',       origin: 'left top', parts: [P('self', '按鈕', '#achievementButton', ['w', 'h', 'font', 'radius'])] },
@@ -18,7 +39,8 @@ const UI_ELEMENTS = [
       P('avatar', '頭像框', '#fieldSquadHud .field-member-avatar', ['w', 'h', 'radius']),
       P('name', '名字', '#fieldSquadHud .field-member-status > b', ['font']),
       P('status', '名字＋血條那一塊', '#fieldSquadHud .field-member-status', ['w']),
-      P('bar', '血條／負荷條', '#fieldSquadHud .field-member-status i', ['h']),
+      P('bar', '血條／SP 條', '#fieldSquadHud .field-member-status i', ['h']),
+      P('load', '頭像上的精神負荷條（哨兵）', '#fieldSquadHud .field-load', ['h', 'radius']),
       P('num', '條上的數字', '#fieldSquadHud .field-bar-num', ['font']),
       P('list', '每位隊員之間', '#fieldSquadHud .field-squad-list', ['gap']) ] },
   { key: 'notices',       group: '畫面中間', label: '系統訊息',         sel: '#systemNotices',           origin: 'center top', parts: [P('text', '文字', '#systemNotices > *', ['font'])] },
@@ -54,10 +76,15 @@ const UI_ELEMENTS = [
       P('gap', '物件按鈕之間', '#buildQuickSlots', ['gap']),
       P('tbtn', '建造／拆除按鈕', '#buildToolbar .tbtn', ['w', 'h', 'font', 'radius']) ] },
   { key: 'ammo',          group: '畫面下方', label: '武器與彈藥',       sel: '#ammoHud',                 origin: 'right bottom', parts: [
+      // 代號 gun／stack／name 是舊版（換槍）留下來的，存檔用它對應，不要改；畫面零件已換成現在的子彈區（js/player-attack.js 的 buildAmmoHud）
       P('gun', '子彈的圖', '#ammoHud .bullet-stack img', ['w', 'h']),
       P('stack', '子彈圖的範圍', '#ammoHud .bullet-stack', ['w', 'h']),
       P('count', '子彈數字', '#ammoHud .ammo-text', ['font']),
-      P('name', '武器名稱', '#ammoHud .ammo-name', ['font']) ] },
+      P('name', '子彈名稱（一般子彈、照明彈…）', '#ammoHud .ammo-name', ['font']) ] },
+  // 切換子彈的滾輪提示：遊戲裡只在新手區、有第二種子彈時出現；UI 編輯器預覽裡一直顯示（js/player-attack.js 的 updateAmmoHud）。放在「武器與彈藥」後面，點到時才會優先選到它
+  { key: 'ammoWheel',     group: '畫面下方', label: '切換子彈的滾輪提示（只在新手區出現）', sel: '#ammoHud .ammo-wheel-hint', origin: 'right bottom', parts: [
+      P('text', '文字（切換）', '#ammoHud .ammo-wheel-hint', ['font']),
+      P('gap', '滑鼠圖和文字之間', '#ammoHud .ammo-wheel-hint', ['gap']) ] },
   { key: 'baseMinimap',   group: '畫面下方', label: '小地圖（基地）',   sel: '#baseMinimap',             origin: 'right bottom', parts: [
       P('title', '標題（樓層・房間）', '#baseMinimap .bmap-title', ['font']),
       P('btn', '右上的按鈕', '#baseMinimap button', ['w', 'h', 'radius']) ] },
@@ -115,6 +142,13 @@ const UI_PROP_CSS = {
   radius: v => 'border-radius:' + v + 'px !important',
 };
 const UI_ITEM_DEFAULT = { x: 0, y: 0, scale: 1, opacity: 1, hidden: false };
+let uiLayoutNow = null;   // 現在套用中的版面（遊戲：data/ui-layout.js；UI 編輯器預覽：編輯器傳來的）
+// 讀某個 UI 的效果設定：有調過用調過的，沒調過用 UI_ELEMENTS 裡寫的預設值
+function uiFx(elKey, fxKey) {
+  const el = UI_ELEMENTS.find(e => e.key === elKey), def = el && (el.fx || []).find(f => f.key === fxKey);
+  const v = (((uiLayoutNow && uiLayoutNow.items) || {})[elKey] || {}).fx;
+  return v && v[fxKey] != null ? v[fxKey] : def ? def.def : undefined;
+}
 /* 設定檔裡一個「可以調的東西」有三種，編輯器和遊戲都用同一種代號（id）稱呼：
      item:代號         上面 UI_ELEMENTS 的一整個 UI           → 存在 items[代號]
      part:代號/零件     UI 裡面的零件（頭像框、名字…）           → 存在 items[代號].parts[零件]
@@ -207,6 +241,7 @@ function uiLayoutCss(layout) {
     const it = items[el.key]; if (!it) continue;
     add(el.sel, uiRuleBody(it, el.origin));
     for (const part of el.parts || []) { const v = (it.parts || {})[part.key]; if (v) add(part.sel, uiRuleBody(v, 'left top')); }   // 細節
+    add(el.sel, (el.fx || []).filter(f => f.css && it.fx && it.fx[f.key] != null).map(f => f.css + ':' + (f.toCss ? f.toCss(it.fx[f.key]) : it.fx[f.key]) + ' !important').join(';'));   // 效果：變成 CSS 變數
   }
   for (const [sel, v] of Object.entries(free)) add('html:is(html,#uiLayoutCSS)' + ':is(html,#uiLayoutCSS)'.repeat(sel.includes('^=') ? 1 : /\[data-|:nth-child/.test(sel) ? 2 : 0) + ' body ' + sel, uiRuleBody(v, 'left top'));   // 前面那段只是讓這條規則比較「強」，蓋得過遊戲原本的樣式；越指定越強：只改這一個 ＞ 同一種裝備（例如所有戰術手套）＞ 這種格子全部
   return rules.concat(uiGearCss(free)).join('\n');
@@ -252,6 +287,7 @@ function applyUiLayout(layout) {
   let st = document.getElementById('uiLayoutCSS');
   if (!st) { st = document.createElement('style'); st.id = 'uiLayoutCSS'; document.head.appendChild(st); }
   st.textContent = uiLayoutCss(layout);
+  uiLayoutNow = layout;
   uiTexts.set(layout && layout.texts);
 }
 applyUiLayout(typeof UI_LAYOUT !== 'undefined' ? UI_LAYOUT : null);
@@ -260,7 +296,7 @@ applyUiLayout(typeof UI_LAYOUT !== 'undefined' ? UI_LAYOUT : null);
    編輯時遊戲上面蓋一層看不見的玻璃（shadow DOM）：所有點擊、按鍵都由這裡處理，不會按到遊戲的按鈕；
    點選、拖曳、縮放、對齊都在這邊算好，改完把整份版面傳給編輯器（編輯器負責復原、暫存、存檔）。
    （直接雙擊 HTML 打開時，瀏覽器不准編輯器直接碰 iframe 裡的畫面，所以一律用 postMessage）
-   編輯器 → 遊戲：ping、layout、scene、play、pick、set、text、clear、nudge、align、scope、reveal、revealText
+   編輯器 → 遊戲：ping、layout、scene、play、pick、set、text、clear、nudge、align、scope、reveal、revealText、fxPreview、missionText
    遊戲 → 編輯器：ready、layout（改了版面）、sel（目前選到什麼、數字）、scene、key、say */
 if (/[?&]uiedit=1(&|$)/.test(location.search)) (() => {
   let layout = { items: {} }, sels = [], stack = [], hover = null, drag = null, marquee = null, play = false, scene = '', world = '', lastInfo = '';
@@ -323,7 +359,7 @@ if (/[?&]uiedit=1(&|$)/.test(location.search)) (() => {
     if (w === 'result' && list.some(mission)) idx = list.findIndex(mission);
     switchMap(Math.max(0, idx)); newGame();
     G.running = true;
-    if (w !== 'base') { updateAmmoHud(); setPaused(true); }   // 暫停後遊戲不會自己畫彈藥：先叫它畫一次
+    if (w !== 'base') { ammoHudKey = ''; updateAmmoHud(); setPaused(true); }   // 暫停後遊戲不會自己畫彈藥：先叫它畫一次
     world = w;
   }
   let sceneRun = 0;
@@ -417,9 +453,9 @@ if (/[?&]uiedit=1(&|$)/.test(location.search)) (() => {
   const shown = el => { const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; return el.checkVisibility ? el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : getComputedStyle(el).visibility !== 'hidden'; };
   const ownText = el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
   // 台詞有自己的編輯器：位置、大小可以在這裡改，內容不行
-  const TALK = '#dialogueText, #dialogueName';
+  const TALK = '#dialogueText, #dialogueName', MISSION_TEXT = '#missionText, #missionText *';   // 「目前任務」的字有自己的檔案（data/mission-hud.js），在編輯器右邊的「文字」改
   function textNodes(el) {   // 這個東西裡面可以改的文字（一段一段分開）；裡面太多段（整個面板）就只算直接寫在它上面的
-    if (!el || el.closest(TALK) || el.querySelector(TALK)) return [];
+    if (!el || el.closest(TALK) || el.querySelector(TALK) || el.matches(MISSION_TEXT)) return [];
     const ok = n => { const t = uiTexts.original(n).trim(), p = n.parentElement; return t && !/^[\d.,]+$/.test(t) && p && !p.closest('script, style, svg, textarea') && rootOf(p); }, out = [];
     for (const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); w.nextNode() && out.length < 7;) if (ok(w.currentNode)) out.push(w.currentNode);
     return out.length < 7 ? out : [...el.childNodes].filter(n => n.nodeType === 3 && ok(n));
@@ -684,7 +720,7 @@ if (/[?&]uiedit=1(&|$)/.test(location.search)) (() => {
   function openType(ev) {
     const top = under(ev.clientX, ev.clientY)[0]; if (!top || top.owner) return;
     const el = top.el, nodes = textNodes(el), spot = n => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect(); };
-    if (!nodes.length) { post({ type: 'say', text: el.closest(TALK) ? '台詞的內容請到「對話編輯器」或「劇情編輯器」改；這裡可以改它的位置和大小' : '這裡沒有可以改的文字（單純的數字是遊戲算出來的）', err: true }); return; }
+    if (!nodes.length) { post({ type: 'say', text: el.matches(MISSION_TEXT) ? '「目前任務」的字請在右邊的「文字」改：先選階段，再改字' : el.closest(TALK) ? '台詞的內容請到「對話編輯器」或「劇情編輯器」改；這裡可以改它的位置和大小' : '這裡沒有可以改的文字（單純的數字是遊戲算出來的）', err: true }); return; }
     if (!sels.some(s => s.el === el)) pick(top);
     const node = nodes.find(n => inside(spot(n), ev.clientX, ev.clientY)) || nodes[0], r = spot(node), p = node.parentElement, cs = getComputedStyle(p), zoom = p.offsetHeight ? p.getBoundingClientRect().height / p.offsetHeight : 1;
     typing = { index: nodes.indexOf(node) }; typeEl.value = node.nodeValue.trim();
@@ -791,6 +827,8 @@ if (/[?&]uiedit=1(&|$)/.test(location.search)) (() => {
     else if (m.type === 'unpick') { pick(null); }
     else if (m.type === 'set') setField(m.field, m.value);
     else if (m.type === 'text') setText(m.index, m.value);
+    else if (m.type === 'fxPreview') window.dispatchEvent(new CustomEvent('uiFxPreview', { detail: m.key }));   // 「▶ 預覽效果」：交給那個 UI 自己的程式播一次（例如 js/mission-hud.js）
+    else if (m.type === 'missionText') missionHudPreviewText(m.data, m.stage);   // 正在改「目前任務」的文字（js/mission-hud.js）
     else if (m.type === 'revealText') revealText(m.sel, m.from, m.scene);
     else if (m.type === 'clear') { for (const s of sels) for (const n of textNodes(refresh(s))) if (n.nodeValue !== uiTexts.original(n)) writeText(n, uiTexts.original(n).trim()); const ids = m.ids || uniq(sels).map(s => s.id); for (const id of ids) uiClear(layout, id); apply(); done('恢復原本'); }
     else if (m.type === 'nudge') nudge(m.dx, m.dy);

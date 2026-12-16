@@ -14,6 +14,9 @@ let layout = (() => {
   const d = DraftSync.load(UI_DRAFT_KEY, file, { label: 'UI 版面' });
   const out = clone(d && d.items ? d : file); if (!out.items) out.items = {}; return out;
 })();
+// 「目前任務」的文字（js/mission-text-editor.js，存在 data/mission-hud.js）：改了就更新遊戲畫面
+let missionSent = '';   // 現在讓遊戲固定顯示哪個階段的字（沒選到目前任務＝照遊戲的狀況）
+const missionText = createMissionTextEditor(() => { sendMission(true); setStatus(missionText.changed() ? '「目前任務」的文字改過了（還沒存到專案）' : ''); });
 let info = { items: [], stack: [], bounds: null }, owner = null, scene = 'combat', scenes = [], playing = false;
 function setStatus(msg, err = false) { $u('status').textContent = msg; $u('status').classList.toggle('err', !!err); }
 function saveDraft() { try { localStorage.setItem(UI_DRAFT_KEY, JSON.stringify(layout)); } catch (_) {} }
@@ -34,18 +37,42 @@ const undo = () => travel(past, future, '已復原'), redo = () => travel(future
 $u('undo').onclick = undo; $u('redo').onclick = redo;
 
 // ---- 右邊：選到的東西 ----
+// 選到的是 UI_ELEMENTS 裡哪一個（選到它的零件、或它裡面的字也算）
+const elementOf = o => { const t = o && uiParseId(o.id); return !t ? null : t.el || UI_ELEMENTS.find(e => e.key === 'mission' && t.sel.startsWith(e.sel)) || null; };
+const oneElement = () => info.items.length === 1 ? elementOf(info.items[0]) : null;
+function sendMission(force) {   // 選到「目前任務」：遊戲畫面固定顯示右邊選的那個階段
+  const e = oneElement(), m = missionText.message(e && !playing ? e.key : null);
+  if (!force && missionSent === String(m.stage)) return;
+  missionSent = String(m.stage); toGame(m);
+}
+// 效果：發光次數、放大比例、顏色…（js/ui-layout.js 的 FX），存在 items[元素].fx
+const fxNow = (e, f) => ((layout.items[e.key] || {}).fx || {})[f.key];
+function fxHtml(e) {
+  return '<h3>效果</h3>' + e.fx.map(f => '<div class="fx"><span>' + f.label + (f.unit ? '（' + f.unit + '）' : '') + '</span>' +
+    (f.type === 'color' ? '<label class="num"><input type="color" data-fxcolor="' + f.key + '"><button type="button" data-clear="fx:' + f.key + '" title="這一項恢復原本" tabindex="-1">↺</button></label>' : NUM('fx:' + f.key, '', f.label + '：' + f.min + '～' + f.max)) + '</div>').join('') +
+    (e.key === 'mission' ? '<button type="button" class="full" id="fxPreview">▶ 預覽效果（播一次發光）</button>' : '');
+}
+function setFx(key, value) {   // value 給 null＝恢復原本
+  const e = oneElement(), f = e && (e.fx || []).find(x => x.key === key); if (!f) return;
+  const next = clone(layout), fx = { ...((next.items[e.key] || {}).fx || {}) };
+  const v = value == null || f.type === 'color' ? value : Math.round(Math.max(f.min, Math.min(f.max, value)) * 100) / 100;
+  if (v == null || v === f.def) delete fx[key]; else fx[key] = v;
+  uiWrite(next, 'item:' + e.key, { fx: Object.keys(fx).length ? fx : null });
+  commit(next, '效果數字：' + f.label); sendLayout(); setStatus('效果改好了（還沒存到專案）'); renderProps();
+}
 const ICON = d => '<svg viewBox="0 0 20 20" fill="currentColor"><path d="' + d + '"/></svg>';
 const ALIGN = [
   ['left', '靠左', ICON('M2 2h1.6v16H2zM5 4.5h11v4H5zM5 11.5h7v4H5z')], ['centerX', '左右置中', ICON('M9.2 2h1.6v16H9.2zM4 4.5h12v4H4zM6 11.5h8v4H6z')], ['right', '靠右', ICON('M16.4 2H18v16h-1.6zM4 4.5h11v4H4zM8 11.5h7v4H8z')],
   ['top', '靠上', ICON('M2 2h16v1.6H2zM4.5 5h4v11h-4zM11.5 5h4v7h-4z')], ['centerY', '上下置中', ICON('M2 9.2h16v1.6H2zM4.5 4h4v12h-4zM11.5 6h4v8h-4z')], ['bottom', '靠下', ICON('M2 16.4h16V18H2zM4.5 4h4v11h-4zM11.5 8h4v7h-4z')],
 ];
 const NUM = (f, label, title) => '<label class="num" title="' + title + '"><span>' + label + '</span><input type="text" inputmode="decimal" autocomplete="off" data-f="' + f + '"><button type="button" data-clear="' + f + '" title="這一項恢復原本" tabindex="-1">↺</button><span class="spin"><button type="button" data-spin="1" tabindex="-1" aria-label="增加">▲</button><button type="button" data-spin="-1" tabindex="-1" aria-label="減少">▼</button></span></label>';
-const stepOf = (f, big) => f === 'scale' ? (big ? 1 : .1) : big ? 10 : 1;   // 上下小箭頭、上下鍵一次加減多少（big＝按住 Shift）
+const fxOf = f => f.startsWith('fx:') && (oneElement().fx || []).find(x => x.key === f.slice(3));
+const stepOf = (f, big) => fxOf(f) ? fxOf(f).step * (big ? 10 : 1) : f === 'scale' ? (big ? 1 : .1) : big ? 10 : 1;   // 上下小箭頭、上下鍵一次加減多少（big＝按住 Shift）
 const touched = o => Object.keys(o.v).some(k => k !== 'name' && k !== 'scene') || (o.kind === 'item' && !!layout.items[o.id.slice(5)]) || (o.texts || []).some(t => t.now !== t.from);
 let shape = '';   // 面板目前畫的是哪一種內容；選到的東西沒換就只更新數字，打字打到一半不會被打斷
 function renderProps() {
   const box = $u('props'), L = info.items, one = L[0], multi = L.length > 1;
-  const now = playing ? 'play' : owner ? 'owner' + owner.file + owner.name : !L.length ? 'none' : multi ? 'multi' + L.length : [one.id, !!one.rect, one.font != null, one.gap != null, one.kindCount, one.scope, one.same && one.same.name + one.same.count, one.talk, (one.texts || []).length].join('|');
+  const now = playing ? 'play' : owner ? 'owner' + owner.file + owner.name : !L.length ? 'none' : multi ? 'multi' + L.length : [one.id, !!one.rect, one.font != null, one.gap != null, one.kindCount, one.scope, one.same && one.same.name + one.same.count, one.talk, (one.texts || []).length].join('|'), elem = oneElement();
   if (now !== shape) {
     shape = now;
     if (playing) box.innerHTML = '<div class="sel-name">🎮 操作遊戲中</div><p class="sub">現在滑鼠和鍵盤會真的操作遊戲：走到想改的地方、打開想改的面板，再按上面的「✏️ 編輯」。<br>這裡玩的進度不會存檔。</p>';
@@ -53,7 +80,7 @@ function renderProps() {
     else if (!L.length) box.innerHTML = '<div class="sel-name">點一下畫面上要改的東西</div><ul class="help"><li>文字：點兩下直接改字</li><li>按住拖曳＝移動；拉四個角＝等比例放大縮小；拉邊＝只改寬或高</li><li><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> 一次 1px，加 <kbd>Shift</kbd> 一次 10px</li><li><kbd>Shift</kbd>＋點＝複選；從空的地方按住拖＝框選</li><li>被擋住的：按右鍵，從清單挑</li><li>想改的面板還沒打開：用左上的選單切換，或按「🎮 操作遊戲」自己打開</li></ul><p class="sub">地圖、角色、怪物、頭上的血條和名字是畫在地圖上的，不能在這裡點。</p>';
     else box.innerHTML = '<div class="sel-name">' + (multi ? '選了 ' + L.length + ' 個東西' : htmlSafe(one.name)) + '</div><div class="sub" id="note"></div>' +
       (!multi && one.texts && one.texts.length ? '<h3>文字（也可以在畫面上點兩下改）</h3>' + one.texts.map((t, i) => '<label class="num text"><textarea rows="1" spellcheck="false" data-text="' + i + '"></textarea><button type="button" data-textclear="' + i + '" title="恢復原本的字" tabindex="-1">↺</button></label>').join('') + '<div class="sub">同一種東西上一樣的字會一起換；數字照樣跟著遊戲變。道具、裝備的名字在這裡只改這一處的顯示，要全部改請到它自己的編輯器。</div>'
-        : !multi && one.talk ? '<div class="sub">台詞的內容請到 <a href="對話編輯器.html">對話編輯器</a> 或 <a href="劇情編輯器.html">劇情編輯器</a> 改，這裡只改位置和大小。</div>' : '') +
+        : elem && missionText.for(elem.key) ? missionText.html() : !multi && one.talk ? '<div class="sub">台詞的內容請到 <a href="對話編輯器.html">對話編輯器</a> 或 <a href="劇情編輯器.html">劇情編輯器</a> 改，這裡只改位置和大小。</div>' : '') +
       '<h3>位置和大小（畫面上的 px）</h3><div class="two">' + NUM('X', 'X', '左邊的位置（從遊戲畫面左邊算起）') + NUM('Y', 'Y', '上面的位置（從遊戲畫面上面算起）') + (multi ? '' : NUM('W', '寬', '寬度') + NUM('H', '高', '高度') + (one.font != null ? NUM('font', '字級', '文字大小') : '') + NUM('scale', '縮放%', '整個一起放大縮小（100＝原本；可以打小數，例如 99.9；箭頭一次 0.1，按住 Shift 一次 1）')) + '</div>' +
       (!multi && one.kindCount > 1 ? '<h3>要改哪些</h3><div class="scopes">' +
         (one.same ? '' : '<button type="button" data-scope="one">只改這一個</button>') +
@@ -63,6 +90,7 @@ function renderProps() {
       (multi ? '<div class="seg" style="margin-top:6px"><button type="button" data-align="spreadX"' + (L.length < 3 ? ' disabled title="要選 3 個以上"' : '') + '>左右平均分配</button><button type="button" data-align="spreadY"' + (L.length < 3 ? ' disabled title="要選 3 個以上"' : '') + '>上下平均分配</button></div>' +
         '<h3>整組一起移到畫面中間</h3><div class="seg"><button type="button" data-align="centerX" data-group="1">左右置中</button><button type="button" data-align="centerY" data-group="1">上下置中</button></div>' : '') +
       '<h3>其他</h3><div class="two">' + NUM('opacity', '不透明%', '100＝完全看得到') + (multi ? '' : NUM('radius', '圓角', '邊角的圓弧') + (one.gap != null ? NUM('gap', '間距', '裡面東西之間的距離') : '')) + '</div>' +
+      (elem && elem.fx ? fxHtml(elem) : '') +
       '<label class="check"><input type="checkbox" data-hidden> 隱藏（遊戲裡看不到）</label>' +
       '<button type="button" class="full" id="resetOne">↺ ' + (multi ? '這些都' : '') + '恢復原本的樣子</button>';
   }
@@ -83,6 +111,10 @@ function renderProps() {
   set('W', r ? r.w : v.w, 'w' in v); set('H', r ? r.h : v.h, 'h' in v); set('font', v.font ?? one.font, 'font' in v);
   set('scale', Math.round((v.scale ?? 1) * 10000) / 100, 'scale' in v); set('opacity', Math.round((v.opacity ?? 1) * 100), 'opacity' in v);
   set('radius', v.radius ?? one.radius, 'radius' in v); set('gap', v.gap ?? one.gap, 'gap' in v);
+  for (const f of elem && elem.fx || []) {
+    const now = fxNow(elem, f), el = box.querySelector('[data-fxcolor="' + f.key + '"]');
+    if (el) { if (document.activeElement !== el) el.value = now || f.def; el.closest('.num').classList.toggle('set', now != null); } else set('fx:' + f.key, now ?? f.def, now != null);
+  }
   box.querySelector('[data-hidden]').checked = L.every(o => o.v.hidden);
   $u('note').textContent = multi ? '拖曳、方向鍵會一起移動。' : one.visible ? '' : v.hidden ? '已隱藏。' : '現在的畫面上看不到它；可以先切到有它的畫面，或按「🎮 操作遊戲」把它叫出來。';
   box.querySelectorAll('[data-scope]').forEach(b => b.classList.toggle('on', b.dataset.scope === one.scope));
@@ -92,18 +124,20 @@ function renderProps() {
 const fitText = el => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; };
 function sendNumber(el) {
   const f = el.dataset.f, n = parseFloat(el.value); if (!isFinite(n)) return;
+  if (f.startsWith('fx:')) { setFx(f.slice(3), n); return; }
   toGame({ type: 'set', field: f, value: f === 'scale' ? Math.max(10, Math.min(500, n)) / 100 : f === 'opacity' ? Math.max(0, Math.min(100, n)) / 100 : 'W H font'.split(' ').includes(f) ? Math.max(1, n) : f === 'radius' || f === 'gap' ? Math.max(0, n) : n });
 }
 $u('props').addEventListener('input', e => {
   const el = e.target;
   if (el.dataset.f) { el.dataset.typing = '1'; sendNumber(el); }
   else if (el.dataset.text) { el.dataset.typing = '1'; fitText(el); toGame({ type: 'text', index: +el.dataset.text, value: el.value }); }
+  else if (el.dataset.fxcolor) setFx(el.dataset.fxcolor, el.value);
   else if ('hidden' in el.dataset) toGame({ type: 'set', field: 'hidden', value: el.checked || null });
 });
 $u('props').addEventListener('focusin', e => { if (e.target.dataset.f) e.target.select(); });
 $u('props').addEventListener('focusout', e => { if (e.target.dataset.f || e.target.dataset.text) { delete e.target.dataset.typing; renderProps(); } });
 function stepNumber(el, dir, big) {
-  const n = parseFloat(el.value), f = el.dataset.f, lo = { scale: 10, W: 1, H: 1, font: 1, opacity: 0, radius: 0, gap: 0 }[f] ?? -Infinity, hi = { scale: 500, opacity: 100 }[f] ?? Infinity;
+  const n = parseFloat(el.value), f = el.dataset.f, fx = fxOf(f), lo = fx ? fx.min : { scale: 10, W: 1, H: 1, font: 1, opacity: 0, radius: 0, gap: 0 }[f] ?? -Infinity, hi = fx ? fx.max : { scale: 500, opacity: 100 }[f] ?? Infinity;
   el.value = Math.max(lo, Math.min(hi, Math.round(((isFinite(n) ? n : 0) + dir * stepOf(f, big)) * 100) / 100)); sendNumber(el);
 }
 // 數字右邊的上下小箭頭：點一下動一格，按住會一直加減
@@ -134,11 +168,14 @@ $u('props').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.spin) { e.preventDefault(); return; }
   if (b.dataset.textclear) { e.preventDefault(); toGame({ type: 'text', index: +b.dataset.textclear, value: null }); return; }
-  if (b.dataset.clear) { e.preventDefault(); const f = b.dataset.clear; toGame({ type: 'set', field: { X: 'pos', Y: 'pos', W: 'w', H: 'h' }[f] || f, value: null }); }
+  if (b.dataset.clear) { e.preventDefault(); const f = b.dataset.clear; if (f.startsWith('fx:')) setFx(f.slice(3), null); else toGame({ type: 'set', field: { X: 'pos', Y: 'pos', W: 'w', H: 'h' }[f] || f, value: null }); }
   else if (b.dataset.align) toGame({ type: 'align', how: b.dataset.align, group: !!b.dataset.group });
   else if (b.dataset.scope) toGame({ type: 'scope', single: { one: true, same: 'same', kind: false }[b.dataset.scope] });
+  else if (b.id === 'fxPreview') toGame({ type: 'fxPreview', key: 'mission' });
   else if (b.id === 'resetOne') toGame({ type: 'clear' });
 });
+
+missionText.bind($u('props'));
 
 // 疊在一起的東西：點名字就選到
 function renderStack() {
@@ -215,8 +252,8 @@ let gameReady = false;
 setInterval(() => { if (!gameReady) toGame({ type: 'ping' }); }, 700);
 window.addEventListener('message', e => {
   const m = e.data; if (!m || m.src !== 'uiedit-game' || e.source !== frame.contentWindow) return;
-  if (m.type === 'ready') { if (gameReady) return; gameReady = true; scenes = m.scenes; $u('loading').hidden = true; renderScenes(); sendLayout(); toGame({ type: 'scene', id: scene }); }
-  else if (m.type === 'sel') { info = m; if (m.items.length) owner = null; renderProps(); renderStack(); }
+  if (m.type === 'ready') { if (gameReady) return; gameReady = true; scenes = m.scenes; $u('loading').hidden = true; renderScenes(); sendLayout(); toGame({ type: 'scene', id: scene }); sendMission(true); }
+  else if (m.type === 'sel') { info = m; if (m.items.length) owner = null; renderProps(); renderStack(); sendMission(); }
   else if (m.type === 'owner') { owner = m.owner; renderProps(); renderStack(); }
   else if (m.type === 'layout') { commit(m.layout, m.label); setStatus(m.label + '（還沒存到專案）'); }   // 在遊戲畫面上改好了
   else if (m.type === 'scene') { scene = m.scene; owner = null; markScene(); }
@@ -238,7 +275,7 @@ $u('scenes').addEventListener('change', e => { goScene(e.target.value); e.target
 function setPlay(on) {
   if (playing === on) return;
   playing = on; owner = null; $u('modePlay').classList.toggle('on', on); $u('modeEdit').classList.toggle('on', !on); stage.classList.toggle('playing', on);
-  toGame({ type: 'play', on }); if (on) frame.focus(); renderProps(); renderStack();
+  toGame({ type: 'play', on }); if (on) frame.focus(); sendMission(); renderProps(); renderStack();
 }
 $u('modePlay').onclick = () => setPlay(true); $u('modeEdit').onclick = () => setPlay(false);
 
@@ -264,20 +301,23 @@ function exportText() {
   const out = { items }, free = layout.free && Object.keys(layout.free).length; if (free) out.free = layout.free;
   if (layout.texts && Object.keys(layout.texts).length) out.texts = layout.texts;
   return '/* 遊戲畫面 UI 的版面調整：由「UI編輯器.html」匯出，整份覆蓋即可。\n' +
-    '   items：UI 元素代號（js/ui-layout.js 的 UI_ELEMENTS）→ { x, y：位移（px）, scale：大小（1＝原本）, opacity：透明度（1＝不透明）, hidden：是否隱藏 }\n' +
+    '   items：UI 元素代號（js/ui-layout.js 的 UI_ELEMENTS）→ { x, y：位移（px）, scale：大小（1＝原本）, opacity：透明度（1＝不透明）, hidden：是否隱藏, parts：細節, fx：效果（發光、放大…） }\n' +
     (free ? '   free：直接在畫面上點來改的其他東西（CSS 選擇器 → 一樣的欄位，加上 w 寬、h 高、font 字級…；name、scene 只給編輯器看：名字、在哪個畫面）\n' : '') +
     (out.texts ? '   texts：改過的文字（CSS 選擇器 → { 原文: { to：新文字 } }；{n}＝數字，跟著遊戲變）。只換顯示，不會動到遊戲資料\n' : '') +
     '   沒寫到的元素＝維持原本的樣子。 */\n' +
     'const UI_LAYOUT = ' + JSON.stringify(out, null, 2) + ';\n';
 }
-const uiSave = ProjectSave.attach({ after: [], files: [{ path: 'data/ui-layout.js', label: 'UI 版面', text: exportText }], status: (m, err) => setStatus(m, err) });
+const uiSave = ProjectSave.attach({ after: [], files: [{ path: 'data/ui-layout.js', label: 'UI 版面', text: exportText }, { path: 'data/mission-hud.js', label: '目前任務文字', text: missionText.text }],
+  status: (m, err) => setStatus(m, err), onSaved: () => missionText.saved() });
 $u('saveBtn').addEventListener('click', e => uiSave.save(e.shiftKey));
 $u('downloadBtn').addEventListener('click', () => {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([exportText()], { type: 'text/javascript' })); a.download = 'ui-layout.js'; a.click();
-  setStatus('已下載 ui-layout.js，請覆蓋到 data/ui-layout.js');
+  const down = (name, text) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/javascript' })); a.download = name; a.click(); };
+  down('ui-layout.js', exportText());
+  if (missionText.changed()) { down('mission-hud.js', missionText.text()); setStatus('已下載 ui-layout.js 和 mission-hud.js，請覆蓋到 data 資料夾'); }
+  else setStatus('已下載 ui-layout.js，請覆蓋到 data/ui-layout.js');
 });
 $u('resetAll').addEventListener('click', () => {
-  if (!confirm('確定把所有 UI 恢復成原本的樣子？（存到專案後才會套用到遊戲；按「復原」可以救回來）')) return;
+  if (!confirm('確定把所有 UI 恢復成原本的樣子？「目前任務」每個階段的字不會動。（存到專案後才會套用到遊戲；按「復原」可以救回來）')) return;
   commit({ items: {} }, '全部恢復'); sendLayout(); setStatus('全部恢復原本的樣子（還沒存到專案）');
 });
 

@@ -44,7 +44,7 @@ function gachaPullNotice(message) {
 function gachaPull(times, pay = 'crystal') {
   if (gc.busy) return;
   const cost = gachaCost(times, pay);
-  if (!gachaPool().length) { gachaPullNotice('扭蛋機還是空的（data/costumes.js 還沒有服裝）'); return; }
+  if (!gachaPool().length) { gachaPullNotice('扭蛋機還是空的'); return; }
   if (!gachaDrawPool().length) { gachaPullNotice('扭蛋機裡的東西都轉完了'); return; }
   if (pay === 'money') {   // 花經費（基地裡＝錢包的錢，js/game.js 的 updateHUD 會存回錢包）
     if (gachaMoney() < cost) { sfx('error'); gachaPullNotice('經費不夠（還差 $' + (cost - gachaMoney()).toLocaleString() + '）'); return; }

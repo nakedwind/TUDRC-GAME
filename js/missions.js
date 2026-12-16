@@ -263,18 +263,20 @@ function briefListenMain() {
 }
 
 // ---- 左上角「目前任務」（game.js 的 updateHUD 呼叫）----
-function missionHudText() {
-  if (MAP_SAFE) {
-    if (bossBountyReady()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽' + standInName() + '代為報告獎金' : '聽' + brieferName() + '報告獎金');
-    const m = nextMission();
-    if (!briefPending() && !sealedBriefPending() && sideReportReady()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽' + standInName() + '代為報告支線' : '聽' + brieferName() + '報告支線');
-    if (!m && sealedBriefPending()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽' + standInName() + '代為報告主要任務' : '聽' + brieferName() + '報告主要任務');
-    if (!m) { const g = missionSealedHint(); return g ? '目前任務：用異質鑰匙解封捷運入口｜' + g.name : '目前任務：Y 區已全部控制'; }   // 還有封著的入口擋住下一區：不能說全部控制
-    if (briefPending()) return '目前任務：' + (brieferHospitalized() ? brieferName() + '住院中，聽' + standInName() + '代為報告下一個任務' : '聽' + brieferName() + '報告下一個任務');
-    if (!m.map) return '目前任務：等待「' + m.name + '」的情報';
-    return '目前任務：' + (metroLocked(m) ? metroRideHint() : '到作戰桌出擊') + '｜' + m.name;
-  }
-  return null;
+// 應變中心（安全區域）裡左上角「目前任務」寫什麼：key＝哪一種（大字和說明照 data/mission-hud.js 的 MISSION_HUD.base[key]）、vars＝文字裡 {zone}、{what} 這些代號要換成什麼
+// 戰鬥地圖回傳 null（戰鬥地圖的任務文字在 js/mission-hud.js）
+function missionHudInfo() {
+  if (!MAP_SAFE) return null;
+  const say = (key, vars = {}) => ({ key, vars });
+  const hear = what => say(brieferHospitalized() ? 'reportStandIn' : 'report', { what });
+  if (bossBountyReady()) return hear('獎金');
+  const m = nextMission();
+  if (!briefPending() && !sealedBriefPending() && sideReportReady()) return hear('支線');
+  if (!m && sealedBriefPending()) return hear('主要任務');
+  if (!m) { const g = missionSealedHint(); return g ? say('unseal', { zone: g.name }) : say('allClear'); }   // 還有封著的入口擋住下一區：不能說全部控制
+  if (briefPending()) return hear('下一個任務');
+  if (!m.map) return say('waiting', { zone: m.name });
+  return metroLocked(m) ? say('metro', { zone: m.name, ride: metroRideHint() }) : say('sortie', { zone: m.name });
 }
 
 // ---- 作戰桌：靠近會出現提示，按 Space 打開（game.js、render.js 呼叫）----
@@ -375,7 +377,7 @@ function missionTravel(mapId, after) {
       try { updateCamera(); draw(); } catch (err) { failed = failed || err; console.error('換地圖後畫畫面出錯', err); }
       requestAnimationFrame(() => mapTransition.classList.remove('visible'));
       setTimeout(() => { mapTransitioning = false; }, PORTAL_FADE_MS);
-      if (failed && typeof systemNotice === 'function') systemNotice('換地圖時出錯：' + ((failed && failed.message) || failed) + '（請截圖給 Claude）', true);
+      if (failed && typeof systemNotice === 'function') systemNotice('換地圖時出錯：' + ((failed && failed.message) || failed) + '（重新整理頁面再試試看）', true);
     }, PORTAL_BLACK_MS), PORTAL_FADE_MS);
   });
 }
@@ -461,14 +463,25 @@ function missionFullControlRewards() {
 }
 // 戰敗時能不能撤退回應變中心（有基地地圖、而且不是在安全區域）
 const missionCanRetreat = () => !!MAP && !MAP_SAFE && mapIndexOf(MISSION_BASE.map) >= 0;
-// 戰敗結算畫面大按鈕上的字：能撤退就一定要撤退回應變中心（不能當場重新部署，js/game.js 的 loseOverlay）
+// 戰敗結算畫面大按鈕上的字：能撤退就一定要撤退、送回醫院（不能當場重新部署，js/game.js 的 loseOverlay）
 function missionLoseButton() {
-  return missionCanRetreat() ? '撤退回應變中心（戰場暫停，之後接續）' : '重新部署';
+  return missionCanRetreat() ? '送回醫院休養（戰場暫停，之後接續）' : '重新部署';
 }
 // 結算畫面的大按鈕：打贏了就回基地（回傳 true＝這裡處理掉了）
+// 打完核心的結算畫面按「返回應變中心」：跟帳篷的「保留進度」一樣把戰場存起來（js/combat-progress.js），
+// 下次再進這張地圖，打破的核心、打倒的 BOSS 都還是打完的樣子；想全部重來，到作戰桌按「重新部署」（2026-12-16）
+// 最終關卡（逃出來就結束）不存
+function keepClearedBattle() {
+  if (G.finalFight) return;
+  G.over = false; G.won = false; G.running = true; G.phase = 'playing';   // 存成「留下來繼續探索」的樣子：接續時不會又跳結算畫面
+  if (G.fullControl) G.fullControlShown = true;
+  document.getElementById('coreStay')?.remove();
+  try { suspendCombatProgress(); } catch (_) { systemNotice('無法儲存作戰進度，請確認儲存空間', true); }
+}
 function onOverlayButton() {
-  if (G && G.over && G.won && !MAP_SAFE && missionOfMap(MAP && MAP.id)) { sfx('button'); returnToBase(); return true; }
-  if (G && G.over && !G.won && missionCanRetreat()) { sfx('button'); suspendDefeatedBattle(); returnToBase(); return true; }   // 戰敗：強制撤退回應變中心，戰場暫停（之後從作戰桌接續或重新部署）
+  if (newbieRetryPending()) { newbieRetry(); return false; }   // 新手區倒下：只能重新挑戰（可以順便換難度，js/difficulty.js），回傳 false＝接著由 begin() 重新開始
+  if (G && G.over && G.won && !MAP_SAFE && missionOfMap(MAP && MAP.id)) { sfx('button'); keepClearedBattle(); returnToBase(); return true; }
+  if (G && G.over && !G.won && missionCanRetreat()) { sfx('button'); suspendDefeatedBattle(); returnToHospital(); return true; }   // 戰敗：強制撤退，醒來時躺在 1F醫院的病床上（js/vitals.js），戰場暫停（之後從作戰桌接續或重新部署）
   if (G && G.over && !G.won && !MAP_SAFE && MAP) { redeployCombat(MAP.id); keepBattleMoney(); }   // 沒有應變中心可回（例如測試地圖）：才當場重新部署，一切重來（js/combat-progress.js）
   return false;
 }

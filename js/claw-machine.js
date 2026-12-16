@@ -560,7 +560,11 @@ function clawShowReveal() {
   box.className = 'cw-reveal t-' + win.def.tier;
   box.querySelector('.cw-reveal-tag').textContent = (win.def.tier === 'jackpot' ? '大獎！！' : '夾到了！') + (win.isNew ? '　NEW' : '');
   const img = box.querySelector('.cw-reveal-img img'); img.src = win.info.image;
-  img.classList.toggle('tiny', Math.max(cw.imgs[win.def.id].naturalWidth, cw.imgs[win.def.id].naturalHeight) <= 40);
+  const nat = cw.imgs[win.def.id], scale = Number(win.def.revealScale) || 1;   // revealScale：data/claw-machine.js 每個獎品可以設彈窗裡的圖放大幾倍
+  img.classList.toggle('tiny', scale === 1 && Math.max(nat.naturalWidth, nat.naturalHeight) <= 40);
+  img.style.width = scale !== 1 ? Math.round(nat.naturalWidth * scale) + 'px' : '';
+  img.style.maxWidth = img.style.maxHeight = scale !== 1 ? 'none' : '';
+  img.style.imageRendering = scale !== 1 ? 'pixelated' : '';
   box.querySelector('h3').textContent = win.info.name;
   box.querySelector('.cw-reveal-effect').textContent = win.info.kind;
   box.querySelector('.cw-reveal-note').textContent = win.note;

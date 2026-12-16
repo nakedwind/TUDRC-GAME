@@ -242,6 +242,7 @@ function mapEventView(m) {
   const layers = { ...m.layers }; hide.forEach(id => { layers[id] = {}; });
   return { ...m, layers, stamps };
 }
+const START_DEFAULTS = { ...START };   // 經費、SP 的預設值（data/balance.js）：遊戲一打開就記住，換地圖時先恢復成這份
 function initMap() {
   const next = mapEventView(pickMap());
   buildTileRegistry(next);
@@ -278,7 +279,8 @@ function initMap() {
   MAP_GUN = !MAP_SAFE || (MAP_STORY && !!MAP.gun);
   LIGHT.enabled = window.STORY_MODE ? !!StoryScene.config().darkness : LIGHT_BASE_ENABLED && MAP_FIELD && !MAP.noDark;   // 地圖設定勾「☀️ 不要黑幕」（MAP.noDark）：整張地圖都是亮的
 
-  // 規則覆蓋數值（沒填的沿用 balance.js 預設）
+  // 規則覆蓋數值（沒填的用 balance.js 預設）：先恢復預設再套用，不然沒填的會留著上一張地圖的數字
+  Object.assign(START, START_DEFAULTS);
   const R = MAP.rules || {};
   if (R.money != null) START.money = R.money;
   const fund = typeof REWARDS_DATA !== 'undefined' && REWARDS_DATA.entryFunds ? REWARDS_DATA.entryFunds[MAP.id] : null;

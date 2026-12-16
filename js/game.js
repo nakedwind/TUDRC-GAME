@@ -870,10 +870,11 @@ function handleMapClick(e, isLeft) {
     spawnGroundRipple(e.clientX, e.clientY); closeGroundMenu();
     const t = assigning;
     if (!isLit(x, y)) { sfx('error'); flash('太黑了', x, y, '#ffd24a'); return false; }
-    if (isWall(c, r) || isEntrance(c, r) || G.grid[c + ',' + r]) { sfx('error'); flash('不能巡邏', x, y, '#ff8f8f'); return false; }
-    const blocked = sentryBlockReason(t, x, y, { dark: !!(t.summonDark || t.followDark), where: '巡邏點' });   // 走不到：說原因（js/sentry-blocked.js）
+    const floor = clickFloorAt(c, r);   // 點的地方算幾樓：2 樓的地面照 2 樓的牆判斷（js/pathfinding.js）
+    if (onFloorDo(floor, () => isWall(c, r)) || isEntrance(c, r) || G.grid[c + ',' + r]) { sfx('error'); flash('不能巡邏', x, y, '#ff8f8f'); return false; }
+    const blocked = sentryBlockReason(t, x, y, { dark: !!(t.summonDark || t.followDark), floor, where: '巡邏點' });   // 走不到：說原因（js/sentry-blocked.js）
     if (blocked) { sfx('error'); assigning = null; sayBlocked(t, '巡邏點', blocked); return false; }
-    t.mode = 'goto'; t.guardSummoned = false; t.guardBase = null; t.target = { x, y }; t.anchor = null; t.waitT = 0; t.navPath = null; t.navGoal = null; assigning = null;
+    t.mode = 'goto'; t.guardSummoned = false; t.guardBase = null; t.target = { x, y, floor }; t.anchor = null; t.waitT = 0; t.navPath = null; t.navGoal = null; assigning = null;
     sfx('button'); flash(TYPES[t.type].name + '：前往巡邏點', t.x, t.y - 24, '#8fd3ff', 3); systemNotice(TYPES[t.type].name + '正前往巡邏點');
     return false;
   }
@@ -908,15 +909,17 @@ function handleMapClick(e, isLeft) {
   }
   // 點到牆、出入口、地圖上的物件：右鍵不開選單；左鍵照樣開槍
   // （高個子怪物、異質核心站在牆邊時，頭會畫在牆那一格上面，以前點頭會被當成點到牆而不開槍）
-  if (buildAt(c, r) || isWall(c, r) || isEntrance(c, r)) {
+  // 點的地方算幾樓就照那一層的牆判斷（2 樓地面底下的 1 樓是牆，以前一律照 1 樓算，站在 2 樓就叫不了隊員）
+  const floor = clickFloorAt(c, r);
+  if (buildAt(c, r) || onFloorDo(floor, () => isWall(c, r)) || isEntrance(c, r)) {
     closeGroundMenu();
-    if (!isLeft) rcWhy(buildAt(c, r) ? '有' + rcBlockerName(buildAt(c, r)) + '擋著' : isEntrance(c, r) ? '出入口' : rcWallReason(c, r), x, y);   // 右鍵：說是哪一種東西擋著
+    if (!isLeft) rcWhy(buildAt(c, r) ? '有' + rcBlockerName(buildAt(c, r)) + '擋著' : isEntrance(c, r) ? '出入口' : rcWallReason(c, r, floor), x, y);   // 右鍵：說是哪一種東西擋著
     return isLeft;
   }
 
   // ── 空地：右鍵開召喚選單；左鍵交給射擊 ──
   if (isLeft) return true;
-  spawnGroundRipple(e.clientX, e.clientY); openGroundMenu(c, r, e.clientX, e.clientY);
+  spawnGroundRipple(e.clientX, e.clientY); openGroundMenu(c, r, e.clientX, e.clientY, floor);
   return false;
 }
 
@@ -1046,7 +1049,7 @@ function warningLineAreas() {
 }
 const insideWarningLine = (x, y) => warningLineAreas().some(a => x >= a.x && x < a.x + a.w && y >= a.y && y < a.y + a.h);
 function frame(ts) {
-  const dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts;
+  const dt = Math.max(0, Math.min(0.05, (ts - last) / 1000 || 0)); last = ts;   // 最少 0：時間不能倒退，不然特效的壽命會變長、大小算成負數，整格畫面畫到一半就中斷
   if (StoryScene.active()) { StoryScene.tick(dt); return; }
   const frozen = hitstop > 0; if (frozen) hitstop = Math.max(0, hitstop - dt);   // 命中頓格：短暫凍結戰場
   const sdt = dt * battleTimeScale(dt);   // 哨兵暴走瞬間的慢動作（js/berserk-fx.js）
@@ -1098,7 +1101,6 @@ function frame(ts) {
     && !insideWarningLine(G.player.x, G.player.y) && !placingThing;
   if (armed !== cv.classList.contains('cursor-crosshair')) cv.classList.toggle('cursor-crosshair', armed);
   sanityAfterDraw();   // SP 低於 20：殘影（js/sanity.js）
-  if (!MAP_SAFE && typeof updateFieldCdRings === 'function') updateFieldCdRings();   // 隊員頭像大招冷卻環
 }
 function update(dt) {
   G.navClock = (G.navClock || 0) + dt;   // 遊戲時間（秒）：隊員找路「找不到等一下再找」用（js/sentry.js 的 sentryNavClock）
@@ -1514,6 +1516,7 @@ function update(dt) {
   updateDarkDrain(dt);   // 站在全黑的地方：SP 慢慢下降（js/sanity.js）
   updateChannel(dt);   // 疏導、急救、包紮的進度條（js/channel-actions.js）
   updateVitals(dt);   // 應變中心：HP、SP 慢慢恢復，醫院病床上恢復得快（js/vitals.js）
+  updateStuckHint(dt);   // 卡太久沒有進展：艾德林問要不要幫忙、箭頭指路（js/stuck-hint.js）
   updateCampRaid(dt);   // 定時突襲營地：每隔幾分鐘派幾隻怪物衝營地（js/camp-raid.js）
   updateCampBeds(dt);   // 戰鬥地圖：殘血的隊員回營地躺行軍床、溫特躺床（js/camp-beds.js）
   updatePractice(dt);   // 訓練室：不扣血、不耗物資、補史萊姆（js/practice.js）
@@ -1642,17 +1645,7 @@ function updateHUD() {
   if (spEl && spEl.textContent !== spText) spEl.textContent = spText;
   playerEnergyBar.parentElement.setAttribute('aria-valuemax', G.guideMax);
   playerEnergyBar.parentElement.setAttribute('aria-valuetext', `${Math.floor(G.guide)} / ${G.guideMax} SP`);
-  const mission = document.getElementById('missionText');
-  if (mission) {
-    if (MAP_SAFE) {
-      const text = (missionHudText()) || '目前任務：休息一下（安全區域）';   // js/missions.js
-      if (mission.dataset.mode !== 'safe' || mission.textContent !== text) mission.textContent = text;
-      mission.dataset.mode = 'safe';
-    } else {
-      if (mission.dataset.mode !== 'combat') mission.innerHTML = '目前任務：守住營地 <span class="mission-secondary">| 破壞異質核心</span>';
-      mission.dataset.mode = 'combat';
-    }
-  }
+  updateMissionHud();   // 左上角「目前任務」：跟著進度換字、發光、點開說明（js/mission-hud.js）
 }
 const overlay = document.getElementById('overlay');
 const ovTitle = document.getElementById('ov-title'), ovText = document.getElementById('ov-text'), ovBtn = document.getElementById('ov-btn');
@@ -1720,6 +1713,10 @@ const PLAYER_DEATH = { stagger: .3, fall: .25, dark: .4, total: 2.4 };
 function lose(reason, cause) {
   if ((practiceOn())) return;
   if (reason === 'player' && G.player && !G.over && typeof battleLogAdd === 'function') battleLogAdd(PLAYER_CHARACTER, cause);   // T-Pad 作戰紀錄（js/tpad-battle-log.js）
+  if (reason === 'player' && G.player && !G.over) {   // 成就「對，一家人最要緊是整整齊齊」：溫特倒下時，帶出去的隊員（不算球球）也全部倒著（js/achievements.js）
+    const mates = (G.towers || []).filter(t => TYPES[t.type]);
+    if (mates.length && mates.every(t => !(t.hp > 0)) && achieveNotPractice()) addStat('teamWipes');
+  }
   if (reason === 'player' && G.player && !G.over) {
     G.over = true; G.running = false; G.phase = 'lost'; setPaused(false);
     const run = G, death = G.playerDeath = { at: performance.now() };

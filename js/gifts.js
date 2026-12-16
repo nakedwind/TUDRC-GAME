@@ -1,6 +1,6 @@
 // ============================================================
 //  送禮與好感度
-//  ・在基地裡和角色對話時，按「🎁 送禮」（或 G）打開禮物選單，選背包裡的零食飲料送出。
+//  ・在基地裡和角色對話時，按「🎁 送禮」打開禮物選單，選背包裡的零食飲料送出。
 //  ・送一次禮之後，同一個人要等 GIFT_COOLDOWN 秒（data/gifts.js，預設 300＝5 分鐘）才能再收下一份；用現實時間算，關掉遊戲也會繼續倒數。
 //  ・今日想吃委託：回到基地時有幾個人想吃某樣東西（頭上冒圖示），照著送好感度加倍，再給禮物或異質碎片（REQUEST_RULES.giftChance）。
 //  ・回憶鑰匙：好感度每跨過 KEY_FAVOR_STEPS 的一個門檻，KEY_GIVERS 裡的人就交給溫特一把鑰匙（giveFavorKeys）；開一扇記憶之門用掉一把（js/memory-doors.js）。
@@ -36,7 +36,7 @@ function refuseGift(actor, id, itemId, itemName) {
   (giftKnown[id] = giftKnown[id] || {})[itemId] = 'refuse';
   closeGiftPicker(true);
   dialogueState.lines = [giftLine(id, 'giftRefuse', itemName) || { speaker: '系統', text: `${profile.name}不收「${itemName}」。` }];
-  dialogueState.index = 0; dialogueState.giftReply = true;
+  dialogueState.index = 0;
   renderDialogueLine(); renderDialogueFavor();
   flash(GIFT_REACTION.refuse.icon, actor.x, actor.y - 46, '#c9d3dc', 1.4); sfx('error');
   document.getElementById('dialogueNext').focus();
@@ -73,11 +73,10 @@ function renderDialogueFavor() {
   box.style.setProperty('--favor-color', favorColorOf(f.level));   // 每一級不同顏色（data/gifts.js 的 color）
   box.innerHTML = `<b>♥ ${f.name}</b><i><u style="width:${Math.round(f.pct * 100)}%"></u></i><em class="favor-tip">${tip.map(t => `<span>${t}</span>`).join('')}</em>`;
   box.removeAttribute('title');   // 改用上面的小框，不用瀏覽器內建的提示（要停很久才出現）
-  btn.classList.toggle('hidden', !MAP_SAFE || !!dialogueState.giftReply);   // 送禮只在基地；送完這句就先藏起來
-  // ↑ 一定要是 true／false：還沒送過禮時 giftReply 是 undefined，toggle 收到 undefined 會變成「切換」，按鈕就會一次有、一次沒有
+  btn.classList.toggle('hidden', !MAP_SAFE);   // 送禮只在基地；送完按鈕留著，馬上變成冷卻倒數
   const left = giftCooldownLeft(id);
   btn.disabled = left > 0;
-  btn.innerHTML = left > 0 ? '送禮冷卻 ' + giftClock(left) : '<i class="dlg-ic dlg-ic-gift"></i>送禮 <span>G</span>';
+  btn.innerHTML = '<i class="dlg-ic dlg-ic-gift"></i>' + (left > 0 ? giftClock(left) : '送禮');   // 冷卻中：圖示後面只放倒數時間（跟「邀請吃飯」的冷卻一樣）
   btn.title = left > 0 ? '剛送過禮物，等冷卻結束才能再送' : '';
 }
 // 對話框開著、送禮按鈕在冷卻時，每秒更新一次倒數；倒數到 0 就變回可以按
@@ -185,7 +184,7 @@ function giveGift(itemId) {
   if (reward) { if (reward.line) lines.push(reward.line); lines.push({ speaker: '系統', text: reward.text }); }
   lines.push(...giveFavorKeys(id));   // 好感度跨過門檻：交出回憶鑰匙
   if (after.lv > before.lv) lines.push({ speaker: '系統', text: `和${profile.name}的好感度提升到「${after.name}」了！` + favorUpBonusText(id, after.lv) });
-  dialogueState.lines = lines; dialogueState.index = 0; dialogueState.giftReply = true;
+  dialogueState.lines = lines; dialogueState.index = 0;
   renderDialogueLine(); renderDialogueFavor();
   // 頭上冒出反應
   const tag = GIFT_REACTION[reaction], pts = gain;
@@ -216,7 +215,7 @@ function giveCostumeGift(costumeId) {
   const lines = [...(said ? [said] : []), { speaker: '系統', text: `${profile.name}收下了「${item.name}」！按「👗 推薦穿搭」可以幫${profile.name}換上。` }];
   lines.push(...giveFavorKeys(id));   // 好感度跨過門檻：交出回憶鑰匙
   if (after.lv > before.lv) lines.push({ speaker: '系統', text: `和${profile.name}的好感度提升到「${after.name}」了！` + favorUpBonusText(id, after.lv) });
-  dialogueState.lines = lines; dialogueState.index = 0; dialogueState.giftReply = true;
+  dialogueState.lines = lines; dialogueState.index = 0;
   renderDialogueLine(); renderDialogueFavor();
   flash(`${GIFT_REACTION[reaction].icon} ${gain >= 0 ? '+' : ''}${gain}`, actor.x, actor.y - 46, reaction === 'dislike' ? '#c9d3dc' : '#ff9ccf', 1.6);
   sfx(reaction === 'dislike' ? 'error' : 'soothe');
@@ -380,7 +379,7 @@ giftPicker.addEventListener('click', e => {
   const outfit = e.target.closest('[data-costume]'); if (outfit) { giveCostumeGift(outfit.dataset.costume); return; }
 });
 document.getElementById('dialogueFavor').addEventListener('animationend', e => e.currentTarget.classList.remove('pulse'));
-// 鍵盤：對話中按 G 送禮；禮物選單打開時，左右鍵選、上下鍵換分類、Enter 送出、Esc 關閉（不會關掉對話框）
+// 鍵盤：禮物選單打開時，左右鍵選、上下鍵換分類、Enter 送出、Esc 關閉（不會關掉對話框）
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (giftPickerOpen) {
@@ -393,9 +392,7 @@ window.addEventListener('keydown', e => {
     if (tabStep) { e.preventDefault(); const t = GIFT_TABS.findIndex(x => x.id === giftTab); switchGiftTab(GIFT_TABS[(t + tabStep + GIFT_TABS.length) % GIFT_TABS.length].id); }
     else if (step) { e.preventDefault(); cells[Math.max(0, Math.min(cells.length - 1, (i < 0 ? 0 : i) + step))]?.focus(); }
     else if ((k === 'enter' || k === ' ') && document.activeElement?.closest('#giftPicker')) { e.preventDefault(); document.activeElement.click(); }
-    return;
   }
-  if (k === 'g' && !e.repeat && dialogueState && !document.getElementById('dialogueGift').classList.contains('hidden')) { e.preventDefault(); e.stopImmediatePropagation(); openGiftPicker(); }
 });
 
 // 開遊戲讀完存檔後：舊存檔的回憶碎片換成鑰匙

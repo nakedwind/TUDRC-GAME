@@ -174,6 +174,7 @@ function updateDarkDrain(dt) {
   const p = G && G.player;
   if (!p || MAP_SAFE || G.over || !G.running || p.hp <= 0 || G.guide <= 0) { darkStayT = 0; return; }
   if (typeof practiceOn === 'function' && practiceOn()) { darkStayT = 0; return; }   // 訓練室不算
+  if (mothPlayerAloft()) { darkStayT = 0; return; }   // 被人面蝶后抓在空中：只算牠吸走的 SP（js/moth-boss.js 的 mbSapSp），不再加上黑暗的
   if (darkStayFor !== G) { darkStayFor = G; darkStayT = 0; }
   if (playerDarkCover() < SANITY.darkCover) { darkStayT = 0; return; }
   // 照明是畫面繪製時才算的（js/render.js 的 draw），剛進地圖、劇情剛結束的頭幾幀還是舊的：連續待在黑暗裡超過 darkDelay 秒才算

@@ -58,6 +58,7 @@ const ACHIEVEMENT_DATA = {
     { "id": "acid_death_30", "group": "隱藏成就", "name": "我就知道是你，又是你，你最爛", "stat": "acidDeaths", "goal": 5, "secret": true, "desc": "被阿瓦倫的腐蝕波及導致死亡 5 次" },
     { "id": "all_white_eye", "group": "隱藏成就", "name": "啾！啾啾～", "stat": "allWear:bird-green", "goal": 1, "secret": true, "desc": "讓全員戴上綠繡眼頭飾" },
     { "id": "own_bed", "group": "隱藏成就", "name": "嗚呼～超大雙人床！", "stat": "ownBed", "goal": 1, "secret": true, "desc": "溫特第一次躺自己的床" },
+    { "id": "team_wipe", "group": "隱藏成就", "name": "對，一家人最要緊是整整齊齊", "stat": "teamWipes", "goal": 1, "secret": true, "desc": "隊伍全滅：溫特和這次出勤的隊員全部倒下", "note": "溫特倒下的那一刻，帶出去的隊員（不算球球）至少 1 人、而且全部倒著。寶寶／簡單難度原地站起來的不算；練習模式不算。" },
     { "id": "pistol_50000", "group": "隱藏成就", "name": "聽我說，這比魔法好用！", "stat": "pistolDamage", "goal": 50000, "secret": true, "desc": "溫特用手槍造成的傷害累計達到 50,000 點" },
     { "id": "talk_all", "group": "互動．角色", "name": "社交達人", "stat": "talkedAll", "goal": 1, "desc": "與應變中心每一位角色對話 1 次" },
     { "id": "gift_20", "group": "互動．角色", "name": "禮輕情意重", "stat": "gifts", "goal": 20, "desc": "累計送禮 20 次" },

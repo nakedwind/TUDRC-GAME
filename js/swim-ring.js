@@ -82,8 +82,8 @@ function deepCellsHavePoint(cells, x, y) {
   return false;
 }
 const deepWaterAtPoint = (x, y) => deepCellsHavePoint(deepWaterCells(), x, y);
-// 燃燒彈、照明彈、黏著彈落在深水裡：沒有效果（燒不起來、不會亮、黏膠被水沖散），只濺起水花
-// fire＝會燒的子彈（燃燒彈、照明彈）：一碰到水就熄掉，多冒幾團白色水蒸氣
+// 燃燒彈、照明彈、閃光彈、黏著彈落在深水裡：沒有效果（燒不起來、不會亮、不會閃、黏膠被水沖散），只濺起水花
+// fire＝會燒的子彈（燃燒彈、照明彈、閃光彈）：一碰到水就熄掉，多冒幾團白色水蒸氣
 // 回傳 true＝落在水裡了（呼叫的地方就不要再做原本的效果）；在 2 樓（陸橋上）的不算
 function shotLandsInWater(x, y, floor, fire) {
   if ((floor || 1) === 2 || !deepWaterAtPoint(x, y)) return false;

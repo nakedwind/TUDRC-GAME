@@ -5,7 +5,9 @@
    - 回憶之門沒另外選鑰匙時，用那個顏色預設的鑰匙（DOOR_TILES 的 memoryKey）。
    - 帶著鑰匙按 Space：鎖鏈碎成一塊一塊掉下來消失、門打開。鑰匙是重要物品，不會用掉。
      解開過的門記在 tudrc_memory_doors_v1（開新遊戲會重設，js/new-game.js）。
-   - 打開後按 Space：問要不要進入回憶；進入就在遊戲裡直接播劇情（js/story-scene.js），看完回到門前。
+   - 打開後：門後那間房間的中間地板會發出一圈光（跟疏導的法陣同一種光），站上去按 Space 才問要不要進入回憶（下面的 memorySpot）；
+     進入就在遊戲裡直接播劇情（js/story-scene.js），看完回到光圈上。
+     看過（或按跳過）之後光圈就消失，房間裡的物件照常可以查看；要重看到 T-Pad「回憶」。看過哪些記在 tudrc_memory_seen_v1。門後不是小房間的（找不到中間）照舊在門口問。。
 */
 const MEMORY_DOOR_STORE = 'tudrc_memory_doors_v1';
 const MEMORY_CHOICE_DELAY = 1100;   // 鎖鏈碎完、門打開之後過多久才問要不要進入（毫秒）
@@ -16,6 +18,17 @@ function memoryDoorsOpened() {
 function rememberMemoryDoor(d) {
   const set = memoryDoorsOpened(); set.add(memoryDoorKey(d));
   try { localStorage.setItem(MEMORY_DOOR_STORE, JSON.stringify([...set])); } catch (_) {}
+}
+// 看過的回憶（劇情 id）：看過的那間房間不再亮光圈
+const MEMORY_SEEN_STORE = 'tudrc_memory_seen_v1';
+function memoriesSeen() {
+  try { return new Set(JSON.parse(localStorage.getItem(MEMORY_SEEN_STORE) || '[]')); } catch (_) { return new Set(); }
+}
+// 看完（或跳過）一段回憶：記下來，這張地圖上播同一段的光圈慢慢熄掉（從門進去看、從 T-Pad 重看都算）
+function rememberMemorySeen(scene) {
+  const set = memoriesSeen(); set.add(scene);
+  try { localStorage.setItem(MEMORY_SEEN_STORE, JSON.stringify([...set])); } catch (_) {}
+  for (const d of mapDoors) if (d.mode === 'memory' && d.memoryScene === scene && !d.seen) { d.seen = true; d.fadeT = 0; }
 }
 const memoryScene = d => (typeof STORY_SCENES !== 'undefined' && d.memoryScene && STORY_SCENES[d.memoryScene])
   || (typeof STORY_KAI !== 'undefined' && d.memoryScene && STORY_KAI[d.memoryScene]) || null;   // 也可以是「劇情編輯器（改）」做的劇情（data/story-kai.js）
@@ -29,6 +42,7 @@ const isChainArt = t => !!t && /chain|鎖鏈/i.test([String(t.file || '').starts
 function setupMemoryDoor(d) {
   d.memoryKey = d.stamp.memoryKey || (memoryDoorTileOf(d.stamp) || {}).memoryKey || null; d.memoryScene = d.stamp.memoryScene ? storyChainStart(d.stamp.memoryScene) : null;   // 分好幾段的劇情：設成中間那段也從第一段播（js/memory-door-editor.js）
   d.unlocked = memoryDoorsOpened().has(memoryDoorKey(d));
+  d.seen = !!d.memoryScene && memoriesSeen().has(d.memoryScene);   // 看過了：光圈不亮
   if (d.unlocked) { d.open = true; hideChainArt(d); }
 }
 // 跟門板左右、上下都有重疊的鎖鏈圖章（每種門都會找：門打開時鎖鏈圖一起藏起來，js/doors.js 的 setDoorOpen）
@@ -57,9 +71,118 @@ function memoryDoorInteract(d) {
   shatterDoorChains(d);
   setDoorOpen(d, true, true);
   if (typeof sfxAt === 'function') { sfxAt('chainUnlock', d.x, d.y, .6, 'door-unlock'); sfxAt(d.sound, d.x, d.y, .6, 'door'); }
-  systemNotice('用掉一把' + key.name + '，解開了記憶之門的鎖鏈' + (left > 0 ? '（還剩 ' + left + ' 把）' : ''));
+  const spot = memorySpot(d); if (spot) spot.t = 0;   // 光圈從現在開始慢慢亮起來
+  systemNotice('用掉一把' + key.name + '，解開了記憶之門的鎖鏈' + (left > 0 ? '（還剩 ' + left + ' 把）' : '') + (spot ? '。房間中間亮起了一圈光' : ''));
   if (typeof saveGame === 'function') saveGame();
-  setTimeout(() => { if (typeof doorNearPlayer === 'function' && doorNearPlayer() === d) openMemoryChoice(d); }, MEMORY_CHOICE_DELAY);
+  if (!spot) setTimeout(() => { if (typeof doorNearPlayer === 'function' && doorNearPlayer() === d) openMemoryChoice(d); }, MEMORY_CHOICE_DELAY);
+}
+
+// ---- 房間中間的光圈：門解開後亮起來，溫特站上去按 Space 就能看回憶 ----
+const MEMORY_SPOT = {
+  roomMax: 60,             // 門後走得到的地板最多幾格才算「一間房間」（走廊、大廳不算）
+  near: 34,                // 溫特離「光圈前面站得下的地方」多近可以按 Space（像素）；站在光圈裡面也可以
+  up: 40,                  // 光圈畫在站的地方往上幾像素（2026-12-16 nakedwind 調）
+  delay: .9, grow: .6,     // 解開門之後過幾秒開始亮、花幾秒亮到最亮
+  col: [60, 170, 255],    // 光的顏色（疏導那種淡藍，稍微濃一點，在黃色牆壁的房間裡才看得清楚）
+  size: 1.55,              // 光圈比疏導法陣大幾倍（疏導法陣剛好在腳下一圈，站上去會被人擋住）
+  pulse: 2.2,              // 一明一暗的速度
+  fade: 1.6,               // 看完回憶回到房間後，光圈花幾秒熄掉
+  prompt: '觀看回憶',
+};
+// 門後的房間正中間站得下人的地方 { x, y }（角色站的位置）；中間被桌子、礦物擋住就挪到最近的空地。沒有劇情、不是小房間＝null
+function memorySpot(d) {
+  if (d.spot === undefined) d.spot = memoryScene(d) ? findMemorySpot(d) : null;
+  return d.spot;
+}
+function findMemorySpot(d) {
+  const doorCells = new Set();   // 每扇記憶之門都當成牆，打開的門才不會讓兩間房間連成一間
+  for (const o of mapDoors) if (o.mode === 'memory') for (const k of [...o.cells, ...o.own]) doorCells.add(k);
+  const floor = (c, r) => inGrid(c, r) && !doorCells.has(c + ',' + r) && !isWall(c, r) && !G.grid[c + ',' + r];
+  const rows = d.cells.map(k => Number(k.split(',')[1])), [dc] = cellAt(d.x, d.y);
+  for (const r0 of [Math.min(...rows) - 1, Math.max(...rows) + 1]) {   // 先看門的上面，再看下面
+    if (!floor(dc, r0)) continue;
+    const seen = new Set([dc + ',' + r0]), queue = [[dc, r0]];
+    for (let i = 0; i < queue.length && queue.length <= MEMORY_SPOT.roomMax; i++) for (const [a, b] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
+      const c = queue[i][0] + a, r = queue[i][1] + b, k = c + ',' + r;
+      if (!seen.has(k) && floor(c, r)) { seen.add(k); queue.push([c, r]); }
+    }
+    if (queue.length > MEMORY_SPOT.roomMax) continue;
+    const cs = queue.map(q => q[0]), rs = queue.map(q => q[1]);
+    const [mx, my] = center((Math.min(...cs) + Math.max(...cs)) / 2, (Math.min(...rs) + Math.max(...rs)) / 2);
+    let best = null, bestScore = Infinity;
+    for (const [c, r] of queue) {
+      const [x, y] = center(c, r); let score = Math.hypot(x - mx, y - my);
+      for (const s of [-1, 1]) if (!seen.has((c + s) + ',' + r)) score += CELL * .6;   // 旁邊被擋住：光圈會被家具遮掉一邊，能不選就不選
+      if (score < bestScore) { bestScore = score; best = { x, y, t: 99 }; }
+    }
+    return best;
+  }
+  return null;
+}
+// 溫特站在哪個亮著的光圈上（js/interact.js）
+function memorySpotNearPlayer() {
+  const p = G.player; if (!p || p.sitting) return null;
+  return mapDoors.find(d => {
+    const s = d.mode === 'memory' && d.unlocked && !d.seen && memorySpot(d);
+    if (!s || s.t <= MEMORY_SPOT.delay) return false;
+    const inRing = Math.hypot(s.x - p.x, (s.y - MEMORY_SPOT.up - p.y) / .45) <= 30 * MEMORY_SPOT.size;   // 光圈是壓扁的橢圓
+    return inRing || Math.hypot(s.x - p.x, s.y - p.y) <= MEMORY_SPOT.near;   // 光圈中間擺了櫃子時，站在櫃子前面也按得到
+  }) || null;
+}
+function updateMemorySpots(dt) {
+  for (const d of mapDoors) if (d.unlocked && d.spot) { d.spot.t += dt; if (d.fadeT != null) d.fadeT += dt; }
+}
+// 正在亮的光圈：x、y＝光圈中心（地板上），on＝亮起來的進度 0～1，glow＝現在多亮（一明一暗）
+function litMemorySpots() {
+  if (window.STORY_MODE) return [];   // 劇情播放中：不畫（劇情和戰場共用特效的畫法）
+  const now = performance.now() / 1000, out = [];
+  for (const d of mapDoors) {
+    const s = d.mode === 'memory' && d.unlocked && memorySpot(d); if (!s) continue;
+    const left = !d.seen ? 1 : d.fadeT == null ? 0 : 1 - d.fadeT / MEMORY_SPOT.fade;   // 看過了：從 1 慢慢降到 0
+    const on = Math.min(left, (s.t - MEMORY_SPOT.delay) / MEMORY_SPOT.grow, 1); if (on <= 0) continue;
+    if (!s.shafts) {
+      s.shafts = Array.from({ length: 14 }, (_, i) => ({ a: (i + .5) / 14 * Math.PI * 2, h: sv2r(38, 68), ph: Math.random() * 6.28, w: sv2r(9, 15) }));
+      s.motes = Array.from({ length: 12 }, () => ({ a: Math.random() * 6.28, k: sv2r(.2, .95), ph: Math.random(), v: sv2r(.22, .4), h: sv2r(50, 85) }));
+    }
+    out.push({ s, x: s.x, y: s.y - MEMORY_SPOT.up + 14, on, now, glow: on * (.85 + .15 * Math.sin(now * MEMORY_SPOT.pulse)), R: 30 * MEMORY_SPOT.size * (.55 + .45 * on) });
+  }
+  return out;
+}
+// 地板上的光圈（人和家具的後面，js/render.js）。用一般的顏色直接塗，不用疊加發光：
+// 黃色地板加上藍光會變成灰白色，塗上去才看得出是藍的
+function drawMemorySpots(ctx) {
+  if (fxSkip(1)) return;
+  const col = MEMORY_SPOT.col, lite = sv2Lite(col);
+  for (const { x, y, glow, R } of litMemorySpots()) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(1, .45);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.5);   // 整片藍光，往外淡掉
+    g.addColorStop(0, sv2rgba(col, .6 * glow)); g.addColorStop(.62, sv2rgba(col, .45 * glow)); g.addColorStop(1, sv2rgba(col, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R * 1.5, 0, 6.283); ctx.fill();
+    const ring = (r, w, c, a) => { ctx.strokeStyle = sv2rgba(c, a * glow); ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.stroke(); };
+    ring(R, 11, col, .45); ring(R, 4.5, lite, 1);   // 只有一圈：外面一層藍暈、裡面一條亮線（中間的細圈、往外擴散的光波 2026-12-16 nakedwind 拿掉）
+    ctx.restore();
+  }
+}
+// 往上的光柱和光點（畫在黑幕上面、人和家具的前面）：暗處、被櫃子擋住時也看得到
+function drawMemorySpotLights(ctx) {
+  const col = MEMORY_SPOT.col;
+  for (const { s, x, y, glow, R, on, now } of litMemorySpots()) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.save(); ctx.translate(x, y); ctx.scale(1, .6);   // 照在周圍的柔光
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 2.1);
+    g.addColorStop(0, sv2rgba(col, .3 * glow)); g.addColorStop(1, sv2rgba(col, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R * 2.1, 0, 6.283); ctx.fill(); ctx.restore();
+    for (const b of s.shafts) {
+      const bx = x + Math.cos(b.a) * R, by = y + Math.sin(b.a) * R * .45, breathe = .65 + .35 * Math.sin(now * 2 + b.ph), h = b.h * on * (.8 + .2 * breathe);
+      const lg = ctx.createLinearGradient(bx, by, bx, by - h); lg.addColorStop(0, sv2rgba(col, .5 * breathe * glow)); lg.addColorStop(1, sv2rgba(col, 0));
+      ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(bx - b.w / 2, by); ctx.lineTo(bx - b.w * .35, by - h); ctx.lineTo(bx + b.w * .35, by - h); ctx.lineTo(bx + b.w / 2, by); ctx.closePath(); ctx.fill();
+    }
+    for (const m of s.motes) {   // 慢慢往上飄的小光點
+      const k = (now * m.v + m.ph) % 1;
+      sv2Twinkle(ctx, x + Math.cos(m.a) * R * m.k + Math.sin(now * 1.5 + m.a) * 3, y + Math.sin(m.a) * R * m.k * .45 - k * m.h, 6, col, Math.sin(k * Math.PI) * glow);
+    }
+    ctx.restore();
+  }
 }
 
 // ---- 鎖鏈碎掉：把鎖鏈圖切成小塊，往外彈、受重力掉到地上彈一下，再淡出 ----
@@ -149,7 +272,7 @@ function enterMemory() {
   const d = memoryChoice && memoryChoice.door; if (!d) return;
   closeMemoryChoice(true);
   if (typeof saveGame === 'function') saveGame();   // 劇情播放中不存檔：進去前先存
-  if (!StoryScene.playFromGame(d.memoryScene, () => systemNotice('……回到了現實'))) flash('這段回憶打不開', d.x, d.top, '#ff8f8f', 1.6);
+  if (!StoryScene.playFromGame(d.memoryScene, () => { rememberMemorySeen(d.memoryScene); systemNotice('……回到了現實。這段回憶之後可以在 T-Pad 的「回憶」重看'); })) flash('這段回憶打不開', d.x, d.top, '#ff8f8f', 1.6);
 }
 function memoryChoiceAction(name) { if (name === 'enter') enterMemory(); else closeMemoryChoice(); }
 // 視窗開著時：擋住遊戲的按鍵和滑鼠，只處理視窗自己的按鈕

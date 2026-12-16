@@ -1,10 +1,17 @@
 /* 遊戲畫面 UI 的版面調整：由「UI編輯器.html」匯出，整份覆蓋即可。
-   items：UI 元素代號（js/ui-layout.js 的 UI_ELEMENTS）→ { x, y：位移（px）, scale：大小（1＝原本）, opacity：透明度（1＝不透明）, hidden：是否隱藏 }
+   items：UI 元素代號（js/ui-layout.js 的 UI_ELEMENTS）→ { x, y：位移（px）, scale：大小（1＝原本）, opacity：透明度（1＝不透明）, hidden：是否隱藏, parts：細節, fx：效果（發光、放大…） }
    free：直接在畫面上點來改的其他東西（CSS 選擇器 → 一樣的欄位，加上 w 寬、h 高、font 字級…；name、scene 只給編輯器看：名字、在哪個畫面）
    texts：改過的文字（CSS 選擇器 → { 原文: { to：新文字 } }；{n}＝數字，跟著遊戲變）。只換顯示，不會動到遊戲資料
    沒寫到的元素＝維持原本的樣子。 */
 const UI_LAYOUT = {
-  "items": {},
+  "items": {
+    "mission": {
+      "scale": 1.1
+    },
+    "questCard": {
+      "opacity": 0.1
+    }
+  },
   "free": {
     "#workshop > section.workshop-card > div.workshop-main > div.workshop-body > div.ws-info.ws-ammo-info > div.bag-actions.ws-ammo-buy > button.shop-buy": {
       "name": "按鈕「加入一組 $100」",

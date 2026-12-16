@@ -81,7 +81,9 @@ function bagCanManageEquipment() {
 const bagCanChangeArmor = () => campArmorOpen || !!armorChestNearPlayer();
 const armorWhereHint = () => '請到裝備箱調整防具';
 const bagTabVisible = category => campArmorOpen ? category === 'equip' : category !== 'equip' && (category !== 'squadgear' || bagCanManageEquipment());   // 防具視窗只有「防具」分頁；背包沒有
-let bagDropQty = 1;   // 「放在地上」旁邊選的數量（換選別的物品就回到 1）
+let bagDropQty = 0;   // 「放在地上」旁邊選的數量；0＝還沒調過，用預設（換選別的東西就回到預設）
+// 現在要放幾個：沒調過＝一般物品 1 個、子彈一組（def），最多到身上有的數量
+const dropQtyNow = (count, def = 1) => Math.min(bagDropQty || def, count);
 // 能不能放在地上：重要物品不能；個別物品也可以在資料裡寫 noDrop: true（放下去的東西走過去可以撿回來，js/ground-items.js）
 const canDrop = item => !!item && !item.noDrop && item.category !== 'key';
 
@@ -246,7 +248,7 @@ function renderBulletDetail(b) {
     <div class="bag-item-heading"><h3>${b.name}</h3>
     <div class="bag-tags"><span class="bag-tag">${BAG_ICON.weapon}子彈</span>${tag ? `<span class="bag-tag">${tag}</span>` : ''}${b.free ? '<span class="bag-tag worn">不佔格子</span>' : slot >= 0 ? `<span class="bag-tag worn">彈匣第 ${slot + 1} 格</span>` : ''}</div></div>
     ${(b.def.bagDesc || b.def.desc) ? `<p class="bag-desc">${b.def.bagDesc || b.def.desc}</p>` : ''}
-    <div class="bag-actions">${btn}${b.free ? '' : '<p class="bag-note drag-hint">也可以直接拖曳到彈藥包分頁的彈匣格</p>'}</div>`;
+    <div class="bag-actions">${btn}${b.free ? '' : '<p class="bag-note drag-hint">也可以直接拖曳到彈藥包分頁的彈匣格</p>'}${b.count > 0 ? dropRowHtml(b, b.count) : ''}</div>`;
 }
 // 裝備按鈕：只有一格能放就「裝備」；可以放兩格（主／副武器、隨身物品 1／2）就各一顆。已經在那格就變「卸下」
 function gearButtons(g) {
@@ -330,7 +332,7 @@ function openArmorPanel(selection) {
 }
 // 只換選取的格子：不重畫整個背包（重畫會讓格子、溫特立繪重新建立而閃一下）
 function selectBackpackItem(id) {
-  backpackSel = id; bagDropQty = 1;
+  backpackSel = id; bagDropQty = 0;
   backpackGrid.querySelectorAll('.bag-cell[data-bag-item]').forEach(c => {
     const on = c.dataset.bagItem === id; c.classList.toggle('sel', on); c.setAttribute('aria-pressed', on);
   });
@@ -367,15 +369,16 @@ const noUseHtml = note => `<div class="bag-quick bag-use-slot"><small class="bag
   + '<button type="button" class="bag-use bag-ghost" tabindex="-1" aria-hidden="true">使用</button>';
 // 「放在地上」：左邊直接調數量（只有一個就不顯示），按按鈕就放下（撿得回來，不用再確認）
 function dropRowHtml(item, count) {
-  const q = Math.min(bagDropQty, count);
-  return `<div class="bag-drop-row">${count > 1 ? `<div class="bag-qty"><button type="button" data-drop-qty="-1" aria-label="少一個" ${q <= 1 ? 'disabled' : ''}>−</button><b>${q}</b><button type="button" data-drop-qty="1" aria-label="多一個" ${q >= count ? 'disabled' : ''}>＋</button></div>` : ''}<button type="button" class="bag-drop" data-bag-drop="${item.id}">放在地上</button></div>`;
+  const bullet = !!item.bullet, q = dropQtyNow(count, bullet ? item.max : 1);   // 子彈：預設放一組
+  return `<div class="bag-drop-row${bullet ? ' bullet' : ''}">${count > 1 ? `<div class="bag-qty"><button type="button" data-drop-qty="-1" aria-label="少一個" ${q <= 1 ? 'disabled' : ''}>−</button><b>${q}</b><button type="button" data-drop-qty="1" aria-label="多一個" ${q >= count ? 'disabled' : ''}>＋</button></div>` : ''}<button type="button" class="bag-drop" data-bag-drop="${item.id}">放在地上</button></div>`;
 }
 function dropFromBackpack(id) {
-  const item = itemById(id), count = supplyInventory.get(id) || 0, n = Math.min(bagDropQty, count);
-  if (!canDrop(item) || n <= 0) { sfx('error'); return; }
+  const bl = bulletEntryById(id), item = bl || itemById(id), count = bl ? bl.count : supplyInventory.get(id) || 0, n = dropQtyNow(count, bl ? bl.max : 1);
+  if (!(bl || canDrop(item)) || n <= 0) { sfx('error'); return; }
+  if (bl && practice.active) { sfx('error'); systemNotice('訓練中不能把子彈放在地上', true); return; }   // 訓練時子彈會自動補滿，放下去再撿會變多
   if (!dropItemOnGround(id, n)) return;   // 放在溫特腳邊（js/ground-items.js）
-  bagDropQty = 1;
-  sfx('place'); systemNotice(`已把 ${item.name} ×${n} 放在地上`);
+  bagDropQty = 0;
+  sfx('place'); systemNotice(`已把 ${item.name} ×${n}${bl ? ' 發' : ''} 放在地上`);
   updateHUD(); renderBackpack(); if (typeof supplyShopOpen !== 'undefined' && supplyShopOpen) renderSupplyShop();
   (backpackDetail.querySelector('.bag-drop') || backpackGrid.querySelector('.bag-cell.sel') || document.getElementById('backpackClose')).focus();
 }
@@ -405,7 +408,7 @@ function openBackpack(options = {}) {
   (backpackGrid.querySelector('.bag-cell.sel') || document.getElementById('backpackClose')).focus();
 }
 function closeBackpack(silent = false) {
-  if (!backpackOpen) return; backpackOpen = false; bagDropQty = 1; backpackEl.classList.add('hidden'); if (!silent) sfx('switch');
+  if (!backpackOpen) return; backpackOpen = false; bagDropQty = 0; backpackEl.classList.add('hidden'); if (!silent) sfx('switch');
   backpackEl.querySelector('.armor-scrap-confirm')?.remove();   // 防具箱的分解確認視窗：跟著背包一起關
   if (campArmorOpen) { campArmorOpen = false; backpackTab = 'consumable'; backpackSel = null; }
   // 防具視窗關掉：下次按 B 是一般背包
@@ -416,7 +419,7 @@ document.getElementById('backpackClose').addEventListener('click', () => closeBa
 backpackEl.addEventListener('click', e => {
   if (e.target === backpackEl) { closeBackpack(); return; }
   const tab = e.target.closest('[data-bag-tab]');
-  if (tab) { if (!bagTabVisible(tab.dataset.bagTab)) return; backpackTab = tab.dataset.bagTab; backpackSel = null; bagDropQty = 1; renderBackpack(); sfx('switch'); return; }
+  if (tab) { if (!bagTabVisible(tab.dataset.bagTab)) return; backpackTab = tab.dataset.bagTab; backpackSel = null; bagDropQty = 0; renderBackpack(); sfx('switch'); return; }
   const scrap = e.target.closest('[data-armor-scrap]');
   if (scrap) { armorScrapClick(scrap.dataset.armorScrap); return; }   // 防具箱的「分解」（上面 armorScrapClick）
   if (handleSquadArmorClick(e)) return;   // 防具視窗：選人、隊員的格子、穿上／卸下
@@ -425,8 +428,8 @@ backpackEl.addEventListener('click', e => {
   if (e.target.closest('[data-bag-drop]')) { dropFromBackpack(e.target.closest('[data-bag-drop]').dataset.bagDrop); return; }
   const qtyBtn = e.target.closest('[data-drop-qty]');
   if (qtyBtn) {
-    const max = supplyInventory.get(backpackSel) || 1, v = qtyBtn.dataset.dropQty;
-    bagDropQty = Math.max(1, Math.min(max, bagDropQty + Number(v)));
+    const bl = bulletEntryById(backpackSel), max = (bl ? bl.count : supplyInventory.get(backpackSel)) || 1, v = qtyBtn.dataset.dropQty;
+    bagDropQty = Math.max(1, Math.min(max, dropQtyNow(max, bl ? bl.max : 1) + Number(v)));
     renderBackpackDetail(); sfx('blip');
     (backpackDetail.querySelector(`[data-drop-qty="${v}"]:not(:disabled)`) || backpackDetail.querySelector('.bag-drop')).focus();
     return;
@@ -516,7 +519,7 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (!backpackOpen) return;
-  if ((k === 'delete' || k === 'backspace') && backpackSel && itemById(backpackSel)) { e.preventDefault(); dropFromBackpack(backpackSel); return; }   // Delete：照目前選的數量放在地上
+  if ((k === 'delete' || k === 'backspace') && backpackSel && (itemById(backpackSel) || bulletEntryById(backpackSel))) { e.preventDefault(); dropFromBackpack(backpackSel); return; }   // Delete：照目前選的數量放在地上
   // 方向鍵在格子之間移動；Enter 使用
   const items = ownedItems(), i = items.findIndex(item => item.id === backpackSel);
   const cols = getComputedStyle(backpackGrid).gridTemplateColumns.split(' ').length || 6;

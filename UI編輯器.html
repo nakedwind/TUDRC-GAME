@@ -35,6 +35,10 @@
   .num button { visibility:hidden; padding:0 1px; border:0; background:none; color:#8be0c2; font-size:14px } .num.set button { visibility:visible }
   .num .spin { display:grid; align-self:stretch; border-left:1px solid #3a4d60 } .num .spin button { visibility:visible; width:22px; padding:0; border-radius:0; color:#b9cad9; font-size:9px; line-height:1; user-select:none } .num .spin button:hover { background:#345169; color:#fff } .num .spin button:active { background:#1d6a70 }
   .num.text { grid-template-columns:1fr auto; margin-bottom:6px } .num textarea { display:block; width:100%; border:0; outline:0; resize:none; overflow:hidden; background:none; color:#edf5ff; font:15px/1.5 system-ui,'Microsoft JhengHei',sans-serif; padding:6px 0 }
+  .mt-row { display:grid; gap:4px; margin-bottom:8px; font-size:12px; color:#b9cad9 }
+  .mt-row select, .mt-row input, .mt-row textarea { width:100%; min-width:0; background:#101923; border:1px solid #536b80; border-radius:7px; color:#edf5ff; font:inherit; font-size:13px; line-height:1.6; padding:5px 7px; resize:vertical }
+  .mt-note { margin:0 0 8px; font-size:11px; line-height:1.7; color:#9eb2c4 } .mt-box button { width:100%; font-size:12px }
+  .fx { display:grid; grid-template-columns:minmax(0,1fr) 112px; gap:8px; align-items:center; margin-bottom:6px; font-size:12px; line-height:1.4; color:#b9cad9 } .fx input[type=color] { height:30px; padding:2px 0; cursor:pointer }
   .align { display:grid; grid-template-columns:repeat(3,1fr); gap:6px } .align button { padding:6px 2px; font-size:13px } .align svg { display:block; width:20px; height:20px; margin:0 auto 2px }
   .seg { display:grid; grid-template-columns:1fr 1fr; gap:6px } .seg button { font-size:13px; padding:6px 4px }
   .scopes { display:grid; gap:5px } .scopes button { font-size:13px; padding:6px 8px }
@@ -55,7 +59,7 @@
     <span class="sp"></span>
     <button type="button" id="undo" title="復原（Ctrl+Z）">↶ 復原</button>
     <button type="button" id="redo" title="重做（Ctrl+Y）">↷ 重做</button>
-    <button type="button" class="primary" id="saveBtn" title="寫進 data/ui-layout.js（Ctrl+S）。按住 Shift 點可以重新選遊戲資料夾">💾 存到專案</button>
+    <button type="button" class="primary" id="saveBtn" title="寫進 data/ui-layout.js，「目前任務」的字寫進 data/mission-hud.js（Ctrl+S）。按住 Shift 點可以重新選遊戲資料夾">💾 存到專案</button>
   </div>
   <div class="main">
     <section class="stage" id="stage"><iframe id="game" src="塔防原型.html?uiedit=1" title="遊戲畫面"></iframe><div id="loading">遊戲畫面載入中…</div></section>
@@ -67,7 +71,7 @@
         <h3>預覽的視窗大小</h3>
         <select id="viewSize" class="full" style="margin-top:0"><option value="1300x900">1300 × 900（預設）</option><option value="1366x768">1366 × 768（筆電）</option><option value="1920x1080">1920 × 1080（全螢幕）</option></select>
         <h3>全部 UI 清單（找不到、點不到時從這裡選）</h3><div class="list" id="all"></div>
-        <button type="button" class="full" id="downloadBtn">⬇ 下載 ui-layout.js</button>
+        <button type="button" class="full" id="downloadBtn">⬇ 下載設定檔</button>
         <button type="button" class="full danger" id="resetAll">全部恢復原本的樣子</button>
       </details>
     </section>
@@ -75,10 +79,12 @@
   <div id="status" role="status"></div>
   <script src="data/asset-moves.js"></script><script src="js/asset-moves.js"></script>   <!-- 素材搬家：瀏覽器暫存裡的舊路徑換成新路徑（必須最先載入） -->
   <script>document.write('<script src="data/ui-layout.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 每次都讀最新的版面設定 -->
+  <script>document.write('<script src="data/mission-hud.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 左上角「目前任務」的文字 -->
   <script src="js/draft-sync.js"></script>
   <script src="js/ui-layout.js"></script>
   <script src="js/ui-feedback.js"></script>
   <script src="js/project-save.js"></script>
+  <script src="js/mission-text-editor.js"></script>   <!-- 右邊的「文字」：目前任務每個階段寫什麼 -->
   <script src="js/ui-editor.js"></script>
   <script src="js/editor-nav.js"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
 </body>

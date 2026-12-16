@@ -14,14 +14,13 @@ function rcWhy(text, x, y) {   // x、y：世界座標；沒給就用溫特頭�
   if (x == null) return;
   sfx('error'); flash('不能召喚：' + text, x, y - 10, '#ffb27a', 1.4);
 }
-// 點到的格子為什麼算牆（給 rcWhy 用）
-function rcWallReason(c, r) {
+// 點到的格子為什麼算牆（給 rcWhy 用）。這裡的字玩家看得到：不要寫編輯器的用語（紅格、橘框、碰撞框…）
+function rcWallReason(c, r, floor = 1) {   // floor：點的地方算幾樓
   const k = c + ',' + r;
+  if (floor === 2) return '這裡是牆';
   if (typeof trackCells !== 'undefined' && trackCells.has(k)) return '捷運軌道';
-  if (typeof floor1Auto !== 'undefined' && floor1Auto.has(k)) return '2 樓下面（1 樓是牆）';
-  if (tileBoxCoversCellFast(c, r)) return '物件的碰撞框（地圖編輯器的橘框）';
-  if (mapWalls.has(k)) return '牆（地圖編輯器的紅格）';
-  return '牆';
+  if (tileBoxCoversCellFast(c, r)) return '有東西擋著';
+  return '這裡是牆';
 }
 function rcBlockerName(o) {
   if (!o) return '障礙物';

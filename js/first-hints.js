@@ -29,7 +29,7 @@ const FIRST_HINT_STYLE = {
   merge: 60,           // 同一種東西靠得很近（例如並排的 3 個衣櫃）：左右幾像素內合成一個提示，不要擠成一排
   persistent: false,    // true＝所有地方的提示都常駐；false＝只有下面兩種常駐，其他用過一次就不再飄
   alwaysMaps: ['2F應變中心'],   // 這些地圖（地圖名稱）的提示一直都在
-  alwaysIds: ['meal'],          // 這些提示不管在哪都一直在（meal＝餐廳的拿餐盤）
+  alwaysIds: ['meal', 'partyFridge'],   // 這些提示不管在哪都一直在（meal＝餐廳的拿餐盤、partyFridge＝慶功宴的冰箱）
   campMaps: ['map_mvtnqrs7'],   // 戰鬥地圖裡，營地的帳篷、物資箱、彈藥箱、防具箱也飄提示的地圖（地圖 id 或名稱；map_mvtnqrs7＝02. Y25區-地下街，新手區的下一張）
   campIds: ['tent', 'supply', 'refill', 'armor'],   // 上面那些地圖要飄的是哪幾項（FIRST_HINTS 的名字）
   gap: 2,               // 泡泡下面小三角形的尖端離物件（看得到的部分）頂端幾像素
@@ -73,6 +73,8 @@ const FIRST_HINTS = {
   meal: { label: '拿餐盤吃飯', spots: () => typeof mealMapReady === 'function' && mealMapReady()   // 餐廳：從餐盤架開始
     ? MAP.stamps.filter(s => MEAL.trayTiles.includes(s.id) && mapTileById(s.id)).map(s => { const r = mealStampRect(s);
       return rectHintSpot({ x: r.x, top: r.top, x0: r.x0, x1: r.x0 + r.w, y0: r.y0, y1: r.bottom, stamp: s }); }) : [] },
+  partyFridge: { label: '食材', merge: 90, spots: () => party.stage === 'play'   // 慶功宴進行中：冰箱上面飄「食材」，每場都飄（js/party.js）；並排的兩台合成一個
+    ? (party.stations.fridge || []).map(r => rectHintSpot({ x: r.x, top: r.y0, x0: r.x0, x1: r.x0 + r.w, y0: r.y0, y1: r.bottom, stamp: r.s })) : [] },
   hospital: { label: '病床', spots: () => {   // 醫院：只在第一張沒人躺的病床上飄一個（5 張都飄太擠）
     if (typeof onHospitalMap !== 'function' || !onHospitalMap() || typeof mapSeats !== 'function') return [];
     const s = mapSeats().find(b => b.bed && !(typeof seatTaken === 'function' && seatTaken(b, G.player)));

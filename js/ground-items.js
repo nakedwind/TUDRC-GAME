@@ -6,6 +6,7 @@
 //    嚮導都帶滿了就不撿。其他東西球球不碰，怪物也不會撿。
 //  ・嚮導：身上急救包、杏仁水沒帶滿時，地上的只要在玩家畫面內就會走去撿；在黑暗中的一律不撿。正在補血、疏導時不會走開去撿，忙完才去（guideGroundStep）。
 // ============================================================
+// ・子彈也能放：id 寫成 'bullet:子彈 id'（跟背包一樣），數量算發數；撿起來放回彈藥包，放不下的留在地上。
 const GROUND_ITEMS = { size: 26, sortDy: 10, guideReach: 30, throwReach: 120, kitItems: ['firstaid', 'almond-water'] };   // size：地上畫多大；throwReach：從快捷欄拖到地圖上，最遠丟多遠（px）
 
 // 背包「放在地上」呼叫：從背包拿掉 qty 個，放在溫特面前一點點的地上（同一個位置已經有同樣的東西就疊在一起）
@@ -20,14 +21,19 @@ function groundDropSpot(aim) {   // 拖到 aim 會落在哪裡；有障礙物＝
   const x = p.x + dx * k, y = p.y + dy * k;
   return groundBlocked(x, y) ? null : { x, y };
 }
+// 地上的東西是哪一種子彈（不是子彈＝null）
+const groundBulletOf = id => String(id).startsWith(BULLET_PREFIX) ? String(id).slice(BULLET_PREFIX.length) : null;
+// 地上的東西的資料（名稱、圖）：一般物品或子彈
+const groundItemDef = id => { const b = groundBulletOf(id); return (b ? BULLETS[b] : itemById(id)) || null; };
 function dropItemOnGround(id, qty = 1, aim = null) {
-  const p = G && G.player, count = supplyInventory.get(id) || 0, n = Math.min(qty, count);
+  const bullet = groundBulletOf(id), p = G && G.player, count = bullet ? (bulletOwned(bullet) ? bulletCount(bullet) : 0) : supplyInventory.get(id) || 0, n = Math.min(qty, count);
   if (!p || n <= 0) return 0;
   const off = { left: [-16, 4], right: [16, 4], back: [0, -10], front: [0, 12] }[p.dir] || [0, 12];
   let x = p.x + off[0], y = p.y + off[1];
   if (aim) { const spot = groundDropSpot(aim); if (!spot) return 0; ({ x, y } = spot); }
   else if (groundBlocked(x, y)) { x = p.x; y = p.y + 4; }   // 背包的「放在地上」：面前是牆就放在腳下
-  if (n >= count) supplyInventory.delete(id); else supplyInventory.set(id, count - n);
+  if (bullet) { bulletState().n[bullet] = count - n; magSyncEmpty(false); bulletSave(); }   // 先安靜整理彈匣：全部放下時才不會跳「打完了」；撿回來會自動裝回
+  else if (n >= count) supplyInventory.delete(id); else supplyInventory.set(id, count - n);
   G.groundItems = G.groundItems || [];
   const floor = hasFloors ? placeFloorAt(x, y, p) : 1, pile = G.groundItems.find(g => g.id === id && (g.floor || 1) === floor && Math.hypot(g.x - x, g.y - y) < 10);   // floor：放在幾樓（同一層的才疊成一堆）
   const at = performance.now() / 1000;   // 什麼時候放的：從上面掉下來的動畫（drawGroundItem）
@@ -45,13 +51,13 @@ function removeGroundItem(g, n) {
 // js/storage-lockers.js 的拾取共用：溫特撿起來（拿得下幾個拿幾個）
 function pickupGroundItem(g) {
   if (!g || !(G.groundItems || []).includes(g)) return false;
-  const got = supplyGain(g.id, g.qty); if (!got) return false;   // 拿不下：留在地上（supplyGain 會跳提示）
+  const bullet = groundBulletOf(g.id), got = bullet ? addBullets(bullet, g.qty) : supplyGain(g.id, g.qty); if (!got) return false;   // 拿不下：留在地上（addBullets、supplyGain 會跳提示）
   removeGroundItem(g, got);
-  sfx('itemPickup'); if (typeof showItemPickupNotice === 'function') showItemPickupNotice(g.id, got);
+  sfx('itemPickup'); if (typeof showItemPickupNotice === 'function') showItemPickupNotice(bullet ? BULLETS[bullet] : g.id, got, !bullet);   // 子彈是自己放的，撿回來不算進結算的「本次取得」
   updateHUD(); if (typeof backpackOpen !== 'undefined' && backpackOpen) renderBackpack();
   return true;
 }
-const groundItemName = g => (itemById(g.id) || {}).name || '物品';
+const groundItemName = g => (groundItemDef(g.id) || {}).name || '物品';
 
 // ---- 球球叼給嚮導：這個東西現在給誰（身上帶最少的那位；一樣少就給最近的）。沒人需要＝null ----
 function groundItemGuide(id, from) {
@@ -113,7 +119,7 @@ function guideTakeGround(t, g) {
 // ---- 繪製：render.js 把每一個放進 sortables 依 y 排序（GROUND_ITEMS.sortDy），跟營地、物件的前後關係才對 ----
 const groundItemImgs = {};
 function groundItemImg(id) {
-  if (!groundItemImgs[id]) { const it = itemById(id), img = new Image(); if (it && it.image) img.src = it.image; groundItemImgs[id] = img; }
+  if (!groundItemImgs[id]) { const it = groundItemDef(id), img = new Image(); if (it && it.image) img.src = it.image; groundItemImgs[id] = img; }
   const img = groundItemImgs[id]; return img.complete && img.naturalWidth ? img : null;
 }
 function drawGroundItem(ctx, g) {

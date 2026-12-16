@@ -142,7 +142,7 @@ const LOCKER_FOOD = { chance: .3, items: ['grilled-banana', 'grilled-milkfish-be
 // baseAdd／baseMax：營地 HP 已經滿了還用工具箱＝「加固」，HP 上限和 HP 一起 +baseAdd，最多加到 baseMax（js/equipment.js 的 toolboxReinforcable）
 // overflow：營地只扣了一點點血時，修理用不完的量有幾成會變成加固（HP 上限和 HP 一起加，一次最多 baseAdd、總共最多到 baseMax）
 //   例：營地 2000 HP、一次修 600，只扣了 100 → 補滿 100，剩下 500 × 0.5 ＝ 上限再 +250
-const TOOLBOX = { repair: .3, radius: 1.5, time: 1.5, baseAdd: 300, baseMax: 5000, overflow: .5 };
+const TOOLBOX = { repair: .3, radius: 1.5, time: 1.5, baseAdd: 450, baseMax: 5000, overflow: .5 };
 // 腎上腺素（道具；快捷欄或背包使用）：speed 跑速加成、dur 持續秒數、side 藥效退了變慢幾秒、slow 變慢多少
 const ADRENALINE = { speed: .45, dur: 8, side: 2, slow: .3 };
 // 眼藥水（道具）：dur 秒內黑幕的濃度改成 darkness（原本 data/balance.js 的 LIGHT.darkness＝1 全黑）；只改看起來多黑，照不照得到光（微笑者咬不咬）不變
