@@ -2,6 +2,7 @@
    ・溫特、隊員（G.towers）、基地 NPC（G.npcs）躺在床上（sitting.bed）時，頭上冒出幾個 Z：由小變大、往右上飄、邊飄邊淡出，循環播放
    ・球球睡在自己的床上（js/ball-poses.js 的 ballSleeping）也一樣
    ・起床／離開床（sitting 清掉）就不畫了；被麻醉彈打睡的（sleepT）由 js/special-guns.js 的 drawSleepMarks 畫，這裡跳過
+   ・住院中、躺在病床上的隊員：名字上面多一個「還要多久出院」的倒數（例如 9:58；drawHospitalTimer，時間由 js/vitals.js 的 hospitalSecondsLeft 算）
    ・系統設定「減少動態效果」（prefers-reduced-motion）時：只畫一組不動的 Z
    ・render.js 在最上層（黑幕、屋簷之上）呼叫 drawBedZzz，不會被床或其他物件蓋住
 */
@@ -45,6 +46,19 @@ function drawZzzAt(ctx, x, y, now, dir = 1) {   // dir：往右（1）或往左�
     ctx.strokeText('Z', px, py); ctx.fillText('Z', px, py);
   }
 }
+// 住院倒數：名字上面一個灰色小圓角框，裡面寫剩幾分幾秒；正在說話時讓給對話泡泡
+function drawHospitalTimer(ctx, t) {
+  if (t.say && t.say.text) return;
+  const sec = Math.ceil(hospitalSecondsLeft(t)), text = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+  const x = Math.round(t.x), y = Math.round(t.headTopY) - 9;   // 框的中心：名字上面
+  ctx.save(); ctx.globalAlpha = 1;
+  ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const w = Math.ceil(ctx.measureText(text).width) + 12;
+  ctx.fillStyle = 'rgba(58,62,68,.9)'; roundRect(x - w / 2, y - 8, w, 16, 8); ctx.fill();
+  ctx.lineWidth = 1; ctx.strokeStyle = '#9aa0a8'; ctx.stroke();
+  ctx.fillStyle = '#f0f1f3'; ctx.fillText(text, x, y + .5);
+  ctx.restore();
+}
 function drawBedZzz(ctx) {
   const now = performance.now() / 1000;
   ctx.save();
@@ -55,5 +69,6 @@ function drawBedZzz(ctx) {
     if (lying(a)) { const h = bedHeadPoint(a); drawZzzAt(ctx, h.x, h.y, now); }
     else if (a && a.id === 'ball' && typeof ballSleeping === 'function' && ballSleeping(a)) { const h = ballHeadPoint(a); drawZzzAt(ctx, h.x, h.y, now, h.dir); }
   }
+  if (MAP_SAFE) for (const t of G.towers || []) if (inBed(t) && isHospitalized(t.type) && t.hp < t.maxhp) drawHospitalTimer(ctx, t);
   ctx.restore();
 }

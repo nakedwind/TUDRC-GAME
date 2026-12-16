@@ -51,6 +51,8 @@ function hospitalMinutesLeft(id) {
   const m = vitals.mates[id]; if (!m || !m.hospital) return 0;
   return Math.max(1, Math.ceil((vitalsMax(id) - m.hp) / (hospitalRate(id, hasBedSlot(id)) * 60)));
 }
+// 躺在病床上的隊員還要幾秒回滿出院（頭上的倒數用，js/bed-zzz.js）：跟 updateVitals 實際回血用同一個速度算
+const hospitalSecondsLeft = t => Math.max(0, (t.maxhp - t.hp) / hospitalRate(t.type, true, t.maxhp));
 let vitalsHospitalNotice = false;
 // 從戰鬥地圖回來：跳出通知，列出誰在住院（借用「獲得新物品」的說明視窗，js/item-intro.js）
 function showHospitalNotice() {

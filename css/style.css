@@ -1748,7 +1748,6 @@ body:has(#overlay.title-screen:not(.hidden)) #buildToolbar, body:has(#overlay.bo
 #dialogueGift { padding:6px 11px; border:1px solid rgba(255,156,207,.45); border-radius:8px; background:rgba(120,40,80,.35); color:#ffe1f0; cursor:pointer; font-size: 14px; }
 #dialogueGift:hover:not(:disabled) { border-color:#ff9ccf; background:rgba(150,50,100,.5); }
 #dialogueGift:disabled { border-color:rgba(255,255,255,.1); background:transparent; color:#7d8996; cursor:default; }
-#dialogueGift span { margin-left:4px; color:#ff9ccf; font-size: 12px; }
 #giftPicker { position:absolute; z-index:32; left:50%; bottom:24px; transform:translateX(-50%); width:min(760px,calc(100% - 48px)); min-height:116px; display:flex; flex-direction:column; overflow:hidden; border:1px solid rgba(255,156,207,.45); border-radius:14px; background:linear-gradient(180deg,rgba(32,22,36,.9),rgba(14,12,20,.92)); box-shadow:0 16px 40px rgba(0,0,0,.55); backdrop-filter:blur(8px); animation:gift-in .18s cubic-bezier(.2,.9,.3,1.15) both; }
 @keyframes gift-in { from { opacity:0; transform:translate(-50%,8px); } }
 .gift-head { display:flex; align-items:center; gap:10px; padding:10px 12px 8px 16px; border-bottom:1px solid rgba(255,156,207,.15); }
