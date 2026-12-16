@@ -73,7 +73,9 @@ const inviteFinished = a => { const g = mealGuestOf(inviteId(a)); return inviteC
 // （js/dialogue.js 的 canTalk 也問這裡：沒有台詞、但可以邀請吃飯的人，靠近一樣能按空白鍵打開對話框）
 const mealInviteOffered = a => !!(a && MAP_SAFE && (mealGuest(a) || canMealInvite(a) || inviteFinished(a)));
 // 打開對話框時（js/dialogue.js 的 openDialogue 呼叫）：設定「一起去吃飯」按鈕的字、要不要顯示
+let mealInviteTick = 0;   // 冷卻倒數的計時器（每秒更新按鈕上的時間）
 function onDialogueOpenedMealInvite(a) {
+  clearTimeout(mealInviteTick);
   const b = document.getElementById('dialogueMealInvite'); if (!b) return;
   const show = mealInviteOffered(a);
   b.classList.toggle('hidden', !show); b.style.opacity = '';
@@ -81,7 +83,11 @@ function onDialogueOpenedMealInvite(a) {
   const joined = mealGuest(a) && !inviteFinished(a), left = joined ? 0 : inviteCdLeft(inviteId(a));
   const icon = '<i class="dlg-ic dlg-ic-meal"></i>';   // 一碗飯＋筷子的圖示（images/ui/dialogue/meal.svg）
   if (joined) b.innerHTML = icon + '不吃了（取消邀請）';
-  else if (left) { b.innerHTML = icon + '剛吃飽（' + Math.ceil(left / 60000) + ' 分鐘後）'; b.style.opacity = '.55'; }   // 冷卻中：按了只會跳提示
+  else if (left) {   // 冷卻中：圖示後面只放倒數時間（例如 9:58），按了會跳提示說明；時間到自動變回「邀請吃飯」
+    const sec = Math.ceil(left / 1000);
+    b.innerHTML = icon + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); b.style.opacity = '.55';
+    mealInviteTick = setTimeout(() => { if (dialogueState && dialogueState.actor === a) onDialogueOpenedMealInvite(a); }, left % 1000 + 20);   // 對話框關掉就停
+  }
   else b.innerHTML = icon + '邀請吃飯';   // 邀滿了照樣顯示，按了會跳「最多只能邀 4 人一起吃」
 }
 // 按下對話框的「一起去吃飯」：關掉對話框，邀請（或取消邀請）這個人
