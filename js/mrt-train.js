@@ -33,7 +33,7 @@
    （數值在物件編輯器的「🚇 捷運列車」調，存在 data/mrt-train.js；下面 MRT_TRAIN 是沒有設定檔時的預設）
 */
 const MRT_TRAIN = {
-  cars: { tile_mrt_train_car_head: 'head', tile_mrt_train_car_middle: 'middle', tile_mrt_train_car_head_red: 'head', tile_mrt_train_car_middle_red: 'middle' },
+  cars: { tile_mrt_train_car_head: 'head', tile_mrt_train_car_middle: 'middle', tile_mrt_train_car_head_red: 'head', tile_mrt_train_car_middle_red: 'middle', tile_mrt_train_car_head_purple: 'head', tile_mrt_train_car_middle_purple: 'middle' },
   // 別種顏色的列車（車頭圖章的 id → 這班車用的中段車廂、車門圖、搭上車開去哪張地圖）。設定在 data/mrt-train.js 的 variants
   //   dest：搭這班車一律開到這張地圖（不照 stations 隨機）；別站的車開進這站時不會挑這班車
   variants: {},

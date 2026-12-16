@@ -405,6 +405,7 @@ function loadTiles() {
   const secretWallAdded = mergeDefaultAssetPack(t => t.id === 'tile_bg_backroom_wall02_secret', 'tudrc_secret_wall_v1');   // 後室牆面（可炸開・隱藏區）
   const mrtHighwallX6Added = mergeDefaultAssetPack('tile_mrt_room_highwallx6', 'tudrc_mrt_highwall_x6_v1');   // 捷運高牆X6：完整／裂縫／破洞／全破＋可炸開、隱藏區版本（js/breakable-walls.js）
   const mrtWallX3Added = mergeDefaultAssetPack('tile_mrt_room_wallx3', 'tudrc_mrt_wall_x3_v1');   // 捷運灰牆X3：完整／裂縫／破洞＋可炸開、隱藏區版本（js/breakable-walls.js）
+  const mrtPurpleTrainAdded = mergeDefaultAssetPack('tile_mrt_train_car_', 'tudrc_mrt_purple_train_v1');   // 紫黑色列車（車頭、中段）：已經開過編輯器的人也補進素材清單
   const backgroundExtrasAdded = mergeDefaultAssetPack('tile_bg_extra_', 'tudrc_asset_background_extras_20261018');
   const researchLabAdded = mergeDefaultAssetPack('tile_research_lab_', STORAGE_RESEARCH_LAB_PACK);
   const backroomDamageAdded = mergeDefaultAssetPack(t => BACKROOM_DAMAGE_EXTRA_IDS.has(t.id), STORAGE_BACKROOM_DAMAGE_EXTRA);
@@ -434,7 +435,7 @@ function loadTiles() {
   const sizeFixed = mergeDefaultAssetPack(t => t.id === 'tile_station_hall_pillar' || t.id === 'tile_eoc_pillar', STORAGE_TILE_SIZE_FIX);
   const eocPosterAdded = mergeDefaultAssetPack(t => t.id === 'tile_eoc_distance_poster', STORAGE_EOC_POSTER);
   const eocWallAdded = mergeDefaultAssetPack(t => t.id === 'tile_eoc_security_door' || t.id === 'tile_eoc_fire_hydrant', STORAGE_EOC_WALL_ITEMS);
-  if (poolBaseAdded || supplyBoxAdded || backgroundExtrasAdded || ironGateAdded || interactiveAdded || decorAdded || obstaclesAdded || newAssetsAdded || stationHallAdded || eocAdded || bgExtraAdded || damageAssetsRemoved || damagedAdded || sizeFixed || eocPosterAdded || eocWallAdded || fieldAdded || fieldBaseAdded || scenePropsAdded || counselingRoomAdded || restaurantAdded || hospitalAdded || containmentAdded || mrtAdded || cvsAdded || streetAdded || drinkShopAdded || ammoCrateOpenAdded || oreTilesAdded || rockTilesAdded || poolcoreAdded || hqAdded || breakableWallAdded || secretWallAdded || mrtWallX3Added || mrtHighwallX6Added || backroomCounterAdded || researchLabAdded || backroomDamageAdded || backroomEdgeAdded || backroomWallHalfHoleAdded || backroomDoorWoodAdded || backroomCorePillarsAdded || restaurantChairsFixed || propsFurnitureAdded || eocHydrantsAdded || counselingTissueFixed || noEntryAdded || oilTankAdded || graffitiPensAdded || doorKeyAdded || trainingRoomAdded || floorSignsAdded || ballBedAdded) saveTiles();
+  if (poolBaseAdded || supplyBoxAdded || backgroundExtrasAdded || ironGateAdded || interactiveAdded || decorAdded || obstaclesAdded || newAssetsAdded || stationHallAdded || eocAdded || bgExtraAdded || damageAssetsRemoved || damagedAdded || sizeFixed || eocPosterAdded || eocWallAdded || fieldAdded || fieldBaseAdded || scenePropsAdded || counselingRoomAdded || restaurantAdded || hospitalAdded || containmentAdded || mrtAdded || cvsAdded || streetAdded || drinkShopAdded || ammoCrateOpenAdded || oreTilesAdded || rockTilesAdded || poolcoreAdded || hqAdded || breakableWallAdded || secretWallAdded || mrtWallX3Added || mrtPurpleTrainAdded || mrtHighwallX6Added || backroomCounterAdded || researchLabAdded || backroomDamageAdded || backroomEdgeAdded || backroomWallHalfHoleAdded || backroomDoorWoodAdded || backroomCorePillarsAdded || restaurantChairsFixed || propsFurnitureAdded || eocHydrantsAdded || counselingTissueFixed || noEntryAdded || oilTankAdded || graffitiPensAdded || doorKeyAdded || trainingRoomAdded || floorSignsAdded || ballBedAdded) saveTiles();
 
   // 一次性遷移：圖片已搬到 images/ 資料夾，把瀏覽器暫存裡的舊路徑自動更新
   let migrated = false;
@@ -3609,8 +3610,8 @@ function refreshStillControl() {
 // ---- 捷運車廂：停靠時兩側車門都開（stamp.bothDoors），沒勾＝只開靠月台那側（js/mrt-train.js）----
 // 同一排的車廂算同一班車，其中一節勾了整班都兩側開；可以一次選好幾節一起切換
 // 車頭 → 後面自動接的中段車廂（紅色車頭接紅色車廂）
-const MRT_HEAD_MIDDLE = { tile_mrt_train_car_head: 'tile_mrt_train_car_middle', tile_mrt_train_car_head_red: 'tile_mrt_train_car_middle_red' };
-const MRT_TRAIN_CAR_IDS = new Set(['tile_mrt_train_car_head', 'tile_mrt_train_car_middle', 'tile_mrt_train_car_head_red', 'tile_mrt_train_car_middle_red']);   // _red：O666 的紅色列車
+const MRT_HEAD_MIDDLE = { tile_mrt_train_car_head: 'tile_mrt_train_car_middle', tile_mrt_train_car_head_red: 'tile_mrt_train_car_middle_red', tile_mrt_train_car_head_purple: 'tile_mrt_train_car_middle_purple' };
+const MRT_TRAIN_CAR_IDS = new Set(['tile_mrt_train_car_head', 'tile_mrt_train_car_middle', 'tile_mrt_train_car_head_red', 'tile_mrt_train_car_middle_red', 'tile_mrt_train_car_head_purple', 'tile_mrt_train_car_middle_purple']);   // _red：O666 的紅色列車；_purple：紫黑色列車
 function selectedMrtCars() {
   const m = curMap();
   return selections.filter(sel => sel.type === 'stamp').map(sel => m.stamps[sel.index]).filter(s => s && MRT_TRAIN_CAR_IDS.has(s.id));
