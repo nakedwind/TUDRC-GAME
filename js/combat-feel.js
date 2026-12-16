@@ -756,4 +756,5 @@ function hurtGraceBlocked(o) {
 function updateHurtGrace(dt) {   // game.js 的 update 呼叫
   if (!G) return;
   for (const o of [G.player, ...(G.towers || [])]) if (o && o.hurtGraceT > 0) o.hurtGraceT = Math.max(0, o.hurtGraceT - dt);
+  if (G.player && G.player.reviveShieldT > 0) G.player.reviveShieldT = Math.max(0, G.player.reviveShieldT - dt);   // 寶寶／簡單難度復活後的無敵（js/difficulty.js）
 }

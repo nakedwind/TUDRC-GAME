@@ -3218,6 +3218,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "vineHits": 3,
     "revives": 3,
     "reviveHp": 1,
+    "reviveInvuln": 5,
     "reviveWait": 2,
     "reviveGlow": 0.8,
     "reviveRise": 0.45
@@ -3235,6 +3236,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "vineHits": 3,
     "revives": 1,
     "reviveHp": 0.5,
+    "reviveInvuln": 5,
     "reviveWait": 2,
     "reviveGlow": 0.8,
     "reviveRise": 0.45
@@ -3252,6 +3254,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "vineHits": 3,
     "revives": 0,
     "reviveHp": 0.5,
+    "reviveInvuln": 5,
     "reviveWait": 2,
     "reviveGlow": 0.8,
     "reviveRise": 0.45
@@ -3269,6 +3272,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "vineHits": 5,
     "revives": 0,
     "reviveHp": 0.5,
+    "reviveInvuln": 5,
     "reviveWait": 2,
     "reviveGlow": 0.8,
     "reviveRise": 0.45

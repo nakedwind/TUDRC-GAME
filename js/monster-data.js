@@ -121,8 +121,9 @@ const DIFFICULTY_FIELDS = [
   { key: 'hazardDamage', name: '火燒、摔傷', desc: '溫特和隊員被火燒到（燃燒彈、油桶、油箱的火）、被丟出去或從藤蔓上摔下來扣的血（2026-12-13 加）', step: .05 },
   { key: 'dropRate', name: '怪物掉落機率', desc: '怪物死掉掉食物、物品的機率（BOSS 一定會掉的不受影響；機率最高 100%）', step: .05 },
   { key: 'vineHits', min: 1, name: '射斷藤蔓要幾發', desc: '隊員被森林的倒吊藤蔓吊住、被絲瓜藤纏住時，溫特要開槍打中幾發才救得下來（頭上的小圓點就是還要幾發）', step: 1, int: true },
-  { key: 'revives', name: '原地復活次數', desc: '每一場溫特倒下時可以原地站起來幾次（0＝不行，照原本撤退）', step: 1, int: true },
+  { key: 'revives', name: '原地復活次數', desc: '每一場溫特倒下時可以原地站起來幾次（0＝不行，照原本撤退；倒在深水裡就在最近的岸邊站起來）', step: 1, int: true },
   { key: 'reviveHp', name: '復活時的血量', desc: '原地站起來時回到最大血量的幾成（0.5＝一半）', step: .05, max: 1 },
+  { key: 'reviveInvuln', name: '復活後無敵幾秒', desc: '原地站起來之後幾秒內完全不會扣血（怪物攻擊、爆炸、火、酸液、溺水、被列車撞都不算）（2026-12-17 加）', step: .5, def: 5 },
   // 復活動畫的秒數（2026-12-16 加；畫法在 js/render.js 的 drawPlayerRevive）。def＝檔案裡沒寫時用的數字
   { key: 'reviveWait', name: '復活前躺幾秒', desc: '原地復活動畫：倒地之後躺在地上幾秒才開始發光', step: .1, def: 2 },
   { key: 'reviveGlow', min: .05, name: '復活發光幾秒', desc: '原地復活動畫：躺著全身發光、越來越亮的時間（用異質急救包救隊員也用這個秒數）', step: .05, def: .8 },
