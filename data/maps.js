@@ -20512,7 +20512,7 @@ const BATTLE_MAPS = [
     "id": "map_mvtnqrs7",
     "seekBaseChance": 20,
     "raid": {
-      "first": 20,
+      "first": 15,
       "every": 25,
       "warn": 120,
       "batches": 6,
@@ -36629,7 +36629,7 @@ const BATTLE_MAPS = [
     "id": "map_mvvdbiyx",
     "seekBaseChance": 20,
     "raid": {
-      "first": 20,
+      "first": 15,
       "every": 25,
       "warn": 120,
       "batches": 6,
@@ -59470,7 +59470,7 @@ const BATTLE_MAPS = [
     "id": "map_mvxz356e",
     "seekBaseChance": 20,
     "raid": {
-      "first": 20,
+      "first": 15,
       "every": 25,
       "warn": 120,
       "batches": 6,
@@ -110608,7 +110608,7 @@ const BATTLE_MAPS = [
     ],
     "seekBaseChance": 20,
     "raid": {
-      "first": 20,
+      "first": 15,
       "every": 25,
       "warn": 120,
       "batches": 6,
@@ -110641,7 +110641,7 @@ const BATTLE_MAPS = [
     "id": "map_mwizzi7s",
     "seekBaseChance": 20,
     "raid": {
-      "first": 20,
+      "first": 15,
       "every": 25,
       "warn": 120,
       "batches": 6,
@@ -127162,7 +127162,7 @@ const BATTLE_MAPS = [
     "id": "map_mwm655e8",
     "seekBaseChance": 20,
     "raid": {
-      "first": 20,
+      "first": 15,
       "every": 25,
       "warn": 120,
       "batches": 6,
@@ -144312,7 +144312,7 @@ const BATTLE_MAPS = [
     "id": "map_691cf40a-884b-423d-b1df-beef88b16f00",
     "seekBaseChance": 20,
     "raid": {
-      "first": 20,
+      "first": 15,
       "every": 25,
       "warn": 120,
       "batches": 6,
@@ -187782,7 +187782,7 @@ const BATTLE_MAPS = [
     ],
     "seekBaseChance": 20,
     "raid": {
-      "first": 20,
+      "first": 15,
       "every": 25,
       "warn": 120,
       "batches": 6,
