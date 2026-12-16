@@ -449,6 +449,7 @@ function mbIntroStart(e) {
   G.mothBossAway = (G.mothBossAway || []).filter(o => o !== e);   // 放回怪物清單（演出期間時間停住，打不到也不會動）
   if (!G.enemies.includes(e)) G.enemies.push(e);
   mb.intro = { phase: 'pan', t: 0, flapT: 0, shadowDir: e.x < (G.player ? G.player.x : e.x) ? 1 : -1 };
+  mb.omen = null;   // 預兆影子飛到一半就被打醒：收掉（不然影子會停在畫面上不動，2026-12-16 修）
   mbSet(e, 'intro');
   e.mbFade = 0;   // 黑影掠過的時候還看不到本體
   const ok = typeof startBossCinema === 'function' && startBossCinema({
@@ -548,7 +549,7 @@ function drawMothBossIntro(ctx) {
   for (const e of mothBosses()) {
     const it = e.mb && e.mb.intro, om = e.mb && e.mb.omen;
     if (it && it.phase === 'shadow') { const I = MOTH_BOSS.intro; drawMothShadowPass(ctx, e, Math.min(1, it.t / I.shadow), it.shadowDir, I.shadowScale, I.shadowAlpha, .45, e.mo.flapT || 0); }
-    else if (om) { const O = MOTH_BOSS.omen; drawMothShadowPass(ctx, e, Math.min(1, om.t / O.time), om.dir, O.scale, O.alpha, om.yFrac, om.t * MOTH.flapFps, om); }   // 出場前的預兆（照 om.ang 的方向飛）
+    else if (om && e.mb.state === 'hidden') { const O = MOTH_BOSS.omen; drawMothShadowPass(ctx, e, Math.min(1, om.t / O.time), om.dir, O.scale, O.alpha, om.yFrac, om.t * MOTH.flapFps, om); }   // 出場前的預兆（照 om.ang 的方向飛）
   }
 }
 // 斜著飛的影子在畫面上的位置（k：0＝剛進畫面、1＝飛出去）：沿著 om.ang 的方向直直穿過畫面，
