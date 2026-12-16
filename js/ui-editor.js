@@ -16,6 +16,8 @@ const elDef = key => UI_ELEMENTS.find(e => e.key === key);
 const itemOf = key => ({ ...UI_ITEM_DEFAULT, ...(layout.items[key] || {}) });
 const isChanged = key => { const it = itemOf(key); return it.x || it.y || it.scale !== 1 || it.opacity !== 1 || it.hidden || (it.parts && Object.keys(it.parts).length > 0) || (it.fx && Object.keys(it.fx).length > 0); };
 const measured = {};   // 遊戲畫面量到的「原本」大小：measured[元素][細節][寬／高／…]
+// 「目前任務」的文字（js/mission-text-editor.js）：改了就更新中間的預覽和左邊清單的「已調整」
+const missionText = createMissionTextEditor(() => { toGame(missionText.message(selKey)); renderList(); setStatus(missionText.changed() ? '「目前任務」的文字改過了（還沒存到專案）' : ''); });
 function setStatus(msg, err = false) { $u('status').textContent = msg; $u('status').classList.toggle('err', !!err); }
 function saveDraft() { try { localStorage.setItem(UI_DRAFT_KEY, JSON.stringify(layout)); } catch (_) {} }
 // 改了某個元素：把跟預設一樣的欄位拿掉（檔案比較乾淨），存暫存、更新預覽
@@ -44,7 +46,7 @@ function renderList() {
   for (const e of UI_ELEMENTS) {
     if (e.group !== group) { group = e.group; html += '<h3>' + group + '</h3>'; }
     const it = itemOf(e.key);
-    html += '<button type="button" data-key="' + e.key + '" class="' + (e.key === selKey ? 'on ' : '') + (it.hidden ? 'hid' : '') + '">' + e.label + (isChanged(e.key) ? '<em>已調整</em>' : '') + '</button>';
+    html += '<button type="button" data-key="' + e.key + '" class="' + (e.key === selKey ? 'on ' : '') + (it.hidden ? 'hid' : '') + '">' + e.label + (isChanged(e.key) || (missionText.for(e.key) && missionText.changed()) ? '<em>已調整</em>' : '') + '</button>';
   }
   $u('list').innerHTML = html;
 }
@@ -56,7 +58,7 @@ function renderProps(rebuild = true) {
   if (!selKey) { box.innerHTML = '<p class="empty">先在左邊清單或遊戲畫面上選一個 UI</p>'; return; }
   const it = itemOf(selKey), d = elDef(selKey);
   if (rebuild || !box.querySelector('[data-f="x"]')) {
-    box.innerHTML = '<div class="sel-name">' + d.label + '</div>' +
+    box.innerHTML = '<div class="sel-name">' + d.label + '</div>' + (missionText.for(selKey) ? missionText.html() : '') +
       '<div class="field">位置（往右／往下為正，px）<div class="two"><input type="number" data-f="x" step="1"><input type="number" data-f="y" step="1"></div></div>' +
       '<div class="field">大小（%）<div class="rangebox"><input type="range" data-f="scale" min="30" max="250" step="1"><input type="number" data-f="scaleN" min="30" max="250"></div></div>' +
       '<div class="field">透明度（%）<div class="rangebox"><input type="range" data-f="opacity" min="10" max="100" step="1"><input type="number" data-f="opacityN" min="10" max="100"></div></div>' +
@@ -79,6 +81,7 @@ function renderProps(rebuild = true) {
   set('x', it.x); set('y', it.y); set('scale', Math.round(it.scale * 100)); set('scaleN', Math.round(it.scale * 100));
   set('opacity', Math.round(it.opacity * 100)); set('opacityN', Math.round(it.opacity * 100)); set('hidden', !!it.hidden);
 }
+missionText.bind($u('props'));
 $u('props').addEventListener('input', e => {
   if (e.target.dataset.fx && selKey) {   // 效果：空白＝恢復預設
     const fx = { ...(itemOf(selKey).fx || {}) }, k = e.target.dataset.fx, f = (elDef(selKey).fx || []).find(x => x.key === k);
@@ -101,7 +104,7 @@ $u('props').addEventListener('input', e => {
 });
 $u('props').addEventListener('click', e => { if (e.target.id === 'fxPreview' && selKey) { toGame({ type: 'fxPreview', key: selKey }); return; } if (e.target.id === 'resetOne' && selKey) { delete layout.items[selKey]; saveDraft(); applyPreview(); renderList(); renderProps(); setStatus('「' + elDef(selKey).label + '」恢復原本的樣子（還沒存到專案）'); } });
 $u('resetAll').addEventListener('click', () => {
-  if (!confirm('確定把所有 UI 恢復成原本的樣子？（存到專案後才會套用到遊戲）')) return;
+  if (!confirm('確定把所有 UI 的位置、大小恢復成原本的樣子？文字不會動。（存到專案後才會套用到遊戲）')) return;
   layout = { items: {} }; saveDraft(); applyPreview(); renderList(); renderProps(); setStatus('全部恢復原本的樣子（還沒存到專案）');
 });
 function partsHtml(d) {   // 細節：每個零件一列，各自的 寬／高／文字大小／間距／圓角
@@ -121,7 +124,7 @@ function select(key) {
   selKey = key; renderList(); renderProps();
   const d = elDef(key);   // 從清單選「結算畫面」的元素：自動切到結算畫面，才看得到
   if (d && d.group === '結算畫面' && mode !== 'result') { const b = document.querySelector('[data-mode="result"]'); if (b) { b.click(); return; } }
-  toGame({ type: 'select', key });
+  toGame({ type: 'select', key }); toGame(missionText.message(key));
 }
 
 // ---- 中間：遊戲畫面（iframe）----
@@ -137,7 +140,7 @@ window.addEventListener('resize', fitFrame); fitFrame();
 // 遊戲那邊的接收程式在 js/ui-layout.js 的最下面（?uiedit=1 才會啟動）
 const toGame = m => { try { frame.contentWindow.postMessage(Object.assign({ src: 'uiedit-editor' }, m), '*'); } catch (_) {} };
 function applyPreview() { toGame({ type: 'layout', layout }); }
-function setupGame() { toGame({ type: 'setup', mode }); applyPreview(); toGame({ type: 'select', key: selKey }); }
+function setupGame() { toGame({ type: 'setup', mode }); applyPreview(); toGame({ type: 'select', key: selKey }); toGame(missionText.message(selKey)); }
 // 每秒問遊戲畫面一次「好了沒」，回答之後才切到戰鬥區（遊戲重新載入時也會再問）
 let gameReady = false;
 setInterval(() => { if (!gameReady) toGame({ type: 'ping' }); }, 700);
@@ -162,7 +165,7 @@ function nudge(key, shift) {   // 方向鍵微調（Shift＝10px）
   setItem(selKey, { x: it.x + (key === 'ArrowLeft' ? -n : key === 'ArrowRight' ? n : 0), y: it.y + (key === 'ArrowUp' ? -n : key === 'ArrowDown' ? n : 0) });
 }
 document.addEventListener('keydown', e => {
-  if (!selKey || !e.key.startsWith('Arrow') || (e.target && e.target.closest && e.target.closest('input'))) return;
+  if (!selKey || !e.key.startsWith('Arrow') || (e.target && e.target.closest && e.target.closest('input, textarea, select'))) return;
   e.preventDefault(); nudge(e.key, e.shiftKey);
 });
 
@@ -174,11 +177,14 @@ function exportText() {
     '   沒寫到的元素＝維持原本的樣子。 */\n' +
     'const UI_LAYOUT = ' + JSON.stringify({ items }, null, 2) + ';\n';
 }
-const uiSave = ProjectSave.attach({ after: [], files: [{ path: 'data/ui-layout.js', label: 'UI 版面', text: exportText }], status: (m, err) => setStatus(m, err) });
+const uiSave = ProjectSave.attach({ after: [], files: [{ path: 'data/ui-layout.js', label: 'UI 版面', text: exportText }, { path: 'data/mission-hud.js', label: '目前任務文字', text: missionText.text }],
+  status: (m, err) => setStatus(m, err), onSaved: () => { missionText.saved(); renderList(); } });
 $u('saveBtn').addEventListener('click', e => uiSave.save(e.shiftKey));
 $u('downloadBtn').addEventListener('click', () => {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([exportText()], { type: 'text/javascript' })); a.download = 'ui-layout.js'; a.click();
-  setStatus('已下載 ui-layout.js，請覆蓋到 data/ui-layout.js');
+  const down = (name, text) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/javascript' })); a.download = name; a.click(); };
+  down('ui-layout.js', exportText());
+  if (missionText.changed()) { down('mission-hud.js', missionText.text()); setStatus('已下載 ui-layout.js 和 mission-hud.js，請覆蓋到 data 資料夾'); }
+  else setStatus('已下載 ui-layout.js，請覆蓋到 data/ui-layout.js');
 });
 
 renderList(); renderProps();

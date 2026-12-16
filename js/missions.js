@@ -263,22 +263,21 @@ function briefListenMain() {
 }
 
 // ---- 左上角「目前任務」（game.js 的 updateHUD 呼叫）----
-// 應變中心（安全區域）裡左上角「目前任務」寫什麼：text＝整行字、key＝哪一種（點開的說明照 data/mission-hud.js 的 MISSION_HUD.base[key]）
+// 應變中心（安全區域）裡左上角「目前任務」寫什麼：key＝哪一種（大字和說明照 data/mission-hud.js 的 MISSION_HUD.base[key]）、vars＝文字裡 {zone}、{what} 這些代號要換成什麼
 // 戰鬥地圖回傳 null（戰鬥地圖的任務文字在 js/mission-hud.js）
 function missionHudInfo() {
   if (!MAP_SAFE) return null;
-  const say = (text, key) => ({ text: '目前任務：' + text, key });
-  const hear = what => brieferHospitalized() ? brieferName() + '住院中，聽' + standInName() + '代為報告' + what : '聽' + brieferName() + '報告' + what;
-  if (bossBountyReady()) return say(hear('獎金'), 'report');
+  const say = (key, vars = {}) => ({ key, vars });
+  const hear = what => say(brieferHospitalized() ? 'reportStandIn' : 'report', { what });
+  if (bossBountyReady()) return hear('獎金');
   const m = nextMission();
-  if (!briefPending() && !sealedBriefPending() && sideReportReady()) return say(hear('支線'), 'report');
-  if (!m && sealedBriefPending()) return say(hear('主要任務'), 'report');
-  if (!m) { const g = missionSealedHint(); return g ? say('用異質鑰匙解封捷運入口｜' + g.name, 'unseal') : say('Y 區已全部控制', 'allClear'); }   // 還有封著的入口擋住下一區：不能說全部控制
-  if (briefPending()) return say(hear('下一個任務'), 'report');
-  if (!m.map) return say('等待「' + m.name + '」的情報', 'waiting');
-  return metroLocked(m) ? say(metroRideHint() + '｜' + m.name, 'metro') : say('到作戰桌出擊｜' + m.name, 'sortie');
+  if (!briefPending() && !sealedBriefPending() && sideReportReady()) return hear('支線');
+  if (!m && sealedBriefPending()) return hear('主要任務');
+  if (!m) { const g = missionSealedHint(); return g ? say('unseal', { zone: g.name }) : say('allClear'); }   // 還有封著的入口擋住下一區：不能說全部控制
+  if (briefPending()) return hear('下一個任務');
+  if (!m.map) return say('waiting', { zone: m.name });
+  return metroLocked(m) ? say('metro', { zone: m.name, ride: metroRideHint() }) : say('sortie', { zone: m.name });
 }
-function missionHudText() { const info = missionHudInfo(); return info ? info.text : null; }
 
 // ---- 作戰桌：靠近會出現提示，按 Space 打開（game.js、render.js 呼叫）----
 // 地圖上的作戰終端（作戰指揮桌、監控大螢幕…，見 data/missions.js 的 terminals）

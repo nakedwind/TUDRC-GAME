@@ -341,7 +341,7 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 #missionDetail.hidden { display: none; }
 #missionText.mh-open { z-index: 12; }   /* 卡片打開時疊在左上隊員欄（z-index 8）上面 */
 #missionDetail b { display: block; margin-bottom: 4px; color: #ffd479; font-size: 14px; font-weight: 700; }
-#missionDetail p { margin: 0; }
+#missionDetail p { margin: 0; white-space: pre-line; }   /* 說明裡的換行照樣換行 */
 #missionDetail small { display: block; margin-top: 6px; color: #8d99a6; font-size: 11px; }
 .tbtn {
   background: linear-gradient(180deg, #2a3443, #1c2430); border: 1px solid #405167; color: #e6e9ee;

@@ -209,6 +209,7 @@ if (/[?&]uiedit=1(&|$)/.test(location.search)) (() => {
     if (m.type === 'layout') { layout = m.layout || { items: {} }; applyUiLayout(layout); }
     else if (m.type === 'select') { selKey = m.key; measure(m.key); }
     else if (m.type === 'fxPreview') window.dispatchEvent(new CustomEvent('uiFxPreview', { detail: m.key }));   // 「▶ 預覽效果」：交給那個 UI 自己的程式播一次（例如 js/mission-hud.js）
+    else if (m.type === 'missionText') missionHudPreviewText(m.data, m.stage);   // 正在改「目前任務」的文字（js/mission-hud.js）
     else if (m.type === 'setup') setup(m.mode);
     else if (m.type === 'ping' && document.readyState !== 'loading') post({ type: 'ready' });   // 編輯器在問「好了沒」：程式都載完就回答（不用等圖片下載完）
   });

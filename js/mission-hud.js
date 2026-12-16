@@ -1,4 +1,4 @@
-/* ===== 畫面左上「目前任務」那行字（文字、說明都在 data/mission-hud.js 的 MISSION_HUD）=====
+/* ===== 畫面左上「目前任務」那行字（文字、說明都在 data/mission-hud.js 的 MISSION_HUD；🖥️ UI 編輯器選「目前任務文字」就能改）=====
    ・跟著進度換字：戰鬥地圖照核心有沒有打完、有沒有封住的捷運入口、有沒有徹底控制；應變中心照 js/missions.js 的 missionHudInfo。
    ・發光：任務一換（包括剛進地圖、剛讀檔）亮幾下；同一個任務停太久（暫停不算）再亮一次。
      亮幾下、多久再亮、放大多少、光的顏色、說明卡片幾秒收起：UI 編輯器裡調（存在 data/ui-layout.js 的 fx，js/ui-layout.js 的 uiFx 讀）。
@@ -45,13 +45,26 @@ function missionHudCombatStage() {
   }
   return { key: G.fullControl ? 'full' : 'cleanup', camp };
 }
+// UI 編輯器預覽：編輯器把還沒存檔的文字和選到的階段傳過來（js/mission-text-editor.js），這裡照著顯示；{ } 代號用範例的名稱
+let missionHudPreview = null;   // 選到的階段，例如 'combat.cores'；null＝照遊戲現在的狀況
+function missionHudPreviewInfo() {
+  const [group, key] = missionHudPreview.split('.'), C = MISSION_HUD.combat, def = group === 'common' ? C.cores : MISSION_HUD[group][key] || {};
+  const next = nextMission() || {}, vars = { item: '異質鑰匙', zone: group === 'base' ? next.name || 'Y25區地下街' : missionHudZone(), who: key === 'reportStandIn' ? standInName() : brieferName(), sick: brieferName(), what: '下一個任務', ride: metroRideHint() };
+  const main = key === 'fullUnseal' ? C.unseal.main : def.main;
+  return { key: 'preview', main: missionHudFill(main, vars), sub: missionHudFill(def.sub, vars), detail: missionHudFill(def.detail, vars) };
+}
+function missionHudPreviewText(data, stage) {
+  for (const k of Object.keys(data)) MISSION_HUD[k] = data[k];
+  missionHudPreview = stage; missionHudShownKey = '';   // 清掉＝強制重新寫上去
+  updateMissionHud();
+}
 // 現在要顯示的任務：{ key, main, sub, detail }
 function missionHudInfoNow() {
+  if (missionHudPreview) return missionHudPreviewInfo();   // UI 編輯器正在改某個階段的文字：固定顯示那個階段
   if (MAP_SAFE) {
-    const info = missionHudInfo();   // js/missions.js
-    const key = info ? info.key : 'rest';
-    const main = info ? info.text.replace(/^目前任務：/, '') : '休息一下（安全區域）';
-    return { key: 'base:' + key + ':' + main, main, sub: '', detail: missionHudFill(MISSION_HUD.base[key] || '', { who: missionHudWho() }) };
+    const info = missionHudInfo() || { key: 'rest' }, def = MISSION_HUD.base[info.key] || {};   // js/missions.js
+    const vars = { who: missionHudWho(), sick: brieferName(), ...info.vars }, main = missionHudFill(def.main, vars);
+    return { key: 'base:' + info.key + ':' + main, main, sub: '', detail: missionHudFill(def.detail, vars) };
   }
   const st = missionHudCombatStage(), C = MISSION_HUD.combat, def = C[st.key] || C.cores;
   const vars = { item: st.item || '異質鑰匙', zone: missionHudZone(), who: missionHudWho() };
@@ -69,8 +82,8 @@ function missionHudLine() {
 function missionHudBuild(el) {
   if (el.dataset.built) return;
   el.dataset.built = '1';
-  el.innerHTML = '目前任務：<span class="mission-main"></span> <span class="mission-secondary"></span>' +
-    '<div id="missionDetail" class="hidden" role="note"><b>目前任務</b><p></p><small>點一下任務文字收起</small></div>';
+  el.innerHTML = '<span class="mission-prefix"></span><span class="mission-main"></span> <span class="mission-secondary"></span>' +
+    '<div id="missionDetail" class="hidden" role="note"><b></b><p></p><small></small></div>';
   el.title = '點一下看詳細說明';
   el.addEventListener('click', e => {
     if (MISSION_HUD_UIEDIT) return;
@@ -97,6 +110,7 @@ function missionDetailFill() {
   const d = document.getElementById('missionDetail'); if (!d || !missionHudNow) return;
   d.querySelector('b').textContent = missionHudLine();
   d.querySelector('p').textContent = missionHudNow.detail || '';
+  d.querySelector('small').textContent = MISSION_HUD.common.text.close;
 }
 // 發光：重新播一次動畫（亮幾下、每下幾秒：UI 編輯器「目前任務文字」的效果，js/ui-layout.js 的 uiFx；放大多少、光的顏色是 CSS 變數，也在那裡調）
 function missionHudGlow(el) {
@@ -116,6 +130,7 @@ function updateMissionHud() {
   const key = (MAP && MAP.id) + '|' + missionHudNow.key;   // 換地圖也算換任務（剛進地圖、讀檔都會亮一次）
   if (key !== missionHudShownKey) {
     missionHudShownKey = key;
+    el.querySelector('.mission-prefix').textContent = MISSION_HUD.common.text.prefix;
     el.querySelector('.mission-main').textContent = missionHudNow.main;
     const sub = el.querySelector('.mission-secondary');
     sub.textContent = missionHudNow.sub ? '| ' + missionHudNow.sub : '';

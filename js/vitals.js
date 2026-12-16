@@ -157,7 +157,7 @@ function afterVitalsSpawn() {
 function vitalsLocation(id) {
   const m = vitals.mates[id];
   if (!m || !TYPES[id]) return null;
-  if (m.hospital) return { map: VITALS.hospitalMap };   // 住院一定在醫院（通訊員也一樣：要聽報告就到醫院找他，js/missions.js 的 missionHudText）
+  if (m.hospital) return { map: VITALS.hospitalMap };   // 住院一定在醫院（通訊員也一樣：要聽報告就到醫院找他，js/missions.js 的 missionHudInfo）
   if (briefWaiting(id)) return null;   // 有任務要報告的通訊員：負荷高也先留在作戰桌旁
   if (m.taint >= VITALS.sootheRoomFrom) return { map: VITALS.sootheRoomMap };
   return null;
