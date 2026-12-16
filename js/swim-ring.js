@@ -339,7 +339,7 @@ function swimRingWantBubble(t, now) {
 }
 
 // ---- 地上的游泳圈：離它最近、還沒有游泳圈的隊員去撿（js/sentry.js 的 updateSentryMain 呼叫；回傳 true＝這一幀在走去撿）----
-const swimRingCanPick = t => !t.ownRing && !t.swimRing && t.hp > 0 && !t.berserk && !t.sitting && !t.eatenBy && !t.mrtRide && !t.grabbed && !(performance.now() < (t.ringSkipUntil || 0));
+const swimRingCanPick = t => !MAP_SAFE && !t.ownRing && !t.swimRing && t.hp > 0 && !t.berserk && !t.sitting && !t.eatenBy && !t.mrtRide && !t.grabbed && !(performance.now() < (t.ringSkipUntil || 0));
 let swimPickPlan = { at: -1, who: new Map() };   // 這一幀誰去撿哪一堆（同一幀只算一次）
 function swimRingPickPlan() {
   const now = performance.now(); if (swimPickPlan.at === now) return swimPickPlan.who;
@@ -377,11 +377,17 @@ function swimRingSaveLent() {
   try { if (swimLentHolders.length) localStorage.setItem(SWIM_RING.lentKey, String(swimLentHolders.length)); else localStorage.removeItem(SWIM_RING.lentKey); } catch (_) {}
 }
 function swimRingGiveBack(n) {
-  if (!(n > 0) || typeof supplyInventory === 'undefined') return;
-  supplyInventory.set(SWIM_RING.itemId, (supplyInventory.get(SWIM_RING.itemId) || 0) + n);
+  if (!(n > 0)) return;
+  const left = n - supplyGain(SWIM_RING.itemId, n, true);   // 背包放得下幾個就放幾個（js/backpack.js）
+  if (left > 0) {   // 放不下的：放在溫特腳邊並提醒，不要默默消失
+    const p = G.player;
+    (G.groundItems = G.groundItems || []).push({ id: SWIM_RING.itemId, qty: left, x: p.x, y: p.y + 4, at: performance.now() / 1000, floor: hasFloors ? placeFloorAt(p.x, p.y + 4, p) : 1 });
+    systemNotice('背包滿了：隊員還來的救生圈' + (left > 1 ? ' ×' + left : '') + ' 放在腳邊，清出空格再撿（離開這張地圖就會不見）', true);
+  }
   if (typeof saveGame === 'function') saveGame();
 }
 function swimRingLentSync() {
+  if (!G || !G.player || G.phase !== 'playing') return;   // 還在開始畫面：先不還，進場後才有地方放
   if (!swimLentLoaded) {   // 剛打開遊戲：上次隊員手上的游泳圈還回來
     swimLentLoaded = true;
     let n = 0; try { n = +localStorage.getItem(SWIM_RING.lentKey) || 0; localStorage.removeItem(SWIM_RING.lentKey); } catch (_) {}
