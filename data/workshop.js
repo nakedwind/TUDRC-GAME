@@ -431,6 +431,7 @@ const WORKSHOP_CONFIG = {
       }
     },
     "w:pistol": {
+      "ownedDesc": "應變中心配發的手槍，你的好夥伴。",
       "values": [
         {
           "reload": 1.3,

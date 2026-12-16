@@ -79,11 +79,22 @@ const MEAL_EFF = { guard: { name: '減傷', color: '#ffd27a' }, rate: { name: '�
 // ---- 餐廳牆上的菜單海報：走到海報前按空白鍵，跳出的大張菜單（js/posters.js 的 POSTER_LIVE_ART 呼叫）----
 // 每次打開都照上面的 MEAL_DISHES 當場畫：改了菜名或加成，菜單自動跟著變，不用另外改圖
 // 一欄＝一台打飯台（照這張地圖上由左到右的擺法），一欄三道菜＝圖上由左到右三盤；這張地圖沒有打飯台就用 1F 餐廳那三台
-const MEAL_MENU = { counters: ['tile_musg7iyr', 'tile_restaurant_buffet_counter_01', 'tile_restaurant_buffet_counter_02'], w: 960, h: 640 };
+// crops＝每道菜的小圖從打飯台圖片的哪裡裁（左、上；都是 crop×crop 的正方形），只裁到食物、不會看到鐵盤邊；寫檔名的＝直接用那張圖（湯鍋去掉檯面背景）
+// 裁好放大 3 倍，圖跟菜名＋加成兩行字一樣高
+const MEAL_SOUP_ART = 'images/餐廳/menu-soup-pot.png';
+const MEAL_MENU = { counters: ['tile_musg7iyr', 'tile_restaurant_buffet_counter_01', 'tile_restaurant_buffet_counter_02'], w: 960, h: 530, crop: 22, icon: 66,
+  crops: {
+    tile_musg7iyr: [[31, 22], [69, 22], [108, 22]],
+    tile_restaurant_buffet_counter_01: [[31, 22], [69, 22], [107, 22]],
+    tile_restaurant_buffet_counter_02: [[30, 22], [68, 23], MEAL_SOUP_ART],
+    tile_mw60u20k: [[26, 22], [69, 22], [112, 22]],
+    tile_mw5yx368: [[26, 21], [69, 22], [112, 22]],
+    tile_mw628w22: [[26, 22], [69, 23], MEAL_SOUP_ART],
+  } };
 function mealMenuArt(done) {
   const here = MAP ? mealStamps(MEAL.buffetTiles).sort((a, b) => a.x - b.x).map(r => r.s.id) : [];
   const ids = [...new Set(here.length ? here : MEAL_MENU.counters)].filter(id => MEAL_DISHES[id] && mapTileById(id));
-  const imgs = ids.map(id => mealImg(mapTileById(id).file));
+  const imgs = ids.map(id => mealImg(mapTileById(id).file)), soup = mealImg(MEAL_SOUP_ART);
   const { w: W, h: H } = MEAL_MENU, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const c = cv.getContext('2d'), font = (px, bold) => (bold ? 'bold ' : '') + px + 'px "Microsoft JhengHei", "PingFang TC", sans-serif';
   const draw = () => {
@@ -98,28 +109,30 @@ function mealMenuArt(done) {
     c.fillStyle = 'rgba(238,240,226,.7)'; c.font = font(24, true);
     c.fillText('一盤最多裝 ' + MEAL.maxDishes + ' 樣，同一盤的加成會加在一起', W / 2, 126);
     c.strokeStyle = 'rgba(238,240,226,.45)'; c.lineWidth = 2; c.beginPath(); c.moveTo(W / 2 - 120, 100); c.lineTo(W / 2 + 120, 100); c.stroke();
-    const colW = (W - 80) / Math.max(1, ids.length), top = 152, rowH = 152, icon = [84, 78];
+    const n = Math.max(1, ids.length), colW = (W - 64) / n, top = 160, rowH = 118, S = MEAL_MENU.icon, tx = 10 + S + 12, room = colW - tx - 6;   // tx＝文字從一欄的哪裡開始，room＝文字最多多寬
+    const effText = dish => Object.entries(dish.eff || {}).map(([kind, v]) => { const e = MEAL_EFF[kind] || { name: kind, color: '#fff' }; return { text: e.name + ' +' + Math.round(v * 100) + '%', color: e.color }; });
+    // 加成一律排成一行：全部用同一個字級，大到最長的那道也放得下（最大 26）
+    const effGap = 12, effWidth = list => list.reduce((sum, e) => sum + c.measureText(e.text).width + effGap, -effGap);
+    let px = 26; const longest = () => { c.font = font(px, true); return Math.max(...ids.flatMap(id => MEAL_DISHES[id].map(d => effWidth(effText(d))))); };
+    while (px > 14 && longest() > room) px--;
     ids.forEach((id, col) => {
-      const img = imgs[col], ready = img.complete && img.naturalWidth, sx = ready ? img.naturalWidth / MEAL.panImg[0] : 1, sy = ready ? img.naturalHeight / MEAL.panImg[1] : 1;
-      const x0 = 40 + col * colW + 12;
-      if (col) { c.strokeStyle = 'rgba(238,240,226,.18)'; c.beginPath(); c.moveTo(40 + col * colW, top); c.lineTo(40 + col * colW, top + rowH * 3 - 20); c.stroke(); }
+      const img = imgs[col], x0 = 32 + col * colW + 10;
+      if (col) { c.strokeStyle = 'rgba(238,240,226,.18)'; c.beginPath(); c.moveTo(32 + col * colW, top - 6); c.lineTo(32 + col * colW, top + rowH * 2 + S + 6); c.stroke(); }
       MEAL_DISHES[id].forEach((dish, k) => {
-        const y0 = top + k * rowH, [px, py, pw, ph] = mealPansOf(id)[k] || MEAL.pans[k];
+        const y0 = top + k * rowH, crop = (MEAL_MENU.crops[id] || [])[k] || mealPansOf(id)[k], C = MEAL_MENU.crop;
         c.imageSmoothingEnabled = false;   // 像素圖放大不要糊掉
-        if (ready) c.drawImage(img, (px + 1) * sx, (py + 1) * sy, (pw - 4) * sx, (ph - 2) * sy, x0, y0, icon[0], icon[1]);   // 內縮一點，不要剪到盤子的鐵邊
-        c.textAlign = 'left'; c.fillStyle = '#eef0e2'; c.font = font(36, true); c.fillText(dish.name, x0 + icon[0] + 14, y0 + 34);
-        c.font = font(30, true);
-        Object.entries(dish.eff || {}).forEach(([kind, v], i) => {
-          const e = MEAL_EFF[kind] || { name: kind, color: '#fff' };
-          c.fillStyle = e.color; c.fillText(e.name + ' +' + Math.round(v * 100) + '%', x0 + icon[0] + 14, y0 + 72 + i * 34);
-        });
+        if (crop === MEAL_SOUP_ART) { if (soup.naturalWidth) { const w = soup.naturalWidth * 2, h = soup.naturalHeight * 2; c.drawImage(soup, x0 + (S - w) / 2, y0 + (S - h) / 2, w, h); } }   // 湯鍋整個畫出來，放在格子正中間
+        else if (img.naturalWidth) { const sx = img.naturalWidth / MEAL.panImg[0], sy = img.naturalHeight / MEAL.panImg[1]; c.drawImage(img, crop[0] * sx, crop[1] * sy, C * sx, C * sy, x0, y0, S, S); }
+        c.textAlign = 'left'; c.fillStyle = '#eef0e2'; c.font = font(34, true); c.fillText(dish.name, x0 + S + 12, y0 + 29);
+        c.font = font(px, true); let x = x0 + S + 12;
+        for (const e of effText(dish)) { c.fillStyle = e.color; c.fillText(e.text, x, y0 + 61); x += c.measureText(e.text).width + effGap; }
       });
     });
     return cv.toDataURL();
   };
   done(draw());
   // 打飯台的圖還沒載入好（例如在別張地圖預覽）：載好後再畫一次
-  imgs.filter(img => !(img.complete && img.naturalWidth)).forEach(img => img.addEventListener('load', () => done(draw()), { once: true }));
+  [...imgs, soup].filter(img => !(img.complete && img.naturalWidth)).forEach(img => img.addEventListener('load', () => done(draw()), { once: true }));
 }
 const dishOf = key => { const [id, k] = String(key || '').split('#'); return (MEAL_DISHES[id] || [])[+k] || null; };
 // 誰絕對不吃什麼（寫菜名，哪一台的都算）：平常自己打飯不會拿，慶功宴不會點，端給他也不收
@@ -439,7 +452,7 @@ function drawMealFx(ctx) {
 //  ・吃完時跳出「飯後加成」彈窗（showMealBuffPopup，跟住院通知同一個視窗），列出每道菜加了什麼和合計，要按「確定」才關
 // ============================================================
 const MEAL_BUFF_KEY = 'tudrc_meal_buff_v1';
-let mealBuff = null;   // { dishes: [{ name, eff, file, rect }], active（出勤中了沒） }
+let mealBuff = null;   // { dishes: [{ name, eff, file, rect }], active（出勤中了沒）, run（連續吃了幾盤，成就用） }
 try { mealBuff = JSON.parse(localStorage.getItem(MEAL_BUFF_KEY) || 'null'); } catch (_) { mealBuff = null; }
 const saveMealBuff = () => { try { if (mealBuff) localStorage.setItem(MEAL_BUFF_KEY, JSON.stringify(mealBuff)); else localStorage.removeItem(MEAL_BUFF_KEY); } catch (_) {} };
 function mealBuffTotal(buff = mealBuff) {
@@ -451,7 +464,9 @@ const mealBuffVal = kind => mealBuff && !(typeof practiceOn === 'function' && pr
 function grantMealBuff(foods) {
   const dishes = foods.map(f => { const d = dishOf(f.key); return d && { name: d.name, eff: d.eff, file: f.file, rect: f.rect }; }).filter(Boolean);
   if (!dishes.length) return;
-  mealBuff = { dishes, active: false }; saveMealBuff(); renderMealBuffButton();
+  const run = (mealBuff && !mealBuff.active ? mealBuff.run || 0 : 0) + 1;   // 連續吃了幾盤：進過戰鬥地圖（active）就從頭算
+  mealBuff = { dishes, active: false, run }; saveMealBuff(); renderMealBuffButton();
+  achieveMax('mealsInRow', run);   // 成就：在餐廳連續吃幾盤
   if (G && G.player) G.player.mealSay = { text: MEAL.fullLine, t: 0 };   // 「吃飽了！」消失之後，頭上才冒泡泡說一句（加成的數字看 BUFF 按鈕）
   clearTimeout(mealBuffPopupTimer); mealBuffPopupTimer = setTimeout(showMealBuffPopup, MEAL_BUFF_POPUP.delay * 1000);   // 跳出「飯後加成」彈窗，按確定才關
 }

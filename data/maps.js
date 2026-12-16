@@ -11196,7 +11196,8 @@ const BATTLE_MAPS = [
         "id": "tile_memory_door_col",
         "c": 30,
         "r": 28,
-        "layer": "object2"
+        "layer": "object2",
+        "memoryScene": "memory_kai_02"
       },
       {
         "id": "tile_memory_door_avaren",
@@ -14379,8 +14380,6 @@ const BATTLE_MAPS = [
       "28,29",
       "29,29",
       "30,27",
-      "30,28",
-      "30,29",
       "31,27",
       "31,28",
       "31,29",
