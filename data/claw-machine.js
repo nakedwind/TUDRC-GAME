@@ -34,7 +34,7 @@ const CLAW_MACHINE = {
     { id: 'battery',          grip: .68, tier: 'common' },
     { id: 'graffiti',         grip: .68, tier: 'common' },
     { id: 'almond-water',     grip: .64, tier: 'common' },
-    { id: 'youyou-card',      grip: .52, tier: 'common' },
+    { id: 'youyou-card',      grip: .52, tier: 'common', revealScale: 1.5 },   // revealScale：夾到時彈窗裡的圖放大幾倍（好遊卡原圖小，2026-12-16 放大 1.5 倍）
     { id: 'storage-locker-key', grip: .46, tier: 'common' },   // 置物櫃鑰匙
     { id: 'backroom-door-key', grip: .40, tier: 'common' },   // 後室門鑰匙（data/items.js 同一個物品，開上鎖的後室門用）
     { id: 'swim-ring',        grip: .50, tier: 'common' },   // 救生圈
