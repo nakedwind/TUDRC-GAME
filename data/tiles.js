@@ -2805,6 +2805,22 @@ const SHARED_TILES = [
     "h": 4
   },
   {
+    "id": "tile_mrt_train_car_head_purple",
+    "name": "紫黑色車廂（車頭）",
+    "role": "floor",
+    "file": "images/捷運車站/mrt-train-car-head-purple.png",
+    "w": 26,
+    "h": 4
+  },
+  {
+    "id": "tile_mrt_train_car_middle_purple",
+    "name": "紫黑色車廂（中段）",
+    "role": "floor",
+    "file": "images/捷運車站/mrt-train-car-middle-purple.png",
+    "w": 26,
+    "h": 4
+  },
+  {
     "id": "tile_mrt_train_door",
     "name": "車門",
     "role": "floor",

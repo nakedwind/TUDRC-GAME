@@ -2210,7 +2210,8 @@ const BOSS_SETTINGS_DEFAULT = {
       "oreShards": 3,
       "oreSize": 112,
       "quake": 9,
-      "landShake": 6
+      "landShake": 6,
+      "block": 0.5
     },
     "oreFx": {
       "weights": [
@@ -2305,6 +2306,7 @@ const BOSS_SETTINGS_DEFAULT = {
       "bigRocks": 0.25,
       "dust": 10
     },
+    "rubbleKeep": 0.5,
     "death": 3,
     "ascent": {
       "first": 5,
@@ -3032,7 +3034,7 @@ const BOSS_SETTINGS_DEFAULT = {
     },
     "sleep": {
       "time": 10,
-      "playerTime": 5
+      "playerTime": 10
     },
     "meleeMiss": 0.95,
     "blast": {
@@ -3218,6 +3220,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "vineHits": 3,
     "revives": 3,
     "reviveHp": 1,
+    "reviveInvuln": 5,
     "reviveWait": 2,
     "reviveGlow": 0.8,
     "reviveRise": 0.45
@@ -3235,6 +3238,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "vineHits": 3,
     "revives": 1,
     "reviveHp": 0.5,
+    "reviveInvuln": 5,
     "reviveWait": 2,
     "reviveGlow": 0.8,
     "reviveRise": 0.45
@@ -3252,6 +3256,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "vineHits": 3,
     "revives": 0,
     "reviveHp": 0.5,
+    "reviveInvuln": 5,
     "reviveWait": 2,
     "reviveGlow": 0.8,
     "reviveRise": 0.45
@@ -3269,6 +3274,7 @@ const DIFFICULTY_SETTINGS_DEFAULT = {
     "vineHits": 5,
     "revives": 0,
     "reviveHp": 0.5,
+    "reviveInvuln": 5,
     "reviveWait": 2,
     "reviveGlow": 0.8,
     "reviveRise": 0.45

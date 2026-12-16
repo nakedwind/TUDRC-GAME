@@ -74,7 +74,7 @@ function mrtBoardTrain(s) {
   mrtBoardCache.map.set(s, best);
   return best;
 }
-// 目的地的顯示文字：「R89區-紅線捷運站」→ 區域「R89區」、線「紅線」；不在車站名單裡的（例如紅色列車開去的台北車站大廳）用地圖名稱、沒有線色標籤
+// 目的地的顯示文字：「R89區-紅線捷運站」→ 區域「R89區」、線「紅線」；不在車站名單裡的（例如紫黑色列車開去的台北車站大廳）用地圖名稱、沒有線色標籤
 function mrtBoardDest(mapId) {
   if (!mapId) return null;
   const st = typeof mrtStationOf === 'function' ? mrtStationOf(mapId) : null;

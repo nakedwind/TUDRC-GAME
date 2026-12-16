@@ -127,7 +127,7 @@ const SITUATIONS = [
   { group: '報告任務（通訊員）', who: HELPERS, key: 'askStuckNo', label: '拒絕幫忙', sub: '🧭 卡太久時幫忙指路', short: '玩家按「不用，我再找找」時。', when: '玩家按「不用，我再找找」時說的。沒填就直接收起來。 有好幾句就隨機說一句。' },
   { group: '報告任務（通訊員）', key: 'endingReturn', label: '結局：回到應變中心', ordered: true,
     when: '打倒最終 BOSS、搭列車逃出台北車站大廳、看完工作人員名單後回到應變中心，他會走過來<b>依序</b>說完這幾句（每次看完結局都會說，排在獎金報告前面）。說完後跳出「全部地圖控制成功」成就和感謝視窗（js/final-ending.js）。' },
-  // 結局：最終 BOSS 後搭上紅色列車，在車廂裡跑工作人員名單（js/final-ending.js）
+  // 結局：最終 BOSS 後搭上紫黑色列車，在車廂裡跑工作人員名單（js/final-ending.js）
   { group: '結局（最後的列車）', key: 'escapeTrain', label: '崩塌時在列車裡等溫特', when: '打倒最終 BOSS、大廳崩塌時，他（有出勤的隊員）自己逃進列車車廂後，會<b>隨機</b>在頭上冒泡泡說一句（催溫特快上車）。還在路上跑的時候不說話。沒填就不說話。' },
   { group: '結局（最後的列車）', key: 'endingTrain', label: '列車車廂裡的閒聊', when: '打倒最終 BOSS、搭上列車後的結局車廂：跑工作人員名單時，他（有出勤的隊員）會<b>隨機</b>在頭上冒泡泡說一句；溫特走到他旁邊按 Space 也會說一句。沒填就不說話。' },
   // 慶功宴（js/party.js）

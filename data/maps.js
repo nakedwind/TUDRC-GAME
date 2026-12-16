@@ -148373,7 +148373,7 @@ const BATTLE_MAPS = [
         "oy": -13.333333
       },
       {
-        "id": "tile_mrt_train_car_head_red",
+        "id": "tile_mrt_train_car_head_purple",
         "c": 20,
         "r": 4,
         "layer": "object",
@@ -150011,6 +150011,29 @@ const BATTLE_MAPS = [
         "c": 52,
         "r": 109,
         "layer": "object"
+      },
+      {
+        "id": "tile_obstacle_camping_lights",
+        "c": 36,
+        "r": 70,
+        "layer": "overlay",
+        "ox": 20,
+        "oy": 10
+      },
+      {
+        "id": "tile_obstacle_camping_lights",
+        "c": 31,
+        "r": 58,
+        "layer": "overlay",
+        "ox": 30,
+        "oy": 20
+      },
+      {
+        "id": "tile_obstacle_camping_lights",
+        "c": 37,
+        "r": 20,
+        "layer": "overlay",
+        "ox": 10
       }
     ],
     "solid": [
@@ -194627,14 +194650,14 @@ const BATTLE_MAPS = [
         "oy": 20
       },
       {
-        "id": "tile_mrt_train_car_head_red",
+        "id": "tile_mrt_train_car_head_purple",
         "c": 13,
         "r": 79,
         "layer": "ground3",
         "bothDoors": true
       },
       {
-        "id": "tile_mrt_train_car_head_red",
+        "id": "tile_mrt_train_car_head_purple",
         "c": 13,
         "r": 79,
         "layer": "ground3"
