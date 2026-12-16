@@ -100,13 +100,35 @@ const MapLevels = (() => {
   // ---- 1 樓的人自動擋住的格子（有 2 樓的地圖才算）----
   // 只有一種：「只有 2 樓」的格子（only2Cells，底下沒有 1 樓）。1 樓的人不可能站在那裡；
   // 不擋的話 1 樓的人走進去會直接被當成 2 樓的人（js/pathfinding.js 的 updateActorFloor），看起來就是穿牆、層級跑掉。
-  // 其他地方（黑色沒鋪東西的地方、牆面、牆）不自動擋：要擋 1 樓的人就自己畫紅格，要擋 2 樓的人用「🚧 2樓碰撞」。
+  // 其他地方（戰鬥地圖黑色沒鋪東西的地方、牆面、牆）不自動擋（基地的黑色區域會擋，見下面的 baseVoidCells）：要擋 1 樓的人就自己畫紅格，要擋 2 樓的人用「🚧 2樓碰撞」。
   // 樓層出入口（樓梯、手扶梯）不擋。只擋 1 樓的人，2 樓照舊；遊戲在 js/pathfinding.js 的 floor1Auto 用，編輯器開紅格時畫成斜線讓人看得到。
   function auto1FWalls(m, tileOf) {
     const out = new Set();
     if (!m || !(m.deck || []).length || !(m.ramps || []).length) return out;   // 要有 2 樓地面和樓層出入口（遊戲才會分樓層）
     const ramps = new Set(m.ramps || []);
     for (const k of only2Cells(m)) if (!ramps.has(k)) out.add(k);
+    return out;
+  }
+
+  // ---- 這一格有沒有畫地面 ----
+  // 地面類圖層（地板、地面裝飾…）有小圖，或被這些圖層的大圖蓋到。layerIds＝這張地圖的圖層 id（遊戲的 MAP_LAYER_ORDER）
+  function groundDrawn(m, tileOf, layerIds, c, r) {
+    const ids = (layerIds || []).filter(lid => lid !== 'top' && !isOccLayer(lid)), C = cellSize();
+    if (ids.some(lid => m.layers && m.layers[lid] && m.layers[lid][c + ',' + r])) return true;
+    return (m.stamps || []).some(s => {
+      if (!ids.includes(s.layer || 'top')) return false;
+      const t = tileOf(s.id); if (!t) return false;
+      const c0 = s.c + (s.ox || 0) / C, r0 = s.r + (s.oy || 0) / C;
+      return c + .5 >= c0 && c + .5 < c0 + stampW(s, t) && r + .5 >= r0 && r + .5 < r0 + stampH(s, t);
+    });
+  }
+  // 基地（安全地圖）裡沒畫地面的黑色區域：自動當成不能站，不用在基地編輯器一格一格塗不可穿透。
+  // 牆只圍一圈的話，牆外的黑色區域本來是「空地」，人被放到牆外（舊存檔位置、拖曳 NPC…）就會在裡面到處走。
+  // 戰鬥地圖不算（會擋到手扶梯等地方，要自己畫紅格）；劇情地圖、整張都沒鋪地板的地圖也不算。遊戲在 js/maploader.js 讀地圖時用
+  function baseVoidCells(m, tileOf, layerIds) {
+    const out = new Set();
+    if (!m || !m.safe || m.story || !Object.keys((m.layers || {}).floor || {}).length) return out;
+    for (let r = 0; r < m.rows; r++) for (let c = 0; c < m.cols; c++) if (!groundDrawn(m, tileOf, layerIds, c, r)) out.add(c + ',' + r);
     return out;
   }
 
@@ -248,6 +270,6 @@ const MapLevels = (() => {
     return out;
   }
 
-  return { floor2Layers, stampOn2F, stampLevel, only2Cells, bridgeSet, cellKind, normalize, check, isOccLayer, wallFaceCells, auto1FWalls,
+  return { floor2Layers, stampOn2F, stampLevel, only2Cells, bridgeSet, cellKind, normalize, check, isOccLayer, wallFaceCells, auto1FWalls, groundDrawn, baseVoidCells,
     isAutoDeck, autoDeckCells, syncDeck, noteDeckEdit };
 })();

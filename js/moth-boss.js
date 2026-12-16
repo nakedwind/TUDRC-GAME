@@ -801,7 +801,7 @@ function mbBurst(e, dt, z, hasTarget, opt = {}) {
     m.spray = { kind, phase: 'tele', t: 0, burst: true };
     const col = `rgb(${r},${g},${b})`;
     for (let i = 0; i < 3; i++) { const life = Math.max(.3, tele - i * .3); G.effects.push({ ring: true, x: home.x, y: home.y, r: R * (.15 + i * .25), r2: R, life, life0: life, color: col }); }
-    flash(MOTH_BOSS.name + '張開翅膀…', e.x, e.y - e.slimeLift - e.drawHeight - 6, MOTH_COLORS[kind].glow);
+    flash(MOTH_BOSS.name + '張開翅膀……', e.x, e.y - e.slimeLift - e.drawHeight - 6, MOTH_COLORS[kind].glow);
     if (typeof sfxAt === 'function') bossSfxAtK('MOTH_BOSS', 'mothHurt', e.x, e.y, MOTH_BOSS.sound.wake * .6, 'moth-boss-scream');
     return true;
   }

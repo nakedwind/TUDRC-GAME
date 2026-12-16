@@ -34,6 +34,19 @@ function playerInsideElevator(stamp) {
 }
 // 出入口實際的位置：格子中心＋編輯器「出入口微調」的位移（ox、oy）；radius＝這個出入口自己的判定範圍（沒設＝PORTAL_RADIUS）
 const portalXY = pt => { const [x, y] = center(pt.c, pt.r); return [x + (pt.ox || 0), y + (pt.oy || 0)]; };
+// 「進入 ○○」提示框的位置：出入口旁邊有門圖就放在門的正上方（跟海報一樣）；沒有門（走廊出口、捷運出口）＝出入口那一格的上緣
+function portalPromptSpot(n) {
+  let best = null, bd = Infinity;
+  for (const s of (MAP && MAP.stamps) || []) {
+    if (!PORTAL_DOOR_TILES.has(s.id)) continue;
+    const t = mapTileById(s.id); if (!t) continue;
+    const x0 = OX + s.c * CELL + (s.ox || 0), top = OY + s.r * CELL + (s.oy || 0), w = mapStampW(s, t) * CELL, h = mapStampH(s, t) * CELL;
+    if (n.x < x0 || n.x > x0 + w || n.y < top - CELL || n.y > top + h + CELL) continue;   // 出入口要在門圖範圍內（上下多算一格）
+    const x = x0 + w / 2, d = Math.hypot(x - n.x, top + h / 2 - n.y);
+    if (d < bd) { bd = d; best = { x, y: top - 4 }; }
+  }
+  return best || { x: n.x, y: n.y - CELL / 2 };
+}
 function portalNearPlayer() {
   const p = G.player; if (!p || typeof mapPortals === 'undefined') return null;
   let best = null, bd = Infinity;

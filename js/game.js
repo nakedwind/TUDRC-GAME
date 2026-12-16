@@ -640,17 +640,8 @@ function playerSpawnPos() {
   for (let r = ROWS - 1; r >= 0; r--) for (let c = 0; c < COLS; c++) if (inGrid(c, r) && !isWall(c, r) && !isEntrance(c, r)) return center(c, r);
   return center(Math.floor(COLS / 2), ROWS - 1);
 }
-// 這一格有沒有畫地面：地面類圖層（地板、地面裝飾…）有小圖，或被這些圖層的大圖蓋到
-function groundDrawnAt(c, r) {
-  const groundLayers = (typeof MAP_LAYER_ORDER !== 'undefined' ? MAP_LAYER_ORDER : []).filter(lid => lid !== 'top' && !isOccLayer(lid));
-  if (groundLayers.some(lid => MAP.layers && MAP.layers[lid] && MAP.layers[lid][c + ',' + r])) return true;
-  return (MAP.stamps || []).some(s => {
-    if (!groundLayers.includes(s.layer || 'top')) return false;
-    const t = mapTileById(s.id); if (!t) return false;
-    const c0 = s.c + (s.ox || 0) / CELL, r0 = s.r + (s.oy || 0) / CELL;
-    return c + .5 >= c0 && c + .5 < c0 + mapStampW(s, t) && r + .5 >= r0 && r + .5 < r0 + mapStampH(s, t);
-  });
-}
+// 這一格有沒有畫地面（規則在 js/map-levels.js 的 groundDrawn）
+const groundDrawnAt = (c, r) => MapLevels.groundDrawn(MAP, mapTileById, MAP_LAYER_ORDER, c, r);
 // ---- 玩家移動與碰撞（牆、哨兵、障礙物都擋路；水平垂直分開判斷可貼牆滑行）----
 // who：照誰的樓層判斷（沒給＝溫特；礦物碎片會給自己，js/ore.js）
 function playerBlocked(x, y, who = null) {

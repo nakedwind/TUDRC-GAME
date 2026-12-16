@@ -1814,7 +1814,7 @@ function ffMothTick(ph, dt) {
     ph.burst = { t: 0, done: 0, home, R, spots, sprayed: false };
     const ring = col ? `rgb(${col.rgb.join(',')})` : '#c98bff';
     for (let i = 0; i < 3; i++) { const life = Math.max(.3, M.warn - i * .3); G.effects.push({ ring: true, x: home.x, y: home.y, r: R * (.15 + i * .25), r2: R, life, life0: life, color: ring }); }
-    if (typeof flash === 'function') flash('幻影人面蝶后張開翅膀…', ph.x, ph.y - 200, col ? col.glow : '#c98bff');
+    if (typeof flash === 'function') flash('幻影人面蝶后張開翅膀……', ph.x, ph.y - 200, col ? col.glow : '#c98bff');
     phSfx(ph, 'mothHurt', .6);   // 跟人面蝶后一樣：撒粉前叫一聲
     return;
   }

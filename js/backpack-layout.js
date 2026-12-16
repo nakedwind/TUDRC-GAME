@@ -208,14 +208,17 @@ function backpackLayoutCss() {
 }
 
 // ---- 文字：只換元素自己的文字，旁邊的小圖示（svg）、按鍵提示（kbd）保留 ----
+// 文字裡的符號會被換成 <g-i> 小圖示（js/game-icons.js），也算在文字裡
+const bagTextNodes = el => [...el.childNodes].filter(n => n.nodeName === 'G-I' || (n.nodeType === 3 && n.nodeValue.trim()));
 function bagOwnText(el) {
-  return [...el.childNodes].filter(n => n.nodeType === 3 && n.nodeValue.trim()).map(n => n.nodeValue).join('').trim();
+  return bagTextNodes(el).map(n => n.textContent).join('').trim();
 }
 function bagSetOwnText(el, text) {
-  const nodes = [...el.childNodes].filter(n => n.nodeType === 3 && n.nodeValue.trim());
+  const nodes = bagTextNodes(el);
   if (!nodes.length) { el.appendChild(document.createTextNode(text)); return; }
-  if (nodes[0].nodeValue !== text) nodes[0].nodeValue = text;
-  nodes.slice(1).forEach(n => n.remove());
+  if (nodes.length === 1 && nodes[0].nodeType === 3) { if (nodes[0].nodeValue !== text) nodes[0].nodeValue = text; return; }
+  if (bagOwnText(el) === text) return;
+  nodes[0].before(text); nodes.forEach(n => n.remove());
 }
 // 開發工坊裡的子彈（諾亞開發得出來的）：名稱、說明跟開發工坊連通
 // （用 function 寫：上面的 applyItemTexts() 在這行之前就會用到它）

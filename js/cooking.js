@@ -67,7 +67,7 @@ function burnerPos(s, k) {
 function useStoveNearPlayer() {
   const b = stoveNearPlayer(); if (!b) return false;
   const raw = rawFoods()[0];
-  if (!raw) { sfx('error'); systemNotice('身上沒有可以煮的生食（虱目魚肚、生魚片…）', true); return true; }
+  if (!raw) { sfx('error'); systemNotice('身上沒有可以煮的生食……', true); return true; }
   const busy = new Set(cookingPots.filter(p => p.stamp === b.stamp).map(p => p.k));
   const burners = stoveBurners(b.stamp), k = burners.findIndex((_, i) => !busy.has(i));
   if (k < 0) { sfx('error'); systemNotice(burners.length > 1 ? '三個爐口都在煮了，等一下' : '爐子上還在煮，等一下', true); return true; }

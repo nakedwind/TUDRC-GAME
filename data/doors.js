@@ -48,4 +48,6 @@ const DOOR_RANDOM = { every: [10, 30] };
 // 應變中心的房門（只是圖，不會開關）：門前沒有出入口的＝鎖住，按空白鍵時溫特會說一句話（js/locked-doors.js）
 // 每扇門的台詞可以在地圖編輯器另外寫；沒寫就說對話編輯器裡溫特的「門鎖住了」（lockedDoor）
 const LOCKED_DOOR_TILES = ['tile_eoc_door', 'tile_eoc_security_door', 'tile_containment_glass_door'];
+// 出入口旁邊有這些門圖的：「進入 ○○」的提示框放在門的上方（js/portals.js 的 portalPromptSpot）；最後一個是月湖的藍色木門（只是圖）
+const PORTAL_DOOR_TILES = new Set([...LOCKED_DOOR_TILES, ...Object.keys(DOOR_TILES), 'tile_forestblue_backroom_door']);
 // 上鎖的門、記憶之門、捷運閘門、封鎖的捷運入口：沒有需要的鑰匙（卡）時溫特說的話＝對話編輯器裡溫特的「沒有鑰匙打不開」（lockedNeedKey）

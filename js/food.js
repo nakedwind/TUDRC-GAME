@@ -85,7 +85,7 @@ function useFood(id) {
   flash(it.name + (parts.length ? ' ' + parts.join(' ') : ''), p.x, p.y - 54, '#ffd27a');
   if (f.sick && Math.random() < f.sick) {   // 生吃：鬧肚子
     addFoodBuff('sick', FOOD_SICK.slow, FOOD_SICK.dur);
-    setTimeout(() => { if (G && G.player) flash('🤢 肚子怪怪的…', G.player.x, G.player.y - 70, FOOD_BUFFS.sick.color); }, 500);
+    setTimeout(() => { if (G && G.player) flash('🤢 肚子怪怪的……', G.player.x, G.player.y - 70, FOOD_BUFFS.sick.color); }, 500);
   }
   if (f.buff) G.effects.push({ ring: true, x: p.x, y: p.y, r: 6, r2: 36, life: .35, life0: .35, color: FOOD_BUFFS[f.buff.kind].color });
   updateHUD();

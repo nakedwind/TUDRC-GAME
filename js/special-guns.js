@@ -398,7 +398,7 @@ function fireHeal(p, aim, b) {
     o.hp = Math.min(o.maxhp || o.hp + b.heal, o.hp + b.heal);
     const got = Math.round(o.hp - before), enemy = G.enemies.includes(o);
     flash('+' + got, o.x, o.y - (enemy ? 30 : 40), enemy ? '#ff9a9a' : b.color, 1);
-    if (enemy) flash('幫怪物補血了…', o.x, o.y - 56, '#ff9a9a', 1.2);
+    if (enemy) flash('幫怪物補血了……', o.x, o.y - 56, '#ff9a9a', 1.2);
     for (let i = 0; i < 8; i++) G.effects.push({ ember: true, x: end.x + (Math.random() - .5) * 18, y: end.y + (Math.random() - .5) * 10, vx: (Math.random() - .5) * 12, vy: -20 - Math.random() * 25, r: 2 + Math.random() * 2, life: .7, life0: .7, color: b.color });
     sfx('hitHeal');
   } else sfx('switch');

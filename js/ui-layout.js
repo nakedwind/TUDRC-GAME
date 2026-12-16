@@ -456,7 +456,7 @@ if (/[?&]uiedit=1(&|$)/.test(location.search)) (() => {
   const TALK = '#dialogueText, #dialogueName', MISSION_TEXT = '#missionText, #missionText *';   // 「目前任務」的字有自己的檔案（data/mission-hud.js），在編輯器右邊的「文字」改
   function textNodes(el) {   // 這個東西裡面可以改的文字（一段一段分開）；裡面太多段（整個面板）就只算直接寫在它上面的
     if (!el || el.closest(TALK) || el.querySelector(TALK) || el.matches(MISSION_TEXT)) return [];
-    const ok = n => { const t = uiTexts.original(n).trim(), p = n.parentElement; return t && !/^[\d.,]+$/.test(t) && p && !p.closest('script, style, svg, textarea') && rootOf(p); }, out = [];
+    const ok = n => { const t = uiTexts.original(n).trim(), p = n.parentElement; return t && !/^[\d.,]+$/.test(t) && p && !p.closest('script, style, svg, textarea, g-i') && rootOf(p); }, out = [];
     for (const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); w.nextNode() && out.length < 7;) if (ok(w.currentNode)) out.push(w.currentNode);
     return out.length < 7 ? out : [...el.childNodes].filter(n => n.nodeType === 3 && ok(n));
   }

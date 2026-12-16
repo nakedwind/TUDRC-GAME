@@ -58,7 +58,7 @@ function endingEntries() {
 }
 // 電腦桌面上的禮物（只列有「限時／指定色數」說明、而且劇情存在的；給JJ的禮物照舊只在電腦上看）
 function giftEntries() {
-  if (typeof PC_GIFTS === 'undefined') return [];
+  if (!ON_DEV_PC || typeof PC_GIFTS === 'undefined') return [];   // 私人的生日禮物：網路版就算以前打開過也不列（電腦桌面的圖示也藏起來：js/pc-desktop.js 的 PCD_DEV_ONLY）
   const opened = typeof pcGiftsOpened === 'function' ? pcGiftsOpened() : new Set();
   return Object.entries(PC_GIFTS).filter(([id, g]) => id !== 'jj' && memorySceneData(g.scene)).map(([id, g]) => ({
     id: 'g:' + id, gift: g, owner: g.owner, scene: g.scene, data: memorySceneData(g.scene), title: g.memTitle, state: opened.has(id) ? 'open' : 'gift' }));
