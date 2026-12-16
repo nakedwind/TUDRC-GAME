@@ -1881,7 +1881,8 @@ const BOSS_SETTINGS_DEFAULT = {
       "splashSink": 0.7,
       "deepChance": 0.9,
       "deepDistMax": 16,
-      "drift": 22
+      "drift": 22,
+      "maxHits": 10
     },
     "shoreGap": 0,
     "surfaceRise": 1.2,
