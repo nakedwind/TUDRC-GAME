@@ -54,7 +54,7 @@ function memoryEntries() {
 function endingEntries() {
   if (typeof finalEndingStart !== 'function') return [];
   const seen = typeof finalEndingSeen === 'function' && finalEndingSeen();
-  return [{ id: 'end', ending: true, owner: 'winter', title: '回程的列車', data: { title: '回程的列車', subtitle: '打倒最終 BOSS 之後，搭上紅色列車回應變中心（工作人員名單）' }, state: seen ? 'open' : 'closed' }];
+  return [{ id: 'end', ending: true, owner: 'winter', title: '回程的列車', data: { title: '回程的列車', subtitle: '打倒最終 BOSS 之後，搭上紫黑色列車回應變中心（工作人員名單）' }, state: seen ? 'open' : 'closed' }];
 }
 // 電腦桌面上的禮物（只列有「限時／指定色數」說明、而且劇情存在的；給JJ的禮物照舊只在電腦上看）
 function giftEntries() {
