@@ -111,8 +111,11 @@ const SQUAD_LAYOUT = {
       "align": "center"
     },
     "btn.learned": {
-      "x": 2,
-      "y": 2
+      "x": 7,
+      "y": -7,
+      "w": 102,
+      "h": 43,
+      "font": 14
     },
     "box.learned": {
       "x": -10,
@@ -368,6 +371,41 @@ const SQUAD_LAYOUT = {
       "x": 0
     },
     "text.skillEffect@red/b-1": {
+      "y": -60,
+      "w": 340,
+      "h": 20,
+      "font": 15,
+      "x": 0
+    },
+    "text.skillEffect@ball/trait-1": {
+      "x": 120,
+      "y": -125,
+      "w": 340,
+      "h": 20,
+      "font": 15
+    },
+    "text.skillEffect@ball/a-1": {
+      "y": -60,
+      "w": 340,
+      "h": 20,
+      "font": 15,
+      "x": 0
+    },
+    "text.skillEffect@ball/b-1": {
+      "y": -60,
+      "w": 340,
+      "h": 20,
+      "font": 15,
+      "x": 0
+    },
+    "text.skillEffect@ball/core-1": {
+      "y": -60,
+      "w": 340,
+      "h": 20,
+      "font": 15,
+      "x": 0
+    },
+    "text.skillEffect@ball/ult": {
       "y": -60,
       "w": 340,
       "h": 20,
