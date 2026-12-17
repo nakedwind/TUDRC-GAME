@@ -163,7 +163,7 @@ const WEAPON_STAT_TERMS = [
   ['dmg', '傷害', ''], ['shine', '照明', '秒'], ['burn', '燃燒', '秒'],
   ['shotRange', '射程', '格'],   // 狙擊槍：打得多遠（手槍沒寫＝角色資料的 8 格）
   ['pierce', '穿透', '隻'],      // 狙擊槍：子彈穿過幾隻怪物、繼續打後面的（路線上的怪物從最近的開始算）
-  ['weak', '弱點傷害', '倍'],    // 狙擊槍：打睡著、混亂、暈眩中的怪物，傷害乘這個數
+  ['crit', '爆擊率', '%'],      // 狙擊槍：每發打中怪物時爆擊的機率（傷害 ×2，js/combat-feel.js 的 CRIT.player.mul）；沒寫＝溫特原本的 10 %
   ['mag', '彈匣', '發'],
   ['gap', '每發間隔', '秒'],     // 狙擊槍：拉槍機，兩發至少隔幾秒（手槍沒寫＝一秒 5 發）
   ['sleep', '睡眠', '秒'], ['r', '火海半徑', '格'], ['ignite', '怪物著火', '秒'], ['mist', '麻醉霧半徑', '格'],
@@ -201,9 +201,9 @@ const GUN_FEEL_FIELDS = [
   ['bolt', '拉槍機', '秒', '開槍後幾秒拉槍機（播拉槍機的聲音、彈殼這時才跳出來）；0＝不用拉，彈殼開槍時就跳出來', .05],
   ['ring', '準心旁的進度圈', '像素', '還不能開下一槍（拉槍機、裝填、換槍）時，準心外面畫一圈進度，轉滿就能開槍；這是圈的半徑，0＝不畫', 1],
   ['hitStop', '打中時畫面停頓', '秒', '打中怪物或核心時戰場停一下，感覺比較有力（最多 .09 秒）；0＝不停', .01],
-  ['killStop', '打死、打中弱點時停頓', '秒', '打死怪物、或打中弱點時停多久（最多 .09 秒）；0＝不停', .01],
-  ['hitFx', '打中時的爆閃', '倍', '子彈打進怪物或核心那一刻的閃光、衝擊圈、穿出去的火花多大（打死、打中弱點再大一點）；0＝只有小火花', .1],
-  ['hitShake', '打中時畫面震動', '像素', '子彈打中怪物或核心時畫面再震一下多大（打死、打中弱點再大一點）；0＝不震', .5],
+  ['killStop', '打死、爆擊時停頓', '秒', '打死怪物、或爆擊時停多久（最多 .09 秒）；0＝不停', .01],
+  ['hitFx', '打中時的爆閃', '倍', '子彈打進怪物或核心那一刻的閃光、衝擊圈、穿出去的火花多大（打死、爆擊再大一點）；0＝只有小火花', .1],
+  ['hitShake', '打中時畫面震動', '像素', '子彈打中怪物或核心時畫面再震一下多大（打死、爆擊再大一點）；0＝不震', .5],
   ['hitSquash', '怪物被打扁', '倍', '怪物被打中瞬間壓扁、閃白的程度乘幾倍；1＝跟手槍一樣', .1],
   ['hitNum', '傷害數字大小', '倍', '傷害數字放大幾倍；1＝跟手槍一樣大', .05],
   ['queue', '提早點也算', '秒', '還不能開槍時先點了一下，幾秒內能開槍了就自動補開這一槍', .05],
@@ -223,7 +223,7 @@ const WEAPON_UPGRADES = {
     stat: weaponStat,
     levels: [{ shine: 24, reserve: 30 }, { shine: 32, reserve: 40 }, { shine: 40, reserve: 50 }, { shine: 48, reserve: 60 }, { shine: 56, reserve: 70 }] },   // shine：照明彈落地後亮幾秒（只照明，不會燒傷）；reserve：持有上限
   // 狙擊槍（2026-12-17）：要在開發工坊「製作裝備」開發（develop），開發好到裝備箱換上；一次只拿一把槍（手槍或狙擊槍）。
-  //   跟手槍的差別：射程遠、一發很痛、彈匣小、射得慢、要瞄準（cone 小）、不太會把怪物引過來（aggro 小）、子彈會穿透、打睡著／混亂／暈眩的怪物傷害加倍。
+  //   跟手槍的差別：射程遠、一發很痛、彈匣小、射得慢、要瞄準（cone 小）、不太會把怪物引過來（aggro 小）、子彈會穿透、爆擊率隨等級提高。
   //   develop 的槍 cost 跟裝備一樣：[開發, 升到 Lv2, 升到 Lv3, 升到 Lv4, 升到 Lv5]（手槍是 [升到 Lv2…Lv5]）
   //   bullets：這把槍能用哪幾種特殊子彈（一般子彈一定能用；開發工坊編輯器可以勾）
   //   feel：射擊手感（子彈速度、後座力、震退、彈孔、瞄準範圍、吸引怪物、換槍時間…，見上面 GUN_FEEL_FIELDS）
@@ -234,8 +234,8 @@ const WEAPON_UPGRADES = {
       markR: 4.2, markLife: 10, markHot: .5, cone: .15, aggro: 2, swap: 1.5, bulletRange: 1.5,
       muzzle: 1.8, bolt: .35, ring: 17, hitStop: .07, killStop: .09, hitFx: .8, hitShake: 5, hitSquash: 1.5, hitNum: 1.35, queue: .5, specialGap: 1, specialKick: .6 },   // 射擊手感（見上面 GUN_FEEL_FIELDS）
     stat: weaponStat,
-    levels: [{ dmg: 50, shotRange: 14, pierce: 1, weak: 2, mag: 3, gap: 1.8, reload: 3 }, { dmg: 60, shotRange: 14, pierce: 1, weak: 2, mag: 3, gap: 1.7, reload: 2.7 }, { dmg: 75, shotRange: 14, pierce: 2, weak: 2, mag: 4, gap: 1.5, reload: 2.4 },
-      { dmg: 100, shotRange: 14, pierce: 3, weak: 2, mag: 4, gap: 1.3, reload: 2.1 }, { dmg: 120, shotRange: 14, pierce: 4, weak: 2, mag: 5, gap: 1.2, reload: 1.8 }] },
+    levels: [{ dmg: 50, shotRange: 14, pierce: 1, crit: 10, mag: 3, gap: 1.8, reload: 3 }, { dmg: 60, shotRange: 14, pierce: 1, crit: 20, mag: 3, gap: 1.7, reload: 2.7 }, { dmg: 75, shotRange: 14, pierce: 2, crit: 30, mag: 4, gap: 1.5, reload: 2.4 },
+      { dmg: 100, shotRange: 14, pierce: 3, crit: 40, mag: 4, gap: 1.3, reload: 2.1 }, { dmg: 120, shotRange: 14, pierce: 4, crit: 50, mag: 5, gap: 1.2, reload: 1.8 }] },
   // 下面兩把只能在後室（戰鬥區域）撿到（field），撿到後才能升級；彈藥以後在後室的商店、轉蛋機取得（js/special-guns.js）
   // 燃燒彈槍：r 火海半徑（格）、burn 火海燒幾秒、reload 每發裝填秒數、reserve 持有上限（備用彈最多帶幾發）、ignite 被燒到的怪物身上著火幾秒（Lv3 起）
   incendiary: { name: '燃燒彈槍', icon: '🧨', image: 'images/weapon/incendiary_launcher.png', field: true, where: '只能在戰鬥區域取得：有機會在上鎖的置物箱裡找到', cost: [100, 180, 270, 370],

@@ -596,9 +596,9 @@ function drawCombatFeelTop(ctx) {
 // ============================================================
 // 爆擊：chance 機率、mul 傷害倍率（哨兵一般攻擊與玩家開槍才會爆擊；大招不會）
 const CRIT = { sentry: { chance: .12, mul: 1.8 }, player: { chance: .1, mul: 2 } };
-function rollCrit(kind) {
+function rollCrit(kind, chance) {   // chance：這一下自己的爆擊率（狙擊槍每級不同）；沒給＝CRIT 裡的
   const c = CRIT[kind] || CRIT.sentry;
-  return Math.random() < c.chance ? c.mul : 0;
+  return Math.random() < (chance ?? c.chance) ? c.mul : 0;
 }
 // 爆擊傷害數字：金色大字＋「爆擊」小標，停留比較久
 // byPlayer＝溫特自己開槍打出的爆擊：只有這種才算進成就（隊員的爆擊太常發生，算進去成就太好拿）

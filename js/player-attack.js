@@ -67,7 +67,7 @@ function playerGun() {
   const scope = equipRangeAdd();   // 戰術瞄準鏡：射程多幾格（js/equipment.js）
   if (!s) return weak * glove === 1 && !scope ? PLAYER_ATK : { ...PLAYER_ATK, dmg: PLAYER_ATK.dmg * weak * glove, range: PLAYER_ATK.range + scope };
   const p = G && G.player, buff = k => (p && typeof sortieBuff === 'function' ? sortieBuff(p, k) : 0);
-  return { ...PLAYER_ATK, dmg: s.dmg * (1 + buff('atk')) * weak, range: s.range, rate: s.rate * (1 + buff('spd')), aggro: LEADER_GUN.aggro, mag: GUIDE_GUN.mag, reloadTime: GUIDE_GUN.reloadTime, double: 0, pierce: 0, weak: 1, cone: (PLAYER_ATK_BASE || PLAYER_ATK).cone, gun: 'pistol' };   // 帶隊的艾德林：沒有狙擊槍的穿透、弱點
+  return { ...PLAYER_ATK, dmg: s.dmg * (1 + buff('atk')) * weak, range: s.range, rate: s.rate * (1 + buff('spd')), aggro: LEADER_GUN.aggro, mag: GUIDE_GUN.mag, reloadTime: GUIDE_GUN.reloadTime, double: 0, pierce: 0, crit: null, cone: (PLAYER_ATK_BASE || PLAYER_ATK).cone, gun: 'pistol' };   // 帶隊的艾德林：沒有狙擊槍的穿透、爆擊率加成
 }
 let aimHeld = false, aimClient = null;
 // 快速連點：按下到放開比一幀還短（或剛好在射速冷卻中）時，這一下也要開得到槍 → 先記下來，槍的 feel.queue 秒內冷卻好了就補開
@@ -118,7 +118,7 @@ function gunBoltStep(p, dt) {
   p.gunT = Math.max(p.gunT || 0, .3); p.recoilT = Math.max(p.recoilT || 0, .07); p.recoilAng = b.ang;
 }
 // 打中時戰場停一下（feel.hitStop、killStop）、畫面震一下（feel.hitShake）：等子彈飛到才做，不然子彈會停在槍口
-//   strong＝打死或打中弱點：停久一點、震大一點
+//   strong＝打死或爆擊：停久一點、震大一點
 function gunHitStop(p, strong) {
   const F = gunFeel(), old = p.gunStop || { secs: 0, shake: 0 };   // 穿透一次打中好幾隻：取最大的那個
   const secs = Math.max(old.secs, strong ? F.killStop : F.hitStop), shake = Math.max(old.shake, F.hitShake * (strong ? 1.4 : 1));
@@ -387,27 +387,25 @@ function updatePlayerAttack(dt) {
 }
 // 一般子彈打中一隻怪物：扣血、吸仇恨、飄傷害數字。
 // pt：子彈打在牠身上的哪一點（爆閃畫在那裡）
-// 弱點（狙擊槍）：怪物睡著、混亂、暈眩中，傷害乘 weak 倍，數字旁寫「弱點」
+// 爆擊：溫特的槍原本 10 %（js/combat-feel.js 的 CRIT.player）；狙擊槍照等級的 crit
 function gunHitEnemy(p, e, pt) {
   if (!e || e.dead || e.hp <= 0) return;
-  const weakHit = playerGun().weak > 1 && (e.sleepT > 0 || e.confuseT > 0 || e.stunT > 0);
-  const critMul = rollCrit('player'), shotDmg = Math.round(playerGun().dmg * (critMul || 1) * (weakHit ? playerGun().weak : 1));
+  const critMul = rollCrit('player', playerGun().crit), shotDmg = Math.round(playerGun().dmg * (critMul || 1));
   e.hp -= shotDmg;
   if (typeof battleMarkHit === 'function') battleMarkHit(e, PLAYER_CHARACTER);   // 戰績：溫特（或帶隊的艾德林）打中（js/tpad-battle-log.js）
   addStat('pistolDamage', shotDmg);   // 成就：手槍累計傷害（狙擊槍也算）
   if (!(e.playerAggroT > 0)) e.alertT = ENEMY_ALERT_TIME;   // 這一槍才把牠吸引過來：頭上冒「！」
   e.playerAggroT = playerGun().aggro;   // 吸引仇恨（狙擊槍比較短）
   markHit(critMul);                       // 準星旁閃一下命中標記
-  const F = gunFeel(), strong = weakHit || e.hp <= 0;
+  const F = gunFeel(), strong = !!critMul || e.hp <= 0;
   e.hitT = Math.max(e.hitT || 0, F.hitSquash > 1 ? .2 : .14); e.hitColor = '#bfe0ff';
   enemyHitReact(e, p.x, p.y, !!critMul);   // 爆擊算重擊（會擊退、硬直）
   e.hitSquashMul = F.hitSquash;   // 壓扁的程度（js/render.js）
-  gunHitBurst(p, pt, strong, weakHit);
+  gunHitBurst(p, pt, strong, !!critMul);
   sniperKnock(p, e);   // 把怪物往後震（feel.knock；手槍是 0＝不震）
   gunHitStop(p, strong);   // 戰場停一下、畫面震一下
   if (critMul) flashCrit('-' + shotDmg, e.x, e.y - 30, true);   // 溫特開槍：算成就
   else flashDmg('-' + shotDmg, e.x, e.y - 26, '#bfe0ff', { size: F.hitNum });
-  if (weakHit) flash('弱點', e.x, e.y - 52, '#ffd36b', .8);
   sfxMonsterHit(e, 0.48, 'player', 'hitPistol');
 }
 // 狙擊槍的穿透：從溫特往瞄準的那一點拉一條線，線上、射程內、看得到（照亮、沒被牆擋）的怪物，照遠近排，取前 n 隻（瞄準的那隻也算在內）

@@ -1434,6 +1434,7 @@ function draw() {
     drawVineOverlay(ctx, true);
     drawTextEffects();
   }
+  drawSniperLaser();     // 狙擊槍：槍口到準心的紅色瞄準雷射（js/attack-fx.js）
   drawShotRing();        // 狙擊槍：準心旁的進度圈，轉滿就能開下一槍（js/attack-fx.js）
   drawHitMarker();       // 溫特開槍打中時，準星（游標）旁閃一下 ✕
   // 選好建築並移到地圖上時，在預覽圖上方提示快捷鍵：［R］旋轉、［ESC］取消（取消後就切回槍）。

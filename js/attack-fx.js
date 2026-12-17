@@ -98,6 +98,22 @@ function drawShotRing() {
   ctx.beginPath(); ctx.arc(x, y, R, top, top + Math.PI * 2 * k); ctx.stroke();
   ctx.restore();
 }
+// 狙擊槍的瞄準雷射：從槍口到準心拉一條細細的紅線，看得出子彈會往哪裡飛（只有拿狙擊槍、游標是準心時畫）
+const SNIPER_LASER = { color: '255,40,40', alpha: .7, glow: .18, width: 1, glowWidth: 3, gap: 4 };   // width、glowWidth、gap 是螢幕像素；gap＝線停在準心前幾像素
+function drawSniperLaser() {
+  const p = G.player, L = SNIPER_LASER;
+  if (!p || !(p.hp > 0) || !aimClient || playerGun().gun !== 'sniper' || !cv.classList.contains('cursor-crosshair')) return;
+  const aim = clientToWorld(aimClient.x, aimClient.y), ang = Math.atan2(aim.y - p.y, aim.x - p.x), m = gunMuzzleAt(p, ang);
+  const len = Math.hypot(aim.x - m.x, aim.y - m.y) - L.gap / VIEW_SCALE;
+  if (len <= 0) return;
+  const a = Math.atan2(aim.y - m.y, aim.x - m.x), ex = m.x + Math.cos(a) * len, ey = m.y + Math.sin(a) * len;
+  ctx.save(); ctx.lineCap = 'round';
+  ctx.strokeStyle = `rgba(${L.color},${L.glow})`; ctx.lineWidth = L.glowWidth / VIEW_SCALE;
+  ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(ex, ey); ctx.stroke();
+  ctx.strokeStyle = `rgba(${L.color},${L.alpha})`; ctx.lineWidth = L.width / VIEW_SCALE;
+  ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(ex, ey); ctx.stroke();
+  ctx.restore();
+}
 function markHit(crit) { G.hitMarker = { at: performance.now(), crit: !!crit }; }
 function drawHitMarker() {
   const m = G.hitMarker;
