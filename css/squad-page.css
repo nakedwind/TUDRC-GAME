@@ -191,6 +191,7 @@
 /* V2 說明卡的「培養」按鈕：碎片圖示（放大 2 倍）＋數量放在按鈕裡，按鈕高 ×1.1 */
 .sq-v2 .sq-learn-btn { position: relative; left: -5px; width: auto; min-width: 150px; white-space: nowrap; height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 0 14px 0 6px; font-size: 16px; }   /* left −5：按鈕往左；左右留白差 8＝裡面的內容整組往左 4；字比較長（回基地才能培養）時按鈕自動變寬，不會換行 */
 .sq-v2 .sq-learn-btn:disabled { font-size: 14px; }
+.sq-v2 .sq-learn-btn:not(:has(.sq-btn-cost)) { padding: 0 10px; }   /* 「已學會」：沒有碎片圖示，左右留白一樣，字才會在按鈕正中間（上面的左右不一樣是替碎片＋培養那組留的） */
 .sq-btn-cost { display: inline-flex; align-items: center; gap: 0; }
 .sq-btn-cost img { margin-right: -8px !important; translate: 0 1px; }   /* 碎片和數字的間距 −8（圖本身左右有透明留白，所以是負的）；碎片往下 1 */
 .sq-btn-label { font-weight: 900; -webkit-text-stroke: .5px currentColor; }   /* 「培養」粗體：這個字型的粗體不夠明顯，加一點描邊 */
