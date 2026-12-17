@@ -558,7 +558,7 @@ function renderMissionBoard() {
     '<button type="button" role="tab" data-board-tab="side" aria-selected="' + side + '" class="' + (side ? 'on' : '') + '">支線' + (ready ? '<i>' + ready + '</i>' : '') + '</button></nav>';
   missionBoard.innerHTML =
     '<section class="mission-card" role="dialog" aria-modal="true" aria-label="作戰桌">' +
-      '<header class="mission-head"><div class="mission-title"><small>作戰桌</small><div class="mission-title-line"><h2>' + (side ? '支線與回憶' : '攻略 Y 區') + '</h2><p>' + (side ? '應變中心派發的支線指令、回憶碎片' : '主線任務：依序控制 Y 區的每一區') + '</p></div></div>' + tabs +
+      '<header class="mission-head"><div class="mission-title"><small>作戰桌</small><div class="mission-title-line"><h2>' + (side ? '支線與回憶' : '奪回台北地下街') + '</h2><p>' + (side ? '應變中心派發的支線指令、回憶碎片' : '主線任務：控制每一區、解封捷運入口，向台北車站推進') + '</p></div></div>' + tabs +
         '<button type="button" class="mission-close" aria-label="關閉（Esc）">×</button></header>' +   // 主線／支線按鈕固定在關閉鈕左邊：切換分頁時不會移動
       (side ? '<div class="mission-body side-body">' + renderSideBoard() + '</div></section>' : ('<div class="mission-body">' +
         '<div class="mission-map"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + lines + '</svg>' + nodes +

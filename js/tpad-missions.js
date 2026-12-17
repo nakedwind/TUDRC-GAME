@@ -50,7 +50,7 @@ const mappNote = text => '<p class="ma-note">' + text + '</p>';
 // ---- 主線 ----
 function mainList(cleared) {
   const next = nextMission();
-  return '<h2 class="aa-title">主線</h2><p class="aa-sub">依序控制 Y 區的每一區</p>' +
+  return '<h2 class="aa-title">主線</h2><p class="aa-sub">控制每一區、解封捷運入口，向台北車站推進</p>' +
     '<div class="ma-progress"><span>主線進度</span><b>' + cleared + ' / ' + MISSIONS.length + '</b><i class="aa-bar"><u style="width:' + (cleared / MISSIONS.length * 100).toFixed(1) + '%"></u></i></div>' +
     '<div class="aa-list">' + MISSIONS.map(m => {
       const s = missionStatus(m), [ic, cls] = m.boss && s !== 'cleared' ? ['warn', 'red'] : MAPP_MAIN_ICON[s];
