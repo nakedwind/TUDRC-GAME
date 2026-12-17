@@ -72,7 +72,9 @@ const BACKPACK_LAYOUT = {
       "align": "center"
     },
     "text.gearNote": {
+      "x": 35,
       "y": -40,
+      "w": 140,
       "align": "center"
     },
     "text.desc": {
@@ -210,24 +212,27 @@ const BACKPACK_LAYOUT = {
       "align": "center"
     },
     "btn.use": {
-      "x": 10,
+      "x": 24,
       "y": 8,
-      "w": 165,
+      "w": 150,
       "h": 40
     },
     "btn.gunUse": {
-      "x": 10,
+      "x": 35,
       "y": 93,
-      "w": 165,
+      "w": 140,
       "h": 40
     },
     "btn.drop": {
+      "x": 26,
       "y": -15,
+      "w": 82,
       "align": "center"
     },
     "btn.dropQty": {
+      "x": 24,
       "y": -15,
-      "w": 69,
+      "w": 60,
       "font": 13
     },
     "item:little-noodles": {
@@ -366,7 +371,8 @@ const BACKPACK_LAYOUT = {
       "y": 16
     },
     "btn.magUnload": {
-      "y": 33
+      "y": 33,
+      "font": 14
     },
     "text.helmetBatteryLabel": {
       "x": -12,
@@ -418,55 +424,55 @@ const BACKPACK_LAYOUT = {
       "align": "center"
     },
     "btn.gearOff": {
-      "x": 10,
+      "x": 35,
       "y": 93,
-      "w": 165,
+      "w": 140,
       "font": 15
     },
     "btn.gearEquip": {
-      "x": 12,
-      "y": 53,
-      "w": 165
+      "x": 35,
+      "y": 58,
+      "w": 140
     },
     "btn.gearScrap": {
-      "x": 12,
+      "x": 35,
       "y": 52,
-      "w": 165,
+      "w": 140,
       "align": "center"
     },
     "text.descArmor": {
       "x": 8,
       "y": -22,
-      "w": 321,
+      "w": 355,
       "h": 48,
       "font": 15,
       "align": "left"
     },
     "btn.gearAcc1": {
-      "x": 7,
+      "x": 35,
       "y": 30,
-      "w": 170,
+      "w": 140,
       "h": 25,
-      "font": 14
+      "font": 13
     },
     "btn.gearAcc2": {
-      "x": 7,
+      "x": 35,
       "y": 14,
-      "w": 170,
+      "w": 140,
       "h": 25,
-      "font": 14
+      "font": 13
     },
     "btn.gearAcc3": {
-      "x": 7,
+      "x": 35,
       "y": -2,
-      "w": 170,
+      "w": 140,
       "h": 25,
-      "font": 14
+      "font": 13
     },
     "btn.gearScrapAcc": {
-      "x": 7,
+      "x": 35,
       "y": -22,
-      "w": 170,
+      "w": 140,
       "align": "center"
     },
     "panel.detail": {
@@ -518,6 +524,12 @@ const BACKPACK_LAYOUT = {
       "x": 2,
       "y": -9
     },
+    "text.cellName": {
+      "font": 13
+    },
+    "panel.gearStats": {
+      "w": 355
+    },
     "detailImg:gear:lamphelmet#1": {
       "y": -10
     },
@@ -538,6 +550,11 @@ const BACKPACK_LAYOUT = {
     },
     "detailImg:gear:helmet#37": {
       "y": -1
+    },
+    "detailImg:charm": {
+      "x": 5,
+      "y": -2,
+      "size": 70
     }
   },
   "texts": {
