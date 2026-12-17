@@ -100,6 +100,8 @@ function squadPart(key) {
 // 可以出勤的隊員（data/balance.js 的 ROSTER，球球也算）；其他是不可出勤的人員，名單裡放在下面的「不可出勤」區塊
 // 劇情上暫時不能出勤的（js/team.js 的 MEMBER_UNAVAILABLE，例如負傷中的堤諾）也放「不可出勤」；那邊拿掉就會自動回到上面
 const sqCanSortie = m => (typeof MEMBER_UNAVAILABLE === 'undefined' || !MEMBER_UNAVAILABLE[m.type]) && (typeof ROSTER !== 'undefined' ? ROSTER.includes(m.type) : !m.noncombat);
+// 隊員的名字（球球不在 TYPES：用角色資料 data/characters.js 的名字）
+const sqMemberName = t => ((typeof TYPES !== 'undefined' && TYPES[t]) || (typeof CHARACTERS !== 'undefined' && CHARACTERS[t]) || {}).name || (t === 'ball' ? '球球' : t);
 function squadMemberList() {
   const prio = ['red', 'avaren', 'theonie', 'amber'];
   return (typeof squadMembers === 'function' ? squadMembers() : []).sort((a, b) => {
@@ -595,7 +597,8 @@ if (/[?&]squadedit=1(&|$)/.test(location.search)) (() => {
     for (const s of SQ_STATS) list.push('stat:' + s.id, 'statIcon:' + s.id, 'statLabel:' + s.id, 'statValue:' + s.id);
     for (let i = 0; i < SQUAD_GEAR_SLOTS; i++) list.push('gearBarSlot:' + i, 'gearBarImg:' + i);
     post({ type: 'parts', list: list.filter(k => !sqIsLegacyPart(k)).map(k => squadPart(k)).filter(Boolean).map(p => ({ key: p.key, group: p.group, label: p.label, kind: p.kind })),
-      members: members.filter(m => TYPES[m.type]).map(m => ({ id: m.type, name: TYPES[m.type].name, guide: isGuideTree(m.type), nodes: skillLayoutFor(m.type).map(n => ({ id: n.id, tag: n.tag })) })),   // 每位隊員自己的格子（嚮導比較少）
+      // 每位隊員自己的格子（嚮導比較少）；球球（搜救犬）沒有戰鬥數值、不在 TYPES，但有自己的 5 格技能樹，一樣列出來改內容（dog＝技能格是 dnode:）
+      members: members.filter(m => TYPES[m.type] || isDogTree(m.type)).map(m => ({ id: m.type, name: sqMemberName(m.type), guide: isGuideTree(m.type), dog: isDogTree(m.type), nodes: skillLayoutFor(m.type).map(n => ({ id: n.id, tag: n.tag })) })),
       nodes: SKILL_LAYOUT.map(n => ({ id: n.id, tag: n.tag })) });
   }
   function textInfo(key) {
@@ -621,8 +624,8 @@ if (/[?&]squadedit=1(&|$)/.test(location.search)) (() => {
       }
       values.font = Math.round(parseFloat(cs.fontSize)); values.align = cs.textAlign === 'start' ? 'left' : cs.textAlign === 'end' ? 'right' : cs.textAlign;
     }
-    const type = squadPageState.member, nodeId = /^g?node(Icon)?:/.test(key) ? key.split(':')[1] : /^text\.(skillName|skillDesc|skillEffect2?|skillNote|lockDesc)(@|$)/.test(key) ? (key.includes('/') ? key.split('/')[1] : squadPageState.skill[type]) : null;   // 技能說明的字：右下現在顯示的那一格
-    const skill = nodeId && TYPES[type] && skillLayoutOf(nodeId, type) ? { member: type, memberName: TYPES[type].name, id: nodeId, tag: skillLayoutOf(nodeId, type).tag, node: skillNodeOf(type, nodeId) } : null;
+    const type = squadPageState.member, nodeId = /^[gd]?node(Icon)?:/.test(key) ? key.split(':')[1] : /^text\.(skillName|skillDesc|skillEffect2?|skillNote|lockDesc)(@|$)/.test(key) ? (key.includes('/') ? key.split('/')[1] : squadPageState.skill[type]) : null;   // 技能說明的字：右下現在顯示的那一格
+    const skill = nodeId && (TYPES[type] || isDogTree(type)) && skillLayoutOf(nodeId, type) ? { member: type, memberName: sqMemberName(type), id: nodeId, tag: skillLayoutOf(nodeId, type).tag, node: skillNodeOf(type, nodeId) } : null;
     const pt = squadPart(key);
     const gearText = /^(text|box)\.(desc|stat)$/.test(key) && squadPageState.page === 'gear' ? squadShownItem : null;   // 裝備說明／裝備數值：現在顯示的那一件
     post({ type: 'info', key, visible: !!el, count: list.length, values, text: textInfo(key), skill, gearText, page: squadPageState.page, member: type, part: pt && { key, group: pt.group, label: pt.label, kind: pt.kind } });

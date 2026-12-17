@@ -203,7 +203,7 @@ function currentNode() {   // 編輯中的那一格：存過的優先，沒有�
 }
 const memberOf = id => members.find(m => m.id === id) || {};
 const memberNodes = id => memberOf(id).nodes || nodes;   // 這位隊員的技能樹有哪幾格（嚮導只有 8 格）
-const nodeKey = id => (memberOf(skillMember).guide ? 'gnode:' : 'node:') + id;   // 嚮導的技能格在畫面上是 gnode:
+const nodeKey = id => (memberOf(skillMember).dog ? 'dnode:' : memberOf(skillMember).guide ? 'gnode:' : 'node:') + id;   // 嚮導的技能格在畫面上是 gnode:、球球是 dnode:
 // ---- 技能內容分頁：選了隊員就在上面顯示他的基礎數值（只能看；要改到角色資料頁，存在 data/characters.js，跟遊戲讀同一份）----
 const BASE_STAT_LABELS = [   // [欄位, 名稱, 單位]；隊員資料裡沒有的欄位不顯示
   ['hp', '生命 HP', ''], ['dmg', '每次傷害', ''], ['rate', '每秒攻擊', '次'], ['range', '射程', '格'], ['aggroRange', '主動索敵', '格'],

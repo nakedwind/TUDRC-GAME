@@ -5,7 +5,7 @@
 //  瀏覽器規定要先有點擊或按鍵才能播放聲音，所以第一次操作後才會開始播。
 // ============================================================
 const MUSIC = (() => {
-  const ENABLED = !/[?&](bagedit|uiedit)=1(&|$)/.test(location.search);   // 背包編輯器、UI 編輯器裡的遊戲預覽：不放背景音樂
+  const ENABLED = !/[?&](bagedit|uiedit|squadedit)=1(&|$)/.test(location.search);   // 背包編輯器、UI 編輯器、Y102隊員編輯器裡的遊戲預覽：不放背景音樂
   // 每個場景用哪個音效名稱（js/sfx.js；檔案和音量在音效編輯器換）；沒寫的場景不放音樂
   const SOUNDS = { safe: 'baseMusic', battle: 'battleMusic' };   // battle＝所有戰鬥地圖共用同一首
   const fileOf = name => { const it = typeof SFX !== 'undefined' && SFX.list().find(x => x.name === name); return it && typeof it.file === 'string' ? 'Sound effects/' + it.file : null; };
