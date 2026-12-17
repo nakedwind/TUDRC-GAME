@@ -395,7 +395,8 @@ function applyWeaponLevels() {
     PLAYER_ATK.cone = Number.isFinite(f.cone) ? f.cone : base.cone;
     PLAYER_ATK.aggro = Number.isFinite(f.aggro) ? f.aggro : base.aggro;
     PLAYER_ATK.pierce = Math.max(0, Number(p.pierce) || 0);   // 穿透幾隻
-    PLAYER_ATK.weak = Number(p.weak) > 0 ? Number(p.weak) : 1;   // 打睡著／混亂／暈眩的怪物：傷害乘幾倍
+    PLAYER_ATK.pierceDrop = Math.min(1, Math.max(0, (Number(p.pierceDrop) || 0) / 100));   // 穿透時後面每一隻的傷害再少幾成（js/player-attack.js 的 gunHitEnemy）
+    PLAYER_ATK.crit = Number(p.crit) > 0 ? Number(p.crit) / 100 : null;   // 爆擊率（狙擊槍，每級不同）；null＝溫特原本的（js/combat-feel.js 的 CRIT.player）
   }
   if (typeof FLARE !== 'undefined') { FLARE.burn = BULLETS.flare.shine; FLARE.reserveMax = BULLETS.flare.max; }   // 照明彈：固定，不會升級（data/equipment.js 的 BULLETS）
 }

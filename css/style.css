@@ -1173,6 +1173,7 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 #overlay .cov-layer img { display: block; width: 100%; height: 100%; will-change: transform; }
 #overlay .cov-ready .cov-layer { opacity: 1; }   /* 分層圖全部下載好：換成會動的 */
 #overlay .cov-ready .cov-full { visibility: hidden; }
+#overlay .cov-art img:not(.cov-ok) { visibility: hidden; }   /* 還沒下載好、下載失敗的圖先藏起來，不要出現空白方框和破圖小圖示（js/title-cover.js 的 cov-ok） */
 /* 四邊的漸層（讓按鈕看得清楚）：上、下、左、右各自的範圍、濃度、顏色在 data/title-cover.js（shadeTop…／shadeBottom…／shadeLeft…／shadeRight…），
    由 js/title-cover.js 組成一整串背景寫進 --tc-shade-bg */
 #overlay .cov-stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--tc-shade-bg, none); }

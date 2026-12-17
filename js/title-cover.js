@@ -45,20 +45,22 @@ function titleCoverAttach(el, getCfg) {
   stage.setAttribute('aria-hidden', 'true');
   art.style.width = L.w + 'px'; art.style.height = L.h + 'px';
   // 整張合成圖：分層圖還沒全部下載好之前先顯示這張，下載好就藏起來（不然會跟動起來的圖疊出殘影）
-  const full = mk('img', 'cov-full'); full.src = L.full; full.alt = ''; full.draggable = false;
+  // 每張圖真的下載成功才加 cov-ok 顯示出來（css/style.css）：還在下載、下載失敗的不會變成空白方框＋破圖小圖示
+  const ok = img => img.addEventListener('load', () => img.classList.add('cov-ok'), { once: true });
+  const full = mk('img', 'cov-full'); ok(full); full.src = L.full; full.alt = ''; full.draggable = false;
   const [fx, fy, fw, fh] = L.fullBox;   // 整張圖放在畫布的哪裡（大小要跟圖檔一樣，人物才會跟分層圖對齊；萬一不一樣，css 的 object-fit 會裁切、不會把圖拉扁）
   full.style.left = fx + 'px'; full.style.top = fy + 'px'; full.style.width = fw + 'px'; full.style.height = fh + 'px';
   art.appendChild(full);
   // 每一層：外面一層 div 管位置和景深，裡面的 img 管動畫（旋轉、呼吸的支點不一樣）
   const ORIGIN = { sway: '50% 0', swing: '50% 0', breathe: '50% 100%', breatheMob: '50% 100%', boom: '50% 60%' };   // 呼吸＝以腳（圖的最下面）為底
-  let waiting = L.layers.length;
-  const done = () => { if (--waiting <= 0) art.classList.add('cov-ready'); };
+  let waiting = L.layers.length, failed = 0;
+  const done = e => { if (e.type === 'error') failed++; if (--waiting <= 0 && !failed) art.classList.add('cov-ready'); };   // 有一層下載失敗：不換成會動的分層圖，繼續顯示整張合成圖（不然會缺一塊）
   const items = L.layers.map(ly => {
     const box = mk('div', 'cov-layer cov-' + ly.id), img = mk('img', '');
     box.style.left = ly.x + 'px'; box.style.top = ly.y + 'px'; box.style.width = ly.w + 'px'; box.style.height = ly.h + 'px';
     if (ly.blend) box.style.mixBlendMode = ly.blend;   // 火星＝實光、最上層的光＝覆蓋（跟 PSD 一樣）
     img.alt = ''; img.draggable = false; img.style.transformOrigin = ORIGIN[ly.anim] || '50% 50%';
-    img.onload = img.onerror = done; img.src = ly.src;
+    ok(img); img.onload = img.onerror = done; img.src = ly.src;
     box.appendChild(img); art.appendChild(box);
     return { ly, box, img };
   });

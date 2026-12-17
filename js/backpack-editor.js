@@ -18,7 +18,9 @@ function wsTextsFromFile() {
     const field = workshopDescField(k), name = workshopTextGet(cfg, k, 'name');
     const desc = workshopTextGet(cfg, k, field) || (field === 'ownedDesc' ? workshopTextGet(cfg, k, 'desc') : '');
     const rot = workshopRotGet(cfg, k);   // 圖片斜度：跟開發工坊共用
-    if (name || desc || rot) out[k] = { ...(name ? { name } : {}), ...(desc ? { desc } : {}), ...(rot ? { rot } : {}) };
+    const levels = workshopAddedOf(cfg, k) ? [] : (((cfg.items || {})[k] || {}).levels || []).map(t => typeof t === 'string' ? t : '');   // 每一級的效果說明（「目前效果」）
+    while (levels.length && !levels[levels.length - 1]) levels.pop();
+    if (name || desc || rot || levels.length) out[k] = { ...(name ? { name } : {}), ...(desc ? { desc } : {}), ...(rot ? { rot } : {}), ...(levels.length ? { levels } : {}) };
   }
   return out;
 }
@@ -106,6 +108,13 @@ function setText(t, value) {
       const w = state.ws[t.ws] || (state.ws[t.ws] = {});
       w[t.field] = t.field === 'desc' ? workshopMergeBreaks(v, w.desc || t.wsDesc || t.original) : v;
     }
+  }
+  else if (t.store === 'wsLevel') {   // 裝備、武器的「目前效果」：開發工坊這一級的效果說明
+    const w = state.ws[t.ws] || (state.ws[t.ws] = {}), arr = (w.levels || []).slice();
+    while (arr.length <= t.lv) arr.push('');
+    arr[t.lv] = v;
+    while (arr.length && !arr[arr.length - 1]) arr.pop();
+    if (arr.length) w.levels = arr; else delete w.levels;
   }
   t.value = v; saveDraft(); sendState(); renderList();
 }
@@ -255,6 +264,7 @@ function workshopText() {
     if ((w.name || '') !== (f.name || '')) workshopTextSet(c, key, 'name', w.name || '');
     if ((w.desc || '') !== (f.desc || '')) workshopTextSet(c, key, workshopDescField(key), w.desc || '');
     if ((w.rot || 0) !== (f.rot || 0)) workshopTextSet(c, key, 'iconRot', w.rot || 0);
+    if (JSON.stringify(w.levels || []) !== JSON.stringify(f.levels || [])) workshopLevelsSet(c, key, w.levels);   // 「目前效果」改的字
   }
   return workshopConfigText(c);
 }

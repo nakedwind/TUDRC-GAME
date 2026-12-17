@@ -18,6 +18,7 @@ const TPAD_ICON = (() => {
     map: svg('<path d="M2.4 5.4 8.2 3.2V18.8L2.4 21Z"/><path d="M9.6 3.2 14.4 5.2V20.8L9.6 18.8Z"/><path d="M15.8 5.2 21.6 3V18.6L15.8 20.8Z"/>'),
     memory: svg('<path fill-rule="evenodd" d="M3.4 4.2H20.6A1.6 1.6 0 0 1 22.2 5.8V18.2A1.6 1.6 0 0 1 20.6 19.8H3.4A1.6 1.6 0 0 1 1.8 18.2V5.8A1.6 1.6 0 0 1 3.4 4.2ZM4 6.2V7.8H5.8V6.2ZM4 16.2V17.8H5.8V16.2ZM18.2 6.2V7.8H20V6.2ZM18.2 16.2V17.8H20V16.2ZM10 8.6V15.4L15.6 12Z"/>'),   // 底片＋播放：回憶
     save: svg('<path fill-rule="evenodd" d="M4.6 2.6H16.6L21.4 7.4V19.6A1.8 1.8 0 0 1 19.6 21.4H4.4A1.8 1.8 0 0 1 2.6 19.6V4.6A2 2 0 0 1 4.6 2.6ZM6.4 4.4V9.4H15.4V4.4ZM12.4 5.2H14.4V8.6H12.4ZM6.2 13V19.6H17.8V13Z"/>'),   // 磁碟片：存檔
+    messages: svg('<path d="M12 2.6C6.3 2.6 1.8 6.3 1.8 10.9 1.8 13.6 3.4 16 5.9 17.5L5 21.4 9.4 19C10.2 19.1 11.1 19.2 12 19.2 17.7 19.2 22.2 15.5 22.2 10.9 22.2 6.3 17.7 2.6 12 2.6Z"/>'),   // 對話框：訊息
     battlelog: svg('<path fill-rule="evenodd" d="M6 2.6H15.4L20 7.2V20A1.8 1.8 0 0 1 18.2 21.8H6A1.8 1.8 0 0 1 4.2 20V4.4A1.8 1.8 0 0 1 6 2.6ZM14.6 3.8V8H18.8ZM9 10.6 7.6 12 10.6 15 7.6 18 9 19.4 12 16.4 15 19.4 16.4 18 13.4 15 16.4 12 15 10.6 12 13.6Z"/>'),   // 文件＋叉叉：作戰紀錄
   };
 })();
@@ -31,6 +32,7 @@ const TPAD_APPS = [
   { id: 'save',     name: '存檔',     color: '#2f8f7a', icon: TPAD_ICON.save,     view: el => renderTPadSaveApp(el) },   // 快速通道：直接打開設定裡的「💾 存檔」頁（同一個畫面和按鈕，不是另一份）
   { id: 'map',      name: '地圖',     color: '#3e8c4f', icon: TPAD_ICON.map,      view: el => { resetMapApp(); renderMapApp(el); } },   // js/tpad-map.js（基地樓層示意圖）
   { id: 'memory',   name: '回憶',     color: '#7b5cc4', icon: TPAD_ICON.memory,   view: el => { mmSel = null; renderMemoryApp(el); } },   // js/tpad-memories.js（解鎖過的回憶可以重看）
+  { id: 'messages', name: 'RINE',    color: '#2fbf5b', icon: TPAD_ICON.messages, view: el => openMessagesApp(el), badge: () => reachUnread() },   // js/tpad-messages.js（RINE：隊員傳來的訊息，js/favor-reach.js；內容在 data/rine.js）；badge＝圖示右上的未讀數字
   { id: 'battlelog', name: '作戰紀錄', color: '#b8424f', icon: TPAD_ICON.battlelog, view: el => { blTab = 'all'; renderBattleLogApp(el); } },   // js/tpad-battle-log.js（溫特和隊友倒下的紀錄）
 ];
 let tpadEscDirect = false;   // 按 Esc 直接打開設定：在設定裡再按 Esc＝整個關掉
@@ -75,7 +77,8 @@ function renderTPad() {
   const safe = typeof MAP_SAFE !== 'undefined' && MAP_SAFE;
   tpadEl.querySelector('.tpad-apps').innerHTML = TPAD_APPS.map(a => {
     const off = a.soon || (a.baseOnly && !safe);
-    return '<button type="button" class="tpad-app' + (off ? ' off' : '') + '" data-app="' + a.id + '"><span class="tpad-ico" style="--app:' + a.color + '">' + a.icon + '</span><b>' + a.name + '</b>' +
+    const n = a.badge ? a.badge() : 0;   // 未讀數字（例如「訊息」）
+    return '<button type="button" class="tpad-app' + (off ? ' off' : '') + '" data-app="' + a.id + '"><span class="tpad-ico" style="--app:' + a.color + '">' + a.icon + '</span><b>' + a.name + '</b>' + (n ? '<i class="tpad-badge">' + (n > 99 ? '99+' : n) + '</i>' : '') +
       (a.soon ? '<em>即將推出</em>' : a.baseOnly && !safe ? '<em>基地限定</em>' : '') + '</button>';
   }).join('');
   // 小卡片：目前任務（跟畫面左上的任務文字一樣）＋所在地

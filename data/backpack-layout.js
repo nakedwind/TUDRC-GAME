@@ -76,7 +76,7 @@ const BACKPACK_LAYOUT = {
     },
     "text.desc": {
       "x": 8,
-      "y": -31,
+      "y": -32,
       "w": 385,
       "h": 79,
       "font": 15,
@@ -294,9 +294,11 @@ const BACKPACK_LAYOUT = {
       "y": 4
     },
     "text.gearStatLabel": {
+      "y": -10,
       "font": 12
     },
     "text.gearStatValue": {
+      "y": -10,
       "font": 14
     },
     "text.slotLv": {
@@ -305,7 +307,7 @@ const BACKPACK_LAYOUT = {
       "font": 11
     },
     "text.gearName": {
-      "x": 3,
+      "x": 8,
       "y": 4
     },
     "text.wornTag": {
@@ -402,6 +404,10 @@ const BACKPACK_LAYOUT = {
     },
     "slotGun:gear:w:pistol": {
       "size": 54
+    },
+    "text.gunNote": {
+      "y": 10,
+      "align": "center"
     }
   },
   "texts": {

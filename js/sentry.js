@@ -1006,6 +1006,7 @@ function updateSentryMain(t, dt) {
   if (t.mrtRide) { t.target = null; t.moving = false; return; }   // 搭捷運：跟著列車動（js/mrt-train.js）
   if (typeof finalEscapeWait === 'function' && finalEscapeWait(t)) { updateNpcTalk(t, dt); return; }   // 大廳崩塌：已經逃進列車，站在車上等溫特（js/final-collapse.js）；等的時候會冒泡泡催溫特
   if (typeof mealInviteStep === 'function' && mealInviteStep(t, dt)) return;   // 被邀請一起去吃飯：跟著溫特、吃飯、吃完逛一下（js/meal-invite.js）
+  if (greetStep(t, dt)) return;   // 基地：自己跑來溫特旁邊打招呼（js/favor-reach.js）
   if (typeof baseFollowStep === 'function') baseFollowStep(t);   // 雷德跟著溫特換地圖：剛過來的放到溫特旁邊（js/base-follow.js）
   if (tinoSootheTripStep(t, dt)) return;
   if (MAP_SAFE && typeof npcChatStep === 'function' && npcChatStep(t, dt)) return;   // 基地：正在跟別人閒聊（js/npc-chats.js）
@@ -1378,6 +1379,7 @@ function npcSeatStep(a, dt, speed) {
 
 function updateWanderer(npc, dt) {
   if (typeof mealInviteStep === 'function' && mealInviteStep(npc, dt)) return;   // 被邀請一起去吃飯：跟著溫特、吃飯、吃完逛一下再回去（js/meal-invite.js）
+  if (greetStep(npc, dt)) return;   // 基地：自己跑來溫特旁邊打招呼（js/favor-reach.js）
   if (typeof ashBusy === 'function' && ashBusy(npc)) return;   // 亞許正在疏導室幫隊員疏導（js/vitals.js）
   if (MAP_SAFE && typeof npcChatStep === 'function' && npcChatStep(npc, dt)) return;   // 正在跟別人閒聊（js/npc-chats.js）
   if (npcSeatStep(npc, dt, 65)) { updateNpcTalk(npc, dt); return; }   // 坐著或正走向椅子

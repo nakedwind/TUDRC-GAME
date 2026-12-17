@@ -46,6 +46,15 @@ const SITUATIONS = [
   { group: '送禮與委託', key: 'requestAsk', label: '委託：想吃東西', item: true, when: '回到基地時他想吃某樣東西（頭上冒圖示），找他說話時<b>先說這一句</b>。沒填就不說（禮物選單裡還是會標「想吃！」）。' },
   { group: '送禮與委託', key: 'requestKey', label: '委託：交給你回憶鑰匙', when: '好感度跨過門檻（好感編輯器「🔑 回憶鑰匙」，例如 15、30、45、60、75），把回憶鑰匙交給溫特時說的話（隨機一句）。只有好感編輯器裡設定會給鑰匙的人才用得到；沒填就用「委託：完成時交給你東西」那句。' },
   { group: '送禮與委託', key: 'requestReward', label: '委託：完成時交給你東西', when: '照他想吃的送了之後，交給溫特禮物或異質碎片時說的話（隨機一句）。給什麼在好感編輯器「🍙 今日想吃委託」設定。' },
+  // 隊員跑來打招呼（js/favor-reach.js）：打招呼名單的人才有這兩格；名單、次數、機率在好感編輯器「📱 隊員主動找溫特」
+  // T-Pad「訊息」（RINE）的訊息內容 2026-12-18 起搬到 📱 RINE編輯器（data/rine.js），不在這裡
+  ...(() => {
+    const WG = ((typeof FAVOR_REACH !== 'undefined' ? FAVOR_REACH : {}).greet || {}).who || [];   // 名單在好感編輯器「📱 隊員主動找溫特」勾選
+    return [
+      { group: '跑來打招呼', who: WG, key: 'greet', label: '跑來打招呼（頭上泡泡）', when: '在基地時，好感度夠高的他偶爾會自己跑到溫特旁邊，到了之後頭上冒這一句（隨機一句）。沒填就不說話（照樣會跑來）。' },
+      { group: '跑來打招呼', who: WG, key: 'greetGift', label: '打招呼時給溫特小禮物', item: true, when: '他跑來打招呼時找他說話，先說這一句、再把小禮物（零食飲料或異質碎片）交給溫特（隨機一句）。沒填就只顯示「○○給了你……」的系統訊息。' },
+    ];
+  })(),
   { group: '戰鬥中', key: 'battle', label: '出勤時的頭上泡泡', when: '戰鬥地圖中，每隔 <b>13～18 秒</b>隨機冒出一句。' },
   { group: '戰鬥中', key: 'lowSp', label: '嚮導 SP 偏低・頭暈', when: '嚮導 SP 低於 <b>40</b> 時說一句；恢復到 45 以上後可再次觸發。' },
   { group: '戰鬥中', key: 'askFirstAid', label: '嚮導：跟部隊長要急救包', when: '嚮導身上的<b>急救包用完</b>、部隊長背包裡有，而且物資箱沒有（或部隊長比較近）時，走到部隊長旁邊說一句；等著的時候每 <b>9 秒</b>再說一次（js/camp-supply.js 的 CAMP_SUPPLY.ask）。<b>克莉思不說這句</b>，她直接拿（見下面）。' },
@@ -188,7 +197,7 @@ const SITUATIONS = [
   { group: '保留（遊戲不會用）', key: 'reserve', label: '保留台詞', when: '先收起來的台詞，<b>遊戲不會說</b>。之後要用時，複製到上面的情境就好（例如角色搬到別的地方時）。' },
 ];
 // 每一組的小圖示（右邊最上面的跳轉按鈕、分組標題用）
-const GROUP_ICON = { '找他說話': '💬', '日常（基地裡）': '🏠', '送禮與委託': '🎁', '戰鬥中': '⚔️', '戰鬥中・被怪物攻擊': '🩹', '汙染與暴走': '☣️',
+const GROUP_ICON = { '找他說話': '💬', '日常（基地裡）': '🏠', '送禮與委託': '🎁', '跑來打招呼': '👋', '戰鬥中': '⚔️', '戰鬥中・被怪物攻擊': '🩹', '汙染與暴走': '☣️',
   '玩家自己說的話': '🙋', '報告任務（通訊員）': '📋', '結局（最後的列車）': '🚇', '新手教學': '🎓', '慶功宴': '🎉', '保留（遊戲不會用）': '📦', '狂戰士人格（高汙染時性格大變）': '🔥' };
 // ---- 右邊的分頁：一次只顯示一組情境（分頁只是畫面怎麼排，不影響存檔內容） ----
 // groups＝這個分頁放哪些 SITUATIONS 的 group；rage＝狂戰士人格那一頁
@@ -196,6 +205,7 @@ const TABS = [
   { id: 'talk', icon: '💬', name: '找他說話', groups: ['找他說話'], intro: '走到他旁邊按 Space 時說的話。' },
   { id: 'daily', icon: '🏠', name: '基地日常', groups: ['日常（基地裡）'], intro: '在基地裡閒晃、吃飯、住院時說的話。' },
   { id: 'gift', icon: '🎁', name: '送禮委託', groups: ['送禮與委託'], intro: '送他東西、完成「今日想吃」委託時說的話。' },
+  { id: 'reach', icon: '👋', name: '打招呼', groups: ['跑來打招呼'], intro: '隊員在基地主動跑來溫特旁邊打招呼時說的話。只有好感編輯器「📱 隊員主動找溫特」勾選的人有這頁。T-Pad「訊息」（RINE）的私訊、群組聊天在「📱 RINE編輯器」。' },
   { id: 'battle', icon: '⚔️', name: '戰鬥中', groups: ['戰鬥中'], intro: '出勤地圖裡說的話。' },
   { id: 'hurt', icon: '🩹', name: '被攻擊', groups: ['戰鬥中・被怪物攻擊'], intro: '被怪物打到、被特殊招式抓住時說的話。' },
   { id: 'taint', icon: '☣️', name: '汙染暴走', groups: ['汙染與暴走'], intro: '汙染太高、暴走、被疏導時說的話。' },
@@ -779,6 +789,7 @@ function cleaned() {
       for (const byKey of ['reliefBy', 'soothedBy']) if (v[byKey]) v[byKey] = clean(v[byKey]);
     }
   }
+  for (const entry of Object.values(out.characters)) for (const k of Object.keys(entry)) if (/^msg[A-Z]/.test(k)) delete entry[k];   // T-Pad 訊息（msgDaily…）2026-12-18 搬到 data/rine.js：瀏覽器暫存裡留著的舊格子不寫回來
   stripAuto(out);   // 自動補上、沒寫台詞（狂戰士人格：完全沒動過）的格子不寫進檔案
   for (const [id, entry] of Object.entries(out.characters)) if (!countLines(entry) && !entry.rage) delete out.characters[id];   // 一句台詞都沒有的角色不寫進檔案
   return out;

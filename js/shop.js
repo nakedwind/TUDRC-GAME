@@ -354,7 +354,7 @@ function shopStampNearPlayer(cfg) {
     const t = mapTileById(s.id); if (!t || !cfg.match(s.id, t)) continue;
     const x0 = OX + s.c * CELL + (s.ox || 0), y0 = OY + s.r * CELL + (s.oy || 0), x1 = x0 + mapTileW(t) * CELL, y1 = y0 + mapTileH(t) * CELL;
     const d = Math.hypot(Math.max(x0 - p.x, 0, p.x - x1), Math.max(y0 - p.y, 0, p.y - y1));
-    if (d <= bestD) { bestD = d; best = { x: (x0 + x1) / 2, top: y0, dist: d, id: s.id, stamp: s }; }
+    if (d <= bestD) { const art = stampArtBox(s) || { x0, x1, y0 }; bestD = d; best = { x: (art.x0 + art.x1) / 2, top: art.y0, dist: d, id: s.id, stamp: s }; }   // 提示對準圖片上看得到的部分（素材左右有留白時，整格的正中間會偏掉；js/first-hints.js 的 stampArtBox）
   }
   return best;
 }

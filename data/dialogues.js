@@ -865,6 +865,12 @@ const DIALOGUES = {
       ],
       "partyLow": [
         "我的餐晚了一點……不過部隊長一定盡力了！下次請讓我幫忙，我會遵守流程的。"
+      ],
+      "greet": [
+        "報告部隊長！"
+      ],
+      "greetGift": [
+        "這是{item}！請、請收下！"
       ]
     },
     "red": {
@@ -1182,6 +1188,12 @@ const DIALOGUES = {
       ],
       "partyLow": [
         "肚子還有點餓……不過大家聚在一起就很開心啦！下次再辦一次吧！"
+      ],
+      "greet": [
+        "部隊長～！"
+      ],
+      "greetGift": [
+        "給你！{item}！要吃喔！"
       ]
     },
     "avaren": {
@@ -1700,6 +1712,12 @@ const DIALOGUES = {
       ],
       "partyLow": [
         "……沒事。我不急，你先顧其他人。"
+      ],
+      "greet": [
+        "部、部隊長您好！"
+      ],
+      "greetGift": [
+        "這個……{item}。學姊多買的，請收下！"
       ]
     },
     "eldrin": {
@@ -2190,6 +2208,12 @@ const DIALOGUES = {
       ],
       "askStuckNo": [
         "好的，那我不打擾你了。累了可以先回應變中心休息喔！"
+      ],
+      "greet": [
+        "啊，隊長～"
+      ],
+      "greetGift": [
+        "您又沒吃飯對吧？{item}，拿去！"
       ]
     },
     "chris": {
@@ -2400,6 +2424,12 @@ const DIALOGUES = {
       ],
       "partyLow": [
         "等到我都想自己開伙了……算了，冰箱裡的蛋糕我就不客氣囉～"
+      ],
+      "greet": [
+        "隊長～"
+      ],
+      "greetGift": [
+        "喏，{item}～順手買的，不用謝～"
       ]
     },
     "tino": {
@@ -2714,6 +2744,12 @@ const DIALOGUES = {
       ],
       "partyLow": [
         "唔……肚子有點餓……不過沒關係！下次我也可以來幫忙，我會好好背流程的！"
+      ],
+      "greet": [
+        "部隊長好！"
+      ],
+      "greetGift": [
+        "這個{item}給部隊長！｜我拍好照了，所以可以送你～"
       ]
     },
     "muomn": {
@@ -2802,6 +2838,12 @@ const DIALOGUES = {
       ],
       "partyLow": [
         "等餐等到比加班還累……工作做不完的時候也是這種心情。"
+      ],
+      "greet": [
+        "部隊長，打擾一下～"
+      ],
+      "greetGift": [
+        "文件還沒做完……先給你{item}，當作休息一下。"
       ]
     },
     "noah": {
@@ -2894,6 +2936,12 @@ const DIALOGUES = {
       ],
       "askStuckNo": [
         "好～需要的時候再找我喔。"
+      ],
+      "greet": [
+        "嗨～溫特！"
+      ],
+      "greetGift": [
+        "工坊多的{item}，順便帶給你啦～"
       ]
     },
     "ash": {
@@ -3375,6 +3423,12 @@ const DIALOGUES = {
       ],
       "idleSoothe": [
         "唔……我感覺離自己好遠……"
+      ],
+      "greet": [
+        "你好！"
+      ],
+      "greetGift": [
+        "給你！{item}！分你吃！"
       ]
     },
     "rowan": {

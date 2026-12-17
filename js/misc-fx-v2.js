@@ -86,7 +86,7 @@ function drawBulletV2(ctx, f) {   // render.js 的 f.bullet 呼叫
 }
 
 // ---------- 狙擊槍打中 ----------
-// player-attack.js 的 gunHitBurst 呼叫：ang＝子彈方向、k＝大小倍率、weak＝打中弱點（偏橘紅）、delay＝幾秒後子彈才到
+// player-attack.js 的 gunHitBurst 呼叫：ang＝子彈方向、k＝大小倍率、weak＝爆擊（偏橘紅）、delay＝幾秒後子彈才到
 function gunHitBurstV2(x, y, ang, k, weak, delay) {
   const L = mfxList(); (L.hits = L.hits || []).push({ x, y, ang, k, c: weak ? [255, 130, 50] : [255, 205, 110], wait: delay, t: 0, life: .24, seed: 1 + Math.floor(Math.random() * 999) });
 }

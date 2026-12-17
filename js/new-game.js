@@ -51,7 +51,9 @@
     'tudrc_swim_ring_lent_v1',   // 借給隊員的游泳圈數（js/swim-ring.js）：之前沒列，開新遊戲後重新整理會把游泳圈「還」進新背包，憑空多出來（2026-12-15 補）
     'tudrc_defeat_aid_v1',   // 連續失利補助：同一張地圖連續全滅幾次（js/defeat-aid.js）：之前沒列，開新遊戲後次數不歸零（2026-12-15 補）
     'tudrc_squad_v1',   // 現在帶隊的是溫特隊還是艾德林隊（js/team.js 的 SQUAD_STORE）（2026-12-15 補）
+    'tudrc_reach_v1',   // 隊員主動找溫特：T-Pad 訊息、出勤途中發生的事、打招呼冷卻（js/favor-reach.js）
     'tudrc_team_eldrin_v1',   // 艾德林隊的隊員名單（js/team.js 的 squadTeamStore）：之前沒列，開新遊戲後上一輪編的艾德林隊還在（2026-12-15 補）
+    'tudrc_ending_seen_v1',   // 看過結局（js/final-ending.js）：T-Pad「回憶」能不能重看結局。之前記在整台瀏覽器，開新遊戲一開始就能重看＝被劇透；改成跟著這份存檔走（2026-12-17 Js 定）
     // ↑ data/missions.js 的 SQUADS 以後如果多一隊，那一隊的名單（tudrc_team_<隊伍代號>_v1）也要加在這裡
   ];
   window.GAME_PROGRESS_KEYS = Object.freeze([...progressKeys]);

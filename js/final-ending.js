@@ -76,7 +76,7 @@ if (typeof missionDialogueLines === 'function') {
 const feReturnLines = () => (typeof dialogueLines === 'function' && dialogueLines((typeof MISSION_BASE !== 'undefined' && MISSION_BASE.briefer) || 'eldrin', 'endingReturn')) || [];
 
 // ---- 開始：搭建車廂畫面 ----
-// 看過結局（T-Pad 的「回憶」可以重看）：記在這台瀏覽器，順便記下那次車廂裡有哪些隊員，重看時照一樣的人
+// 看過結局（T-Pad 的「回憶」可以重看）：跟著這份存檔走（js/new-game.js 的 progressKeys：開新遊戲會清掉、存檔欄位會一起存），順便記下那次車廂裡有哪些隊員，重看時照一樣的人
 const FE_SEEN_STORE = 'tudrc_ending_seen_v1';
 function finalEndingSeen() { try { return JSON.parse(localStorage.getItem(FE_SEEN_STORE) || 'null'); } catch (_) { return null; } }
 // replay＝從 T-Pad 回憶重看：演完（或按跳過）就收起來、回到原本的地方，不回應變中心、不跳成就和感謝視窗
