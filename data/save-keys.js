@@ -20,7 +20,6 @@
 const SAVE_KEYS_OTHER = {
 
   // ---- 還沒決定 ----
-  'tudrc_ending_seen_v1': { kind: 'pending', why: '看過的結局（js/final-ending.js）：像破台紀錄，等 nakedwind 確認是不是刻意永久保留' },
   'tudrc_pc_gifts_v1': { kind: 'pending', why: '打開過的電腦禮物（js/pc-spider.js），T-Pad「回憶」可以重看：正式版會清掉，先不處理（Js，2026-12-15）' },
   'tudrc_meal_invite_cd_v1': { kind: 'pending', why: '邀請吃飯的冷卻（js/meal-invite.js）：照理該清掉，現在會留著；只有 10 分鐘，影響很小，先不動' },
 
