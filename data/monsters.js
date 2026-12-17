@@ -3352,28 +3352,28 @@ const CAMP_RAID_SETTINGS_DEFAULT = {
   "first": 5,
   "every": 25,
   "warn": 100,
-  "batches": 7,
-  "gap": 10,
+  "batches": 13,
+  "gap": 5,
   "near": 12,
   "far": 20,
   "loot": 2,
   "leaderLoot": 2,
   "batch": {
     "baby": [
-      4,
-      7
+      1,
+      4
     ],
     "easy": [
-      6,
-      10
+      3,
+      7
     ],
     "normal": [
-      8,
-      12
+      4,
+      9
     ],
     "hard": [
-      10,
-      15
+      5,
+      11
     ]
   },
   "leaderItems": [
