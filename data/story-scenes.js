@@ -2645,6 +2645,7 @@ const STORY_SCENES = {
     "bgmVolume": 0.3,
     "vignette": 0.5,
     "opening": { "black": 0.5, "fade": 1.5 },
+    "next": "eldrin_memory05_1",
     "darkness": true,
     "darkAmount": 0.75,
     "lights": [
