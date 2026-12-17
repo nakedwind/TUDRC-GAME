@@ -356,7 +356,7 @@ const WORKSHOP_CONFIG = {
       }
     },
     "detector": {
-      "ownedDesc": "看得見附近暗處的怪物、異質核心、異質礦。和慣性導航記錄器一起帶，能在小地圖中看到怪物位置。",
+      "ownedDesc": "能看見附近暗處怪物、異質核心、異質礦。同時攜帶慣性導航記錄器，小地圖會顯示怪物位置。",
       "values": [
         {},
         {},
@@ -377,7 +377,10 @@ const WORKSHOP_CONFIG = {
         "desc": {
           "y": -20
         }
-      }
+      },
+      "levels": [
+        "暗處偵測範圍 6 格・地圖偵測怪物 30 格"
+      ]
     },
     "navrecorder": {
       "ownedDesc": "裝備後在戰鬥區域也能打開 T-Pad 的「地圖」。",
