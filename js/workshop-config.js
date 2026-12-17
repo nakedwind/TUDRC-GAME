@@ -258,7 +258,7 @@ function workshopInfoPartAttr(key, part, cfg) {
     // 按鈕的寬、高、字級直接寫在按鈕本身（workshopInfoBtnStyle），這裡外面那層只管位移
   } else {
     if (n(o.w) > 0) s.push('width:' + o.w + 'px', 'max-width:none', 'flex:none');
-    if (n(o.h) > 0) s.push('height:' + o.h + 'px', 'overflow:auto');
+    if (n(o.h) > 0) s.push('min-height:' + o.h + 'px');   // 高＝至少這麼高；字比較多（例如狙擊槍的效果說明排成三行）就自動長高，不出現捲軸
     if (n(o.font) > 0) s.push('--wsp-font:' + o.font + 'px');
   }
   return ' data-wsp="' + part + '"' + (s.length ? ' style="' + s.join(';') + '"' : '');
