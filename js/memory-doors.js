@@ -4,14 +4,38 @@
      舊的做法（一般的門再疊一張鎖鏈圖：素材名稱、檔名或 id 有 chain／鎖鏈）也照樣能用；兩種都沒有就用程式畫的鎖鏈（js/doors.js）。
    - 回憶之門沒另外選鑰匙時，用那個顏色預設的鑰匙（DOOR_TILES 的 memoryKey）。
    - 帶著鑰匙按 Space：鎖鏈碎成一塊一塊掉下來消失、門打開。鑰匙是重要物品，不會用掉。
-     解開過的門記在 tudrc_memory_doors_v1（開新遊戲會重設，js/new-game.js）。
+     解開過的門記在 tudrc_memory_doors_v1（開新遊戲會重設，js/new-game.js）；有設劇情的門用「地圖＋劇情」記，在編輯器搬門的位置不會又鎖起來。
    - 打開後：門後那間房間的中間地板會發出一圈光（跟疏導的法陣同一種光），站上去按 Space 才問要不要進入回憶（下面的 memorySpot）；
      進入就在遊戲裡直接播劇情（js/story-scene.js），看完回到光圈上。
      看過（或按跳過）之後光圈就消失，房間裡的物件照常可以查看；要重看到 T-Pad「回憶」。看過哪些記在 tudrc_memory_seen_v1。門後不是小房間的（找不到中間）照舊在門口問。。
 */
 const MEMORY_DOOR_STORE = 'tudrc_memory_doors_v1';
 const MEMORY_CHOICE_DELAY = 1100;   // 鎖鏈碎完、門打開之後過多久才問要不要進入（毫秒）
-const memoryDoorKey = d => MAP.id + '@' + d.stamp.c + ',' + d.stamp.r;
+// 記哪扇門解開過：有設劇情的門用「地圖＋劇情」記，門在編輯器裡搬位置也不會忘；沒設劇情的門才用位置記
+const memoryDoorKey = d => d.memoryScene ? MAP.id + '#' + d.memoryScene : MAP.id + '@' + d.stamp.c + ',' + d.stamp.r;
+const memoryDoorPosKey = d => MAP.id + '@' + d.stamp.c + ',' + d.stamp.r;   // 舊的記法（2026-12-17 以前）
+// 舊存檔轉換：時間混亂的房間 2026-12-17 上面多蓋一排房間，整排門往下移了 6 格，
+// 舊存檔記的是「移動前」的位置，照這張表換成那扇門的劇情（不然解開過的門會又鎖起來、用掉的鑰匙也拿不回來）
+const MEMORY_DOOR_OLD_SPOTS = {
+  map_mvnjr2ze: {
+    '6,10': 'red_memory_03', '6,16': 'red_memory_02', '6,22': 'red_memory_01', '6,28': 'red_cat_04', '6,34': 'red_chicken_02',
+    '12,10': 'eldrin_memory04_1', '12,16': 'eldrin_memory03_1', '12,22': 'eldrin_memory02_1', '12,28': 'eldrin_memory01_1', '12,34': 'eldrin_winter_talk',
+    '18,10': 'avaren_dream04_1', '18,16': 'avaren_dream03_1', '18,22': 'avaren_dream14_1', '18,28': 'avaren_dream13_1', '18,34': 'avaren_cafe_16',
+    '24,10': 'winter_training_07', '24,16': 'winter_cocoa_05_2', '24,22': 'winter_cocoa_sentinel', '24,28': 'winter_sandbag_01', '24,34': 'winter_poster_old',
+    '30,28': 'memory_kai_02', '30,34': 'Col_memory_01',
+  },
+};
+(function convertOldMemoryDoors() {
+  let list; try { list = JSON.parse(localStorage.getItem(MEMORY_DOOR_STORE) || '[]'); } catch (_) { return; }
+  if (!Array.isArray(list)) return;
+  let changed = false;
+  const out = list.map(k => {
+    const [mapId, pos] = String(k).split('@'), scene = pos && MEMORY_DOOR_OLD_SPOTS[mapId] && MEMORY_DOOR_OLD_SPOTS[mapId][pos];
+    if (!scene) return k;
+    changed = true; return mapId + '#' + scene;
+  });
+  if (changed) try { localStorage.setItem(MEMORY_DOOR_STORE, JSON.stringify([...new Set(out)])); } catch (_) {}
+})();
 function memoryDoorsOpened() {
   try { return new Set(JSON.parse(localStorage.getItem(MEMORY_DOOR_STORE) || '[]')); } catch (_) { return new Set(); }
 }
@@ -41,7 +65,10 @@ const isChainArt = t => !!t && /chain|鎖鏈/i.test([String(t.file || '').starts
 // ---- 開局時（js/doors.js 的 setupDoors）：讀設定、找疊在門上的鎖鏈圖、解開過就直接開著 ----
 function setupMemoryDoor(d) {
   d.memoryKey = d.stamp.memoryKey || (memoryDoorTileOf(d.stamp) || {}).memoryKey || null; d.memoryScene = d.stamp.memoryScene ? storyChainStart(d.stamp.memoryScene) : null;   // 分好幾段的劇情：設成中間那段也從第一段播（js/memory-door-editor.js）
-  d.unlocked = memoryDoorsOpened().has(memoryDoorKey(d));
+  const opened = memoryDoorsOpened();
+  d.unlocked = opened.has(memoryDoorKey(d));
+  // 其他地圖的舊記法（用位置記的）：門沒搬過，位置對得上就算解開過，順便改成新的記法
+  if (!d.unlocked && d.memoryScene && opened.has(memoryDoorPosKey(d)) && !MEMORY_DOOR_OLD_SPOTS[MAP.id]) { d.unlocked = true; rememberMemoryDoor(d); }
   d.seen = !!d.memoryScene && memoriesSeen().has(d.memoryScene);   // 看過了：光圈不亮
   if (d.unlocked) { d.open = true; hideChainArt(d); }
 }
