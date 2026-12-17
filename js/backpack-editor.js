@@ -28,7 +28,7 @@ let state = (() => {   // { layout: { elements, texts }, itemTexts, ws }
   const file = { layout: typeof BACKPACK_LAYOUT !== 'undefined' ? BACKPACK_LAYOUT : {}, itemTexts: typeof ITEM_TEXTS !== 'undefined' ? ITEM_TEXTS : {}, ws: wsTextsFromFile() };
   const d = typeof DraftSync !== 'undefined' ? DraftSync.load(BAG_DRAFT_KEY, file, { label: '背包版面' }) : null;
   const out = clone(d && d.layout ? d : file);
-  out.layout = out.layout || {}; out.layout.elements = out.layout.elements || {}; out.layout.texts = out.layout.texts || {}; out.itemTexts = out.itemTexts || {}; out.ws = out.ws || {};
+  out.layout = out.layout || {}; out.layout.elements = bagMergeGearKeys(out.layout.elements || {});   // 舊的一件一件的裝備圖：併成種類（js/backpack-layout.js） out.layout.texts = out.layout.texts || {}; out.itemTexts = out.itemTexts || {}; out.ws = out.ws || {};
   if (out.wsBullets) {   // 舊的暫存只有子彈（{ 子彈 id: … }）：搬進 ws（key 前面加 b:）
     for (const [bid, w] of Object.entries(out.wsBullets)) if (!out.ws['b:' + bid]) out.ws['b:' + bid] = w;
     delete out.wsBullets;
