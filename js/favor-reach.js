@@ -267,14 +267,16 @@ function endGreet(a) { a.greet = null; a.target = null; a.navPath = null; a.wait
 const greetReady = a => !!(a && a.greet && a.greet.stage === 'wait' && MAP_SAFE);
 // 溫特旁邊（2 格內）有在等他的人：按空白鍵優先找他說話（js/interact.js 的 talkableNearPlayer）
 const greeterNearPlayer = () => G && G.player ? greetActors().find(a => greetReady(a) && Math.hypot(a.x - G.player.x, a.y - G.player.y) < CELL * 2) || null : null;
-// 打開對話框時（js/dialogue.js 的 openDialogue 呼叫）：他先說一句、再把小禮物交給溫特，接著才是平常的對話
+// 打開對話框時（js/dialogue.js 的 openDialogue 呼叫）：他先說一句、再把小禮物交給溫特，到這裡就結束。
+// 不接平常的對話：平常的台詞是隨機抽的，收完禮物接一句「怎麼了？」很奇怪（2026-12-18）；想再聊天就再找他說話一次
 function onDialogueOpenedGreet(a) {
   if (!greetReady(a) || !dialogueState) return;
   const id = giftableId(a), gift = greetGiveGift(id);
   a.greet.stage = 'done';
   const said = pickDialogueLine(id, 'greetGift');
-  const rest = dialogueState.lines.filter(l => l !== '……');   // 沒有台詞時墊的「……」不要
-  dialogueState.lines = [...(said ? [said.replaceAll('{item}', gift.name)] : []), { speaker: '系統', text: reachName(id) + '給了你' + gift.name + '！' }, ...rest];
+  // 送的不是吃的（異質碎片）：台詞裡的「要吃喔」改成「要好好用喔」
+  const line = said && (gift.food ? said : said.replaceAll('要吃喔', '要好好用喔')).replaceAll('{item}', gift.name);
+  dialogueState.lines = [...(line ? [line] : []), { speaker: '系統', text: reachName(id) + '給了你' + gift.name + '！' }];
   dialogueState.index = 0; renderDialogueLine();
 }
 // 小禮物：giftChance 的機率給一樣零食飲料（多半是他自己喜歡的），其他時候（或背包滿了）給異質碎片
@@ -285,7 +287,7 @@ function greetGiveGift(id) {
     const fav = [...(prefs.love || []), ...(prefs.like || [])].filter(x => all.includes(x));
     const list = fav.length && Math.random() < .7 ? fav : all;
     const item = list.length && itemById(list[Math.floor(Math.random() * list.length)]);
-    if (item && supplyGain(item.id, 1, true)) { SFX.play('favorUp', .6, 'greet-gift'); return { name: '「' + item.name + '」' }; }
+    if (item && supplyGain(item.id, 1, true)) { SFX.play('favorUp', .6, 'greet-gift'); return { name: '「' + item.name + '」', food: true }; }
   }
   const n = cfg.crystals ?? 10;
   earnCrystals(n); showPickupToast(n);
