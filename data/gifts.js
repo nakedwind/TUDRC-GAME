@@ -19,12 +19,12 @@ const FAVOR_LEVELS = [
   { need: 20, name: "熟悉", color: "#7fd6a0", bonus: { atk: 0.03, hp: 0.05 } },
   { need: 50, name: "信任", color: "#6fb8ff", bonus: { atk: 0.05, spd: 0.03, def: 0.03, hp: 0.1 } },
   { need: 75, name: "親近", color: "#c79bff", bonus: { atk: 0.08, spd: 0.05, def: 0.05, hp: 0.15, calm: 0.05 } },
-  { need: 100, name: "羈絆", color: "#ff7ab8", bonus: { atk: 0.1, spd: 0.1, def: 0.1, hp: 0.15, calm: 0.1 } },
+  { need: 100, name: "羈絆", color: "#ffcf5a", bonus: { atk: 0.1, spd: 0.1, def: 0.1, hp: 0.15, calm: 0.1 } },
 ];
 // 角色專屬等級：這些角色比別人多幾級（接在上面共用等級的後面），寫法跟上面一樣；例如雷德多一級「特別」
 // 升到專屬等級後，找他說話改說對話編輯器的「平常說話・第四階段」
 const FAVOR_EXTRA_LEVELS = {
-  red: [{ need: 120, name: "特別", color: "#ffcf5a", bonus: { atk: 0.2, spd: 0.15, def: 0.15, hp: 0.15, calm: 0.15 } }],
+  red: [{ need: 120, name: "特別", color: "#ff7ab8", bonus: { atk: 0.2, spd: 0.15, def: 0.15, hp: 0.15, calm: 0.15 } }],
 };
 const GIFT_COOLDOWN = 300;   // 送一次禮後，要等幾秒才能再送給同一個人（300＝5 分鐘；0＝不用等）
 // 找他說話的「平常說話」分階段：好感度 talk2 以上說「平常說話・第二階段」、talk3 以上說「第三階段」（台詞在對話編輯器）
@@ -95,7 +95,7 @@ const GIFT_PREFS = {
   colyn: { love: ["kuai-kuai"], like: ["water"], dislike: ["eldrin-maid"] },
   eden: { love: [], like: [], dislike: [] },
   salem: { love: [], like: [], dislike: [] },
-  ball: { love: [], like: [], dislike: [] },
+  ball: { only: ["water"], love: [], like: [], dislike: [] },
   rowan: { love: [], like: [], dislike: [] },
   cael: { love: [], like: [], dislike: [] },
   saku: { love: [], like: [], dislike: [] },
