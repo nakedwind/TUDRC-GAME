@@ -934,7 +934,7 @@ const SQUAD_SKILLS = {
       "core-2": {
         "name": "狂暴",
         "desc": "負荷越重，力氣越大。",
-        "effect": "汙染加成再 +30%（汙染 100 時為 2.3 倍）",
+        "effect": "汙染加成再 +30%",
         "icon": "images/ui/skills/luther/frenzy.png",
         "mods": [
           {
