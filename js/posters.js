@@ -14,18 +14,26 @@ function posterSpots() {
   const add = (id, c, r, s) => {
     const cfg = POSTERS[id], t = cfg && mapTileById(id); if (!t || !posterOnThisMap(cfg)) return;
     const x0 = OX + c * CELL + (s?.ox || 0), y0 = OY + r * CELL + (s?.oy || 0), w = mapTileW(t) * CELL, h = mapTileH(t) * CELL;
-    spots.push({ id, cfg, tile: t, x: x0 + w / 2, bottom: y0 + h, top: y0 });
+    spots.push({ id, cfg, tile: t, x: x0 + w / 2, bottom: y0 + h, top: y0, left: x0, right: x0 + w, unit: w / 2 });
   };
   for (const s of MAP.stamps || []) add(s.id, s.c, s.r, s);
   for (const layer of Object.values(MAP.layers || {})) for (const [key, id] of Object.entries(layer)) { if (!POSTERS[id]) continue; const [c, r] = key.split(',').map(Number); add(id, c, r, null); }
-  return spots;
+  // 同一種物件左右緊貼（或有點重疊）擺著（例：餐廳兩台冰箱並排）＝看起來是一整組：合成一個，「查看○○」的泡泡和站的位置都以整組的中間為準
+  spots.sort((a, b) => a.left - b.left);
+  const merged = [];
+  for (const s of spots) {
+    const g = merged.find(m => m.id === s.id && Math.abs(m.top - s.top) < 1 && Math.abs(m.bottom - s.bottom) < 1 && s.left <= m.right + 2);   // 貼著或有一點重疊（物件圖比格子寬）都算一組
+    if (g) { g.right = Math.max(g.right, s.right); g.x = (g.left + g.right) / 2; } else merged.push(s);
+  }
+  return merged;
 }
 function posterNearPlayer() {
   const p = G && G.player; if (!p || p.sitting || p.hp <= 0) return null;
   let best = null, bd = Infinity;
   for (const s of posterSpots()) {
     if (p.y < s.bottom - 10) continue;   // 要站在海報下面（前面）
-    const d = Math.hypot(s.x - p.x, s.bottom - p.y);
+    const dx = Math.max(0, Math.abs(s.x - p.x) - ((s.right - s.left) / 2 - s.unit));   // 合成一組的物件：站在哪一台前面都跟以前站在單一台前面一樣近（單一個的話＝原本的距離）
+    const d = Math.hypot(dx, s.bottom - p.y);
     if (d < bd && d < (POSTER_REACH_BY_ID[s.id] || POSTER_REACH) * CELL) { bd = d; best = s; }
   }
   return best;
@@ -36,8 +44,8 @@ function posterNearPlayer() {
 const POSTER_LIVE_ART = {
   tile_restaurant_menu_board: done => typeof mealMenuArt === 'function' && mealMenuArt(done),
 };
-// 對話框左邊不放小圖的物件：餐廳菜單上面已經有大圖了
-const POSTER_NO_ICON = ['tile_restaurant_menu_board'];
+// 對話框左邊不放小圖的物件：餐廳菜單上面已經有大圖了；冰箱不需要圖
+const POSTER_NO_ICON = ['tile_restaurant_menu_board', 'tile_restaurant_storage_cabinet'];   // 菜單板、冰箱
 function viewPoster(spot) {
   if (!spot || !showPosterDialogue(spot.cfg, spot.tile.file, spot.id)) return false;
   if (typeof achieveRemember === 'function') achieveRemember('posters', spot.id, 'allPosters');   // 成就：看過每一張宣導海報
