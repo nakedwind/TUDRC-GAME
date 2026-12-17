@@ -13,7 +13,7 @@ const UI_LAYOUT = {
     "#workshop > section.workshop-card > div.workshop-main > div.workshop-body > div.ws-info.ws-ammo-info > div.bag-actions.ws-ammo-buy > button.shop-buy": {
       "name": "按鈕「加入一組 $100」",
       "scene": "combat",
-      "y": 52.98,
+      "y": 45.98,
       "h": 55
     },
     "#workshop > section.workshop-card > div.workshop-main > div.workshop-body > div.ws-info.ws-ammo-info > div.bag-actions.ws-ammo-buy > button.shop-buy > span": {
@@ -34,7 +34,7 @@ const UI_LAYOUT = {
         "var(--ws-act-x, 0px)",
         "var(--ws-act-y, 0px)"
       ],
-      "y": 0.88,
+      "y": -5.12,
       "font": 16
     },
     "#workshop button.ws-tile.build[data-ws-pick=\"bld\\:deco_oil_drum\"] > span.ws-tile-icon > img": {
@@ -327,7 +327,8 @@ const UI_LAYOUT = {
       ],
       "name": "按鈕「製作一件 $ 30 17」（同一種裝備全部）",
       "scene": "base",
-      "y": 9.38
+      "y": 11.38,
+      "h": 58
     },
     "#workshop button.ws-btn.ws-btn-price:is([data-ws=\"mk\\:detector\"],[data-ws^=\"mk\\:detector#\"])": {
       "base": [
@@ -367,6 +368,11 @@ const UI_LAYOUT = {
       "scene": "dialogue",
       "y": 14,
       "scale": 0.85
+    },
+    "#workshop div.ws-info": {
+      "name": "區塊「狙擊槍 Lv1 應變中心…」",
+      "scene": "base",
+      "h": 170
     }
   },
   "texts": {
