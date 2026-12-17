@@ -101,9 +101,14 @@ function bagInheritSeed(els, key) {
   const o = JSON.parse(JSON.stringify(src)); for (const f of p.inheritSkip || []) delete o[f]; return o;
 }
 // 同一種裝備（防具、隨身物品）有好幾件：每件的 id 後面有 #編號（gear:vest_light#2）。圖片的位置大小照「種類」存一份（gear:vest_light），每一件一起變
-const bagGearType = id => String(id || '').replace(/^(gear:(?!w:)[^#]+)#\d+$/, '$1');
+// 隊員的裝備（裝備箱切到其他隊員）：格子是 sgear:lamphelmet#7、選到身上第幾格是 sworn:0，一樣照種類 gear:lamphelmet（跟溫特的同一份）
+const bagGearType = id => {
+  id = String(id || '');
+  if (typeof SQ_WORN_PREFIX !== 'undefined' && id.startsWith(SQ_WORN_PREFIX)) { const g = typeof squadGearOf === 'function' && squadGearOf(armorWho)[Number(id.slice(SQ_WORN_PREFIX.length))]; id = g ? 'sgear:' + g : id; }
+  return id.replace(/^s?(gear:(?!w:)[^#]+)#\d+$/, '$1');
+};
 const bagIsGearType = id => /^gear:(?!w:)[^#]+$/.test(id);
-const bagCellSel = id => bagIsGearType(id) ? '[data-bag-item^="' + bagAttr(id) + '#"]' : '[data-bag-item="' + bagAttr(id) + '"]';   // 種類：每一件都算
+const bagCellSel = id => bagIsGearType(id) ? ':is([data-bag-item^="' + bagAttr(id) + '#"], [data-bag-item^="s' + bagAttr(id) + '#"])' : '[data-bag-item="' + bagAttr(id) + '"]';   // 種類：每一件都算（溫特的、隊員的）
 // 以前一件一件存的（item:／chest:／detailImg: 後面有 #編號）：併成種類那一份（種類那份已經有就用它；沒有就用第一件的），一件一件的拿掉
 function bagMergeGearKeys(els) {
   if (!els) return els;
