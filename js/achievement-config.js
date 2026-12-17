@@ -54,6 +54,7 @@ const ACHIEVE_STATS = [
   { id: 'moneySpent', name: '總共花掉的錢（商店、販賣機、蓋建築）' },
   { id: 'gachaPulls', name: '扭蛋（次數）' },
   { id: 'gachaItems', name: '從扭蛋機拿到的東西（個數，重複的也算）' },
+  { id: 'gachaAll', name: '扭蛋收藏全部收集（扭蛋機「收藏」每一種都拿到過＝1，送出去的也算）' },
   { id: 'crystalsSpent', name: '花掉的異質碎片（扭蛋、開發工坊、技能）' },
   { id: 'crystalsEarned', name: '獲得的異質碎片' },
   // ---- 10/25 加的（成就編輯器的自訂條件）----

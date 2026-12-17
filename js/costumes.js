@@ -119,6 +119,7 @@ function costumeGrant(id) {
   const first = !costumeOwned(id);
   costumeState.owned[id] = (costumeState.owned[id] || 0) + 1;
   saveCostumes();
+  if (first && typeof checkAchievements === 'function') checkAchievements('gachaAll');   // 成就：扭蛋收藏全部收集
   return first;
 }
 const costumeItem = id => ACC_BY_ID[id] || SKIN_BY_ID[id] || null;

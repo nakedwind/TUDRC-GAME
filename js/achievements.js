@@ -84,6 +84,7 @@ const ACHIEVE_ALL = {
   allChairs: () => achieveHas('chairs', achieveAllChairKeys()),
   allSnacks: () => achieveHas('snacks', (typeof SUPPLIES !== 'undefined' ? SUPPLIES : []).filter(i => i.kind === 'snack' || i.kind === 'drink').map(i => i.id)),
   talkedAll: () => achieveHas('talked', achieveTalkableIds()),
+  gachaAll: () => typeof gachaPool === 'function' && typeof costumeCollected === 'function' && gachaPool().length > 0 && gachaPool().every(i => costumeCollected(i.id)),   // 扭蛋收藏全部拿到過（js/gacha.js、js/costumes.js）
   allPosters: () => achieveHas('posters', Object.keys(typeof POSTERS !== 'undefined' ? POSTERS : {}).filter(id => POSTERS[id].art)),   // 宣導海報＝有原始大圖的海報
 };
 // 全員（衣櫃裡的每一個人）都戴著這件配件
