@@ -72,13 +72,14 @@ const BACKPACK_LAYOUT = {
       "align": "center"
     },
     "text.gearNote": {
+      "y": -40,
       "align": "center"
     },
     "text.desc": {
       "x": 8,
       "y": -32,
-      "w": 385,
-      "h": 79,
+      "w": 349,
+      "h": 84,
       "font": 15,
       "align": "left"
     },
@@ -209,7 +210,7 @@ const BACKPACK_LAYOUT = {
       "align": "center"
     },
     "btn.use": {
-      "y": 8,
+      "y": 70,
       "w": 180,
       "h": 40
     },
@@ -294,11 +295,11 @@ const BACKPACK_LAYOUT = {
       "y": 4
     },
     "text.gearStatLabel": {
-      "y": -10,
+      "y": -7,
       "font": 12
     },
     "text.gearStatValue": {
-      "y": -10,
+      "y": -7,
       "font": 14
     },
     "text.slotLv": {
@@ -408,6 +409,31 @@ const BACKPACK_LAYOUT = {
     "text.gunNote": {
       "y": 10,
       "align": "center"
+    },
+    "btn.gearOff": {
+      "x": 10,
+      "y": 75,
+      "w": 165,
+      "font": 15
+    },
+    "btn.gearEquip": {
+      "x": 7,
+      "y": 30,
+      "w": 170
+    },
+    "btn.gearScrap": {
+      "x": 7,
+      "y": 29,
+      "w": 170,
+      "align": "center"
+    },
+    "text.descArmor": {
+      "x": 8,
+      "y": -32,
+      "w": 321,
+      "h": 48,
+      "font": 15,
+      "align": "left"
     }
   },
   "texts": {
