@@ -210,8 +210,9 @@ const BACKPACK_LAYOUT = {
       "align": "center"
     },
     "btn.use": {
-      "y": 70,
-      "w": 180,
+      "x": 10,
+      "y": 93,
+      "w": 165,
       "h": 40
     },
     "btn.drop": {
@@ -283,16 +284,16 @@ const BACKPACK_LAYOUT = {
       "font": 12
     },
     "box.detailImage": {
-      "y": 7,
+      "y": 22,
       "w": 110,
       "h": 110
     },
     "text.catTag": {
       "x": 5,
-      "y": 4
+      "y": 16
     },
     "text.effectTag": {
-      "y": 4
+      "y": 16
     },
     "text.gearStatLabel": {
       "y": -7,
@@ -309,10 +310,10 @@ const BACKPACK_LAYOUT = {
     },
     "text.gearName": {
       "x": 8,
-      "y": 4
+      "y": 16
     },
     "text.wornTag": {
-      "y": 4
+      "y": 16
     },
     "item:egg": {
       "y": 4,
@@ -356,7 +357,7 @@ const BACKPACK_LAYOUT = {
       "y": 32
     },
     "text.otherTag": {
-      "y": 4
+      "y": 16
     },
     "btn.magUnload": {
       "y": 33
@@ -412,28 +413,125 @@ const BACKPACK_LAYOUT = {
     },
     "btn.gearOff": {
       "x": 10,
-      "y": 75,
+      "y": 93,
       "w": 165,
       "font": 15
     },
     "btn.gearEquip": {
-      "x": 7,
-      "y": 30,
-      "w": 170
+      "x": 12,
+      "y": 53,
+      "w": 165
     },
     "btn.gearScrap": {
-      "x": 7,
-      "y": 29,
-      "w": 170,
+      "x": 12,
+      "y": 52,
+      "w": 165,
       "align": "center"
     },
     "text.descArmor": {
       "x": 8,
-      "y": -32,
+      "y": -22,
       "w": 321,
       "h": 48,
       "font": 15,
       "align": "left"
+    },
+    "btn.gearAcc1": {
+      "x": 7,
+      "y": 30,
+      "w": 170,
+      "h": 25,
+      "font": 14
+    },
+    "btn.gearAcc2": {
+      "x": 7,
+      "y": 14,
+      "w": 170,
+      "h": 25,
+      "font": 14
+    },
+    "btn.gearAcc3": {
+      "x": 7,
+      "y": -2,
+      "w": 170,
+      "h": 25,
+      "font": 14
+    },
+    "btn.gearScrapAcc": {
+      "x": 7,
+      "y": -22,
+      "w": 170,
+      "align": "center"
+    },
+    "panel.detail": {
+      "h": 180
+    },
+    "detailImg:gear:lamphelmet": {
+      "y": -10
+    },
+    "detailImg:gear:vest_light": {
+      "y": -2
+    },
+    "detailImg:gear:vest": {
+      "y": -1
+    },
+    "detailImg:gear:helmet": {
+      "y": -1
+    },
+    "detailImg:gear:scope": {
+      "y": -3
+    },
+    "detailImg:gear:vest_heavy": {
+      "y": -1
+    },
+    "detailImg:gear:sneakers": {
+      "y": -1
+    },
+    "detailImg:gear:fireboots": {
+      "y": -1
+    },
+    "detailImg:gear:headlamp": {
+      "y": -1
+    },
+    "detailImg:gear:bracelet": {
+      "y": -5
+    },
+    "detailImg:gear:radio": {
+      "y": -5
+    },
+    "detailImg:gear:detector": {
+      "y": -7
+    },
+    "detailImg:gear:navrecorder": {
+      "y": -5
+    },
+    "detailImg:gear:gloves": {
+      "y": -5
+    },
+    "detailImg:gear:pouch": {
+      "x": 2,
+      "y": -9
+    },
+    "detailImg:gear:lamphelmet#1": {
+      "y": -10
+    },
+    "detailImg:gear:vest_light#2": {
+      "y": -2
+    },
+    "detailImg:gear:vest_light#28": {
+      "y": -2
+    },
+    "detailImg:gear:vest_light#42": {
+      "y": -2
+    },
+    "detailImg:gear:vest#45": {
+      "y": -1
+    },
+    "detailImg:gear:vest_light#44": {
+      "y": -1
+    },
+    "detailImg:gear:helmet#37": {
+      "y": -1
     }
   },
   "texts": {
