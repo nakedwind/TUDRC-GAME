@@ -42,7 +42,7 @@ function setStatus(msg, err = false) { $b('status').textContent = msg; $b('statu
 function saveDraft() { try { localStorage.setItem(BAG_DRAFT_KEY, JSON.stringify(state)); } catch (_) {} }
 const partOf = key => backpackPart(key) || {};
 const labelOf = key => { const d = dynParts.find(p => p.key === key); return d ? d.label : partOf(key).label || key; };
-const elOf = key => state.layout.elements[key] || {};
+const elOf = key => state.layout.elements[key] || bagInheritSeed(state.layout.elements, key);   // 還沒調過的裝備箱物品說明：照背包的那份（js/backpack-layout.js）
 const isImg = key => partOf(key).kind === 'img';
 const isFrame = key => /^(box\.|slot:)/.test(key);   // 圖片的框（背包圖示的框、說明欄的圖片框、裝備格的框）：跟圖片一樣鎖長寬比例
 const isText = key => { const p = partOf(key); return !isImg(key) && (!!p.text || /^(text|btn|tab|slotText)/.test(key)); };
@@ -274,7 +274,8 @@ frame.addEventListener('load', () => { gameReady = false; toGame({ type: 'ping' 
 window.addEventListener('message', e => {
   const m = e.data; if (!m || m.src !== 'bagedit-game' || e.source !== frame.contentWindow) return;
   if (m.type === 'ready') { if (!gameReady) { gameReady = true; toGame({ type: 'setup' }); } }   // 遊戲畫面的程式載好了：打開背包
-  else if (m.type === 'opened') { sendState(); toGame({ type: 'mode', play }); if (selKey) toGame({ type: 'select', key: selKey }); }
+  else if (m.type === 'opened') { sendState(); toGame({ type: 'mode', play }); toGame({ type: 'screen', chest: chestView }); if (selKey) toGame({ type: 'select', key: selKey }); }
+  else if (m.type === 'screen') { chestView = !!m.chest; showScreenButtons(); }   // 遊戲畫面自己換了（例如選到裝備箱才有的東西）
   else if (m.type === 'parts') { dynParts = m.list || []; renderList(); }
   else if (m.type === 'pick') { if (m.key !== selKey) { selKey = m.key; renderList(); renderProps(); } }   // 在背包畫面上點到某個東西
   else if (m.type === 'info') { info[m.key] = m; if (m.key === selKey) renderProps(false); }
@@ -287,7 +288,13 @@ window.addEventListener('message', e => {
   else if (m.type === 'moved') setStatus('調整了「' + labelOf(m.key) + '」（還沒存到專案）');
   else if (m.type === 'arrow') nudge(m.key, m.shift);   // 在背包畫面上按方向鍵
 });
+// 預覽要看哪個畫面：一般的背包，或是在基地打開裝備箱（防具箱）時的畫面。兩個畫面共用同一份版面設定（調一邊另一邊也會變），
+// 只有裝備箱才有的東西（左邊的隊員頭像列、分解按鈕、防具的圖）只在裝備箱畫面看得到
+let chestView = false;
+const showScreenButtons = () => document.querySelectorAll('[data-screen]').forEach(x => x.classList.toggle('on', (x.dataset.screen === 'chest') === chestView));
 document.querySelector('.modes').addEventListener('click', e => {
+  const s = e.target.closest('[data-screen]');
+  if (s) { chestView = s.dataset.screen === 'chest'; showScreenButtons(); toGame({ type: 'screen', chest: chestView }); return; }
   const b = e.target.closest('[data-mode]'); if (!b) return;
   play = b.dataset.mode === 'play';
   document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('on', x === b));

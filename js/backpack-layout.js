@@ -68,6 +68,10 @@ const BACKPACK_PARTS = {
   'btn.magLoad':    { group: '文字與按鈕', label: '子彈「裝進彈匣」按鈕', sel: '#backpackDetail [data-mag-load]', text: 'fixed' },
   'btn.magUnload':  { group: '文字與按鈕', label: '子彈「從彈匣拿下」按鈕', sel: '#backpackDetail [data-mag-unload]', text: 'fixed' },
   'btn.gearEquip':  { group: '文字與按鈕', label: '裝備「裝備／裝到…」按鈕（字跟著格子變，只能調位置大小）', sel: '#backpackDetail [data-gear-equip]' },
+  'panel.armorWho': { group: '裝備箱', label: '左邊的隊員頭像列（整條，只有裝備箱畫面有）', sel: '#equipPanel .armor-who' },
+  // 裝備箱畫面的物品說明：位置、大小、字級自己一份（第一次調的時候照背包的「物品說明」複製一份，寬度照原本的上限；高度照字數自動長，跟背包的裝備說明一樣），字跟背包共用
+  'text.descArmor': { group: '裝備箱', label: '物品說明（裝備箱畫面自己的位置、大小、字級；字跟背包共用）', sel: '#backpack.armor-mode .backpack-body > #backpackDetail.gear-detail > .bag-desc', text: 'item.desc', inherit: 'text.desc', inheritSkip: ['w', 'h'], autoH: true },
+  'box.armorWhoItem': { group: '裝備箱', label: '隊員頭像（每一個，全部一起；只有裝備箱畫面有）', sel: '#equipPanel .armor-who .aw-item' },
   'btn.gearScrap':  { group: '文字與按鈕', label: '裝備箱「分解」按鈕（按了會跳出確認視窗，只能調位置大小）', sel: '#backpackDetail [data-armor-scrap]' },
   'text.scrapNote': { group: '文字與按鈕', label: '裝備箱「不能分解」的原因（穿著、最後一件）', sel: '#backpackDetail .scrap-hint' },
   'btn.gearOff':    { group: '文字與按鈕', label: '裝備「卸下」按鈕（字跟著格子變，只能調位置大小）', sel: '#backpackDetail [data-gear-off]' },
@@ -84,6 +88,11 @@ const BACKPACK_PARTS = {
   'text.gearStatValue': { group: '文字與按鈕', label: '裝備效果框的內容（例如「偵測範圍 8 格」；改字＝這件這一級的效果說明，跟開發工坊連通）', sel: '#backpackDetail .bag-gear-stat b', text: 'gearStat' },
 };
 const bagAttr = v => String(v).replace(/["\\]/g, '\\$&');
+// 還沒調過、有 inherit 的東西（例如裝備箱的物品說明）：第一次調的時候先照 inherit 那一個複製一份（inheritSkip 的欄位不複製），才不會一動就跳位置、變字級
+function bagInheritSeed(els, key) {
+  const p = BACKPACK_PARTS[key], src = p && p.inherit && els && els[p.inherit]; if (!src) return {};
+  const o = JSON.parse(JSON.stringify(src)); for (const f of p.inheritSkip || []) delete o[f]; return o;
+}
 // 某個名字（key）的資料：{ key, group, label, sel, text }；找不到回傳 null
 function backpackPart(key) {
   if (BACKPACK_PARTS[key]) return { key, ...BACKPACK_PARTS[key] };
@@ -207,7 +216,7 @@ const BACKPACK_BASE_CSS =
   '#backpack .backpack-body > #backpackDetail.gear-detail{padding-bottom:5px;}' +
   '#backpack .backpack-body > #backpackDetail.gear-detail > .bag-desc{grid-row:3;height:auto !important;min-height:auto !important;overflow:visible;}' +
   '#backpack .backpack-body > #backpackDetail.gear-detail > .bag-desc ~ .bag-gear-stats{grid-row:4;}' +
-  '#backpack .backpack-body > #backpackDetail > .bag-desc{margin-top:25px;}' +   // 裝備、武器的說明也一樣（同一個 Y 才會在名稱正下方）
+  '#backpack .backpack-body > #backpackDetail > .bag-desc{margin-top:calc(25px + var(--bag-head-extra, 0px));}' +   // --bag-head-extra：裝備名稱＋標籤換成兩行時多出來的高度（bagFitGearHeading）；裝備、武器的說明也一樣（同一個 Y 才會在名稱正下方）
   // 說明欄左邊的圖片框：永遠 100×100（正方形），不管裡面的圖調多大都不會跟著變（框的大小要改請在背包編輯器調「說明欄的圖片框」）
   //   圖放大超過框的時候，從框的正中間往四周長出去，不會把框撐大
   '#backpack .backpack-body > #backpackDetail > .bag-detail-image{box-sizing:border-box;height:100px;grid-template:minmax(0,1fr) / minmax(0,1fr);place-items:center;overflow:visible;}' +
@@ -244,7 +253,7 @@ function backpackLayoutCss() {
     if (o.x || o.y) r.push('translate:' + (o.x || 0) + 'px ' + (o.y || 0) + 'px !important');
     if (part.kind === 'img' && o.size > 0) r.push('width:' + o.size + 'px !important', 'height:auto !important', 'max-width:none !important', 'max-height:none !important', 'min-width:0 !important', 'min-height:0 !important', 'flex:none !important', 'aspect-ratio:auto !important');
     if (part.kind !== 'img' && o.w > 0) r.push('width:' + o.w + 'px !important', 'max-width:none !important', 'min-width:0 !important', 'flex:none !important');
-    if (part.kind !== 'img' && o.h > 0) r.push('height:' + o.h + 'px !important', 'max-height:none !important', 'min-height:0 !important', 'overflow:auto');
+    if (part.kind !== 'img' && o.h > 0 && !part.autoH) r.push('height:' + o.h + 'px !important', 'max-height:none !important', 'min-height:0 !important', 'overflow:auto');
     if (part.kind === 'img' && o.rot && !bagRotKey(key)) r.push('rotate:' + o.rot + 'deg !important');   // 圖片斜度（度，負數＝逆時針）
     if (o.font > 0) r.push('font-size:' + o.font + 'px !important');
     if (o.align) {
@@ -260,6 +269,13 @@ function backpackLayoutCss() {
   if (body.length) css += '@media (min-width:861px){#backpack .backpack-body{' + body.join(';') + '}}';
   // 「目前效果」框永遠接在說明下面 5px：說明的 Y 往上（下）調多少，框就跟著走多少（框自己也能再單獨調）
   css += '@media (min-width:861px){#backpack .backpack-body > #backpackDetail.gear-detail > .bag-desc ~ .bag-gear-stats{margin-top:' + ((Number((els['text.desc'] || {}).y) || 0) - 5) + 'px;}}';
+  // 隨身物品這種有好幾顆「裝到…」的：穿著的那一格變成「卸下」，位置、寬度跟「裝到…」按鈕一樣排（「卸下」自己的位置是照只有一顆按鈕的時候調的）
+  const ge = els['btn.gearEquip'] || {}, geR = [];
+  if (ge.x || ge.y) geR.push('translate:' + (ge.x || 0) + 'px ' + (ge.y || 0) + 'px !important'); else geR.push('translate:none !important');
+  if (ge.w > 0) geR.push('width:' + ge.w + 'px !important'); if (ge.h > 0) geR.push('height:' + ge.h + 'px !important');
+  css += '#backpackDetail .bag-equip-buttons:has(> [data-gear-equip]) > [data-gear-off]{' + geR.join(';') + '}';
+  if (ge.h > 0) css += '#backpackDetail .bag-actions > .gear-hint{top:' + (ge.h + 8) + 'px;}';   // 「升級找諾亞」跟著第一顆按鈕的高度
+  if (els['text.descArmor']) css += '@media (min-width:861px){#backpack.armor-mode .backpack-body > #backpackDetail.gear-detail > .bag-desc ~ .bag-gear-stats{margin-top:' + ((Number(els['text.descArmor'].y) || 0) - 5) + 'px;}}';   // 裝備箱畫面：照裝備箱自己的說明位置
   // 電量的黑框調了高度：裡面的字和電量條維持在中間，不出現捲軸；電量條：調高後兩端還是圓的
   for (const [k, css2] of [['panel.battery', 'overflow:visible;align-content:center;'], ['panel.helmetBattery', 'overflow:visible;align-content:center;'], ['bar.battery', 'overflow:hidden;'], ['bar.helmetBattery', 'overflow:hidden;']])
     if ((els[k] || {}).h > 0) css += BACKPACK_PARTS[k].sel + '{' + css2 + '}';
@@ -351,9 +367,23 @@ function applyBackpackLayout() {
   applyBackpackTexts();
 }
 // 背包重畫之後（換分頁、選物品、穿脫裝備…）把文字再套一次；在畫面更新之前做，不會閃一下原本的字
+// 裝備名稱＋標籤一行放不下：先排緊（tight）；還是放不下就收起「穿戴中」標籤（按鈕已經寫「卸下（哪一格）」，格子上也有「穿戴中」）；
+// 再放不下才讓說明文字往下讓出多出來那一行的高度（不然會壓到換行的標籤）
+function bagFitGearHeading() {
+  const detail = document.getElementById('backpackDetail'), h = detail && detail.classList.contains('gear-detail') && detail.querySelector(':scope > .bag-gear-heading');
+  if (!h) return; const h3 = h.querySelector('h3'), tags = h.querySelector('.bag-tags');
+  if (!h3 || !tags || !h.offsetWidth) return;   // 背包還沒打開（量不到）
+  const wrapped = () => tags.offsetTop >= h3.offsetTop + h3.offsetHeight - 2;
+  h.classList.remove('tight', 'no-worn'); detail.style.removeProperty('--bag-head-extra');
+  if (!wrapped()) return;
+  h.classList.add('tight'); if (!wrapped()) return;
+  if (tags.querySelector('.bag-tag.worn')) { h.classList.add('no-worn'); if (!wrapped()) return; }
+  detail.style.setProperty('--bag-head-extra', (tags.offsetTop - h3.offsetTop) + 'px');
+}
 (() => {
   const root = document.getElementById('backpack'); if (!root) return;
-  new MutationObserver(() => applyBackpackTexts()).observe(root, { childList: true, subtree: true });
+  let fitQueued = false;   // 重畫完馬上量一次；背包是先畫好才打開的（打開前量不到），所以下一格畫面再量一次
+  new MutationObserver(() => { applyBackpackTexts(); bagFitGearHeading(); if (!fitQueued) { fitQueued = true; requestAnimationFrame(() => { fitQueued = false; bagFitGearHeading(); }); } }).observe(root, { childList: true, subtree: true });
   applyBackpackLayout();
 })();
 
@@ -367,7 +397,7 @@ if (/[?&]bagedit=1(&|$)/.test(location.search)) (() => {
   const post = m => parent.postMessage(Object.assign({ src: 'bagedit-game' }, m), '*');
   const root = () => document.getElementById('backpack');
   const els = key => { const p = backpackPart(key), r = root(); return p && r ? [...r.querySelectorAll(p.sel)].filter(el => el.getClientRects().length) : []; };
-  const over = key => ((BACKPACK_LAYOUT.elements = BACKPACK_LAYOUT.elements || {})[key] = BACKPACK_LAYOUT.elements[key] || {});
+  const over = key => { const E = BACKPACK_LAYOUT.elements = BACKPACK_LAYOUT.elements || {}; return E[key] = E[key] || bagInheritSeed(E, key); };
   const scaleOf = el => { const r = el.getBoundingClientRect(); return el.offsetWidth ? r.width / el.offsetWidth || 1 : 1; };
   // 點到的東西是哪一個（越裡面的優先；道具格的圖、分頁、裝備格先算「個別」那一個）
   function keyOf(el) {
@@ -502,8 +532,10 @@ if (/[?&]bagedit=1(&|$)/.test(location.search)) (() => {
   const sendItemList = () => post({ type: 'itemList', list: itemTextList() });
   // 從清單選到看不到的東西時，把它叫出來（例如別的分頁的物品）
   function reveal(key) {
-    const chest = /^chest:|^(item|detailImg):gear:(?!w:)/.test(key);   // 裝備箱的槍、防具：要換成裝備箱的畫面才看得到；選其他的就換回背包
-    if (chest !== campArmorOpen) { campArmorOpen = chest; armorWho = 'winter'; backpackTab = chest ? GEAR_TAB.id : 'consumable'; backpackSel = null; renderBackpack(); }
+    // 裝備箱才有的東西（裝備箱的槍、防具、隊員頭像列、分解）：換成裝備箱畫面；裝備箱畫面裡找不到的（背包才有的）：換回背包。其他的留在現在的畫面
+    const chest = /^chest:|^(item|detailImg):gear:(?!w:)|^(panel\.armorWho|box\.armorWhoItem|btn\.gearScrap|text\.scrapNote|text\.descArmor)$/.test(key);
+    if (chest && !campArmorOpen) setScreen(true);
+    else if (!chest && campArmorOpen && !els(key).length) setScreen(false);
     const gun = /^(?:item|slotGun):gear:w:(.+)$/.exec(key);   // 背包、左邊武器格只看得到拿著的那把：先換成這把
     if (gun && activeGunId() !== gun[1]) { equipState.loadout.main = gun[1]; renderBackpack(); }
     if (els(key).length) return;
@@ -511,6 +543,11 @@ if (/[?&]bagedit=1(&|$)/.test(location.search)) (() => {
     if (id.startsWith('gear:')) { if (!chest) backpackTab = WEAPON_TAB.id; backpackSel = id; if (!chest && id.startsWith('gear:w:')) equipState.loadout.main = id.slice(7); renderBackpack(); return; }
     if (!ownedItems().some(i => i.id === id)) backpackTab = 'all';
     backpackSel = id; renderBackpack();
+  }
+  // 換畫面：chest＝在基地打開裝備箱（防具箱）時的畫面（換的是部隊長的防具）；否則＝一般的背包。告訴編輯器，上面的按鈕跟著換
+  function setScreen(chest) {
+    campArmorOpen = !!chest; armorWho = 'winter'; armorSlotPick = null; backpackTab = chest ? GEAR_TAB.id : 'consumable'; backpackSel = null;
+    renderBackpack(); post({ type: 'screen', chest: campArmorOpen });
   }
   function setup() {
     try {
@@ -565,6 +602,7 @@ if (/[?&]bagedit=1(&|$)/.test(location.search)) (() => {
     else if (m.type === 'select') { selKey = m.key; if (m.key) reveal(m.key); sendInfo(m.key); }
     else if (m.type === 'center') center(m.key, m.axis);
     else if (m.type === 'mode') { play = !!m.play; hoverKey = null; }
+    else if (m.type === 'screen') { if (!!m.chest !== campArmorOpen) setScreen(m.chest); }   // 編輯器上面的「🎒 背包／🛡️ 裝備箱」
     else if (m.type === 'setup') setup();
     else if (m.type === 'itemList') { wantList = !!m.on; if (wantList) sendItemList(); }   // 「📝 全部物品說明」頁打開／關掉
     else if (m.type === 'ping' && document.readyState !== 'loading') post({ type: 'ready' });   // 程式都載完就回答（不用等圖片下載完）

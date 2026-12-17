@@ -1549,6 +1549,15 @@ body:has(#overlay.title-screen:not(.hidden)) #buildToolbar, body:has(#overlay.bo
 .bag-use:disabled { border-color:rgba(255,255,255,.08); background:rgba(0,0,0,.28); color:#9aa6b2; cursor:not-allowed; box-shadow:inset 0 1px 3px rgba(0,0,0,.4); }
 .bag-use:focus-visible { outline:2px solid #ffd479; outline-offset:2px; }
 .bag-note { margin:0; color:#6f7d8a; font-size:12px; }
+/* 「升級找諾亞」：不佔位置，永遠放在「第一顆按鈕下面」那個位置（背包編輯器再往上下調）。
+   佔位置的話，下面的「分解」會比滿等的裝備低一截；跟著按鈕排的話，隨身物品有三顆按鈕，字會被按鈕蓋住 */
+#backpackDetail .bag-actions { position:relative; }
+#backpackDetail .bag-actions > .gear-hint { position:absolute; left:0; right:0; top:48px; }
+/* 裝備名稱＋標籤一行放不下（例如「穿戴中」多一個標籤、名稱比較長）：先把標籤排緊一點；還是放不下就收起「穿戴中」；再不行才換行，說明文字跟著往下讓位（js/backpack-layout.js 的 bagFitGearHeading） */
+#backpackDetail .bag-gear-heading.tight { column-gap:6px; }
+#backpackDetail .bag-gear-heading.tight .bag-tags { gap:4px; }
+#backpackDetail .bag-gear-heading.tight .bag-tag { padding:2px 6px; }
+#backpackDetail .bag-gear-heading.no-worn .bag-tag.worn { display:none; }
 /* 放在地上：低調的藍灰框按鈕（東西撿得回來，不用紅色警告）；選數量的小框也是同一色系 */
 .bag-drop { display:flex; align-items:center; justify-content:center; gap:7px; width:100%; padding:7px 10px; border:1px solid rgba(143,190,230,.35); border-radius:9px; background:rgba(120,170,215,.08); color:#b9d6ee; cursor:pointer; font:700 13px "Microsoft JhengHei",sans-serif; transition:background .12s, border-color .12s, color .12s; }
 .bag-drop::before { content:''; width:14px; height:8px; border:2px solid currentColor; border-top:0; border-radius:0 0 4px 4px; }   /* 小托盤圖示：放下來 */
@@ -3930,7 +3939,7 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 #posterArt[hidden] { display: none; }
 /* 防具視窗：左邊一條直的頭像列（部隊長＋隊員），排法跟 T-Pad「Y102隊員」的名單一樣；js/backpack.js 的 addArmorWhoTabs */
 @media (min-width: 861px) { #backpack.armor-mode .backpack-body { grid-template-columns: 282px minmax(0,1fr); } }   /* 左欄加寬放頭像列，紙娃娃才不會被擠窄 */
-/* 裝備箱的視窗比較窄：說明文字不要鑽到右邊的按鈕下面 */
+/* 裝備箱的視窗比較窄：說明文字不要鑽到右邊的按鈕下面（背包編輯器「裝備箱 → 物品說明」調了寬度就照調的，那邊的設定比這裡優先） */
 @media (min-width: 861px) { #backpack.armor-mode .backpack-body > #backpackDetail.gear-detail > .bag-desc { max-width: 312px !important; } }
 #equipPanel.with-who { flex-direction: row; gap: 8px; overflow: hidden; }
 #equipPanel.with-who > .armor-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; overflow: hidden auto; scrollbar-width: thin; }
