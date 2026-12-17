@@ -4089,8 +4089,10 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 .pcd-fc-card.red { color: #cf2a22; }
 .pcd-fc-card.sel { background: #cfe0ff; border-color: #1c4fd6; box-shadow: 0 0 0 2px #2f62d4; }
 .pcd-fc-corner { position: absolute; left: 3px; top: 0; font: bold var(--fc-font)/1.25 Tahoma, sans-serif; white-space: nowrap; letter-spacing: -.5px; }
+.pcd-fc-pip { font-style: normal; font-size: .75em; }   /* 角落數字旁的小花色：比數字小一點 */
 .pcd-fc-corner.flip { left: auto; right: 3px; top: auto; bottom: 0; transform: rotate(180deg); }
-.pcd-fc-suit { position: absolute; inset: 14% 0 0; display: grid; place-items: center; font-size: calc(var(--fc-w) * .6); line-height: 1; }
+.pcd-fc-suit { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.pcd-fc-suit svg { width: calc(var(--fc-w) * .4); height: calc(var(--fc-w) * .4); fill: currentColor; }   /* 牌面正中間的大花色（圖形，js/pc-freecell.js 的 PCF_SUIT_SVG），以整張牌為中心 */
 /* 新接龍：輸了的提示（蓋在牌桌上） */
 .pcd-fc-over { position: absolute; inset: 0; z-index: 80; display: grid; place-items: center; border-radius: 3px; background: rgba(0,0,0,.55); }
 .pcd-fc-overbox { padding: 16px 20px; border: 2px solid #1c4fd6; border-radius: 6px; background: #efeadb; color: #222; text-align: center; font-size: 14px; }

@@ -10,6 +10,14 @@
 */
 const PCF_RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 const PCF_SUITS = ['♣', '♦', '♥', '♠'];   // 順序跟發牌公式對應，不能改
+// 牌面正中間的大花色：用圖形畫（不用字型的 ♠♥，字型的符號會偏上，而且每台電腦的字型不一樣），上下左右都在 0～100 的正中間
+const PCF_SUIT_SVG = [
+  '<circle cx="50" cy="26" r="21"/><circle cx="27" cy="58" r="21"/><circle cx="73" cy="58" r="21"/><path d="M44 58 L38 96 L62 96 L56 58Z"/>',
+  '<path d="M50 2 L88 50 L50 98 L12 50Z"/>',
+  '<path d="M50 96 L10 52 A24 24 0 0 1 50 14 A24 24 0 0 1 90 52Z"/>',
+  '<path d="M50 4 L90 48 A24 24 0 0 1 54 74 L62 96 L38 96 L46 74 A24 24 0 0 1 10 48Z"/>',
+];
+const pcfSuitArt = s => '<svg viewBox="0 0 100 100" aria-hidden="true">' + PCF_SUIT_SVG[s] + '</svg>';   // 也給 js/pc-spider.js 用
 const PCF_HOME_ORDER = [3, 2, 1, 0];      // 畫面上回收區的排列：♠♥♦♣
 const pcfRank = c => c >> 2, pcfSuit = c => c & 3;
 const pcfRed = c => pcfSuit(c) === 1 || pcfSuit(c) === 2;
@@ -238,9 +246,9 @@ function pcfSend(g, sel) {   // 點兩下：最下面那張收進回收區，不
 
 // ---- 畫面 ----
 function pcfCardHtml(c, slot, i, top, extra) {
-  const r = PCF_RANKS[pcfRank(c)], s = PCF_SUITS[pcfSuit(c)] + '︎';
+  const r = PCF_RANKS[pcfRank(c)], s = '<i class="pcd-fc-pip">' + PCF_SUITS[pcfSuit(c)] + '︎</i>';   // 角落數字旁的小花色（css/style.css 的 .pcd-fc-pip 調大小）
   return '<div class="pcd-fc-card' + (pcfRed(c) ? ' red' : '') + (extra || '') + '" data-card="' + c + '" data-slot="' + slot + '"' + (i === null ? '' : ' data-i="' + i + '"') +
-    ' style="top:' + top + 'px"><span class="pcd-fc-corner">' + r + s + '</span><span class="pcd-fc-suit">' + s + '</span><span class="pcd-fc-corner flip">' + r + s + '</span></div>';
+    ' style="top:' + top + 'px"><span class="pcd-fc-corner">' + r + s + '</span><span class="pcd-fc-suit">' + pcfSuitArt(pcfSuit(c)) + '</span><span class="pcd-fc-corner flip">' + r + s + '</span></div>';
 }
 function renderPcFreecell(noAnim) {
   const g = pcd.fc, table = g.body.querySelector('.pcd-fc-table');

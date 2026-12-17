@@ -340,9 +340,9 @@ function pcsAuto(g, sel) {   // 點兩下：同花色接得上的排 → 其他�
 // ---- 畫面 ----
 const pcsBack = (attrs, style) => '<div class="pcd-fc-card back"' + attrs + ' style="' + style + '"></div>';
 function pcsCardHtml(g, id, attrs, style, extra) {
-  const s = pcsSuit(g, id), r = PCF_RANKS[pcsRank(id)], t = PCF_SUITS[s] + '︎';
+  const s = pcsSuit(g, id), r = PCF_RANKS[pcsRank(id)], t = '<i class="pcd-fc-pip">' + PCF_SUITS[s] + '︎</i>';
   return '<div class="pcd-fc-card' + (s === 1 || s === 2 ? ' red' : '') + (extra || '') + '" data-card="' + id + '"' + attrs + ' style="' + style + '">' +
-    '<span class="pcd-fc-corner">' + r + t + '</span><span class="pcd-fc-suit">' + t + '</span><span class="pcd-fc-corner flip">' + r + t + '</span></div>';
+    '<span class="pcd-fc-corner">' + r + t + '</span><span class="pcd-fc-suit">' + pcfSuitArt(s) + '</span><span class="pcd-fc-corner flip">' + r + t + '</span></div>';
 }
 function renderPcSpider(noAnim) {
   const g = pcd.sp, table = g.body.querySelector('.pcd-fc-table');
