@@ -18,7 +18,7 @@
    ・底下實心的格子（擋子彈、怪物繞路用）：物件編輯器（data/prop-collisions.js 的「手扶梯（側面）」）
    ・上下翻轉、旋轉、調過大小角度的側面手扶梯：只是一張圖（不動、不擋、不帶人）
    ===== 陷阱手扶梯（正面的，地圖編輯器選手扶梯後勾「陷阱手扶梯」＝stamp.escTrap）=====
-   ・溫特或隊員搭往上的那條，快到頂（離頂端 trap.near 格內）時：手扶梯先卡住、整個畫面震動（trap.warn 秒；手扶梯的圖本身不抖），
+   ・溫特或隊員搭往上的那條、或在往下那條逆著走上去，快到頂（離頂端 trap.near 格內）時：手扶梯先卡住、整個畫面震動（trap.warn 秒；手扶梯的圖本身不抖），
      接著兩條階梯一起高速往下捲（trap.speed），站在上面的人全部被送到最下面，再往外甩出 trap.push 像素、暈一下（trap.daze 秒）。
    ・往下衝的時候溫特不能自己走（game.js 看 a.escRush）。人都下來之後手扶梯恢復正常，可以再被騙一次。
    ・數值在下面 ESCALATOR.trap */
@@ -226,8 +226,15 @@ function updateEscalatorTraps(dt) {
     if (st.phase === 'idle') {
       st.cd = Math.max(0, st.cd - dt);
       if (st.cd > 0) continue;
-      // 溫特或隊員搭在「往上」那條，腳離頂端不到 near 格 → 觸發
-      const near = mates.some(a => { const l = onIt(a); if (!l || l.dir === down) return false; const end = l.dir < 0 ? l.y0 : l.y1; return Math.abs(a.y + ESCALATOR.footDy - end) <= T.near * CELL; });
+      // 溫特或隊員腳離頂端不到 near 格 → 觸發。
+      // 搭「往上」那條：靠近頂端就觸發；在「往下」那條逆著走上去：這一幀有在往上走才算（從上面正常走下來的不算）
+      const near = mates.some(a => {
+        const l = onIt(a); if (!l) return false;
+        const top = down > 0 ? l.y0 : l.y1;   // 手扶梯頂端在畫面上的位置（上下翻轉的反過來）
+        if (Math.abs(a.y + ESCALATOR.footDy - top) > T.near * CELL) return false;
+        if (l.dir !== down) return true;
+        return a.escY != null && (a.y - a.escY) * down < 0;   // 逆向：比上一幀被帶完的位置更往上
+      });
       if (!near) continue;
       st.phase = 'warn'; st.t = T.warn; st.roll = escalatorPhase;
       if (typeof sfxAt === 'function') sfxAt(T.warnSound, cx, cy, 1, 'esc-trap-warn');
