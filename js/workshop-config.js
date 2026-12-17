@@ -452,12 +452,14 @@ const WORKSHOP_REMOVED = {};   // 被刪掉的原本裝備／武器（key → �
     });
     // 改過數值的、還有武器：效果說明照新數值重新產生——填 0 的那一項不顯示；武器多填的數值（這把原本沒有的）接在後面
     if ((Array.isArray(o.values) || key.startsWith('w:')) && def.stat) def.stat = lv => workshopAutoStat(key, lv);
-    // 每一級的效果說明（例如「傷害 5・彈匣 6 發・裝填 2 秒」）：有寫就換成寫的文字；空白＝照原本的自動產生。
-    // 只換「顯示的文字」，實際的數值（傷害、彈匣…）還是 data/equipment.js 的 levels。
-    if (Array.isArray(o.levels) && o.levels.some(t => typeof t === 'string' && t !== '') && def.stat && def.levels) {
-      const autoStat = def.stat, texts = o.levels;
-      def.stat = lv => { const i = def.levels.indexOf(lv); return i >= 0 && typeof texts[i] === 'string' && texts[i] !== '' ? texts[i] : autoStat(lv); };
-    }
+  }
+  // 每一級的效果說明（例如「傷害 5・彈匣 6 發・裝填 2 秒」）：設定檔 levels 有寫就換成寫的文字；空白＝照數值自動產生（autoStat）。
+  // 只換「顯示的文字」，實際的數值（傷害、彈匣…）還是 data/equipment.js 的 levels。
+  // 每次都去讀設定檔（不是載入時記下來）：背包編輯器改「目前效果」的字時，預覽馬上跟著變（js/backpack-layout.js）
+  for (const [key, def] of Object.entries(defs)) {
+    if (!def.stat || !def.levels) continue;
+    const autoStat = def.autoStat = def.stat;
+    def.stat = lv => { const i = def.levels.indexOf(lv), t = i >= 0 ? (((cfg.items || {})[key] || {}).levels || [])[i] : ''; return typeof t === 'string' && t !== '' ? t : autoStat(lv); };
   }
   if (typeof EQUIPMENT === 'undefined') return;
   for (const a of Array.isArray(cfg.added) ? cfg.added : []) {   // 新增的裝備：接在最後面

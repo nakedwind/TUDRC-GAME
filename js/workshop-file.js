@@ -57,6 +57,16 @@ function workshopTextGet(cfg, key, field) {   // 設定檔裡寫的字（沒寫�
 }
 // 圖片斜度（iconRot，度；沒寫＝0）：工坊、背包、裝備箱共用這一個
 function workshopRotGet(cfg, key) { const src = workshopAddedOf(cfg, key) || ((cfg && cfg.items) || {})[key] || {}; return Number.isFinite(src.iconRot) ? src.iconRot : 0; }
+// 每一級的效果說明（levels：Lv1～Lv5 的字，空白＝照數值自動產生）：讀、寫一級；新增的裝備不在這裡改（在開發工坊編輯器）
+function workshopLevelText(cfg, key, i) { const t = ((((cfg && cfg.items) || {})[key] || {}).levels || [])[i]; return typeof t === 'string' ? t : ''; }
+function workshopLevelsSet(cfg, key, list) {   // list：整份 Lv1～Lv5 的字；全部空白＝拿掉（照數值自動產生）
+  if (workshopAddedOf(cfg, key)) return;
+  const arr = (Array.isArray(list) ? list : []).map(t => typeof t === 'string' ? t : '');
+  while (arr.length && !arr[arr.length - 1]) arr.pop();
+  const items = cfg.items || (cfg.items = {}), o = { ...(items[key] || {}) };
+  if (arr.length) o.levels = arr; else delete o.levels;
+  if (Object.keys(o).length) items[key] = o; else delete items[key];
+}
 function workshopTextSet(cfg, key, field, value) {   // 寫進設定檔；空白＝拿掉（照原本的）
   const added = workshopAddedOf(cfg, key);
   if (added) { if (value) added[field] = value; else delete added[field]; return; }

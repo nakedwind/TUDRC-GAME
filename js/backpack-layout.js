@@ -81,7 +81,7 @@ const BACKPACK_PARTS = {
   'text.gunNote':   { group: '文字與按鈕', label: '槍「使用中」提示（字會跟著情況變，只能調位置大小）', sel: '#backpackDetail .bag-actions > .bag-note.gun-hint' },
   'text.gearNote':  { group: '文字與按鈕', label: '裝備「升級找諾亞」提示', sel: '#backpackDetail .bag-actions > .bag-note.gear-hint', text: 'fixed' },
   'text.gearStatLabel': { group: '文字與按鈕', label: '裝備效果框的標題「目前效果」', sel: '#backpackDetail .bag-gear-stat small' },
-  'text.gearStatValue': { group: '文字與按鈕', label: '裝備效果框的內容（例如「偵測範圍 8 格」）', sel: '#backpackDetail .bag-gear-stat b' },
+  'text.gearStatValue': { group: '文字與按鈕', label: '裝備效果框的內容（例如「偵測範圍 8 格」；改字＝這件這一級的效果說明，跟開發工坊連通）', sel: '#backpackDetail .bag-gear-stat b', text: 'gearStat' },
 };
 const bagAttr = v => String(v).replace(/["\\]/g, '\\$&');
 // 某個名字（key）的資料：{ key, group, label, sel, text }；找不到回傳 null
@@ -417,6 +417,13 @@ if (/[?&]bagedit=1(&|$)/.test(location.search)) (() => {
     }
     if (part.text === 'gearName') return { note: '裝備、武器的名稱請到開發工坊編輯器改；這裡可以調位置和字級。' };
     if (!it) return { note: '先在道具一覽點一個物品，再改它的文字。' };
+    if (part.text === 'gearStat') {   // 「目前效果」：這件裝備／武器現在這一級的效果說明，存在開發工坊的設定（data/workshop.js 的 levels）
+      const g = it.gear && typeof gearById === 'function' ? gearById(it.id) : null, d = g && g.gear;
+      if (!g || !it.ws || !d.autoStat || !d.levels || !d.levels[g.lv - 1]) return { note: '這件的效果文字請到開發工坊編輯器改。' };
+      const i = g.lv - 1;
+      return { store: 'wsLevel', ws: it.ws, lv: i, value: workshopLevelText(WORKSHOP_CONFIG, it.ws, i), original: d.autoStat(d.levels[i]),
+        scope: '「' + g.name + '」Lv' + g.lv + ' 的效果說明，跟開發工坊連通（開發工坊編輯器裡 Lv' + g.lv + ' 那一格也會變）；空白＝照數值自動產生' };
+    }
     if (part.text === 'category' && (it.bullet || it.gear)) return { note: '子彈、裝備的分類標籤不能改。' };
     if (part.text === 'category') {
       const k = 'catTag:' + it.category;
@@ -535,6 +542,7 @@ if (/[?&]bagedit=1(&|$)/.test(location.search)) (() => {
         workshopTextSet(WORKSHOP_CONFIG, key, 'name', w.name || '');
         workshopTextSet(WORKSHOP_CONFIG, key, workshopDescField(key), w.desc || '');
         workshopTextSet(WORKSHOP_CONFIG, key, 'iconRot', w.rot || 0);   // 圖片斜度
+        workshopLevelsSet(WORKSHOP_CONFIG, key, w.levels);   // 每一級的效果說明（「目前效果」改的字）
       }
       lastTexts = null;   // 一定重算
     }
