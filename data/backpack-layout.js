@@ -77,7 +77,7 @@ const BACKPACK_LAYOUT = {
     },
     "text.desc": {
       "x": 8,
-      "y": -32,
+      "y": -22,
       "w": 349,
       "h": 84,
       "font": 15,
@@ -190,7 +190,7 @@ const BACKPACK_LAYOUT = {
     },
     "text.name": {
       "x": 8,
-      "y": 4,
+      "y": 16,
       "font": 18
     },
     "panel.battery": {
@@ -210,6 +210,12 @@ const BACKPACK_LAYOUT = {
       "align": "center"
     },
     "btn.use": {
+      "x": 10,
+      "y": 8,
+      "w": 165,
+      "h": 40
+    },
+    "btn.gunUse": {
       "x": 10,
       "y": 93,
       "w": 165,
