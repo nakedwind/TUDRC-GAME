@@ -163,6 +163,7 @@ const WEAPON_STAT_TERMS = [
   ['dmg', '傷害', ''], ['shine', '照明', '秒'], ['burn', '燃燒', '秒'],
   ['shotRange', '射程', '格'],   // 狙擊槍：打得多遠（手槍沒寫＝角色資料的 8 格）
   ['pierce', '穿透', '隻'],      // 狙擊槍：子彈穿過幾隻怪物、繼續打後面的（路線上的怪物從最近的開始算）
+  ['pierceDrop', '穿透遞減', '%'],   // 狙擊槍：穿透時，從離溫特最近的那隻算起，後面每一隻的傷害再乘（1 − 這個 %）：25 → 100／75／56／42／32 %
   ['crit', '爆擊率', '%'],      // 狙擊槍：每發打中怪物時爆擊的機率（傷害 ×2，js/combat-feel.js 的 CRIT.player.mul）；沒寫＝溫特原本的 10 %
   ['mag', '彈匣', '發'],
   ['gap', '每發間隔', '秒'],     // 狙擊槍：拉槍機，兩發至少隔幾秒（手槍沒寫＝一秒 5 發）
@@ -234,8 +235,8 @@ const WEAPON_UPGRADES = {
       markR: 4.2, markLife: 10, markHot: .5, cone: .15, aggro: 2, swap: 1.5, bulletRange: 1.5,
       muzzle: 1.8, bolt: .35, ring: 17, hitStop: .07, killStop: .09, hitFx: .8, hitShake: 5, hitSquash: 1.5, hitNum: 1.35, queue: .5, specialGap: 1, specialKick: .6 },   // 射擊手感（見上面 GUN_FEEL_FIELDS）
     stat: weaponStat,
-    levels: [{ dmg: 50, shotRange: 14, pierce: 1, crit: 10, mag: 3, gap: 1.8, reload: 3 }, { dmg: 60, shotRange: 14, pierce: 1, crit: 20, mag: 3, gap: 1.7, reload: 2.7 }, { dmg: 75, shotRange: 14, pierce: 2, crit: 30, mag: 4, gap: 1.5, reload: 2.4 },
-      { dmg: 100, shotRange: 14, pierce: 3, crit: 40, mag: 4, gap: 1.3, reload: 2.1 }, { dmg: 120, shotRange: 14, pierce: 4, crit: 50, mag: 5, gap: 1.2, reload: 1.8 }] },
+    levels: [{ dmg: 50, shotRange: 14, pierce: 1, pierceDrop: 25, crit: 10, mag: 3, gap: 1.8, reload: 3 }, { dmg: 60, shotRange: 14, pierce: 1, pierceDrop: 25, crit: 20, mag: 3, gap: 1.7, reload: 2.7 }, { dmg: 75, shotRange: 14, pierce: 2, pierceDrop: 25, crit: 30, mag: 4, gap: 1.5, reload: 2.4 },
+      { dmg: 100, shotRange: 14, pierce: 3, pierceDrop: 25, crit: 40, mag: 4, gap: 1.3, reload: 2.1 }, { dmg: 120, shotRange: 14, pierce: 4, pierceDrop: 25, crit: 50, mag: 5, gap: 1.2, reload: 1.8 }] },
   // 下面兩把只能在後室（戰鬥區域）撿到（field），撿到後才能升級；彈藥以後在後室的商店、轉蛋機取得（js/special-guns.js）
   // 燃燒彈槍：r 火海半徑（格）、burn 火海燒幾秒、reload 每發裝填秒數、reserve 持有上限（備用彈最多帶幾發）、ignite 被燒到的怪物身上著火幾秒（Lv3 起）
   incendiary: { name: '燃燒彈槍', icon: '🧨', image: 'images/weapon/incendiary_launcher.png', field: true, where: '只能在戰鬥區域取得：有機會在上鎖的置物箱裡找到', cost: [100, 180, 270, 370],

@@ -67,7 +67,7 @@ function playerGun() {
   const scope = equipRangeAdd();   // 戰術瞄準鏡：射程多幾格（js/equipment.js）
   if (!s) return weak * glove === 1 && !scope ? PLAYER_ATK : { ...PLAYER_ATK, dmg: PLAYER_ATK.dmg * weak * glove, range: PLAYER_ATK.range + scope };
   const p = G && G.player, buff = k => (p && typeof sortieBuff === 'function' ? sortieBuff(p, k) : 0);
-  return { ...PLAYER_ATK, dmg: s.dmg * (1 + buff('atk')) * weak, range: s.range, rate: s.rate * (1 + buff('spd')), aggro: LEADER_GUN.aggro, mag: GUIDE_GUN.mag, reloadTime: GUIDE_GUN.reloadTime, double: 0, pierce: 0, crit: null, cone: (PLAYER_ATK_BASE || PLAYER_ATK).cone, gun: 'pistol' };   // 帶隊的艾德林：沒有狙擊槍的穿透、爆擊率加成
+  return { ...PLAYER_ATK, dmg: s.dmg * (1 + buff('atk')) * weak, range: s.range, rate: s.rate * (1 + buff('spd')), aggro: LEADER_GUN.aggro, mag: GUIDE_GUN.mag, reloadTime: GUIDE_GUN.reloadTime, double: 0, pierce: 0, pierceDrop: 0, crit: null, cone: (PLAYER_ATK_BASE || PLAYER_ATK).cone, gun: 'pistol' };   // 帶隊的艾德林：沒有狙擊槍的穿透、爆擊率加成
 }
 let aimHeld = false, aimClient = null;
 // 快速連點：按下到放開比一幀還短（或剛好在射速冷卻中）時，這一下也要開得到槍 → 先記下來，槍的 feel.queue 秒內冷卻好了就補開
@@ -374,13 +374,13 @@ function updatePlayerAttack(dt) {
   if (best && best.fpShieldRef) { finalPillarShieldHit(endX, endY); best = null; }   // 打到核心柱的防護罩：閃一下、提示受保護，不扣血
   if (best && best.bigPearlRef) { shootBigPearl(best.bigPearlRef, p.x, p.y); best = null; }   // 打到大珍珠：往子彈的方向推（js/pearl-elder.js）
   if (best && G.cores.includes(best)) {   // 打中異質核心：叫醒它並扣血，不吸仇恨、不擊退
-    const critMul = rollCrit('player');
+    const critMul = rollCrit('player', playerGun().crit);   // 狙擊槍：照等級的爆擊率
     playerShootCore(p, best, Math.round(playerGun().dmg * (critMul || 1)), critMul);
     gunHitStop(p, false); gunHitBurst(p, hitPt, false, false);
     best = null;
   }
   if (best && !lineHits.length) gunHitEnemy(p, best, hitPt);
-  for (const q of lineHits) gunHitEnemy(p, q.e, q.pt);   // 穿透：路線上的每一隻
+  lineHits.forEach((q, i) => gunHitEnemy(p, q.e, q.pt, (1 - playerGun().pierceDrop) ** i));   // 穿透：路線上的每一隻，從最近的算起第 i＋1 隻傷害乘（1 − pierceDrop）的 i 次方
   if (sniper && (aimFoe || lineHits.length)) SFX.play('hitSniper', .55);   // 狙擊槍的命中聲：打很遠也聽得清楚（怪物自己的「被打」聲照樣會播）
   if (p.ammo <= 0) startReload(p);   // 打完最後一發→自動裝填
   else if (playerGun().double && Math.random() < playerGun().double) p.atkCd = .07;   // 快速射擊（手槍 Lv3 起）：馬上再開一發
@@ -388,9 +388,10 @@ function updatePlayerAttack(dt) {
 // 一般子彈打中一隻怪物：扣血、吸仇恨、飄傷害數字。
 // pt：子彈打在牠身上的哪一點（爆閃畫在那裡）
 // 爆擊：溫特的槍原本 10 %（js/combat-feel.js 的 CRIT.player）；狙擊槍照等級的 crit
-function gunHitEnemy(p, e, pt) {
+// mul：穿透遞減（第 2 隻起傷害變少；每隻各自擲爆擊）
+function gunHitEnemy(p, e, pt, mul = 1) {
   if (!e || e.dead || e.hp <= 0) return;
-  const critMul = rollCrit('player', playerGun().crit), shotDmg = Math.round(playerGun().dmg * (critMul || 1));
+  const critMul = rollCrit('player', playerGun().crit), shotDmg = Math.max(1, Math.round(playerGun().dmg * (critMul || 1) * mul));
   e.hp -= shotDmg;
   if (typeof battleMarkHit === 'function') battleMarkHit(e, PLAYER_CHARACTER);   // 戰績：溫特（或帶隊的艾德林）打中（js/tpad-battle-log.js）
   addStat('pistolDamage', shotDmg);   // 成就：手槍累計傷害（狙擊槍也算）

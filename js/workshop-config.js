@@ -294,7 +294,7 @@ const WORKSHOP_TEXT_FIELDS = ['name', 'image', 'desc', 'ownedDesc', 'where'];   
 const WORKSHOP_VALUE_INFO = {
   dmg: { label: '傷害', unit: '' }, mag: { label: '彈匣', unit: '發' }, reload: { label: '裝填', unit: '秒' }, reserve: { label: '持有上限', unit: '發' },
   shine: { label: '照明', unit: '秒' },   // 照明彈槍：照明彈亮幾秒
-  shotRange: { label: '射程', unit: '格' }, pierce: { label: '穿透', unit: '隻' }, crit: { label: '爆擊率', unit: '%' }, gap: { label: '每發間隔', unit: '秒' },   // 狙擊槍
+  shotRange: { label: '射程', unit: '格' }, pierce: { label: '穿透', unit: '隻' }, pierceDrop: { label: '穿透遞減', unit: '%' }, crit: { label: '爆擊率', unit: '%' }, gap: { label: '每發間隔', unit: '秒' },   // 狙擊槍
   double: { label: '連發機率', unit: '%' },   // 手槍 Lv3 起
   burn: { label: '燃燒', unit: '秒' }, r: { label: '火海半徑', unit: '格' }, ignite: { label: '怪物著火', unit: '秒' },
   sleep: { label: '睡眠', unit: '秒' }, mist: { label: '麻醉霧半徑', unit: '格' },
