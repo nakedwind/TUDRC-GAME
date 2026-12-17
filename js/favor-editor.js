@@ -23,6 +23,7 @@ const FILE_FAVOR = {
   extra: typeof FAVOR_EXTRA_LEVELS !== 'undefined' ? FAVOR_EXTRA_LEVELS : {},
   talkTiers: typeof FAVOR_TALK_TIERS !== 'undefined' ? FAVOR_TALK_TIERS : { talk2: 35, talk3: 75 },
   skillUnlock: typeof FAVOR_SKILL_UNLOCK !== 'undefined' ? FAVOR_SKILL_UNLOCK : { 'aux-1': 50, 'aux-2': 100 },   // 好感度解鎖技能（技能樹右下角兩格）
+  reach: typeof FAVOR_REACH !== 'undefined' ? FAVOR_REACH : {},   // 隊員主動找溫特：T-Pad 訊息、跑來打招呼（js/favor-reach.js）
   battle: typeof FAVOR_BATTLE !== 'undefined' ? FAVOR_BATTLE : { revive: 3, calm: 2, zone: 2, full: 3, meal: 2 },   // 戰鬥裡的互動加好感（js/gifts.js 的 battleFavor）
   keySteps: typeof KEY_FAVOR_STEPS !== 'undefined' ? KEY_FAVOR_STEPS : [15, 30, 45, 60, 75],
   keyGivers: typeof KEY_GIVERS !== 'undefined' ? KEY_GIVERS : {},
@@ -67,8 +68,17 @@ function cleanFavor(d) {
   const su = src.skillUnlock || FILE_FAVOR.skillUnlock || {}, skillUnlock = { 'aux-1': int(su['aux-1'] ?? 50), 'aux-2': int(su['aux-2'] ?? 100) };
   // 戰鬥裡的互動加好感：救回倒下、疏導解除暴走、區域控制、徹底控制各加幾點（0＝不加）
   const bt = src.battle || FILE_FAVOR.battle || {}, battle = { revive: int(bt.revive ?? 3), calm: int(bt.calm ?? 2), zone: int(bt.zone ?? 2), full: int(bt.full ?? 3), meal: int(bt.meal ?? 2) };
+  // 隊員主動找溫特：T-Pad 訊息（msg）、跑來打招呼（greet）；沒寫的用預設值
+  const num = (v, def, lo = 0, hi = Infinity) => Math.min(hi, Math.max(lo, Math.round((Number(v ?? def) || 0) * 100) / 100));
+  const rc = src.reach || FILE_FAVOR.reach || {}, m = rc.msg || {}, g = rc.greet || {};
+  const whoList = (v, def) => [...new Set((Array.isArray(v) ? v : def).filter(x => typeof x === 'string' && x && x !== 'winter'))];   // 名單：沒寫＝預設那幾個人
+  const dl = Array.isArray(m.delay) ? m.delay : [4, 40], d0 = num(dl[0], 4), d1 = Math.max(d0, num(dl[1], 40));
+  const reach = {
+    msg: { who: whoList(m.who, ['red', 'eldrin', 'noah', 'chris']), minFavor: int(m.minFavor ?? 10), event: num(m.event, 0.8, 0, 1), daily: num(m.daily, 0.5, 0, 1), max: int(m.max ?? 2), delay: [d0, d1] },
+    greet: { who: whoList(g.who, ['red', 'amber', 'claire', 'muomn', 'eldrin', 'noah', 'luther', 'chris', 'colyn']), minFavor: int(g.minFavor ?? 35), every: num(g.every, 8, 1), chance: num(g.chance, 0.15, 0, 1), gap: int(g.gap ?? 120), cooldown: num(g.cooldown, 20), wait: num(g.wait, 15, 3), giftChance: num(g.giftChance, 0.6, 0, 1), crystals: int(g.crystals ?? 10) },
+  };
   const strMap = o => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => k && typeof v === 'string' && v));
-  return { levels, extra, cooldown: int(src.cooldown, 0), points, request, prefs, talkTiers, skillUnlock, battle, keySteps, keyGivers: strMap(src.keyGivers), requestGifts: strMap(src.requestGifts), giftPool: ids(src.giftPool) };
+  return { levels, extra, cooldown: int(src.cooldown, 0), points, request, prefs, talkTiers, skillUnlock, battle, reach, keySteps, keyGivers: strMap(src.keyGivers), requestGifts: strMap(src.requestGifts), giftPool: ids(src.giftPool) };
 }
 
 // ---- 匯出成 data/gifts.js（說明文字固定，數字和名單照編輯器）----
@@ -114,6 +124,12 @@ function exportGiftsSource(raw) {
     '//   救人、疏導加到時右上角跳「○○ 對你的好感度 +N」，結算的寫在結算畫面上；0＝這一項不加',
     '//   meal＝邀請一起去餐廳吃飯，對方吃完那一盤時加（頭上冒「💗 +N」）',
     'const FAVOR_BATTLE = ' + inline(d.battle) + ';',
+    '// 隊員主動找溫特（js/favor-reach.js；誰會這樣做寫在各自的 who 名單；台詞在對話編輯器「📱 訊息招呼」，Y102小組群組聊天在 data/tpad-group.js）',
+    '//   msg＝T-Pad「訊息」私聊：出勤回到基地時，who 名單裡、好感度 minFavor 以上的人可能傳訊息來。剛發生的事（救了他、疏導他、溫特倒下、送過禮、一起出勤）有 event 的機率傳那件事的訊息；',
+    '//        沒事時有 daily ×（好感度 ÷ 100）的機率傳日常訊息；一次回基地最多 max 則，回來後 delay 秒（最少、最多）之間陸續收到',
+    '//   greet＝在基地主動跑來溫特旁邊打招呼、送小禮物：who 名單裡、好感度 minFavor 以上的人，每 every 秒抽一次、chance 的機率有人來；兩次打招呼至少隔 gap 秒、同一個人至少隔 cooldown 分鐘；',
+    '//        跑到溫特旁邊等 wait 秒，這段時間找他說話就收到小禮物：giftChance 的機率給一樣零食飲料（多半是他自己喜歡的），其他時候給 crystals 個異質碎片',
+    'const FAVOR_REACH = ' + inline(d.reach) + ';',
     '// 每種反應加幾點好感',
     'const GIFT_POINTS = ' + inline(d.points) + ';',
     'const GIFT_REACTION = {',
@@ -243,6 +259,37 @@ function renderRules() {
   sk.append(
     field('輔助技能 1：好感度幾點解鎖' + lvName(data.skillUnlock['aux-1']), data.skillUnlock['aux-1'], i => { data.skillUnlock['aux-1'] = int(i.value); }, 5, { min: 0 }),
     field('輔助技能 2：好感度幾點解鎖' + lvName(data.skillUnlock['aux-2']), data.skillUnlock['aux-2'], i => { data.skillUnlock['aux-2'] = int(i.value); }, 5, { min: 0 }),
+  );
+  // 隊員主動找溫特（js/favor-reach.js）：T-Pad 訊息、跑來打招呼；機率用 %（0～100）填，存檔時換成小數
+  const pctField = (label, obj, k) => field(label, Math.round(obj[k] * 100), i => { obj[k] = Math.min(1, Math.max(0, (Number(i.value) || 0) / 100)); }, 5, { min: 0, max: 100 });
+  const rm = data.reach.msg, rg = data.reach.greet, rr = $('reachRows'); rr.replaceChildren();
+  // 名單：勾選誰會這樣做（全部角色都列出來，溫特除外）
+  const whoPick = (label, obj) => {
+    const box = el('div', { className: 'who-pick' }, el('span', { textContent: label }));
+    for (const id of prefIds()) {
+      const cb = el('input', { type: 'checkbox', checked: obj.who.includes(id) });
+      cb.onchange = () => { obj.who = cb.checked ? [...obj.who, id] : obj.who.filter(x => x !== id); save(); };
+      box.append(el('label', {}, cb, document.createTextNode(charName(id))));
+    }
+    return box;
+  };
+  rr.append(
+    whoPick('📱 誰會私下傳訊息給溫特', rm),
+    whoPick('👋 誰會跑來打招呼、送小禮物', rg),
+    field('📱 訊息：好感度幾點以上才會傳', rm.minFavor, i => { rm.minFavor = int(i.value); }, 5, { min: 0 }),
+    pctField('📱 剛發生的事（救人、疏導、溫特倒下、送禮、一起出勤）傳訊息的機率 %', rm, 'event'),
+    pctField('📱 沒事時傳日常訊息的機率 %（再乘上好感度 ÷ 100）', rm, 'daily'),
+    field('📱 一次回基地最多收到幾則', rm.max, i => { rm.max = int(i.value); }, 1, { min: 0 }),
+    field('📱 回基地後最快幾秒收到', rm.delay[0], i => { rm.delay[0] = Math.max(0, Number(i.value) || 0); rm.delay[1] = Math.max(rm.delay[0], rm.delay[1]); }, 1, { min: 0 }),
+    field('📱 回基地後最慢幾秒收到', rm.delay[1], i => { rm.delay[1] = Math.max(rm.delay[0], Number(i.value) || 0); }, 1, { min: 0 }),
+    field('👋 打招呼：好感度幾點以上才會跑來', rg.minFavor, i => { rg.minFavor = int(i.value); }, 5, { min: 0 }),
+    field('👋 每幾秒抽一次', rg.every, i => { rg.every = Math.max(1, Number(i.value) || 1); }, 1, { min: 1 }),
+    pctField('👋 每次抽到有人跑來的機率 %', rg, 'chance'),
+    field('👋 兩次打招呼至少隔幾秒', rg.gap, i => { rg.gap = int(i.value); }, 10, { min: 0 }),
+    field('👋 同一個人至少隔幾分鐘', rg.cooldown, i => { rg.cooldown = Math.max(0, Number(i.value) || 0); }, 1, { min: 0 }),
+    field('👋 跑到旁邊後等幾秒（沒找他說話就走掉）', rg.wait, i => { rg.wait = Math.max(3, Number(i.value) || 3); }, 1, { min: 3 }),
+    pctField('👋 小禮物是零食飲料的機率 %（其他時候給異質碎片）', rg, 'giftChance'),
+    field('👋 給異質碎片時給幾個', rg.crystals, i => { rg.crystals = int(i.value); }, 1, { min: 0 }),
   );
   // 戰鬥裡的互動加好感
   const bt = $('battleRows'); bt.replaceChildren();

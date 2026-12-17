@@ -23,6 +23,7 @@ const SFX = (() => {
     placeLight: '設施/放燈.mp3',   // 放置燈類建築（js/build.js）   // 拆除自己蓋的建築（js/ground-menu.js 的 demolishPlayerBuilding）
     itemPickup: '獎勵/拾取.mp3',
     noticePopup: '介面/提示彈窗.mp3',   // 提示彈窗（住院通知…）：js/item-intro.js 的 sound
+    lineMsg: 'LINE/line_b_6.mp3',   // T-Pad 收到隊員傳來的訊息（js/favor-reach.js 的 reachReceive）
     itemReveal: '獎勵/開置物櫃.mp3',   // 第一次拿到東西、開置物櫃開出東西：跳出說明視窗時（js/item-intro.js）
     powerOn: '環境/門與機關/很大聲的開燈.mp3',
     ironGateSlide: '環境/門與機關/鐵門滑動.mp3',
