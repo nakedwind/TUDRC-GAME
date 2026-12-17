@@ -119,15 +119,25 @@ function finishDialogueTyping() {
   dialogueState.typing = false;
   dialogueText.textContent = dialogueState.fullText;
   dialogueText.classList.remove('typing');
+  dialogueShowNote();
   setDialogueNextLabel(dialogueState.index >= dialogueState.lines.length - 1 ? '結束' : '下一句');
   const choices = dialogueChoicesOf(); if (choices) showDialogueChoices(choices);   // 這句有選擇：打完字換成選擇按鈕
   return true;
+}
+// 這句的補充小字（對話的 note，例：好感度升級時的「一起出勤時：…」）：打完字才出現，接在對話下面、字小一號，每一項不會斷在中間（css/style.css 的 .dialogue-note）
+function dialogueShowNote() {
+  const line = dialogueState && dialogueState.lines[dialogueState.index], note = line && typeof line === 'object' && line.note;
+  if (!note) return;
+  dialogueText.classList.add('has-note');
+  const el = document.createElement('span'); el.className = 'dialogue-note';
+  for (const part of String(note).split('　')) { const b = document.createElement('span'); b.textContent = part; el.appendChild(b); }
+  dialogueText.appendChild(el);
 }
 function startDialogueTyping(text) {
   clearDialogueTypeTimer();
   const chars = Array.from(text), speed = Math.max(5, Number(NPC_TALK.typeSpeed) || 24);
   dialogueState.fullText = text; dialogueState.typing = true;
-  dialogueText.textContent = ''; dialogueText.classList.add('typing'); setDialogueNextLabel('快速顯示');
+  dialogueText.textContent = ''; dialogueText.classList.add('typing'); dialogueText.classList.toggle('has-note', !!(dialogueState.lines[dialogueState.index] || {}).note);   // 有補充小字：先把位置留好，打完字小字出現時對話框不會跳 setDialogueNextLabel('快速顯示');
   let index = 0;
   const typeNext = () => {
     if (!dialogueState || !dialogueState.typing) return;

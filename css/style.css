@@ -962,6 +962,9 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 #dialogueName { color: #ffd479; font-size: 19px; letter-spacing: .04em; }
 #dialogueText { margin: 7px 0 12px; color: #f1f5f9; font-size: 17px; line-height: 1.65; min-height: 25px; }
 #dialogueText.line-in { animation: dialogue-line-in 150ms ease-out both; }
+/* 對話下面的補充小字（js/dialogue.js 的 dialogueShowNote，例：好感度升級的「一起出勤時：…」）：一行排開、字小一號，每一項不從中間斷開 */
+.dialogue-note { display: flex; flex-wrap: wrap; column-gap: 9px; margin-top: 2px; font-size: 12.5px; line-height: 1.6; color: #e2e8f0; white-space: normal; }
+.dialogue-note > span { white-space: nowrap; }   /* 一項（例：攻擊 +20%）不從中間斷開；整行放不下才換行，不會超出對話框 */
 #dialogueText.typing::after {
   content: '▌'; display: inline-block; margin-left: 2px; color: #8fd3ff;
   animation: dialogue-caret .65s steps(1, end) infinite;
@@ -4332,6 +4335,11 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 #dialogueBox.no-portrait #dialogueFavor { visibility: hidden; }   /* 說話的不是角色：名字旁邊不顯示好感度（位置留著，對話框高度才不會變） */
 #dialogueBox.no-portrait #dialogueText { display: flow-root; min-height: 74px; margin-bottom: 0; white-space: pre-line; }
 #dialogueBox.no-portrait #dialogueText::before { content: ''; float: right; width: 146px; height: 74px; shape-outside: inset(34px 0 0 0); }   /* 第二行起避開按鈕 */
+/* 有補充小字（好感度升級的「一起出勤時：…」）：小字那一行整行用滿，按鈕排到小字下面（對話框高一點） */
+#dialogueBox.no-portrait #dialogueText.has-note { min-height: 96px; }
+#dialogueBox.no-portrait #dialogueText.has-note::before { height: 96px; shape-outside: inset(58px 0 0 0); }
+#dialogueBox.no-portrait #dialogueText.has-note .dialogue-note { display: block; }
+#dialogueBox.no-portrait #dialogueText.has-note .dialogue-note > span { display: inline-block; margin-right: 9px; }
 #dialogueBox.no-portrait .dialogue-actions { position: relative; z-index: 1; width: fit-content; margin: -34px 0 0 auto; }
 
 /* 開始畫面「繼續遊戲」打開的存檔頁（選進度模式，js/save.js 的 openContinuePicker）：只留讀取 */

@@ -193,7 +193,7 @@ function giveGift(itemId) {
   const reward = wanted ? fulfillRequest(id) : null;   // 委託完成：禮物或異質碎片
   if (reward) { if (reward.line) lines.push(reward.line); lines.push({ speaker: '系統', text: reward.text }); }
   lines.push(...giveFavorKeys(id));   // 好感度跨過門檻：交出回憶鑰匙
-  if (after.lv > before.lv) lines.push({ speaker: '系統', text: `和${profile.name}的好感度提升到「${after.name}」了！` + favorUpBonusText(id, after.lv) });
+  if (after.lv > before.lv) lines.push({ speaker: '系統', text: `和${profile.name}的好感度提升到「${after.name}」了！`, note: favorUpBonusLine(id, after.lv) });
   dialogueState.lines = lines; dialogueState.index = 0;
   renderDialogueLine(); renderDialogueFavor();
   // 頭上冒出反應
@@ -224,7 +224,7 @@ function giveCostumeGift(costumeId) {
   const said = giftLine(id, reaction === 'dislike' ? 'giftDislike' : 'giftCostume', item.name) || giftAfterLine(id, item.name);   // 「收到服裝」；不喜歡的服裝說「收到不喜歡的禮物」；沒寫才用備用台詞
   const lines = [...(said ? [said] : []), { speaker: '系統', text: `${profile.name}收下了「${item.name}」！按「👗 推薦穿搭」可以幫${profile.name}換上。` }];
   lines.push(...giveFavorKeys(id));   // 好感度跨過門檻：交出回憶鑰匙
-  if (after.lv > before.lv) lines.push({ speaker: '系統', text: `和${profile.name}的好感度提升到「${after.name}」了！` + favorUpBonusText(id, after.lv) });
+  if (after.lv > before.lv) lines.push({ speaker: '系統', text: `和${profile.name}的好感度提升到「${after.name}」了！`, note: favorUpBonusLine(id, after.lv) });
   dialogueState.lines = lines; dialogueState.index = 0;
   renderDialogueLine(); renderDialogueFavor();
   flash(`${GIFT_REACTION[reaction].icon} ${favorGainText(gain, got)}`, actor.x, actor.y - 46, reaction === 'dislike' ? '#c9d3dc' : '#ff9ccf', 1.6);
@@ -234,14 +234,17 @@ function giveCostumeGift(costumeId) {
   const box = document.getElementById('dialogueFavor'); box.classList.remove('pulse'); void box.offsetWidth; box.classList.add('pulse');
   document.getElementById('dialogueNext').focus();
 }
-// 好感度升級時，系統訊息後面接上新的出勤加成（例：「出勤時 ⚔️ 攻擊 +5%」）；這一級沒有加成就不接
-function favorUpBonusText(id, lv) {
+// 好感度升級時的新出勤加成，一行：「一起出勤時：⚔️ 攻擊 +5%　⚡ 攻速 +5%…」；這一級沒有加成＝空字串
+// 對話框裡放在「好感度提升到…」下面、字小一號的一行（對話的 note，js/dialogue.js 的 dialogueShowNote）
+function favorUpBonusLine(id, lv) {
   if (!favorCanSortie(id)) return '';   // 不能出勤的人沒有加成：升級只說升到哪一級（js/favor-bonus.js）
   const text = favorBonusText(favorBonusAt(lv, id), TYPES[id] && TYPES[id].guide);
-  if (!text) return '';
-  const items = text.split('　'), rows = ['一起出勤時：' + items.slice(0, 2).join('　')];   // 第二行「一起出勤時：」接前 2 項，其他的往下排、一行 2 項（3 項會碰到「下一句」按鈕的位置），「攻擊 +8%」才不會斷在中間（換行靠 css/style.css 的 .no-portrait #dialogueText）
-  for (let i = 2; i < items.length; i += 2) rows.push(items.slice(i, i + 2).join('　'));
-  return '\n' + rows.join('\n');
+  return text ? '一起出勤時：' + text : '';
+}
+// 右上角通知用：換行接上面那一行
+function favorUpBonusText(id, lv) {
+  const line = favorUpBonusLine(id, lv);
+  return line ? '\n' + line : '';
 }
 // ---- 今日想吃委託 ----
 const giftItemList = () => allItems().filter(item => item.kind === 'snack' || item.kind === 'drink');
