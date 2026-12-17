@@ -434,7 +434,7 @@ function drawEnemy(e) {
   else if (e.shockT > 0) ctx.translate((Math.random() * 2 - 1) * 1.3, (Math.random() * 2 - 1) * .6);   // 麻痺：微微顫抖
   const lift = e.slimeLift || 0, size = e.sizeMul || 1;
   // 受擊壓扁回彈：被打瞬間變扁變寬，0.16 秒內彈回
-  const squash = (e.hitSquashT || 0) / .16, sqX = 1 + .22 * squash, sqY = 1 - .2 * squash;
+  const squash = Math.min(2.5, (e.hitSquashT || 0) / .16 * (e.hitSquashMul || 1)), sqX = 1 + .22 * squash, sqY = 1 - .2 * squash;   // hitSquashMul：狙擊槍打中壓得更扁
   // 跳躍／硬直的壓扁拉長只給史萊姆：鳥頭人、珍珠小童沒有跳躍動作會把形狀重設，套用的話被爆擊後會一直扁著
   const bodyX = e.behavior || e.noHitSquash ? 1 : (e.slimeScaleX || 1), bodyY = e.behavior || e.noHitSquash ? 1 : (e.slimeScaleY || 1);
   const slimeW = (e.drawWidth || 42) * bodyX * sqX, slimeH = (e.drawHeight || 33) * bodyY * sqY;
@@ -905,7 +905,7 @@ function drawTowerPrompts(actor, topY) {
 function drawPlayerReloadCountdown(p, size) {
   if (!(p.reloadT > 0)) return;
   const w = 58, h = 20, x = Math.round(p.x - w / 2), y = Math.round(p.y - size - 14);
-  const progress = Math.max(0, Math.min(1, 1 - p.reloadT / playerGun().reloadTime));
+  const progress = Math.max(0, Math.min(1, 1 - p.reloadT / (p.reloadT0 || playerGun().reloadTime)));   // reloadT0：這次要等多久（換槍跟裝填的秒數不一樣）
   ctx.save();
   ctx.fillStyle = 'rgba(10,17,27,.94)'; roundRect(x, y, w, h, 6); ctx.fill();
   ctx.strokeStyle = '#5d88a8'; ctx.lineWidth = 1; ctx.stroke();
@@ -1229,6 +1229,7 @@ function draw() {
     [() => typeof drawRatKingGround === 'function' && drawRatKingGround(ctx), true],   // 花蓮老鼠王：手的預警圈、核心連到老鼠王的紫光（js/rat-king.js）   // 老鼠鑽地的土堆、洞（js/burrowing-mouse.js）
     [() => typeof drawGraffitiGround === 'function' && drawGraffitiGround(ctx), true],   // 地板上的塗鴉（js/graffiti.js）
     [() => drawScorchMarks(ctx), true],   // 地上腐蝕焦痕（焦黑燒痕，還在扣血時透出紫色餘燼）
+    [() => drawBulletMarks(ctx, false), true],   // 地上的彈痕（手槍、狙擊槍打偏落地，js/attack-fx.js）
     [() => drawAcidWarnings(ctx), true],   // 腐蝕池的危險範圍圈（js/attack-fx.js）
     [() => typeof drawSootheGroundV2 === 'function' && drawSootheGroundV2(ctx), true],   // 疏導 V2：法陣、光柱畫在地上（js/soothe-fx-v2.js）
     [() => drawMemorySpots(ctx), true],   // 記憶之門房間中間的光圈（js/memory-doors.js）
@@ -1334,7 +1335,7 @@ function draw() {
       if (downed) drawTowerPrompts(downed, downed.y - 57);
       else if (actor && actor.kind === 'tower' && !MAP_SAFE) drawTowerPrompts(actor, actor.y - 57);
     }
-    if (spot) drawInteractPrompt(spot.x, spot.y, spot.label);
+    if (spot) { if (spot.dish) drawMealDishPrompt(spot.x, spot.y, spot.label, spot.dish); else drawInteractPrompt(spot.x, spot.y, spot.label); }   // 打飯台：有菜圖和加成的大提示（js/meal.js）
   }
   if (G.player && G.player.sitting && !G.over && !dialogueState) { const spot = interactionPrompt(); if (spot) drawInteractPrompt(spot.x, spot.y, spot.label); }   // 坐著：「開動！」（js/meal.js）
   };
@@ -1412,7 +1413,7 @@ function draw() {
   drawInteractionPrompts();   // 互動提示（開門、對話、拾取…）：黑幕之上，暗處也看得到
   if (typeof drawRequestBubbles === 'function') drawRequestBubbles(ctx);   // 基地：角色頭上的「今日想吃」泡泡（js/gifts.js）
   if (typeof drawMissionMarks === 'function') drawMissionMarks(ctx);       // 通訊員頭上的「！」、作戰桌記號（js/missions.js）
-  if (typeof drawFirstHints === 'function') drawFirstHints(ctx);   // 首次遊玩：諾亞、置物櫃、衣櫃、防具箱頭上飄名字（js/first-hints.js）
+  if (typeof drawFirstHints === 'function') drawFirstHints(ctx);   // 首次遊玩：諾亞、置物櫃、衣櫃、裝備箱頭上飄名字（js/first-hints.js）
   flushTowerBubbles();   // 所有角色的對話泡泡（隊員頭上有「急救／疏導」選項時排到選項上面）
   if (typeof drawNpcChatMarks === 'function') drawNpcChatMarks(ctx);   // 有人在閒聊、等溫特來聽：中間的「● ● ●」（js/npc-chats.js）
   const mothTop = heldMoths.length > 0 || mothPlayerAloft();   // 溫特被人面蝶后抓走到落地：蝶后和溫特最後才畫（下面），提示字再疊在他們上面
@@ -1433,6 +1434,7 @@ function draw() {
     drawVineOverlay(ctx, true);
     drawTextEffects();
   }
+  drawShotRing();        // 狙擊槍：準心旁的進度圈，轉滿就能開下一槍（js/attack-fx.js）
   drawHitMarker();       // 溫特開槍打中時，準星（游標）旁閃一下 ✕
   // 選好建築並移到地圖上時，在預覽圖上方提示快捷鍵：［R］旋轉、［ESC］取消（取消後就切回槍）。
   if (hoverCell && G.running && G.selType && G.selType.startsWith('build:')) {
@@ -1545,6 +1547,7 @@ function roundRect(x, y, w, h, r) {
 
 // 世界座標上的特效（槍口火光、子彈、彈殼、斬擊…）；劇情播放器也會呼叫（js/story-scene.js）
 function drawWorldEffects() {
+  drawBulletMarks(ctx, true);   // 牆、障礙物、礦石上的彈痕（畫在物件上面，js/attack-fx.js）
   if (typeof drawCorrosionV2 === 'function') drawCorrosionV2(ctx);   // 腐蝕特效 V2（js/corrosion-fx-v2.js）：酸液、小灘、池子冒泡
   if (typeof drawFiresV2 === 'function') drawFiresV2(ctx);   // 火焰特效 V2（js/fire-fx-v2.js）
   if (typeof drawBlastsV2 === 'function') drawBlastsV2(ctx);   // 爆炸特效 V2（js/blast-fx-v2.js）
@@ -1666,7 +1669,7 @@ function drawWorldEffects() {
     } else if (f.bullet) {                                 // 子彈曳光：一顆亮點＋短尾，從槍口快速飛向目標
       const prog = 1 - Math.max(0, f.life) / f.life0;
       const cx = f.x1 + (f.x2 - f.x1) * prog, cy = f.y1 + (f.y2 - f.y1) * prog;
-      const ang = Math.atan2(f.y2 - f.y1, f.x2 - f.x1), tx = cx - Math.cos(ang) * 8, ty = cy - Math.sin(ang) * 8;
+      const ang = Math.atan2(f.y2 - f.y1, f.x2 - f.x1), tl = f.tail ? f.tail / 3 : 8, tx = cx - Math.cos(ang) * tl, ty = cy - Math.sin(ang) * tl;   // tail：狙擊槍的尾巴比較長
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
       ctx.strokeStyle = f.color; ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(cx, cy); ctx.stroke();
@@ -1676,7 +1679,7 @@ function drawWorldEffects() {
       drawMuzzleV2(ctx, f);
     } else if (f.muzzle) {                                 // 槍口閃光：短暫的亮星＋前射小扇
       const p = Math.max(0, f.life / f.life0);
-      ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.ang || 0); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = p;
+      ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.ang || 0); ctx.scale(f.big || 1, f.big || 1); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = p;   // big：狙擊槍火光比較大
       ctx.fillStyle = '#fff0c0';
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(9, -3.5); ctx.lineTo(13, 0); ctx.lineTo(9, 3.5); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI * 2); ctx.fill();
@@ -1791,7 +1794,7 @@ function drawWorldEffects() {
         : (age < 0.09 ? 0.7 + (age / 0.09) * 0.5 : 1.2 - Math.min(1, (age - 0.09) / 0.28) * 0.2);
       const alpha = Math.min(1, f.life / 0.35), ty = f.y + (f.vy || -34) * Math.min(0.5, age);
       const jx = f.crit && age < 0.1 ? (Math.random() * 2 - 1) * 2 : 0;
-      ctx.save(); ctx.translate(f.x + jx, ty); ctx.scale(pop, pop);
+      ctx.save(); ctx.translate(f.x + jx, ty); ctx.scale(pop * (f.size || 1), pop * (f.size || 1));
       ctx.font = f.crit ? 'italic 900 22px sans-serif' : f.small ? 'bold 12px sans-serif' : 'bold 17px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.globalAlpha = alpha * (f.small ? .8 : 1); ctx.lineWidth = f.crit ? 5 : f.small ? 3 : 3.5; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.lineJoin = 'round';
       ctx.strokeText(f.text, 0, 0); ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0);

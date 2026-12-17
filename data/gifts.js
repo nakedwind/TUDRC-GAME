@@ -33,10 +33,11 @@ const FAVOR_TALK_TIERS = { talk2: 35, talk3: 75, newChance: 0.6 };
 // 好感度解鎖技能：技能樹右下角的兩格輔助技能，好感度到這個點數才解鎖（解鎖後一樣要花異質碎片培養）；解鎖時右上角跳提示卡
 //   aux-1＝輔助技能 1、aux-2＝輔助技能 2
 const FAVOR_SKILL_UNLOCK = {"aux-1":50,"aux-2":80};
-// 戰鬥裡的互動加好感（不設上限）：revive＝用異質急救包救回倒下的隊員、calm＝溫特疏導讓暴走的隊員恢復
+// 戰鬥裡的互動加好感（到上限就不再增加）：revive＝用異質急救包救回倒下的隊員、calm＝溫特疏導讓暴走的隊員恢復
 //   zone＝區域控制（打破核心）跳結算畫面時、full＝異質體全部清光（徹底控制）跳結算畫面時：這次出勤的隊員都加（一次清光就兩項一起加）；只算任務地圖
 //   救人、疏導加到時右上角跳「○○ 對你的好感度 +N」，結算的寫在結算畫面上；0＝這一項不加
-const FAVOR_BATTLE = { revive: 3, calm: 2, zone: 3, full: 5 };
+//   meal＝邀請一起去餐廳吃飯，對方吃完那一盤時加（頭上冒「💗 +N」）
+const FAVOR_BATTLE = { revive: 3, calm: 2, zone: 3, full: 5, meal: 2 };
 // 每種反應加幾點好感
 const GIFT_POINTS = { love: 10, like: 6, normal: 3, dislike: -2 };
 const GIFT_REACTION = {
@@ -82,8 +83,8 @@ const GIFT_PREFS = {
   muomn: { love: ["milk-tea","cream-puff"], like: ["papaya-milk","corn-snack","tea"], dislike: ["spicy-snack"], note: "2026-11-27 問卷選「Claude 決定」：忙到沒空吃飯的文書＋疏導，愛甜的奶茶、方便吃的點心" },
   noah: { love: ["pure-tea","tea"], like: ["oyster-omelet"], dislike: ["spicy-snack"] },
   ash: { love: ["papaya-milk"], like: [], dislike: [], note: "亞許總是說「都可以」，其實偷偷喜歡木瓜牛奶（連他自己都沒發現）" },
-  taana: { only: ["water"], love: ["water"], like: [], dislike: [], refuse: ["bear-hood","minnie-ribbon"], note: "塔納只收少喝水；服飾都收，除了熊熊頭套、鼠耳蝴蝶結" },
-  colyn: { only: ["kuai-kuai"], love: ["kuai-kuai"], like: [], dislike: [], note: "柯林只收好乖" },
+  taana: { love: ["water"], like: ["kuai-kuai"], dislike: ["asparagus-juice"], refuse: ["bear-hood","minnie-ribbon","wolf-ears","wolf-tail"], note: "塔納只收少喝水；服飾都收，除了熊熊頭套、鼠耳蝴蝶結" },
+  colyn: { love: ["kuai-kuai"], like: ["water"], dislike: ["eldrin-maid"] },
   eden: { love: [], like: [], dislike: [] },
   salem: { love: [], like: [], dislike: [] },
   ball: { love: [], like: [], dislike: [] },

@@ -212,8 +212,8 @@ function renderPcGomoku() {
   let msg;
   if (g.mode === 'ai') {
     const you = pcgHuman(g);
-    if (g.over) msg = !g.winner ? '平手！棋盤下滿了' : g.winner === you ? '🎉 你贏了！按「新局」再來一盤' : '電腦贏了…按「新局」再挑戰';
-    else msg = g.turn === you ? '輪到你（' + color(you) + '）' : '電腦思考中…';
+    if (g.over) msg = !g.winner ? '平手！棋盤下滿了' : g.winner === you ? '🎉 你贏了！按「新局」再來一盤' : '電腦贏了……按「新局」再挑戰';
+    else msg = g.turn === you ? '輪到你（' + color(you) + '）' : '電腦思考中……';
   } else msg = g.over ? (g.winner ? color(g.winner) + '贏了！🎉' : '平手！棋盤下滿了') : '輪到' + color(g.turn);
   body.querySelector('.pcd-gm-msg').textContent = msg + '　第 ' + g.hist.length + ' 手';
   body.querySelector('.pcd-gm-score').textContent = g.mode === 'ai' ? '你 ' + sc.you + ' 勝・電腦 ' + sc.cpu + ' 勝' : '黑 ' + sc.b + ' 勝・白 ' + sc.w + ' 勝';

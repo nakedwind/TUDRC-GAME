@@ -65,7 +65,7 @@ function buildPcDesktop() {
         '<div class="pcd-start-foot"><button type="button" class="pcd-off" data-off="1"><span>⏻</span>關機</button></div></div>' +
       '<div class="pcd-bar"><button type="button" class="pcd-startbtn"><span class="pcd-orb">Y</span>開始</button>' +
         '<div class="pcd-tasks"></div><div class="pcd-tray"><span class="pcd-clock"></span><button type="button" class="pcd-power" data-off="1" title="關機，回到遊戲">⏻</button></div></div>' +
-      '<div class="pcd-bye hidden">正在關機…</div>' +
+      '<div class="pcd-bye hidden">正在關機……</div>' +
     '</div>';
   document.getElementById('wrap').appendChild(el);
   const screen = el.querySelector('.pcd-screen');
@@ -215,7 +215,7 @@ function renderPcTasks() {
 function initPcMusic(body) {
   body.innerHTML = '<div class="pcd-music"><div class="pcd-now"></div>' +
     '<label class="pcd-vol"><span>🔊 音量</span><input type="range" min="0" max="100" step="1"><b class="pcd-volval"></b></label>' +
-    '<div class="pcd-tracks">讀取中…</div>' +
+    '<div class="pcd-tracks">讀取中……</div>' +
     '<p class="pcd-hint">點一首歌，基地的背景音樂就會換成那首，下次打開遊戲也會記得。' +
     (ON_DEV_PC ? '<br>想加新的歌：把音樂檔放進 <b>music/基地音樂/</b> 資料夾。' : '') + '</p></div>';   // 加歌的說明是給製作方看的：玩家玩的網路版不出現
   body.addEventListener('click', e => {
@@ -357,7 +357,7 @@ function renderPcMines() {
   const m = pcd.mine;
   renderPcMinesHead();
   setPcFace(m.won ? '😎' : m.over ? '😵' : '🙂');
-  m.body.querySelector('.pcd-mmsg').textContent = m.won ? '全部找出來了！花了 ' + m.time + ' 秒。按笑臉再玩一次' : m.over ? '踩到地雷了…按笑臉重新開始' : '左鍵翻開、右鍵插旗';
+  m.body.querySelector('.pcd-mmsg').textContent = m.won ? '全部找出來了！花了 ' + m.time + ' 秒。按笑臉再玩一次' : m.over ? '踩到地雷了……按笑臉重新開始' : '左鍵翻開、右鍵插旗';
   m.body.querySelectorAll('.pcd-cell').forEach((b, i) => {
     const c = m.cells[i];
     let cls = 'pcd-cell', txt = '';

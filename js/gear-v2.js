@@ -342,7 +342,7 @@ if (GEAR_V2) {
     showWorkshopToast('分解了一件「' + info.name + ' Lv' + info.lv + '」，返還 ' + workshopScrapGot(info.refund), true);
     renderWorkshop();
   };
-  // 真的分解這一件（開發工坊、防具箱共用：規則和退回多少都看 wsScrapInfo）。不能分解＝回傳 null；分解了＝回傳 info（名稱、等級、退回多少）
+  // 真的分解這一件（開發工坊、裝備箱共用：規則和退回多少都看 wsScrapInfo）。不能分解＝回傳 null；分解了＝回傳 info（名稱、等級、退回多少）
   window.gearScrapNow = function (key) {
     const info = wsScrapInfo(key);
     if (!info || !info.gear || info.keep) return null;

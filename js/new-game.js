@@ -30,7 +30,7 @@
     'tudrc_map_marks_v1',   // 自己在戰鬥地圖上放的標記（js/tpad-map.js）
     'tudrc_story_builds_v1',   // 劇情地圖裡蓋的建築（js/combat-progress.js）
     'tudrc_tutorial_v1',   // 新手區教學：要不要看、看過哪些提示（js/tutorial.js）
-    'tudrc_first_hints_v1',   // 基地裡首次提示（諾亞、置物櫃、衣櫃、防具箱）點開過哪些（js/first-hints.js）
+    'tudrc_first_hints_v1',   // 基地裡首次提示（諾亞、置物櫃、衣櫃、裝備箱）點開過哪些（js/first-hints.js）
     'tudrc_story_triggers_v1',   // 走進地圖時播過的劇情（js/story-triggers.js）
     'tudrc_squad_gear_v1',   // 隊員身上穿的裝備（js/squad-gear.js）：要跟背包一起重設／還原，不然測試模式穿上的裝備會留在正式存檔
     'tudrc_squad_gear_v2',   // 新版裝備：隊員身上穿的（js/gear-v2.js）
@@ -46,6 +46,7 @@
     'tudrc_last_scene_v1',   // 上次玩到哪張地圖、站在哪裡：開頁面直接載那張（js/resume-map.js）
     'tudrc_battle_stats_v1',   // T-Pad「作戰紀錄」的戰績：每個角色打倒幾隻、嚮導疏導／補血幾次（js/tpad-battle-log.js）
     'tudrc_battle_log_v1',   // T-Pad「作戰紀錄」：溫特和隊友倒下的紀錄（js/tpad-battle-log.js）
+    'tudrc_play_time_v1',   // T-Pad「作戰紀錄」左邊的遊玩時數（秒，js/tpad-battle-log.js 的 PLAY_TIME_KEY）
     'tudrc_coreless_killed_v1',   // 怪物打完不再補的地圖（F307 月湖）：打倒過幾隻（js/anomalous-core.js）
     'tudrc_swim_ring_lent_v1',   // 借給隊員的游泳圈數（js/swim-ring.js）：之前沒列，開新遊戲後重新整理會把游泳圈「還」進新背包，憑空多出來（2026-12-15 補）
     'tudrc_defeat_aid_v1',   // 連續失利補助：同一張地圖連續全滅幾次（js/defeat-aid.js）：之前沒列，開新遊戲後次數不歸零（2026-12-15 補）

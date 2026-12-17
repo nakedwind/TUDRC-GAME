@@ -161,7 +161,11 @@ const TEST_UNLOCK_ALL_GUNS = !!window.TEST_MODE;
 // 開發工坊編輯器的數值表也照這個順序排。[數值名, 說明裡的名稱, 單位]
 const WEAPON_STAT_TERMS = [
   ['dmg', '傷害', ''], ['shine', '照明', '秒'], ['burn', '燃燒', '秒'],
+  ['shotRange', '射程', '格'],   // 狙擊槍：打得多遠（手槍沒寫＝角色資料的 8 格）
+  ['pierce', '穿透', '隻'],      // 狙擊槍：子彈穿過幾隻怪物、繼續打後面的（路線上的怪物從最近的開始算）
+  ['weak', '弱點傷害', '倍'],    // 狙擊槍：打睡著、混亂、暈眩中的怪物，傷害乘這個數
   ['mag', '彈匣', '發'],
+  ['gap', '每發間隔', '秒'],     // 狙擊槍：拉槍機，兩發至少隔幾秒（手槍沒寫＝一秒 5 發）
   ['sleep', '睡眠', '秒'], ['r', '火海半徑', '格'], ['ignite', '怪物著火', '秒'], ['mist', '麻醉霧半徑', '格'],
   ['reload', '裝填', '秒'],
   ['double', '連發機率', '%'],   // 手槍：開一槍時有機率馬上再開一發（快速射擊）
@@ -170,13 +174,68 @@ const WEAPON_STAT_TERMS = [
 const weaponStat = lv => WEAPON_STAT_TERMS.filter(([k]) => typeof lv[k] === 'number' && lv[k] !== 0)
   .map(([k, name, unit]) => name + ' ' + lv[k] + (unit ? ' ' + unit : '')).join('・');
 
+// ===== 槍的射擊手感（手槍、狙擊槍各一份，寫在下面 WEAPON_UPGRADES 每把槍的 feel；開發工坊編輯器「🎯 射擊手感」可以調）=====
+// 沒寫的欄位用 GUN_FEEL_DEFAULT。瞄準範圍（cone）、吸引怪物（aggro）手槍沒寫＝用角色資料頁「玩家槍械」的（data/characters.js）。
+// [欄位, 名稱, 單位, 說明, 每次加減多少]
+const GUN_FEEL_FIELDS = [
+  ['bullet', '子彈飛多久', '秒', '子彈從槍口飛到目標要幾秒，越小越快', .005],
+  ['tail', '子彈尾巴長度', '像素', '子彈後面拖的光尾巴多長；0＝一般的短尾巴', 1],
+  ['special', '特殊子彈飛行時間', '倍', '拿這把槍打麻醉、擊退、混亂、治療、螢光漆、照明彈時，飛行時間乘幾倍（0.4＝快 2.5 倍；1＝不變）', .05],
+  ['recoil', '槍往後頂的動作', '秒', '開槍時槍往後頂的動作，越大頂越多', .01],
+  ['push', '溫特往後退', '像素', '開一槍溫特整個人往後退多遠（一格 40 像素；撞牆就不退）；0＝不退', 1],
+  ['pushSecs', '往後退花多久', '秒', '退那一段花幾秒', .01],
+  ['shake', '畫面震動', '像素', '開槍時畫面震多大；0＝不震', .5],
+  ['smoke', '槍口冒煙', '秒', '開完槍槍口冒煙多久；0＝不冒煙', .05],
+  ['knock', '打中怪物震退', '格', '打中怪物把牠往後震幾格（撞牆只會停下來，不扣血）；0＝不震退', .05],
+  ['knockSecs', '震退花多久', '秒', '震退那一段花幾秒', .01],
+  ['killKnock', '打死時屍體滑多遠', '格', '一槍打死怪物時，屍體一邊倒下一邊往後滑幾格；0＝原地倒下', .05],
+  ['killSecs', '屍體滑多久', '秒', '屍體滑那一段花幾秒', .01],
+  ['markR', '彈孔大小', '像素', '打到地面、牆、障礙物、礦石留下的焦黑彈孔半徑；0＝不留彈孔', .1],
+  ['markLife', '彈孔留多久', '秒', '彈孔幾秒後完全消失（最後 3 秒慢慢淡掉）', .5],
+  ['markHot', '彈孔紅熱多久', '秒', '剛打到時彈孔邊緣紅熱幾秒', .05],
+  ['cone', '瞄準範圍', '', '游標離怪物多遠還算瞄到（越小越要瞄準；手槍沒寫＝角色資料頁的數字）', .01],
+  ['aggro', '吸引怪物', '秒', '被打中的怪物盯著溫特幾秒（越小越不容易被盯上；手槍沒寫＝角色資料頁的數字）', .1],
+  ['swap', '戰鬥中換槍', '秒', '戰鬥中換成這把要幾秒，這段時間不能開槍（基地裡馬上換好）；0＝馬上換好', .1],
+  ['bulletRange', '特殊子彈射程', '倍', '特殊子彈的射程乘幾倍（照明彈、螢光漆彈除外，螢光漆彈照槍的射程）', .05],
+  ['muzzle', '槍口火光大小', '倍', '槍口火光和照亮周圍的範圍乘幾倍；1＝跟手槍一樣大', .1],
+  ['bolt', '拉槍機', '秒', '開槍後幾秒拉槍機（播拉槍機的聲音、彈殼這時才跳出來）；0＝不用拉，彈殼開槍時就跳出來', .05],
+  ['ring', '準心旁的進度圈', '像素', '還不能開下一槍（拉槍機、裝填、換槍）時，準心外面畫一圈進度，轉滿就能開槍；這是圈的半徑，0＝不畫', 1],
+  ['hitStop', '打中時畫面停頓', '秒', '打中怪物或核心時戰場停一下，感覺比較有力（最多 .09 秒）；0＝不停', .01],
+  ['killStop', '打死、打中弱點時停頓', '秒', '打死怪物、或打中弱點時停多久（最多 .09 秒）；0＝不停', .01],
+  ['hitFx', '打中時的爆閃', '倍', '子彈打進怪物或核心那一刻的閃光、衝擊圈、穿出去的火花多大（打死、打中弱點再大一點）；0＝只有小火花', .1],
+  ['hitShake', '打中時畫面震動', '像素', '子彈打中怪物或核心時畫面再震一下多大（打死、打中弱點再大一點）；0＝不震', .5],
+  ['hitSquash', '怪物被打扁', '倍', '怪物被打中瞬間壓扁、閃白的程度乘幾倍；1＝跟手槍一樣', .1],
+  ['hitNum', '傷害數字大小', '倍', '傷害數字放大幾倍；1＝跟手槍一樣大', .05],
+  ['queue', '提早點也算', '秒', '還不能開槍時先點了一下，幾秒內能開槍了就自動補開這一槍', .05],
+  ['specialGap', '特殊子彈最短間隔', '秒', '拿這把槍打特殊子彈，兩發至少隔幾秒（子彈自己的間隔比較長就照子彈的）；0＝照子彈自己的', .05],
+  ['specialKick', '特殊子彈的後座力', '倍', '打特殊子彈時，後座力、往後退、畫面震動、冒煙是一般子彈的幾倍；0＝沒有', .05],
+];
+const GUN_FEEL_DEFAULT = { bullet: .07, tail: 0, special: 1, recoil: .12, push: 0, pushSecs: .12, shake: 0, smoke: 0, knock: 0, knockSecs: .14, killKnock: 0, killSecs: .25,
+  markR: 2.6, markLife: 10, markHot: .5, swap: 1.5, bulletRange: 1,
+  muzzle: 1, bolt: 0, ring: 0, hitStop: 0, killStop: 0, hitFx: 0, hitShake: 0, hitSquash: 1, hitNum: 1, queue: .3, specialGap: 0, specialKick: 0 };
+
 const WEAPON_UPGRADES = {
   pistol: { name: '手槍', icon: '🔫', image: 'images/weapon/Pistol.png', cost: [80, 160, 250, 350],
     stat: weaponStat,
+    feel: { bullet: .07, tail: 0, special: 1, recoil: .12, push: 0, pushSecs: .12, shake: 0, smoke: 0, knock: 0, knockSecs: .14, killKnock: 0, killSecs: .25, markR: 2.6, markLife: 10, markHot: .5, swap: 1.5, bulletRange: 1, hitFx: .25 },   // 射擊手感（見上面 GUN_FEEL_FIELDS）
     levels: [{ dmg: 5, mag: 6, reload: 2 }, { dmg: 6, mag: 8, reload: 1.7 }, { dmg: 8, mag: 10, reload: 1.4, double: 20 }, { dmg: 10, mag: 12, reload: 1.2, double: 35 }, { dmg: 12, mag: 14, reload: 1, double: 50 }] },   // double：連發機率（%，Lv3 起；快速射擊）
   flare: { name: '照明彈槍', icon: '🔥', image: 'images/weapon/winter-flare-gun-design.png', cost: [70, 150, 240, 340],
     stat: weaponStat,
     levels: [{ shine: 24, reserve: 30 }, { shine: 32, reserve: 40 }, { shine: 40, reserve: 50 }, { shine: 48, reserve: 60 }, { shine: 56, reserve: 70 }] },   // shine：照明彈落地後亮幾秒（只照明，不會燒傷）；reserve：持有上限
+  // 狙擊槍（2026-12-17）：要在開發工坊「製作裝備」開發（develop），開發好到裝備箱換上；一次只拿一把槍（手槍或狙擊槍）。
+  //   跟手槍的差別：射程遠、一發很痛、彈匣小、射得慢、要瞄準（cone 小）、不太會把怪物引過來（aggro 小）、子彈會穿透、打睡著／混亂／暈眩的怪物傷害加倍。
+  //   develop 的槍 cost 跟裝備一樣：[開發, 升到 Lv2, 升到 Lv3, 升到 Lv4, 升到 Lv5]（手槍是 [升到 Lv2…Lv5]）
+  //   bullets：這把槍能用哪幾種特殊子彈（一般子彈一定能用；開發工坊編輯器可以勾）
+  //   feel：射擊手感（子彈速度、後座力、震退、彈孔、瞄準範圍、吸引怪物、換槍時間…，見上面 GUN_FEEL_FIELDS）
+  sniper: { name: '狙擊槍', icon: '🎯', image: 'images/weapon/Sniper_Rifle.png', develop: true, cost: [250, 180, 320, 500, 800],
+    ownedDesc: '應變中心配發的狙擊槍，你的強力夥伴！',
+    bullets: ['tranq', 'knock', 'confuse', 'heal', 'paint', 'flare'],
+    feel: { bullet: .045, tail: 44, special: .4, recoil: .26, push: 12, pushSecs: .12, shake: 3, smoke: .9, knock: .7, knockSecs: .14, killKnock: .9, killSecs: .25,
+      markR: 4.2, markLife: 10, markHot: .5, cone: .15, aggro: 2, swap: 1.5, bulletRange: 1.5,
+      muzzle: 1.8, bolt: .35, ring: 17, hitStop: .07, killStop: .09, hitFx: .8, hitShake: 5, hitSquash: 1.5, hitNum: 1.35, queue: .5, specialGap: 1, specialKick: .6 },   // 射擊手感（見上面 GUN_FEEL_FIELDS）
+    stat: weaponStat,
+    levels: [{ dmg: 50, shotRange: 14, pierce: 1, weak: 2, mag: 3, gap: 1.8, reload: 3 }, { dmg: 60, shotRange: 14, pierce: 1, weak: 2, mag: 3, gap: 1.7, reload: 2.7 }, { dmg: 75, shotRange: 14, pierce: 2, weak: 2, mag: 4, gap: 1.5, reload: 2.4 },
+      { dmg: 100, shotRange: 14, pierce: 3, weak: 2, mag: 4, gap: 1.3, reload: 2.1 }, { dmg: 120, shotRange: 14, pierce: 4, weak: 2, mag: 5, gap: 1.2, reload: 1.8 }] },
   // 下面兩把只能在後室（戰鬥區域）撿到（field），撿到後才能升級；彈藥以後在後室的商店、轉蛋機取得（js/special-guns.js）
   // 燃燒彈槍：r 火海半徑（格）、burn 火海燒幾秒、reload 每發裝填秒數、reserve 持有上限（備用彈最多帶幾發）、ignite 被燒到的怪物身上著火幾秒（Lv3 起）
   incendiary: { name: '燃燒彈槍', icon: '🧨', image: 'images/weapon/incendiary_launcher.png', field: true, where: '只能在戰鬥區域取得：有機會在上鎖的置物箱裡找到', cost: [100, 180, 270, 370],
@@ -189,7 +248,9 @@ const WEAPON_UPGRADES = {
     stat: weaponStat,
     levels: [{ sleep: 3, mag: 2, reload: 2, reserve: 8 }, { sleep: 4, mag: 2, reload: 1.5, reserve: 10 }, { sleep: 5, mag: 3, reload: 1.5, reserve: 12, mist: 1.2 }, { sleep: 6, mag: 3, reload: 1.3, reserve: 14, mist: 1.4 }, { sleep: 7, mag: 4, reload: 1.1, reserve: 16, mist: 1.6 }] },
 };
-// ===== 手槍的子彈：溫特從頭到尾只有一把手槍，差別只在子彈（滾輪換子彈，js/flare.js）=====
+// 會拿在手上開的槍（在裝備箱選一把用；其他的槍改成子彈了）
+const PLAYER_GUNS = ['pistol', 'sniper'];
+// ===== 手槍的子彈：一般子彈和特殊子彈，滾輪換（js/flare.js）；拿狙擊槍時只能用它 bullets 裡的那幾種 =====
 // 一般子彈無限（彈匣、裝填、傷害看手槍等級）；特殊子彈有數量，打完會停在空的（扣扳機只會「喀」一聲），要自己滾回別的子彈。
 // 特殊子彈的效果固定、不會升級（只有手槍能找諾亞升級）。上面照明彈槍、燃燒彈槍、麻醉槍的等級表已經不用了。
 // 要先裝進彈匣（背包「武器」分頁）才換得到（js/magazine.js；只有一般子彈不佔彈匣）。

@@ -702,7 +702,7 @@ const STORY_KAI = {
       { "do": "say", "who": "", "text": "雷德仍緊緊抓著他的手，等著回答。\n溫特轉回頭，勉強擠出一點笑容。", "shake": false },
       { "do": "wait", "ms": 900 },
       { "do": "say", "who": 2, "text": "別擔心……你的隊友已經沒事了。\n", "shake": false },
-      { "do": "say", "who": 2, "text": "現在輪到你了。\n所以躺好，讓我幫你治療......。", "shake": false },
+      { "do": "say", "who": 2, "text": "現在輪到你了。\n所以躺好，讓我幫你治療……", "shake": false },
       { "do": "say", "who": 1, "text": "……真的？……太好了……謝謝……", "shake": false },
       { "do": "wait", "ms": 1000 },
       { "do": "say", "who": "", "text": "抓著溫特的手漸漸鬆開。\n雷德閉上眼睛，再次失去了意識。", "shake": false },

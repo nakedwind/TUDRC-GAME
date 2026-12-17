@@ -11,6 +11,8 @@
    ・off: true＝整個先藏起來：作戰地圖、T-Pad、主線進度、對話編輯器都當作沒有這一區（連線也不畫）。要顯示時拿掉 off 就好。
    ・支線（角色委託）在 data/quests.js。
    ・map＝地圖 id（地圖編輯器裡看得到）；map: null＝還沒做好的地圖，會顯示「尚未開放」。
+   ・shot＝作戰桌右邊資訊欄最上面的地圖截圖（營地附近）。進去過那張地圖才看得到，還沒去過顯示全黑的「???」。
+     地圖改很多、想換圖時：把新的圖（640×288）蓋掉 images/作戰桌縮圖/ 裡同名的檔案就好。
    ・x / y＝在作戰地圖上的位置（0～100，左上角是 0,0）。
    ・艾德林報告任務時說的話：用「對話編輯器」打開艾德林，在「報告任務」那一區修改（存在 data/dialogues.js 的 brief_任務id）。
      新增任務時，在對話編輯器的艾德林頁面會自動多出一格。（亞許改成常駐 2F疏導室，見 js/vitals.js） */
@@ -46,30 +48,30 @@ const SQUADS = {
 const MISSIONS = [
   {
     // 新手區：打贏，或走出入口看完救援劇情（不管留下還是撤退，js/story-triggers.js）都算控制了
-    id: 'y25_entry', map: 'map_a46c5e1a-9802-4db5-a3b9-486b4649c206', name: 'Y25區入口', x: 11, y: 83, after: [],
+    id: 'y25_entry', map: 'map_a46c5e1a-9802-4db5-a3b9-486b4649c206', name: 'Y25區入口', shot: 'images/作戰桌縮圖/y25_entry.jpg', x: 11, y: 83, after: [],
     desc: 'Y 區的入口。異質體從四處的黑暗角落湧出，先在這裡站穩腳步。',
   },
   {
-    id: 'y1', map: 'map_mvtnqrs7', name: 'Y25區地下街', x: 26, y: 73, after: ['y25_entry'],   // id 維持 y1（存檔的進度、艾德林的報告台詞 brief_y1 都用這個）
+    id: 'y1', map: 'map_mvtnqrs7', name: 'Y25區地下街', shot: 'images/作戰桌縮圖/y1.jpg', x: 26, y: 73, after: ['y25_entry'],   // id 維持 y1（存檔的進度、艾德林的報告台詞 brief_y1 都用這個）
     desc: '入口往下的地下街，雷德小隊就是在這裡遇上虱目魚小子。異質體聚集得比平常多。',
   },
   {
-    id: 'k56', map: 'map_mvvdbiyx', name: 'Z62區地下街', x: 27, y: 55, after: ['y1'], squad: 'eldrin',   // 路線圖上 Y25區地下街往上的下一區；分岔：由艾德林隊去
+    id: 'k56', map: 'map_mvvdbiyx', name: 'Z62區地下街', shot: 'images/作戰桌縮圖/k56.jpg', x: 27, y: 55, after: ['y1'], squad: 'eldrin',   // 路線圖上 Y25區地下街往上的下一區；分岔：由艾德林隊去
     desc: 'Y25區地下街再過去的另一段地下街。路邊的機車、腳踏車會突然暴衝，深處還有很強的異質反應。',
   },
   {
     // Z62區地下街再分岔出去的兩區：Z62 控制了，這兩區就同時開放（跟 Z62 一樣歸艾德林隊）
-    id: 'f307', map: 'map_mw2dn6re', name: 'F307區森林', x: 34, y: 37, after: ['k56'], squad: 'eldrin',
+    id: 'f307', map: 'map_mw2dn6re', name: 'F307區森林', shot: 'images/作戰桌縮圖/f307.jpg', x: 34, y: 37, after: ['k56'], squad: 'eldrin',
     desc: 'Z62區地下街往外延伸出去的森林區，農田和大草地長滿了異常的植物。',
   },
   {
-    id: 'r89', map: 'map_mvxz356e', name: 'R89區捷運站', x: 46, y: 49, after: ['k56'], squad: 'eldrin',
+    id: 'r89', map: 'map_mvxz356e', name: 'R89區捷運站', shot: 'images/作戰桌縮圖/r89.jpg', x: 46, y: 49, after: ['k56'], squad: 'eldrin',
     desc: 'Z62區地下街連過去的捷運站，月台和軌道深處有異質體出沒。',
   },
   {
     // 原本是「池核」（地圖 04. 池核 map_mv1bzur4），2026-11-26 換成 W118區 地下水池（池核擴大、加了魚頭王的版本）。
     //   id 維持 'pool'：存檔的進度、通訊員的報告台詞 brief_pool 都用這個
-    id: 'pool', map: 'map_89aacb92-4b89-47ec-a76b-0908972d3fdf', name: 'W118區地下水池', x: 44, y: 67, after: ['y1', 'r89'],   // Y25區地下街、R89區捷運站任一個控制了就開放（兩條路都通往這裡）
+    id: 'pool', map: 'map_89aacb92-4b89-47ec-a76b-0908972d3fdf', name: 'W118區地下水池', shot: 'images/作戰桌縮圖/pool.jpg', x: 44, y: 67, after: ['y1', 'r89'],   // Y25區地下街、R89區捷運站任一個控制了就開放（兩條路都通往這裡）
     desc: '池水底下的異質反應源，核心的反應特別強烈。深水裡有巨大的異質體出沒，比基尼小丑魚和魚頭王各守著一顆核心。',
   },
   {
@@ -78,23 +80,23 @@ const MISSIONS = [
   },
   {
     // B56 藍線捷運站：路線圖上單獨一個點（先鎖著；從 R89 搭捷運進去過就會開放）。只能搭捷運去，作戰桌不能直接出擊（metroOnly）
-    id: 'b56', map: 'map_mwizzi7s', name: 'B56區捷運站', x: 58, y: 31, after: [], locked: true, metroOnly: true,
+    id: 'b56', map: 'map_mwizzi7s', name: 'B56區捷運站', shot: 'images/作戰桌縮圖/b56.jpg', x: 58, y: 31, after: [], locked: true, metroOnly: true,
     desc: '藍線的捷運站，跟 R89 之間有捷運互通。',
   },
   {
     // G11 綠線捷運站：B56 右下方單獨一個點（先鎖著；從別站搭捷運進去過就會開放，只能搭捷運去）。BOSS 是虱目魚王（js/milkfish-king.js）
-    id: 'g11', map: 'map_mwm655e8', name: 'G11區捷運站', x: 76, y: 47, after: [], locked: true, metroOnly: true,
+    id: 'g11', map: 'map_mwm655e8', name: 'G11區捷運站', shot: 'images/作戰桌縮圖/g11.jpg', x: 76, y: 47, after: [], locked: true, metroOnly: true,
     desc: '綠線的捷運站，核心旁邊守著巨大的虱目魚王。',
   },
   {
     // O666 橘線捷運站：右上角，連到 Y 區最深處（先鎖著；R89、B56、G11 都控制後，捷運才可能開到這站；只能搭捷運去）。BOSS 是花蓮老鼠王（js/rat-king.js）
     //   原本這個位置是「台北車站大廳」（id: station），搬到最右上角的 Y 區最深處（id: deep）了
-    id: 'o666', map: 'map_691cf40a-884b-423d-b1df-beef88b16f00', name: 'O666區捷運站', x: 76, y: 27, after: [], locked: true, metroOnly: true, metroAfter: ['r89', 'b56', 'g11'],
+    id: 'o666', map: 'map_691cf40a-884b-423d-b1df-beef88b16f00', name: 'O666區捷運站', shot: 'images/作戰桌縮圖/o666.jpg', x: 76, y: 27, after: [], locked: true, metroOnly: true, metroAfter: ['r89', 'b56', 'g11'],
     desc: '橘線的捷運站，上方月台的列車被花蓮老鼠王卡住了。',
   },
   {
     // Y 區最深處＝台北車站大廳（O666 控制了就開放；O666 的紫黑色列車也是開到這裡）
-    id: 'deep', map: 'map_f839e4e7-8234-4eed-9e74-8816d546689c', name: '台北車站大廳', x: 89, y: 12, after: ['o666'], boss: true,
+    id: 'deep', map: 'map_f839e4e7-8234-4eed-9e74-8816d546689c', name: '台北車站大廳', shot: 'images/作戰桌縮圖/deep.jpg', x: 89, y: 12, after: ['o666'], boss: true,
     desc: 'Y 區最深處的大廳，應變中心預測會出現 BOSS 級異質體。空間開闊，異質體容易從各個方向包夾。',
   },
 ].filter(m => !m.off);   // off: true 的區域先藏起來，遊戲和編輯器都看不到

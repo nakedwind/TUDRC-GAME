@@ -8,7 +8,7 @@
 const BAG_DRAFT_KEY = 'tudrc_backpack_layout_draft_v1';
 const $b = id => document.getElementById(id);
 const clone = v => JSON.parse(JSON.stringify(v));
-// 開發工坊（data/workshop.js）裡的名稱、說明：{ 工坊的 key: { name, desc } }——跟開發工坊編輯器連通，以工坊為準
+// 開發工坊（data/workshop.js）裡的名稱、說明：{ 工坊的 key: { name, desc, rot 圖片斜度 } }——跟開發工坊編輯器連通，以工坊為準
 //   key：子彈 b:id、裝備 id、武器 w:id（說明在工坊存在哪一格見 js/workshop-file.js 的 workshopDescField）
 function wsTextsFromFile() {
   const out = {}, cfg = typeof WORKSHOP_CONFIG !== 'undefined' ? WORKSHOP_CONFIG : {};
@@ -17,7 +17,8 @@ function wsTextsFromFile() {
     if (k.startsWith('m:')) continue;   // 彈匣不在背包裡
     const field = workshopDescField(k), name = workshopTextGet(cfg, k, 'name');
     const desc = workshopTextGet(cfg, k, field) || (field === 'ownedDesc' ? workshopTextGet(cfg, k, 'desc') : '');
-    if (name || desc) out[k] = { ...(name ? { name } : {}), ...(desc ? { desc } : {}) };
+    const rot = workshopRotGet(cfg, k);   // 圖片斜度：跟開發工坊共用
+    if (name || desc || rot) out[k] = { ...(name ? { name } : {}), ...(desc ? { desc } : {}), ...(rot ? { rot } : {}) };
   }
   return out;
 }
@@ -41,7 +42,7 @@ const partOf = key => backpackPart(key) || {};
 const labelOf = key => { const d = dynParts.find(p => p.key === key); return d ? d.label : partOf(key).label || key; };
 const elOf = key => state.layout.elements[key] || {};
 const isImg = key => partOf(key).kind === 'img';
-const isFrame = key => /^(box\.|slot:|panel\.battery$)/.test(key);   // 圖片的框（背包圖示的框、說明欄的圖片框、裝備格的框）、手電筒電量：跟圖片一樣鎖長寬比例
+const isFrame = key => /^(box\.|slot:)/.test(key);   // 圖片的框（背包圖示的框、說明欄的圖片框、裝備格的框）：跟圖片一樣鎖長寬比例
 const isText = key => { const p = partOf(key); return !isImg(key) && (!!p.text || /^(text|btn|tab|slotText)/.test(key)); };
 const isChanged = key => !!state.layout.elements[key] || !!state.layout.texts[key];
 
@@ -74,10 +75,20 @@ document.addEventListener('keydown', e => {
 }, true);
 
 // 改了某個東西的位置／大小：空白、0 的欄位拿掉（檔案比較乾淨），存暫存、更新預覽
+function setRot(key, n) {   // 圖片斜度：工坊也有的東西存進工坊那一份（每件一個，到處一起變），其他的存在自己的版面裡
+  n = Math.max(-180, Math.min(180, Math.round(+n || 0)));
+  const k = bagRotKey(key);
+  if (!k) { setEl(key, { rot: n }); return; }
+  const w = state.ws[k] || (state.ws[k] = {});
+  if (n) w.rot = n; else delete w.rot;   // 空的 {} 留著：存檔時才知道要把檔案裡的斜度拿掉
+  saveDraft(); sendState(); renderList(); renderProps(false);
+}
+const rotOf = key => { const k = bagRotKey(key); return k ? (state.ws[k] || {}).rot || 0 : elOf(key).rot || 0; };
 function setEl(key, patch, send = true) {
   const o = { ...elOf(key), ...patch }, clean = {};
   for (const k of ['x', 'y']) if (Math.round(+o[k] || 0)) clean[k] = Math.round(+o[k]);
   for (const k of ['w', 'h', 'size', 'font']) if (+o[k] > 0) clean[k] = Math.round(+o[k]);
+  if (Math.round(+o.rot || 0) && !bagRotKey(key)) clean.rot = Math.max(-180, Math.min(180, Math.round(+o.rot)));   // 圖片斜度（度）
   if (o.align) clean.align = o.align;
   if (Object.keys(clean).length) state.layout.elements[key] = clean; else delete state.layout.elements[key];
   saveDraft(); if (send) sendState(); renderList(); renderProps(false);
@@ -107,7 +118,7 @@ function listGroups() {
   for (const p of dynParts) add(p.group, p.key);
   return groups;
 }
-const openGroups = new Set(['面板區域', '圖片', '文字與按鈕', '手電筒電量的文字']);
+const openGroups = new Set(['面板區域', '圖片', '文字與按鈕', '彈藥包分頁的文字', '手電筒電量的文字']);
 function renderList() {
   let html = '';
   for (const [group, keys] of listGroups()) {
@@ -140,6 +151,8 @@ function renderProps(rebuild = true) {
           '<div class="one">' + num('size', '寬（高度照圖片比例，1px 一格）') + '</div></div>'
         : '<div class="sec"><div class="sec-head">大小（px，空白＝原本）<span class="sp"></span><button type="button" class="small" data-reset="size">↺ 恢復預設</button></div>' +
           '<div class="two">' + num('w', '寬') + num('h', '高') + '</div></div>');
+    if (isImg(selKey)) html += '<div class="sec"><div class="sec-head">斜度（度，負數＝逆時針、右邊往上翹）<span class="sp"></span><button type="button" class="small" data-reset="rot">↺ 恢復預設</button></div>' +
+      '<div class="one">' + num('rot', '角度（0＝不斜，-180～180）') + '</div>' + (bagRotKey(selKey) ? '<div class="orig">這件只有一個斜度：背包、裝備箱、說明欄、開發工坊會一起變</div>' : '') + '</div>';
     if (isText(selKey)) html +=
       '<div class="sec"><div class="sec-head">文字大小與對齊<span class="sp"></span><button type="button" class="small" data-reset="font">↺ 恢復預設</button></div>' +
       '<div class="two">' + num('font', '字級（px，空白＝原本）') + '<label>對齊<span class="btns" style="margin:0">' +
@@ -153,6 +166,7 @@ function renderProps(rebuild = true) {
   }
   const o = elOf(selKey), v = inf.values || {};
   const set = (f, val, ph) => { const el = box.querySelector('[data-f="' + f + '"]'); if (!el) return; if (document.activeElement !== el) el.value = val; if (ph != null) el.placeholder = ph; };
+  set('rot', rotOf(selKey));
   set('x', o.x || 0); set('y', o.y || 0);
   // 沒調整過的欄位直接填目前的大小（例如鑰匙原本 80），按上下箭頭才會從 80 開始加減，不會從 0 開始
   set('w', o.w || v.w || '', v.w != null ? '原本 ' + v.w : '原本'); set('h', o.h || v.h || '', v.h != null ? '原本 ' + v.h : '原本');
@@ -189,6 +203,7 @@ $b('props').addEventListener('input', e => {
     setEl(selKey, val > 0 && w0 && h0 ? { w: Math.max(0, val), h: Math.max(1, Math.round(val * h0 / w0)) } : { w: 0, h: 0 });
     return;
   }
+  if (f === 'rot') { setRot(selKey, val); return; }
   setEl(selKey, { [f]: f === 'x' || f === 'y' ? val : Math.max(0, val) });
 });
 $b('props').addEventListener('click', e => {
@@ -200,6 +215,7 @@ $b('props').addEventListener('click', e => {
   const r = b.dataset.reset;
   if (r === 'pos') setEl(selKey, { x: 0, y: 0 });
   else if (r === 'size') setEl(selKey, { w: 0, h: 0, size: 0 });
+  else if (r === 'rot') setRot(selKey, 0);
   else if (r === 'font') setEl(selKey, { font: 0, align: '' });
   else if (r === 'text') { const t = (info[selKey] || {}).text; if (t && !t.note) { setText(t, ''); renderProps(false); } }
   else if (b.id === 'resetOne') {
@@ -238,6 +254,7 @@ function workshopText() {
     const f = file[key] || {};
     if ((w.name || '') !== (f.name || '')) workshopTextSet(c, key, 'name', w.name || '');
     if ((w.desc || '') !== (f.desc || '')) workshopTextSet(c, key, workshopDescField(key), w.desc || '');
+    if ((w.rot || 0) !== (f.rot || 0)) workshopTextSet(c, key, 'iconRot', w.rot || 0);
   }
   return workshopConfigText(c);
 }
@@ -281,7 +298,7 @@ document.addEventListener('keydown', e => {
 // ---- 存檔 ----
 function layoutText() {
   return '/* ===== 背包版面（由「🎒 背包編輯器」匯出，整段覆蓋即可）=====\n' +
-    '   elements：每個可以調整的區域／圖片／文字 → { x, y：位移（像素）, w, h：寬高（像素）, font：字級, align：文字對齊 }\n' +
+    '   elements：每個可以調整的區域／圖片／文字 → { x, y：位移（像素）, w, h：寬高（像素）, size：圖片大小（寬）, rot：圖片斜度（度，負數＝逆時針）, font：字級, align：文字對齊 }\n' +
     '   texts：改過的介面文字（分頁、標題、按鈕…）\n' +
     '   沒寫在這裡的就照原本的樣子。套用的程式在 js/backpack-layout.js。 */\n' +
     'const BACKPACK_LAYOUT = ' + JSON.stringify({ elements: state.layout.elements, texts: state.layout.texts }, null, 2) + ';\n';
@@ -328,7 +345,7 @@ function bagBeforeSave() {
 const bagSave = ProjectSave.attach({ beforeSave: bagBeforeSave, after: [], files: [
   { path: 'data/backpack-layout.js', label: '背包版面', text: layoutText },
   { path: 'data/item-texts.js', label: '物品文字', text: itemTextsText },
-  { path: 'data/workshop.js', label: '開發工坊（子彈、裝備、武器的名稱、說明）', text: workshopText },
+  { path: 'data/workshop.js', label: '開發工坊（子彈、裝備、武器的名稱、說明、圖片斜度）', text: workshopText },
 ], status: (m, err) => setStatus(m, err) });
 $b('saveBtn').addEventListener('click', e => bagSave.save(e.shiftKey));
 $b('downloadBtn').addEventListener('click', () => {

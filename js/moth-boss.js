@@ -139,8 +139,9 @@ function seedMothBoss() {
   const P = MOTH_BOSS, e = createMonster(base, x, y);
   e.mothBoss = true; e.eliteName = P.name;
   e.shockResist = 1;   // 不會被麻痺：雷電照樣吃全額傷害，但不會被電到停住（安柏的雷擊、雷電彈；麻醉彈、閃光彈照舊有效）（2026-12-16 nakedwind 定）
-  if (P.artDir) {   // 換成蝶后專用的圖（另外複製一份，不要改到人面蝶共用的設定；前方手圖照同名加「-前方手」找，會跟著換資料夾）
-    const swap = f => typeof f === 'string' && /\.png$/i.test(f) ? P.artDir + f.split('/').pop() : f;
+  const artDir = bossArtDir(P.artDir);
+  if (artDir) {   // 換成蝶后專用的紫藍圖（另外複製一份，不要改到人面蝶共用的設定；前方手圖照同名加「-前方手」找，會跟著換資料夾）（只有困難難度換，js/monster-data.js 的 bossArtDir；其他難度用原本的圖）
+    const swap = f => typeof f === 'string' && /\.png$/i.test(f) ? artDir + f.split('/').pop() : f;
     e.sprite = swap(e.sprite);
     if (e.frames) e.frames = Object.fromEntries(Object.entries(e.frames).map(([k, f]) => [k, Array.isArray(f) ? f.map(swap) : swap(f)]));
   }

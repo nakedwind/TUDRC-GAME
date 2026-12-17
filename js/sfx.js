@@ -91,6 +91,10 @@ const SFX = (() => {
     // 子彈：每種子彈各自的射擊聲（shot…）、打擊聲（hit…），音效編輯器「子彈」分類可以分開換。預設沿用原本的音檔；
     // 原本沒有聲音的（螢光漆彈打中、麻醉彈打中、雷電彈／治療彈射擊）在 data/sound-settings.js 設成 0%，調高才會響
     shotPistol: '戰鬥/槍械/開槍.mp3',
+    shotSniper: '戰鬥/槍械/狙擊槍開槍.mp3',   // 狙擊槍開槍
+    boltSniper: '戰鬥/槍械/狙擊槍拉槍機.mp3',   // 狙擊槍開完槍拉槍機、換成狙擊槍（從 狙擊槍reload.mp3 剪出來的）
+    reloadSniper: '戰鬥/槍械/狙擊槍reload.mp3',   // 狙擊槍裝填
+    hitSniper: '戰鬥/命中/狙擊槍命中.wav',   // 狙擊槍打中怪物（怪物自己的「被打」聲另外會播）
     hitPistol: '戰鬥/命中/hit.mp3',          // 打中沒有專屬「被打」音效的怪物（有專屬的照舊播牠自己的）
     shotFlare: '戰鬥/槍械/射擊.mp3',
     hitFlare: { mode: 'random', files: ['戰鬥/元素/火焰.mp3', '戰鬥/元素/火焰02.mp3'] },   // 照明彈落地
@@ -335,7 +339,7 @@ const SFX = (() => {
   const VARY = { pitch: 0.08, gain: 0.12 };
   const VARIED = new Set(['gunshot', 'monsterHit', 'fireImpact', 'lightningImpact', 'corrosionImpact', 'avarenCorrosion', 'monsterDown',
     'rangedShot', 'knock2', 'cleaver', 'meleeAttack', 'swordSwing', 'slimeHit', 'slimeLand', 'kill', 'hit', 'birdHurt', 'birdDeath', 'pearlHurt', 'pearlDeath', 'pearlElderDeath', 'lifeformAttack', 'lifeformWalk', 'smilerBite', 'hangiHurt', 'hangiDeath', 'fishStep', 'fishSpray', 'fishDouse', 'fishHurt', 'fishDeath', 'loofahStomp', 'loofahVine', 'loofahStep', 'loofahHurt', 'loofahDeath', 'loofahLeaves', 'milkfishHurt', 'milkfishDeath', 'mothFlap', 'mothSpray', 'mothHurt', 'mothDeath', 'clownfishHop1', 'clownfishHop2', 'clownfishHurt', 'clownfishDeath', 'clownfishSmallDeath', 'mouseDig', 'mouseOut', 'mouseAttack', 'mouseHurt', 'mouseDeath', 'bananaHurt', 'bananaDeath', 'gourdDrag', 'gourdSlam', 'gourdLandCry', 'gourdDeath', 'gourdTossLand', 'vineGrab', 'vineLift', 'vineLand', 'eliteStep', 'capKingStep', 'capKingClose', 'capKingShuffle', 'pop', 'playerHit', 'playerHitMonster',
-    'shotPistol', 'hitPistol', 'hitFlare', 'hitIncendiary', 'shotTranq', 'hitTranq', 'shotConfuse', 'hitConfuse', 'shotPaint', 'hitPaint', 'shotSplit', 'hitSplit', 'shotShock', 'hitShock', 'shotHeal', 'shotSticky', 'hitSticky', 'shotKnock', 'hitKnock', 'knockWall', 'storyPunch', 'storyPartyPopper', 'storyPartyHorn']);
+    'shotPistol', 'shotSniper', 'hitSniper', 'hitPistol', 'hitFlare', 'hitIncendiary', 'shotTranq', 'hitTranq', 'shotConfuse', 'hitConfuse', 'shotPaint', 'hitPaint', 'shotSplit', 'hitSplit', 'shotShock', 'hitShock', 'shotHeal', 'shotSticky', 'hitSticky', 'shotKnock', 'hitKnock', 'knockWall', 'storyPunch', 'storyPartyPopper', 'storyPartyHorn']);
   const jitter = amount => 1 + (Math.random() * 2 - 1) * amount;
   // 固定把某些音效播快／播慢（1.4＝音調高、比較短；0.8＝低沉）：同一個音檔做出不同的聲音
   const SOUND_PITCH = { clownfishSmallDeath: 1.6, mouseDeath: .72, milkfishKingRoar: .62, milkfishKingSpit: .7 };

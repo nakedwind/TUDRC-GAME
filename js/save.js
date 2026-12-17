@@ -61,6 +61,7 @@ function loadGame() {
   backroomVendingSold.clear(); (Array.isArray(data.vendingSold)?data.vendingSold:[]).forEach(e=>Array.isArray(e)&&typeof e[0]==='string'&&Number.isInteger(e[1])&&backroomVendingSold.set(e[0],e[1]));   // 紫色後室販賣機每台賣掉幾瓶（js/shop.js）
   shopCart.clear(); migrateOldItems(data.cart).filter(valid).forEach(([id, n]) => shopCart.set(id, n));
   Object.assign(favorPoints, data.favor || {}); Object.assign(giftKnown, data.giftKnown || {});   // 好感度（js/gifts.js）
+  for (const id of Object.keys(favorPoints)) favorPoints[id] = Math.min(favorPoints[id], favorMax(id));   // 以前沒有上限，舊存檔超過的拉回上限（一般 100、雷德 120）
   if (typeof coreKeyState !== 'undefined') coreKeyState.spirit = typeof data.spiritKeysDropped === 'number' ? data.spiritKeysDropped : ((data.inventory || []).some(([id, n]) => id === 'spirit-key' && n > 0) ? 1 : 0);   // 精神的鑰匙掉過幾把（舊存檔：身上有就算 1 把）
   for (const k of Object.keys(favorKeysGiven)) delete favorKeysGiven[k]; Object.assign(favorKeysGiven, data.favorKeys || {});   // 已經因為好感度給過幾把鑰匙
   giftCooldownUntil.clear(); (data.giftCooldown || []).forEach(g => Array.isArray(g) && typeof g[1] === 'number' && giftCooldownUntil.set(g[0], g[1]));   // 送禮冷卻（舊存檔的「這次回基地送過幾次」不用了）

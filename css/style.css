@@ -850,7 +850,7 @@ canvas.cursor-crosshair, canvas.cursor-crosshair.cursor-pressed { cursor: url(".
 .captain-impression-close { width: 30px; height: 30px; border: 1px solid #52758a; border-radius: 50%; background: #172632; color: #d9ebf4; cursor: pointer; font-size: 18px; }
 .captain-impression-body { display: flex; align-items: flex-start; gap: 17px; padding: 22px 22px 18px; }
 .captain-impression-body img { width: 82px; height: 96px; flex: none; object-fit: contain; image-rendering: pixelated; border-radius: 9px; background: rgba(4,8,13,.54); }
-.captain-impression-body blockquote { margin: 0; color: #dce7ef; font-size: 14px; line-height: 1.9; }
+.captain-impression-body blockquote { margin: 0; color: #dce7ef; font-size: 14px; line-height: 1.9; white-space: pre-line; }   /* pre-line：照角色資料頁「部隊長印象」打的換行分段 */
 .captain-impression-card footer { padding: 0 22px 20px; color: #83a8ba; font-size: 11px; text-align: right; }
 @media (max-width: 620px) {
   #captainImpressionPanel { padding: 14px; }
@@ -1552,7 +1552,7 @@ body:has(#overlay.title-screen:not(.hidden)) #buildToolbar, body:has(#overlay.bo
 .bag-drop { display:flex; align-items:center; justify-content:center; gap:7px; width:100%; padding:7px 10px; border:1px solid rgba(143,190,230,.35); border-radius:9px; background:rgba(120,170,215,.08); color:#b9d6ee; cursor:pointer; font:700 13px "Microsoft JhengHei",sans-serif; transition:background .12s, border-color .12s, color .12s; }
 .bag-drop::before { content:''; width:14px; height:8px; border:2px solid currentColor; border-top:0; border-radius:0 0 4px 4px; }   /* 小托盤圖示：放下來 */
 .bag-drop:hover { border-color:#8fc2ea; background:rgba(120,170,215,.16); color:#e2f0fb; }
-/* 防具箱的「分解」（js/backpack.js 的 armorScrapHTML）：跟開發工坊的分解按鈕同色系；確認視窗借扭蛋機的 .gc-confirm，「分解」改紅色 */
+/* 裝備箱的「分解」（js/backpack.js 的 armorScrapHTML）：跟開發工坊的分解按鈕同色系；確認視窗借扭蛋機的 .gc-confirm，「分解」改紅色 */
 .bag-scrap-box { display:flex; flex-direction:column; margin-top:2px; }
 .bag-scrap { width:100%; padding:7px 10px; border:1px solid #c96a5a; border-radius:9px; background:linear-gradient(180deg,#b8574a,#8e3a31); color:#fff3ee; cursor:pointer; font:700 13px "Microsoft JhengHei",sans-serif; }
 .bag-scrap:hover { filter:brightness(1.12); }
@@ -1822,9 +1822,11 @@ body:has(#overlay.title-screen:not(.hidden)) #buildToolbar, body:has(#overlay.bo
 .gift-want-missing { flex:none; display:flex; align-items:center; gap:8px; padding:6px 10px; border:1px dashed rgba(255,212,121,.5); border-radius:10px; color:#ffe4a5; font-size:14px; font-weight:700; }
 .gift-want-missing img { width:42px; height:42px; image-rendering:pixelated; opacity:.75; }
 .gift-want-missing small { display:block; margin-top:2px; color:#a89a80; font-size:12px; font-weight:400; }
-.pickup-toast.key-toast { padding:10px 18px 10px 12px; border-color:#ffd479; box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 24px rgba(255,212,121,.45); }
-.pickup-toast.key-toast img { width:22px; height:44px; image-rendering:pixelated; }
-.pickup-toast.key-toast b { color:#ffd479; }
+/* 拿到回憶鑰匙的提示（js/gifts.js 的 showKeyToast）：比一般拾取提示大 1.2 倍（字、框、間距）；鑰匙圖用原尺寸 40×80 才不會糊，上下透明邊用負邊距吃掉，框不會撐太高 */
+.pickup-toast.key-toast { gap:12px; padding:12px 22px 12px 14px; font-size:17px; border-color:#ffd479; background:linear-gradient(180deg,rgba(30,30,34,.94),rgba(8,8,10,.94)); box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 24px rgba(255,212,121,.45); }   /* 黑底（一般拾取提示是紫底） */
+.pickup-toast.key-toast img { width:40px; height:80px; margin:-14px -4px; image-rendering:pixelated; }
+.pickup-toast.key-toast b { color:#ffd479; font-size:20px; }
+.pickup-toast.key-toast small { font-size:13px; color:#b8b2a4; }   /* 黑底上用灰色小字，不用紫色 */
 
 /* 設定按鈕放在 HUD 的異質碎片右側。 */
 #hud #settingsButton{position:static;flex:none;margin-left:12px;z-index:auto;box-shadow:none;}
@@ -1909,16 +1911,27 @@ body:has(#overlay.title-screen:not(.hidden)) #buildToolbar, body:has(#overlay.bo
 @keyframes mission-pulse-sel { 0%, 100% { box-shadow: 0 0 0 4px rgba(255,255,255,.28), 0 0 6px 5px rgba(255,70,70,.35), 0 4px 12px rgba(0,0,0,.4); } 50% { box-shadow: 0 0 0 4px rgba(255,255,255,.28), 0 0 20px 10px rgba(255,70,70,.6), 0 4px 12px rgba(0,0,0,.4); } }
 /* 右：區域說明、出勤人員、出擊 */
 .mission-detail { min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px 14px 14px; border-left: 1px solid rgba(255,255,255,.08); background: rgba(7,12,18,.4); }
+/* 📷 截圖模式（js/photo-mode.js）：畫面上的介面全部藏起來，只留遊戲畫面 */
+body.photo-mode #wrap > :not(#cv) { visibility: hidden !important; }
+body.photo-mode #cv { cursor: grab; }
+/* 地圖截圖（營地附近）：去過才看得到；沒去過＝全黑「???」。左上角疊狀態標籤、左下角疊地名。視窗很矮時圖會先縮，讓說明文字還看得到 */
+.mission-shot { position: relative; flex: 0 3 109px; min-height: 64px; overflow: hidden; border: 1px solid rgba(255,212,121,.28); border-radius: 10px; background: #000; }
+.mission-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mission-shot.unknown { display: grid; place-items: center; border-color: rgba(255,255,255,.12); }
+.mission-shot.unknown b { color: #77818c; font-size: 26px; letter-spacing: .18em; text-indent: .18em; }
+.mission-detail .mission-shot .mission-status { position: absolute; left: 7px; top: 7px; background: rgba(8,12,17,.82); }   /* 底色加深，疊在亮的圖上也看得清楚 */
+.mission-shot h3 { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 16px 10px 5px; background: linear-gradient(transparent, rgba(5,8,12,.88)); font-size: 18px; text-shadow: 0 1px 3px #000; }
+.mission-shot + .mission-detail-main { flex: 1 1 auto; min-height: 44px; }
 .mission-detail-main { flex: 1; min-height: 0; overflow-y: auto; }
-.mission-detail h3 { margin: 8px 0 6px; color: #fff8e7; font-size: 20px; }
+.mission-detail-main h3 { margin: 8px 0 6px; } .mission-detail h3 { color: #fff8e7; font-size: 20px; }
 .mission-detail p { margin: 0; color: #aab5c1; font-size: 13px; line-height: 1.7; }
 .mission-status { display: inline-block; padding: 1px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; font-style: normal; background: rgba(255,255,255,.08); color: #c9d2db; }
 .mission-status.available { background: rgba(255,90,90,.15); color: #ff8a80; }   /* 跟地圖上的紅圈一樣 */
 .mission-status.cleared { background: rgba(110,176,255,.14); color: #8cc2ff; }   /* 跟地圖上的藍圈一樣 */
-.mission-team-row { display: grid; gap: 7px; padding: 10px; border: 1px solid rgba(255,255,255,.08); border-radius: 10px; background: rgba(37,43,51,.45); }
+.mission-team-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 7px; padding: 10px; border: 1px solid rgba(255,255,255,.08); border-radius: 10px; background: rgba(37,43,51,.45); }
 .mission-team-row > span { color: #d8ae5d; font-size: 13px; font-weight: 700; letter-spacing: .08em; }
 /* 出勤人員：4 格胸像平均分配整排寬度（左右兩端跟下面的「出勤配置」按鈕對齊）；裁切比例跟 Y102隊員面板的 .squad-portrait 一樣 */
-.mission-faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; min-height: 40px; align-items: center; }
+.mission-faces { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; min-height: 40px; align-items: center; }
 .mission-face { position: relative; display: block; aspect-ratio: 68 / 78; overflow: hidden; border-radius: 8px; background: radial-gradient(circle at 50% 45%, rgba(255,255,255,.09), rgba(7,10,14,.5) 70%); }
 .mission-face img { position: absolute; left: 50%; top: -12.8%; width: 153%; height: auto; aspect-ratio: 1; max-width: none; transform: translateX(-50%); image-rendering: pixelated; }
 .mission-face[data-char="ball"] img { top: 50%; width: 220%; transform: translate(-27%, -56%); }   /* 球球是狗：跟 Y102隊員面板一樣另外裁 */
@@ -1926,6 +1939,8 @@ body:has(#overlay.title-screen:not(.hidden)) #buildToolbar, body:has(#overlay.bo
 .mission-team, .mission-redeploy { padding: 6px 10px; border: 1px solid #59616c; border-radius: 8px; background: #202730; color: #dfe7ee; cursor: pointer; font: 700 14px "Microsoft JhengHei", sans-serif; }
 .mission-team:hover, .mission-redeploy:hover { border-color: #c9d3dc; background: #2b3440; }
 .mission-paused { color: #f0c674 !important; font-weight: 700; }
+.mission-actions { display: flex; flex: none; gap: 8px; }   /* 重新部署、接續作戰同一排 */
+.mission-actions .mission-go { flex: 1; }
 .mission-go { padding: 10px; border: 1px solid #e9bd62; border-radius: 9px; background: linear-gradient(180deg, #f7d886, #e6b04a); color: #3b2304; cursor: pointer; font: 800 16px "Microsoft JhengHei", sans-serif; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 2px 0 #9a6a20, 0 3px 6px rgba(0,0,0,.3); transition: transform .07s, box-shadow .07s, filter .12s; }
 .mission-go:hover:not(:disabled) { filter: brightness(1.07); }
 .mission-go:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 2px rgba(120,70,10,.3); }
@@ -2284,7 +2299,7 @@ body:has(#overlay.title-screen:not(.hidden)) #buildToolbar, body:has(#overlay.bo
 .doll-slots .doll-slot.weapon span img { width: 56px; height: 42px; }
 .doll-slots .doll-slot.weapon em { right: -9px; }
 .doll-slot-kind { display: block; color: #ffb36b; font-style: normal; font-size: 10px; }
-.doll-slots .doll-slot.weapon + .doll-slot.weapon + .doll-slot { margin-top: 2px; }
+.doll-slots .doll-slot.weapon { grid-column: 1 / -1; justify-self: center; }   /* 武器：在防具上面，自己一排、置中 */
 .equip-worn li.weapon { background: rgba(70,48,28,.45); }
 .worn-kind { margin-right: 5px; padding: 0 5px; border-radius: 6px; background: rgba(255,170,90,.18); color: #ffb36b; font-style: normal; font-size: 10px; }
 .wss-slot.weapon .wss-icon img { width: 44px; height: 33px; }
@@ -2849,23 +2864,55 @@ body:has(#overlay.title-screen:not(.hidden)) #buildToolbar, body:has(#overlay.bo
 .practice-body { overflow: auto; padding: 4px 18px 16px; }
 .practice-body h3 { margin: 12px 0 6px; color: #ffd479; font-size: 13px; }
 .practice-body h3 small { color: #8c9aa8; font-weight: 400; }
-.pr-members { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
-.pr-member { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px 5px; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; background: rgba(37,43,51,.5); color: #c9d3dc; cursor: pointer; font: 700 12px "Microsoft JhengHei", sans-serif; }
-.pr-member img { width: 40px; height: 40px; object-fit: contain; object-position: center top; image-rendering: pixelated; }
-.pr-member.on { border-color: #ffd479; background: rgba(255,212,121,.14); color: #fff2cc; }
-.pr-member em { position: absolute; top: 3px; right: 5px; color: #ffd479; font-style: normal; }
-.pr-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
-.pr-chip { padding: 5px 11px; border: 1px solid rgba(255,255,255,.12); border-radius: 999px; background: rgba(37,43,51,.5); color: #a9b5c1; cursor: pointer; font: 700 12px "Microsoft JhengHei", sans-serif; }
-.pr-chip.on { border-color: #ffd479; background: rgba(255,212,121,.16); color: #fff2cc; }
-.pr-row { display: grid; grid-template-columns: 80px auto minmax(0,1fr); align-items: center; gap: 10px; padding: 6px 0; font-size: 13px; }
-.pr-row small { color: #8c9aa8; font-size: 11px; }
-.pr-switch { display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; background: rgba(20,25,31,.8); color: #8c9aa8; cursor: pointer; font: 700 12px "Microsoft JhengHei", sans-serif; }
-.pr-switch i { width: 16px; height: 16px; border-radius: 50%; background: #5a6370; transition: transform .15s; }
-.pr-switch.on { border-color: #79dbad; color: #c9f5df; }
-.pr-switch.on i { background: #79dbad; }
-.pr-tip { margin: 10px 0 0; color: #8c9aa8; font-size: 11px; line-height: 1.6; }
-.pr-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.pr-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }   /* 慶功宴結算（js/party.js）也用 .practice-card、.practice-body、.pr-actions：練習模式自己的樣子寫在下面 #practicePanel 開頭的規則 */
+#practicePanel .practice-card { width: min(1100px, 100%); }
+#practicePanel .practice-card.menu { width: min(620px, 100%); }
+#practicePanel .workshop-head { flex: none; padding: 14px 24px; }
+#practicePanel .workshop-title h2 { margin: 0 0 2px; font-size: 28px; }
+#practicePanel .workshop-title p { color: #b3bfcb; font-size: 16px; }
+#practicePanel .workshop-close { width: 42px; height: 42px; font-size: 24px; }
+#practicePanel .practice-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px; padding: 12px 24px; }
+#practicePanel .menu .practice-body { grid-template-columns: minmax(0, 1fr); }
+#practicePanel h3 { margin: 11px 0 7px; font-size: 18px; line-height: 1.3; }
+#practicePanel .pr-col > h3:first-child { margin-top: 0; }
+#practicePanel h3 small { margin-left: 6px; color: #b3bfcb; font-size: 15px; }
+#practicePanel button:focus-visible { outline: 2px solid #8fd3ff; outline-offset: 2px; }
+/* 隊員：圓形頭像 */
+.pr-members { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.pr-member { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 8px; border: 2px solid rgba(255,255,255,.1); border-radius: 12px; background: rgba(37,43,51,.5); color: #dde5ec; cursor: pointer; font: 700 17px "Microsoft JhengHei", sans-serif; }
+.pr-face { position: relative; width: 84px; height: 84px; overflow: hidden; border-radius: 50%; background: #2c3138; }
+.pr-face img { position: absolute; left: 50%; top: 0; width: 140%; height: auto; aspect-ratio: 1; max-width: none; transform: translateX(-50%); image-rendering: pixelated; }   /* 跟 T-Pad 地圖名單的頭像同一個裁法（css/tpad-map.css 的 .tm-face） */
+.pr-face[data-char="ball"] img { left: 0; top: -76%; width: 231%; transform: none; }   /* 球球是狗、臉朝左：裁左邊的狗頭 */
+.pr-member.full { opacity: .5; }   /* 人數滿了：沒選到的變淡 */
+/* 史萊姆種類 */
+.pr-kinds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.pr-kind { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 9px 2px 7px; border: 2px solid rgba(255,255,255,.1); border-radius: 12px; background: rgba(37,43,51,.5); color: #dde5ec; cursor: pointer; font: 700 16px "Microsoft JhengHei", sans-serif; }
+.pr-kind img { width: 56px; height: 44px; image-rendering: pixelated; }
+.pr-slime.off { opacity: .35; }   /* 不放史萊姆：種類、補怪方式用不到，變淡不能按 */
+/* 多選一的按鈕排 */
+.pr-seg { display: flex; gap: 8px; }
+.pr-seg button { flex: 1; padding: 9px 6px; border: 2px solid rgba(255,255,255,.1); border-radius: 10px; background: rgba(37,43,51,.5); color: #dde5ec; cursor: pointer; font: 700 17px "Microsoft JhengHei", sans-serif; }
+.pr-member:hover, .pr-kind:hover, .pr-seg button:hover { border-color: rgba(255,212,121,.5); }
+.pr-member.on, .pr-kind.on, .pr-seg button.on { border-color: #ffd479; background: rgba(255,212,121,.18); color: #fff2cc; }
+/* 開關：整條都能點 */
+.pr-switches { display: grid; gap: 6px; }
+.pr-switch { display: flex; align-items: center; gap: 10px; width: 100%; padding: 4px 12px; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; background: rgba(37,43,51,.5); color: #dde5ec; cursor: pointer; text-align: left; font: 400 15px "Microsoft JhengHei", sans-serif; }
+.pr-switch:hover { border-color: rgba(121,219,173,.5); }
+.pr-switch span { flex: 1; min-width: 0; }
+.pr-switch b { display: block; font-size: 17px; }
+.pr-switch small { display: block; color: #b3bfcb; font-size: 15px; line-height: 1.35; }
+.pr-switch em { padding: 0; border: 0; background: none; color: #b3bfcb; font-style: normal; font-weight: 700; font-size: 17px; }
+.pr-switch i { position: relative; flex: none; width: 48px; height: 26px; border-radius: 999px; background: #444d59; }
+.pr-switch i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #dde5ec; }
+.pr-switch.on em { color: #9aeac6; }
+.pr-switch.on i { background: #3fa97b; }
+.pr-switch.on i::after { left: 25px; }
+/* 最下面固定的一排 */
+.pr-foot { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 24px; border-top: 1px solid rgba(255,212,121,.2); }
+.pr-foot p { flex: 1; min-width: 0; margin: 0; color: #b3bfcb; font-size: 15px; line-height: 1.45; text-align: left; }
+#practicePanel .pr-foot .ws-btn { align-self: center; padding: 11px 26px; font-size: 19px; }
 .ws-btn.pr-ghost { border-color: rgba(255,255,255,.2); background: rgba(37,43,51,.7); color: #c9d3dc; box-shadow: none; }
+@media (max-width: 820px) { #practicePanel .practice-body { grid-template-columns: minmax(0, 1fr); } }   /* 視窗很窄：改成上下排 */
 
 /* 射擊練習（js/target-practice.js）：畫面壓黑加模糊，中間大張靶紙，下方停止按鈕 */
 #targetPractice { position: absolute; inset: 0; z-index: 27; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(0,0,0,.62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); cursor: url("../images/weapon/crosshair.png") 19 19, crosshair; user-select: none; animation: shop-fade .16s ease-out both; }   /* 靶場：拿著槍＝遊戲的準心圖（不用系統的十字，玩家的游標主題不會蓋過去） */
@@ -3042,6 +3089,7 @@ img[src$="anomalous-shard.png"][src] { filter: drop-shadow(0 0 3px rgba(200,130,
 /* 等級標籤放大 1.5 倍（字、高度、左右留白一起放大）：工坊格子右上角、紙娃娃格子、背包裡的裝備；背包的紙娃娃也一樣 */
 .ws-tile em { padding: 0 7.5px; font-size: 13.5px; line-height: 21px; }
 .doll-slots .doll-slot em { top: -8px; padding: 0 7.5px; font-size: 15px; line-height: 22.5px; }
+#equipPanel .doll-slot em { font-family: Arial, sans-serif; }   /* 背包左邊裝備格的 Lv：跟右邊道具格的 Lv、數量同一種字型 */
 .wss-item em { font-size: 13.5px; }
 @media (max-width: 760px) { .ws-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* 開發建築物頁：格子小一點，一排 8 格（上面一區未開發、下面一區已開發，js/workshop-config.js 的 workshopBuildGroups） */
@@ -3052,6 +3100,9 @@ img[src$="anomalous-shard.png"][src] { filter: drop-shadow(0 0 3px rgba(200,130,
 /* 圖示框是正方形：圖片用絕對定位塞滿框再 contain，瘦長的圖（無線電、探測器）才不會照寬度放大、撐破格子 */
 .ws-tile-icon { position: relative; }
 .ws-tile-icon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; scale: var(--ws-img-scale, 1); }
+/* 圖片斜度（開發工坊編輯器每件的「圖片斜度」，iconRot／infoImgRot）：格子裡、下方說明欄各自一個 */
+.ws-tile-icon img, .ws-icon img { rotate: var(--ws-img-rot, 0deg); }
+.ws-info .bag-detail-image > * { rotate: var(--ws-info-img-rot, 0deg); }
 .ws-tabs button { font-size: 14px; }       /* 開發／升級分頁：比背包的分頁大 2px */
 .ws-tabs button em { font-size: 12px; }
 .ws-tabs button:not(.active) { border-color: #6e6142; background: #2b2e2d; color: #c9c2b0; }   /* 沒選到的分頁：暗金框＋灰底（不要太深，看得出是一顆可以按的按鈕） */
@@ -3804,8 +3855,14 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 .bag-cell.bullet { cursor: grab; border-color: color-mix(in srgb, var(--bc) 30%, rgba(255,255,255,.1)); }
 .bag-cell.bullet.loaded { border-color: color-mix(in srgb, var(--bc) 60%, transparent); }
 .bag-cell.bullet.out img { filter: grayscale(.8) brightness(.6); }
+.bag-cell.gun-blocked img { filter: grayscale(1) brightness(.5); }   /* 拿著的槍（狙擊槍）不能用的子彈：變灰 */
+.bag-cell.gun-blocked { opacity: .7; }
+.bag-cell .gun-no { color: #ff9a8a; }
+.bag-cell.mag-cell em.gun-no { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 11px; font-weight: 700; text-align: center; text-shadow: 0 1px 2px #000; pointer-events: none; }
 .bag-cell.bullet img { inset: 0 !important; width: 80% !important; height: 80% !important; object-fit: contain; image-rendering: pixelated; }
 .bag-weapon-hint { grid-column: 1 / -1; margin: 4px 0 -2px; color: #c9d6e2; font-size: 12px; font-weight: 700; }
+.bag-bullet-hint { display: flex; align-items: baseline; gap: 4px; }   /* 「子彈」標題和說明各自一塊，背包編輯器才能分開調 */
+.bag-bullet-hint span { flex: none; }
 .bag-weapon-hint small { margin-left: 6px; color: #7f8e9c; font-weight: 400; }
 .bag-detail-image.bullet img { width: 100%; max-width: 144px; height: auto; aspect-ratio: 3; object-fit: contain; image-rendering: pixelated; }
 
@@ -3823,7 +3880,7 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 .bag-cell.gear.weapon { align-self:stretch; aspect-ratio:auto; }   /* 跟旁邊的彈匣架一樣高 */
 .bag-cell.gear.weapon img { inset:auto 0 0 0 !important; top:41px !important; width:100% !important; height:62px !important; max-width:none; max-height:none; margin:0; object-fit:contain; }   /* 放大 1.1 倍、往下放 */
 .bag-cell.gear.weapon .bag-cell-name { bottom:16px; }
-.bag-cell.gear.weapon:is(.tier-2,.tier-3,.tier-4,.tier-5)::before { content:''; position:absolute; inset:17px 0 21px; z-index:-1; background:radial-gradient(ellipse,rgba(var(--tier),.5),rgba(var(--tier),.16) 45%,transparent 72%); pointer-events:none; }
+.bag-cell.gear.weapon:is(.tier-2,.tier-3,.tier-4,.tier-5) .bag-gun-glow { position:absolute; inset:17px 0 21px; z-index:-1; background:radial-gradient(ellipse,rgba(var(--tier),.5),rgba(var(--tier),.16) 45%,transparent 72%); }   /* 手槍後面的光暈：位置、大小在背包編輯器調 */
 .bag-cell.gear.weapon:is(.tier-2,.tier-3,.tier-4,.tier-5) img { filter:drop-shadow(0 0 5px rgba(var(--tier),.65)); }
 
 /* ===== 背包「武器」分頁：手槍右邊的「彈匣架」（js/backpack.js 的 renderWeaponGrid）=====
@@ -3872,8 +3929,10 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 #posterArt[hidden] { display: none; }
 /* 防具視窗：左邊一條直的頭像列（部隊長＋隊員），排法跟 T-Pad「Y102隊員」的名單一樣；js/backpack.js 的 addArmorWhoTabs */
 @media (min-width: 861px) { #backpack.armor-mode .backpack-body { grid-template-columns: 282px minmax(0,1fr); } }   /* 左欄加寬放頭像列，紙娃娃才不會被擠窄 */
+/* 裝備箱的視窗比較窄：說明文字不要鑽到右邊的按鈕下面 */
+@media (min-width: 861px) { #backpack.armor-mode .backpack-body > #backpackDetail.gear-detail > .bag-desc { max-width: 312px !important; } }
 #equipPanel.with-who { flex-direction: row; gap: 8px; overflow: hidden; }
-#equipPanel.with-who > .armor-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+#equipPanel.with-who > .armor-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; overflow: hidden auto; scrollbar-width: thin; }
 #equipPanel.with-who > .armor-main > * { flex-shrink: 0; }
 .armor-who { flex: none; width: 66px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 6px 16px 6px 6px; overflow-y: auto; scrollbar-width: none; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; background: linear-gradient(170deg, rgba(34,40,50,.95), rgba(20,24,31,.95)); box-shadow: 0 6px 18px rgba(0,0,0,.35); }
 .armor-who::-webkit-scrollbar { display: none; }
@@ -3886,6 +3945,14 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 .doll-slot.drop-ok.filled span { border-style: solid; }
 /* 道具格的數量／等級標籤：背包編輯器把它設成固定大小（裝不下就出現捲軸），字比格子寬時捲軸箭頭會蓋住「Lv5」；改成不捲動、字不換行 */
 #backpackGrid .bag-cell > b { overflow: visible !important; white-space: nowrap; padding-left: 3px; padding-right: 3px; }
+/* 部隊長多一排武器格：格子和間距收小一點，整欄剛好放得下不用捲（隊員的 3 格不變） */
+#equipPanel .equip-doll:not(.sq-doll) { padding-top: 2px; }
+#equipPanel .equip-doll:not(.sq-doll) .doll-slots { gap: 5px 8px; margin-top: 2px; }
+#equipPanel .equip-doll:not(.sq-doll) .doll-slot { gap: 2px; }
+#equipPanel .equip-doll:not(.sq-doll) .doll-slot span { height: 52px; }
+#equipPanel .equip-doll:not(.sq-doll) .doll-slot:not(.weapon) span { width: 52px; }
+#equipPanel .equip-doll:not(.sq-doll) .doll-slot.weapon span { width: 84px; }
+#equipPanel .equip-doll:not(.sq-doll) .doll-slot.weapon span img { width: 72px; height: 44px; }   /* 狙擊槍很長，武器格寬一點 */
 .equip-doll.sq-doll .doll-slots { grid-template-columns: max-content; justify-content: center; row-gap: 4px; }   /* 隊員的 3 格：1、2、3 由上往下直排 */
 
 /* 建造列：「建築」按鈕跟「拆除」排同一行、一樣高（寬度是拆除的 80%：41 → 33px） */
@@ -4251,7 +4318,7 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
    第二行放到「下一句」按鈕左邊的空位，所以對話框高度、名字和文字的位置都跟角色說一句話時一樣 */
 #dialogueBox.no-portrait #dialoguePortraitFrame { visibility: hidden; width: 0; margin-right: -16px; border-left: 0; border-right: 0; }
 #dialogueBox.no-portrait #dialogueFavor { visibility: hidden; }   /* 說話的不是角色：名字旁邊不顯示好感度（位置留著，對話框高度才不會變） */
-#dialogueBox.no-portrait #dialogueText { display: flow-root; min-height: 74px; margin-bottom: 0; }
+#dialogueBox.no-portrait #dialogueText { display: flow-root; min-height: 74px; margin-bottom: 0; white-space: pre-line; }
 #dialogueBox.no-portrait #dialogueText::before { content: ''; float: right; width: 146px; height: 74px; shape-outside: inset(34px 0 0 0); }   /* 第二行起避開按鈕 */
 #dialogueBox.no-portrait .dialogue-actions { position: relative; z-index: 1; width: fit-content; margin: -34px 0 0 auto; }
 

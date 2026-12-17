@@ -217,7 +217,7 @@ function mealPlayerAction(dry) {   // dry＝只問現在按互動鍵會做什麼
   const p = G && G.player; if (!p || p.hp <= 0 || !mealMapReady()) return null;
   if (p.sitting) {
     const t = trayAtSeat(p.sitting);
-    if (t && t.owner === 'player' && !t.dirty) return t.eating ? { label: '吃飯中…', x: p.x, y: p.y - 62, run: () => {} } : { label: '開動！', x: p.x, y: p.y - 62, run: () => { t.eating = true; } };
+    if (t && t.owner === 'player' && !t.dirty) return t.eating ? { label: '吃飯中……', x: p.x, y: p.y - 62, run: () => {} } : { label: '開動！', x: p.x, y: p.y - 62, run: () => { t.eating = true; } };
     if (!t && p.tray && !p.tray.dirty && p.tray.foods.length && trayPosForSeat(p.sitting)) return { label: '放下餐盤', x: p.x, y: p.y - 60, run: () => { placeTrayAt(p.sitting, p.tray, 'player'); p.tray = null; sfx('place'); } };
     return null;
   }
@@ -228,9 +228,10 @@ function mealPlayerAction(dry) {   // dry＝只問現在按互動鍵會做什麼
     if (trash) return { label: '倒掉餐盤裡的菜', x: trash.x, y: trash.top - 4, run: () => { p.tray.foods = []; sfx('place'); systemNotice('菜倒掉了，餐盤還在手上'); } };
     const pan = !p.tray.dirty && mealPanAt(p.x, p.y, 30);
     if (pan) {
-      if (p.tray.foods.length >= MEAL.maxDishes) return { label: '餐盤裝滿了', x: p.x, y: mealHeadY(p), run: () => { sfx('error'); systemNotice('餐盤最多裝 ' + MEAL.maxDishes + ' 樣菜', true); } };
-      if (p.tray.foods.some(f => f.key === pan.key)) return { label: '已經裝過這道', x: p.x, y: mealHeadY(p), run: () => { sfx('error'); systemNotice('這道菜裝過了，換一道吧', true); } };
-      return { label: '裝' + ((dishOf(pan.key) || {}).name || '菜') + '（' + p.tray.foods.length + '/' + MEAL.maxDishes + '）', x: p.x, y: mealHeadY(p), run: () => { p.tray.foods.push({ ...pan.food, key: pan.key }); sfx('blip'); } };
+      const dish = pan.key;   // 提示框裡畫這道菜的圖和加成（drawMealDishPrompt）
+      if (p.tray.foods.length >= MEAL.maxDishes) return { label: '餐盤裝滿了', dish, x: p.x, y: mealHeadY(p), run: () => { sfx('error'); systemNotice('餐盤最多裝 ' + MEAL.maxDishes + ' 樣菜', true); } };
+      if (p.tray.foods.some(f => f.key === pan.key)) return { label: '已經裝過這道', dish, x: p.x, y: mealHeadY(p), run: () => { sfx('error'); systemNotice('這道菜裝過了，換一道吧', true); } };
+      return { label: '裝' + ((dishOf(pan.key) || {}).name || '菜') + '（' + p.tray.foods.length + '/' + MEAL.maxDishes + '）', dish, x: p.x, y: mealHeadY(p), run: () => { p.tray.foods.push({ ...pan.food, key: pan.key }); sfx('blip'); } };
     }
     const seat = !p.tray.dirty && p.tray.foods.length && typeof seatNearPlayer === 'function' ? seatNearPlayer() : null;
     const sitHere = seat && trayPosForSeat(seat) && !trayAtSeat(seat) ? { label: '坐下用餐', x: seat.x, y: seat.top - 6, run: () => { toggleSit(); if (p.sitting === seat && placeTrayAt(seat, p.tray, 'player')) p.tray = null; } } : null;
@@ -253,6 +254,40 @@ function mealPlayerAction(dry) {   // dry＝只問現在按互動鍵會做什麼
   return null;
 }
 const mealPrompt = () => mealPlayerAction(true);
+// ---- 站在打飯台前的提示：一張比較大的卡片，左邊是這道菜的圖（跟牆上菜單同一份裁切），右邊是「裝○○（幾/4）」和加成 ----
+const MEAL_DISH_PROMPT = { icon: 38, pad: 6, gap: 8, title: 'bold 13px sans-serif', eff: 'bold 11px sans-serif', effGap: 8, titleY: 16, effY: 33 };   // icon＝菜圖多大、titleY／effY＝兩行字離框頂多遠（px）
+function drawMealDishPrompt(cx, topY, label, key) {
+  const [id, k] = String(key).split('#'), dish = dishOf(key), tile = mapTileById(id);
+  if (!dish || !tile) { drawInteractPrompt(cx, topY, label); return; }
+  if (typeof firstHintPromptAt === 'function') { const at = firstHintPromptAt(cx, topY); if (at) { cx = at.x; topY = at.topY; } }
+  const { icon: S, pad, gap } = MEAL_DISH_PROMPT;
+  const effs = Object.entries(dish.eff || {}).map(([kind, v]) => { const e = MEAL_EFF[kind] || { name: kind, color: '#fff' }; return { text: e.name + ' +' + Math.round(v * 100) + '%', color: e.color }; });
+  ctx.save(); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  ctx.font = MEAL_DISH_PROMPT.title; const titleW = ctx.measureText(label).width;
+  ctx.font = MEAL_DISH_PROMPT.eff; const effW = effs.reduce((w, e) => w + ctx.measureText(e.text).width + MEAL_DISH_PROMPT.effGap, -MEAL_DISH_PROMPT.effGap);
+  const boxW = Math.round(pad + S + gap + Math.max(titleW, effW) + pad + 2), boxH = S + pad * 2;
+  const x = Math.round(cx - boxW / 2), y = Math.round(topY - boxH - 3);
+  ctx.fillStyle = 'rgba(12,16,22,.92)'; roundRect(x, y, boxW, boxH, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(143,211,255,.85)'; ctx.lineWidth = 1.5; ctx.stroke();
+  // 菜的圖：底下墊一個淡色小方框，像盛在盤子裡
+  const ix = x + pad, iy = y + pad;
+  ctx.fillStyle = 'rgba(255,255,255,.08)'; roundRect(ix - 1, iy - 1, S + 2, S + 2, 4); ctx.fill();
+  const crop = (MEAL_MENU.crops[id] || [])[+k] || mealPansOf(id)[+k];
+  ctx.imageSmoothingEnabled = false;   // 像素圖放大不要糊掉
+  if (crop === MEAL_SOUP_ART) {   // 湯：整個湯鍋縮進格子裡
+    const img = mealImg(MEAL_SOUP_ART);
+    if (img.naturalWidth) { const f = Math.min(S / img.naturalWidth, S / img.naturalHeight), w = img.naturalWidth * f, h = img.naturalHeight * f; ctx.drawImage(img, ix + (S - w) / 2, iy + (S - h) / 2, w, h); }
+  } else if (crop) {
+    const img = mealImg(tile.file), C = MEAL_MENU.crop;
+    if (img.naturalWidth) { const sx = img.naturalWidth / MEAL.panImg[0], sy = img.naturalHeight / MEAL.panImg[1]; ctx.drawImage(img, crop[0] * sx, crop[1] * sy, C * sx, C * sy, ix, iy, S, S); }
+  }
+  // 文字：上面「裝○○（幾/4）」，下面加成（每種加成用菜單上同一個顏色）
+  const tx = ix + S + gap;
+  ctx.font = MEAL_DISH_PROMPT.title; ctx.fillStyle = '#e6ebf2'; ctx.fillText(label, tx, y + pad + MEAL_DISH_PROMPT.titleY);
+  ctx.font = MEAL_DISH_PROMPT.eff; let ex = tx;
+  for (const e of effs) { ctx.fillStyle = e.color; ctx.fillText(e.text, ex, y + pad + MEAL_DISH_PROMPT.effY); ex += ctx.measureText(e.text).width + MEAL_DISH_PROMPT.effGap; }
+  ctx.restore();
+}
 function useMealNearPlayer() { const a = mealPlayerAction(); if (!a) return false; a.run(); return true; }
 // ---- 吃：每秒少 1/4 ----
 function updateMeal(dt) {

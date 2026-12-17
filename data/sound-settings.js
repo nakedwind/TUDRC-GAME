@@ -17,7 +17,6 @@ const SOUND_SETTINGS = {
     "boxLand": 1.5,
     "chainUnlock": 1.45,
     "clawBump": 0.7,
-    "clawChute": 1,
     "clawCoin": 0.7,
     "clawDrop": 0.5,
     "clawGrab": 0.7,
@@ -56,7 +55,9 @@ const SOUND_SETTINGS = {
     "hitHeal": 1.1,
     "hitKnock": 1.3,
     "hitPaint": 1.35,
+    "hitPistol": 1.4,
     "hitShock": 1.2,
+    "hitSniper": 1.75,
     "hitSplit": 1.3,
     "hitSticky": 2.25,
     "hitTranq": 2.1,
@@ -97,6 +98,7 @@ const SOUND_SETTINGS = {
     "shotIncendiary": 1.35,
     "shotKnock": 1.15,
     "shotShock": 1.3,
+    "shotSniper": 1.55,
     "shotSplit": 1.4,
     "shotSticky": 1.5,
     "shotTranq": 1.15,
@@ -150,7 +152,8 @@ const SOUND_SETTINGS = {
       ],
       "vineLift": "環境/往上拉.mp3",
       "vineLand": "戰鬥/命中/hit.mp3",
-      "vineGrab": "環境/藤蔓抓住.mp3"
+      "vineGrab": "環境/藤蔓抓住.mp3",
+      "hitSniper": "戰鬥/命中/hit.mp3"
     },
     "extras": {
       "TryingToOpenDoor": "打不開門_未剪輯.mp3",

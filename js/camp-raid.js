@@ -1,5 +1,6 @@
 /* ===== 定時突襲營地（2026-12-16 nakedwind 定的新版）=====
-   流程（數字都是每張地圖自己設，存在 data/maps.js 那張地圖的 raid；沒填的格子用 data/camp-raid.js 的 CAMP_RAID_DEFAULT）：
+   流程（數字在怪物編輯器「⏰ 突襲營地」調，所有地圖共用，存在 data/monsters.js 的 CAMP_RAID_SETTINGS_DEFAULT；
+   哪張地圖要突襲在地圖編輯器勾（data/maps.js 那張地圖的 raid.on），地圖編輯器的數字格子填了才是那張地圖自己的例外）：
    1. 等待：進地圖後 first 分鐘第一次突襲；之後每次「擊退」後再過 every 分鐘。
    2. 集結：畫面跳「異質體集結中」，營地血條下面倒數 warn 秒（最後 10 秒變紅、響警報）。
    3. 突襲：在營地附近（走路 near～far 格）分 batches 批生怪，每 gap 秒一批；每批幾隻照難度（batch）。
@@ -19,12 +20,16 @@ const RAID_AWAY = 6;             // 離溫特、隊員幾格以內不生突襲�
 // 會往營地走的怪物種類：沒有 behavior 的一般怪物（史萊姆等）＋這幾種。其他種類有自己的行動方式，不從突襲生出來
 const RAID_BEHAVIORS = ['clownfish', 'fishhead', 'milkfish', 'milkfishSmall'];
 
-// 這張地圖的突襲設定（地圖資料＋預設值）；沒開突襲回傳 null
+// 所有地圖共用的突襲數字（怪物編輯器「⏰ 突襲營地」，data/monsters.js 的 CAMP_RAID_SETTINGS_DEFAULT）；
+// 從怪物編輯器按預覽開的遊戲（?previewMonsters=1）讀編輯器暫存的數字
+let campRaidShared = null;
+const campRaidBase = () => campRaidShared || (campRaidShared = campRaidSettings(/[?&](preview|previewMonsters)=1(&|$)/.test(location.search)));
+// 這張地圖的突襲設定（共用數字＋這張地圖自己填的例外）；沒開突襲回傳 null
 function campRaidCfg() {
   if (typeof MAP === 'undefined' || !MAP) return null;
   const raw = MAP.raid;
-  if (!raw || !(Number(raw.every) > 0)) return null;
-  const d = CAMP_RAID_DEFAULT, num = (k, min = 0) => { const v = Number(raw[k]); return Number.isFinite(v) && v >= min ? v : d[k]; };
+  if (!mapRaidOn(raw)) return null;   // 地圖編輯器沒勾「這張地圖要突襲」
+  const d = campRaidBase(), num = (k, min = 0) => { const v = Number(raw[k]); return Number.isFinite(v) && v >= min ? v : d[k]; };
   const batch = {};
   for (const id of Object.keys(d.batch)) {
     const r = raw.batch && Array.isArray(raw.batch[id]) ? raw.batch[id] : d.batch[id];
@@ -131,7 +136,7 @@ function campRaidSpawnBatch(cfg, count, last) {
 }
 // 菁英隊長倒下：一定掉一樣好東西（從 leaderItems 抽一樣）
 function campRaidLeaderDrop(e) {
-  const cfg = campRaidCfg() || CAMP_RAID_DEFAULT;
+  const cfg = campRaidCfg() || campRaidBase();
   const list = (cfg.leaderItems || []).filter(it => it && itemById(it.id));
   if (!list.length) return;
   const it = list[Math.floor(Math.random() * list.length)], qty = Math.max(1, it.qty || 1);

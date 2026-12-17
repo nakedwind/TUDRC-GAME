@@ -48,6 +48,7 @@ function addHitstop(t) { hitstop = Math.min(0.09, Math.max(hitstop, t)); }
 const DMG_MERGE = { time: .35, dist: 26 };
 function flashDmg(text, x, y, color, opts) {
   color = color || '#fff';
+  const size = (opts && opts.size) || 1;   // size：數字放大幾倍（狙擊槍）
   const small = !!(opts && opts.small);   // small：燒傷這類持續傷害，用小字、比較淡
   if (/^-?\d+(?:\.\d+)?$/.test(String(text))) text = String(Math.round(Number(text)));
   const m = /^-(\d+)$/.exec(text);
@@ -58,10 +59,10 @@ function flashDmg(text, x, y, color, opts) {
       if (f.life0 - f.life > DMG_MERGE.time) continue;
       if (Math.abs(f.x - x) > DMG_MERGE.dist || Math.abs(f.y0 - y) > DMG_MERGE.dist) continue;
       f.sum += n; f.text = '-' + f.sum;   // 累加，並重新彈一下
-      f.x = x; f.y = f.y0 = y; f.life = f.life0;
+      f.x = x; f.y = f.y0 = y; f.life = f.life0; f.size = Math.max(f.size || 1, size);
       return;
     }
-    G.effects.push({ dmg: true, text, sum: n, x, y, y0: y, vy: -34, life: .7, life0: .7, color, small });
+    G.effects.push({ dmg: true, text, sum: n, x, y, y0: y, vy: -34, life: .7, life0: .7, color, small, size });
     return;
   }
   G.effects.push({ dmg: true, text, x, y, vy: -34, life: .7, life0: .7, color, small });
@@ -76,6 +77,26 @@ function spawnShellCasing(x, y, angle) {   // 往槍身側後方拋出一顆彈�
   const a = angle + Math.PI + side * (.9 + Math.random() * .5), sp = 35 + Math.random() * 30;
   G.effects.push({ shell: true, x, y, z: 8, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .5, vz: 70 + Math.random() * 40,
     rot: Math.random() * Math.PI, spin: (Math.random() * 2 - 1) * 20, life: 1.3, life0: 1.3 });
+}
+// 準心旁的進度圈（狙擊槍；槍的 feel.ring＝半徑，0＝不畫）：拉槍機、裝填、換槍時慢慢轉滿，滿了亮一下＝可以開槍
+const shotRing = { left: 0, total: 0, readyAt: -Infinity };
+const SHOT_RING_READY = .18;   // 轉滿後亮幾秒
+function drawShotRing() {
+  const p = G.player, r = gunFeel().ring;
+  if (!(r > 0) || !p || !(p.hp > 0) || !aimClient || !cv.classList.contains('cursor-crosshair')) { shotRing.left = 0; return; }
+  const left = Math.max(0, p.atkCd || 0, playerWeapon(p).id === 'pistol' ? p.reloadT || 0 : 0), now = performance.now();   // 特殊子彈不用等裝填
+  if (left > shotRing.left + .001) shotRing.total = left;   // 又開了一槍（或開始裝填）：從頭轉
+  if (left <= 0 && shotRing.left > 0) shotRing.readyAt = now;
+  shotRing.left = left;
+  const ready = 1 - (now - shotRing.readyAt) / 1000 / SHOT_RING_READY;
+  if (left <= 0 && ready <= 0) return;
+  const { x, y } = clientToWorld(aimClient.x, aimClient.y), k = left > 0 ? 1 - left / shotRing.total : 1, R = r / VIEW_SCALE, top = -Math.PI / 2;
+  ctx.save(); ctx.lineCap = 'round';
+  ctx.globalAlpha = left > 0 ? .55 : ready; ctx.lineWidth = 3.4; ctx.strokeStyle = 'rgba(0,0,0,.75)';
+  ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.stroke();
+  ctx.globalAlpha = left > 0 ? .95 : ready; ctx.lineWidth = left > 0 ? 1.8 : 2.4; ctx.strokeStyle = left > 0 ? '#ffd479' : '#ffffff';
+  ctx.beginPath(); ctx.arc(x, y, R, top, top + Math.PI * 2 * k); ctx.stroke();
+  ctx.restore();
 }
 function markHit(crit) { G.hitMarker = { at: performance.now(), crit: !!crit }; }
 function drawHitMarker() {
@@ -247,6 +268,44 @@ const SCORCH = {
                  c0: [6, 6, 8], c1: [18, 18, 22], c2: [50, 48, 54], crack: '#030304', fleck: '#121214', glow: [170, 225, 255] },
   },
 };
+// ===== 彈痕：手槍、狙擊槍的一般子彈打到地面、牆、障礙物、礦石，留下小小的焦黑痕（怪物身上不留）=====
+// 彈孔大小、留多久、紅熱多久：每把槍不一樣，在槍的射擊手感裡（data/equipment.js 的 feel.markR／markLife／markHot，開發工坊編輯器可以調）
+// 這裡只放共用的：fade＝最後幾秒淡掉、max＝同時最多幾個（超過先移除最舊的）
+const BULLET_MARK = { fade: 3, max: 60 };
+// F：開槍那把槍的手感（gunFeel()）。onObj：打在牆、障礙物、礦石上（畫在物件上面）；不然是地上（畫在地板上、壓扁一點）。delay：子彈還在飛，幾秒後才出現
+function addBulletMark(x, y, F, onObj, floor, delay = 0) {
+  const r = F.markR * (.85 + Math.random() * .3), rays = [], life = Math.max(.1, F.markLife);
+  for (let i = 0, n = 5 + Math.floor(Math.random() * 3); i < n; i++) rays.push({ a: Math.random() * Math.PI * 2, l: r * (1.4 + Math.random() * 1.2) });
+  G.bulletMarks = G.bulletMarks || [];
+  G.bulletMarks.push({ x, y, r, rays, onObj: !!onObj, floor, life, hot: Math.max(0, F.markHot), t: life + delay });
+  if (G.bulletMarks.length > BULLET_MARK.max) G.bulletMarks.shift();
+}
+function updateBulletMarks(dt) {
+  if (!G.bulletMarks) return;
+  for (const m of G.bulletMarks) m.t -= dt;
+  G.bulletMarks = G.bulletMarks.filter(m => m.t > 0);
+}
+function drawBulletMarks(ctx, onObj) {
+  if (!G.bulletMarks) return;
+  for (const m of G.bulletMarks) {
+    if (m.onObj !== onObj || fxSkip(m.floor) || m.t > m.life) continue;   // m.t 比 life 大＝子彈還沒飛到
+    const age = m.life - m.t, a = Math.min(1, m.t / BULLET_MARK.fade);
+    ctx.save(); ctx.translate(m.x, m.y); if (!onObj) ctx.scale(1, .65);   // 地上的壓扁一點（斜斜看下去）
+    ctx.globalAlpha = a;
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, m.r * 2.6);   // 外圈煙燻
+    g.addColorStop(0, 'rgba(18,14,12,.6)'); g.addColorStop(.45, 'rgba(24,19,16,.3)'); g.addColorStop(1, 'rgba(24,19,16,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, m.r * 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(14,11,9,.55)'; ctx.lineWidth = .8; ctx.beginPath();   // 往外炸開的細焦紋
+    for (const q of m.rays) { ctx.moveTo(Math.cos(q.a) * m.r * .5, Math.sin(q.a) * m.r * .5); ctx.lineTo(Math.cos(q.a) * q.l, Math.sin(q.a) * q.l); }
+    ctx.stroke();
+    if (age < m.hot) {   // 剛打到：彈孔邊緣紅熱，慢慢變暗
+      ctx.fillStyle = `rgba(255,140,60,${(.85 * (1 - age / m.hot)).toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(0, 0, m.r * .9, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#0b0908'; ctx.beginPath(); ctx.arc(0, 0, m.r * .55, 0, Math.PI * 2); ctx.fill();   // 中間的彈孔
+    ctx.restore();
+  }
+}
 function addScorchMark(x, y, R0, pool, styleId = 'corrosion') {
   G.scorchMarks = G.scorchMarks || [];
   G.scorchMarks.push(makeScorchMark(x, y, R0, pool, styleId));

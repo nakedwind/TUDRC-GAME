@@ -210,7 +210,7 @@ function floorAtPoint(x, y) {
 // ---- 樓層體檢（測試模式、或主控台打 FLOOR_DEBUG = true）：場上的東西有沒有都記了樓層 ----
 // 漏記的東西會被當成「不知道在幾樓」：畫錯層、打到另一層。新增會留在場上的東西（子彈、掉落物、地上的效果…）時要記 floor
 const FLOOR_AUDIT_LISTS = ['enemies', 'towers', 'npcs', 'groundItems', 'fxCorpses', 'oreShards', 'cores', 'hangiCaps', 'pearls', 'capShots', 'fishDrops', 'fishEggs',
-  'oilFires', 'oilSlicks', 'scorchMarks', 'mothClouds', 'flares', 'acidPools', 'spitPools', 'acidShots', 'gkRocks', 'bananaPeels', 'incShots', 'tranqDarts', 'flashShots', 'flareShots'];
+  'oilFires', 'oilSlicks', 'scorchMarks', 'bulletMarks', 'mothClouds', 'flares', 'acidPools', 'spitPools', 'acidShots', 'gkRocks', 'bananaPeels', 'incShots', 'tranqDarts', 'flashShots', 'flareShots'];
 const floorAuditSeen = new Set();
 let floorAuditT = 0;
 function floorAudit(dt) {

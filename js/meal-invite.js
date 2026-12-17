@@ -10,6 +10,7 @@
 //  ・答應時頭上說的話：對話編輯器的「接受吃飯邀請」（data/dialogues.js 的 mealInvite），沒填就不說
 //  ・到了有餐盤架、打飯台、回收區的地圖（餐廳）：自己去拿餐盤、打飯、坐下吃、回收（js/meal.js 的 NPC 吃飯流程）
 //  ・吃完在餐廳逛一下（after 秒），再走回自己平常待的地方（同一張地圖＝走回活動範圍；別張地圖＝走往家的方向的出入口離開，homeExit），邀請結束
+//  ・被邀請的人吃完一盤：好感度 +FAVOR_BATTLE.meal（data/gifts.js，預設 2；mealInviteFavor）
 //  ・飯後加成只有溫特有：桌上的餐盤是客人的（owner 不是 'player'），吃完不會加（js/meal.js 的 updateMeal）
 //  ・只存在這一趟（沒存進存檔）；離開基地去出勤、溫特先離開餐廳（還在吃的人留下）＝邀請結束，大家回到平常的位置
 // ============================================================
@@ -66,6 +67,17 @@ function mealInviteAte(a) {   // 吃完一盤（js/meal.js 的 updateMeal 呼叫
   mealAteAt[id] = Date.now();
   for (const k in mealAteAt) if (!inviteCdLeft(k)) delete mealAteAt[k];   // 過了冷卻的拿掉，存的東西不會越來越多
   try { localStorage.setItem(MEAL_INVITE_CD_KEY, JSON.stringify(mealAteAt)); } catch (_) {}
+  if (mealGuestOf(id) && canReceiveGifts(id)) mealInviteFavor(a, id);   // 是溫特邀請來的：加好感（自己來吃的不算）
+}
+// 被邀請的人吃完一盤：加好感（點數在 data/gifts.js 的 FAVOR_BATTLE.meal，💗 好感編輯器「戰鬥互動加好感」那區改）
+// 頭上冒「💗 +2」；已經滿了冒「好感已滿」；升級時右上角跳通知（可出勤的人才會接出勤加成，js/gifts.js 的 favorUpBonusText）
+function mealInviteFavor(a, id) {
+  const want = Math.max(0, Math.floor(Number(FAVOR_BATTLE.meal) || 0)); if (!want) return;
+  const before = favorInfo(id), got = addFavor(id, want), after = favorInfo(id);
+  flash('💗 ' + favorGainText(want, got), a.x, a.y - 46, '#ff9ccf', 1.6);
+  if (got <= 0) return;
+  favorSkillUnlockCheck(id, before.points, after.points);   // 跨過門檻：輔助技能解鎖，右上角跳提示卡
+  if (after.lv > before.lv) { SFX.play('favorUp', .8, 'favor-up'); systemNotice('💗 ' + inviteName(a) + '：好感度「' + after.name + '」' + favorUpBonusText(id, after.lv).replace(/\n/g, '　')); }
 }
 // 被邀請的人已經吃完了（收餐盤、在餐廳逛、走回去的路上）：跟自己來吃飽的人一樣顯示冷卻倒數，不能再「取消邀請」
 const inviteFinished = a => { const g = mealGuestOf(inviteId(a)); return inviteCdLeft(inviteId(a)) > 0 && (g ? g.stage !== 'follow' : !!a.inviteLeave); };

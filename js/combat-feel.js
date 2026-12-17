@@ -231,6 +231,7 @@ function drawHitFlash(img, k, color, dx, dy, dw, dh) {   // k＝剩餘比例（1
 function enemyHitReact(e, fromX, fromY, heavy) {
   if (!e || e.dead) return;
   e.hitSquashT = e.noHitSquash ? 0 : .16;   // 生命體之類：被打中不壓扁回彈
+  e.hitSquashMul = 1;   // 壓扁幾倍：狙擊槍打中時再改大（js/player-attack.js 的 gunHitEnemy）
   e.lastHitHeavy = !!heavy;
   if (e.playerPounceT > 0) return;   // 空中不受擊退
   const resist = SLIME_VARIANTS[e.variant]?.knockResist || 0;
@@ -357,6 +358,25 @@ function slimeExplodeNow(e, mul) {
 }
 
 // ---- 死亡表演 ----
+// 怪物死掉＋（狙擊槍一槍打死的）屍體往後滑：死掉的動畫照常播，這次新做出來的屍體一邊倒一邊滑（e.deathKick，js/player-attack.js 的 sniperKnock）
+function enemyDeathKick(e) {
+  const n0 = (G.fxCorpses || []).length;
+  if (e.deathKick) e.lastHitHeavy = true;   // 史萊姆：照重擊打死的樣子被打飛（不是原地爆開）
+  onEnemyDeath(e);
+  if (!e.deathKick || !G.fxCorpses) return;
+  for (const c of G.fxCorpses.slice(n0)) {
+    if (c.giant) continue;   // 巨物倒下（BOSS）不滑
+    c.kick = { ...e.deathKick, who: e };   // who：照這隻怪物在幾樓判斷牆
+    if (c.fly) c.vx = 0;   // 被打飛的史萊姆：左右亂飛改成順著子彈方向飛（由 kick 帶著走）
+  }
+}
+// 屍體滑行：一開始最快、慢慢停下；碰到牆就停
+function corpseKickStep(c, dt) {
+  const k = c.kick, f = Math.max(0, k.t / k.t0), nx = c.x + k.vx * f * dt, ny = c.y + k.vy * f * dt;
+  if (onFloorDo(k.who, () => solidBlocksPoint(nx, ny))) { c.kick = null; return; }
+  c.x = nx; c.y = ny;
+  if ((k.t -= dt) <= 0) c.kick = null;
+}
 function onEnemyDeath(e) {
   campRaidEnemyDown(e);   // 定時突襲的菁英隊長：一定掉一樣好東西（js/camp-raid.js）
   if (typeof corelessEnemyKilled === 'function') corelessEnemyKilled(e);   // 打完不再補的地圖（例如 F307 的月湖）：記下少了一隻（js/anomalous-core.js）
@@ -482,6 +502,7 @@ function updateCombatFeel(dt) {
   if (G.fxCorpses) {
     for (const c of G.fxCorpses) {
       c.t += dt; c.life -= dt;
+      if (c.kick) corpseKickStep(c, dt);   // 狙擊槍一槍打死：屍體往後滑
       if (c.fall) { updateFallCorpse(c); continue; }
       if (c.drop) { updateDropCorpse(c, dt); continue; }
       if (c.fly) {

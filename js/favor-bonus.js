@@ -17,6 +17,9 @@ function favorLevelsOf(id) {
 // 畫面上寫的好感度上限：一律是共用等級的最高點數（100）。
 // 雷德這種有專屬等級的人，超過 100 還能再升（隱藏小彩蛋），但畫面上不先講、不劇透
 function favorShownMax() { return Math.max(1, FAVOR_LEVELS[FAVOR_LEVELS.length - 1].need); }
+// 好感度真正的上限：這個角色最高一級的點數（一般角色 100；雷德有專屬等級「特別」，所以是 120），到了就不再增加。
+// 不另外寫數字：好感編輯器改了最高一級的點數，上限就跟著變
+function favorMax(id) { const L = favorLevelsOf(id); return Math.max(1, L[L.length - 1].need); }
 // 畫面上要提示的「下一級」：專屬的隱藏等級不提示（回傳 null，就會寫成「已經是最高等級」）
 function favorShownNext(id, lv) {
   const next = favorLevelsOf(id)[lv + 1];
@@ -34,8 +37,11 @@ const favorColorOf = level => (level && /^#[0-9a-f]{6}$/i.test(level.color || ''
 // 第幾級的加成（沒寫＝沒有加成）
 const favorBonusAt = (lv, id) => { const L = favorLevelsOf(id)[lv]; return (L && L.bonus) || {}; };
 // 某位隊員現在的加成（照他目前的好感度；溫特是玩家自己，沒有）
+// 可以出勤的人（data/balance.js 的 ROSTER）才有好感度加成；不能出勤的人（例如諾亞、亞許）好感度照樣升，但沒有加成、也不提示加成
+// 編輯器沒有載入 ROSTER 時一律當作可以（編輯器要看得到每一級的加成）
+function favorCanSortie(id) { return typeof ROSTER === 'undefined' || ROSTER.includes(id); }
 function favorBonusOf(type) {
-  if (!type || type === 'winter' || typeof favorPoints === 'undefined') return {};
+  if (!type || type === 'winter' || typeof favorPoints === 'undefined' || !favorCanSortie(type)) return {};
   return favorBonusAt(favorLevel(favorPoints[type] || 0, type), type);
 }
 // 戰鬥裡讀某一種加成（t＝隊員；key＝atk／spd／def／hp／calm）

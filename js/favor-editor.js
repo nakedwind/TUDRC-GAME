@@ -23,7 +23,7 @@ const FILE_FAVOR = {
   extra: typeof FAVOR_EXTRA_LEVELS !== 'undefined' ? FAVOR_EXTRA_LEVELS : {},
   talkTiers: typeof FAVOR_TALK_TIERS !== 'undefined' ? FAVOR_TALK_TIERS : { talk2: 35, talk3: 75 },
   skillUnlock: typeof FAVOR_SKILL_UNLOCK !== 'undefined' ? FAVOR_SKILL_UNLOCK : { 'aux-1': 50, 'aux-2': 100 },   // 好感度解鎖技能（技能樹右下角兩格）
-  battle: typeof FAVOR_BATTLE !== 'undefined' ? FAVOR_BATTLE : { revive: 3, calm: 2, zone: 2, full: 3 },   // 戰鬥裡的互動加好感（js/gifts.js 的 battleFavor）
+  battle: typeof FAVOR_BATTLE !== 'undefined' ? FAVOR_BATTLE : { revive: 3, calm: 2, zone: 2, full: 3, meal: 2 },   // 戰鬥裡的互動加好感（js/gifts.js 的 battleFavor）
   keySteps: typeof KEY_FAVOR_STEPS !== 'undefined' ? KEY_FAVOR_STEPS : [15, 30, 45, 60, 75],
   keyGivers: typeof KEY_GIVERS !== 'undefined' ? KEY_GIVERS : {},
   requestGifts: typeof REQUEST_GIFTS !== 'undefined' ? REQUEST_GIFTS : {},
@@ -66,7 +66,7 @@ function cleanFavor(d) {
   // 好感度解鎖技能：輔助技能 1、2 各要幾點
   const su = src.skillUnlock || FILE_FAVOR.skillUnlock || {}, skillUnlock = { 'aux-1': int(su['aux-1'] ?? 50), 'aux-2': int(su['aux-2'] ?? 100) };
   // 戰鬥裡的互動加好感：救回倒下、疏導解除暴走、區域控制、徹底控制各加幾點（0＝不加）
-  const bt = src.battle || FILE_FAVOR.battle || {}, battle = { revive: int(bt.revive ?? 3), calm: int(bt.calm ?? 2), zone: int(bt.zone ?? 2), full: int(bt.full ?? 3) };
+  const bt = src.battle || FILE_FAVOR.battle || {}, battle = { revive: int(bt.revive ?? 3), calm: int(bt.calm ?? 2), zone: int(bt.zone ?? 2), full: int(bt.full ?? 3), meal: int(bt.meal ?? 2) };
   const strMap = o => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => k && typeof v === 'string' && v));
   return { levels, extra, cooldown: int(src.cooldown, 0), points, request, prefs, talkTiers, skillUnlock, battle, keySteps, keyGivers: strMap(src.keyGivers), requestGifts: strMap(src.requestGifts), giftPool: ids(src.giftPool) };
 }
@@ -109,9 +109,10 @@ function exportGiftsSource(raw) {
     '// 好感度解鎖技能：技能樹右下角的兩格輔助技能，好感度到這個點數才解鎖（解鎖後一樣要花異質碎片培養）；解鎖時右上角跳提示卡',
     '//   aux-1＝輔助技能 1、aux-2＝輔助技能 2',
     'const FAVOR_SKILL_UNLOCK = ' + J(d.skillUnlock) + ';',
-    '// 戰鬥裡的互動加好感（不設上限）：revive＝用異質急救包救回倒下的隊員、calm＝溫特疏導讓暴走的隊員恢復',
+    '// 戰鬥裡的互動加好感（到上限就不再增加）：revive＝用異質急救包救回倒下的隊員、calm＝溫特疏導讓暴走的隊員恢復',
     '//   zone＝區域控制（打破核心）跳結算畫面時、full＝異質體全部清光（徹底控制）跳結算畫面時：這次出勤的隊員都加（一次清光就兩項一起加）；只算任務地圖',
     '//   救人、疏導加到時右上角跳「○○ 對你的好感度 +N」，結算的寫在結算畫面上；0＝這一項不加',
+    '//   meal＝邀請一起去餐廳吃飯，對方吃完那一盤時加（頭上冒「💗 +N」）',
     'const FAVOR_BATTLE = ' + inline(d.battle) + ';',
     '// 每種反應加幾點好感',
     'const GIFT_POINTS = ' + inline(d.points) + ';',
@@ -250,6 +251,7 @@ function renderRules() {
     field('🌀 溫特疏導讓暴走的隊員恢復 +', data.battle.calm, i => { data.battle.calm = int(i.value); }, 1, { min: 0 }),
     field('🚩 區域控制（打破核心）結算時，出勤每人 +', data.battle.zone, i => { data.battle.zone = int(i.value); }, 1, { min: 0 }),
     field('✅ 徹底控制（異質體清光）結算時，出勤每人 +', data.battle.full, i => { data.battle.full = int(i.value); }, 1, { min: 0 }),
+    field('🍽️ 邀請一起吃飯，對方吃完時 +', data.battle.meal, i => { data.battle.meal = int(i.value); }, 1, { min: 0 }),
   );
   const req = $('requestRows'); req.replaceChildren();
   req.append(

@@ -356,7 +356,7 @@ function renderTpHud() {
       : '這一匣 <b>' + tp.magScore + '</b> 分（' + tp.magShots + ' / ' + mag + ' 發）';
     text += '・最佳 <b>' + best + '</b>';
   } else if (!run) text = TARGET_PRACTICE.timed.seconds + ' 秒內打出最高分，靶紙會移動、轉成側面・最佳 <b>' + (tpBest.timed || 0) + '</b>';
-  else if (run.phase === 'countdown') text = '準備…';
+  else if (run.phase === 'countdown') text = '準備……';
   else if (run.phase === 'run') text = '剩 <b>' + Math.max(0, run.t).toFixed(1) + '</b> 秒・得分 <b>' + run.score + '</b>';
   else text = '挑戰結束：<b>' + run.score + '</b> 分（' + run.shots + ' 發）' + (run.newBest ? ' <em>新紀錄！</em>' : '') + '・最佳 <b>' + (tpBest.timed || 0) + '</b>';
   if (tpScoreEl.dataset.v !== text) { tpScoreEl.innerHTML = text; tpScoreEl.dataset.v = text; }

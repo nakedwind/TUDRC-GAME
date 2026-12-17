@@ -439,7 +439,7 @@ function renderPcPinballSide() {
   set('.pb-score', g.score.toLocaleString('en-US'));
   set('.pb-rank', PB_RANKS[g.rank] + '<i>×' + g.mult + '</i>');
   set('.pb-mission', '<b>任務：' + m.name + '</b>' + m.goal + '<br><span>' + g.prog + ' ／ ' + pbMissionNeed(g) + '</span>');
-  const msg = g.msgT > 0 ? g.msg : g.state === 'ready' ? '按住空白鍵發射' : g.t < g.saveUntil ? '救援中…' : '';
+  const msg = g.msgT > 0 ? g.msg : g.state === 'ready' ? '按住空白鍵發射' : g.t < g.saveUntil ? '救援中……' : '';
   set('.pb-msg', pcdEsc(msg));
   set('.pb-bestv', String(pcaBest.pinball || 0));
   const pb = q('[data-a="pause"]'), txt = g.state === 'pause' ? '▶ 繼續' : '暫停';

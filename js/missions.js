@@ -4,9 +4,10 @@
 //  ・區域、台詞、作戰桌位置都在 data/missions.js。進度存在瀏覽器（localStorage）。
 // ============================================================
 const MISSION_STORE = 'tudrc_missions_v1';
-const missionState = { cleared: [], briefed: [], reached: [], bossBounty: [], fundedMaps: [], zonePaid: [], bossDown: [], zoneReward: [], opened: [] };   // opened：改規則前就開放的區域（舊存檔保留，見下面 missionOpen）   // zoneReward：控制了、還沒領的區域控制獎勵（控制幾次就有幾筆；'all'＝最後一區（台北車站大廳）的過關獎勵），回應變中心由通訊員發放   // bossDown：打倒過的 BOSS（例如人面蝶后打倒後，B56 不再出現預兆影子）   // zonePaid：領過控制獎勵的區域（'all'＝最後一區的過關獎勵；獎勵每次都給）   // 已控制的區域、亞許已經報告過的任務、進去過的區域、討伐了還沒領特別獎金的 BOSS（打倒幾次就有幾筆）、給過作戰經費的非任務戰鬥地圖
+const missionState = { cleared: [], briefed: [], reached: [], bossBounty: [], fundedMaps: [], zonePaid: [], bossDown: [], zoneReward: [], opened: [], passedBy: [] };   // passedBy：舊存檔補算成「已控制」的區域（見下面 missionCleared）   // opened：改規則前就開放的區域（舊存檔保留，見下面 missionOpen）   // zoneReward：控制了、還沒領的區域控制獎勵（控制幾次就有幾筆；'all'＝最後一區（台北車站大廳）的過關獎勵），回應變中心由通訊員發放   // bossDown：打倒過的 BOSS（例如人面蝶后打倒後，B56 不再出現預兆影子）   // zonePaid：領過控制獎勵的區域（'all'＝最後一區的過關獎勵；獎勵每次都給）   // 已控制的區域、亞許已經報告過的任務、進去過的區域、討伐了還沒領特別獎金的 BOSS（打倒幾次就有幾筆）、給過作戰經費的非任務戰鬥地圖
+let missionPassedMigrate = false;   // 舊存檔還沒有 passedBy：等 MISSIONS 準備好後補算一次（下面 missionCleared 那段）
 let missionOpenedMigrate = false;   // 舊存檔還沒有 opened：等 MISSIONS 準備好後，把照舊規則已經開放的區域記進去（下面 missionOpen 那段）
-try { const saved = JSON.parse(localStorage.getItem(MISSION_STORE) || '{}'); for (const k of ['cleared', 'briefed', 'reached', 'bossBounty', 'fundedMaps', 'zonePaid', 'bossDown', 'zoneReward', 'opened']) if (Array.isArray(saved[k])) missionState[k] = saved[k].filter(id => typeof id === 'string'); missionOpenedMigrate = !Array.isArray(saved.opened); } catch (_) {}
+try { const saved = JSON.parse(localStorage.getItem(MISSION_STORE) || '{}'); for (const k of ['cleared', 'briefed', 'reached', 'bossBounty', 'fundedMaps', 'zonePaid', 'bossDown', 'zoneReward', 'opened', 'passedBy']) if (Array.isArray(saved[k])) missionState[k] = saved[k].filter(id => typeof id === 'string'); missionOpenedMigrate = !Array.isArray(saved.opened); missionPassedMigrate = !Array.isArray(saved.passedBy); } catch (_) {}
 function saveMissions() { try { localStorage.setItem(MISSION_STORE, JSON.stringify(missionState)); } catch (_) {} }
 // 打倒過的 BOSS：一般模式記進存檔；測試模式只記到重新整理頁面為止（不改到存檔）
 const bossDownTest = new Set();
@@ -21,9 +22,17 @@ const missionById = id => MISSIONS.find(m => m.id === id) || null;
 const sameMapId = (a, b) => !!a && !!b && String(a).toLowerCase() === String(b).toLowerCase();
 const mapIndexOf = id => mapList().findIndex(m => m && sameMapId(m.id, id));
 const missionOfMap = mapId => MISSIONS.find(m => sameMapId(m.map, mapId)) || null;
-// 後面的區域已經控制了，前面的也算（舊存檔：後來才在前面插進新的區域，例如新手區 Y25區入口）
-//   只看「前面只有一區」的：前面有兩條路的（例如池核＝Y25 或 R89），打完它不代表兩條路都走過
-const missionCleared = m => missionState.cleared.includes(m.id) || MISSIONS.some(x => x.after.length === 1 && x.after[0] === m.id && missionCleared(x));
+// 這一區控制了沒：只看真的打過的。以前「後面的區域控制了，前面的也算」，但現在可以繞路
+//   （例如從 W118 搭捷運到 R89），沒打過的 Z62 也會被算成已控制，所以拿掉了（2026-12-17）
+const missionCleared = m => missionState.cleared.includes(m.id);
+// 舊存檔：照以前的算法已經顯示「已控制」的區域，補記一次成真的控制，進度才不會倒退
+//   （從後面的區域往前推；「前面只有一區」的才算，例如池核前面有兩條路就不推）
+if (missionPassedMigrate) {
+  const passed = m => missionState.cleared.includes(m.id) || MISSIONS.some(x => x.after.length === 1 && x.after[0] === m.id && passed(x));
+  missionState.passedBy = MISSIONS.filter(m => !missionState.cleared.includes(m.id) && passed(m)).map(m => m.id);
+  missionState.cleared.push(...missionState.passedBy);
+  saveMissions();
+}
 // 開放了沒：已經進去過（戰敗回來才能再出發、或從捷運搭過去），或前面連過來的區域「任一個」打通了
 //   打通＝前一區有封鎖的捷運入口通往這一區的話，要用異質鑰匙「解封入口」才算（打破全部核心只算控制，不會自動開放下一區，
 //   不然異質鑰匙就沒用了；判斷在 js/mrt-locks.js 的 mrtGateOpenTo）；前一區沒有這種入口，照舊：控制了就開放
@@ -495,6 +504,11 @@ const STATUS_TEXT = { cleared: '已控制', available: '可出擊', locked: '未
 // 狀態文字：只能搭捷運去的區域，開放了顯示「搭捷運前往」而不是「可出擊」（T-Pad 也用這個）
 //   被前一區還封著的捷運入口擋住的：顯示「待解封入口」（missionSealedBy）
 const missionStatusText = (m, s = missionStatus(m)) => metroLocked(m) && s === 'available' ? '搭捷運前往' : s === 'locked' && missionSealedBy(m) ? '待解封入口' : STATUS_TEXT[s];
+// 資訊欄最上面的地圖截圖：進去過（或已經控制）那張地圖才露出來；還沒去過＝全黑的「???」。圖在 data/missions.js 的 shot
+const missionSeen = m => missionState.reached.includes(m.id) || missionCleared(m);
+const missionShotHtml = (m, label) => (missionSeen(m) && m.shot   // label：疊在圖上的狀態標籤（左上）、地名（左下）
+  ? '<div class="mission-shot"><img src="' + m.shot + '" alt="' + m.name + '的營地附近">'
+  : '<div class="mission-shot unknown"><b>???</b>') + label + '</div>';
 function ensureMissionBoard() {
   if (missionBoard) return;
   missionBoard = document.createElement('div');
@@ -550,13 +564,14 @@ function renderMissionBoard() {
         '<div class="mission-map"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + lines + '</svg>' + nodes +
           '<span class="mission-progress"><small>主線進度</small><b>' + cleared + ' / ' + MISSIONS.length + '</b></span></div>' +   // 主線進度：放在地圖左上角
         '<aside class="mission-detail">' +
-          '<div class="mission-detail-main"><em class="mission-status ' + st + '">' + (sel.boss ? '⚠ BOSS 反應・' : '') + missionStatusText(sel, st) + '</em>' +
-            '<h3>' + missionName(sel) + '</h3><p>' + (st === 'locked' ? (sel.metroOnly ? '要' + metroRideHint() + '才到得了這裡。' : '先控制前面的區域，才能前往這裡。') : sel.desc) + '</p>' +
+          missionShotHtml(sel, '<em class="mission-status ' + st + '">' + (sel.boss ? '⚠ BOSS 反應・' : '') + missionStatusText(sel, st) + '</em><h3>' + missionName(sel) + '</h3>') +   // 地圖截圖，上面疊狀態標籤和地名
+          '<div class="mission-detail-main">' +
+            '<p>' + (st === 'locked' ? (sel.metroOnly ? '要' + metroRideHint() + '才到得了這裡。' : '先控制前面的區域，才能前往這裡。') : sel.desc) + '</p>' +
             (metroLocked(sel) && st !== 'locked' ? '<p class="mission-paused">🚇 這一區只能' + metroRideHint() + '，作戰桌不能直接出擊。</p>' : '') + (paused ? '<p class="mission-paused">⏸ 戰場暫停中：門、核心、建築都跟離開時一樣。</p>' : '') + '</div>' +
-          '<div class="mission-team-row"><span>' + (split ? SQUADS[squad].name + (lead !== 'winter' ? '・隊長 ' + teamProfile(lead).name : '') + '<br>' : '') + '出勤人員 ' + team.length + ' 位</span><div class="mission-faces">' + (teamFaces || '<small>尚未編入</small>') + '</div>' +
-            '<button type="button" class="mission-team">🧑‍🤝‍🧑 出勤配置</button></div>' +
-          (paused ? '<button type="button" class="mission-redeploy">↺ 重新部署</button>' : '') +
-          '<button type="button" class="mission-go"' + (canGo ? '' : ' disabled') + '>' + (paused && canGo ? '接續作戰' : canGo ? (st === 'cleared' ? '再次出擊' : '出擊') : metroLocked(sel) && st !== 'locked' ? '🚇 從R89區搭捷運前往' : STATUS_TEXT[st]) + '</button>' +
+          '<div class="mission-team-row"><span>' + (split ? SQUADS[squad].name + (lead !== 'winter' ? '・隊長 ' + teamProfile(lead).name : '') + '<br>' : '') + '出勤人員 ' + team.length + ' 位</span><button type="button" class="mission-team">🧑‍🤝‍🧑 出勤配置</button>' +   // 按鈕放在人數旁邊，省下的高度給地圖截圖
+            '<div class="mission-faces">' + (teamFaces || '<small>尚未編入</small>') + '</div></div>' +
+          '<div class="mission-actions">' + (paused ? '<button type="button" class="mission-redeploy">↺ 重新部署</button>' : '') +
+          '<button type="button" class="mission-go"' + (canGo ? '' : ' disabled') + '>' + (paused && canGo ? '接續作戰' : canGo ? (st === 'cleared' ? '再次出擊' : '出擊') : metroLocked(sel) && st !== 'locked' ? '🚇 從R89區搭捷運前往' : STATUS_TEXT[st]) + '</button></div>' +
         '</aside>' +
       '</div>' +
     '</section>'));

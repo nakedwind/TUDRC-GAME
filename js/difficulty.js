@@ -180,7 +180,9 @@ function setDifficulty(id) {
   if (why) { if (typeof systemNotice === 'function') systemNotice(why, true); if (typeof sfx === 'function') sfx('error'); return; }
   const lv = DIFFICULTY_LEVELS.find(l => l.id === id);
   if (!confirm('把難度換成「' + lv.name + '」？\n' + lv.desc + '\n\n下一場戰鬥開始套用，之後隨時可以在這裡換回來。')) return;
+  const from = currentDifficultyId();
   try { localStorage.setItem(DIFFICULTY_CHOICE_KEY, id); } catch (error) { alert('無法儲存難度：' + error.message); return; }
+  difficultyLogChange(from, id, '設定選單換難度');
   if (typeof rescaleBossDamage === 'function') rescaleBossDamage();   // BOSS 招式傷害照新難度重算（js/monster-data.js）
   renderDifficultySetting();
   if (typeof systemNotice === 'function') systemNotice('難度已換成：' + lv.icon + ' ' + lv.name);
@@ -256,11 +258,47 @@ loseOverlay = function (...args) {
 // 按「重新挑戰」：有選別的難度就先換過去，再把新手區整張重來（怪物照新難度重新生）
 function newbieRetry() {
   if (newbieRetryPick && DIFFICULTY_LEVELS.some(l => l.id === newbieRetryPick)) {
+    const from = currentDifficultyId();
     try { localStorage.setItem(DIFFICULTY_CHOICE_KEY, newbieRetryPick); } catch (_) {}
+    difficultyLogChange(from, newbieRetryPick, '新手區倒下「重新挑戰」時換難度');
     rescaleBossDamage();
     const lv = DIFFICULTY_LEVELS.find(l => l.id === newbieRetryPick);
     setTimeout(() => systemNotice('難度已換成：' + lv.icon + ' ' + lv.name), 600);
   }
   newbieRetryPick = null;
   redeployCombat(MAP.id); keepBattleMoney();
+}
+
+// ---- 難度被換掉時提醒、留紀錄（2026-12-17 nakedwind：普通存檔進去變成寶寶難度，查不出是哪裡換的）----
+// 難度只存在瀏覽器的一個欄位（DIFFICULTY_CHOICE_KEY），設定選單、新手區重新挑戰、開新遊戲、讀存檔欄位、還原備份、離開測試模式都會改到它。
+// ・每次換難度都記一筆：什麼時候、從哪個換成哪個、從哪裡換的（最多留 30 筆）。主控台打 difficultyLog() 可以看
+// ・開遊戲時跟「上次玩的難度」比：不一樣又不是自己剛在選單換的，就在畫面上提醒（可以馬上去設定換回來），並記一筆
+// 預覽模式、測試模式不記（那些改動不會進正式存檔）
+const DIFFICULTY_SEEN_KEY = 'tudrc_difficulty_seen_v1', DIFFICULTY_LOG_KEY = 'tudrc_difficulty_log_v1';
+const difficultyWatchOff = () => !!(window.PREVIEW_UNLOCK || window.TEST_MODE);
+const difficultyName = id => { const l = DIFFICULTY_LEVELS.find(x => x.id === id); return l ? l.icon + ' ' + l.name : String(id); };
+function difficultyLogChange(from, to, via) {
+  if (difficultyWatchOff() || from === to) return;
+  try {
+    const log = JSON.parse(localStorage.getItem(DIFFICULTY_LOG_KEY) || '[]');
+    log.push({ at: new Date().toLocaleString(), from, to, via, map: (typeof MAP !== 'undefined' && MAP && MAP.name) || '' });
+    localStorage.setItem(DIFFICULTY_LOG_KEY, JSON.stringify(log.slice(-30)));
+    localStorage.setItem(DIFFICULTY_SEEN_KEY, to);
+  } catch (_) {}
+}
+window.difficultyLog = () => { try { const log = JSON.parse(localStorage.getItem(DIFFICULTY_LOG_KEY) || '[]'); console.table(log); return log; } catch (_) { return []; } };
+// js/boot.js 開機時呼叫
+function difficultyWatchBoot() {
+  if (difficultyWatchOff()) return;
+  const now = currentDifficultyId(); let last = null;
+  try { last = localStorage.getItem(DIFFICULTY_SEEN_KEY); } catch (_) {}
+  if (last && last !== now) {
+    const newGame = window.NEW_GAME_START_MAP !== undefined;   // 剛按「開始新遊戲」選的難度：是自己選的，不用提醒
+    difficultyLogChange(last, now, newGame ? '開新遊戲選難度' : '開遊戲時發現難度跟上次不一樣（讀存檔欄位、還原備份、離開測試模式，或在別的分頁換過）');
+    if (!newGame) {   // 等真的進到遊戲畫面（不在標題畫面）才提醒，免得還沒看到就消失了
+      const msg = '⚠️ 難度現在是「' + difficultyName(now) + '」，上次玩的是「' + difficultyName(last) + '」。要換回來：設定 →「🎚️ 難度」';
+      const wait = setInterval(() => { if (!G || !G.running) return; clearInterval(wait); setTimeout(() => systemNotice(msg, true), 1200); }, 500);
+    }
+  }
+  try { localStorage.setItem(DIFFICULTY_SEEN_KEY, now); } catch (_) {}
 }

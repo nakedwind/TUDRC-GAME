@@ -83,7 +83,7 @@
               <dt><kbd>1</kbd>～<kbd>8</kbd></dt><dd>快捷欄（預設 1 急救包、2 杏仁水；新拿到的補品會自動放進空格；打開背包把道具拖到下方就能換）</dd>
               <dt><kbd>F</kbd></dt><dd>靠近受傷／倒下的隊員時：急救</dd>
               <dt><kbd>B</kbd></dt><dd>背包</dd>
-              <dt><kbd>Tab</kbd></dt><dd>T-Pad（隊員、任務、成就、怪物圖鑑…）</dd>
+              <dt><kbd>Tab</kbd></dt><dd>T-Pad（隊員、任務、成就、怪物圖鑑……）</dd>
               <dt><kbd>P</kbd></dt><dd>暫停</dd>
               <dt><kbd>M</kbd></dt><dd>地圖（基地；戰鬥區域要裝備慣性導航記錄器）</dd>
               <dt><kbd>Esc</kbd></dt><dd>關閉視窗／設定</dd>
@@ -107,7 +107,7 @@
       <p class="title-story"></p>
       <div class="overlay-card">
         <div class="panel-kicker">緊急簡報</div>
-        <h2 id="ov-title">載入中…</h2>
+        <h2 id="ov-title">載入中……</h2>
         <!-- 載入中時來回飛的小鳥（圖跟 js/asset-gate.js 的載入畫面同一隻：css/style.css 的 .fly-bird），只有 booting 時顯示 -->
         <div class="boot-bird-track"><b class="boot-bird fly-bird"><i></i></b></div>
         <p id="ov-text"></p>
@@ -320,7 +320,6 @@
   <script src="data/rewards.js"></script>   <!-- 獎勵：BOSS 特別獎金、區域控制獎勵、全區控制獎勵（🏅 獎勵編輯器） -->
   <script src="data/dialogues.js"></script>  <!-- 所有台詞（對話編輯器） -->
   <script src="data/balance.js"></script>    <!-- 2. 遊戲數值（最常調整） -->
-  <script src="data/camp-raid.js"></script>   <!-- 2b. 定時突襲營地的預設數字（每張地圖在地圖編輯器設） -->
   <script src="data/npc-locations.js"></script> <!-- 2a. 基地裡每個人平時在哪張地圖、哪一區（依章節） -->
   <script src="js/dialogue-data.js"></script>
   <script src="js/mate-hurt-talk.js"></script>   <!-- 隊友被怪物攻擊時頭上冒泡泡（台詞在 data/dialogues.js） -->
@@ -490,7 +489,7 @@
   <script src="js/base-follow.js"></script>   <!-- 雷德在基地裡跟著溫特換地圖（解開「特別訓練」的回憶後才進溫特辦公室，好感度 120 以上才進溫特寢室；不進別人寢室） -->
   <script src="js/ball-poses.js"></script>
   <script src="js/bed-zzz.js"></script> <!-- 躺床睡覺：頭上飄 ZZZ -->
-  <script src="js/first-hints.js"></script> <!-- 首次遊玩：基地裡諾亞、置物櫃、衣櫃、防具箱頭上飄提示，用過就不再出現 -->
+  <script src="js/first-hints.js"></script> <!-- 首次遊玩：基地裡諾亞、置物櫃、衣櫃、裝備箱頭上飄提示，用過就不再出現 -->
   <script src="js/missions.js"></script> <!-- 9l3. 任務流程：作戰桌、返回應變中心、通訊員報告 -->
   <script src="js/war-screen.js"></script> <!-- 9l3b. 基地牆上的作戰螢幕：照主線進度畫地圖（js/maploader.js 呼叫） -->
   <script src="js/quests.js"></script> <!-- 9l4. 支線任務：委託、回憶任務（作戰桌的支線分頁） -->
@@ -587,6 +586,8 @@
   <script src="js/base-minimap.js"></script>   <!-- 基地右下角小地圖：目前樓層＋溫特位置；按鈕打開 T-Pad 地圖、收起（必須在 tpad-map.js、tpad.js 之後） -->
   <script>document.write('<script src="data/squad-layout.js?t=' + Date.now() + '"><\/script>');</script>   <!-- Y102隊員頁的版面（Y102隊員裝備／技能編輯器匯出） -->
   <script src="js/squad-page.js"></script>   <!-- T-Pad「Y102隊員」頁：技能樹頁、裝備頁（必須在 tpad.js 之後） -->
+  <script src="js/cheat-codes.js"></script>   <!-- 密技（測試用，只有本機有效）：輸入 naked＝經費 +10000、異質碎片 +5000 -->
+  <script src="js/photo-mode.js"></script>   <!-- 📷 截圖模式（F8，只有本機開遊戲時有）：藏起人物和介面，存作戰桌縮圖 -->
   <script src="js/analytics.js"></script>   <!-- 遊玩數據（Google Analytics 4）：只在網路版送出；包住開新遊戲、勝負、結局等功能，所以要在其他功能之後、boot.js 之前 -->
   <script src="js/boot.js"></script>         <!-- 12. 開機：所有程式都載入好才開始遊戲（必須最後，新檔案一律放在它前面） -->
 </body>

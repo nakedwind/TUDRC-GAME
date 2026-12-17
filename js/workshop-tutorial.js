@@ -1,9 +1,9 @@
 /* ===== 開發工坊新手教學（第一次跟諾亞說話時）=====
    ・在基地第一次跟諾亞說話：諾亞先問「要我帶你看一下嗎？」，玩家選「好，介紹一下」或「我自己看就好」（跳過以後也不再問）。
    ・介紹的順序：開場說明 → 點「製作裝備」→ 諾亞免費送一件標準防護背心（WORKSHOP_TUTORIAL_GIFT，玩家自己按按鈕做出來，
-     放進背包、不自動穿上）→ 說明「開發過＝學會，之後可以製作一件」→ 這件隊友也能穿（到防具箱換）→ 點「升級裝備」
+     放進背包、不自動穿上）→ 說明「開發過＝學會，之後可以製作一件」→ 這件隊友也能穿（到裝備箱換）→ 點「升級裝備」
      → 每一件各升各的 → 右邊可以分解 → 點「補充彈藥」→ 點「開發建築物」→ 結尾。
-   ・之後第一次打開防具箱（背包裡有隊友能穿的裝備時）：再帶一次「點隊員頭像 → 點裝備 → 穿上」。
+   ・之後第一次打開裝備箱（背包裡有隊友能穿的裝備時）：再帶一次「點隊員頭像 → 點裝備 → 穿上」。
    ・畫面用新手區教學同一套（js/tutorial.js：畫面變暗、只亮要按的東西、旁邊一張卡片；照做才往下）。
    ・台詞都在 js/workshop-config.js 的 WORKSHOP_TUTORIAL_LINES（預設），開發工坊編輯器「🎓 新手教學台詞」可以改（存在 data/workshop.js 的 tutorial）。
    ・看過了記在新手教學同一格（tudrc_tutorial_v1 的 seen：'L:workshop'、'L:wsArmor'），開新遊戲會清掉。
@@ -128,7 +128,7 @@ function wsTutorialMaybeStart() {
   }, 0);
 }
 
-// ---- 防具箱那一段：幫隊友穿上裝備 ----
+// ---- 裝備箱那一段：幫隊友穿上裝備 ----
 const wsTutSquadGearInBag = () => typeof gearSquadCan === 'function' && typeof gearBagCount === 'function' && EQUIPMENT.some(d => gearSquadCan(d) && gearBagCount(d.id) > 0);
 const wsTutArmorItemSel = () => wsTutQ('#backpackGrid [data-drag-sgear^="' + WORKSHOP_TUTORIAL_GIFT + '#"]') ? '#backpackGrid [data-drag-sgear^="' + WORKSHOP_TUTORIAL_GIFT + '#"]' : '#backpackGrid .bag-cell.squadgear';
 function wsTutArmorSteps() {

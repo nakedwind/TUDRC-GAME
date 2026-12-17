@@ -64,11 +64,12 @@ function renderSaveRestore() {
   saveRestoreEl.querySelector('.sr-body').innerHTML =
     '<section><h3>💾 備份</h3><p class="sr-hint">存檔只存在這台電腦的瀏覽器裡，清除瀏覽器的網站資料時會一起不見。清除之前先匯出一份，之後可以用匯入還原。</p>' +
     '<div class="sr-btns"><button type="button" class="set-btn primary" data-sr-act="export">⬇ 匯出存檔檔案</button><button type="button" class="set-btn" data-sr-act="import">⬆ 匯入存檔檔案</button><input type="file" accept=".json,application/json" data-sr-file hidden></div></section>' +
-    '<section><h3>🛠 找回進度</h3><p class="sr-hint">存檔不見又沒有備份時，把記得的進度填回去，按最下面的「套用」。面板上沒有的東西（服裝、成就、好感度…）不會變；套用後遊戲會重新整理。</p>' +
+    '<section><h3>🛠 找回進度</h3><p class="sr-hint">存檔不見又沒有備份時，把記得的進度填回去，按最下面的「套用」。面板上沒有的東西（服裝、成就、好感度……）不會變；套用後遊戲會重新整理。</p>' +
     '<h4>已控制的區域</h4><div class="sr-grid">' + missions.map(m => chk('m:' + m.id, cleared(m), m.name)).join('') + '</div>' +
     chk('storySeen', !!(missions[0] && cleared(missions[0])), '新手教學、新手區的救援劇情都當作看過了（勾了就不會再播）') +
     '<h4>資源</h4><div class="sr-grid"><label>異質碎片 ' + num('crystals', training.crystals | 0, 0, null, 90) + '</label><label>經費 $' + num('money', walletGet(), 0, null, 90) + '</label></div>' +
     '<h4>武器、彈匣、背包</h4><div class="sr-grid"><label>手槍 ' + lvSel('pistol', equipState.weapons.pistol || 1, pistol.levels.length) + '</label>' +
+    (WEAPON_UPGRADES.sniper && !WEAPON_UPGRADES.sniper.removed ? '<label>狙擊槍 <select data-sr="sniper">' + Array.from({ length: WEAPON_UPGRADES.sniper.levels.length + 1 }, (_, i) => '<option value="' + i + '"' + (i === (equipState.weapons.sniper || 0) ? ' selected' : '') + '>' + (i ? 'Lv' + i : '還沒開發') + '</option>').join('') + '</select></label>' : '') +   // 狙擊槍：0＝還沒開發
     '<label>彈匣 ' + lvSel('mag', (equipState.magazine && equipState.magazine.lv) || 1, MAGAZINE.slots.length) + '</label>' +
     Object.entries(BAG_UPGRADES).map(([k, u]) => '<label>' + srEsc(u.name) + ' ' + lvSel('bag:' + k, bagLevel(k), u.slots.length) + '</label>').join('') + '</div>' +
     '<h4>子彈（照明彈以外要開發或撿到）</h4><div class="sr-grid">' + bullets.map(([id, b]) => '<label class="sr-chk"><input type="checkbox" data-sr="b:' + id + '"' + (bs.owned[id] ? ' checked' : '') + '>' + srEsc(b.name) + ' ' + num('bn:' + id, bs.n[id] | 0, 0, null, 60) + ' 發</label>').join('') + '</div>' +
@@ -99,6 +100,7 @@ function applySaveRestore() {
   walletSet(n('money')); G.money = walletGet();
   // 武器、彈匣、背包、子彈、建築
   equipState.weapons.pistol = n('pistol', 1);
+  if (WEAPON_UPGRADES.sniper) { equipState.weapons.sniper = n('sniper', 0); fixLoadout(); applyWeaponLevels(); }   // 狙擊槍（0＝還沒開發，拿著的話換回手槍）
   equipState.magazine = equipState.magazine || { lv: 1, load: [] }; equipState.magazine.lv = n('mag', 1);
   equipState.bag = equipState.bag || { items: 1, ammo: 1 }; for (const k of Object.keys(BAG_UPGRADES)) equipState.bag[k] = n('bag:' + k, 1);
   for (const [id] of bullets) { if (on('b:' + id)) { equipState.bullets.owned[id] = true; equipState.bullets.n[id] = n('bn:' + id); } else if (id !== 'flare') { delete equipState.bullets.owned[id]; equipState.bullets.n[id] = 0; } else equipState.bullets.n[id] = n('bn:' + id); }
@@ -120,7 +122,7 @@ function applySaveRestore() {
   // 背包
   for (const it of items) { const c = n('i:' + it.id); if (c > 0) Map.prototype.set.call(supplyInventory, it.id, c); else supplyInventory.delete(it.id); }
   saveGame(true);
-  systemNotice('進度已套用，重新整理中…');
+  systemNotice('進度已套用，重新整理中……');
   setTimeout(reloadWithoutAutosave, 600);
 }
 function openSaveRestore() {

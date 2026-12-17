@@ -1,11 +1,13 @@
 /* ===== 諾亞的開發工坊：裝備文字、圖片與外觀（由「🔧 開發工坊編輯器」匯出，整段覆蓋即可）=====
    items：要改哪件裝備／武器（沒寫的就用 data/equipment.js 原本的設定）
      key：裝備用 id（例如 headlamp）；武器前面加 w:（例如 w:pistol）
-     name 名稱、image 圖片路徑、iconScale 圖片大小（%，100＝原本）、iconX／iconY 圖片位移（px，正數＝往右／往下）、infoImgX／infoImgY 下方說明欄裡的圖片位移（px）、infoImgSize 下方說明欄裡的圖片大小（px＝圖的寬，高度照比例；沒寫＝原本的 88，武器 100）、ownedDesc 說明（desc 舊的「還沒拿到時」說明，已經不用）、where 取得方式的說明（整段照寫的顯示，「戰鬥區域」等字會是紫色；只能在戰鬥區域取得的才會用到）
+     name 名稱、image 圖片路徑、iconScale 圖片大小（%，100＝原本）、iconX／iconY 圖片位移（px，正數＝往右／往下）、iconRot 圖片斜度（度，負數＝逆時針；工坊、背包、裝備箱共用）、infoImgX／infoImgY 下方說明欄裡的圖片位移（px）、infoImgSize 下方說明欄裡的圖片大小（px＝圖的寬，高度照比例；沒寫＝原本的 88，武器 100）、ownedDesc 說明（desc 舊的「還沒拿到時」說明，已經不用）、where 取得方式的說明（整段照寫的顯示，「戰鬥區域」等字會是紫色；只能在戰鬥區域取得的才會用到）
      infoParts：下方說明欄各塊的位置、大小、字級 { name 名稱, tag 標籤, desc 說明, stats 效果框, btn 按鈕：{ x, y, w, h, font }（px），也可以寫改過的字 }（子彈、彈匣也可以寫）
      money：開發／升級要花的經費（跟 cost 同一格對同一格，null＝照異質碎片自動算；子彈是一個數字）
      levels：Lv1～Lv5 的效果說明文字（空白＝照數值自動產生）
      values：Lv1～Lv5 改過的實際數值（例如 {"dmg": 7}；沒寫的＝data/equipment.js 原本的；填文字的話只顯示在效果說明）
+     bullets：槍能用哪些特殊子彈（狙擊槍；子彈 id 的清單，沒寫＝data/equipment.js 原本的）
+     feel：槍的射擊手感（子彈速度、後座力、震退、彈孔…，只寫改過的；欄位見 data/equipment.js 的 GUN_FEEL_FIELDS）
      cost：要花幾個異質碎片（裝備：[開發, 升到 Lv2, …, 升到 Lv5]；武器：[升到 Lv2, …, 升到 Lv5]；null／沒寫的＝原本的）
      子彈 b:子彈id（例如 b:tranq）：name、image、desc 說明、cost 開發費用、max 一組幾發（彈藥包一格）；彈匣 m:magazine：name、image、desc、slots 每一級裝得下幾種、cost 升級費用
      建築 bld:建築id（例如 bld:barricade）：about 還沒開發時的說明、aboutOwned 開發好了的說明（沒寫＝原本的）、hp／dmg／cook 每一級的 %、cost 升級費用、圖片大小位移
@@ -354,7 +356,7 @@ const WORKSHOP_CONFIG = {
       }
     },
     "detector": {
-      "ownedDesc": "看得見附近暗處的怪物、異質核心、異質礦。和慣性導航記錄器一起帶，就能在T-Pad 地圖上看到附近怪物。",
+      "ownedDesc": "看得見附近暗處的怪物、異質核心、異質礦。和慣性導航記錄器一起帶，能在小地圖中看到怪物位置。",
       "values": [
         {},
         {},
@@ -378,7 +380,7 @@ const WORKSHOP_CONFIG = {
       }
     },
     "navrecorder": {
-      "ownedDesc": "裝備後在戰鬥區域也能打開 T-Pad 的「地圖」",
+      "ownedDesc": "裝備後在戰鬥區域也能打開 T-Pad 的「地圖」。",
       "infoParts": {
         "name": {
           "y": -20
@@ -512,6 +514,23 @@ const WORKSHOP_CONFIG = {
         }
       }
     },
+    "w:sniper": {
+      "iconScale": 130,
+      "infoImgY": -8,
+      "infoImgSize": 110,
+      "iconRot": -15,
+      "infoParts": {
+        "name": {
+          "y": -20
+        },
+        "tag": {
+          "y": -20
+        },
+        "desc": {
+          "y": -20
+        }
+      }
+    },
     "w:incendiary": {
       "where": "於戰鬥區域：有機率在上鎖的置物箱取得",
       "values": [
@@ -624,7 +643,7 @@ const WORKSHOP_CONFIG = {
       }
     },
     "b:knock": {
-      "desc": "打中的怪物被往後推開；推去撞到牆壁或建築會暈一下、再受一點傷。很重的怪物推不動，",
+      "desc": "打中的怪物被往後推開；推去撞到牆壁或建築。",
       "infoParts": {
         "name": {
           "y": -20
@@ -797,11 +816,12 @@ const WORKSHOP_CONFIG = {
     "ask": "隊長，需要用開發工坊製作裝備嗎？",
     "intro": "開發工坊可以使用 <br><b>異質碎片</b> 和  <b>經費</b> <br>製作和升級裝備和建築物",
     "freeDev": "中心剛好撥了一筆經費下來，現在可以製作一件裝備！",
-    "made": "做好了，已經放進<b>防具箱</b>了。<br>之後隨時可以按「<b>製作一件</b>」再做。",
-    "squad": "這件背心<b>全隊都能穿</b>！<br>到基地的<b>防具箱</b>點隊員的頭像，就能幫他換上。",
+    "made": "做好了，已經放進<b>裝備箱</b>了。<br>之後隨時可以按「<b>製作一件</b>」再做。",
+    "squad": "這件背心<b>全隊都能穿</b>！<br>到基地的<b>裝備箱</b>點隊員的頭像，就能幫他換上。",
     "upgrade": "製作過的每一件裝備都列在這裡，<b>每個裝備最多能升到Lv5</b>。",
     "ammo": "子彈可以用<b>經費</b>買<br><small>買來的子彈要到背包的彈藥包裝進彈匣</small>",
     "build": "建築可以在這裡<b>開發</b>，開發好可以拖入下方建築的快捷鍵使用。<br>建築最高可以升到 <b>Lv5</b>，血量和威力都會變強。",
-    "armorWho": "幫隊友換裝備：先點左邊<b>隊員的頭像</b>"
+    "armorWho": "幫隊友換裝備：先點左邊<b>隊員的頭像</b>",
+    "armorDone": "穿好了！之後在防具箱點頭像，就能幫每位隊員換裝備。"
   }
 };

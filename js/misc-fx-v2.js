@@ -6,6 +6,7 @@
 //  - 葫蘆猴落地、珍珠大童的大珍珠落地：原本的撞擊圖、碎石照舊，另外加貼地雙圈、往外推的灰塵、拉長的火花
 //  - 槍口火光：每一槍形狀都不一樣的星芒＋柔光，開完槍冒一縷小煙
 //  - 子彈：更亮的頭、漸淡的尾巴；打到的地方迸出小火花
+//  - 狙擊槍打中怪物、核心：星芒爆閃、衝擊圈、火花從身體後面穿出去
 //  - 柯林突擊連刺：每一刺是一道細長的劍光往前刺出、刀尖閃一下、火花往前噴；最後一刺更大
 //  - 大招集氣：光點從四周螺旋吸進來、兩段弧光邊轉邊縮小、中心越來越亮，最後一閃
 //
@@ -58,7 +59,7 @@ function heavyLandingV2(x, y, r = 70, color = '#ffe2b0') {   // 葫蘆猴落地�
 function drawMuzzleV2(ctx, f) {   // render.js 的 f.muzzle 呼叫
   const p = Math.max(0, f.life / f.life0), seed = f.seed || (f.seed = 1 + Math.floor(Math.random() * 999));
   if (!f.smoked) { f.smoked = true; const L = mfxList(); for (let i = 0; i < 2; i++) L.smokes.push({ x: f.x + Math.cos(f.ang || 0) * 6, y: f.y + Math.sin(f.ang || 0) * 6, vx: Math.cos(f.ang || 0) * 14 + mfxR(-4, 4), vy: -mfxR(10, 22), t: 0, life: mfxR(.4, .7), r0: 2, r1: mfxR(6, 9) }); }
-  ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.ang || 0); ctx.globalCompositeOperation = 'lighter';
+  ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.ang || 0); ctx.scale(f.big || 1, f.big || 1); ctx.globalCompositeOperation = 'lighter';   // big：狙擊槍火光比較大
   mfxGlow(ctx, 4, 0, 16, [255, 200, 120], .55 * p);
   ctx.globalAlpha = p;
   ctx.fillStyle = '#ffd27a'; ctx.beginPath();   // 外層星芒（每一槍形狀不同）
@@ -74,7 +75,7 @@ function drawMuzzleV2(ctx, f) {   // render.js 的 f.muzzle 呼叫
 }
 function drawBulletV2(ctx, f) {   // render.js 的 f.bullet 呼叫
   const prog = 1 - Math.max(0, f.life) / f.life0, cx = f.x1 + (f.x2 - f.x1) * prog, cy = f.y1 + (f.y2 - f.y1) * prog;
-  const ang = Math.atan2(f.y2 - f.y1, f.x2 - f.x1), len = Math.min(26, Math.hypot(f.x2 - f.x1, f.y2 - f.y1) * prog), tx = cx - Math.cos(ang) * len, ty = cy - Math.sin(ang) * len;
+  const ang = Math.atan2(f.y2 - f.y1, f.x2 - f.x1), len = Math.min(f.tail || 26, Math.hypot(f.x2 - f.x1, f.y2 - f.y1) * prog), tx = cx - Math.cos(ang) * len, ty = cy - Math.sin(ang) * len;
   const c = mfxHex(f.color);
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
   const g = ctx.createLinearGradient(tx, ty, cx, cy); g.addColorStop(0, `rgba(${c},0)`); g.addColorStop(1, `rgba(${c},.95)`);
@@ -82,6 +83,35 @@ function drawBulletV2(ctx, f) {   // render.js 的 f.bullet 呼叫
   mfxGlow(ctx, cx, cy, 7, c, .6);
   ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx, cy, 1.9, 0, 6.283); ctx.fill();
   ctx.restore(); ctx.globalCompositeOperation = 'source-over';
+}
+
+// ---------- 狙擊槍打中 ----------
+// player-attack.js 的 gunHitBurst 呼叫：ang＝子彈方向、k＝大小倍率、weak＝打中弱點（偏橘紅）、delay＝幾秒後子彈才到
+function gunHitBurstV2(x, y, ang, k, weak, delay) {
+  const L = mfxList(); (L.hits = L.hits || []).push({ x, y, ang, k, c: weak ? [255, 130, 50] : [255, 205, 110], wait: delay, t: 0, life: .24, seed: 1 + Math.floor(Math.random() * 999) });
+}
+function gunHitStart(L, h) {   // 子彈到了：迸出火花和煙
+  const cols = ['#ffffff', '#fff0c0', `rgb(${h.c})`], n = Math.min(2, h.k);
+  mfxSparks(h.x, h.y, Math.round(16 * n), h.ang, .42, 260, 620 * Math.sqrt(n), cols);          // 大部分從後面穿出去
+  mfxSparks(h.x, h.y, Math.round(7 * n), h.ang + Math.PI, .9, 120, 280, cols);   // 一些往回彈
+  for (let i = 0; i < 4; i++) { const a = h.ang + mfxR(-.5, .5), sp = mfxR(40, 95); L.smokes.push({ x: h.x, y: h.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 8, t: 0, life: mfxR(.35, .6), r0: 4, r1: mfxR(11, 17) * h.k }); }
+}
+function drawGunHitV2(ctx, h) {
+  const q = Math.min(1, h.t / h.life), a = 1 - q, k = h.k;
+  mfxGlow(ctx, h.x, h.y, 30 * k * (.8 + .4 * q), h.c, .45 * a);   // 光不能太濃，不然看不到怪物被打扁
+  ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(h.ang);
+  for (let i = 0; i < 9; i++) {   // 一根根的光刺：往前的長、往後的短，越來越細
+    const front = i < 6, da = front ? (i - 2.5) * .2 + (mfxHash(i, h.seed) - .5) * .14 : Math.PI + (i - 7) * .55 + (mfxHash(i, h.seed) - .5) * .3;
+    const len = (front ? 34 + 34 * mfxHash(i, h.seed + 1) : 14 + 12 * mfxHash(i, h.seed + 1)) * k * (.75 + .45 * Math.min(1, q * 3)), s = len * .75 * q, w = (front ? 2.4 : 1.9) * k * a;   // s：根部先消失，看起來往外射出去
+    const cx = Math.cos(da), cy = Math.sin(da), m = s + (len - s) * .3;
+    ctx.fillStyle = i % 2 ? `rgba(${h.c},${(.95 * a).toFixed(3)})` : `rgba(255,255,255,${a.toFixed(3)})`;
+    ctx.beginPath(); ctx.moveTo(cx * s, cy * s); ctx.lineTo(cx * m - cy * w, cy * m + cx * w); ctx.lineTo(cx * len, cy * len); ctx.lineTo(cx * m + cy * w, cy * m - cx * w); ctx.closePath(); ctx.fill();
+  }
+  const e = 1 - (1 - q) * (1 - q), ry = (8 + 30 * e) * k;   // 衝擊圈：跟子彈方向垂直的扁圈，快速張開
+  ctx.strokeStyle = `rgba(255,240,200,${(.9 * a).toFixed(3)})`; ctx.lineWidth = .8 + 2.4 * a;
+  ctx.beginPath(); ctx.ellipse(0, 0, ry * .42, ry, 0, 0, 6.283); ctx.stroke();
+  if (q < .5) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, 5 * k * (1 - q * 2), 0, 6.283); ctx.fill(); }   // 白熱的中心
+  ctx.restore();
 }
 
 // ---------- 柯林突擊連刺 ----------
@@ -125,6 +155,10 @@ function updateMiscV2(dt) {
   L.sparks = L.sparks.filter(p => p.life > 0);
   for (const s of L.smokes) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= (1 - 2 * dt); }
   L.smokes = L.smokes.filter(s => s.t < s.life);
+  if (L.hits) {   // 狙擊槍打中：等子彈到才開始
+    for (const h of L.hits) { if (h.wait > 0) { h.wait -= dt; if (h.wait > 0) continue; gunHitStart(L, h); } else if (!h.t && !h.on) gunHitStart(L, h); else h.t += dt; h.on = true; }
+    L.hits = L.hits.filter(h => h.t < h.life);
+  }
   for (const q of [L.stabs, L.flashes]) for (const o of q) o.t += dt;
   L.stabs = L.stabs.filter(o => o.t < o.life); L.flashes = L.flashes.filter(o => o.t < o.life);
 }
@@ -143,6 +177,7 @@ function drawMiscV2(ctx) {
     ctx.strokeStyle = `rgba(${s.c},${(.5 * thin).toFixed(3)})`; ctx.lineWidth = s.w * 2 * thin; ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(ex, ey); ctx.stroke();
     ctx.strokeStyle = `rgba(255,255,255,${(.95 * thin).toFixed(3)})`; ctx.lineWidth = s.w * .55 * thin; ctx.beginPath(); ctx.moveTo(s.x1 + (ex - s.x1) * .3, s.y1 + (ey - s.y1) * .3); ctx.lineTo(ex, ey); ctx.stroke();
   }
+  for (const h of L.hits || []) if (h.on) drawGunHitV2(ctx, h);   // 狙擊槍打中
   for (const fl of L.flashes) {   // 刀尖閃光：十字星芒
     const q = 1 - fl.t / fl.life, r = fl.r * (1 + (1 - q) * .5);
     mfxGlow(ctx, fl.x, fl.y, r, fl.c, .7 * q);

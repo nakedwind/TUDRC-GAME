@@ -104,8 +104,9 @@ function seedPearlElder() {
   G.cores.push(core);
   const P = PEARL_ELDER, S = P.scatter, e = createMonster(base, x, y);
   e.pearlBoss = true; e.eliteName = P.name;
-  if (P.artDir) {   // 換成大童專用的圖（另外複製一份，不要改到珍珠小童共用的設定）
-    const swap = f => typeof f === 'string' ? P.artDir + f.split('/').pop() : f;
+  const artDir = bossArtDir(P.artDir);
+  if (artDir) {   // 換成大童專用的紫藍圖（另外複製一份，不要改到珍珠小童共用的設定）（只有困難難度換，js/monster-data.js 的 bossArtDir；其他難度用原本的圖）
+    const swap = f => typeof f === 'string' ? artDir + f.split('/').pop() : f;
     e.sprite = swap(e.sprite);
     if (e.art) e.art = Object.fromEntries(Object.entries(e.art).map(([k, f]) => [k, swap(f)]));
   }

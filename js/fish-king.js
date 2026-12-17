@@ -152,8 +152,9 @@ function seedFishKing() {
   e.reward = Math.round(e.reward * P.rewardMul); e.crystals = Math.round((e.crystals ?? 3) * P.crystalMul);
   e.drawWidth = Math.round(base.width * P.scale); e.drawHeight = Math.round(base.height * P.scale);
   e.knockMul = P.knockMul; e.staggerTime = 0; e.noHitSquash = true; e.noStun = true;   // 推得動（才會擱淺），但不硬直、不會被電暈
-  // 換成魚頭王的圖（檔名一樣、只換資料夾）
-  const swap = f => typeof f === 'string' ? f.replace(/images\/monster\/fish-head\//, P.artDir) : f;
+  // 換成魚頭王的紫藍圖（檔名一樣、只換資料夾）：只有困難難度換（js/monster-data.js 的 bossArtDir）；其他難度用魚頭君原本的圖
+  const artDir = bossArtDir(P.artDir);
+  const swap = f => artDir && typeof f === 'string' ? f.replace(/images\/monster\/fish-head\//, artDir) : f;
   const fr = base.frames || {};
   e.frames = { ...fr, front: swap(fr.front), back: swap(fr.back), walkFront: (fr.walkFront || []).map(swap), walkBack: (fr.walkBack || []).map(swap) };
   e.sprite = swap(e.sprite || base.sprite);

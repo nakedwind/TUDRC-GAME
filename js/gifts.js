@@ -41,6 +41,15 @@ function refuseGift(actor, id, itemId, itemName) {
   flash(GIFT_REACTION.refuse.icon, actor.x, actor.y - 46, '#c9d3dc', 1.4); sfx('error');
   document.getElementById('dialogueNext').focus();
 }
+// 加（或扣）好感度：遊戲裡所有加好感的地方都走這裡，最低 0、最高到上限（favorMax，js/favor-bonus.js：一般 100、雷德 120）
+// 回傳實際加了幾點（已經滿了就是 0）
+function addFavor(id, n) {
+  const before = favorPoints[id] || 0;
+  favorPoints[id] = Math.max(0, Math.min(favorMax(id), before + n));
+  return favorPoints[id] - before;
+}
+// 頭上冒出的加點文字：+6、-2；本來要加但已經滿了就寫「好感已滿」
+const favorGainText = (want, got) => want > 0 && got <= 0 ? '好感已滿' : (got >= 0 ? '+' : '') + got;
 // favorLevel（點數 → 第幾級）在 js/favor-bonus.js，好感編輯器也用同一份
 function favorInfo(id) {
   const L = favorLevelsOf(id), points = favorPoints[id] || 0, lv = favorLevel(points, id), next = L[lv + 1];   // 有專屬等級的角色（例如雷德）等級表比較長
@@ -64,7 +73,7 @@ function renderDialogueFavor() {
   if (!actor || !canReceiveGifts(id)) { box.classList.add('hidden'); btn.classList.add('hidden'); return; }
   const f = favorInfo(id);
   box.classList.remove('hidden');
-  const bonus = typeof favorBonusText === 'function' ? favorBonusText(favorBonusAt(f.lv, id), TYPES[id] && TYPES[id].guide) : '';   // 這一級的出勤加成（js/favor-bonus.js）
+  const bonus = favorCanSortie(id) ? favorBonusText(favorBonusAt(f.lv, id), TYPES[id] && TYPES[id].guide) : '';   // 不能出勤的人沒有加成、不顯示   // 這一級的出勤加成（js/favor-bonus.js）
   // 滑鼠移上去跳出的小框：現在幾點、還差幾點升級、這一級的加成
   const tip = [
     `好感度 <b>${f.points}</b>／${f.max}` + (f.shownNext ? `<small>再 ${f.shownNext.need - f.points} 點升到「${f.shownNext.name}」</small>` : `<small>已經是最高等級</small>`),   // 上限一律寫 100，雷德的隱藏等級不劇透
@@ -171,7 +180,7 @@ function giveGift(itemId) {
   const reaction = giftReaction(id, itemId), before = favorInfo(id);
   const wanted = giftRequests[id] === itemId;   // 送的正是今日想吃的東西
   const gain = GIFT_POINTS[reaction] * (wanted ? REQUEST_RULES.favorMul : 1);
-  favorPoints[id] = Math.max(0, (favorPoints[id] || 0) + gain);
+  const got = addFavor(id, gain);   // 實際加了幾點（到上限就不再增加）
   (giftKnown[id] = giftKnown[id] || {})[itemId] = reaction;
   giftStartCooldown(id);   // 開始冷卻
   if (typeof addStat === 'function') { addStat('gifts'); addStat('giftsTo:' + id); if (id === 'ball') addStat('ballInteracts'); }   // 成就：送禮次數（全部、送給這個人）；送球球也算跟球球互動
@@ -187,8 +196,8 @@ function giveGift(itemId) {
   dialogueState.lines = lines; dialogueState.index = 0;
   renderDialogueLine(); renderDialogueFavor();
   // 頭上冒出反應
-  const tag = GIFT_REACTION[reaction], pts = gain;
-  flash(`${wanted ? '想吃的！' : tag.icon} ${pts >= 0 ? '+' : ''}${pts}`, actor.x, actor.y - 46, reaction === 'dislike' ? '#c9d3dc' : '#ff9ccf', 1.6);
+  const tag = GIFT_REACTION[reaction];
+  flash(`${wanted ? '想吃的！' : tag.icon} ${favorGainText(gain, got)}`, actor.x, actor.y - 46, reaction === 'dislike' ? '#c9d3dc' : '#ff9ccf', 1.6);
   sfx(reaction === 'dislike' ? 'error' : 'soothe');
   if (after.lv > before.lv) { SFX.play('favorUp', .8, 'favor-up'); systemNotice(`💗 ${profile.name}：好感度「${after.name}」`); }
   favorSkillUnlockCheck(id, before.points, after.points);   // 好感度跨過門檻：輔助技能解鎖，右上角跳提示卡
@@ -205,7 +214,7 @@ function giveCostumeGift(costumeId) {
   let reaction = giftReaction(id, costumeId);
   if (reaction === 'normal') reaction = COSTUME_GIFT.reaction;   // 沒特別寫的服裝：預設「喜歡」
   const before = favorInfo(id), gain = GIFT_POINTS[reaction] + (reaction === 'dislike' ? 0 : COSTUME_GIFT.rarityBonus[item.rarity || 'N'] || 0);
-  favorPoints[id] = Math.max(0, (favorPoints[id] || 0) + gain);
+  const got = addFavor(id, gain);   // 實際加了幾點（到上限就不再增加）
   (giftKnown[id] = giftKnown[id] || {})[costumeId] = reaction;
   giftStartCooldown(id);   // 開始冷卻
   if (typeof addStat === 'function') { addStat('gifts'); addStat('giftsTo:' + id); if (id === 'ball') addStat('ballInteracts'); }   // 成就：送禮次數（全部、送給這個人）；送球球也算跟球球互動
@@ -217,7 +226,7 @@ function giveCostumeGift(costumeId) {
   if (after.lv > before.lv) lines.push({ speaker: '系統', text: `和${profile.name}的好感度提升到「${after.name}」了！` + favorUpBonusText(id, after.lv) });
   dialogueState.lines = lines; dialogueState.index = 0;
   renderDialogueLine(); renderDialogueFavor();
-  flash(`${GIFT_REACTION[reaction].icon} ${gain >= 0 ? '+' : ''}${gain}`, actor.x, actor.y - 46, reaction === 'dislike' ? '#c9d3dc' : '#ff9ccf', 1.6);
+  flash(`${GIFT_REACTION[reaction].icon} ${favorGainText(gain, got)}`, actor.x, actor.y - 46, reaction === 'dislike' ? '#c9d3dc' : '#ff9ccf', 1.6);
   sfx(reaction === 'dislike' ? 'error' : 'soothe');
   if (after.lv > before.lv) { SFX.play('favorUp', .8, 'favor-up'); systemNotice(`💗 ${profile.name}：好感度「${after.name}」`); }
   favorSkillUnlockCheck(id, before.points, after.points);   // 好感度跨過門檻：輔助技能解鎖，右上角跳提示卡
@@ -226,8 +235,12 @@ function giveCostumeGift(costumeId) {
 }
 // 好感度升級時，系統訊息後面接上新的出勤加成（例：「出勤時 ⚔️ 攻擊 +5%」）；這一級沒有加成就不接
 function favorUpBonusText(id, lv) {
-  const text = typeof favorBonusText === 'function' ? favorBonusText(favorBonusAt(lv, id), TYPES[id] && TYPES[id].guide) : '';
-  return text ? `一起出勤時：${text}` : '';
+  if (!favorCanSortie(id)) return '';   // 不能出勤的人沒有加成：升級只說升到哪一級（js/favor-bonus.js）
+  const text = favorBonusText(favorBonusAt(lv, id), TYPES[id] && TYPES[id].guide);
+  if (!text) return '';
+  const items = text.split('　'), rows = ['一起出勤時：' + items.slice(0, 2).join('　')];   // 第二行「一起出勤時：」接前 2 項，其他的往下排、一行 2 項（3 項會碰到「下一句」按鈕的位置），「攻擊 +8%」才不會斷在中間（換行靠 css/style.css 的 .no-portrait #dialogueText）
+  for (let i = 2; i < items.length; i += 2) rows.push(items.slice(i, i + 2).join('　'));
+  return '\n' + rows.join('\n');
 }
 // ---- 今日想吃委託 ----
 const giftItemList = () => allItems().filter(item => item.kind === 'snack' || item.kind === 'drink');
@@ -279,20 +292,23 @@ function battleFavor(ids, kinds, opts = {}) {
   const list = [...new Set([].concat(ids))].filter(id => id && id !== 'winter' && TYPES[id]);
   if (!list.length) return null;
   const nameOf = id => (typeof CHARACTERS !== 'undefined' && CHARACTERS[id] && CHARACTERS[id].name) || TYPES[id].name || id;
-  const ups = [];
+  const ups = [], gained = [];   // gained＝真的有加到的人（好感度已經滿的不列）
   for (const id of list) {
     const before = favorInfo(id);
-    favorPoints[id] = Math.max(0, (favorPoints[id] || 0) + n);
+    const got = addFavor(id, n);
+    if (got <= 0) continue;   // 已經到上限
+    gained.push(nameOf(id) + (got < n ? `（+${got}，已滿）` : ''));   // 快滿的人只加到上限，另外寫清楚
     const after = favorInfo(id);
     if (after.lv > before.lv) ups.push([id, after]);
     favorSkillUnlockCheck(id, before.points, after.points);   // 跨過門檻：輔助技能解鎖，右上角跳提示卡
   }
+  if (!gained.length) return null;   // 大家都滿了：不跳訊息
   if (!opts.quiet) {
-    systemNotice(`💗 ${list.map(nameOf).join('、')} 對你的好感度 +${n}`);
+    systemNotice(`💗 ${gained.join('、')} 對你的好感度 +${n}`);
     for (const [id, after] of ups) systemNotice(`💗 ${nameOf(id)}：好感度「${after.name}」　${favorUpBonusText(id, after.lv)}`);
   }
   if (ups.length && typeof SFX !== 'undefined') SFX.play('favorUp', .8, 'favor-up');
-  return { n, parts, names: list.map(nameOf), ups: ups.map(([id, after]) => [nameOf(id), after.name]) };
+  return { n, parts, names: gained, ups: ups.map(([id, after]) => [nameOf(id), after.name]) };
 }
 function favorSkillUnlockCheck(id, before, after) {
   if (typeof favorSkillsUnlockedBetween !== 'function' || typeof skillUnlockCardQueue !== 'function') return;

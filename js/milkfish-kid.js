@@ -60,7 +60,7 @@ const MILKFISH_LEGS = {
 };
 const mfRand = (a, b) => a + Math.random() * (b - a);
 const mfArt = e => e.behavior === 'milkfishSmall' ? MILKFISH_SMALL_ART
-  : e.behavior === 'milkfishKing' && typeof MILKFISH_KING_FX !== 'undefined' && MILKFISH_KING_FX.artDir ? MILKFISH_KING_FX.artDir + 'milkfish-kid-'   // 虱目魚王：用專用的紫藍版（js/milkfish-king.js）
+  : e.behavior === 'milkfishKing' && typeof MILKFISH_KING_FX !== 'undefined' && bossArtDir(MILKFISH_KING_FX.artDir) ? MILKFISH_KING_FX.artDir + 'milkfish-kid-'   // 虱目魚王：困難難度用專用的紫藍版（js/milkfish-king.js；其他難度用原本的圖）
   : MILKFISH_ART;
 // 指定這一幀用哪張動作圖（js/render.js 的 monsterWalkFrame 讀 forceFrame／forceFlip／forceAttack）
 // 攻擊圖（attack）：尺寸跟站姿圖不同，用原本的像素比例畫、腳底中央對齊；原圖朝左，目標在右邊就左右翻

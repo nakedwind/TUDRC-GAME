@@ -300,12 +300,9 @@ function vineShotTarget(aim) {
 function shootVine(p, t, aim, aimAng) {
   const hx = Math.max(t.x - 13, Math.min(t.x + 13, aim.x)), hy = Math.max(t.y - 4, Math.min(t.y + 12, aim.y));   // 子彈打在纏住身體的那一圈藤上
   const { x: mx, y: my } = gunMuzzleAt(p, aimAng);
-  G.effects.push({ muzzle: true, x: mx, y: my, ang: aimAng, life: .07, life0: .07 });   // 槍口閃光
-  addLightFlash('muzzle', mx, my);
-  spawnShellCasing(mx, my, aimAng);
+  gunShotFx(p, mx, my, aimAng);   // 火光、彈殼、開槍聲、後座力（照拿著的槍；js/player-attack.js）
   G.effects.push({ bullet: true, x1: mx, y1: my, x2: hx, y2: hy, life: .07, life0: .07, color: '#ffe79a' });   // 子彈曳光
   G.effects.push({ ring: true, x: hx, y: hy, r: 2, r2: 9, life: .14, life0: .14, color: '#a7dd7a' });   // 打中藤蔓：綠色小火花
-  sfx('shotPistol');
   t.helpHintT = HELP_HINT.show;   // 旁邊冒出「幫隊友掙脫」
   loofahHelpFree(t, hx, hy);
   if (p.ammo <= 0) startReload(p);   // 打完最後一發→自動裝填
