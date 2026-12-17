@@ -73,7 +73,7 @@ function renderDialogueFavor() {
   if (!actor || !canReceiveGifts(id)) { box.classList.add('hidden'); btn.classList.add('hidden'); return; }
   const f = favorInfo(id);
   box.classList.remove('hidden');
-  const bonus = typeof favorBonusText === 'function' ? favorBonusText(favorBonusAt(f.lv, id), TYPES[id] && TYPES[id].guide) : '';   // 這一級的出勤加成（js/favor-bonus.js）
+  const bonus = favorCanSortie(id) ? favorBonusText(favorBonusAt(f.lv, id), TYPES[id] && TYPES[id].guide) : '';   // 不能出勤的人沒有加成、不顯示   // 這一級的出勤加成（js/favor-bonus.js）
   // 滑鼠移上去跳出的小框：現在幾點、還差幾點升級、這一級的加成
   const tip = [
     `好感度 <b>${f.points}</b>／${f.max}` + (f.shownNext ? `<small>再 ${f.shownNext.need - f.points} 點升到「${f.shownNext.name}」</small>` : `<small>已經是最高等級</small>`),   // 上限一律寫 100，雷德的隱藏等級不劇透
@@ -235,7 +235,8 @@ function giveCostumeGift(costumeId) {
 }
 // 好感度升級時，系統訊息後面接上新的出勤加成（例：「出勤時 ⚔️ 攻擊 +5%」）；這一級沒有加成就不接
 function favorUpBonusText(id, lv) {
-  const text = typeof favorBonusText === 'function' ? favorBonusText(favorBonusAt(lv, id), TYPES[id] && TYPES[id].guide) : '';
+  if (!favorCanSortie(id)) return '';   // 不能出勤的人沒有加成：升級只說升到哪一級（js/favor-bonus.js）
+  const text = favorBonusText(favorBonusAt(lv, id), TYPES[id] && TYPES[id].guide);
   if (!text) return '';
   const items = text.split('　'), rows = ['一起出勤時：' + items.slice(0, 2).join('　')];   // 第二行「一起出勤時：」接前 2 項，其他的往下排、一行 2 項（3 項會碰到「下一句」按鈕的位置），「攻擊 +8%」才不會斷在中間（換行靠 css/style.css 的 .no-portrait #dialogueText）
   for (let i = 2; i < items.length; i += 2) rows.push(items.slice(i, i + 2).join('　'));

@@ -29,7 +29,7 @@ const INTERACTIONS = [
     prompt: q => ({ x: q.x, y: q.y, label: q.label }),
     run: () => useChickenNearPlayer() },
   { id: '餐廳', find: () => mealPrompt(),   // 拿餐盤、裝菜、坐下用餐、吃、回收（js/meal.js）
-    prompt: m => ({ x: m.x, y: m.y, label: m.label }),
+    prompt: m => ({ x: m.x, y: m.y, label: m.label, dish: m.dish }),   // dish：站在打飯台前＝提示框加上菜的圖和加成
     run: () => useMealNearPlayer() },
 
   // ---- ② 換地圖、跨越地形 ----

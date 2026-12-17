@@ -243,7 +243,8 @@ const BACKPACK_LAYOUT = {
     "item:gear:w:sniper": {
       "x": 6,
       "y": 4,
-      "size": 111
+      "size": 111,
+      "rot": -15
     },
     "chest:gear:w:sniper": {
       "y": 3,
@@ -398,6 +399,9 @@ const BACKPACK_LAYOUT = {
     },
     "detailImg:storage-locker-key": {
       "size": 70
+    },
+    "slotGun:gear:w:pistol": {
+      "size": 54
     }
   },
   "texts": {

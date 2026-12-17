@@ -228,7 +228,7 @@ const WEAPON_UPGRADES = {
   //   bullets：這把槍能用哪幾種特殊子彈（一般子彈一定能用；開發工坊編輯器可以勾）
   //   feel：射擊手感（子彈速度、後座力、震退、彈孔、瞄準範圍、吸引怪物、換槍時間…，見上面 GUN_FEEL_FIELDS）
   sniper: { name: '狙擊槍', icon: '🎯', image: 'images/weapon/Sniper_Rifle.png', develop: true, cost: [250, 180, 320, 500, 800],
-    ownedDesc: '射程遠、一發很痛，子彈會穿透怪物。彈匣小、射得慢，只能用部分特殊子彈。',
+    ownedDesc: '應變中心配發的狙擊槍，你的強力夥伴！',
     bullets: ['tranq', 'knock', 'confuse', 'heal', 'paint', 'flare'],
     feel: { bullet: .045, tail: 44, special: .4, recoil: .26, push: 12, pushSecs: .12, shake: 3, smoke: .9, knock: .7, knockSecs: .14, killKnock: .9, killSecs: .25,
       markR: 4.2, markLife: 10, markHot: .5, cone: .15, aggro: 2, swap: 1.5, bulletRange: 1.5,

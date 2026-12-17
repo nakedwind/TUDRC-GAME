@@ -1335,7 +1335,7 @@ function draw() {
       if (downed) drawTowerPrompts(downed, downed.y - 57);
       else if (actor && actor.kind === 'tower' && !MAP_SAFE) drawTowerPrompts(actor, actor.y - 57);
     }
-    if (spot) drawInteractPrompt(spot.x, spot.y, spot.label);
+    if (spot) { if (spot.dish) drawMealDishPrompt(spot.x, spot.y, spot.label, spot.dish); else drawInteractPrompt(spot.x, spot.y, spot.label); }   // 打飯台：有菜圖和加成的大提示（js/meal.js）
   }
   if (G.player && G.player.sitting && !G.over && !dialogueState) { const spot = interactionPrompt(); if (spot) drawInteractPrompt(spot.x, spot.y, spot.label); }   // 坐著：「開動！」（js/meal.js）
   };

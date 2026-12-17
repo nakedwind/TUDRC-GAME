@@ -71,7 +71,7 @@ function ensurePracticeEl() {
       if (practice.kinds.includes(v)) { if (practice.kinds.length > 1) practice.kinds = practice.kinds.filter(x => x !== v); }
       else practice.kinds.push(v);
     } else if (kind === 'count') practice.count = Number(v);
-    else if (kind === 'refill') practice.refill = !practice.refill;
+    else if (kind === 'refill') practice.refill = v === '1';   // 1＝馬上補上、0＝整波打完再來
     else if (kind === 'taint') { practice.taint = !practice.taint; if (practice.active) practiceApplyRules(); }
     else if (kind === 'dark') { practice.dark = !practice.dark; if (practice.active) practiceApplyRules(); }
     else if (kind === 'sandbag') practice.sandbag = !practice.sandbag;
@@ -81,36 +81,48 @@ function ensurePracticeEl() {
   });
   document.getElementById('wrap').appendChild(practiceEl);
 }
+// 面板版面：左邊選隊員（頭像）、右邊選史萊姆和規則；最下面固定一排「這次的設定＋開始訓練」，不用捲到底才按得到
 function renderPracticePanel() {
-  const toggle = (key, label, on) => '<button type="button" class="pr-chip' + (on ? ' on' : '') + '" data-pr="' + key + '">' + (on ? '✔ ' : '') + label + '</button>';
-  const onOff = (key, label, on, desc) => '<div class="pr-row"><b>' + label + '</b><button type="button" class="pr-switch' + (on ? ' on' : '') + '" data-pr="' + key + '"><i></i>' + (on ? '開' : '關') + '</button><small>' + desc + '</small></div>';
-  const rules = onOff('taint', '污染累積', practice.taint, '開：跟戰鬥一樣會累積污染、會暴走（可以練疏導、麻醉槍）') +
-    onOff('dark', '關燈', practice.dark, '開：房間變暗，可以測試手電筒、照明頭盔、照明彈');
-  let body;
+  const attrs = (key, on) => 'data-pr="' + key + '" aria-pressed="' + on + '"';
+  // 二選一／多選一的按鈕排（選到的那顆變金色）
+  const segment = items => '<div class="pr-seg">' + items.map(([key, label, on]) => '<button type="button" class="' + (on ? 'on' : '') + '" ' + attrs(key, on) + '>' + label + '</button>').join('') + '</div>';
+  // 開關：整條都可以點
+  const onOff = (key, label, on, desc) => '<button type="button" class="pr-switch' + (on ? ' on' : '') + '" ' + attrs(key, on) + '><span><b>' + label + '</b><small>' + desc + '</small></span><em>' + (on ? '開' : '關') + '</em><i></i></button>';
+  const rules = onOff('taint', '污染累積', practice.taint, '會累積污染、會暴走，可以練疏導和麻醉槍') +
+    onOff('dark', '關燈', practice.dark, '房間變暗，可以測試手電筒、照明頭盔、照明彈');
+  let body, foot;
   if (practiceMenu) {   // 訓練中，在門邊打開的選單
-    body = '<p class="pr-tip">訓練進行中。要結束的話，按下面的「結束訓練」，大家會回到門外。</p>' + rules +
-      '<div class="pr-actions"><button type="button" class="ws-btn pr-ghost" data-pr-cancel>繼續訓練</button><button type="button" class="ws-btn" data-pr="end">結束訓練</button></div>';
+    body = '<div class="pr-switches">' + rules + '</div>';
+    foot = '<p>結束後大家會回到門外</p><button type="button" class="ws-btn pr-ghost" data-pr="end">結束訓練</button><button type="button" class="ws-btn" data-pr-cancel>繼續訓練</button>';
   } else {
     // 劇情上暫時不能出勤的人（js/team.js 的 MEMBER_UNAVAILABLE，例如負傷中的堤諾）不能帶去訓練；那邊拿掉就會自動回來
     const roster = (typeof ROSTER !== 'undefined' ? ROSTER : Object.keys(TYPES)).filter(id => TYPES[id] && !(typeof MEMBER_UNAVAILABLE !== 'undefined' && MEMBER_UNAVAILABLE[id]));
     practice.team = practice.team.filter(id => roster.includes(id));   // 以前存下來的選擇裡如果有他，也一起拿掉
-    const cap = typeof TEAM_SIZE !== 'undefined' ? TEAM_SIZE : 4;
+    const cap = typeof TEAM_SIZE !== 'undefined' ? TEAM_SIZE : 4, full = practice.team.length >= cap;
     const team = roster.map(id => {
       const img = sentrySprites[id]?.front?.[0]?.src, on = practice.team.includes(id);
-      return '<button type="button" class="pr-member' + (on ? ' on' : '') + '" data-pr="team:' + id + '">' + (img ? '<img src="' + img + '" alt="">' : '') + '<span>' + TYPES[id].name + '</span>' + (on ? '<em>✔</em>' : '') + '</button>';
+      return '<button type="button" class="pr-member' + (on ? ' on' : full ? ' full' : '') + '" ' + attrs('team:' + id, on) + '><span class="pr-face" data-char="' + id + '">' + (img ? '<img src="' + img + '" alt="">' : '') + '</span><b>' + TYPES[id].name + '</b></button>';
     }).join('');
-    body = '<h3>帶哪些隊員 <small>（最多 ' + cap + ' 位，也可以都不帶）</small></h3><div class="pr-members">' + team + '</div>' +
-      '<h3>史萊姆種類</h3><div class="pr-chips">' + PRACTICE.kinds.map(([id, n]) => toggle('kind:' + id, n, practice.kinds.includes(id))).join('') + '</div>' +
-      '<h3>一次幾隻</h3><div class="pr-chips">' + PRACTICE.counts.map(n => toggle('count:' + n, n ? n + ' 隻' : '不放（只打沙包）', practice.count === n)).join('') + '</div>' +
-      '<div class="pr-chips">' + toggle('refill', '打倒就馬上補上（關掉＝整波打完再來下一波）', practice.refill) + toggle('sandbag', '放沙包（顯示 DPS）', practice.sandbag) + '</div>' +
-      '<h3>規則</h3>' + rules +
-      '<p class="pr-tip">訓練中不花錢、不消耗物資和彈藥，大家都不會扣 HP；也沒有任何獎勵。要結束就走到門邊按 Space。</p>' +
-      '<div class="pr-actions"><button type="button" class="ws-btn pr-ghost" data-pr-cancel>取消</button><button type="button" class="ws-btn" data-pr="start">🎯 開始訓練</button></div>';
+    // 史萊姆圖片的顏色跟遊戲裡一樣（js/combat-feel.js 的 SLIME_VARIANTS）
+    const kinds = PRACTICE.kinds.map(([id, n]) => {
+      const on = practice.kinds.includes(id), hue = SLIME_VARIANTS[id].hue;
+      return '<button type="button" class="pr-kind' + (on ? ' on' : '') + '" ' + attrs('kind:' + id, on) + '><img src="images/monster/Monster_Slime.png" alt=""' + (hue ? ' style="filter:hue-rotate(' + hue + 'deg) saturate(1.35)"' : '') + '><b>' + n + '</b></button>';
+    }).join('');
+    body = '<section class="pr-col"><h3>隊員 <small>已選 ' + practice.team.length + '／' + cap + '，不帶也可以</small></h3><div class="pr-members">' + team + '</div></section>' +
+      '<section class="pr-col"><h3>史萊姆數量</h3>' + segment(PRACTICE.counts.map(n => ['count:' + n, n ? n + ' 隻' : '不放', practice.count === n])) +
+      '<div class="pr-slime' + (practice.count ? '' : ' off') + '"' + (practice.count ? '' : ' inert') + '><h3>史萊姆種類 <small>可以選好幾種</small></h3><div class="pr-kinds">' + kinds + '</div>' +
+      '<h3>打倒之後</h3>' + segment([['refill:1', '馬上補一隻', practice.refill], ['refill:0', '全部打完再來一波', !practice.refill]]) + '</div>' +
+      '<h3>場地</h3><div class="pr-switches">' + onOff('sandbag', '沙包', practice.sandbag, '打不壞，頭上顯示每秒傷害（DPS）') + rules + '</div></section>';
+    foot = '<p>不扣 HP、不花錢、不消耗物資，也沒有獎勵<br>要結束就走到門邊按 Space</p><button type="button" class="ws-btn pr-ghost" data-pr-cancel>取消</button><button type="button" class="ws-btn" data-pr="start">開始訓練</button>';
   }
-  practiceEl.innerHTML = '<section class="workshop-card practice-card" role="dialog" aria-modal="true" aria-label="訓練室">' +
-    '<header class="workshop-head"><div class="workshop-title"><small>B-2 訓練室・塔納</small><h2>' + (practiceMenu ? '訓練選單' : '練習模式') + '</h2>' +
-    '<p>' + (practiceMenu ? '調整規則，或結束訓練' : '在黃線區域裡測試武器、裝備和隊員的能力') + '</p></div>' +
-    '<button type="button" class="workshop-close" aria-label="關閉（Esc）">×</button></header><div class="workshop-body practice-body">' + body + '</div></section>';
+  // 每按一下都會重畫：記住捲到哪裡、鍵盤選到哪顆，畫完放回去
+  const scroll = practiceEl.querySelector('.practice-body')?.scrollTop || 0, focus = practiceEl.contains(document.activeElement) && document.activeElement.dataset.pr;
+  practiceEl.innerHTML = '<section class="workshop-card practice-card' + (practiceMenu ? ' menu' : '') + '" role="dialog" aria-modal="true" aria-label="訓練室">' +
+    '<header class="workshop-head"><div class="workshop-title"><h2>' + (practiceMenu ? '訓練選單' : '練習模式') + '</h2>' +
+    (practiceMenu ? '<p>訓練進行中，可以調整規則</p>' : '') + '</div>' +
+    '<button type="button" class="workshop-close" aria-label="關閉（Esc）">×</button></header><div class="workshop-body practice-body">' + body + '</div><footer class="pr-foot">' + foot + '</footer></section>';
+  practiceEl.querySelector('.practice-body').scrollTop = scroll;
+  if (focus) practiceEl.querySelector('[data-pr="' + focus + '"]')?.focus({ preventScroll: true });
 }
 function openPracticePanel(menu = false) {
   ensurePracticeEl(); practiceMenu = menu; practicePanelOpen = true;

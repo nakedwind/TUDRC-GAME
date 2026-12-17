@@ -71,7 +71,7 @@ const FIRST_HINTS = {
   vending: { label: '販賣機', spots: () => typeof VENDING !== 'undefined' ? shopHintSpots(VENDING, id => vendingColorOf(id) !== 'purple').map(s => Object.assign(s, { label: vendingLabelOf(s.stamp.id) })) : [] },   // 紫色＝後室販賣機，不飄；每台各自的名字（2F應變中心：零食販賣機、飲料販賣機，js/shop.js 的 vendingLabelOf）
   drinkshop: { label: '飲料店', spots: () => typeof DRINK_SHOP !== 'undefined' ? shopHintSpots(DRINK_SHOP) : [] },
   shop: { label: '商店', spots: () => typeof SHOP_COUNTER !== 'undefined' ? shopHintSpots(SHOP_COUNTER) : [] },   // HOME Mart 結帳櫃台
-  meal: { label: '拿餐盤吃飯', spots: () => typeof mealMapReady === 'function' && mealMapReady()   // 餐廳：從餐盤架開始
+  meal: { label: '拿餐盤吃飯', spots: () => typeof mealMapReady === 'function' && mealMapReady() && !(G.player && G.player.tray)   // 餐廳：從餐盤架開始；手上已經拿著餐盤就不飄（不然會蓋到打飯台的菜卡片）
     ? MAP.stamps.filter(s => MEAL.trayTiles.includes(s.id) && mapTileById(s.id)).map(s => { const r = mealStampRect(s);
       return rectHintSpot({ x: r.x, top: r.top, x0: r.x0, x1: r.x0 + r.w, y0: r.y0, y1: r.bottom, stamp: s }); }) : [] },
   partyFridge: { label: '食材', merge: 90, spots: () => party.stage === 'play'   // 慶功宴進行中：冰箱上面飄「食材」，每場都飄（js/party.js）；並排的兩台合成一個
