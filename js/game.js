@@ -47,8 +47,8 @@ const CHARACTER_SPRITE_FILES = {
 };
 // 持槍攻擊圖（四個方向各一張靜態圖）；只有這些角色有，避免對其他角色發出 404。
 const GUN_FILES = { gunFront: '0000_Front_withgun.png', gunBack: '0009_back_withgun.png', gunLeft: '0003_Leftside_withgun.png', gunRight: '0006_right-side_withgun.png' };
-// 拿狙擊槍時的持槍圖（只有左右兩張；正面、背面照樣用上面的手槍持槍圖）。只有溫特（winter_B）有
-const SNIPER_GUN_FILES = { winter_B: { gunLeft: '0003_Leftside_Sniper.png', gunRight: '0006_right-side_Sniper.png' } };
+// 拿狙擊槍時的持槍圖（只有左右兩張；正面、背面照樣用上面的手槍持槍圖）。溫特的 winter_B、winter_M 有（winter_M 2026-12-17 補）
+const SNIPER_GUN_FILES = { winter_B: { gunLeft: '0003_Leftside_Sniper.png', gunRight: '0006_right-side_Sniper.png' }, winter_M: { gunLeft: '0003_Leftside_Sniper.png', gunRight: '0006_right-side_Sniper.png' } };
 const GUN_FOLDERS = new Set(['theonie_B', 'amber_B', 'eldrin_B', 'chris_B', 'winter_B', 'winter_M', 'eldrin_M']);
 // 近戰揮擊圖（四個方向各兩張：[舉手, 揮下]）；只有列在這裡的角色有，檔名各角色略有不同
 const SWING_FILES = {
