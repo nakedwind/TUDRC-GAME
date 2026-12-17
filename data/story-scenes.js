@@ -520,14 +520,7 @@ const STORY_SCENES = {
       },
       { "speaker": "溫特", "text": "……這是怎麼回事？", "move": { "winter": [31.9, 77.75] }, "face": { "winter": "amber" }, "wait": 0.6 },
       { "speaker": "溫特", "text": "無線電裡說雷德受傷了。\n我沒想到……是被自己人劈成這樣。", "portraitDark": 0.2, "wait": 0.3 },
-      {
-        "speaker": "安柏",
-        "text": "對、對不起……！都是我的錯……\n是我的雷擊……",
-        "face": { "amber": "winter" },
-        "tremble": { "amber": true },
-        "sweat": true,
-        "wait": 0.3
-      },
+      { "speaker": "安柏", "text": "對、對不起……！都是我的錯……\n是我的雷擊……", "face": { "amber": "winter" }, "tremble": { "amber": true }, "sweat": true, "wait": 0.3 },
       { "speaker": "希奧妮", "text": "……", "face": { "theonie": "front" }, "wait": 0.3 },
       {
         "speaker": "溫特",
@@ -2645,7 +2638,6 @@ const STORY_SCENES = {
     "bgmVolume": 0.3,
     "vignette": 0.5,
     "opening": { "black": 0.5, "fade": 1.5 },
-    "next": "eldrin_memory05_1",
     "darkness": true,
     "darkAmount": 0.75,
     "lights": [
@@ -3001,7 +2993,7 @@ const STORY_SCENES = {
         "bgmVol": 0.22
       },
       { "speaker": "", "text": "自從阿瓦倫開始單獨出任務以來，已經過一個月了。", "wait": 0.6 },
-      { "speaker": "阿瓦倫", "text": "……Y 區第東三門，異質體45隻全數清除完畢。\n", "wait": 0.3 },
+      { "speaker": "阿瓦倫", "text": "……Y 區東三門，異質體45隻全數清除完畢。\n", "wait": 0.3 },
       { "speaker": "溫特", "text": "比預期的快了一倍。", "wait": 0.6 },
       { "speaker": "溫特", "text": "做得不錯。", "wait": 0.3 },
       { "speaker": "阿瓦倫", "text": "……嗯。", "wait": 0.6 },
@@ -4356,16 +4348,7 @@ const STORY_SCENES = {
       { "speaker": "溫特", "text": "管你是誰！哨兵通通都去死！", "wait": 0.4, "shake": 5 },
       { "speaker": "", "text": "", "wait": 0.1, "auto": 0.5, "sfx": "storyHit", "shake": 8, "bloodSplat": 1, "redFlash": true, "sfxVolume": 2 },
       { "speaker": "雷德", "text": "唔！", "wait": 0.6, "look": { "red": "blood" } },
-      {
-        "speaker": "雷德",
-        "text": "──那你打我吧！想打多久都可以！",
-        "wait": 0.8,
-        "sfx": "storyHit",
-        "shake": 6,
-        "bloodSplat": 1,
-        "redFlash": true,
-        "sfxVolume": 1.6
-      },
+      { "speaker": "雷德", "text": "──那你打我吧！想打多久都可以！", "wait": 0.8, "sfx": "storyHit", "shake": 6, "bloodSplat": 1, "redFlash": true, "sfxVolume": 1.6 },
       {
         "speaker": "雷德",
         "text": "呃！好痛！啊！\n可以打小力一點嗎？",
@@ -4464,7 +4447,16 @@ const STORY_SCENES = {
     "portraits": { "溫特": "winter_A", "雷德": "red_A" },
     "actors": [
       { "id": "winter", "sprite": "winter_A", "name": "溫特", "at": [37.2, 34.2], "dir": "left", "speed": 55 },
-      { "id": "red", "sprite": "red_A", "name": "雷德", "at": [35.4, 36.4], "dir": "right", "speed": 60, "hidden": true, "equip": { "head": "acc-mvmpnysg" } }
+      {
+        "id": "red",
+        "sprite": "red_A",
+        "name": "雷德",
+        "at": [35.4, 36.4],
+        "dir": "right",
+        "speed": 60,
+        "hidden": true,
+        "equip": { "head": "acc-mvmpnysg" }
+      }
     ],
     "beats": [
       {
