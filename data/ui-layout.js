@@ -373,6 +373,77 @@ const UI_LAYOUT = {
       "name": "區塊「狙擊槍 Lv1 應變中心…」",
       "scene": "base",
       "h": 170
+    },
+    "#difficultySetting em.difficulty-current": {
+      "name": "文字「目前難度」",
+      "scene": "base",
+      "y": 64.77
+    },
+    "#difficultySetting > button.difficulty-option.difficulty-baby > small": {
+      "name": "文字「給身份認同為寶寶的你。」",
+      "scene": "base",
+      "y": 19
+    },
+    "#difficultySetting > button.difficulty-option.difficulty-easy > small": {
+      "name": "文字「怪物比較少、比較弱。」",
+      "scene": "base",
+      "y": 19
+    },
+    "#difficultySetting > button.difficulty-option.difficulty-normal > small": {
+      "name": "文字「原本設計的難度」",
+      "scene": "base",
+      "y": 19
+    },
+    "#difficultySetting > button.difficulty-option.difficulty-hard > small": {
+      "name": "文字「怪物更多、更硬、更痛，但…」",
+      "scene": "base",
+      "y": 19
+    },
+    "#difficultySetting > button.difficulty-option.difficulty-hard > strong": {
+      "name": "文字「困難」",
+      "scene": "base",
+      "y": 19
+    },
+    "#difficultySetting > button.difficulty-option.difficulty-normal > strong": {
+      "name": "文字「普通」",
+      "scene": "base",
+      "y": 19
+    },
+    "#difficultySetting > button.difficulty-option.difficulty-normal > img.difficulty-icon": {
+      "name": "圖片「normal.png」",
+      "scene": "base",
+      "y": 19
+    },
+    "#difficultySetting > button.difficulty-option.difficulty-hard > img.difficulty-icon": {
+      "name": "圖片「hard.png」",
+      "scene": "base",
+      "y": 19
+    },
+    "#difficultySetting > button.difficulty-option.difficulty-easy > strong": {
+      "name": "文字「簡單」",
+      "scene": "base",
+      "y": 19
+    },
+    "#difficultySetting > button.difficulty-option.difficulty-easy > img.difficulty-icon": {
+      "name": "圖片「easy.png」",
+      "scene": "base",
+      "y": 19
+    },
+    "#difficultySetting > button.difficulty-option.difficulty-baby > img.difficulty-icon": {
+      "name": "圖片「baby.png」",
+      "scene": "base",
+      "y": 19
+    },
+    "#difficultySetting > button.difficulty-option.difficulty-baby > strong": {
+      "name": "文字「寶寶」",
+      "scene": "base",
+      "y": 19
+    },
+    "#difficultySetting button.difficulty-option.difficulty-baby": {
+      "name": "按鈕「寶寶 給身份認同為寶寶的…」",
+      "scene": "base",
+      "w": 170,
+      "h": 170
     }
   },
   "texts": {
