@@ -105,7 +105,7 @@ const SIDE_QUESTS = [
     "id": "prove-it", "name": "實戰評估：雷德", "from": "應變中心", "after": "k56",
     "brief": ["{call}應變中心要做雷德的實戰紀錄評估，請帶他出擊並打贏一場。"],
     "done": ["{call}雷德的成績評估出來了，中心認為雷德做為小隊長非常盡責！「{name}」的獎勵撥下來了。"],
-    "goal": { "type": "winWith", "member": "red", "count": 1, "text": "帶希奧妮出擊並獲勝" },
+    "goal": { "type": "winWith", "member": "red", "count": 1, "text": "帶雷德出擊並獲勝" },
     "reward": { "money": 0, "crystals": 300, "items": { "tea-collection": 1 } }
   },
   {
