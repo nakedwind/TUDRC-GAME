@@ -1445,7 +1445,13 @@ function mkChaseStep(e, dt) {
   const mk = e.mk, F = MILKFISH_KING_FX;
   const tg = mkChaseTarget(e);
   mk.chaseT = tg;
-  const goal = tg || (mkDist(e, mk.home) > CELL * 2.5 ? mk.home : null);   // 沒人追：回原位（水池旁）
+  // 沒人追：回原位（水池旁）。
+  // 有活動區（roam: 'area'）時，人還在原位那一區（例如沒跳到軌道另一邊）就不用回去，直接在區裡閒晃。
+  // 以前不管在不在區裡，只要離原位超過 2.5 格就拉回原位；閒晃一走出 2.5 格又被拉回來，
+  // 兩件事每一幀來回切換，牠就在水池邊抖來抖去、看起來卡住不動。
+  const A = !tg && mkArea(e), [ec, er] = cellAt(e.x, e.y);
+  const homeZone = A ? A.set.has(ec + ',' + er) : mkDist(e, mk.home) <= CELL * 2.5;
+  const goal = tg || (homeZone || mkSkipped(e, mk.home) ? null : mk.home);   // 走不回原位（被擋住，見下面）：先別回去，照舊閒晃
   if (!goal) return false;
   let plan = mk.plan && mk.plan.goal === goal && mk.plan.at > mkClock() - F.chaseReplan ? mk.plan.v : undefined;
   if (plan === undefined) { plan = mkJumpPlan(e, goal); mk.plan = { goal, at: mkClock(), v: plan }; }
@@ -1455,7 +1461,7 @@ function mkChaseStep(e, dt) {
     const [gc, gr] = cellAt(goal.x, goal.y), nav = enemyNavigate(e, gc, gr, dt, (tg ? 'mk-chase:' : 'mk-home:') + gc + ',' + gr, true);
     if (nav.blocker) { mkBlocked(e, nav.blocker, dt); if (mk.stuck) mk.stuck.time = 0; return true; }   // 路被石頭、建築擋住：吃掉或打掉，這段時間不算卡住
     if (nav.reached) moveEnemyToward(e, goal, dt);
-    if (tg && mkStuck(e, tg, dt)) return false;   // 走半天沒更靠近：先放棄這個人
+    if (mkStuck(e, goal, dt)) return false;   // 走半天沒更靠近：先放棄這個人（回原位也一樣：走不回去就先在附近閒晃，stuckSkip 秒後再試）
     return true;
   }
   const f = plan.from;   // 要跳：先走到起跳點（月台邊緣）
@@ -1469,9 +1475,20 @@ function mkChaseStep(e, dt) {
     mk.trainWait = 0;
     mkStartJump(e, tg, plan); return true;
   }
+  // 走向起跳點：每 0.5 秒會重想一次跳法（plan.from 每次都是新的），所以用「同一格起跳點」記著有沒有越走越近
+  if (!mk.fromPt || mk.fromPt.c !== f.c || mk.fromPt.r !== f.r) mk.fromPt = { c: f.c, r: f.r, x: f.x, y: f.y };
   const nav = enemyNavigate(e, f.c, f.r, dt, 'mk-jumpfrom:' + f.c + ',' + f.r, true);
-  if (nav.blocker) mkBlocked(e, nav.blocker, dt);
-  else if (nav.reached) moveEnemyToward(e, f, dt);
+  if (nav.blocker) { mkBlocked(e, nav.blocker, dt); if (mk.stuck) mk.stuck.time = 0; return true; }   // 路被擋住：吃掉或打掉，這段時間不算卡住
+  if (nav.reached) moveEnemyToward(e, f, dt);
+  if (mkStuck(e, mk.fromPt, dt)) {   // 起跳點（例如水池邊、月台邊）身體擠不過去：以前會一直站在那裡不動
+    if (Math.hypot(f.x - e.x, f.y - e.y) <= CELL * 1.5 && !mkTrainBlocksFrom(e, e, plan.land) && Math.hypot(plan.land.x - e.x, plan.land.y - e.y) <= mkCfg(e).jumpRange * CELL) {
+      mkStartJump(e, tg, { from: { x: e.x, y: e.y }, land: plan.land }); return true;   // 已經很近了：就從這裡跳
+    }
+    if (tg) (mk.skip = mk.skip || new Map()).set(tg, mkClock() + F.stuckSkip);   // 太遠：先不追這個人，去做別的事
+    else (mk.skip = mk.skip || new Map()).set(mk.home, mkClock() + F.stuckSkip);
+    mk.plan = null;
+    return false;
+  }
   return true;
 }
 function mkStartJump(e, tg, plan) {
