@@ -19,7 +19,7 @@ const POSTERS = {
   tile_restaurant_storage_cabinet: { title: '冰箱', text: '裡面有很多食材，不可以偷吃。' },
   tile_restaurant_party_dish_fried_chicken: { title: '鹽酥雞', text: '即使受重傷也忍不住想吃的香噴噴鹽酥雞。', maps: ['map_mvnjr2ze'] },
   tile_counseling_load_monitor: { title: '負荷監視器', text: '被動過手腳的監測器。', maps: ['map_mvnjr2ze'] },
-  tile_mxj41cxx: { title: '紅色藥瓶', text: '看起來不尋常的藥水。\n', maps: ['map_mvnjr2ze'] },
+  tile_mxj41cxx: { title: '紫色藥瓶', text: '看起來不尋常的藥水。\n', maps: ['map_mvnjr2ze'] },
   tile_mxj4a4ys: { title: '遺忘法陣', text: '神秘的魔法陣。\n' },
   tile_eoc_mug: { title: '馬克杯', text: '太甜的熱可可。', maps: ['map_mvnjr2ze'] },
   tile_eoc_book_stack: { title: '書堆', text: '看來某個人的課業十分繁重。\n', maps: ['map_mvnjr2ze'] },
