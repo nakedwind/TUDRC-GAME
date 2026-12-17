@@ -550,7 +550,8 @@ function renderMissionBoard() {
   const canGo = !!sel.map && st !== 'locked' && !metroLocked(sel);   // metroOnly：開放了也只能搭捷運去
   // 有暫停中的戰場：出擊＝接續，另外可以重新部署（js/combat-progress.js）。
   // 只能搭捷運去的區域（B56、G11、O666）也看得到暫停的戰場、也能重新部署；只是部署完不會直接出發，還是要搭捷運過去。
-  const paused = !!sel.map && st !== 'locked' && !!readCombatProgress()[sel.map];
+  const kept = sel.map && st !== 'locked' ? readCombatProgress()[sel.map] : null, paused = !!kept;
+  const keptControl = !!(kept && kept.control);   // 存起來的是已經徹底控制的戰場：說明不寫「暫停中」（按鈕還是「接續作戰」）
   const side = boardTab === 'side' && typeof renderSideBoard === 'function';
   const ready = typeof readyCount === 'function' ? readyCount() : 0;
   const tabs = '<nav class="board-tabs" role="tablist">' +
@@ -567,7 +568,7 @@ function renderMissionBoard() {
           missionShotHtml(sel, '<em class="mission-status ' + st + '">' + (sel.boss ? '⚠ BOSS 反應・' : '') + missionStatusText(sel, st) + '</em><h3>' + missionName(sel) + '</h3>') +   // 地圖截圖，上面疊狀態標籤和地名
           '<div class="mission-detail-main">' +
             '<p>' + (st === 'locked' ? (sel.metroOnly ? '要' + metroRideHint() + '才到得了這裡。' : '先控制前面的區域，才能前往這裡。') : sel.desc) + '</p>' +
-            (metroLocked(sel) && st !== 'locked' ? '<p class="mission-paused">🚇 這一區只能' + metroRideHint() + '，作戰桌不能直接出擊。</p>' : '') + (paused ? '<p class="mission-paused">⏸ 戰場暫停中：門、核心、建築都跟離開時一樣。</p>' : '') + '</div>' +
+            (metroLocked(sel) && st !== 'locked' ? '<p class="mission-paused">🚇 這一區只能' + metroRideHint() + '，作戰桌不能直接出擊。</p>' : '') + (paused ? '<p class="mission-paused">' + (keptControl ? '✅ 已控制：戰場保持你離開時的樣子。' : '⏸ 戰場暫停中：門、核心、建築都跟離開時一樣。') + '</p>' : '') + '</div>' +
           '<div class="mission-team-row"><span>' + (split ? SQUADS[squad].name + (lead !== 'winter' ? '・隊長 ' + teamProfile(lead).name : '') + '<br>' : '') + '出勤人員 ' + team.length + ' 位</span><button type="button" class="mission-team">🧑‍🤝‍🧑 出勤配置</button>' +   // 按鈕放在人數旁邊，省下的高度給地圖截圖
             '<div class="mission-faces">' + (teamFaces || '<small>尚未編入</small>') + '</div></div>' +
           '<div class="mission-actions">' + (paused ? '<button type="button" class="mission-redeploy">↺ 重新部署</button>' : '') +

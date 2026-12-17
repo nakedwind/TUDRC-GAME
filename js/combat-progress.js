@@ -53,7 +53,8 @@ const COMBAT_SKIP_CACHES = ['flickerLightsMap', 'secretOwner'];
 function suspendCombatProgress() {
   const all = readCombatProgress(), state = { ...G, effects: [] };
   COMBAT_SKIP_CACHES.forEach(k => delete state[k]);
-  all[MAP.id] = { v: COMBAT_SAVE_VERSION, signature: combatMapSignature(), graph: combatGraphEncode({
+  all[MAP.id] = { v: COMBAT_SAVE_VERSION, signature: combatMapSignature(), control: !!G.fullControl,   // control＝存的時候已經徹底控制（作戰桌的說明改成「已控制」，js/missions.js）
+    graph: combatGraphEncode({
     state, walls: mapWalls, doors: mapDoors, doorWalls: doorAddedWalls,
     offsets: mapSolidOffsets, activeSupply: sortie.active, power: [...mapPowerOn], elevator: openElevatorStamp,
     dynamos: typeof dynamoSnapshot === 'function' ? dynamoSnapshot() : null,   // 開著的發電機（js/storage-lockers.js）
