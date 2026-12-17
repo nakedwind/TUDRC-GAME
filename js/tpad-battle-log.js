@@ -119,6 +119,7 @@ function battleLogAdd(who, cause) {
     const list = battleLogRead();
     list.unshift({ at: Date.now(), who: String(who || ''), cause: String(cause || '原因不明'), map: (typeof MAP !== 'undefined' && MAP && MAP.name) || '' });
     localStorage.setItem(BATTLE_LOG_KEY, JSON.stringify(list.slice(0, BATTLE_LOG_MAX)));
+    if (who === 'winter') reachNote('*', 'winterDown');   // 溫特倒下：回基地後隊員可能傳訊息關心（js/favor-reach.js）
   } catch (_) {}
 }
 const blName = id => (typeof CHARACTERS !== 'undefined' && CHARACTERS[id] && CHARACTERS[id].name) || (typeof TYPES !== 'undefined' && TYPES[id] && TYPES[id].name) || '隊員';

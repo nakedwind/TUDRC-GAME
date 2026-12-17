@@ -32,6 +32,9 @@
   .try { margin-top:12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; color:#aebccc } .try input { width:80px; text-align:right } #tryResult { color:#ffb3d6; font-weight:700 }
   .fields { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px 14px }
   .fields label { display:flex; flex-direction:column; gap:4px; color:#aebccc; font-size:13px } .fields input { width:100% }
+  /* 隊員主動找溫特：勾選名單（佔滿一整排） */
+  .who-pick { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; color:#aebccc; font-size:13px }
+  .who-pick > span { width:100%; } .fields .who-pick label { flex-direction:row; align-items:center; gap:4px; color:#dfe8f2 } .fields .who-pick input { width:auto }
   #status { min-height:22px; color:#84ddbd; margin:10px 0 0 }
   #prefList { display:flex; flex-direction:column; gap:6px }
   .pref-card { border:1px solid #33465b; border-radius:10px; background:#17202a } .pref-card.open { border-color:#64b6bd }
@@ -88,6 +91,10 @@
   <section class="panel"><h2>⚔️ 戰鬥互動加好感</h2>
     <small class="note">在戰場上照顧隊員也會加好感度：用異質急救包救回倒下的隊員、溫特疏導讓暴走的隊員恢復；區域控制（打破核心）、徹底控制（異質體清光）跳結算畫面時，這次出勤的每位隊員都加（一次清光就兩項一起加，只算任務地圖）。到好感度上限就不再加；救人、疏導加到時遊戲右上角跳「○○ 對你的好感度 +N」，結算加的寫在結算畫面上。0＝這一項不加。玩家操作艾德林帶隊時不算（好感度是跟溫特的）。</small>
     <div class="fields" id="battleRows"></div>
+  </section>
+  <section class="panel"><h2>📱 隊員主動找溫特</h2>
+    <small class="note">下面勾選誰會這樣做。<b>T-Pad「訊息」私聊</b>：出勤回到基地時，勾選的人可能傳訊息來：剛發生的事（救了他、幫他疏導、溫特倒下、送過禮、一起出勤）優先，沒事時傳日常訊息，好感度越高越常傳。<b>跑來打招呼</b>：在基地時，勾選的人好感度夠高時偶爾會自己跑到溫特旁邊打招呼，這時找他說話就收到一樣小禮物。訊息和打招呼的台詞在「對話編輯器」的「📱 訊息招呼」；Y102小組群組聊天在「📱 群組聊天編輯器」。</small>
+    <div class="fields" id="reachRows"></div>
   </section>
   <section class="panel"><h2>🍙 今日想吃委託</h2>
     <small class="note">每次從戰鬥回到基地，隨機幾個人說想吃某樣零食飲料。照著送：好感度乘上倍數，再給一樣獎勵：照下面的機率給禮物，其他時候給異質碎片（背包放不下禮物也改給碎片）。</small>

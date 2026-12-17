@@ -27,6 +27,7 @@
 <!-- 樣式（畫面外觀）放在獨立檔案 -->
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/tpad-map.css">   <!-- T-Pad「地圖」App（js/tpad-map.js） -->
+<link rel="stylesheet" href="css/tpad-messages.css">   <!-- T-Pad「訊息」App（js/tpad-messages.js） -->
 <link rel="stylesheet" href="css/ui-feedback.css">
 <link rel="stylesheet" href="css/level-up-fx.css">   <!-- 升級特效（js/level-up-fx.js） -->
 <link rel="stylesheet" href="css/party.css">   <!-- 慶功宴的畫面 -->
@@ -272,6 +273,7 @@
     <a href="牆地板編輯器.html">🧱 牆地板編輯器</a>
     <a href="服裝編輯器.html">👗 服裝編輯器</a>
     <a href="閒聊編輯器.html">🗨️ 閒聊編輯器</a>
+    <a href="群組聊天編輯器.html">📱 群組聊天編輯器</a>
     <a href="精靈圖切割器.html">✂️ 精靈圖切割器</a>
     <a href="音效編輯器.html">🔊 音效編輯器</a>
     <a href="開發工坊編輯器.html">🔧 開發工坊編輯器</a>
@@ -304,6 +306,7 @@
 
   <script src="data/characters.js"></script>  <!-- 集中管理所有角色 -->
   <script src="data/gifts.js"></script>   <!-- 送禮：角色喜好、台詞、好感度等級 -->
+  <script src="data/tpad-group.js"></script>   <!-- T-Pad 訊息：Y102小組群組聊天的內容 -->
   <script src="data/items.js"></script>   <!-- 背包物品分類與其他物品 -->
   <script src="data/supplies.js"></script>   <!-- 溫特可購買、使用的個人補給 -->
   <script src="data/chickens.js"></script>   <!-- 森林的雞、鳥巢、雞蛋：數值設定 -->
@@ -486,6 +489,7 @@
   <script src="js/cooking.js"></script>   <!-- 烹飪：廚房工作台的爐灶把生食煮熟 -->
   <script src="js/meal.js"></script>   <!-- 餐廳吃飯：拿餐盤、打飯、坐下吃、回收（NPC 也會） -->
   <script src="js/meal-invite.js"></script>   <!-- 邀請隊員一起去餐廳吃飯：跟著溫特、吃完走回原本的地方 -->
+  <script src="js/favor-reach.js"></script>   <!-- 隊員主動找溫特：T-Pad 訊息、在基地跑來打招呼給小禮物 -->
   <script src="js/base-follow.js"></script>   <!-- 雷德在基地裡跟著溫特換地圖（解開「特別訓練」的回憶後才進溫特辦公室，好感度 120 以上才進溫特寢室；不進別人寢室） -->
   <script src="js/ball-poses.js"></script>
   <script src="js/bed-zzz.js"></script> <!-- 躺床睡覺：頭上飄 ZZZ -->
@@ -582,6 +586,7 @@
   <script src="js/tpad-map.js"></script>   <!-- T-Pad 的「地圖」App：基地樓層示意圖、出入口、NPC 位置 -->
   <script src="js/tpad-memories.js"></script>   <!-- T-Pad 的「回憶」App：還沒解鎖的回憶、重看解鎖過的回憶 -->
   <script src="js/tpad-battle-log.js"></script>   <!-- T-Pad 的「作戰紀錄」App：溫特和隊友倒下的紀錄（必須在 tpad-missions.js 之後、tpad.js 之前） -->
+  <script src="js/tpad-messages.js"></script>   <!-- T-Pad 的「訊息」App：隊員傳來的訊息（資料在 js/favor-reach.js；必須在 tpad.js 之前） -->
   <script src="js/tpad.js"></script>   <!-- 📱 T-Pad：隊員、任務、成就、怪物圖鑑…（按 Tab）；出勤配置請到作戰桌 -->
   <script src="js/base-minimap.js"></script>   <!-- 基地右下角小地圖：目前樓層＋溫特位置；按鈕打開 T-Pad 地圖、收起（必須在 tpad-map.js、tpad.js 之後） -->
   <script>document.write('<script src="data/squad-layout.js?t=' + Date.now() + '"><\/script>');</script>   <!-- Y102隊員頁的版面（Y102隊員裝備／技能編輯器匯出） -->

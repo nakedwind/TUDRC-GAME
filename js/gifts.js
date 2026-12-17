@@ -183,6 +183,7 @@ function giveGift(itemId) {
   const got = addFavor(id, gain);   // 實際加了幾點（到上限就不再增加）
   (giftKnown[id] = giftKnown[id] || {})[itemId] = reaction;
   giftStartCooldown(id);   // 開始冷卻
+  if (reaction === 'love' || reaction === 'like') reachNote(id, 'gift', item.name);   // 下次出勤回來，他可能傳訊息說禮物的事（js/favor-reach.js）
   if (typeof addStat === 'function') { addStat('gifts'); addStat('giftsTo:' + id); if (id === 'ball') addStat('ballInteracts'); }   // 成就：送禮次數（全部、送給這個人）；送球球也算跟球球互動
   const after = favorInfo(id), profile = dialogueProfile(actor) || { name: '' };
   closeGiftPicker(true);
@@ -291,6 +292,8 @@ function battleFavor(ids, kinds, opts = {}) {
   if (n <= 0 || (typeof playerMate === 'function' && playerMate())) return null;   // 玩家操作的是隊員（艾德林帶隊）：好感度是跟溫特的，不算
   const list = [...new Set([].concat(ids))].filter(id => id && id !== 'winter' && TYPES[id]);
   if (!list.length) return null;
+  if ([].concat(kinds).includes('revive')) reachNote(list, 'saved');   // 回基地後他可能傳訊息道謝（js/favor-reach.js）
+  if ([].concat(kinds).includes('calm')) reachNote(list, 'soothed');
   const nameOf = id => (typeof CHARACTERS !== 'undefined' && CHARACTERS[id] && CHARACTERS[id].name) || TYPES[id].name || id;
   const ups = [], gained = [];   // gained＝真的有加到的人（好感度已經滿的不列）
   for (const id of list) {
