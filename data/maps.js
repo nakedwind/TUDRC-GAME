@@ -79052,6 +79052,7 @@ const BATTLE_MAPS = [
       "10,59",
       "11,59",
       "12,59",
+      "14,59",
       "6,60",
       "7,60",
       "8,60",
@@ -79410,6 +79411,9 @@ const BATTLE_MAPS = [
       "15,79",
       "16,79",
       "17,79",
+      "62,79",
+      "63,79",
+      "64,79",
       "66,79",
       "67,79",
       "68,79",
@@ -79423,6 +79427,17 @@ const BATTLE_MAPS = [
       "76,79",
       "77,79",
       "78,79",
+      "6,80",
+      "7,80",
+      "8,80",
+      "9,80",
+      "10,80",
+      "11,80",
+      "12,80",
+      "13,80",
+      "14,80",
+      "15,80",
+      "16,80",
       "66,80",
       "67,80",
       "68,80",
@@ -79612,7 +79627,24 @@ const BATTLE_MAPS = [
       "75,92",
       "76,92",
       "77,92",
-      "78,92"
+      "78,92",
+      "62,93",
+      "63,93",
+      "64,93",
+      "65,93",
+      "66,93",
+      "67,93",
+      "68,93",
+      "69,93",
+      "70,93",
+      "71,93",
+      "72,93",
+      "73,93",
+      "74,93",
+      "75,93",
+      "76,93",
+      "77,93",
+      "78,93"
     ],
     "ramps": [
       "41,52",
@@ -110324,7 +110356,7 @@ const BATTLE_MAPS = [
       },
       {
         "id": "gourd_monkey",
-        "weight": 50
+        "weight": 40
       },
       {
         "id": "human_face_butterfly",
@@ -124413,6 +124445,54 @@ const BATTLE_MAPS = [
       "32,4",
       "33,4",
       "34,4",
+      "37,4",
+      "38,4",
+      "39,4",
+      "40,4",
+      "41,4",
+      "42,4",
+      "43,4",
+      "44,4",
+      "45,4",
+      "46,4",
+      "47,4",
+      "48,4",
+      "49,4",
+      "50,4",
+      "51,4",
+      "54,4",
+      "55,4",
+      "56,4",
+      "57,4",
+      "58,4",
+      "59,4",
+      "29,7",
+      "30,7",
+      "31,7",
+      "32,7",
+      "33,7",
+      "34,7",
+      "37,7",
+      "38,7",
+      "39,7",
+      "40,7",
+      "41,7",
+      "42,7",
+      "43,7",
+      "44,7",
+      "45,7",
+      "46,7",
+      "47,7",
+      "48,7",
+      "49,7",
+      "50,7",
+      "51,7",
+      "54,7",
+      "55,7",
+      "56,7",
+      "57,7",
+      "58,7",
+      "59,7",
       "29,8",
       "30,8",
       "31,8",
@@ -124599,9 +124679,12 @@ const BATTLE_MAPS = [
       "49,17",
       "50,17",
       "51,17",
+      "72,17",
       "73,17",
       "74,17",
       "75,17",
+      "76,17",
+      "77,17",
       "37,18",
       "38,18",
       "39,18",
@@ -125276,12 +125359,27 @@ const BATTLE_MAPS = [
       "76,32",
       "77,32",
       "78,32",
+      "10,33",
+      "11,33",
+      "12,33",
+      "13,33",
+      "14,33",
+      "15,33",
+      "16,33",
+      "17,33",
       "19,33",
       "20,33",
       "21,33",
       "22,33",
       "23,33",
       "24,33",
+      "26,33",
+      "27,33",
+      "28,33",
+      "29,33",
+      "30,33",
+      "31,33",
+      "32,33",
       "33,33",
       "34,33",
       "35,33",
@@ -125318,6 +125416,14 @@ const BATTLE_MAPS = [
       "67,33",
       "68,33",
       "69,33",
+      "71,33",
+      "72,33",
+      "73,33",
+      "74,33",
+      "75,33",
+      "76,33",
+      "77,33",
+      "78,33",
       "19,34",
       "20,34",
       "21,34",
@@ -125343,6 +125449,15 @@ const BATTLE_MAPS = [
       "51,34",
       "52,34",
       "53,34",
+      "54,34",
+      "55,34",
+      "56,34",
+      "57,34",
+      "58,34",
+      "59,34",
+      "60,34",
+      "61,34",
+      "62,34",
       "64,34",
       "65,34",
       "66,34",
@@ -125931,6 +126046,16 @@ const BATTLE_MAPS = [
       "22,61",
       "23,61",
       "24,61",
+      "25,61",
+      "26,61",
+      "27,61",
+      "28,61",
+      "29,61",
+      "30,61",
+      "31,61",
+      "32,61",
+      "33,61",
+      "34,61",
       "35,61",
       "36,61",
       "37,61",
@@ -125949,6 +126074,16 @@ const BATTLE_MAPS = [
       "50,61",
       "51,61",
       "52,61",
+      "53,61",
+      "54,61",
+      "55,61",
+      "56,61",
+      "57,61",
+      "58,61",
+      "59,61",
+      "60,61",
+      "61,61",
+      "62,61",
       "64,61",
       "65,61",
       "66,61",
@@ -147152,7 +147287,7 @@ const BATTLE_MAPS = [
         "id": "tile_mrt_ticket_gate",
         "c": 45,
         "r": 56,
-        "layer": "top"
+        "layer": "object"
       },
       {
         "id": "tile_mrt_planter",
@@ -148331,97 +148466,113 @@ const BATTLE_MAPS = [
         "id": "tile_bg_backroom_door_wood",
         "c": 31,
         "r": 80,
-        "layer": "object2"
+        "layer": "object2",
+        "doorMode": "picture"
       },
       {
         "id": "tile_bg_backroom_door_wood",
         "c": 36,
         "r": 80,
-        "layer": "object2"
+        "layer": "object2",
+        "doorMode": "picture"
       },
       {
         "id": "tile_bg_backroom_door_wood",
         "c": 26,
         "r": 80,
-        "layer": "object2"
+        "layer": "object2",
+        "doorMode": "picture"
       },
       {
         "id": "tile_bg_backroom_door_wood",
         "c": 24,
         "r": 68,
-        "layer": "object2"
+        "layer": "object2",
+        "doorMode": "picture"
       },
       {
         "id": "tile_bg_backroom_door_wood",
         "c": 29,
         "r": 68,
-        "layer": "object2"
+        "layer": "object2",
+        "doorMode": "picture"
       },
       {
         "id": "tile_bg_backroom_door_wood",
         "c": 34,
         "r": 68,
-        "layer": "object2"
+        "layer": "object2",
+        "doorMode": "picture"
       },
       {
         "id": "tile_bg_backroom_door_wood",
         "c": 39,
         "r": 68,
-        "layer": "object2"
+        "layer": "object2",
+        "doorMode": "picture"
       },
       {
         "id": "tile_bg_backroom_door_wood",
         "c": 42,
         "r": 57,
-        "layer": "object2"
+        "layer": "object2",
+        "doorMode": "picture"
       },
       {
         "id": "tile_bg_backroom_door_wood",
         "c": 47,
         "r": 32,
-        "layer": "object2"
+        "layer": "object2",
+        "doorMode": "picture"
       },
       {
         "id": "tile_bg_backroom_door_wood",
         "c": 52,
         "r": 32,
-        "layer": "object2"
+        "layer": "object2",
+        "doorMode": "picture"
       },
       {
         "id": "tile_bg_backroom_door_wood",
         "c": 43,
         "r": 32,
-        "layer": "object2"
+        "layer": "object2",
+        "doorMode": "picture"
       },
       {
         "id": "tile_bg_backroom_door_wood",
         "c": 29,
         "r": 32,
-        "layer": "object2"
+        "layer": "object2",
+        "doorMode": "picture"
       },
       {
         "id": "tile_bg_backroom_door_wood",
         "c": 25,
         "r": 32,
-        "layer": "object2"
+        "layer": "object2",
+        "doorMode": "picture"
       },
       {
         "id": "tile_bg_backroom_door_wood",
         "c": 21,
         "r": 32,
-        "layer": "object2"
+        "layer": "object2",
+        "doorMode": "picture"
       },
       {
         "id": "tile_bg_backroom_door_wood",
         "c": 17,
         "r": 32,
-        "layer": "object2"
+        "layer": "object2",
+        "doorMode": "picture"
       },
       {
         "id": "tile_bg_backroom_door_wood",
         "c": 44,
         "r": 68,
-        "layer": "object2"
+        "layer": "object2",
+        "doorMode": "picture"
       },
       {
         "id": "tile_mrt_planter",
@@ -148435,7 +148586,8 @@ const BATTLE_MAPS = [
         "id": "tile_bg_backroom_door_wood",
         "c": 41,
         "r": 80,
-        "layer": "object2"
+        "layer": "object2",
+        "doorMode": "picture"
       },
       {
         "id": "tile_mrt_room_wallx3",
@@ -148616,7 +148768,8 @@ const BATTLE_MAPS = [
         "c": 35,
         "r": 24,
         "layer": "object2",
-        "oy": 30
+        "oy": 30,
+        "doorMode": "picture"
       },
       {
         "id": "tile_mrt_floor_tile_strip",
@@ -151021,7 +151174,6 @@ const BATTLE_MAPS = [
       "38,68",
       "38,69",
       "39,67",
-      "39,68",
       "39,69",
       "40,67",
       "40,68",
@@ -154704,7 +154856,22 @@ const BATTLE_MAPS = [
       "60,109",
       "61,109",
       "60,110",
-      "61,110"
+      "61,110",
+      "30,88",
+      "34,88",
+      "28,87",
+      "29,87",
+      "31,87",
+      "32,87",
+      "33,87",
+      "34,87",
+      "35,87",
+      "36,87",
+      "37,87",
+      "38,87",
+      "39,87",
+      "40,87",
+      "30,87"
     ],
     "breakable": [],
     "coreSpots": [
@@ -155275,7 +155442,7 @@ const BATTLE_MAPS = [
     "rows": 115,
     "underMap": {
       "map": "map_mwizzi7s",
-      "dark": 85
+      "dark": 90
     },
     "layerOrder": [
       {
@@ -175157,10 +175324,11 @@ const BATTLE_MAPS = [
       },
       {
         "id": "tile_interactive_storage_locker",
-        "c": 101,
+        "c": 100,
         "r": 80,
         "layer": "object9",
-        "oy": 10
+        "oy": 10,
+        "ox": 10
       },
       {
         "id": "tile_street_claw_machine",
@@ -175208,7 +175376,7 @@ const BATTLE_MAPS = [
       },
       {
         "id": "tile_poolcore_ammo_crate",
-        "c": 105,
+        "c": 103,
         "r": 72,
         "layer": "object9",
         "oy": 30,
@@ -175216,7 +175384,8 @@ const BATTLE_MAPS = [
           "kind": "bullet",
           "id": "shock",
           "qty": 1
-        }
+        },
+        "ox": 30
       },
       {
         "id": "tile_poolcore_ammo_crate",
@@ -177710,6 +177879,22 @@ const BATTLE_MAPS = [
         "layer": "object9",
         "ox": 10,
         "oy": 10
+      },
+      {
+        "id": "tile_street_drink_shop_small",
+        "c": 3,
+        "r": 27,
+        "layer": "object17",
+        "ox": 30,
+        "oy": 30
+      },
+      {
+        "id": "tile_mvnn2p1x",
+        "c": 105,
+        "r": 72,
+        "layer": "object17",
+        "oy": 30,
+        "ox": 20
       }
     ],
     "solid": [
@@ -195943,14 +196128,6 @@ const BATTLE_MAPS = [
       },
       {
         "id": "tile_street_claw_machine",
-        "c": 22,
-        "r": 70,
-        "layer": "object2",
-        "oy": 20,
-        "ox": -4
-      },
-      {
-        "id": "tile_street_claw_machine",
         "c": 25,
         "r": 70,
         "layer": "object2",
@@ -200817,6 +200994,50 @@ const BATTLE_MAPS = [
       "39,28",
       "40,28",
       "41,28"
+    ],
+    "track": [
+      "40,81",
+      "40,82",
+      "39,82",
+      "38,82",
+      "37,82",
+      "36,82",
+      "35,82",
+      "34,82",
+      "33,82",
+      "32,82",
+      "31,82",
+      "30,82",
+      "29,82",
+      "28,82",
+      "27,82",
+      "26,82",
+      "25,82",
+      "24,82",
+      "23,82",
+      "22,82",
+      "21,82",
+      "20,82",
+      "20,81",
+      "21,81",
+      "22,81",
+      "23,81",
+      "24,81",
+      "25,81",
+      "26,81",
+      "27,81",
+      "28,81",
+      "29,81",
+      "30,81",
+      "31,81",
+      "32,81",
+      "33,81",
+      "34,81",
+      "35,81",
+      "36,81",
+      "37,81",
+      "38,81",
+      "39,81"
     ]
   }
 ];

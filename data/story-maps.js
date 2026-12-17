@@ -27305,11 +27305,11 @@ const STORY_MAPS = [
       {
         "id": "tile_forest_bg_forest_light",
         "c": 27,
-        "r": 29,
+        "r": 30,
         "layer": "overlay",
         "ox": 10,
-        "oy": 30,
-        "fx": true
+        "fx": true,
+        "oy": -1.333333
       },
       {
         "id": "tile_forest_bg_forest_light",
@@ -32195,35 +32195,35 @@ const STORY_MAPS = [
         "id": "tile_forestblue_backroom_wall_04",
         "c": 40,
         "r": 56,
-        "layer": "object",
+        "layer": "top",
         "fx": true
       },
       {
         "id": "tile_forestblue_backroom_wall_04",
         "c": 41,
         "r": 56,
-        "layer": "object",
+        "layer": "top",
         "fx": true
       },
       {
         "id": "tile_forestblue_backroom_wall_04",
         "c": 42,
         "r": 56,
-        "layer": "object",
+        "layer": "top",
         "fx": true
       },
       {
         "id": "tile_forestblue_backroom_wall_04",
         "c": 43,
         "r": 56,
-        "layer": "object",
+        "layer": "top",
         "fx": true
       },
       {
         "id": "tile_forestblue_backroom_door",
         "c": 41,
         "r": 57,
-        "layer": "object2",
+        "layer": "top",
         "ox": 22
       },
       {
@@ -36032,7 +36032,17 @@ const STORY_MAPS = [
       "7,23",
       "5,20",
       "6,20",
-      "7,20"
+      "7,20",
+      "19,32",
+      "20,32",
+      "18,32",
+      "14,32",
+      "21,12",
+      "22,12",
+      "23,12",
+      "24,12",
+      "25,12",
+      "26,12"
     ],
     "breakable": [],
     "coreSpots": [],
