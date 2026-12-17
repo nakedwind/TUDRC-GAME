@@ -243,7 +243,8 @@ loseOverlay = function (...args) {
       b.setAttribute('aria-pressed', level.id === now ? 'true' : 'false');
       const icon = document.createElement('img'); icon.className = 'difficulty-icon'; icon.src = 'images/ui/difficulty/' + level.id + '.png'; icon.alt = ''; icon.setAttribute('aria-hidden', 'true');
       const name = document.createElement('strong'); name.textContent = level.name;
-      b.append(icon, name);
+      const desc = document.createElement('small'); desc.textContent = level.desc;   // 每段難度的簡短說明（跟開新遊戲選難度畫面同一份，怪物編輯器「📝 選難度畫面的文字」改）
+      b.append(icon, name, desc);
       if (level.id === currentDifficultyId()) { const tag = document.createElement('em'); tag.className = 'difficulty-current'; tag.textContent = '目前難度'; b.append(tag); }
       b.addEventListener('click', () => { newbieRetryPick = level.id === currentDifficultyId() ? null : level.id; sfx('blip'); draw(); });
       list.append(b);
