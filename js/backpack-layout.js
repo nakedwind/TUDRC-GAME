@@ -39,7 +39,7 @@ const BACKPACK_PARTS = {
   'text.title':   { group: '文字與按鈕', label: '標題「背包」', sel: '#backpackTitle', text: 'fixed' },
   'text.count':   { group: '文字與按鈕', label: '件數', sel: '#backpack .backpack-title p' },
   'text.equipTitle': { group: '文字與按鈕', label: '「部隊長裝備」標題', sel: '#equipPanel > h3', text: 'fixed' },
-  'text.slotLv':    { group: '裝備格', label: '部隊長裝備的等級（Lv，全部一起）', sel: '#equipPanel [data-equip-slot] > span > em' },
+  'text.slotLv':    { group: '裝備格', label: '部隊長裝備的等級（Lv，全部一起；裝備箱切到其他隊員時，隊員的等級也照這個）', sel: '#equipPanel [data-equip-slot] > span > em, #equipPanel [data-sq-slot] > span > em' },
   'text.cellName':  { group: '道具一覽的文字', label: '道具格名稱（全部一起）', sel: '#backpackGrid .bag-cell:not(.weapon, .mag-cell) .bag-cell-name' },
   'text.gunName':   { group: '道具一覽的文字', label: '手槍的名稱', sel: '#backpackGrid .bag-cell.weapon .bag-cell-name' },
   'text.cellCount': { group: '道具一覽的文字', label: '道具格數量（全部一起）', sel: '#backpackGrid .bag-cell:not(.gear, .mag-cell) > b' },
@@ -64,17 +64,18 @@ const BACKPACK_PARTS = {
   'text.useNote':  { group: '文字與按鈕', label: '「無法使用」「可以送禮」說明', sel: '#backpackDetail .bag-actions > .bag-note:not(:last-child):not(.drag-hint, .free-hint, .gear-hint, .scrap-hint, .gun-hint), #backpackDetail .bag-use-slot > .bag-note' },
   'text.dropNote': { group: '文字與按鈕', label: '「無法放在地上」說明', sel: '#backpackDetail .bag-actions > .bag-note:last-child:not(.drag-hint, .free-hint, .gear-hint, .scrap-hint, .gun-hint)' },   // 子彈、裝備的提示有自己的項目（下面）
   'text.hint':      { group: '文字與按鈕', label: '「可直接拖曳到下方快捷鍵」提示', sel: '#backpackDetail .bag-quick small', text: 'fixed' },
-  'btn.use':        { group: '文字與按鈕', label: '使用按鈕', sel: '#backpackDetail .bag-use:not([data-mag-load], [data-gear-equip])', text: 'use' },   // 子彈、裝備的按鈕有自己的項目（下面）
+  'btn.use':        { group: '文字與按鈕', label: '使用按鈕', sel: '#backpackDetail .bag-use:not([data-mag-load], [data-gear-equip], [data-sq-wear], [data-gun-use])', text: 'use' },
+  'btn.gunUse':     { group: '文字與按鈕', label: '槍「使用這把槍」按鈕（只動這一顆）', sel: '#backpackDetail [data-gun-use]' },   // 以前跟「使用」按鈕共用一份，分開後照原本的位置   // 子彈、裝備的按鈕有自己的項目（下面）
   'btn.magLoad':    { group: '文字與按鈕', label: '子彈「裝進彈匣」按鈕', sel: '#backpackDetail [data-mag-load]', text: 'fixed' },
   'btn.magUnload':  { group: '文字與按鈕', label: '子彈「從彈匣拿下」按鈕', sel: '#backpackDetail [data-mag-unload]', text: 'fixed' },
-  'btn.gearEquip':  { group: '文字與按鈕', label: '裝備「裝備／裝到…」按鈕（字跟著格子變，只能調位置大小）', sel: '#backpackDetail [data-gear-equip]' },
+  'btn.gearEquip':  { group: '文字與按鈕', label: '裝備「裝備／裝到…」按鈕（字跟著格子變，只能調位置大小）', sel: '#backpackDetail [data-gear-equip], #backpackDetail [data-sq-wear]' },   // 隊員的「穿上」也是這個（裝備箱切到其他隊員）
   'panel.armorWho': { group: '裝備箱', label: '左邊的隊員頭像列（整條，只有裝備箱畫面有）', sel: '#equipPanel .armor-who' },
   // 裝備箱畫面的物品說明：位置、大小、字級自己一份（第一次調的時候照背包的「物品說明」複製一份，寬度照原本的上限；高度照字數自動長，跟背包的裝備說明一樣），字跟背包共用
   'text.descArmor': { group: '裝備箱', label: '物品說明（裝備箱畫面自己的位置、大小、字級；字跟背包共用）', sel: '#backpack.armor-mode .backpack-body > #backpackDetail.gear-detail > .bag-desc', text: 'item.desc', inherit: 'text.desc', inheritSkip: ['w', 'h'], autoH: true },
   'box.armorWhoItem': { group: '裝備箱', label: '隊員頭像（每一個，全部一起；只有裝備箱畫面有）', sel: '#equipPanel .armor-who .aw-item' },
   'btn.gearScrap':  { group: '文字與按鈕', label: '裝備箱「分解」按鈕（按了會跳出確認視窗，只能調位置大小）', sel: '#backpackDetail [data-armor-scrap]' },
   'text.scrapNote': { group: '文字與按鈕', label: '裝備箱「不能分解」的原因（穿著、最後一件）', sel: '#backpackDetail .scrap-hint' },
-  'btn.gearOff':    { group: '文字與按鈕', label: '裝備「卸下」按鈕（字跟著格子變，只能調位置大小）', sel: '#backpackDetail [data-gear-off]' },
+  'btn.gearOff':    { group: '文字與按鈕', label: '裝備「卸下」按鈕（字跟著格子變，只能調位置大小）', sel: '#backpackDetail [data-gear-off], #backpackDetail [data-sq-off]' },   // 隊員的「卸下」也是這個
   // 隨身物品 1／2／3 的按鈕各自調（第一次調的時候照上面「裝到…」按鈕複製一份）；調高調矮不會把下面那顆推走（keepFlow）
   'btn.gearAcc1':  { group: '文字與按鈕', label: '裝備「裝到隨身物品1」按鈕（只動這一顆；穿著時變成「卸下（隨身物品1）」也在這個位置）', sel: '#backpackDetail .bag-actions .bag-equip-buttons > [data-gear-equip="acc1"], #backpackDetail .bag-actions .bag-equip-buttons:has(> [data-gear-equip]) > [data-gear-off="acc1"]', inherit: 'btn.gearEquip', keepFlow: true },
   'btn.gearAcc2':  { group: '文字與按鈕', label: '裝備「裝到隨身物品2」按鈕（只動這一顆；穿著時變成「卸下（隨身物品2）」也在這個位置）', sel: '#backpackDetail .bag-actions .bag-equip-buttons > [data-gear-equip="acc2"], #backpackDetail .bag-actions .bag-equip-buttons:has(> [data-gear-equip]) > [data-gear-off="acc2"]', inherit: 'btn.gearEquip', keepFlow: true },

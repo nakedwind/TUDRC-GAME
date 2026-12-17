@@ -631,9 +631,10 @@ function renderSquadArmorDetail() {
   const g = id && squadGearById(id);
   if (!g) { backpackDetail.innerHTML = '<div class="bag-detail-empty"><span>🎽</span><p>點左邊的格子，或選一件隊員裝備</p></div>'; return; }
   const name = (TYPES[armorWho]?.name || armorWho) + (TYPES[armorWho]?.guide ? '嚮導' : '哨兵'), dup = !worn && squadGearWornAt(armorWho, g.id, -1) >= 0;
-  const btn = worn ? `<button type="button" class="bag-unequip" data-sq-off="${slot}">卸下</button>`
+  // 按鈕包在 bag-equip-buttons 裡，跟溫特的「裝備／卸下」一樣排（背包編輯器調的位置兩邊一起用）
+  const btn = worn ? `<div class="bag-equip-buttons"><button type="button" class="bag-unequip" data-sq-off="${slot}">卸下</button></div>`
     : dup ? `<p class="bag-note">${name}已經穿著同一種裝備了</p>`
-    : `<button type="button" class="bag-use" data-sq-wear="${g.id}">穿上${armorSlotPick != null && squadGearFits(g.id, armorSlotPick) ? '（' + squadGearSlotName(armorSlotPick) + '）' : ''}</button>`;
+    : `<div class="bag-equip-buttons"><button type="button" class="bag-use" data-sq-wear="${g.id}">穿上${armorSlotPick != null && squadGearFits(g.id, armorSlotPick) ? '（' + squadGearSlotName(armorSlotPick) + '）' : ''}</button></div>`;
   backpackDetail.innerHTML = `
     <div class="bag-detail-image"><img src="${squadGearImage(g)}" alt=""></div>
     <div class="bag-gear-heading"><h3>${g.name}</h3><div class="bag-tags">${typeof squadGearLv === 'function' && squadGearLv(g.id) ? `<span class="bag-tag effect">Lv${squadGearLv(g.id)}</span>` : ''}<span class="bag-tag">🎽 隊員裝備</span>${worn ? `<span class="bag-tag worn">${name}・${squadGearSlotName(slot)}</span>` : ''}</div></div>
