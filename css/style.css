@@ -1575,6 +1575,8 @@ body:has(#overlay.title-screen:not(.hidden)) #buildToolbar, body:has(#overlay.bo
 .bag-drop kbd { min-width:15px; padding:0 4px; border:1px solid rgba(185,214,238,.35); border-bottom-width:2px; border-radius:4px; color:inherit; font:700 10px/1.4 Consolas,monospace; }
 .bag-ghost { visibility:hidden; pointer-events:none; }   /* 看不見的佔位（js/backpack.js 的 noUseHtml） */
 .bag-use-slot > * { grid-area:1 / 1; }   /* 說明和看不見的提示疊在同一格 */
+.bag-use-slot { position:relative; }
+.bag-use-slot > .bag-note { position:absolute; left:0; right:0; top:0; }   /* 說明字多到兩三行也不撐高這一格：往下蓋在看不見的「使用」按鈕位置上，「放在地上」和數量才會跟能使用的物品一樣高 */
 .bag-drop-row { display:flex; align-items:flex-start; gap:6px; margin-top:25px; }   /* 跟「使用」拉開距離（原本中間的細線拿掉了，間距照舊）；數量、按鈕的高度在背包編輯器各自調 */   /* 跟「使用」拉開距離，中間一條細線；不互相撐高（數量、按鈕的高度在背包編輯器各自調） */
 .bag-drop-row .bag-drop { flex:1; width:auto; min-width:0; padding:7px 6px; white-space:nowrap; }
 .bag-qty + .bag-drop::before { display:none; }   /* 旁邊有數量鈕時位置不夠：拿掉小托盤圖示 */
