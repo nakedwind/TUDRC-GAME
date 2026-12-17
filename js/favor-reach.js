@@ -272,12 +272,12 @@ function drawGreetMarks(ctx) {
     ctx.fillStyle = 'rgba(255,247,252,.96)'; ctx.strokeStyle = 'rgba(214,90,150,.9)'; ctx.lineWidth = 1.5;
     roundRect(x - w / 2, y - h, w, h, 8); ctx.fill(); ctx.stroke();
     for (const [ox, oy, r] of [[-12, 4, 3], [-17, 9, 2]]) { ctx.beginPath(); ctx.arc(x + ox, y + oy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }   // 往左下的小圓點，指向他
-    // 小禮物盒（用方塊畫，不靠表情符號字型）：粉紅盒子、黃色緞帶和蝴蝶結
-    const bx = Math.round(x - 7), by = Math.round(y - h / 2 - 4);
-    ctx.fillStyle = '#e8578f'; ctx.fillRect(bx, by, 14, 11);
-    ctx.fillStyle = '#f27aa8'; ctx.fillRect(bx - 1, by - 3, 16, 4);
-    ctx.fillStyle = '#ffd54a'; ctx.fillRect(bx + 6, by - 3, 3, 14); ctx.fillRect(bx - 1, by - 2, 16, 2);
-    ctx.fillRect(bx + 2, by - 7, 4, 4); ctx.fillRect(bx + 9, by - 7, 4, 4);
+    // 小禮物盒（用方塊畫，不靠表情符號字型）：粉紅盒子、黃色緞帶和蝴蝶結；整個 14×15，放在泡泡正中間
+    const bx = Math.round(x - 6), by = Math.round(y - h / 2 - 1.5);   // 盒子左上角（蝴蝶結在上面 6px、盒蓋左右各凸出 1px）
+    ctx.fillStyle = '#e8578f'; ctx.fillRect(bx, by, 12, 9);
+    ctx.fillStyle = '#f27aa8'; ctx.fillRect(bx - 1, by - 3, 14, 4);
+    ctx.fillStyle = '#ffd54a'; ctx.fillRect(bx + 5, by - 3, 2, 12); ctx.fillRect(bx - 1, by - 2, 14, 2);
+    ctx.fillRect(bx + 1, by - 6, 3, 3); ctx.fillRect(bx + 8, by - 6, 3, 3);
     ctx.restore();
   }
 }
