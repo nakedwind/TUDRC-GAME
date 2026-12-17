@@ -15,6 +15,7 @@
 //    ・沒去理他就自己走掉；同一個人隔 cooldown 分鐘才會再來
 //  存在瀏覽器 tudrc_reach_v1（js/new-game.js 的進度清單，跟著存檔欄位走、開新遊戲清空）
 //    chats＝每個聊天室收到的訊息（照 data/rine.js 的聊天室 id），每則 { who 誰傳, text, at 時間, read 讀過了沒 }
+//    pcLong＝「電腦開了 40 分鐘」的訊息傳過了（整個存檔一次）
 // ============================================================
 const REACH_KEY = 'tudrc_reach_v1';
 const REACH_KEEP = 80;   // 每個聊天室最多留幾則（太舊的丟掉；群組留兩倍）
@@ -105,6 +106,35 @@ function reachPlanMessages() {
   const [lo, hi] = Array.isArray(cfg.delay) ? cfg.delay : [4, 40];
   const times = picks.slice(0, cfg.max ?? 2).map(() => lo + Math.random() * Math.max(0, hi - lo)).sort((a, b) => a - b);
   picks.slice(0, cfg.max ?? 2).forEach((p, i) => reach.pending.push({ room: p.room, id: p.id, text: [].concat(p.text).map(t => String(t).replaceAll('{item}', p.item || '')), due: Date.now() + times[i] * 1000, first: true }));
+}
+// 2F應變中心的電腦連續開機太久（data/rine.js 情境 pcLong 的 minutes 分鐘；js/pc-desktop.js 每秒檢查）：
+// 私訊：有寫這段訊息的人裡面，好感度最高的傳一則；群組：每個群組有「電腦開了…分鐘」的段落就挑一段，一句一句傳（不看機率）
+// 整個存檔只傳一次（reach.pcLong）。私訊、群組都沒寫就先不算傳過
+function reachPcLong() {
+  if (reach.pcLong || !reachLive()) return;
+  let sent = false;
+  for (const room of RINE_ROOMS) {
+    if (room.type !== 'group') continue;
+    const pool = (room.chats || []).filter(c => c && c.when === 'pcLong' && (c.lines || []).some(l => l && l[0] && String(l[1] || '').trim()));
+    if (!pool.length) continue;
+    const chat = rinePick(pool), [g0, g1] = Array.isArray(room.gap) ? room.gap : [2, 6];
+    let t = Date.now() + 1000, first = true;
+    for (const [who, text] of chat.lines) {
+      if (!who || !String(text || '').trim()) continue;
+      reach.pending.push({ room: room.id, id: who, text: [String(text)], due: t, first });   // 一句一句陸續收到（reachDeliverTick；開著電腦時也會收到）
+      first = false; t += (g0 + Math.random() * Math.max(0, g1 - g0)) * 1000;
+    }
+    sent = true;
+  }
+  let best = null;
+  for (const room of RINE_ROOMS) {
+    const id = room.who;
+    if (room.type !== 'dm' || !reachMember(id) || isHospitalized(id)) continue;
+    const pool = rineTierPool((room.lines || {}).pcLong, id);
+    if (pool.length && (!best || (favorPoints[id] || 0) > (favorPoints[best.id] || 0))) best = { room: room.id, id, pool };
+  }
+  if (best) { reachReceive(best.room, best.id, rinePick(best.pool)); sent = true; }   // 私訊馬上收到
+  if (sent) { reach.pcLong = true; saveReach(); }
 }
 // 時間到的訊息送進聊天室（每秒檢查一次；劇情播放、對話中先不跳，等結束再收）
 function reachDeliverTick() {

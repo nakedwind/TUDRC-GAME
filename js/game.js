@@ -1058,24 +1058,25 @@ function frame(ts) {
     || (typeof gachaOpen !== 'undefined' && gachaOpen)   // 扭蛋機（js/gacha.js）
     || (typeof clawOpen !== 'undefined' && clawOpen)   // 夾娃娃機（js/claw-machine.js）
     || (typeof bestiaryOpen !== 'undefined' && bestiaryOpen)   // 怪物圖鑑（js/bestiary.js）
-    || (typeof pcDesktopOpen !== 'undefined' && pcDesktopOpen)   // 2F應變中心的電腦桌面（js/pc-desktop.js）
     || (typeof workshopOpen !== 'undefined' && workshopOpen)   // 諾亞的開發工坊（js/equipment.js）
     || (typeof tpadOpen !== 'undefined' && tpadOpen);   // T-Pad（js/tpad.js）
+  // 2F應變中心的電腦桌面（js/pc-desktop.js）：遊戲時間照跑（住院回血、隊員走動、閒聊都照常，可以玩電腦打發時間），只有溫特不能動、不能抓人
+  const pcOpen = typeof pcDesktopOpen !== 'undefined' && pcDesktopOpen, ctrlOff = menuOpen || pcOpen;
   if (menuOpen && G.cameraShakeT) G.cameraShakeT = 0;   // 暫停中（教學、對話、選單…）：被打到的鏡頭震動倒數在 update 裡跑、不會減少，不歸零畫面會一直抖
-  updateGrab(dt, menuOpen || frozen || mapTransitioning);   // 右鍵抓隊友／NPC（js/grab.js）
+  updateGrab(dt, ctrlOff || frozen || mapTransitioning);   // 右鍵抓隊友／NPC（js/grab.js）
   if (!menuOpen && !frozen && typeof updateBallBark === 'function') updateBallBark(dt);   // 球球偶爾叫一下（js/ball-poses.js）
   // 剛出現、還沒決定在幾樓的人（剛進地圖的溫特、隊員、NPC）：先照站的格子決定樓層，才開始走路、檢查有沒有卡在牆裡。
   // 不然第一幀會照 1 樓的規則判斷：站在只有 2 樓的地板上＝卡在牆裡，被推到最近的 1 樓空格（樓梯旁的洞、柱子裡、黑色的地方），
   // 之後一直找不到路回 2 樓，每次找路都把整張地圖搜一遍，遊戲就會一頓一頓的（B56 出過）
   if (hasFloors) for (const a of [G.player, ...(G.towers || []), ...(G.npcs || [])]) if (a && a.floor == null) updateActorFloor(a);
   const cinema = bossCinemaActive();   // BOSS 出場演出中：時間停住、溫特不能動（js/boss-cinema.js）
-  if (!menuOpen && !frozen && !cinema) { setFloorCtx(G.player); updatePlayer(sdt * (timeScaleAt(G.player.x, G.player.y, false, true))); updateActorFloor(G.player); clearFloorCtx(); autoStairTravel(); holdPickupTick(dt); }   // 對話、商店或轉場時暫停玩家與戰場；走到樓梯盡頭自動上下樓；按住空白鍵連續拾取
-  updateFootsteps(!!menuOpen && !mapTransitioning);   // 走路腳步聲：打開選單時停掉（命中頓格很短，不停）；走樓梯、進門換地圖的過場中照樣響，跟樓梯音效一起聽起來才像在走樓梯
+  if (!ctrlOff && !frozen && !cinema) { setFloorCtx(G.player); updatePlayer(sdt * (timeScaleAt(G.player.x, G.player.y, false, true))); updateActorFloor(G.player); clearFloorCtx(); autoStairTravel(); holdPickupTick(dt); }   // 對話、商店或轉場時暫停玩家與戰場；走到樓梯盡頭自動上下樓；按住空白鍵連續拾取
+  updateFootsteps(!!ctrlOff && !mapTransitioning);   // 走路腳步聲：打開選單時停掉（命中頓格很短，不停）；走樓梯、進門換地圖的過場中照樣響，跟樓梯音效一起聽起來才像在走樓梯
   updateCamera();
   tutorialFrame(dt);   // 新手教學的動畫提示：畫面變暗、目標發光（暫停中也要跟著畫，js/tutorial.js）
   // 衣櫃／推薦穿搭開著也要停（以前只停住溫特，被換衣服的人會自己走掉）
   // 戰場要不要動，跟上面「溫特要不要停」用同一份清單 menuOpen：新增會暫停的畫面時只要加在 menuOpen 那裡
-  // （2026-12-14 修正：以前這裡另外列了一份，漏了電腦桌面、怪物圖鑑、射擊練習，打開時遊戲時間照跑）
+  // （2026-12-14 修正：以前這裡另外列了一份，漏了怪物圖鑑、射擊練習，打開時遊戲時間照跑。電腦桌面 2026-12-18 起刻意不暫停，見上面 pcOpen）
   if (!menuOpen && G.running && !frozen) {
     // 遊戲邏輯出錯只記錄、不影響畫面：畫面照常畫，不會整片黑掉（畫面本身出錯才由 recoverFrame 重設畫布）
     if (cinema) { try { bossCinemaTick(sdt); } catch (err) { reportFrameError(err, 'BOSS 出場演出'); } }   // BOSS 出場演出：只有出場動畫和特效在動，戰場其他東西、作戰計時都停住（js/boss-cinema.js）
@@ -1094,7 +1095,7 @@ function frame(ts) {
   // 在警戒線裡面（基地內）、或正在放置建築／道具、拆除、放塗鴉時，就算拿著槍也是一般游標。樣式在 css/style.css 的 cursor-crosshair。
   const placingThing = !!(G.selType && (G.selType.startsWith('build:') || G.selType === 'demolish'))
     || (typeof graffitiPlace !== 'undefined' && !!graffitiPlace);
-  const armed = MAP_GUN && G.running && !menuOpen && !!G.player && G.player.hp > 0 && playerWeapon(G.player).id !== 'none'
+  const armed = MAP_GUN && G.running && !ctrlOff && !!G.player && G.player.hp > 0 && playerWeapon(G.player).id !== 'none'
     && !insideWarningLine(G.player.x, G.player.y) && !placingThing;
   if (armed !== cv.classList.contains('cursor-crosshair')) cv.classList.toggle('cursor-crosshair', armed);
   sanityAfterDraw();   // SP 低於 20：殘影（js/sanity.js）

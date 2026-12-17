@@ -1,5 +1,6 @@
 /* ===== 2F應變中心的電腦：仿舊式電腦桌面（自己畫的，不用任何真的作業系統圖片）=====
    ・在電腦前按 Space 打開（js/bestiary.js 的 useBestiaryNearPlayer）；Esc＝關掉最上面的視窗，沒有視窗時＝關機回遊戲
+   ・開著電腦時遊戲不暫停（住院回血、隊員走動照常，js/game.js 的 pcOpen），只有溫特不能動
    ・桌面圖示點兩下打開（手機點一下）：
        🎵 音樂播放器：換基地的背景音樂（music/基地音樂/ 裡的檔案；js/music.js 的 MUSIC.setBaseTrack，記在瀏覽器）
        💣 踩地雷：左鍵翻開、右鍵插旗、點已翻開的數字＝旗子插夠了就把旁邊的一起翻開；笑臉＝重新開始
@@ -106,7 +107,7 @@ function buildPcDesktop() {
 function openPcDesktop() {
   if (pcDesktopOpen) return;
   if (!pcd.el) buildPcDesktop();
-  pcDesktopOpen = true;
+  pcDesktopOpen = true; pcd.openAt = Date.now();   // 這次開機的時間：連續開太久，隊員會傳 RINE（updatePcClock）
   if (typeof keys !== 'undefined') Object.keys(keys).forEach(k => { keys[k] = false; });
   pcd.el.classList.remove('hidden');
   pcd.el.querySelector('.pcd-bye').classList.add('hidden');
@@ -132,6 +133,9 @@ function updatePcClock() {
   const c = pcd.el && pcd.el.querySelector('.pcd-clock'); if (!c) return;
   const d = new Date(), h = d.getHours();
   c.textContent = (h < 12 ? '上午 ' : '下午 ') + ((h + 11) % 12 + 1) + ':' + String(d.getMinutes()).padStart(2, '0');
+  // 連續開機到 data/rine.js 情境 pcLong 的分鐘數（現實時間，關機重算）：隊員傳 RINE（js/favor-reach.js 的 reachPcLong，整個存檔一次）
+  const sit = typeof RINE_SITUATIONS !== 'undefined' && RINE_SITUATIONS.find(s => s.key === 'pcLong');
+  if (pcDesktopOpen && sit && sit.minutes > 0 && pcd.openAt && Date.now() - pcd.openAt >= sit.minutes * 60000 && typeof reachPcLong === 'function') reachPcLong();
 }
 function toggleStartMenu(show) {
   const m = pcd.el.querySelector('.pcd-start'), on = show ?? m.classList.contains('hidden');

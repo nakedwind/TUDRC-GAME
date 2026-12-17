@@ -8,7 +8,9 @@
    ・編輯自動存在瀏覽器（tudrc_rine_v1），跟專案檔自動合併（js/draft-sync.js）；「💾 存到專案」寫進 data/rine.js
 */
 const RINE_STORE = 'tudrc_rine_v1';
-const GROUP_WHEN = [['any', '平常（出勤回來都可能）'], ['winterDown', '溫特倒下後（這趟溫特倒下才會出現，優先）']];
+// pcLong＝2F 電腦連續開機太久（分鐘數跟私訊同一個：data/rine.js 情境 pcLong 的 minutes），整個存檔一次
+const PC_LONG_MIN = ((typeof RINE_SITUATIONS !== 'undefined' ? RINE_SITUATIONS : []).find(s => s.key === 'pcLong') || {}).minutes || 40;
+const GROUP_WHEN = [['any', '平常（出勤回來都可能）'], ['winterDown', '溫特倒下後（這趟溫特倒下才會出現，優先）'], ['pcLong', '電腦開了 ' + PC_LONG_MIN + ' 分鐘（2F 電腦連續開機這麼久時，整個存檔一次）']];
 const $ = id => document.getElementById(id);
 const clone = o => JSON.parse(JSON.stringify(o));
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -35,7 +37,7 @@ function cleanRooms(list, strict = false) {
   const ids = new Set();
   return (Array.isArray(list) ? list : []).filter(r => r && r.id && !ids.has(r.id) && ids.add(r.id)).map(r => {
     if (r.type === 'group') {
-      const chats = (Array.isArray(r.chats) ? r.chats : []).filter(c => c && c.id).map(c => ({ id: String(c.id), when: c.when === 'winterDown' ? 'winterDown' : 'any',
+      const chats = (Array.isArray(r.chats) ? r.chats : []).filter(c => c && c.id).map(c => ({ id: String(c.id), when: GROUP_WHEN.some(w => w[0] === c.when) ? c.when : 'any',
         lines: (Array.isArray(c.lines) ? c.lines : []).filter(l => Array.isArray(l)).map(l => [String(l[0] || ''), strict ? trimText(l[1]) : String(l[1] ?? '')]).filter(l => !strict || (l[0] && l[1])) }));
       return { id: String(r.id), type: 'group', name: String(r.name || '群組'), chance: Math.min(1, Math.max(0, Number(r.chance ?? 0.5) || 0)), delay: pair(r.delay, [10, 50]), gap: pair(r.gap, [2, 6]),
         chats: strict ? chats.filter(c => c.lines.length) : chats };
