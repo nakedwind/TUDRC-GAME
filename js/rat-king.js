@@ -824,12 +824,18 @@ function rkStartDeathCinema(K, e) {
   const Cm = RAT_KING.finale.camera || {};
   startBossCinema({
     focus: { x: e.x, y: rkEdgeY() - CELL * (Cm.focusUp ?? 2) },
-    tick: dt => { updateRatKing(dt); if (typeof updateMrtTrains === 'function') updateMrtTrains(dt); },
+    tick: dt => { updateRatKing(dt); updateMrtTrains(dt); rkFlingDuringCinema(dt); },
     done: () => K.phase === 'dead',
     holdAfter: Cm.holdAfter ?? 1.5,
     zoom: Cm.zoom ?? 1, bars: Cm.bars ?? 0,
     maxTime: Cm.maxTime ?? 40,
   });
+}
+// 定格的時候，站在軌道裡被這班車撞到的人（溫特、隊員、怪物）也要馬上飛出去、落地：
+//   平常飛出去的動作由各自的每幀更新（js/mrt-track.js 的 stepTrackJump）推動，定格時那些更新都停了，
+//   不在這裡推的話，人會站著讓列車穿過去，等表演結束才突然飛走。落地照常：溫特倒下判輸、隊員失去戰鬥能力
+function rkFlingDuringCinema(dt) {
+  for (const a of [G.player, ...(G.towers || []), ...(G.enemies || [])]) if (a && a.trackJump && a.trackJump.fling) stepTrackJump(a, dt);
 }
 // 列車用 mrtRamArrive(tr, decelMul) 進站的話，幾秒後車頭會碰到老鼠王（js/mrt-train.js：一開始速度 v0、一路減速，停在月台）
 function rkRamHitTime(tr, e, decelMul) {
