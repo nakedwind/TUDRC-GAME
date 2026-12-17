@@ -316,10 +316,15 @@ function favorSkillUnlockCheck(id, before, after) {
 }
 // 回憶鑰匙：好感度跨過幾個門檻（KEY_FAVOR_STEPS），就該交出幾把；還沒交的現在補給（背包滿了就等下次）
 // 回傳要加進對話框的幾行（交鑰匙的台詞＋系統訊息）；沒有要給就回傳空的
+// 這個人好感度到幾點給鑰匙：有個人門檻（KEY_FAVOR_STEPS_BY，例如艾德林 6 把）就用個人的，沒有就用共用的 KEY_FAVOR_STEPS
+function keyFavorSteps(id) {
+  const own = typeof KEY_FAVOR_STEPS_BY !== 'undefined' && KEY_FAVOR_STEPS_BY[id];
+  return Array.isArray(own) && own.length ? own : (typeof KEY_FAVOR_STEPS !== 'undefined' ? KEY_FAVOR_STEPS : []);
+}
 function giveFavorKeys(id) {
   const keyId = typeof KEY_GIVERS !== 'undefined' && KEY_GIVERS[id], key = keyId && itemById(keyId);
   if (!key) return [];
-  const steps = typeof KEY_FAVOR_STEPS !== 'undefined' ? KEY_FAVOR_STEPS : [];
+  const steps = keyFavorSteps(id);
   const due = steps.filter(n => (favorPoints[id] || 0) >= n).length - (favorKeysGiven[id] || 0);
   if (due <= 0) return [];
   let got = 0;

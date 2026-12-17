@@ -63,6 +63,8 @@ const REQUEST_GIFT_POOL = ["eye-drops","graffiti","grilled-milkfish-belly","gril
 // 好感度每跨過一個門檻，那個人就交給溫特一把他的回憶鑰匙（送禮、委託都算；每個門檻只給一次）。開一扇記憶之門會用掉一把鑰匙。
 // 鑰匙交出時說的話：對話編輯器「送禮與委託」的 requestKey。溫特是玩家自己，不在這裡（精神的鑰匙另外拿，見 js/core-clear.js）。
 const KEY_FAVOR_STEPS = [15,30,45,60,75];
+// 個人門檻：記憶之門比較多的人自己一組（有列在這裡的人用這組，沒列的照上面那組）
+const KEY_FAVOR_STEPS_BY = { eldrin: [15,30,45,60,75,90] };
 // 誰給哪一把鑰匙（鑰匙 id 在 data/items.js 的 MEMORY_KEYS）
 const KEY_GIVERS = { eldrin: "regret-key", red: "pure-key", avaren: "black-key", colyn: "devotion-key" };
 

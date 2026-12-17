@@ -25,6 +25,7 @@ const FILE_FAVOR = {
   skillUnlock: typeof FAVOR_SKILL_UNLOCK !== 'undefined' ? FAVOR_SKILL_UNLOCK : { 'aux-1': 50, 'aux-2': 100 },   // 好感度解鎖技能（技能樹右下角兩格）
   battle: typeof FAVOR_BATTLE !== 'undefined' ? FAVOR_BATTLE : { revive: 3, calm: 2, zone: 2, full: 3, meal: 2 },   // 戰鬥裡的互動加好感（js/gifts.js 的 battleFavor）
   keySteps: typeof KEY_FAVOR_STEPS !== 'undefined' ? KEY_FAVOR_STEPS : [15, 30, 45, 60, 75],
+  keyStepsBy: typeof KEY_FAVOR_STEPS_BY !== 'undefined' ? KEY_FAVOR_STEPS_BY : {},   // 個人門檻（例如艾德林 6 把）
   keyGivers: typeof KEY_GIVERS !== 'undefined' ? KEY_GIVERS : {},
   requestGifts: typeof REQUEST_GIFTS !== 'undefined' ? REQUEST_GIFTS : {},
   giftPool: typeof REQUEST_GIFT_POOL !== 'undefined' ? REQUEST_GIFT_POOL : [],
@@ -62,13 +63,16 @@ function cleanFavor(d) {
   }
   const tt = src.talkTiers || FILE_FAVOR.talkTiers || {}, talk2 = int(tt.talk2 ?? 35), talkTiers = { talk2, talk3: Math.max(talk2, int(tt.talk3 ?? 75)), newChance: Math.min(1, Math.max(0, Math.round((Number(tt.newChance ?? 0.7) || 0) * 100) / 100)) };   // newChance：升階後說新階段台詞的機率（其他時候說以前的）   // 對話第二、三階段的門檻（第三階段不能比第二階段低）
   // 回憶鑰匙：好感度門檻（由小到大、不重複）、誰給哪把鑰匙；委託禮物：每個人固定給什麼、其他人隨機抽的清單
-  const keySteps = [...new Set((Array.isArray(src.keySteps) ? src.keySteps : FILE_FAVOR.keySteps).map(n => int(n)).filter(n => n > 0))].sort((a, b) => a - b);
+  const cleanSteps = list => [...new Set(list.map(n => int(n)).filter(n => n > 0))].sort((a, b) => a - b);
+  const keySteps = cleanSteps(Array.isArray(src.keySteps) ? src.keySteps : FILE_FAVOR.keySteps);
+  // 個人門檻：空的就拿掉（＝照共用的）
+  const keyStepsBy = Object.fromEntries(Object.entries(src.keyStepsBy || FILE_FAVOR.keyStepsBy || {}).map(([k, v]) => [k, cleanSteps(Array.isArray(v) ? v : [])]).filter(([k, v]) => k && v.length));
   // 好感度解鎖技能：輔助技能 1、2 各要幾點
   const su = src.skillUnlock || FILE_FAVOR.skillUnlock || {}, skillUnlock = { 'aux-1': int(su['aux-1'] ?? 50), 'aux-2': int(su['aux-2'] ?? 100) };
   // 戰鬥裡的互動加好感：救回倒下、疏導解除暴走、區域控制、徹底控制各加幾點（0＝不加）
   const bt = src.battle || FILE_FAVOR.battle || {}, battle = { revive: int(bt.revive ?? 3), calm: int(bt.calm ?? 2), zone: int(bt.zone ?? 2), full: int(bt.full ?? 3), meal: int(bt.meal ?? 2) };
   const strMap = o => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => k && typeof v === 'string' && v));
-  return { levels, extra, cooldown: int(src.cooldown, 0), points, request, prefs, talkTiers, skillUnlock, battle, keySteps, keyGivers: strMap(src.keyGivers), requestGifts: strMap(src.requestGifts), giftPool: ids(src.giftPool) };
+  return { levels, extra, cooldown: int(src.cooldown, 0), points, request, prefs, talkTiers, skillUnlock, battle, keySteps, keyStepsBy, keyGivers: strMap(src.keyGivers), requestGifts: strMap(src.requestGifts), giftPool: ids(src.giftPool) };
 }
 
 // ---- 匯出成 data/gifts.js（說明文字固定，數字和名單照編輯器）----
@@ -139,6 +143,8 @@ function exportGiftsSource(raw) {
     '// 好感度每跨過一個門檻，那個人就交給溫特一把他的回憶鑰匙（送禮、委託都算；每個門檻只給一次）。開一扇記憶之門會用掉一把鑰匙。',
     '// 鑰匙交出時說的話：對話編輯器「送禮與委託」的 requestKey。溫特是玩家自己，不在這裡（精神的鑰匙另外拿，見 js/core-clear.js）。',
     'const KEY_FAVOR_STEPS = ' + J(d.keySteps) + ';',
+    '// 個人門檻：記憶之門比較多的人自己一組（有列在這裡的人用這組，沒列的照上面那組）',
+    'const KEY_FAVOR_STEPS_BY = ' + inline(d.keyStepsBy) + ';',
     '// 誰給哪一把鑰匙（鑰匙 id 在 data/items.js 的 MEMORY_KEYS）',
     'const KEY_GIVERS = ' + inline(d.keyGivers) + ';',
     '',
@@ -303,7 +309,15 @@ function renderRewards() {
   // 鑰匙門檻：用逗號隔開的數字
   const steps = $('keyStepInput'); steps.value = data.keySteps.join(', ');
   steps.onchange = () => { data.keySteps = steps.value.split(/[,，、\s]+/).map(Number); data = cleanFavor(data); save(); renderRewards(); };
-  $('keyStepNote').textContent = '目前每個人最多拿到 ' + data.keySteps.length + ' 把鑰匙。';
+  $('keyStepNote').textContent = '沒有個人門檻的人最多拿到 ' + data.keySteps.length + ' 把鑰匙。';
+  // 個人門檻：每個給鑰匙的人一格，空白＝照上面共用的
+  const byBox = $('keyStepByRows'); byBox.replaceChildren();
+  for (const id of Object.keys(data.keyGivers)) {
+    const inp = el('input', { type: 'text', placeholder: '空白＝照共用的（' + data.keySteps.join(', ') + '）', value: (data.keyStepsBy[id] || []).join(', ') });
+    inp.onchange = () => { const v = inp.value.trim(); if (v) data.keyStepsBy[id] = v.split(/[,，、\s]+/).map(Number); else delete data.keyStepsBy[id]; data = cleanFavor(data); save(); renderRewards(); };
+    const n = (data.keyStepsBy[id] || data.keySteps).length;
+    byBox.append(el('div', { className: 'fields' }, el('label', {}, el('span', { textContent: charName(id) + '（' + n + ' 把）' }), inp)));
+  }
   mapRows($('keyGiverRows'), data.keyGivers, (typeof MEMORY_KEYS !== 'undefined' ? MEMORY_KEYS : []).map(m => [m.key, itemName(m.key)]), '還沒有人會給鑰匙。', '＋ 加一個給鑰匙的人');
 }
 
