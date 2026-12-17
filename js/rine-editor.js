@@ -1,0 +1,186 @@
+/* ===== 📱 RINE編輯器（RINE編輯器.html）=====
+   T-Pad「訊息」（RINE）的聊天室和訊息內容，資料存在 data/rine.js（格式見那個檔案開頭）。
+   遊戲程式：什麼時候傳、傳什麼在 js/favor-reach.js；T-Pad 裡的畫面在 js/tpad-messages.js。
+   ・左邊：聊天室清單；「＋ 私訊」「＋ 群組」新增聊天室
+   ・私訊：誰傳、每個情境（日常、一起出勤回來、被救回來…）傳什麼；每個情境可以照好感度分好幾段
+   ・群組：群組名稱、出現機率、一段一段的聊天（每句誰說、說什麼）
+   ・編輯自動存在瀏覽器（tudrc_rine_v1），跟專案檔自動合併（js/draft-sync.js）；「💾 存到專案」寫進 data/rine.js
+*/
+const RINE_STORE = 'tudrc_rine_v1';
+const GROUP_WHEN = [['any', '平常（出勤回來都可能）'], ['winterDown', '溫特倒下後（這趟溫特倒下才會出現，優先）']];
+const $ = id => document.getElementById(id);
+const clone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+function status(msg, err = false) { const el = $('status'); el.textContent = msg; el.classList.toggle('error', !!err); }
+// 可以選的人：所有角色（溫特除外，溫特只能看）
+const people = Object.values(typeof CHARACTERS !== 'undefined' ? CHARACTERS : {}).filter(c => c && c.kind !== 'player' && c.id !== 'winter');
+const personName = id => (people.find(p => p.id === id) || {}).name || id;
+const personFace = id => { const p = people.find(x => x.id === id); return p && p.sprite ? 'images/character/' + p.sprite + '/' + p.sprite.replace('_', '') + '_0000_Front.png' : ''; };
+const faceHtml = id => { const f = personFace(id); return '<span class="face">' + (f ? '<img src="' + f + '" alt="">' : '') + '</span>'; };
+const roomName = r => r.type === 'group' ? (r.name || '群組') : personName(r.who);
+const roomFace = r => r.type === 'group' ? '<span class="face group">' + esc((r.name || '群組').slice(0, 4)) + '</span>' : faceHtml(r.who);
+const SITS = typeof RINE_SITUATIONS !== 'undefined' ? RINE_SITUATIONS : [];
+
+// ---- 資料 ----
+const FILE_ROOMS = () => clone(typeof RINE_ROOMS !== 'undefined' ? RINE_ROOMS : []);
+let rooms = [], sel = null, segSel = {};   // segSel：每個群組正在編輯哪一段
+const int0 = v => Math.max(0, Math.round(Number(v) || 0));
+const pair = (v, def) => { const a = Array.isArray(v) ? v : def, lo = Math.max(0, Number(a[0]) || 0); return [lo, Math.max(lo, Number(a[1]) || 0)]; };
+// 整理：strict＝存檔用（空白的台詞、空的段落拿掉）；編輯中保留空白的，才能先加一格再打字
+function cleanRooms(list, strict = false) {
+  const ids = new Set();
+  return (Array.isArray(list) ? list : []).filter(r => r && r.id && !ids.has(r.id) && ids.add(r.id)).map(r => {
+    if (r.type === 'group') {
+      const chats = (Array.isArray(r.chats) ? r.chats : []).filter(c => c && c.id).map(c => ({ id: String(c.id), when: c.when === 'winterDown' ? 'winterDown' : 'any',
+        lines: (Array.isArray(c.lines) ? c.lines : []).filter(l => Array.isArray(l)).map(l => [String(l[0] || ''), String(l[1] ?? '')]).filter(l => !strict || (l[0] && l[1].trim())) }));
+      return { id: String(r.id), type: 'group', name: String(r.name || '群組'), chance: Math.min(1, Math.max(0, Number(r.chance ?? 0.5) || 0)), delay: pair(r.delay, [10, 50]), gap: pair(r.gap, [2, 6]),
+        chats: strict ? chats.filter(c => c.lines.length) : chats };
+    }
+    const lines = {};
+    for (const s of SITS) {
+      let tiers = (Array.isArray((r.lines || {})[s.key]) ? r.lines[s.key] : []).map(t => ({ favor: int0(t && t.favor), texts: (Array.isArray(t && t.texts) ? t.texts : []).map(x => String(x ?? '')) }));
+      if (strict) { tiers = tiers.map(t => ({ favor: t.favor, texts: t.texts.map(x => x.trim()).filter(Boolean) })).filter(t => t.texts.length).sort((a, b) => a.favor - b.favor); }
+      if (tiers.length || !strict) lines[s.key] = tiers;
+    }
+    return { id: String(r.id), type: 'dm', who: String(r.who || r.id), lines };
+  });
+}
+function loadData(useFile) {
+  let d = null;
+  if (!useFile) try { d = DraftSync.load(RINE_STORE, FILE_ROOMS(), { label: 'RINE' }); } catch (_) {}
+  rooms = cleanRooms(d || FILE_ROOMS());
+}
+function save() { try { localStorage.setItem(RINE_STORE, JSON.stringify(rooms)); status('已自動儲存到這台瀏覽器。'); } catch (e) { status('暫存失敗：' + e.message, true); } }
+const roomById = id => rooms.find(r => r.id === id) || null;
+const textCount = r => r.type === 'group' ? r.chats.length + ' 段' : Object.values(r.lines).reduce((n, tiers) => n + tiers.reduce((m, t) => m + t.texts.filter(x => x.trim()).length, 0), 0) + ' 則';
+
+// ---- 左邊：聊天室清單 ----
+function renderList() {
+  $('roomList').innerHTML = rooms.map(r => '<button type="button" class="item' + (r.id === sel ? ' on' : '') + '" data-id="' + esc(r.id) + '">' + roomFace(r) +
+    '<span class="item-txt"><b>' + esc(roomName(r)) + '<span class="tag' + (r.type === 'group' ? ' grp' : '') + '">' + (r.type === 'group' ? '群組' : '私訊') + '</span></b><small>' + textCount(r) + '</small></span></button>').join('')
+    || '<p class="note">還沒有任何聊天室。</p>';
+  $('roomList').querySelectorAll('[data-id]').forEach(b => b.onclick = () => { sel = b.dataset.id; renderAll(); });
+}
+const freePeople = (except) => people.filter(p => p.id === except || !rooms.some(r => r.type === 'dm' && r.who === p.id));
+$('newDm').onclick = () => {
+  const p = freePeople()[0]; if (!p) { status('每個人都已經有私訊聊天室了。', true); return; }
+  let id = p.id; while (roomById(id)) id += '_2';
+  rooms.push({ id, type: 'dm', who: p.id, lines: Object.fromEntries(SITS.map(s => [s.key, s.key === 'daily' ? [{ favor: 0, texts: [''] }] : []])) });
+  sel = id; save(); renderAll();
+};
+$('newGroup').onclick = () => {
+  let n = 1; while (roomById('group' + n)) n++;
+  rooms.push({ id: 'group' + n, type: 'group', name: '新群組', chance: 0.5, delay: [10, 50], gap: [2, 6], chats: [{ id: 'g01', when: 'any', lines: [[(people[0] || {}).id || '', ''], [(people[1] || {}).id || '', '']] }] });
+  sel = 'group' + n; save(); renderAll();
+};
+
+// ---- 右邊：私訊 ----
+function renderDm(r, box) {
+  const opts = freePeople(r.who).map(p => '<option value="' + p.id + '"' + (p.id === r.who ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('');
+  box.innerHTML = '<div class="row head">' + faceHtml(r.who) + '<label class="row">誰傳訊息 <select id="dmWho">' + opts + '</select></label><span style="flex:1"></span><button type="button" class="danger small" id="roomDel">刪除這個聊天室</button></div>' +
+    '<p class="note">出勤回到基地時，好感度夠高的他可能傳訊息來：這趟有發生下面那些事（救回他、疏導他…）就優先傳那件事，沒事時傳「日常訊息」。好感度門檻、機率、一次最多幾則在 💗 好感編輯器「📱 隊員主動找溫特」。<br>' +
+    '每個情境都可以<b>照好感度分段</b>：好感度到了的段落裡，大部分從最高的那一段抽，偶爾也傳以前段落的。台詞裡用全形「<b>｜</b>」隔開＝連續傳好幾個對話框。</p>' +
+    SITS.map(s => {
+      const tiers = r.lines[s.key] || (r.lines[s.key] = []);
+      return '<section class="sit"><h3>' + esc(s.label) + '</h3><p class="note">' + esc(s.when) + '</p>' +
+        tiers.map((t, ti) => '<div class="tier"><div class="row"><label class="row">好感度 <input type="number" min="0" step="5" class="num" data-favor="' + s.key + ':' + ti + '" value="' + t.favor + '"> 以上</label>' +
+          '<span style="flex:1"></span><button type="button" class="danger small" data-tier-del="' + s.key + ':' + ti + '">刪掉這一段</button></div>' +
+          t.texts.map((x, xi) => '<div class="line"><span class="bub-dot"></span><input data-text="' + s.key + ':' + ti + ':' + xi + '" value="' + esc(x) + '" placeholder="訊息內容' + (s.item ? '（{item}＝送的東西）' : '') + '">' +
+            '<button type="button" class="small danger" data-text-del="' + s.key + ':' + ti + ':' + xi + '" title="刪掉這則">✕</button></div>').join('') +
+          '<button type="button" class="small" data-text-add="' + s.key + ':' + ti + '">＋ 加一則</button></div>').join('') +
+        '<button type="button" class="small primary" data-tier-add="' + s.key + '">＋ 加一段好感度</button></section>';
+    }).join('');
+  $('dmWho').onchange = e => { r.who = e.target.value; save(); renderAll(); };
+  $('roomDel').onclick = () => { if (!confirm('刪除「' + roomName(r) + '」的私訊聊天室？裡面的訊息內容會一起刪掉。')) return; rooms = rooms.filter(x => x !== r); sel = null; save(); renderAll(); };
+  const at = k => { const [key, ti, xi] = k.split(':'); return { tiers: r.lines[key], t: r.lines[key][+ti], ti: +ti, xi: +xi }; };
+  box.querySelectorAll('[data-favor]').forEach(i => i.onchange = () => { at(i.dataset.favor).t.favor = int0(i.value); save(); });
+  box.querySelectorAll('[data-text]').forEach(i => i.oninput = () => { const a = at(i.dataset.text); a.t.texts[a.xi] = i.value; save(); renderList(); });
+  box.querySelectorAll('[data-text-del]').forEach(b => b.onclick = () => { const a = at(b.dataset.textDel); a.t.texts.splice(a.xi, 1); save(); renderAll(); });
+  box.querySelectorAll('[data-text-add]').forEach(b => b.onclick = () => { const a = at(b.dataset.textAdd); a.t.texts.push(''); save(); renderAll(); box.querySelector('[data-text="' + b.dataset.textAdd + ':' + (a.t.texts.length - 1) + '"]')?.focus(); });
+  box.querySelectorAll('[data-tier-del]').forEach(b => b.onclick = () => { const a = at(b.dataset.tierDel); if (a.t.texts.some(x => x.trim()) && !confirm('刪掉好感度 ' + a.t.favor + ' 以上這一段（' + a.t.texts.length + ' 則）？')) return; a.tiers.splice(a.ti, 1); save(); renderAll(); });
+  box.querySelectorAll('[data-tier-add]').forEach(b => b.onclick = () => { const tiers = r.lines[b.dataset.tierAdd], top = tiers.reduce((m, t) => Math.max(m, t.favor), -20); tiers.push({ favor: tiers.length ? top + 20 : 0, texts: [''] }); save(); renderAll(); });
+}
+
+// ---- 右邊：群組 ----
+function renderGroup(r, box) {
+  const c = r.chats.find(x => x.id === segSel[r.id]) || r.chats[0]; if (c) segSel[r.id] = c.id;
+  const opts = id => people.map(p => '<option value="' + p.id + '"' + (p.id === id ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('');
+  box.innerHTML = '<div class="row head">' + roomFace(r) + '<label class="row">群組名稱 <input id="gName" value="' + esc(r.name) + '"></label><span style="flex:1"></span><button type="button" class="danger small" id="roomDel">刪除這個聊天室</button></div>' +
+    '<div class="settings">' +
+      '<label>出勤回到基地時，有人聊天的機率 %<input type="number" min="0" max="100" step="5" data-set="chance" value="' + Math.round(r.chance * 100) + '"></label>' +
+      '<label>回來後最快第幾秒開始聊<input type="number" min="0" data-set="delay0" value="' + r.delay[0] + '"></label>' +
+      '<label>回來後最慢第幾秒開始聊<input type="number" min="0" data-set="delay1" value="' + r.delay[1] + '"></label>' +
+      '<label>每句之間最少隔幾秒<input type="number" min="0" step="0.5" data-set="gap0" value="' + r.gap[0] + '"></label>' +
+      '<label>每句之間最多隔幾秒<input type="number" min="0" step="0.5" data-set="gap1" value="' + r.gap[1] + '"></label></div>' +
+    '<p class="note">每次出勤回到基地，照機率挑一段聊天，一句一句傳進群組。還沒看過的段落優先，全部看過了再重新輪。台詞裡用全形「<b>｜</b>」隔開＝同一個人連傳好幾個對話框。</p>' +
+    '<div class="segs">' + r.chats.map(x => '<button type="button" class="seg' + (c && x.id === c.id ? ' on' : '') + (x.when === 'winterDown' ? ' down' : '') + '" data-seg="' + esc(x.id) + '">' + esc(x.id) + '</button>').join('') +
+      '<button type="button" class="seg add" id="segNew">＋ 新增一段</button></div>' +
+    (c ? '<section class="sit"><div class="row"><label class="row">什麼時候出現 <select id="whenSel">' + GROUP_WHEN.map(([v, t]) => '<option value="' + v + '"' + (c.when === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>' +
+      '<span style="flex:1"></span><button type="button" class="danger small" id="segDel">刪除這一段</button></div>' +
+      '<div class="lines">' + c.lines.map((l, i) => '<div class="line">' + faceHtml(l[0]) + '<select data-who="' + i + '">' + opts(l[0]) + '</select>' +
+        '<input data-gtext="' + i + '" value="' + esc(l[1]) + '" placeholder="台詞">' +
+        '<button type="button" class="small" data-up="' + i + '" title="往上移"' + (i ? '' : ' disabled') + '>↑</button>' +
+        '<button type="button" class="small" data-down="' + i + '" title="往下移"' + (i < c.lines.length - 1 ? '' : ' disabled') + '>↓</button>' +
+        '<button type="button" class="small danger" data-del="' + i + '" title="刪掉這句">✕</button></div>').join('') + '</div>' +
+      '<button type="button" class="small primary" id="lineAdd">＋ 加一句</button></section>' : '<p class="note">還沒有任何一段，按「＋ 新增一段」。</p>');
+  $('gName').onchange = e => { r.name = e.target.value.trim() || '群組'; save(); renderAll(); };
+  $('roomDel').onclick = () => { if (!confirm('刪除「' + r.name + '」群組？裡面所有段落會一起刪掉。')) return; rooms = rooms.filter(x => x !== r); sel = null; save(); renderAll(); };
+  box.querySelectorAll('[data-set]').forEach(i => i.onchange = () => {
+    const v = Number(i.value) || 0, k = i.dataset.set;
+    if (k === 'chance') r.chance = Math.min(1, Math.max(0, v / 100)); else if (k === 'delay0') r.delay[0] = v; else if (k === 'delay1') r.delay[1] = v; else if (k === 'gap0') r.gap[0] = v; else r.gap[1] = v;
+    r.delay = pair(r.delay, [10, 50]); r.gap = pair(r.gap, [2, 6]); save(); renderAll();
+  });
+  box.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => { segSel[r.id] = b.dataset.seg; renderAll(); });
+  $('segNew').onclick = () => { let n = r.chats.length + 1; while (r.chats.some(x => x.id === 'g' + String(n).padStart(2, '0'))) n++; const id = 'g' + String(n).padStart(2, '0'); r.chats.push({ id, when: 'any', lines: [[(people[0] || {}).id || '', '']] }); segSel[r.id] = id; save(); renderAll(); };
+  if (!c) return;
+  $('whenSel').onchange = e => { c.when = e.target.value; save(); renderAll(); };
+  $('segDel').onclick = () => { if (!confirm('刪除「' + c.id + '」這一段？')) return; r.chats = r.chats.filter(x => x !== c); segSel[r.id] = null; save(); renderAll(); };
+  $('lineAdd').onclick = () => { const prev = c.lines[c.lines.length - 2] || c.lines[c.lines.length - 1]; c.lines.push([(prev && prev[0]) || (people[0] || {}).id || '', '']); save(); renderAll(); box.querySelector('[data-gtext="' + (c.lines.length - 1) + '"]')?.focus(); };
+  box.querySelectorAll('[data-who]').forEach(s => s.onchange = () => { c.lines[+s.dataset.who][0] = s.value; save(); renderAll(); });
+  box.querySelectorAll('[data-gtext]').forEach(i => i.oninput = () => { c.lines[+i.dataset.gtext][1] = i.value; save(); });
+  const swap = (a, b) => { [c.lines[a], c.lines[b]] = [c.lines[b], c.lines[a]]; save(); renderAll(); };
+  box.querySelectorAll('[data-up]').forEach(b => b.onclick = () => swap(+b.dataset.up, +b.dataset.up - 1));
+  box.querySelectorAll('[data-down]').forEach(b => b.onclick = () => swap(+b.dataset.down, +b.dataset.down + 1));
+  box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { c.lines.splice(+b.dataset.del, 1); save(); renderAll(); });
+}
+function renderEdit() {
+  const r = sel && roomById(sel), box = $('editBox');
+  $('editTitle').textContent = r ? (r.type === 'group' ? '群組：' : '私訊：') + roomName(r) : '編輯';
+  if (!r) { box.innerHTML = '<p class="note">左邊選一個聊天室，或按「＋ 私訊」「＋ 群組」新增。</p>'; return; }
+  (r.type === 'group' ? renderGroup : renderDm)(r, box);
+}
+function renderAll() { const y = window.scrollY; renderList(); renderEdit(); window.scrollTo(0, y); }
+
+// ---- 匯出 data/rine.js（開頭的說明跟這個檔案原本的一樣）----
+function rineExportText() {
+  return `/* ===== RINE（T-Pad「訊息」）的聊天室和訊息內容 =====
+   請用「📱 RINE編輯器」（RINE編輯器.html）改，按「💾 存到專案」會整份重寫這個檔案。
+   程式：什麼時候傳、傳什麼在 js/favor-reach.js；T-Pad 裡的畫面在 js/tpad-messages.js。
+   ・RINE_SITUATIONS：私訊的情境（固定的，編輯器照這份列出來；event＝出勤途中發生這件事才會傳）
+   ・RINE_ROOMS：每一個聊天室
+       私訊（type "dm"）：who＝誰傳；lines＝每個情境的訊息，照好感度分段：
+         [{ favor: 0, texts: [...] }, { favor: 35, texts: [...] }]＝好感度 0 以上傳第一段、35 以上大部分傳第二段（偶爾也傳以前的段落）
+       群組（type "group"）：name＝群組名稱；chance＝出勤回到基地時有人聊天的機率；delay＝回來後第幾秒開始（最少、最多）；gap＝每句隔幾秒
+         chats＝一段一段的聊天：when "any"＝平常、"winterDown"＝這趟溫特倒下才會出現（優先）；lines＝[誰, 台詞]
+   ・台詞裡用全形「｜」隔開＝連續傳好幾個對話框
+   ・誰傳私訊、傳的頻率：好感度門檻、機率、一次最多幾則在 💗 好感編輯器「📱 隊員主動找溫特」（data/gifts.js 的 FAVOR_REACH.msg）
+*/
+const RINE_SITUATIONS = ${JSON.stringify(SITS, null, 2)};
+const RINE_ROOMS = ${JSON.stringify(cleanRooms(rooms, true), null, 2)};
+`;
+}
+$('exportFile').onclick = () => {
+  const url = URL.createObjectURL(new Blob([rineExportText()], { type: 'text/javascript' }));
+  const a = document.createElement('a'); a.href = url; a.download = 'rine.js'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  status('已下載 rine.js，放到 data/ 取代舊檔。');
+};
+$('resetFile').onclick = () => {
+  if (!confirm('丟掉瀏覽器裡的編輯，改用 data/rine.js 的內容？')) return;
+  try { localStorage.removeItem(RINE_STORE); } catch (_) {}
+  DraftSync.forget(RINE_STORE); loadData(true); sel = null; renderAll(); status('已從檔案重新載入。');
+};
+
+// ---- 啟動 ----
+loadData(false);
+sel = (rooms[0] || {}).id || null;
+renderAll();

@@ -1,63 +1,113 @@
 // ============================================================
-//  T-Pad「訊息」App（2026-12-17）：像手機通訊軟體的聊天畫面，看隊員傳來的訊息
-//  ・訊息從哪來、什麼時候收到：js/favor-reach.js（reach.chats）
-//  ・第一頁＝聊天列表（頭像、名字、最後一則、時間、未讀數字）；點進去＝聊天室（藍底、白色對話框、日期分隔）
-//  ・「Y102小組」群組（代號 REACH_GROUP）：大家在裡面聊天，每個對話框旁邊有說話的人的頭像和名字
-//  ・打開聊天室就算讀過；溫特還不能回覆（下面的輸入框只是樣子）
+//  T-Pad「訊息」App＝RINE（2026-12-17，2026-12-18 改成電腦版通訊軟體的樣子）：看隊員傳來的訊息，溫特只能看、還不能回
+//  ・左邊：聊天室一覽，最近有訊息的排最上面（頭像、名字、最後一則、時間、未讀數字），上面可以用名字搜尋
+//  ・右邊：點左邊的聊天室後，顯示那個聊天室的訊息（日期分隔、頭像、灰色對話框、時間）；群組的對話框上面有說話的人的名字
+//  ・收到新訊息時，從畫面右下角的 T-Pad 按鈕彈出預覽（rinePopup），點一下直接打開那個聊天室
+//  ・聊天室、訊息內容在 data/rine.js（📱 RINE編輯器）；什麼時候收到在 js/favor-reach.js
 //  ・樣式在 css/tpad-messages.css
 // ============================================================
-let msgSel = null;   // 現在打開哪個人的聊天室；null＝列表
+let msgSel = null, msgWant = null, msgQuery = '';   // msgSel＝右邊正在看哪個聊天室；msgWant＝下次打開 App 時直接選這個（點彈出預覽）；msgQuery＝搜尋框
 const msgEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const msgFace = id => { const src = charFace(id); return '<span class="msg-face">' + (src ? '<img src="' + src + '" alt="">' : '') + '</span>'; };
+const msgFace = (id, cls = '') => { const src = charFace(id); return '<span class="msg-face' + cls + '">' + (src ? '<img src="' + src + '" alt="">' : '') + '</span>'; };
+const msgGroupFace = (room, cls = '') => '<span class="msg-face msg-face-group' + cls + '">' + msgEsc((room.name || '群組').slice(0, 4)) + '</span>';   // 群組的頭像：圓形寫群組名稱的前幾個字
+const msgRoomFace = (room, cls = '') => room.type === 'group' ? msgGroupFace(room, cls) : msgFace(room.who, cls);
 const msgPad = n => String(n).padStart(2, '0');
-const msgClock = at => { const d = new Date(at); return msgPad(d.getHours()) + ':' + msgPad(d.getMinutes()); };
-const msgDay = at => { const d = new Date(at); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + '日一二三四五六'[d.getDay()] + '）'; };
-// 列表上的時間：今天寫幾點幾分，以前的寫日期
-const msgListTime = at => new Date(at).toDateString() === new Date().toDateString() ? msgClock(at) : msgDay(at).replace(/（.）/, '');
-// 群組的頭像：Y102 字樣的圓形
-const msgGroupFace = () => '<span class="msg-face msg-face-group">Y102</span>';
-function renderMessagesApp(el) {
-  if (msgSel === REACH_GROUP && reach.group.length) renderMessageChat(el, REACH_GROUP);
-  else if (msgSel && reach.chats[msgSel]) renderMessageChat(el, msgSel);
-  else { msgSel = null; renderMessageList(el); }
+const msgClock = at => { const d = new Date(at), h = d.getHours(); return (h < 12 ? '上午 ' : '下午 ') + ((h % 12) || 12) + ':' + msgPad(d.getMinutes()); };
+const msgDay = at => { const d = new Date(at); return (d.getMonth() + 1) + '月' + d.getDate() + '日(' + '日一二三四五六'[d.getDay()] + ')'; };
+// 一覽上的時間：今天寫幾點幾分，昨天寫「昨天」，更早寫日期
+const msgListTime = at => {
+  const d = new Date(at), now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
+  return d.toDateString() === now.toDateString() ? msgClock(at) : d.toDateString() === y.toDateString() ? '昨天' : (d.getMonth() + 1) + '/' + d.getDate();
+};
+// T-Pad 正開著這個聊天室（js/favor-reach.js 收到時問：開著就直接算讀過、不彈預覽）
+const msgViewing = room => tpadOpen && tpadView === 'messages' && msgSel === room;
+// 有訊息的聊天室，最近的排最上面
+function msgRooms() {
+  return Object.keys(reach.chats).filter(id => reach.chats[id].length).map(id => {
+    const room = rineRoomInfo(id), chat = reach.chats[id];
+    return { id, room, chat, name: rineRoomName(room), last: chat[chat.length - 1] };
+  }).sort((a, b) => b.last.at - a.last.at);
 }
-// T-Pad 正開著「訊息」時收到新訊息：直接重畫（js/favor-reach.js 收到時呼叫）
+// 從 T-Pad 主畫面點「訊息」：右邊先空著（點彈出預覽進來的：直接打開那個聊天室）
+function openMessagesApp(el) { msgSel = msgWant; msgWant = null; msgQuery = ''; renderMessagesApp(el); }
+function renderMessagesApp(el) {
+  el.innerHTML = '<div class="rine"><aside class="rine-side"><label class="rine-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="以名稱搜尋" value="' + msgEsc(msgQuery) + '"></label>' +
+    '<div class="rine-list"></div></aside><section class="rine-room"></section></div>';
+  const input = el.querySelector('.rine-search input');
+  input.addEventListener('input', () => { msgQuery = input.value; renderMessageList(el); });
+  renderMessageList(el); renderMessageRoom(el);
+}
+// T-Pad 正開著「訊息」時收到新訊息：左邊一覽、右邊（正在看的那個聊天室）直接更新
 function msgLiveRefresh() {
   if (!tpadOpen || tpadView !== 'messages' || !tpadEl) return;
-  const body = tpadEl.querySelector('.tpad-appview .tpad-appbody'); if (body) renderMessagesApp(body);
+  const el = tpadEl.querySelector('.tpad-appview .tpad-appbody'); if (!el || !el.querySelector('.rine')) return;
+  renderMessageList(el); renderMessageRoom(el, true);
 }
 function renderMessageList(el) {
-  const rooms = Object.keys(reach.chats).filter(id => reach.chats[id].length).map(id => ({ id, chat: reach.chats[id], name: reachName(id), face: msgFace(id) }));
-  if (reach.group.length) rooms.push({ id: REACH_GROUP, chat: reach.group, name: reachGroupName(), face: msgGroupFace(), group: true });
-  rooms.sort((a, b) => b.chat[b.chat.length - 1].at - a.chat[a.chat.length - 1].at);   // 最近收到的排最上面
-  const rows = rooms.map(r => {
-    const last = r.chat[r.chat.length - 1], n = reachUnread(r.id);
-    const preview = (r.group ? reachName(last.who) + '：' : '') + last.text;
-    return '<button type="button" class="msg-row" data-msg-chat="' + r.id + '">' + r.face +
-      '<span class="msg-row-txt"><b>' + msgEsc(r.name) + '</b><small>' + msgEsc(preview) + '</small></span>' +
-      '<span class="msg-row-side"><time>' + msgListTime(last.at) + '</time>' + (n ? '<em>' + (n > 99 ? '99+' : n) + '</em>' : '') + '</span></button>';
-  }).join('');
-  el.innerHTML = '<div class="msg-app"><header class="msg-top"><b>聊天</b><small>' + rooms.length + ' 個聊天室</small></header>' +
-    (rows ? '<div class="msg-list">' + rows + '</div>' : '<p class="msg-empty">還沒有訊息。<br>跟隊員的感情變好之後，出勤回到基地時，他們可能會傳訊息給你。</p>') + '</div>';
-  el.querySelectorAll('[data-msg-chat]').forEach(b => b.addEventListener('click', () => { msgSel = b.dataset.msgChat; sfx('blip'); renderMessagesApp(el); }));
+  const box = el.querySelector('.rine-list'), keep = box.scrollTop, q = msgQuery.trim().toLowerCase();
+  const rooms = msgRooms().filter(r => !q || r.name.toLowerCase().includes(q));
+  box.innerHTML = rooms.map(r => {
+    const n = reachUnread(r.id), group = r.room.type === 'group';
+    const preview = (group ? reachName(r.last.who) + '：' : '') + r.last.text;
+    return '<button type="button" class="rine-row' + (r.id === msgSel ? ' on' : '') + '" data-msg-chat="' + msgEsc(r.id) + '">' + msgRoomFace(r.room) +
+      '<span class="rine-row-txt"><b>' + msgEsc(r.name) + (group ? '<small>(' + new Set(r.chat.map(m => m.who)).size + ')</small>' : '') + '</b><small>' + msgEsc(preview) + '</small></span>' +
+      '<span class="rine-row-side"><time>' + msgListTime(r.last.at) + '</time>' + (n ? '<em>' + (n > 99 ? '99+' : n) + '</em>' : '') + '</span></button>';
+  }).join('') || '<p class="rine-empty">' + (q ? '找不到「' + msgEsc(msgQuery.trim()) + '」。' : '還沒有訊息。<br>跟隊員的感情變好之後，出勤回到基地時，他們可能會傳訊息給你。') + '</p>';
+  box.scrollTop = keep;
+  box.querySelectorAll('[data-msg-chat]').forEach(b => b.addEventListener('click', () => {
+    if (msgSel === b.dataset.msgChat) return;
+    msgSel = b.dataset.msgChat; sfx('blip'); renderMessageList(el); renderMessageRoom(el);
+  }));
 }
-function renderMessageChat(el, id) {
-  const group = id === REACH_GROUP, chat = group ? reach.group : reach.chats[id] || [];
+// 右邊：正在看的聊天室。live＝收到新訊息重畫（原本捲到最下面的才跟著捲到最下面）
+function renderMessageRoom(el, live = false) {
+  const box = el.querySelector('.rine-room'), chat = msgSel && reach.chats[msgSel];
+  if (!chat || !chat.length) { msgSel = null; box.innerHTML = '<p class="rine-pick">選擇左邊的聊天室，查看訊息。</p>'; return; }
+  const old = box.querySelector('.rine-scroll'), atBottom = !old || old.scrollHeight - old.scrollTop - old.clientHeight < 40;
+  const room = rineRoomInfo(msgSel), group = room.type === 'group';
   let html = '', day = '', prevAt = 0, prevWho = null;
-  chat.forEach(m => {
-    const d = msgDay(m.at), who = group ? m.who : id;
-    if (d !== day) { html += '<div class="msg-day"><span>' + d + '</span></div>'; day = d; prevAt = 0; prevWho = null; }
-    const first = m.at - prevAt > 60000 || who !== prevWho;   // 換人說話、或隔一分鐘以上＝新的一串：頭像和名字再出現一次
-    html += '<div class="msg-line' + (first ? ' first' : '') + '">' + (first ? msgFace(who) : '<span class="msg-face-gap"></span>') +
-      '<div class="msg-col">' + (first ? '<small class="msg-name">' + msgEsc(reachName(who)) + '</small>' : '') +
-      '<div class="msg-bub-row"><p class="msg-bub">' + msgEsc(m.text) + '</p><time>' + msgClock(m.at) + '</time></div></div></div>';
-    prevAt = m.at; prevWho = who;
-  });
-  const title = group ? reachGroupName() + '<small class="msg-room-sub">（' + new Set(chat.map(m => m.who)).size + ' 人在聊）</small>' : msgEsc(reachName(id));
-  el.innerHTML = '<div class="msg-app msg-room"><header class="msg-room-top"><button type="button" class="msg-back" aria-label="回到聊天列表">‹</button><b>' + title + '</b><span></span></header>' +
-    '<div class="msg-scroll">' + html + '</div>' +
-    '<footer class="msg-input"><span class="msg-plus">＋</span><span class="msg-box">溫特現在還不能回覆</span><span class="msg-send">➤</span></footer></div>';
-  const scroll = el.querySelector('.msg-scroll'); scroll.scrollTop = scroll.scrollHeight;   // 一打開就在最新的訊息
-  el.querySelector('.msg-back').addEventListener('click', () => { msgSel = null; sfx('blip'); renderMessagesApp(el); });
-  reachMarkRead(id);
+  for (const m of chat) {
+    const d = msgDay(m.at);
+    if (d !== day) { html += '<div class="rine-day"><span>' + d + '</span></div>'; day = d; prevAt = 0; prevWho = null; }
+    const first = m.at - prevAt > 60000 || m.who !== prevWho;   // 換人說話、或隔一分鐘以上＝新的一串：頭像（群組還有名字）再出現一次
+    html += '<div class="rine-line' + (first ? ' first' : '') + '">' + (first ? msgFace(m.who) : '<span class="rine-face-gap"></span>') +
+      '<div class="rine-col">' + (first && group ? '<small class="rine-name">' + msgEsc(reachName(m.who)) + '</small>' : '') +
+      '<div class="rine-bub-row"><p class="rine-bub">' + msgEsc(m.text) + '</p><time>' + msgClock(m.at) + '</time></div></div></div>';
+    prevAt = m.at; prevWho = m.who;
+  }
+  const title = msgEsc(rineRoomName(room)) + (group ? '<small>(' + new Set(chat.map(m => m.who)).size + ')</small>' : '');
+  box.innerHTML = '<header class="rine-room-top"><b>' + title + '</b></header><div class="rine-scroll">' + html + '</div>' +
+    '<footer class="rine-input"><span>溫特現在還不能回覆</span></footer>';
+  const scroll = box.querySelector('.rine-scroll');
+  scroll.scrollTop = !live || atBottom ? scroll.scrollHeight : old.scrollTop;   // 一打開就在最新的訊息
+  if (reachUnread(msgSel)) { reachMarkRead(msgSel); renderMessageList(el); }
+}
+
+// ---- 收到新訊息：從右下角 T-Pad 按鈕的位置彈出預覽（js/favor-reach.js 的 reachReceive 呼叫）----
+// 跟著按鈕的位置（UI 編輯器可以搬它）；新的一則來了就換成新的、重新計時；點一下打開 T-Pad 的那個聊天室
+const RINE_POPUP = { show: 4.5 };   // 預覽留幾秒
+let rinePopEl = null;
+function rinePopup(room, who, text) {
+  const btn = document.getElementById('hudTpadButton'), wrap = document.getElementById('wrap');
+  if (!btn || !wrap || !btn.offsetParent) return;   // 按鈕藏起來（例如劇情中）：不彈
+  if (!rinePopEl) {
+    rinePopEl = document.createElement('button'); rinePopEl.type = 'button'; rinePopEl.className = 'rine-pop';
+    rinePopEl.addEventListener('click', () => {
+      const id = rinePopEl.dataset.room; rinePopHide();
+      if (!tpadOpen) openTPad(); if (!tpadOpen) return;
+      msgWant = id; launchTPadApp('messages');
+    });
+    wrap.appendChild(rinePopEl);
+  }
+  const info = rineRoomInfo(room), group = info.type === 'group', b = btn.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+  rinePopEl.dataset.room = room;
+  rinePopEl.style.right = (w.right - b.right) + 'px'; rinePopEl.style.bottom = (w.bottom - b.top + 8) + 'px';   // 貼在按鈕正上方、右邊對齊
+  rinePopEl.innerHTML = msgFace(who) + '<span class="rine-pop-txt"><b>' + msgEsc(group ? rineRoomName(info) : reachName(who)) + '</b>' +
+    '<small>' + msgEsc((group ? reachName(who) + '：' : '') + text) + '</small></span><i class="rine-pop-app">RINE</i>';
+  rinePopEl.classList.remove('show', 'hide'); void rinePopEl.offsetWidth; rinePopEl.classList.add('show');
+  clearTimeout(rinePopEl._t); rinePopEl._t = setTimeout(rinePopHide, RINE_POPUP.show * 1000);
+}
+function rinePopHide() {
+  if (!rinePopEl || !rinePopEl.classList.contains('show')) return;
+  clearTimeout(rinePopEl._t); rinePopEl.classList.remove('show'); rinePopEl.classList.add('hide');
 }

@@ -78,7 +78,7 @@ function cleanFavor(d) {
   const whoList = (v, def) => [...new Set((Array.isArray(v) ? v : def).filter(x => typeof x === 'string' && x && x !== 'winter'))];   // 名單：沒寫＝預設那幾個人
   const dl = Array.isArray(m.delay) ? m.delay : [4, 40], d0 = num(dl[0], 4), d1 = Math.max(d0, num(dl[1], 40));
   const reach = {
-    msg: { who: whoList(m.who, ['red', 'eldrin', 'noah', 'chris']), minFavor: int(m.minFavor ?? 10), event: num(m.event, 0.8, 0, 1), daily: num(m.daily, 0.5, 0, 1), max: int(m.max ?? 2), delay: [d0, d1] },
+    msg: { minFavor: int(m.minFavor ?? 10), event: num(m.event, 0.8, 0, 1), daily: num(m.daily, 0.5, 0, 1), max: int(m.max ?? 2), delay: [d0, d1] },
     greet: { who: whoList(g.who, ['red', 'amber', 'claire', 'muomn', 'eldrin', 'noah', 'luther', 'chris', 'colyn']), minFavor: int(g.minFavor ?? 35), every: num(g.every, 8, 1), chance: num(g.chance, 0.15, 0, 1), gap: int(g.gap ?? 120), cooldown: num(g.cooldown, 20), wait: num(g.wait, 15, 3), giftChance: num(g.giftChance, 0.6, 0, 1), crystals: int(g.crystals ?? 10) },
   };
   const strMap = o => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => k && typeof v === 'string' && v));
@@ -128,8 +128,8 @@ function exportGiftsSource(raw) {
     '//   救人、疏導加到時右上角跳「○○ 對你的好感度 +N」，結算的寫在結算畫面上；0＝這一項不加',
     '//   meal＝邀請一起去餐廳吃飯，對方吃完那一盤時加（頭上冒「💗 +N」）',
     'const FAVOR_BATTLE = ' + inline(d.battle) + ';',
-    '// 隊員主動找溫特（js/favor-reach.js；誰會這樣做寫在各自的 who 名單；台詞在對話編輯器「📱 訊息招呼」，Y102小組群組聊天在 data/tpad-group.js）',
-    '//   msg＝T-Pad「訊息」私聊：出勤回到基地時，who 名單裡、好感度 minFavor 以上的人可能傳訊息來。剛發生的事（救了他、疏導他、溫特倒下、送過禮、一起出勤）有 event 的機率傳那件事的訊息；',
+    '// 隊員主動找溫特（js/favor-reach.js）：誰傳私訊、傳什麼、群組聊天在 data/rine.js（📱 RINE編輯器）；打招呼的人寫在 greet.who，台詞在對話編輯器「👋 打招呼」',
+    '//   msg＝T-Pad「訊息」私聊：出勤回到基地時，有私訊聊天室、好感度 minFavor 以上的人可能傳訊息來。剛發生的事（救了他、疏導他、溫特倒下、送過禮、一起出勤）有 event 的機率傳那件事的訊息；',
     '//        沒事時有 daily ×（好感度 ÷ 100）的機率傳日常訊息；一次回基地最多 max 則，回來後 delay 秒（最少、最多）之間陸續收到',
     '//   greet＝在基地主動跑來溫特旁邊打招呼、送小禮物：who 名單裡、好感度 minFavor 以上的人，每 every 秒抽一次、chance 的機率有人來；兩次打招呼至少隔 gap 秒、同一個人至少隔 cooldown 分鐘；',
     '//        跑到溫特旁邊等 wait 秒，這段時間找他說話就收到小禮物：giftChance 的機率給一樣零食飲料（多半是他自己喜歡的），其他時候給 crystals 個異質碎片',
@@ -280,7 +280,6 @@ function renderRules() {
     return box;
   };
   rr.append(
-    whoPick('📱 誰會私下傳訊息給溫特', rm),
     whoPick('👋 誰會跑來打招呼、送小禮物', rg),
     field('📱 訊息：好感度幾點以上才會傳', rm.minFavor, i => { rm.minFavor = int(i.value); }, 5, { min: 0 }),
     pctField('📱 剛發生的事（救人、疏導、溫特倒下、送禮、一起出勤）傳訊息的機率 %', rm, 'event'),

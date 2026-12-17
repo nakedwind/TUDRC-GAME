@@ -46,21 +46,13 @@ const SITUATIONS = [
   { group: '送禮與委託', key: 'requestAsk', label: '委託：想吃東西', item: true, when: '回到基地時他想吃某樣東西（頭上冒圖示），找他說話時<b>先說這一句</b>。沒填就不說（禮物選單裡還是會標「想吃！」）。' },
   { group: '送禮與委託', key: 'requestKey', label: '委託：交給你回憶鑰匙', when: '好感度跨過門檻（好感編輯器「🔑 回憶鑰匙」，例如 15、30、45、60、75），把回憶鑰匙交給溫特時說的話（隨機一句）。只有好感編輯器裡設定會給鑰匙的人才用得到；沒填就用「委託：完成時交給你東西」那句。' },
   { group: '送禮與委託', key: 'requestReward', label: '委託：完成時交給你東西', when: '照他想吃的送了之後，交給溫特禮物或異質碎片時說的話（隨機一句）。給什麼在好感編輯器「🍙 今日想吃委託」設定。' },
-  // 隊員主動找溫特（js/favor-reach.js）：私聊名單的人有「📱 T-Pad 訊息」那幾格、打招呼名單的人有「👋 跑來打招呼」那兩格；名單、次數、機率在好感編輯器「📱 隊員主動找溫特」
+  // 隊員跑來打招呼（js/favor-reach.js）：打招呼名單的人才有這兩格；名單、次數、機率在好感編輯器「📱 隊員主動找溫特」
+  // T-Pad「訊息」（RINE）的訊息內容 2026-12-18 起搬到 📱 RINE編輯器（data/rine.js），不在這裡
   ...(() => {
-    const R = typeof FAVOR_REACH !== 'undefined' ? FAVOR_REACH : {}, WM = (R.msg || {}).who || [], WG = (R.greet || {}).who || [], M = '📱 T-Pad 訊息', G = '👋 跑來打招呼';   // 名單在好感編輯器「📱 隊員主動找溫特」勾選
-    const multi = '一句話裡用全形直線「<b>｜</b>」隔開，會變成連續傳來的好幾個對話框，例如「今天謝了｜下次我請你」。';
+    const WG = ((typeof FAVOR_REACH !== 'undefined' ? FAVOR_REACH : {}).greet || {}).who || [];   // 名單在好感編輯器「📱 隊員主動找溫特」勾選
     return [
-      { group: '訊息與打招呼', who: WM, sub: M, key: 'msgDaily', label: '日常訊息', when: '出勤回到基地時，沒什麼特別的事、但他想傳訊息給溫特（好感度越高越常傳）。隨機一則。' + multi },
-      { group: '訊息與打招呼', who: WM, sub: M, key: 'msgDaily2', label: '日常訊息・第二階段（好感度 ' + favorTalkTier('talk2') + ' 以上）', when: '好感度到 <b>' + favorTalkTier('talk2') + '</b> 以上，日常訊息<b>大部分</b>從這裡抽，偶爾也傳以前階段的。<b>沒填</b>就照舊用「日常訊息」。' + multi },
-      { group: '訊息與打招呼', who: WM, sub: M, key: 'msgDaily3', label: '日常訊息・第三階段（好感度 ' + favorTalkTier('talk3') + ' 以上）', when: '好感度到 <b>' + favorTalkTier('talk3') + '</b> 以上，日常訊息<b>大部分</b>從這裡抽。<b>沒填</b>就跳過這一格。' + multi },
-      { group: '訊息與打招呼', who: WM, sub: M, key: 'msgSortie', label: '一起出勤回來', when: '他這次有跟溫特一起出勤，回到基地後傳的訊息。' + multi },
-      { group: '訊息與打招呼', who: WM, sub: M, key: 'msgSaved', label: '被溫特救回來', when: '這次出勤他倒下、溫特用異質急救包把他救回來，回到基地後傳的訊息（比「一起出勤回來」優先）。' + multi },
-      { group: '訊息與打招呼', who: WM, sub: M, key: 'msgSoothed', label: '被溫特疏導', when: '這次出勤他暴走、溫特疏導讓他恢復，回到基地後傳的訊息。' + multi },
-      { group: '訊息與打招呼', who: WM, sub: M, key: 'msgWinterDown', label: '溫特倒下了', when: '這次出勤<b>溫特倒下</b>，回到基地後傳來關心的訊息（沒跟去的人也會傳）。' + multi },
-      { group: '訊息與打招呼', who: WM, sub: M, key: 'msgGift', label: '收到溫特的禮物之後', item: true, when: '溫特在基地送他<b>喜歡或最愛</b>的東西後，下一次出勤回來傳的訊息。' + multi },
-      { group: '訊息與打招呼', who: WG, sub: G, key: 'greet', label: '跑來打招呼（頭上泡泡）', when: '在基地時，好感度夠高的他偶爾會自己跑到溫特旁邊，到了之後頭上冒這一句（隨機一句）。沒填就不說話（照樣會跑來）。' },
-      { group: '訊息與打招呼', who: WG, sub: G, key: 'greetGift', label: '打招呼時給溫特小禮物', item: true, when: '他跑來打招呼時找他說話，先說這一句、再把小禮物（零食飲料或異質碎片）交給溫特（隨機一句）。沒填就只顯示「○○給了你……」的系統訊息。' },
+      { group: '跑來打招呼', who: WG, key: 'greet', label: '跑來打招呼（頭上泡泡）', when: '在基地時，好感度夠高的他偶爾會自己跑到溫特旁邊，到了之後頭上冒這一句（隨機一句）。沒填就不說話（照樣會跑來）。' },
+      { group: '跑來打招呼', who: WG, key: 'greetGift', label: '打招呼時給溫特小禮物', item: true, when: '他跑來打招呼時找他說話，先說這一句、再把小禮物（零食飲料或異質碎片）交給溫特（隨機一句）。沒填就只顯示「○○給了你……」的系統訊息。' },
     ];
   })(),
   { group: '戰鬥中', key: 'battle', label: '出勤時的頭上泡泡', when: '戰鬥地圖中，每隔 <b>13～18 秒</b>隨機冒出一句。' },
@@ -205,7 +197,7 @@ const SITUATIONS = [
   { group: '保留（遊戲不會用）', key: 'reserve', label: '保留台詞', when: '先收起來的台詞，<b>遊戲不會說</b>。之後要用時，複製到上面的情境就好（例如角色搬到別的地方時）。' },
 ];
 // 每一組的小圖示（右邊最上面的跳轉按鈕、分組標題用）
-const GROUP_ICON = { '找他說話': '💬', '日常（基地裡）': '🏠', '送禮與委託': '🎁', '訊息與打招呼': '📱', '戰鬥中': '⚔️', '戰鬥中・被怪物攻擊': '🩹', '汙染與暴走': '☣️',
+const GROUP_ICON = { '找他說話': '💬', '日常（基地裡）': '🏠', '送禮與委託': '🎁', '跑來打招呼': '👋', '戰鬥中': '⚔️', '戰鬥中・被怪物攻擊': '🩹', '汙染與暴走': '☣️',
   '玩家自己說的話': '🙋', '報告任務（通訊員）': '📋', '結局（最後的列車）': '🚇', '新手教學': '🎓', '慶功宴': '🎉', '保留（遊戲不會用）': '📦', '狂戰士人格（高汙染時性格大變）': '🔥' };
 // ---- 右邊的分頁：一次只顯示一組情境（分頁只是畫面怎麼排，不影響存檔內容） ----
 // groups＝這個分頁放哪些 SITUATIONS 的 group；rage＝狂戰士人格那一頁
@@ -213,7 +205,7 @@ const TABS = [
   { id: 'talk', icon: '💬', name: '找他說話', groups: ['找他說話'], intro: '走到他旁邊按 Space 時說的話。' },
   { id: 'daily', icon: '🏠', name: '基地日常', groups: ['日常（基地裡）'], intro: '在基地裡閒晃、吃飯、住院時說的話。' },
   { id: 'gift', icon: '🎁', name: '送禮委託', groups: ['送禮與委託'], intro: '送他東西、完成「今日想吃」委託時說的話。' },
-  { id: 'reach', icon: '📱', name: '訊息招呼', groups: ['訊息與打招呼'], intro: '隊員主動找溫特：出勤回來傳到 T-Pad「訊息」的訊息、在基地跑來溫特旁邊打招呼時說的話。只有好感編輯器「📱 隊員主動找溫特」勾選的人有這頁（私聊、打招呼各自一份名單）。Y102小組群組聊天在「📱 群組聊天編輯器」。' },
+  { id: 'reach', icon: '👋', name: '打招呼', groups: ['跑來打招呼'], intro: '隊員在基地主動跑來溫特旁邊打招呼時說的話。只有好感編輯器「📱 隊員主動找溫特」勾選的人有這頁。T-Pad「訊息」（RINE）的私訊、群組聊天在「📱 RINE編輯器」。' },
   { id: 'battle', icon: '⚔️', name: '戰鬥中', groups: ['戰鬥中'], intro: '出勤地圖裡說的話。' },
   { id: 'hurt', icon: '🩹', name: '被攻擊', groups: ['戰鬥中・被怪物攻擊'], intro: '被怪物打到、被特殊招式抓住時說的話。' },
   { id: 'taint', icon: '☣️', name: '汙染暴走', groups: ['汙染與暴走'], intro: '汙染太高、暴走、被疏導時說的話。' },
@@ -797,6 +789,7 @@ function cleaned() {
       for (const byKey of ['reliefBy', 'soothedBy']) if (v[byKey]) v[byKey] = clean(v[byKey]);
     }
   }
+  for (const entry of Object.values(out.characters)) for (const k of Object.keys(entry)) if (/^msg[A-Z]/.test(k)) delete entry[k];   // T-Pad 訊息（msgDaily…）2026-12-18 搬到 data/rine.js：瀏覽器暫存裡留著的舊格子不寫回來
   stripAuto(out);   // 自動補上、沒寫台詞（狂戰士人格：完全沒動過）的格子不寫進檔案
   for (const [id, entry] of Object.entries(out.characters)) if (!countLines(entry) && !entry.rage) delete out.characters[id];   // 一句台詞都沒有的角色不寫進檔案
   return out;

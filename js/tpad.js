@@ -32,7 +32,7 @@ const TPAD_APPS = [
   { id: 'save',     name: '存檔',     color: '#2f8f7a', icon: TPAD_ICON.save,     view: el => renderTPadSaveApp(el) },   // 快速通道：直接打開設定裡的「💾 存檔」頁（同一個畫面和按鈕，不是另一份）
   { id: 'map',      name: '地圖',     color: '#3e8c4f', icon: TPAD_ICON.map,      view: el => { resetMapApp(); renderMapApp(el); } },   // js/tpad-map.js（基地樓層示意圖）
   { id: 'memory',   name: '回憶',     color: '#7b5cc4', icon: TPAD_ICON.memory,   view: el => { mmSel = null; renderMemoryApp(el); } },   // js/tpad-memories.js（解鎖過的回憶可以重看）
-  { id: 'messages', name: '訊息',    color: '#2fbf5b', icon: TPAD_ICON.messages, view: el => { msgSel = null; renderMessagesApp(el); }, badge: () => reachUnread() },   // js/tpad-messages.js（隊員傳來的訊息，js/favor-reach.js）；badge＝圖示右上的未讀數字
+  { id: 'messages', name: '訊息',    color: '#2fbf5b', icon: TPAD_ICON.messages, view: el => openMessagesApp(el), badge: () => reachUnread() },   // js/tpad-messages.js（RINE：隊員傳來的訊息，js/favor-reach.js；內容在 data/rine.js）；badge＝圖示右上的未讀數字
   { id: 'battlelog', name: '作戰紀錄', color: '#b8424f', icon: TPAD_ICON.battlelog, view: el => { blTab = 'all'; renderBattleLogApp(el); } },   // js/tpad-battle-log.js（溫特和隊友倒下的紀錄）
 ];
 let tpadEscDirect = false;   // 按 Esc 直接打開設定：在設定裡再按 Esc＝整個關掉
