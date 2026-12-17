@@ -3,6 +3,7 @@
    遊戲程式：什麼時候傳、傳什麼在 js/favor-reach.js；T-Pad 裡的畫面在 js/tpad-messages.js。
    ・左邊：聊天室清單；「＋ 私訊」「＋ 群組」新增聊天室
    ・私訊：誰傳、每個情境（日常、一起出勤回來、被救回來…）傳什麼；每個情境可以照好感度分好幾段
+     每一則訊息可以有好幾個對話框（一次連續傳過來）；對話框裡按 Enter 換行
    ・群組：群組名稱、出現機率、一段一段的聊天（每句誰說、說什麼）
    ・編輯自動存在瀏覽器（tudrc_rine_v1），跟專案檔自動合併（js/draft-sync.js）；「💾 存到專案」寫進 data/rine.js
 */
@@ -26,20 +27,23 @@ const FILE_ROOMS = () => clone(typeof RINE_ROOMS !== 'undefined' ? RINE_ROOMS : 
 let rooms = [], sel = null, segSel = {};   // segSel：每個群組正在編輯哪一段
 const int0 = v => Math.max(0, Math.round(Number(v) || 0));
 const pair = (v, def) => { const a = Array.isArray(v) ? v : def, lo = Math.max(0, Number(a[0]) || 0); return [lo, Math.max(lo, Number(a[1]) || 0)]; };
+// 一則訊息＝對話框的清單；舊格式（一個字串、用全形「｜」隔開）拆成好幾個對話框
+const bubbles = m => (Array.isArray(m) ? m.map(x => String(x ?? '')) : String(m ?? '').split('｜').map(x => x.trim())).filter((x, i, a) => x || a.length === 1);
+const trimText = t => String(t ?? '').replace(/\r/g, '').split('\n').map(x => x.trimEnd()).join('\n').trim();   // 頭尾的空白、空行拿掉（中間的換行留著）
 // 整理：strict＝存檔用（空白的台詞、空的段落拿掉）；編輯中保留空白的，才能先加一格再打字
 function cleanRooms(list, strict = false) {
   const ids = new Set();
   return (Array.isArray(list) ? list : []).filter(r => r && r.id && !ids.has(r.id) && ids.add(r.id)).map(r => {
     if (r.type === 'group') {
       const chats = (Array.isArray(r.chats) ? r.chats : []).filter(c => c && c.id).map(c => ({ id: String(c.id), when: c.when === 'winterDown' ? 'winterDown' : 'any',
-        lines: (Array.isArray(c.lines) ? c.lines : []).filter(l => Array.isArray(l)).map(l => [String(l[0] || ''), String(l[1] ?? '')]).filter(l => !strict || (l[0] && l[1].trim())) }));
+        lines: (Array.isArray(c.lines) ? c.lines : []).filter(l => Array.isArray(l)).map(l => [String(l[0] || ''), strict ? trimText(l[1]) : String(l[1] ?? '')]).filter(l => !strict || (l[0] && l[1])) }));
       return { id: String(r.id), type: 'group', name: String(r.name || '群組'), chance: Math.min(1, Math.max(0, Number(r.chance ?? 0.5) || 0)), delay: pair(r.delay, [10, 50]), gap: pair(r.gap, [2, 6]),
         chats: strict ? chats.filter(c => c.lines.length) : chats };
     }
     const lines = {};
     for (const s of SITS) {
-      let tiers = (Array.isArray((r.lines || {})[s.key]) ? r.lines[s.key] : []).map(t => ({ favor: int0(t && t.favor), texts: (Array.isArray(t && t.texts) ? t.texts : []).map(x => String(x ?? '')) }));
-      if (strict) { tiers = tiers.map(t => ({ favor: t.favor, texts: t.texts.map(x => x.trim()).filter(Boolean) })).filter(t => t.texts.length).sort((a, b) => a.favor - b.favor); }
+      let tiers = (Array.isArray((r.lines || {})[s.key]) ? r.lines[s.key] : []).map(t => ({ favor: int0(t && t.favor), texts: (Array.isArray(t && t.texts) ? t.texts : []).map(bubbles) }));
+      if (strict) { tiers = tiers.map(t => ({ favor: t.favor, texts: t.texts.map(m => m.map(trimText).filter(Boolean)).filter(m => m.length) })).filter(t => t.texts.length).sort((a, b) => a.favor - b.favor); }
       if (tiers.length || !strict) lines[s.key] = tiers;
     }
     return { id: String(r.id), type: 'dm', who: String(r.who || r.id), lines };
@@ -52,7 +56,7 @@ function loadData(useFile) {
 }
 function save() { try { localStorage.setItem(RINE_STORE, JSON.stringify(rooms)); status('已自動儲存到這台瀏覽器。'); } catch (e) { status('暫存失敗：' + e.message, true); } }
 const roomById = id => rooms.find(r => r.id === id) || null;
-const textCount = r => r.type === 'group' ? r.chats.length + ' 段' : Object.values(r.lines).reduce((n, tiers) => n + tiers.reduce((m, t) => m + t.texts.filter(x => x.trim()).length, 0), 0) + ' 則';
+const textCount = r => r.type === 'group' ? r.chats.length + ' 段' : Object.values(r.lines).reduce((n, tiers) => n + tiers.reduce((m, t) => m + t.texts.filter(b => b.some(x => x.trim())).length, 0), 0) + ' 則';
 
 // ---- 左邊：聊天室清單 ----
 function renderList() {
@@ -65,7 +69,7 @@ const freePeople = (except) => people.filter(p => p.id === except || !rooms.some
 $('newDm').onclick = () => {
   const p = freePeople()[0]; if (!p) { status('每個人都已經有私訊聊天室了。', true); return; }
   let id = p.id; while (roomById(id)) id += '_2';
-  rooms.push({ id, type: 'dm', who: p.id, lines: Object.fromEntries(SITS.map(s => [s.key, s.key === 'daily' ? [{ favor: 0, texts: [''] }] : []])) });
+  rooms.push({ id, type: 'dm', who: p.id, lines: Object.fromEntries(SITS.map(s => [s.key, s.key === 'daily' ? [{ favor: 0, texts: [['']] }] : []])) });
   sel = id; save(); renderAll();
 };
 $('newGroup').onclick = () => {
@@ -75,30 +79,40 @@ $('newGroup').onclick = () => {
 };
 
 // ---- 右邊：私訊 ----
+// 打字的框：可以換行（Enter），高度跟著行數長高
+const boxHtml = (attr, val, ph) => '<textarea rows="1" ' + attr + ' placeholder="' + esc(ph) + '">' + esc(val) + '</textarea>';
+function fitBox(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }
 function renderDm(r, box) {
   const opts = freePeople(r.who).map(p => '<option value="' + p.id + '"' + (p.id === r.who ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('');
   box.innerHTML = '<div class="row head">' + faceHtml(r.who) + '<label class="row">誰傳訊息 <select id="dmWho">' + opts + '</select></label><span style="flex:1"></span><button type="button" class="danger small" id="roomDel">刪除這個聊天室</button></div>' +
     '<p class="note">出勤回到基地時，好感度夠高的他可能傳訊息來：這趟有發生下面那些事（救回他、疏導他…）就優先傳那件事，沒事時傳「日常訊息」。好感度門檻、機率、一次最多幾則在 💗 好感編輯器「📱 隊員主動找溫特」。<br>' +
-    '每個情境都可以<b>照好感度分段</b>：好感度到了的段落裡，大部分從最高的那一段抽，偶爾也傳以前段落的。台詞裡用全形「<b>｜</b>」隔開＝連續傳好幾個對話框。</p>' +
+    '每個情境都可以<b>照好感度分段</b>：好感度到了的段落裡，大部分從最高的那一段抽，偶爾也傳以前段落的。每次從裡面<b>抽一則</b>傳過來；一則訊息可以有<b>好幾個對話框</b>（按「＋ 對話框」，會一起連續傳過來），對話框裡按 <b>Enter</b> 換行。</p>' +
     SITS.map(s => {
-      const tiers = r.lines[s.key] || (r.lines[s.key] = []);
+      const tiers = r.lines[s.key] || (r.lines[s.key] = []), ph = '對話框內容' + (s.item ? '（{item}＝送的東西）' : '');
       return '<section class="sit"><h3>' + esc(s.label) + '</h3><p class="note">' + esc(s.when) + '</p>' +
         tiers.map((t, ti) => '<div class="tier"><div class="row"><label class="row">好感度 <input type="number" min="0" step="5" class="num" data-favor="' + s.key + ':' + ti + '" value="' + t.favor + '"> 以上</label>' +
           '<span style="flex:1"></span><button type="button" class="danger small" data-tier-del="' + s.key + ':' + ti + '">刪掉這一段</button></div>' +
-          t.texts.map((x, xi) => '<div class="line"><span class="bub-dot"></span><input data-text="' + s.key + ':' + ti + ':' + xi + '" value="' + esc(x) + '" placeholder="訊息內容' + (s.item ? '（{item}＝送的東西）' : '') + '">' +
-            '<button type="button" class="small danger" data-text-del="' + s.key + ':' + ti + ':' + xi + '" title="刪掉這則">✕</button></div>').join('') +
-          '<button type="button" class="small" data-text-add="' + s.key + ':' + ti + '">＋ 加一則</button></div>').join('') +
+          t.texts.map((m, mi) => { const k = s.key + ':' + ti + ':' + mi;
+            return '<div class="msg"><div class="msg-head"><b>第 ' + (mi + 1) + ' 則</b><small>' + (m.length > 1 ? '一次連續傳 ' + m.length + ' 個對話框' : '') + '</small><span style="flex:1"></span>' +
+              '<button type="button" class="small danger" data-msg-del="' + k + '">刪掉這則</button></div>' +
+              m.map((x, bi) => '<div class="line"><span class="bub-dot"></span>' + boxHtml('data-bub="' + k + ':' + bi + '"', x, ph) +
+                (m.length > 1 ? '<button type="button" class="small danger" data-bub-del="' + k + ':' + bi + '" title="刪掉這個對話框">✕</button>' : '') + '</div>').join('') +
+              '<button type="button" class="small" data-bub-add="' + k + '">＋ 對話框</button></div>'; }).join('') +
+          '<button type="button" class="small" data-msg-add="' + s.key + ':' + ti + '">＋ 加一則訊息</button></div>').join('') +
         '<button type="button" class="small primary" data-tier-add="' + s.key + '">＋ 加一段好感度</button></section>';
     }).join('');
   $('dmWho').onchange = e => { r.who = e.target.value; save(); renderAll(); };
   $('roomDel').onclick = () => { if (!confirm('刪除「' + roomName(r) + '」的私訊聊天室？裡面的訊息內容會一起刪掉。')) return; rooms = rooms.filter(x => x !== r); sel = null; save(); renderAll(); };
-  const at = k => { const [key, ti, xi] = k.split(':'); return { tiers: r.lines[key], t: r.lines[key][+ti], ti: +ti, xi: +xi }; };
+  const at = k => { const [key, ti, mi, bi] = k.split(':'); const tiers = r.lines[key], t = tiers[+ti]; return { tiers, t, ti: +ti, mi: +mi, bi: +bi, m: t && t.texts[+mi] }; };
+  const focus = sel => setTimeout(() => box.querySelector(sel)?.focus());
   box.querySelectorAll('[data-favor]').forEach(i => i.onchange = () => { at(i.dataset.favor).t.favor = int0(i.value); save(); });
-  box.querySelectorAll('[data-text]').forEach(i => i.oninput = () => { const a = at(i.dataset.text); a.t.texts[a.xi] = i.value; save(); renderList(); });
-  box.querySelectorAll('[data-text-del]').forEach(b => b.onclick = () => { const a = at(b.dataset.textDel); a.t.texts.splice(a.xi, 1); save(); renderAll(); });
-  box.querySelectorAll('[data-text-add]').forEach(b => b.onclick = () => { const a = at(b.dataset.textAdd); a.t.texts.push(''); save(); renderAll(); box.querySelector('[data-text="' + b.dataset.textAdd + ':' + (a.t.texts.length - 1) + '"]')?.focus(); });
-  box.querySelectorAll('[data-tier-del]').forEach(b => b.onclick = () => { const a = at(b.dataset.tierDel); if (a.t.texts.some(x => x.trim()) && !confirm('刪掉好感度 ' + a.t.favor + ' 以上這一段（' + a.t.texts.length + ' 則）？')) return; a.tiers.splice(a.ti, 1); save(); renderAll(); });
-  box.querySelectorAll('[data-tier-add]').forEach(b => b.onclick = () => { const tiers = r.lines[b.dataset.tierAdd], top = tiers.reduce((m, t) => Math.max(m, t.favor), -20); tiers.push({ favor: tiers.length ? top + 20 : 0, texts: [''] }); save(); renderAll(); });
+  box.querySelectorAll('[data-bub]').forEach(i => { fitBox(i); i.oninput = () => { const a = at(i.dataset.bub); a.m[a.bi] = i.value; fitBox(i); save(); renderList(); }; });
+  box.querySelectorAll('[data-bub-del]').forEach(b => b.onclick = () => { const a = at(b.dataset.bubDel); a.m.splice(a.bi, 1); save(); renderAll(); });
+  box.querySelectorAll('[data-bub-add]').forEach(b => b.onclick = () => { const a = at(b.dataset.bubAdd); a.m.push(''); save(); renderAll(); focus('[data-bub="' + b.dataset.bubAdd + ':' + (a.m.length - 1) + '"]'); });
+  box.querySelectorAll('[data-msg-del]').forEach(b => b.onclick = () => { const a = at(b.dataset.msgDel); if (a.m.some(x => x.trim()) && !confirm('刪掉第 ' + (a.mi + 1) + ' 則訊息？')) return; a.t.texts.splice(a.mi, 1); save(); renderAll(); });
+  box.querySelectorAll('[data-msg-add]').forEach(b => b.onclick = () => { const a = at(b.dataset.msgAdd); a.t.texts.push(['']); save(); renderAll(); focus('[data-bub="' + b.dataset.msgAdd + ':' + (a.t.texts.length - 1) + ':0"]'); });
+  box.querySelectorAll('[data-tier-del]').forEach(b => b.onclick = () => { const a = at(b.dataset.tierDel); if (a.t.texts.some(m => m.some(x => x.trim())) && !confirm('刪掉好感度 ' + a.t.favor + ' 以上這一段（' + a.t.texts.length + ' 則）？')) return; a.tiers.splice(a.ti, 1); save(); renderAll(); });
+  box.querySelectorAll('[data-tier-add]').forEach(b => b.onclick = () => { const tiers = r.lines[b.dataset.tierAdd], top = tiers.reduce((m, t) => Math.max(m, t.favor), -20); tiers.push({ favor: tiers.length ? top + 20 : 0, texts: [['']] }); save(); renderAll(); });
 }
 
 // ---- 右邊：群組 ----
@@ -112,13 +126,13 @@ function renderGroup(r, box) {
       '<label>回來後最慢第幾秒開始聊<input type="number" min="0" data-set="delay1" value="' + r.delay[1] + '"></label>' +
       '<label>每句之間最少隔幾秒<input type="number" min="0" step="0.5" data-set="gap0" value="' + r.gap[0] + '"></label>' +
       '<label>每句之間最多隔幾秒<input type="number" min="0" step="0.5" data-set="gap1" value="' + r.gap[1] + '"></label></div>' +
-    '<p class="note">每次出勤回到基地，照機率挑一段聊天，一句一句傳進群組。還沒看過的段落優先，全部看過了再重新輪。台詞裡用全形「<b>｜</b>」隔開＝同一個人連傳好幾個對話框。</p>' +
+    '<p class="note">每次出勤回到基地，照機率挑一段聊天，一句一句傳進群組。還沒看過的段落優先，全部看過了再重新輪。一句＝一個對話框，同一個人要連傳好幾個就多加幾句；對話框裡按 <b>Enter</b> 換行。</p>' +
     '<div class="segs">' + r.chats.map(x => '<button type="button" class="seg' + (c && x.id === c.id ? ' on' : '') + (x.when === 'winterDown' ? ' down' : '') + '" data-seg="' + esc(x.id) + '">' + esc(x.id) + '</button>').join('') +
       '<button type="button" class="seg add" id="segNew">＋ 新增一段</button></div>' +
     (c ? '<section class="sit"><div class="row"><label class="row">什麼時候出現 <select id="whenSel">' + GROUP_WHEN.map(([v, t]) => '<option value="' + v + '"' + (c.when === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>' +
       '<span style="flex:1"></span><button type="button" class="danger small" id="segDel">刪除這一段</button></div>' +
       '<div class="lines">' + c.lines.map((l, i) => '<div class="line">' + faceHtml(l[0]) + '<select data-who="' + i + '">' + opts(l[0]) + '</select>' +
-        '<input data-gtext="' + i + '" value="' + esc(l[1]) + '" placeholder="台詞">' +
+        boxHtml('data-gtext="' + i + '"', l[1], '台詞') +
         '<button type="button" class="small" data-up="' + i + '" title="往上移"' + (i ? '' : ' disabled') + '>↑</button>' +
         '<button type="button" class="small" data-down="' + i + '" title="往下移"' + (i < c.lines.length - 1 ? '' : ' disabled') + '>↓</button>' +
         '<button type="button" class="small danger" data-del="' + i + '" title="刪掉這句">✕</button></div>').join('') + '</div>' +
@@ -137,7 +151,7 @@ function renderGroup(r, box) {
   $('segDel').onclick = () => { if (!confirm('刪除「' + c.id + '」這一段？')) return; r.chats = r.chats.filter(x => x !== c); segSel[r.id] = null; save(); renderAll(); };
   $('lineAdd').onclick = () => { const prev = c.lines[c.lines.length - 2] || c.lines[c.lines.length - 1]; c.lines.push([(prev && prev[0]) || (people[0] || {}).id || '', '']); save(); renderAll(); box.querySelector('[data-gtext="' + (c.lines.length - 1) + '"]')?.focus(); };
   box.querySelectorAll('[data-who]').forEach(s => s.onchange = () => { c.lines[+s.dataset.who][0] = s.value; save(); renderAll(); });
-  box.querySelectorAll('[data-gtext]').forEach(i => i.oninput = () => { c.lines[+i.dataset.gtext][1] = i.value; save(); });
+  box.querySelectorAll('[data-gtext]').forEach(i => { fitBox(i); i.oninput = () => { c.lines[+i.dataset.gtext][1] = i.value; fitBox(i); save(); }; });
   const swap = (a, b) => { [c.lines[a], c.lines[b]] = [c.lines[b], c.lines[a]]; save(); renderAll(); };
   box.querySelectorAll('[data-up]').forEach(b => b.onclick = () => swap(+b.dataset.up, +b.dataset.up - 1));
   box.querySelectorAll('[data-down]').forEach(b => b.onclick = () => swap(+b.dataset.down, +b.dataset.down + 1));
@@ -153,16 +167,16 @@ function renderAll() { const y = window.scrollY; renderList(); renderEdit(); win
 
 // ---- 匯出 data/rine.js（開頭的說明跟這個檔案原本的一樣）----
 function rineExportText() {
-  return `/* ===== RINE（T-Pad「訊息」）的聊天室和訊息內容 =====
+  return `/* ===== RINE（T-Pad「RINE」App）的聊天室和訊息內容 =====
    請用「📱 RINE編輯器」（RINE編輯器.html）改，按「💾 存到專案」會整份重寫這個檔案。
    程式：什麼時候傳、傳什麼在 js/favor-reach.js；T-Pad 裡的畫面在 js/tpad-messages.js。
    ・RINE_SITUATIONS：私訊的情境（固定的，編輯器照這份列出來；event＝出勤途中發生這件事才會傳）
    ・RINE_ROOMS：每一個聊天室
        私訊（type "dm"）：who＝誰傳；lines＝每個情境的訊息，照好感度分段：
          [{ favor: 0, texts: [...] }, { favor: 35, texts: [...] }]＝好感度 0 以上傳第一段、35 以上大部分傳第二段（偶爾也傳以前的段落）
+         texts 裡每一則＝一次傳的訊息，寫成 ["第一個對話框", "第二個對話框"]＝連續傳好幾個對話框；對話框裡的 \\n＝換行
        群組（type "group"）：name＝群組名稱；chance＝出勤回到基地時有人聊天的機率；delay＝回來後第幾秒開始（最少、最多）；gap＝每句隔幾秒
-         chats＝一段一段的聊天：when "any"＝平常、"winterDown"＝這趟溫特倒下才會出現（優先）；lines＝[誰, 台詞]
-   ・台詞裡用全形「｜」隔開＝連續傳好幾個對話框
+         chats＝一段一段的聊天：when "any"＝平常、"winterDown"＝這趟溫特倒下才會出現（優先）；lines＝[誰, 台詞]（一句＝一個對話框，\\n＝換行）
    ・誰傳私訊、傳的頻率：好感度門檻、機率、一次最多幾則在 💗 好感編輯器「📱 隊員主動找溫特」（data/gifts.js 的 FAVOR_REACH.msg）
 */
 const RINE_SITUATIONS = ${JSON.stringify(SITS, null, 2)};

@@ -34,7 +34,11 @@
   .tier { margin: 8px 0; padding: 8px 10px; border-left: 3px solid #06c755; border-radius: 6px; background: #101923; display: grid; gap: 6px; justify-items: start; }
   .tier .row { width: 100%; }
   .line { display: flex; gap: 6px; align-items: center; width: 100%; }
-  .line select { flex: none; width: 110px; } .line input { flex: 1; }
+  .line { align-items: flex-start; } .line > .face { margin-top: 1px; } .line .bub-dot { margin-top: 10px; }
+  .line select { flex: none; width: 110px; } .line input, .line textarea { flex: 1; }
+  textarea { background: #101923; border: 1px solid #536b80; border-radius: 6px; color: #edf5ff; font: inherit; padding: 4px 6px; min-width: 0; resize: none; overflow: hidden; line-height: 1.5; }
+  .msg { width: 100%; display: grid; gap: 5px; justify-items: start; padding: 6px 8px; border: 1px solid #2a3846; border-radius: 8px; background: #15202b; }
+  .msg-head { display: flex; align-items: center; gap: 8px; width: 100%; font-size: 12px; } .msg-head b { color: #9fe0b8; } .msg-head small { color: #8c98a6; }
   .bub-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #eef0f3; }
   .lines { display: grid; gap: 6px; margin: 8px 0; }
   .settings { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px 14px; margin: 8px 0; }
@@ -46,7 +50,7 @@
 </style>
 </head>
 <body>
-  <div class="top"><h1>📱 RINE編輯器</h1><p>T-Pad「訊息」（RINE）裡的聊天室：<b>私訊</b>＝某位隊員傳給溫特的訊息，<b>群組</b>＝大家在群組裡聊天。溫特只能看、不能回。這裡設定有哪些聊天室、誰傳、傳什麼。</p></div>
+  <div class="top"><h1>📱 RINE編輯器</h1><p>T-Pad「RINE」App 裡的聊天室：<b>私訊</b>＝某位隊員傳給溫特的訊息，<b>群組</b>＝大家在群組裡聊天。溫特只能看、不能回。這裡設定有哪些聊天室、誰傳、傳什麼。</p></div>
   <div class="layout">
     <section class="panel side">
       <h2>聊天室</h2>

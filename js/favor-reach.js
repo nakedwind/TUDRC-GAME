@@ -7,7 +7,7 @@
 //    ・出勤途中發生的事先記下來（reachNote）：救回倒下的他、疏導讓他恢復、溫特倒下、在基地送過他喜歡的東西、一起出勤
 //    ・回到基地（戰鬥地圖 → 基地）時決定誰要傳什麼（reachPlanMessages、reachPlanGroup）：剛發生的事優先，沒事時照好感度抽日常訊息
 //    ・回來後幾秒內陸續收到（排在 reach.pending，重新整理也不會掉）；收到時從右下角 T-Pad 按鈕彈出預覽（rinePopup）、按鈕上有未讀數字
-//    ・一句話用全形「｜」隔開＝連續好幾個對話框
+//    ・一則訊息可以有好幾個對話框（data/rine.js 寫成 ["第一個", "第二個"]），一起收到；對話框裡可以換行
 //  二、跑來打招呼
 //    ・誰會這樣做：FAVOR_REACH.greet.who；台詞在 data/dialogues.js（💬 對話編輯器「👋 打招呼」分頁）
 //    ・在基地每隔幾秒抽一次：好感度夠高、有空（沒在吃飯、閒聊、坐著等）的隊員自己走到溫特旁邊，頭上冒一句（台詞 greet）
@@ -104,7 +104,7 @@ function reachPlanMessages() {
   picks.sort((a, b) => (b.event ? 1 : 0) - (a.event ? 1 : 0) || Math.random() - .5);   // 有事的優先
   const [lo, hi] = Array.isArray(cfg.delay) ? cfg.delay : [4, 40];
   const times = picks.slice(0, cfg.max ?? 2).map(() => lo + Math.random() * Math.max(0, hi - lo)).sort((a, b) => a - b);
-  picks.slice(0, cfg.max ?? 2).forEach((p, i) => reach.pending.push({ room: p.room, id: p.id, text: p.text.replaceAll('{item}', p.item || ''), due: Date.now() + times[i] * 1000, first: true }));
+  picks.slice(0, cfg.max ?? 2).forEach((p, i) => reach.pending.push({ room: p.room, id: p.id, text: [].concat(p.text).map(t => String(t).replaceAll('{item}', p.item || '')), due: Date.now() + times[i] * 1000, first: true }));
 }
 // 時間到的訊息送進聊天室（每秒檢查一次；劇情播放、對話中先不跳，等結束再收）
 function reachDeliverTick() {
@@ -114,9 +114,10 @@ function reachDeliverTick() {
   reach.pending = reach.pending.filter(m => m.due > now);
   for (const m of due) reachReceive(m.room, m.id, m.text, m.first !== false);
 }
-// 收到一則（｜隔開的拆成好幾個對話框）：room＝聊天室 id、who＝誰傳；sound＝播收到訊息的音效（群組一段只在第一句播）
+// 收到一則：text＝[對話框, 對話框…]（一個字串＝一個對話框；2026-12-18 以前的存檔是用全形「｜」隔開的一串，一樣拆開）
+// room＝聊天室 id、who＝誰傳；sound＝播收到訊息的音效（群組一段只在第一句播）
 function reachReceive(room, who, text, sound = true) {
-  const parts = String(text || '').split('｜').map(s => s.trim()).filter(Boolean); if (!parts.length) return;
+  const parts = (Array.isArray(text) ? text : String(text || '').split('｜')).map(s => String(s ?? '').trim()).filter(Boolean); if (!parts.length) return;
   const chat = reach.chats[room] = reach.chats[room] || [], keep = rineRoomInfo(room).type === 'group' ? REACH_KEEP * 2 : REACH_KEEP;
   const at = Date.now(), seen = msgViewing(room);   // T-Pad 正開著這個聊天室：直接算讀過
   parts.forEach((t, i) => chat.push({ who, text: t, at: at + i, read: seen }));
@@ -162,7 +163,7 @@ function reachPlanGroup() {
     let t = Date.now() + (lo + Math.random() * Math.max(0, hi - lo)) * 1000, first = true;
     for (const [who, text] of chat.lines) {
       if (!who || !String(text || '').trim()) continue;
-      reach.pending.push({ room: room.id, id: who, text: String(text), due: t, first });
+      reach.pending.push({ room: room.id, id: who, text: [String(text)], due: t, first });
       first = false; t += (g0 + Math.random() * Math.max(0, g1 - g0)) * 1000;
     }
   }
