@@ -583,12 +583,9 @@ function mothSleepShotTarget(aim) {
 }
 function shootWakeMate(p, t, aim, aimAng) {   // 彈匣已經在 game.js 扣過了
   const { x: mx, y: my } = gunMuzzleAt(p, aimAng);
-  G.effects.push({ muzzle: true, x: mx, y: my, ang: aimAng, life: .07, life0: .07 });   // 槍口閃光
-  addLightFlash('muzzle', mx, my);
-  spawnShellCasing(mx, my, aimAng);
+  gunShotFx(p, mx, my, aimAng);   // 火光、彈殼、開槍聲、後座力（照拿著的槍；js/player-attack.js）
   G.effects.push({ bullet: true, x1: mx, y1: my, x2: aim.x, y2: aim.y, life: .07, life0: .07, color: '#ffe79a' });   // 子彈曳光
   G.effects.push({ ring: true, x: aim.x, y: aim.y, r: 2, r2: 12, life: .18, life0: .18, color: MOTH_COLORS.sleep.glow });
-  sfx('shotPistol');
   t.hitT = Math.max(t.hitT || 0, .2);   // 閃一下
   mothWake(t);
   if (p.ammo <= 0) startReload(p);   // 打完最後一發→自動裝填

@@ -365,7 +365,7 @@ const MONSTERS_DEFAULT = [
     "id": "milkfish_king",
     "name": "虱目魚王",
     "sprite": "images/monster/milkfish-kid/milkfish-kid-front.png",
-    "hp": 4500,
+    "hp": 5500,
     "speed": 50,
     "playerDamage": 22,
     "sentryDamage": 20,
@@ -844,7 +844,7 @@ const BOSS_SETTINGS_DEFAULT = {
         3.5
       ]
     },
-    "hp": 2000,
+    "hp": 2500,
     "rewardMul": 6,
     "crystalMul": 6,
     "scale": 2.3,
@@ -1242,7 +1242,7 @@ const BOSS_SETTINGS_DEFAULT = {
   },
   "GOURD_KING": {
     "scale": 2,
-    "hp": 3600,
+    "hp": 4500,
     "atk": 1.6,
     "speedMul": 1.1,
     "rewardMul": 8,
@@ -1404,7 +1404,7 @@ const BOSS_SETTINGS_DEFAULT = {
     }
   },
   "MOTH_BOSS": {
-    "hp": 3000,
+    "hp": 4000,
     "coreHp": 1500,
     "rewardMul": 8,
     "crystalMul": 8,
@@ -1547,7 +1547,7 @@ const BOSS_SETTINGS_DEFAULT = {
   "RAT_KING": {
     "scale": 4,
     "showRow": 72,
-    "hp": 4200,
+    "hp": 6000,
     "atk": 1.4,
     "rewardMul": 8,
     "crystalMul": 8,
@@ -1867,7 +1867,7 @@ const BOSS_SETTINGS_DEFAULT = {
   },
   "FISH_KING": {
     "scale": 2.904,
-    "hp": 2000,
+    "hp": 3500,
     "rewardMul": 6,
     "crystalMul": 6,
     "peek": {
@@ -2136,6 +2136,14 @@ const BOSS_SETTINGS_DEFAULT = {
       30,
       25.5
     ],
+    "wander": {
+      "r": 5,
+      "speed": 26,
+      "rest": [
+        0.5,
+        2
+      ]
+    },
     "hitBox": {
       "w": 190,
       "h": 250,
@@ -2316,7 +2324,8 @@ const BOSS_SETTINGS_DEFAULT = {
       ]
     },
     "flood": {
-      "hold": 16
+      "hold": 16,
+      "bossDown": 2.5
     },
     "water": {
       "alpha": 0.5,
@@ -3335,4 +3344,58 @@ const ELITE_SETTINGS_DEFAULT = {
       "off": true
     }
   }
+};
+
+/* ⏰ 營地定時突襲（由怪物編輯器「⏰ 突襲營地」匯出）：所有開了突襲的地圖共用的數字（js/camp-raid.js）。
+   地圖編輯器只決定哪張地圖要突襲；地圖編輯器的數字格子空白＝照這裡。欄位說明在 js/monster-data.js 的 CAMP_RAID_FIELDS。 */
+const CAMP_RAID_SETTINGS_DEFAULT = {
+  "first": 5,
+  "every": 25,
+  "warn": 100,
+  "batches": 7,
+  "gap": 10,
+  "near": 12,
+  "far": 20,
+  "loot": 2,
+  "leaderLoot": 2,
+  "batch": {
+    "baby": [
+      4,
+      7
+    ],
+    "easy": [
+      6,
+      10
+    ],
+    "normal": [
+      8,
+      12
+    ],
+    "hard": [
+      10,
+      15
+    ]
+  },
+  "leaderItems": [
+    {
+      "id": "firstaid",
+      "qty": 1
+    },
+    {
+      "id": "thermos",
+      "qty": 1
+    },
+    {
+      "id": "anomaly-firstaid",
+      "qty": 1
+    },
+    {
+      "id": "toolbox",
+      "qty": 1
+    },
+    {
+      "id": "almond-water",
+      "qty": 1
+    }
+  ]
 };

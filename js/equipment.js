@@ -13,7 +13,8 @@ const WS_KEEP_WEAPON = 'pistol';   // 溫特一開始就持有的手槍：不能
 // gearTypeOf：從一件的代號看出它是哪一種裝備（舊版沒有 #，代號就是裝備 id）
 const gearTypeOf = key => String(key || '').split('#')[0];
 const gearIsInst = key => String(key || '').includes('#');
-const equipState = { inst: {}, instSeq: 0, owned: {}, equipped: { head: null, body: null, legs1: null, acc1: null, acc2: null, acc3: null }, weapons: { pistol: 1, flare: 1, incendiary: 0, tranq: 0 }, loadout: { main: 'pistol', sub: null }, gunAmmo: {}, bullets: null, battery: 100, scrapped: {}, gearGone: {}, bag: { items: 1, ammo: 1 }, builds: {}, buildLv: {}, buildQuick: null };   // builds：開發工坊開發好的建築；buildQuick：下方建築快捷欄 { n 幾格, ids 每格放哪個 }（js/build.js）   // scrapped：開發工坊分解掉的武器（一開始就有的也不會再補回來）   // gearGone：新版裝備連最後一件都分解掉的種類（不會再自動補 1 件，再製作一件就恢復）
+const NO_GUN = 'none';   // loadout.main 是這個＝玩家自己把槍卸下了（手上沒有武器，不能攻擊）；舊存檔的 null 不算，會換回手槍
+const equipState = { inst: {}, instSeq: 0, owned: {}, equipped: { head: null, body: null, legs1: null, acc1: null, acc2: null, acc3: null }, weapons: { pistol: 1, sniper: 0, flare: 1, incendiary: 0, tranq: 0 }, loadout: { main: 'pistol', sub: null }, gunAmmo: {}, bullets: null, battery: 100, scrapped: {}, gearGone: {}, bag: { items: 1, ammo: 1 }, builds: {}, buildLv: {}, buildQuick: null };   // builds：開發工坊開發好的建築；buildQuick：下方建築快捷欄 { n 幾格, ids 每格放哪個 }（js/build.js）   // scrapped：開發工坊分解掉的武器（一開始就有的也不會再補回來）   // gearGone：新版裝備連最後一件都分解掉的種類（不會再自動補 1 件，再製作一件就恢復）
 const EQUIP_TO_ITEM = ['thermos', 'firstaid', 'adrenaline', 'charm'];   // 以前是裝備、現在改成道具：舊存檔有的話換成 1 個道具
 let equipLegacyItems = [];
 // 開發工坊編輯器刪掉的裝備／武器：對玩家來說就是永久從遊戲消失——存檔裡拿到的也清掉（之後就算在編輯器復原，也要重新取得）。
@@ -48,7 +49,7 @@ try {
   for (const slot of EQUIP_SLOTS) { const id = equipState.equipped[slot.id], d = id && EQUIPMENT.find(e => e.id === gearTypeOf(id)); if (d && !slot.kinds.includes(d.kind)) equipState.equipped[slot.id] = null; }
   if (s.scrapped && typeof s.scrapped === 'object') for (const k of Object.keys(s.scrapped)) if (WEAPON_UPGRADES[k] && k !== WS_KEEP_WEAPON) equipState.scrapped[k] = true;
   if (s.gearGone && typeof s.gearGone === 'object') for (const k of Object.keys(s.gearGone)) if (s.gearGone[k] && EQUIPMENT.some(e => e.id === k)) equipState.gearGone[k] = true;   // 連最後一件都分解掉的裝備種類
-  if (s.weapons) for (const k of Object.keys(equipState.weapons)) if (Number.isFinite(s.weapons[k])) equipState.weapons[k] = Math.max(WEAPON_UPGRADES[k].field || equipState.scrapped[k] ? 0 : 1, Math.min(WEAPON_UPGRADES[k].levels.length, s.weapons[k] | 0));   // 後室撿的槍：0＝還沒拿到
+  if (s.weapons) for (const k of Object.keys(equipState.weapons)) if (Number.isFinite(s.weapons[k])) equipState.weapons[k] = Math.max(WEAPON_UPGRADES[k].field || WEAPON_UPGRADES[k].develop || equipState.scrapped[k] ? 0 : 1, Math.min(WEAPON_UPGRADES[k].levels.length, s.weapons[k] | 0));   // 後室撿的槍：0＝還沒拿到
   if (s.gunAmmo) for (const [k, a] of Object.entries(s.gunAmmo)) if (WEAPON_UPGRADES[k] && a) equipState.gunAmmo[k] = { mag: Math.max(0, a.mag | 0), reserve: Math.max(0, a.reserve | 0) };
   if (Number.isFinite(s.battery)) equipState.battery = Math.max(0, Math.min(100, s.battery));
   if (Number.isFinite(s.helmetBattery)) equipState.helmetBattery = Math.max(0, Math.min(100, s.helmetBattery));   // 照明頭盔的電量（舊存檔沒有＝滿電）
@@ -58,7 +59,7 @@ try {
   if (s.builds && typeof s.builds === 'object') for (const id of Object.keys(s.builds)) if (s.builds[id]) equipState.builds[id] = true;
   if (s.buildLv && typeof s.buildLv === 'object') for (const [id, lv] of Object.entries(s.buildLv)) if (lv > 1) equipState.buildLv[id] = lv | 0;   // 建築等級（js/build.js，開發工坊「開發建築物」升級）   // 開發好的建築（js/build.js）
   if (s.buildQuick && Array.isArray(s.buildQuick.ids)) equipState.buildQuick = { n: s.buildQuick.n | 0, ids: s.buildQuick.ids.map(id => typeof id === 'string' ? id : null) };
-  if (s.loadout) for (const k of ['main', 'sub']) if (s.loadout[k] === null || WEAPON_UPGRADES[s.loadout[k]]) equipState.loadout[k] = s.loadout[k];
+  if (s.loadout) for (const k of ['main', 'sub']) if (s.loadout[k] === null || s.loadout[k] === NO_GUN || WEAPON_UPGRADES[s.loadout[k]]) equipState.loadout[k] = s.loadout[k];
   // 手槍的子彈（js/flare.js 的 bulletState）：owned 拿到過哪幾種、n 剩幾發
   if (s.bullets && s.bullets.owned && s.bullets.n) {
     equipState.bullets = { owned: { flare: true }, n: {} };
@@ -87,11 +88,50 @@ if (typeof TEST_UNLOCK_ALL_GUNS !== 'undefined' && TEST_UNLOCK_ALL_GUNS) {
   }
   for (const id of Object.keys(BULLETS)) if (id !== 'pistol' && !BULLETS[id].removed) { equipState.bullets.owned[id] = true; equipState.bullets.n[id] = BULLETS[id].max; }
 }
-// ---- 武器：溫特只有一把手槍（換的是子彈，js/flare.js），背包、工坊的紙娃娃不放武器格 ----
-const WEAPON_SLOTS = [];
+// ---- 武器：溫特一次拿一把槍（手槍或開發好的狙擊槍，data/equipment.js 的 PLAYER_GUNS），換的是子彈（js/flare.js）----
+const WEAPON_SLOTS = [{ id: 'main', name: '武器' }];   // 背包、裝備箱左邊人物底下的武器格（在防具上面、置中）
 const weaponHave = id => !!WEAPON_UPGRADES[id] && !WEAPON_UPGRADES[id].removed && (equipState.weapons[id] || 0) > 0;   // removed＝開發工坊編輯器刪掉的武器
-function fixLoadout() {   // 一定拿著手槍
-  equipState.loadout.main = 'pistol'; equipState.loadout.sub = null;
+function fixLoadout() {   // 拿著的槍沒有了（還沒開發、被編輯器刪掉）就換回手槍
+  if (equipState.loadout.main !== NO_GUN && (!PLAYER_GUNS.includes(equipState.loadout.main) || !weaponHave(equipState.loadout.main))) equipState.loadout.main = 'pistol';
+  equipState.loadout.sub = null;
+}
+// 現在拿著哪一把槍（'pistol'、'sniper'；卸下了＝NO_GUN）
+const activeGunId = () => equipState.loadout.main || 'pistol';
+// 玩家現在手上沒有武器（溫特把槍卸下了）：不能開槍，特殊子彈也不行。艾德林帶隊時用他自己的槍，不受影響
+const playerUnarmed = () => PLAYER_CHARACTER === 'winter' && activeGunId() === NO_GUN;
+const activeGunDef = () => WEAPON_UPGRADES[activeGunId()] || WEAPON_UPGRADES.pistol;
+// 這把槍能不能用這種子彈：一般子彈一定可以；槍有寫 bullets 的，只能用清單裡的（狙擊槍）
+function gunAllowsBullet(id, gun = activeGunId()) {
+  const w = WEAPON_UPGRADES[gun]; return id === 'pistol' || !w || !Array.isArray(w.bullets) || w.bullets.includes(id);
+}
+// 槍的射擊手感：這把槍的 feel（data/equipment.js），沒寫的用 GUN_FEEL_DEFAULT
+const gunFeelOf = def => ({ ...GUN_FEEL_DEFAULT, ...((def && def.feel) || {}) });
+const gunFeel = () => gunFeelOf(PLAYER_CHARACTER === 'winter' ? activeGunDef() : WEAPON_UPGRADES.pistol);   // 艾德林帶隊時拿的是手槍
+// 特殊子彈的射程（格）：狙擊槍打出去的變遠（feel.bulletRange 倍）
+const gunBulletRange = cells => cells * (Number(gunFeel().bulletRange) || 1);
+// 換槍（只能在裝備箱換，js/backpack.js 的 useGunFromChest）：基地裡馬上換好；戰鬥中要花 swap 秒（當成裝填，這段時間不能開槍）
+function setActiveGun(id) {
+  if (!PLAYER_GUNS.includes(id) || !weaponHave(id) || activeGunId() === id) return false;
+  equipState.loadout.main = id; saveEquipment(); applyWeaponLevels();
+  const p = typeof G !== 'undefined' && G && G.player, w = WEAPON_UPGRADES[id];
+  if (p) {
+    if (typeof MAP_SAFE !== 'undefined' && !MAP_SAFE && gunFeelOf(w).swap > 0) { p.ammo = 0; p.reloadT = p.reloadT0 = gunFeelOf(w).swap; }   // reloadT0：頭上進度條的全長
+    else { p.ammo = PLAYER_ATK.mag; p.reloadT = 0; }
+    p.bolt = null;   // 上一把槍還沒拉的槍機不用拉了
+    if (!gunAllowsBullet(WEAPONS[p.weaponIndex || 0]?.id)) p.weaponIndex = 0;   // 新的槍不能用現在的子彈：換回一般子彈
+    if (typeof updateAmmoHud === 'function') updateAmmoHud();
+  }
+  if (typeof sfx === 'function') sfx(id === 'sniper' ? 'boltSniper' : 'reload');
+  return true;
+}
+// 卸下武器（只能在裝備箱）：手上沒有槍，裝填、拉槍機都取消
+function takeOffGun() {
+  if (activeGunId() === NO_GUN) return false;
+  equipState.loadout.main = NO_GUN; saveEquipment(); applyWeaponLevels();
+  const p = typeof G !== 'undefined' && G && G.player;
+  if (p) { p.reloadT = 0; p.bolt = null; p.gunT = 0; updateAmmoHud(); }
+  sfx('switch');
+  return true;
 }
 fixLoadout();
 if (equipPurged) saveEquipment();   // 刪掉的東西馬上從存檔清掉
@@ -339,11 +379,24 @@ function drawFlashlightBeam(ctx, beam) {
   ctx.restore();
 }
 // 武器等級套到實際數值（手槍：傷害、彈匣、裝填；照明彈槍：照明秒數、持有上限）
+let PLAYER_ATK_BASE = null;   // 溫特角色資料原本的槍數值（第一次套用前先記下來）
 function applyWeaponLevels() {
   // 開發工坊編輯器刪掉的槍是 0 級（沒有）：數值先用 Lv1 的，反正拿不到、用不到
   const lvOf = id => WEAPON_UPGRADES[id].levels[Math.max(1, equipState.weapons[id] || 0) - 1];
-  const p = lvOf('pistol');
-  if (typeof PLAYER_ATK !== 'undefined') { PLAYER_ATK.dmg = p.dmg; PLAYER_ATK.mag = p.mag; PLAYER_ATK.reloadTime = p.reload; PLAYER_ATK.double = (Number(p.double) || 0) / 100; }   // double：快速射擊的連發機率
+  // 拿著哪把槍就套哪把的數值；沒寫的（手槍沒有射程、每發間隔…）用溫特角色資料原本的（data/characters.js 的 playerAttack）
+  const gid = activeGunId(), w = WEAPON_UPGRADES[gid] || WEAPON_UPGRADES.pistol, p = lvOf(WEAPON_UPGRADES[gid] ? gid : 'pistol');
+  if (typeof PLAYER_ATK !== 'undefined') {
+    const base = PLAYER_ATK_BASE || (PLAYER_ATK_BASE = { ...PLAYER_ATK });
+    PLAYER_ATK.gun = gid;
+    PLAYER_ATK.dmg = p.dmg; PLAYER_ATK.mag = p.mag; PLAYER_ATK.reloadTime = p.reload; PLAYER_ATK.double = (Number(p.double) || 0) / 100;   // double：快速射擊的連發機率
+    PLAYER_ATK.range = Number(p.shotRange) || base.range;
+    PLAYER_ATK.rate = Number(p.gap) > 0 ? 1 / p.gap : base.rate;   // gap：每發間隔（秒）→ 一秒幾發
+    const f = w.feel || {};   // 瞄準範圍、吸引怪物：槍的 feel 沒寫＝角色資料頁的
+    PLAYER_ATK.cone = Number.isFinite(f.cone) ? f.cone : base.cone;
+    PLAYER_ATK.aggro = Number.isFinite(f.aggro) ? f.aggro : base.aggro;
+    PLAYER_ATK.pierce = Math.max(0, Number(p.pierce) || 0);   // 穿透幾隻
+    PLAYER_ATK.weak = Number(p.weak) > 0 ? Number(p.weak) : 1;   // 打睡著／混亂／暈眩的怪物：傷害乘幾倍
+  }
   if (typeof FLARE !== 'undefined') { FLARE.burn = BULLETS.flare.shine; FLARE.reserveMax = BULLETS.flare.max; }   // 照明彈：固定，不會升級（data/equipment.js 的 BULLETS）
 }
 
@@ -779,11 +832,11 @@ function renderEquipPanel() {
   renderEquipSlotMenu(box);
 }
 function renderEquipmentDoll(box) {
-  // 紙娃娃：溫特在上面，下面 2 欄：主武器、副武器／頭部、上身／下身、隨身物品1／隨身物品2、隨身物品3
+  // 紙娃娃：溫特在上面，下面第一排置中是武器，再來 2 欄：頭部、上身／下身、隨身物品1／隨身物品2、隨身物品3
   const weaponSlots = WEAPON_SLOTS.map(s => {
     const id = equipState.loadout[s.id], w = id && WEAPON_UPGRADES[id];
-    return '<button type="button" class="doll-slot weapon' + (w ? ' filled' + equipTier(equipState.weapons[id]) : '') + '" data-equip-slot="w:' + s.id + '" title="' + s.name + (w ? '：' + w.name : '：未裝備') + '">' +
-      '<span>' + (w ? equipIcon(w) + '<em>Lv' + equipState.weapons[id] + '</em>' : '＋') + '</span><small>' + (w ? w.name : s.name) + '</small></button>';   // 裝上後顯示名稱＋右上角等級；空格顯示「主武器／副武器」
+    return '<button type="button" class="doll-slot weapon' + (w ? ' filled' + equipTier(equipState.weapons[id]) : '') + '" data-equip-slot="w:' + s.id + '" ' + (w ? ' data-slot-gun="' + id + '" draggable="true" data-drag-off="w:' + s.id + '"' : '') + ' title="' + s.name + (w ? '：' + w.name : '：沒有武器，不能攻擊') + '">' +
+      '<span>' + (w ? equipIcon(w) + '<em>Lv' + equipState.weapons[id] + '</em>' : '＋') + '</span><small>' + (w ? w.name : '沒有武器') + '</small></button>';   // 裝上後顯示名稱＋右上角等級；可以拖到右邊＝卸下
   }).join('');
   const slots = weaponSlots + EQUIP_SLOTS.map(s => {
     const id = equipState.equipped[s.id], def = id && equipDef(id);
@@ -819,37 +872,29 @@ function renderEquipSlotMenu(box) {
   menu.style.top = (b.bottom - p.top + box.scrollTop + 4) + 'px';
   menu.querySelector('button').focus();
 }
-function equipSlotFilled(slotId) {
-  return slotId.startsWith('w:') ? !!equipState.loadout[slotId.slice(2)] : !!equipState.equipped[slotId];
-}
 function afterLoadoutChange() {
   saveEquipment();
   if (typeof updateAmmoHud === 'function' && typeof G !== 'undefined' && G && G.player) updateAmmoHud();
   if (typeof backpackOpen !== 'undefined' && backpackOpen && typeof renderBackpack === 'function') renderBackpack(); else renderEquipPanel();
 }
 function unequipSlot(slotId) {
-  if (!slotId.startsWith('w:') && !bagCanChangeArmor()) { systemNotice(armorWhereHint(), true); return; }
-  if (slotId.startsWith('w:')) equipState.loadout[slotId.slice(2)] = null; else equipState.equipped[slotId] = null;
+  if (!bagCanChangeArmor()) { systemNotice(armorWhereHint(), true); return; }
+  if (slotId.startsWith('w:')) { if (takeOffGun()) { systemNotice('武器卸下了，現在不能攻擊', true); afterLoadoutChange(); } return; }
+  equipState.equipped[slotId] = null;
   sfx('switch'); afterLoadoutChange();
 }
 // 直接裝到某一格（原本那格的東西換下來；同一件已經在別格就跟那格交換／移過來）
 function equipToSlot(slotId, id) {
-  if (!slotId.startsWith('w:') && !bagCanChangeArmor()) { systemNotice(armorWhereHint(), true); return; }
-  if (slotId.startsWith('w:')) {
-    const slot = slotId.slice(2), other = slot === 'main' ? 'sub' : 'main', L = equipState.loadout;
-    if (!weaponHave(id)) return;
-    if (L[other] === id) L[other] = L[slot];   // 另一格已經是這把：兩格交換
-    L[slot] = id;
-  } else {
-    if (!equipState.owned[id]) return;
-    for (const k of Object.keys(equipState.equipped)) if (equipState.equipped[k] === id) equipState.equipped[k] = null;   // 同一件只能穿一格
-    equipState.equipped[slotId] = id;
-  }
-  sfx(slotId.startsWith('w:') ? 'button' : 'wearGear'); afterLoadoutChange();   // 防具：穿裝備的聲音（js/sfx.js 的 wearGear）
+  if (slotId.startsWith('w:')) { useGunFromChest(id); return; }   // 槍：跟按「使用這把槍」一樣（js/backpack.js）
+  if (!bagCanChangeArmor()) { systemNotice(armorWhereHint(), true); return; }
+  if (!equipState.owned[id]) return;
+  for (const k of Object.keys(equipState.equipped)) if (equipState.equipped[k] === id) equipState.equipped[k] = null;   // 同一件只能穿一格
+  equipState.equipped[slotId] = id;
+  sfx('wearGear'); afterLoadoutChange();   // 防具：穿裝備的聲音（js/sfx.js 的 wearGear）
 }
 // 這件可以放哪幾格（背包「裝備」分頁的按鈕用）
 function slotsForGear(kind, id) {
-  if (kind === 'weapon') return [];   // 手槍一直拿在手上，沒有要裝哪一格
+  if (kind === 'weapon') return WEAPON_SLOTS.map(s => ({ id: 'w:' + s.id, name: s.name, cur: activeGunId() === id }));
   const d = equipDef(id); if (!d) return [];
   return EQUIP_SLOTS.filter(s => s.kinds.includes(d.kind)).map(s => ({ id: s.id, name: s.name, cur: equipState.equipped[s.id] === id }));
 }
@@ -864,12 +909,7 @@ document.addEventListener('click', e => {
   const slot = e.target.closest('[data-equip-slot]');
   if (slot) {
     const id = slot.dataset.equipSlot;
-    if (!id.startsWith('w:') && !bagCanChangeArmor()) { systemNotice(armorWhereHint(), true); return; }
-    if (!id.startsWith('w:')) { equipMenu = null; showGearForSlot(id); return; }
-    if (equipSlotFilled(id)) { equipMenu = equipMenu === id ? null : id; sfx('menu'); renderEquipPanel(); return; }   // 有東西：跳小視窗
-    equipMenu = null;   // 空格：背包切到「裝備」分頁，選第一件能放這格的
-    if (typeof showGearForSlot === 'function') showGearForSlot(id); else renderEquipPanel();
-    return;
+    equipMenu = null; showGearForSlot(id); return;   // 右邊選到能放這一格的；不在裝備箱旁邊會提示
   }
   if (equipMenu && !e.target.closest('.equip-slot-menu')) { equipMenu = null; renderEquipPanel(); }   // 點旁邊：關掉小視窗
 });
@@ -915,9 +955,11 @@ function ensureWorkshop() {
 let wsScrapSel = null, wsScrapArmed = false, wsScrapArmTimer = null;   // 選到的 key（裝備 id／武器 w:id）；armed＝按過一次，再按一次才真的分解
 function wsScrapInfo(key) {
   if (!key) return null;
-  if (key.startsWith('w:')) {   // 武器：升一級（lv→lv+1）花 cost[lv-1]
+  if (key.startsWith('w:')) {   // 武器：升一級（lv→lv+1）花 cost[lv-1]（要開發的槍多一格開發費，往後一格）
     const k = key.slice(2), w = WEAPON_UPGRADES[k], lv = equipState.weapons[k] || 0; if (!w || !lv) return null;
-    const paid = workshopUpgradePaid(1, lv, l => ({ shards: w.cost[l - 1] || 0, money: wsMoney('w:' + k, l - 1, w.cost[l - 1] || 0) }));
+    const o = w.develop ? 0 : 1;   // 要開發的槍（狙擊槍）費用第一格是開發費，升級從第二格開始
+    const paid = workshopUpgradePaid(1, lv, l => ({ shards: w.cost[l - o] || 0, money: wsMoney('w:' + k, l - o, w.cost[l - o] || 0) }));
+    if (w.develop) paid.push({ shards: w.cost[0] || 0, money: wsMoney('w:' + k, 0, w.cost[0] || 0) });
     return { name: w.name, lv, keep: k === WS_KEEP_WEAPON, refund: workshopScrapRefund(paid) };
   }
   const d = equipDef(key), lv = equipState.owned[key] || 0; if (!d || !lv) return null;   // 裝備：開發花 cost[0]、升一級（lv→lv+1）花 cost[lv]
@@ -1021,6 +1063,8 @@ function workshopLevelFx(kind, sub, max = false) {
   levelUpFx({ kind, sub, max, title: max ? '升到最高等級！' : '', at: wsFxAt,
     pop: () => workshopEl && key && workshopEl.querySelector('[data-ws-pick="' + key + '"]') });
 }
+// 武器升級費用是 cost 的第幾格：要開發的槍（狙擊槍）cost[0] 是開發費，所以 Lv1→Lv2 是 cost[1]；手槍沒有開發費，Lv1→Lv2 是 cost[0]
+const weaponCostIndex = (w, lv) => w && w.develop ? lv : lv - 1;
 const wsMoney = (key, i, shards) => typeof workshopMoney === 'function' ? workshopMoney(key, i, shards) : 0;
 function workshopBuy(kind, id) {
   const fxEl = workshopEl && (workshopEl.querySelector('.ws-info .bag-detail-image') || workshopEl.querySelector('.ws-info'));
@@ -1041,9 +1085,16 @@ function workshopBuy(kind, id) {
     gearSetKeyLv(id, lv + 1); saveEquipment(); workshopLevelFx('up', def.name + '　Lv' + lv + ' → Lv' + (lv + 1), lv + 1 >= def.levels.length);
     showWorkshopToast('🔧 「' + def.name + '」升到 Lv' + (lv + 1));
     if (typeof applySkills === 'function') applySkills();   // 這一件如果穿在隊員身上：數值馬上換成新等級（js/skills.js）
+  } else if (kind === 'wdev') {   // 開發槍（狙擊槍）：開發好＝Lv1，到裝備箱換上
+    const w = WEAPON_UPGRADES[id]; if (!w || !w.develop || w.removed || equipState.weapons[id] > 0) return;
+    if (!spendWorkshop(w.cost[0], wsMoney('w:' + id, 0, w.cost[0]))) return;
+    equipState.weapons[id] = 1; saveEquipment(); workshopLevelFx('dev', w.name + '　Lv1');
+    showWorkshopToast('🎁 諾亞開發好了「' + w.name + '」：到裝備箱換上');
+    if (typeof itemIntroForWeapon === 'function') itemIntroForWeapon(id);
   } else if (kind === 'wp') {
     const w = WEAPON_UPGRADES[id], lv = equipState.weapons[id]; if (!w || !lv || lv >= w.levels.length) return;
-    if (!spendWorkshop(w.cost[lv - 1], wsMoney('w:' + id, lv - 1, w.cost[lv - 1]))) return;
+    const ci = weaponCostIndex(w, lv);
+    if (!spendWorkshop(w.cost[ci], wsMoney('w:' + id, ci, w.cost[ci]))) return;
     equipState.weapons[id] = lv + 1; saveEquipment(); applyWeaponLevels(); workshopLevelFx('up', w.name + '　Lv' + lv + ' → Lv' + (lv + 1), lv + 1 >= w.levels.length);
     showWorkshopToast('🔧 「' + w.name + '」升到 Lv' + (lv + 1));
   }
@@ -1073,12 +1124,13 @@ function workshopEntries() {   // 所有裝備、武器整理成同一種格式
       canDev: !lv && def.source === 'develop', where: def.where, devCost: def.cost[0], upCost: lv ? def.cost[lv] : 0,
       devMoney: wsMoney(def.id, 0, def.cost[0]), upMoney: lv && lv < def.levels.length ? wsMoney(def.id, lv, def.cost[lv]) : 0, buy: lv ? 'up:' + def.id : 'dev:' + def.id };
   });
-  const weapons = Object.entries(WEAPON_UPGRADES).filter(([k, w]) => !w.removed && k === 'pistol').map(([k, w]) => {   // 只有手槍能升級（其他槍改成子彈了）
-    const lv = equipState.weapons[k] || 0;
+  const weapons = Object.entries(WEAPON_UPGRADES).filter(([k, w]) => !w.removed && PLAYER_GUNS.includes(k)).map(([k, w]) => {   // 手槍、狙擊槍（其他槍改成子彈了）
+    const lv = equipState.weapons[k] || 0, ci = weaponCostIndex(w, lv);
     return { key: 'w:' + k, kind: 'weapon', def: w, name: w.name, lv, max: w.levels.length, icon: wsIcon(w), image: w.image, emoji: w.icon,
       tag: '武器', worn: Object.values(equipState.loadout).includes(k),
       about: w.ownedDesc || w.desc || '', stat: n => w.stat(w.levels[n - 1]),
-      canDev: false, where: w.where || '', upCost: lv ? w.cost[lv - 1] : 0, upMoney: lv && lv < w.levels.length ? wsMoney('w:' + k, lv - 1, w.cost[lv - 1]) : 0, buy: 'wp:' + k };
+      canDev: !lv && !!w.develop, devCost: w.develop ? w.cost[0] : 0, devMoney: w.develop ? wsMoney('w:' + k, 0, w.cost[0]) : 0,
+      where: w.where || '', upCost: lv ? w.cost[ci] : 0, upMoney: lv && lv < w.levels.length ? wsMoney('w:' + k, ci, w.cost[ci]) : 0, buy: lv ? 'wp:' + k : 'wdev:' + k };
   });
   const extra = typeof magazineWorkshopEntries === 'function' ? magazineWorkshopEntries() : { bullets: [], mag: null };   // 子彈、彈匣（js/magazine.js）
   return { gear, weapons, bullets: extra.bullets, mags: extra.mag ? [extra.mag] : [], bags: typeof bagWorkshopEntries === 'function' ? bagWorkshopEntries() : [], builds: typeof buildWorkshopEntries === 'function' ? buildWorkshopEntries() : [], ammo: typeof ammoShopEntries === 'function' ? ammoShopEntries() : [], sgear: typeof squadGearWorkshopEntries === 'function' ? squadGearWorkshopEntries() : [] };   // sgear：隊員裝備（js/squad-gear.js）   // builds：建築（js/build.js）   // bags：背包、彈藥包擴充（js/backpack.js）
@@ -1134,13 +1186,10 @@ function renderWorkshop(keepScroll = true) {   // keepScroll：升級、開發�
   const count = pg => everything.filter(x => workshopOnPage(x, pg)).length;
   const tabs = '<div class="backpack-tabs ws-tabs" role="tablist">' + workshopTabs().map(([id, label]) =>
     '<button type="button" role="tab" data-ws-tab="' + id + '" class="' + (page === id ? 'active' : '') + '" aria-selected="' + (page === id) + '">' + label + ' <em>' + count(id) + '</em></button>').join('') + '</div>';
-  // 右側：跟背包一樣的紙娃娃（溫特＋主／副武器、頭部、上身、下身、隨身物品 ×3），點格子＝選它來分解
+  // 右側：跟背包一樣的紙娃娃（溫特＋頭部、上身、下身、隨身物品 ×3），點格子＝選它來分解
   const dollSlot = (key, slotName, icon, name, lv, weapon) => '<div class="doll-slot' + (weapon ? ' weapon' : '') + (key ? ' filled' + tier(lv) : '') + (key && wsScrapSel === key ? ' sel' : '') + '"' + (key ? ' data-scrap="' + key + '"' : '') + ' title="' + slotName + '：' + (key ? name + ' Lv' + lv : '未裝備') + '">' +
     '<span>' + (key ? icon : '＋') + (key ? '<em>Lv' + lv + '</em>' : '') + '</span><small>' + (key ? name : slotName) + '</small></div>';
-  const dollSlots = WEAPON_SLOTS.map(s => {
-    const k = equipState.loadout[s.id], w = k && WEAPON_UPGRADES[k];
-    return dollSlot(w ? 'w:' + k : null, s.name, w && equipIcon(w), w && w.name, w && equipState.weapons[k], true);
-  }).join('') + EQUIP_SLOTS.map(s => {
+  const dollSlots = EQUIP_SLOTS.map(s => {
     const id = equipState.equipped[s.id], d = id && equipDef(id);
     return dollSlot(d ? id : null, s.name, d && equipIcon(d), d && d.name, d && gearKeyLv(id), false);
   }).join('');
@@ -1202,7 +1251,7 @@ function onDialogueOpenedWorkshop(actor) {
 for (const btn of document.querySelectorAll('.dialogue-ws')) btn.addEventListener('click', () => openWorkshop(btn.dataset.wsOpen));
 // 這一頁放哪些格子
 function workshopOnPage(x, page) {
-  if (page === 'make') return x.kind === 'sgear' ? !!x.canDev : x.kind === 'gear' && !x.inst && (x.lv > 0 ? !!x.extraBtn : !!x.canDev);   // 還沒開發的裝備；新版開發過的（再做一件）
+  if (page === 'make') return x.kind === 'sgear' || x.kind === 'weapon' ? !!x.canDev : x.kind === 'gear' && !x.inst && (x.lv > 0 ? !!x.extraBtn : !!x.canDev);   // 還沒開發的裝備；新版開發過的（再做一件）
   if (page === 'up') return ['gear', 'weapon', 'magazine', 'bag'].includes(x.kind) && x.lv > 0 && !x.typeOnly;   // 新版裝備：一件一格（inst）；「這一種」的格子（typeOnly）只放製作裝備頁
   if (page === 'ammo') return x.kind === 'ammo';
   if (page === 'build') return x.kind === 'build';

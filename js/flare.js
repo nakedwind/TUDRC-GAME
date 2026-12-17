@@ -72,7 +72,7 @@ function useBullet(id) { if (trialAmmo()) return; const s = bulletState(); s.n[i
 
 // ---- 目前裝的子彈 ----
 const UNARMED = { id: 'none', name: '空手', icon: '✋' };   // 舊的：現在一定拿著手槍
-const weaponUsable = i => !!WEAPONS[i] && (trialAmmo() ? !BULLETS[WEAPONS[i].id].removed : bulletOwned(WEAPONS[i].id) && bulletCount(WEAPONS[i].id) > 0 && (typeof magazineCarries !== 'function' || magazineCarries(WEAPONS[i].id)));   // 拿到過、還有子彈、而且有裝進彈匣（js/magazine.js）；打完的直接消失不佔位置；訓練室試用彈藥：全部都能換
+const weaponUsable = i => !!WEAPONS[i] && gunAllowsBullet(WEAPONS[i].id) && (trialAmmo() ? !BULLETS[WEAPONS[i].id].removed : bulletOwned(WEAPONS[i].id) && bulletCount(WEAPONS[i].id) > 0 && (typeof magazineCarries !== 'function' || magazineCarries(WEAPONS[i].id)));   // 拿到過、還有子彈、而且有裝進彈匣（js/magazine.js）；打完的直接消失不佔位置；訓練室試用彈藥：全部都能換
 function playerWeapon(p) {
   if (p && !weaponUsable(p.weaponIndex || 0)) p.weaponIndex = 0;   // 這種子彈沒了（例如被編輯器拿掉）：換回一般子彈
   return WEAPONS[(p && p.weaponIndex) || 0];
@@ -132,14 +132,14 @@ function dryFire(p, aim, id) {
 function updateFlareGun(p, dt, aim, canFire) {
   if (!canFire) return true;
   if (!bulletReady('flare')) { dryFire(p, aim, 'flare'); return true; }
-  useBullet('flare'); p.atkCd = BULLETS.flare.gap;
+  useBullet('flare'); p.atkCd = gunSpecialGap(BULLETS.flare.gap);
   fireFlare(p, aim);
   return true;
 }
 function fireFlare(p, aim) {
   const ang = Math.atan2(aim.y - p.y, aim.x - p.x), want = Math.min(Math.hypot(aim.x - p.x, aim.y - p.y), FLARE.range * CELL);
   p.dir = Math.abs(Math.cos(ang)) >= Math.abs(Math.sin(ang)) ? (Math.cos(ang) < 0 ? 'left' : 'right') : (Math.sin(ang) < 0 ? 'back' : 'front');
-  p.gunT = .45; p.recoilT = .14; p.recoilAng = ang;
+  p.gunT = .45; gunSpecialKick(p, ang);   // 後座力（狙擊槍比較大；js/player-attack.js）
   if (typeof ringRecoil === 'function') ringRecoil(p, ang);   // 坐泳圈：照明彈開一槍也會往後飄（js/water-monsters.js）
   // 沿路線一步步檢查，碰到牆就停在牆前
   let dist = 0;
@@ -150,7 +150,7 @@ function fireFlare(p, aim) {
   }
   const { x: mx, y: my } = gunMuzzleAt(p, ang);
   const tx = p.x + Math.cos(ang) * dist, ty = p.y + Math.sin(ang) * dist;
-  (G.flareShots = G.flareShots || []).push({ floor: actorFloor(p), x0: mx, y0: my, x1: tx, y1: ty, t: 0, T: Math.max(.04, dist / FLARE.speed) });
+  (G.flareShots = G.flareShots || []).push({ floor: actorFloor(p), x0: mx, y0: my, x1: tx, y1: ty, t: 0, T: gunShotTime(Math.max(.04, dist / FLARE.speed)) });
   G.effects.push({ muzzle: true, x: mx, y: my, ang, life: .1, life0: .1 });
   addLightFlash('muzzle', mx, my, 1.3);
   sfx('shotFlare');

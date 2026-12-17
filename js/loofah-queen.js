@@ -108,8 +108,8 @@ const lqAlive = e => !!(e && !e.dead && e.hp > 0 && G.enemies.includes(e));
 const lqDist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 // ---- 開場（game.js 在 seedCores、seedVines 之後呼叫）----
-// 絲瓜小姐的圖片路徑 → 女王專用的那張（同檔名、換到 LOOFAH_QUEEN.artDir 資料夾）
-const lqArt = f => typeof f === 'string' && /\.png$/i.test(f) && LOOFAH_QUEEN.artDir ? LOOFAH_QUEEN.artDir + f.split('/').pop() : f;
+// 絲瓜小姐的圖片路徑 → 女王專用的那張（同檔名、換到 LOOFAH_QUEEN.artDir 資料夾）（只有困難難度換，js/monster-data.js 的 bossArtDir；其他難度用原本的圖）
+const lqArt = f => { const dir = bossArtDir(LOOFAH_QUEEN.artDir); return typeof f === 'string' && /\.png$/i.test(f) && dir ? dir + f.split('/').pop() : f; };
 
 // G.loofahQueens：[{ e, core, state, h, fallV, plots }]；state：hang（被天上的藤吊著）→ falling（藤被打斷）→ down（在地上）→ move（她重踏：收上去、換位置放下來；在地上的話先被藤蔓抓回去）→ hang
 function seedLoofahQueen() {
@@ -784,12 +784,9 @@ function loofahHangRec(core) {
 function shootLoofahCoreVine(p, rec, aim, aimAng) {
   const core = rec.core, hx = core.x, hy = core.y - rec.h - CORE.h * .5 - 10;   // 子彈打在核心上面那一段藤蔓
   const m = gunMuzzleAt(p, aimAng), mx = m.x, my = m.y;
-  G.effects.push({ muzzle: true, x: mx, y: my, ang: aimAng, life: .07, life0: .07 });
-  addLightFlash('muzzle', mx, my);
-  spawnShellCasing(mx, my, aimAng);
+  gunShotFx(p, mx, my, aimAng);   // 火光、彈殼、開槍聲、後座力（照拿著的槍；js/player-attack.js）
   G.effects.push({ bullet: true, x1: mx, y1: my, x2: hx, y2: hy, life: .07, life0: .07, color: '#ffe79a' });
   G.effects.push({ ring: true, x: hx, y: hy, r: 2, r2: 10, life: .14, life0: .14, color: '#a6ae52' });
-  sfx('shotPistol');
   loofahCoreVineHit(rec, aim.x);
   if (p.ammo <= 0) startReload(p);
   else if (PLAYER_ATK.double && Math.random() < PLAYER_ATK.double) p.atkCd = .07;

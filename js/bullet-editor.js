@@ -17,6 +17,7 @@ const BULLET_FIELD_INFO = {
   ignite:   { label: '身上著火', unit: '秒', tip: '被炸到的怪物離開火海後還會燒幾秒（0＝不著火）', foe: true },
   burnDmg:  { label: '著火每秒傷害', unit: '', tip: '身上著火時每秒扣多少', foe: true },
   sleep:    { label: '睡眠時間', unit: '秒', tip: '打中的怪物睡幾秒（隊員照這個數字）', foe: true, big: true },
+  bossSleep: { label: '對 BOSS 睡眠時間', unit: '秒', tip: 'BOSS 睡幾秒（就是這個秒數，不乘倍率、不減半；0＝對 BOSS 沒效果）。鳥頭大隊長、虱目魚王自己有抗性，只睡一半' },
   mist:     { label: '麻醉霧半徑', unit: '格', tip: '打中後附近的怪物也一起睡（0＝沒有麻醉霧）' },
   pellets:  { label: '一次幾顆', unit: '顆', tip: '扇形噴出幾顆小子彈', int: true },
   spread:   { label: '扇形角度', unit: '弧度', tip: '越大越散（0.5 ≈ 29 度、0.7 ≈ 40 度）' },
@@ -24,6 +25,7 @@ const BULLET_FIELD_INFO = {
   near:     { label: '全傷害距離', unit: '格', tip: '這個距離以內每顆都是全傷害，越遠越弱' },
   farMul:   { label: '射程盡頭剩幾成', unit: '倍', tip: '打到射程最遠處時，每顆只剩幾倍傷害（0～1）', max: 1 },
   stun:     { label: '暈眩時間', unit: '秒', tip: '暈幾秒（隊員照這個數字）', foe: true },
+  bossStun: { label: '對 BOSS 麻痺時間', unit: '秒', tip: 'BOSS 麻痺幾秒（就是這個秒數，不乘倍率；0＝不麻痺）。水系 BOSS 另外至少會麻痺 1.5 秒；不怕電的 BOSS 不會麻痺' },
   allyStun: { label: '隊員暈眩時間', unit: '秒', tip: '範圍內的隊員被閃到暈幾秒（不乘倍率）' },
   chain:    { label: '最多再跳幾隻', unit: '隻', tip: '電流從打中的那隻跳到附近幾隻', int: true },
   chainR:   { label: '跳躍距離', unit: '格', tip: '電流最遠跳幾格' },
@@ -43,7 +45,7 @@ const BULLET_FIELD_OVERRIDE = {
   shock: { stun: { label: '麻痺時間', tip: '觸電後麻痺幾秒（不怕電的怪物不會麻痺）' }, dmg: { tip: '打中的那隻扣多少；跳出去的扣 7 成' } },
   split: { dmg: { label: '每顆傷害' } },
   sticky: { r: { label: '黏膠半徑' } },
-  flash: { r: { label: '閃光半徑' }, stun: { label: '怪物暈眩時間', tip: '範圍內的怪物暈幾秒（隊員看下面的「隊員暈眩時間」）', big: true }, range: { tip: '最遠丟幾格' } },
+  flash: { r: { label: '閃光半徑' }, stun: { label: '怪物暈眩時間', tip: '範圍內的怪物暈幾秒（隊員看下面的「隊員暈眩時間」）', big: true }, bossStun: { label: '對 BOSS 暈眩時間', tip: 'BOSS 暈幾秒（就是這個秒數，不乘倍率、不減半；0＝對 BOSS 沒效果）。鳥頭大隊長、虱目魚王自己有抗性，只暈一半' }, range: { tip: '最遠丟幾格' } },
   incendiary: { r: { label: '火海半徑' }, range: { tip: '最遠丟幾格（拋物線，會飛過怪物頭上）' } },
 };
 const fieldInfo = (id, k) => Object.assign({ label: k, unit: '', tip: '' }, BULLET_FIELD_INFO[k], (BULLET_FIELD_OVERRIDE[id] || {})[k]);
@@ -55,11 +57,11 @@ function bulletSummary(id, b, foe) {
   switch (id) {
     case 'flare': return '落地亮 ' + fmt(b.shine) + ' 秒';
     case 'incendiary': return '火海每秒 ' + fmt(b.fireDps * foe) + '，燒 ' + fmt(b.burn) + ' 秒' + (b.ignite > 0 ? '；離開後再燒 ' + fmt(b.ignite * foe) + ' 秒（每秒 ' + fmt(b.burnDmg * foe) + '，共 ' + fmt(b.ignite * foe * b.burnDmg * foe) + '）' : '；不會著火');
-    case 'tranq': return '睡 ' + fmt(b.sleep * foe) + ' 秒' + half + (b.mist > 0 ? '，附近 ' + fmt(b.mist) + ' 格一起睡' : '');
+    case 'tranq': return '睡 ' + fmt(b.sleep * foe) + ' 秒' + half + '，BOSS 睡 ' + fmt(b.bossSleep) + ' 秒' + (b.mist > 0 ? '，附近 ' + fmt(b.mist) + ' 格一起睡' : '');
     case 'paint': return '標記怪物，讓隊員優先集火';
     case 'split': return '貼臉全中最多 ' + fmt(b.pellets * b.dmg * foe) + '；射程盡頭每顆 ' + fmt(b.dmg * foe * b.farMul);
-    case 'flash': return '半徑 ' + fmt(b.r) + ' 格內怪物暈 ' + fmt(b.stun * foe) + ' 秒' + half + '；隊員暈 ' + fmt(Number.isFinite(b.allyStun) ? b.allyStun : b.stun) + ' 秒';
-    case 'shock': return '主目標 ' + fmt(Math.round(b.dmg * foe)) + '，跳出去的每隻 ' + fmt(Math.round(b.dmg * foe * .7)) + '（最多 ' + b.chain + ' 隻），麻痺 ' + fmt(b.stun * foe) + ' 秒';
+    case 'flash': return '半徑 ' + fmt(b.r) + ' 格內怪物暈 ' + fmt(b.stun * foe) + ' 秒' + half + '，BOSS 暈 ' + fmt(b.bossStun) + ' 秒；隊員暈 ' + fmt(Number.isFinite(b.allyStun) ? b.allyStun : b.stun) + ' 秒';
+    case 'shock': return '主目標 ' + fmt(Math.round(b.dmg * foe)) + '，跳出去的每隻 ' + fmt(Math.round(b.dmg * foe * .7)) + '（最多 ' + b.chain + ' 隻），麻痺 ' + fmt(b.stun * foe) + ' 秒，BOSS 麻痺 ' + fmt(b.bossStun) + ' 秒';
     case 'heal': return '補 ' + fmt(b.heal) + ' HP（怪物不乘倍率）';
     case 'sticky': return '怪物剩 ' + fmt(b.slow / foe * 100) + '% 速度、隊員剩 ' + fmt(b.slow * 100) + '%，留 ' + fmt(b.stick) + ' 秒';
     case 'knock': return '傷害 ' + fmt(b.dmg * foe) + '，推 ' + fmt(b.push * foe) + ' 格；撞牆再 ' + fmt(b.wallDmg * foe) + '、暈 ' + fmt(b.wallStun * foe) + ' 秒' + half;
@@ -94,6 +96,7 @@ function exportSource() {
     '   遊戲載入時，下面 bullets 裡每種子彈的數字會蓋進 BULLETS（data/equipment.js 最後面）。\n' +
     '   foeMul：打「怪物」時，傷害、睡／暈／麻痺／混亂秒數、擊退距離、黏膠減速都乘上這個數（打到溫特、隊員照原本的數字）\n' +
     '   bigHp：血量多少以上算大型怪物（麻醉、閃光、混亂、撞牆暈的秒數減半）\n' +
+    '   bossSleep、bossStun：打到 BOSS 時睡／麻痺、暈眩幾秒（就是這個秒數，不乘 foeMul、不減半）\n' +
     '   off：停用的子彈（遊戲裡當作沒有這種子彈：背包、商店、置物櫃、彈藥箱都不會出現；數值留著，取消停用就回來）\n' +
     '   整段貼回 data/bullet-tuning.js 覆蓋即可。 */\n' +
     'const BULLET_TUNING = {\n' +

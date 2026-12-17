@@ -45,7 +45,7 @@ for (const key of Object.keys(WORKSHOP_BASE)) {
   BUILTIN[key] = isWeapon(key) ? WEAPON_UPGRADES[key.slice(2)] : (EQUIPMENT.find(d => d.id === key) || WORKSHOP_REMOVED[key]);
 }
 const BUILTIN_GEAR = Object.keys(BUILTIN).filter(k => !isWeapon(k));
-const WEAPON_KEYS = Object.keys(BUILTIN).filter(k => k === 'w:pistol');   // 跟遊戲一樣只列手槍（其他槍改成子彈了）；舊槍的設定還留在 data/workshop.js，存檔不會弄丟
+const WEAPON_KEYS = Object.keys(BUILTIN).filter(k => isWeapon(k) && PLAYER_GUNS.includes(k.slice(2)));   // 跟遊戲一樣只列手上拿的槍（手槍、狙擊槍；其他槍改成子彈了）；舊槍的設定還留在 data/workshop.js，存檔不會弄丟
 // ---- 每一件：原本的、新增的 ----
 const customEntry = key => cfg.added.find(a => a.id === key) || null;
 const isCustom = key => !!customEntry(key);
@@ -67,7 +67,7 @@ const ammoChanged = key => { const o = cfg.items[key]; return !!o && Object.keys
 // 給預覽、清單用的「裝備資料」（只有用得到的幾項）：彈匣的等級＝裝得下幾種子彈
 const ammoDef = key => ({ icon: ammoBase(key).icon || '•', kind: 'ammo', source: 'develop', levels: isMag(key) ? ammoVal(key, 'slots').map(n => ({ n })) : [{}] });
 // ---- 背包擴充、建築、隊員裝備（key：bag:、bld:、sg:）：跟遊戲的開發工坊一樣顯示；背包、建築只能調圖片大小和位移（存在 data/workshop.js 的 items[key]），其他資料在各自的地方 ----
-const EXTRA_LOOK_KEYS = ['iconScale', 'iconX', 'iconY', 'infoImgX', 'infoImgY', 'infoImgSize'];
+const EXTRA_LOOK_KEYS = ['iconScale', 'iconX', 'iconY', 'infoImgX', 'infoImgY', 'infoImgSize', 'iconRot'];
 const isExtra = key => /^(bag|bld|sg):/.test(key || '');
 const EXTRA = new Map();
 const addExtra = (key, e) => EXTRA.set(key, e);
@@ -103,6 +103,8 @@ const sortByOrder = (keys, list) => { const m = new Map((list || []).map((k, i) 
 const gearKeys = () => sortByOrder(BUILTIN_GEAR.concat(cfg.added.map(a => a.id)), cfg.order.gear);   // 清單：原本的裝備＋新增的裝備
 const weaponKeys = () => sortByOrder(WEAPON_KEYS, cfg.order.weapons);
 const isField = (key, def) => isWeapon(key) ? !!def.field : def.source !== 'develop';   // 只能在戰鬥區域拿到
+const isDevWeapon = key => isWeapon(key) && !!(getDef(key) || {}).develop;   // 要在開發工坊開發的槍（狙擊槍）：cost 第一格是開發費，跟裝備一樣
+const wpUpIdx = (key, lv) => isWeapon(key) && !isDevWeapon(key) ? lv - 1 : lv;   // 從 Lv(lv) 升一級花 cost 的第幾格（跟遊戲 js/equipment.js 的 weaponCostIndex 一樣）
 // 這件現在要顯示的文字／圖片
 function itemView(key) {
   if (isExtra(key)) { const x = EXTRA.get(key); return { name: x.name, image: x.image, desc: '', ownedDesc: x.about(pvOwned(key)), where: '' }; }
@@ -135,7 +137,7 @@ const baseCost = key => (WORKSHOP_BASE[key] || {}).cost || [];
 const effCost = (key, i) => { if (isCustom(key)) return getDef(key).cost[i]; const n = costEdits(key)[i]; return typeof n === 'number' ? n : baseCost(key)[i]; };
 const costChanged = key => costEdits(key).some((n, i) => typeof n === 'number' && n !== baseCost(key)[i]);
 const levelsChanged = key => levelEdits(key).some(t => typeof t === 'string' && t !== '');
-const itemChanged = key => { if (isSgear(key)) return sgChanged(key); if (isExtra(key)) return EXTRA_LOOK_KEYS.some(k => typeof (cfg.items[key] || {})[k] === 'number') || (key.startsWith('bld:') && buildUpChanged(key)); if (isAmmo(key)) return ammoChanged(key); const o = cfg.items[key]; return !!o && (!!o.infoParts || o.money != null || o.who != null || o.make != null || o.makeMoney != null || o.squadRange != null || o.squadBright != null || o.squadBattery != null || WORKSHOP_TEXT_FIELDS.some(f => typeof o[f] === 'string' && o[f] !== '' && o[f] !== (WORKSHOP_BASE[key] || {})[f]) || levelsChanged(key) || valuesChanged(key) || costChanged(key) || typeof o.iconScale === 'number' || ['iconX', 'iconY', 'infoImgX', 'infoImgY', 'infoImgSize'].some(k => typeof o[k] === 'number')); };
+const itemChanged = key => { if (isSgear(key)) return sgChanged(key); if (isExtra(key)) return EXTRA_LOOK_KEYS.some(k => typeof (cfg.items[key] || {})[k] === 'number') || (key.startsWith('bld:') && buildUpChanged(key)); if (isAmmo(key)) return ammoChanged(key); const o = cfg.items[key]; return !!o && (!!o.infoParts || o.money != null || Array.isArray(o.bullets) || o.feel != null || o.who != null || o.make != null || o.makeMoney != null || o.squadRange != null || o.squadBright != null || o.squadBattery != null || WORKSHOP_TEXT_FIELDS.some(f => typeof o[f] === 'string' && o[f] !== '' && o[f] !== (WORKSHOP_BASE[key] || {})[f]) || levelsChanged(key) || valuesChanged(key) || costChanged(key) || typeof o.iconScale === 'number' || ['iconX', 'iconY', 'infoImgX', 'infoImgY', 'infoImgSize', 'iconRot'].some(k => typeof o[k] === 'number')); };
 // 開發工坊裡圖片的大小（%）：新增的裝備存在 added 裡；原本的存在 items[key].iconScale（沒改＝原本的）
 const iconScaleOf = key => { if (isCustom(key)) return customEntry(key).iconScale || 100; const o = cfg.items[key]; return o && typeof o.iconScale === 'number' ? o.iconScale : ((WORKSHOP_BASE[key] || {}).iconScale || 100); };
 const iconScaleField = key => { const n = iconScaleOf(key);
@@ -156,7 +158,7 @@ function setIconScale(n) {   // 記下這件的圖片大小（%），更新輸�
 }
 // 圖片位移（px）：axis＝'x' 左右、'y' 上下（開發工坊格子裡）；'ix'、'iy'＝下方說明欄裡的圖片
 // 新增的裝備存在 added 裡，原本的存在 items[key].iconX／iconY（說明欄：infoImgX／infoImgY）
-const iconOffKey = axis => ({ x: 'iconX', y: 'iconY', ix: 'infoImgX', iy: 'infoImgY', is: 'infoImgSize' })[axis];   // is＝說明欄的圖片大小（0＝原本的）
+const iconOffKey = axis => ({ x: 'iconX', y: 'iconY', ix: 'infoImgX', iy: 'infoImgY', is: 'infoImgSize', r: 'iconRot' })[axis];   // r＝圖片斜度（度）、is＝說明欄的圖片大小（0＝原本的）
 const iconOffOf = (key, axis) => { const k = iconOffKey(axis); if (isCustom(key)) return customEntry(key)[k] || 0; const o = cfg.items[key]; return o && typeof o[k] === 'number' ? o[k] : 0; };
 // p＝''（開發工坊格子裡的圖）或 'i'（下方說明欄裡的圖）
 const iconOffField = (key, p = '', title = '圖片位移（開發工坊裡，1px 為單位）', hint = '正數＝往右／往下，負數＝往左／往上。') => '<div class="field">' + title + '<div class="img-off">' +
@@ -173,6 +175,11 @@ const infoImgSizeField = key => '<div class="field">下方說明欄的圖片大�
   '<span class="nudge"><button type="button" class="ed-btn" data-iss-step="1" title="放大 1px">↑</button><button type="button" class="ed-btn" data-iss-step="-1" title="縮小 1px">↓</button>' +
   '<button type="button" class="ed-btn" data-iss-step="0" title="回到原本的大小">原本</button></span></div>' +
   '<span class="hint">只放大縮小這件在說明欄裡的圖（每件分開），圖片框和文字不會動；原本＝' + infoImgBase(key) + '。</span></div>';
+// 圖片斜度（度）：每件一個（iconRot），工坊、背包、裝備箱共用；存檔、即時預覽跟圖片位移走同一套
+const rotField = key => '<div class="field">圖片斜度（度）<div class="img-off"><input type="number" data-io="r" min="-180" max="180" step="1" value="' + iconOffOf(key, 'r') + '">' +
+  '<span class="nudge"><button type="button" class="ed-btn" data-nudge="r:-5" title="逆時針轉 5 度">↺</button><button type="button" class="ed-btn" data-nudge="r:5" title="順時針轉 5 度">↻</button>' +
+  '<button type="button" class="ed-btn" data-nudge="r0" title="回到沒有斜">歸零</button></span></div>' +
+  '<span class="hint">負數＝逆時針（右邊往上翹），正數＝順時針，0＝不斜。<b>每件只有一個斜度</b>：工坊的格子、下方說明欄、背包、裝備箱一起變（跟背包編輯器的「斜度」是同一個值）。</span></div>';
 function setInfoImgSize(n) {   // 記下這件說明欄圖片的大小，更新兩邊的輸入框（左邊這件的設定、外觀的滑桿）
   n = Math.max(8, Math.min(400, Math.round(n)));
   setIconOff('is', n === infoImgBase(selKey) ? 0 : n);   // 跟原本一樣＝不用記
@@ -323,9 +330,9 @@ const LV_COLS = WORKSHOP_LV_INDEX.map(() => '<col>').join('');
 // 開發／升級的費用（異質碎片）：調整開發難度用
 function costFields(key, def) {
   const w = isWeapon(key), n = baseCost(key).length; if (!n) return '';
-  const labels = Array.from({ length: n }, (_, i) => w ? '升到 Lv' + (i + 2) : i ? '升到 Lv' + (i + 1) : '開發');
+  const labels = Array.from({ length: n }, (_, i) => w && !isDevWeapon(key) ? '升到 Lv' + (i + 2) : i ? '升到 Lv' + (i + 1) : '開發');
   const fieldOnly = !w && isField(key, def);   // 只能在戰鬥區域拿到的裝備：不用開發（第一格用不到）
-  const hint = w ? (isField(key, def) ? '這把只能在戰鬥區域撿到，不用開發；這裡是升級的費用。' : '這把一開始就有，不用開發；這裡是升級的費用。')
+  const hint = w ? (isDevWeapon(key) ? '這把要在開發工坊開發；第一格是開發費，其他是升級的費用。空白＝原本的費用。' : isField(key, def) ? '這把只能在戰鬥區域撿到，不用開發；這裡是升級的費用。' : '這把一開始就有，不用開發；這裡是升級的費用。')
     : fieldOnly ? '這件只能在戰鬥區域拿到，不用開發（「開發」那格用不到）；其他是升級的費用。' : '空白＝原本的費用。';
   return '<div class="field">要花幾個異質碎片（開發／升級）<span class="hint">' + hint + '</span></div>' +
     '<div class="cost-row" style="grid-template-columns:repeat(' + n + ', minmax(0, 1fr))">' + labels.map((l, i) => {
@@ -333,6 +340,30 @@ function costFields(key, def) {
       return '<label class="field">' + l + '<input type="text" inputmode="numeric" data-cost="' + i + '" value="' + esc(effCost(key, i)) + '" placeholder="' + esc(baseCost(key)[i]) + '"' +
         (edited ? ' class="is-edited"' : '') + (fieldOnly && i === 0 ? ' disabled title="不用開發"' : '') + '></label>';
     }).join('') + '</div>';
+}
+// 槍能用哪些特殊子彈（狙擊槍）：勾的才能用；一般子彈一定能用。存在 data/workshop.js 的 items[key].bullets（沒改＝原本的清單）
+const gunBulletsNow = key => { const o = cfg.items[key]; return o && Array.isArray(o.bullets) ? o.bullets : (WORKSHOP_BASE[key] || {}).bullets || []; };
+function gunBulletFields(key) {
+  const on = new Set(gunBulletsNow(key));
+  return '<div class="field">勾的子彈拿這把槍時才能用<span class="hint">一般子彈一定能用。沒勾的：滾輪換不到，背包裡變灰、寫「' + esc(itemView(key).name) + '不能用」。</span></div>' +
+    '<div class="gun-bullets" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px">' +
+    Object.entries(BULLETS).filter(([id, b]) => id !== 'pistol' && !b.removed).map(([id, b]) => '<label style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-gun-bullet="' + esc(id) + '"' + (on.has(id) ? ' checked' : '') + '>' + esc(b.icon || '') + ' ' + esc(b.name) + '</label>').join('') + '</div>';
+}
+// 槍的射擊手感（子彈速度、後座力、震退、彈孔…）：欄位說明在 data/equipment.js 的 GUN_FEEL_FIELDS；改的存在 data/workshop.js 的 items[key].feel（跟原本一樣就不記）
+const gunFeelBase = key => ({ ...GUN_FEEL_DEFAULT, ...((WORKSHOP_BASE[key] || {}).feel || {}) });
+const gunFeelEdits = key => (cfg.items[key] || {}).feel || {};
+function gunFeelFields(key) {
+  const base = gunFeelBase(key), ed = gunFeelEdits(key), own = (WORKSHOP_BASE[key] || {}).feel || {};
+  const rows = GUN_FEEL_FIELDS.map(([k, name, unit, desc, step]) => {
+    const fromChar = (k === 'cone' || k === 'aggro') && !(k in own);   // 手槍的瞄準範圍、吸引怪物：在角色資料頁調
+    const now = typeof ed[k] === 'number' ? ed[k] : fromChar ? '' : base[k];
+    return '<label class="field" title="' + esc(desc) + '">' + esc(name) + (unit ? '<small>（' + esc(unit) + '）</small>' : '') +
+      '<input type="number" min="0" step="' + step + '" data-gun-feel="' + esc(k) + '" value="' + esc(now) + '" placeholder="' + esc(fromChar ? '角色資料頁' : base[k]) + '"' +
+      (typeof ed[k] === 'number' ? ' class="is-edited"' : '') + '><span class="hint">' + esc(desc) + '</span></label>';
+  }).join('');
+  return '<div class="field">開槍、打中東西時的感覺<span class="hint">改了遊戲裡馬上照這個（重新整理遊戲）。改過的格子有黃框；清空＝回到原本的數字。' +
+    (key === 'w:pistol' ? '手槍的射程、射速、瞄準範圍、吸引怪物在「角色資料頁」溫特的「玩家槍械」調（瞄準範圍、吸引怪物在這裡填了就以這裡為準）。' : '') + '</span></div>' +
+    '<div class="row2">' + rows + '</div>';
 }
 function valueTable(key) {
   const keys = valueKeys(key); if (!keys.length) return '';
@@ -366,7 +397,7 @@ function renderSgearForm() {
       '<div class="field">說明<textarea data-sg="desc" rows="3">' + esc(g.desc || '') + '</textarea><span class="hint">開發工坊、防具視窗、T-Pad 都會顯示這段。</span></div>' +
       '<div class="field">工坊說明後面接的提示<textarea data-sg="tail" rows="3">' + esc(typeof (cfg.items[key] || {}).aboutTail === 'string' ? cfg.items[key].aboutTail : WORKSHOP_SG_TAIL) + '</textarea><span class="hint">只有開發工坊顯示，接在上面的說明後面。{n}＝目前有幾件；清空＝不接。</span></div>') +
     sec('stats', '📊 裝備數值（實際套用到隊員身上）', sgModsHtml(g)) +
-    sec('image', '🖼️ 圖片', imageField(key, { image: g.image || '' }, 'data-sg') + iconScaleField(key) + iconOffField(key) + '<span class="hint">上面的圖片大小、位移：背包、裝備欄、T-Pad 也會照比例一起變。</span>' + infoImgOffField(key) + infoImgSizeField(key)) +
+    sec('image', '🖼️ 圖片', imageField(key, { image: g.image || '' }, 'data-sg') + iconScaleField(key) + iconOffField(key) + '<span class="hint">上面的圖片大小、位移：背包、裝備欄、T-Pad 也會照比例一起變。</span>' + rotField(key) + infoImgOffField(key) + infoImgSizeField(key)) +
     sec('cost', '💎 製作費用', '<div class="row2"><label class="field">要幾個異質碎片<input type="text" inputmode="numeric" data-sg="shards" value="' + sgShards(key) + '"></label>' +
       '<label class="field">要多少經費（$）<input type="text" inputmode="numeric" data-sg="price" value="' + esc(g.price || 0) + '"></label></div><span class="hint">經費填 0＝諾亞不能製作，開發工坊不會出現這件。</span>') +
     sec('layout', '📐 下方說明欄的版面（只調這件）', infoPartsField(key, 'data-sg', 'data-sg="desc"', g.desc || '')) +
@@ -405,7 +436,7 @@ function renderExtraForm() {   // 背包擴充、建築：圖片大小和位移�
     '<div class="field">名稱<b>' + esc(v.name) + '</b></div><div class="field">圖片<span class="hint">' + esc(v.image.startsWith('data:') ? '（用符號 ' + x.icon + '）' : v.image) + '</span></div>' +
     (key.startsWith('bld:') ? buildAboutFields(key) : '<div class="field">說明<span class="hint">' + esc(v.ownedDesc) + '</span></div>') + '<div class="field">效果<ul style="margin:4px 0 0;padding-left:18px">' + lines + '</ul></div>' +
     (key.startsWith('bld:') ? sec('buildup', '📈 每一級的數值、升級費用', buildUpFields(key)) : '') +
-    sec('image', '🖼️ 圖片', iconScaleField(key) + iconOffField(key) + infoImgOffField(key) + infoImgSizeField(key)) +
+    sec('image', '🖼️ 圖片', iconScaleField(key) + iconOffField(key) + rotField(key) + infoImgOffField(key) + infoImgSizeField(key)) +
     '<div class="img-btns"><button type="button" class="ed-btn" id="itemReset"' + (itemChanged(key) ? '' : ' disabled') + '>恢復為初始設定</button></div>';
 }
 // 建築的說明（還沒開發／開發好了兩段）：存在 data/workshop.js 的 items['bld:建築id'] 的 about、aboutOwned；空白＝用原本的（js/workshop-config.js 的 WORKSHOP_BUILD_ABOUT_DEFAULT）
@@ -509,7 +540,7 @@ function renderItemForm() {
         '<div class="field">怎麼拿到<select data-c="source"><option value="develop"' + (a.source !== 'field' ? ' selected' : '') + '>找諾亞開發</option><option value="field"' + (a.source === 'field' ? ' selected' : '') + '>只能在戰鬥區域拿到</option></select></div></div>' +
         (a.source === 'field' ? '<div class="field">取得方式的說明<textarea data-c="where">' + esc(a.where) + '</textarea><span class="hint">還沒拿到時顯示在說明下面，整段照寫的顯示；寫到「戰鬥區域」或外觀設定裡列的字（例如上鎖的置物櫃）會是紫色。要真的放進置物箱等地方，還需要另外設定。</span></div>' : '') +
         '<div class="field">說明（已擁有）<textarea data-c="ownedDesc" placeholder="空白＝不顯示">' + esc(a.ownedDesc || '') + '</textarea><span class="hint">顯示在開發工坊下方說明欄的名稱下面（沒拿到的裝備也一樣用這段）。</span></div>') +
-      sec('image', '🖼️ 圖片', imageField(key, v, 'data-c') + iconScaleField(key) + iconOffField(key) + infoImgOffField(key) + infoImgSizeField(key)) +
+      sec('image', '🖼️ 圖片', imageField(key, v, 'data-c') + iconScaleField(key) + iconOffField(key) + rotField(key) + infoImgOffField(key) + infoImgSizeField(key)) +
       sec('layout', '📐 下方說明欄的版面（只調這件）', infoPartsField(key, 'data-c', 'data-c="ownedDesc"')) +
       sec('cost', '💎 要花幾個異質碎片、多少經費', '<div class="row2" style="grid-template-columns:repeat(' + WORKSHOP_MAX_LV + ', 1fr)">' +
         WORKSHOP_LV_INDEX.map(i => i ? '升到 Lv' + (i + 1) : '開發').map((n, i) => '<div class="field">' + n + '<input type="text" inputmode="numeric" data-c="cost' + i + '" value="' + esc(a.cost[i]) + '"></div>').join('') + '</div>' +
@@ -525,12 +556,14 @@ function renderItemForm() {
       '<div class="field">說明（已擁有）<textarea data-f="ownedDesc" placeholder="空白＝不顯示">' + esc(v.ownedDesc || '') + '</textarea>' +
         '<span class="hint">顯示在開發工坊下方說明欄的名稱下面，下面接著這件的詳細數值；第一次拿到時的介紹也用這段。跟背包編輯器連通（換行各自保留）。</span></div>' +
       (field ? '<div class="field">取得方式的說明<textarea data-f="where">' + esc(v.where) + '</textarea><span class="hint">還沒拿到時顯示在說明下面，整段照寫的顯示（前面不會再自動加字）；寫到「戰鬥區域」或外觀設定裡列的字（例如上鎖的置物櫃）會是紫色。</span></div>' : '')) +
-    sec('image', '🖼️ 圖片', imageField(key, v, 'data-f') + iconScaleField(key) + iconOffField(key) + infoImgOffField(key) + infoImgSizeField(key)) +
+    sec('image', '🖼️ 圖片', imageField(key, v, 'data-f') + iconScaleField(key) + iconOffField(key) + rotField(key) + infoImgOffField(key) + infoImgSizeField(key)) +
     sec('layout', '📐 下方說明欄的版面（只調這件）', infoPartsField(key, 'data-f', 'data-f="ownedDesc"')) +
     sec('values', '🔢 每一級的實際數值', valueTable(key)) +
     (GEAR_V2_ED && !isWeapon(key) ? sec('gearv2', '👥 誰能穿、製作一件的費用', gearV2Fields(key)) : '') +
     sec('cost', '💎 要花幾個異質碎片、多少經費', costFields(key, def) +
-      moneyFields(key, baseCost(key).map((_, i) => isWeapon(key) ? '升到 Lv' + (i + 2) : i ? '升到 Lv' + (i + 1) : '開發'), i => effCost(key, i))) +
+      moneyFields(key, baseCost(key).map((_, i) => isWeapon(key) && !isDevWeapon(key) ? '升到 Lv' + (i + 2) : i ? '升到 Lv' + (i + 1) : '開發'), i => effCost(key, i))) +
+    (isWeapon(key) && Array.isArray((WORKSHOP_BASE[key] || {}).bullets) ? sec('bullets', '🔫 能用哪些子彈', gunBulletFields(key)) : '') +
+    (isWeapon(key) && (WORKSHOP_BASE[key] || {}).feel ? sec('feel', '🎯 射擊手感', gunFeelFields(key)) : '') +
     sec('levels', '📈 每一級的效果說明', '<div class="field">開發工坊、背包、裝備欄都會顯示<span class="hint">會跟著上面的數值自動更新；也可以自己改成別的文字，清空＝回到自動產生。</span></div>' +
       WORKSHOP_LV_INDEX.map(i => '<div class="field">Lv' + (i + 1) + '<input type="text" data-lv="' + i + '" value="' + esc(workshopPlain(statText(key, i))) + '" placeholder="' + esc(workshopPlain(autoText(key, i))) + '"></div>').join('')) +
     '<div class="img-btns"><button type="button" class="ed-btn" id="itemReset"' + (itemChanged(key) ? '' : ' disabled') + '>恢復為初始設定</button>' +
@@ -544,7 +577,7 @@ function renderAmmoForm() {
   let h = '<p class="hint" style="margin:0 0 8px">' + (isMag(key) ? '🧰 彈匣：在開發工坊「升級裝備」升級，等級越高裝得下越多種子彈（一般子彈不佔格子）。' : '🔫 子彈：在開發工坊「彈藥」頁用經費買，可以自己選買幾發。子彈的效果固定、不會升級。') + '</p>' + secTools() +
     sec('text', '📝 名稱與說明', '<div class="field">名稱<input type="text" data-a="name" value="' + esc(v.name) + '"></div>' +
       '<div class="field">說明<textarea data-a="desc" placeholder="空白＝原本的說明">' + esc(v.ownedDesc) + '</textarea><span class="hint">顯示在開發工坊下方說明欄的名稱下面。跟背包編輯器連通（換行各自保留）。</span></div>') +
-    sec('image', '🖼️ 圖片', imageField(key, v, 'data-a') + iconScaleField(key) + iconOffField(key) + infoImgOffField(key) + infoImgSizeField(key)) +
+    sec('image', '🖼️ 圖片', imageField(key, v, 'data-a') + iconScaleField(key) + iconOffField(key) + rotField(key) + infoImgOffField(key) + infoImgSizeField(key)) +
     sec('layout', '📐 下方說明欄的版面（只調這件）', infoPartsField(key, 'data-a', 'data-a="desc"'));
   if (isMag(key)) {
     const slots = ammoVal(key, 'slots'), cost = ammoVal(key, 'cost');
@@ -581,6 +614,16 @@ function onAmmoInput(e) {   // 子彈、彈匣：只記改過的（跟原本一�
   saveDraft(); renderList(); renderPreview();
 }
 document.getElementById('itemForm').addEventListener('input', e => {
+  if (e.target.dataset.gunFeel) {   // 槍的射擊手感：跟原本一樣、清空＝不記
+    const k = e.target.dataset.gunFeel, t = e.target.value.trim(), n = Number(t), base = gunFeelBase(selKey)[k];
+    if (t !== '' && !(Number.isFinite(n) && n >= 0)) return;   // 打到一半先不套用
+    const o = cfg.items[selKey] || (cfg.items[selKey] = {}), f = o.feel || (o.feel = {});
+    if (t === '' || n === base) delete f[k]; else f[k] = n;
+    if (!Object.keys(f).length) delete o.feel;
+    if (!Object.keys(o).length) delete cfg.items[selKey];
+    e.target.classList.toggle('is-edited', typeof gunFeelEdits(selKey)[k] === 'number');
+    saveDraft(); document.getElementById('itemReset').disabled = !itemChanged(selKey); return;
+  }
   if (e.target.hasAttribute('data-wp-all')) {   // 勾起來：這件現在的設定先同步到全部
     const p = e.target.dataset.wpAll;
     partAllOn[p] = e.target.checked;
@@ -685,6 +728,14 @@ document.getElementById('itemForm').addEventListener('input', e => {
   saveDraft(); renderList(); renderPreview();
 });
 document.getElementById('itemForm').addEventListener('change', e => {   // 下拉選單（部位）
+  if (e.target.dataset.gunBullet) {   // 槍能用哪些子彈（狙擊槍）：跟原本一樣就不記
+    const ids = [...document.querySelectorAll('#itemForm [data-gun-bullet]')].filter(x => x.checked).map(x => x.dataset.gunBullet);
+    const base = (WORKSHOP_BASE[selKey] || {}).bullets || [], same = ids.length === base.length && ids.every(id => base.includes(id));
+    const o = cfg.items[selKey] || (cfg.items[selKey] = {});
+    if (same) delete o.bullets; else o.bullets = ids;
+    if (!Object.keys(o).length) delete cfg.items[selKey];
+    saveDraft(); document.getElementById('itemReset').disabled = !itemChanged(selKey); renderPreview(); return;
+  }
   if (e.target.dataset.c === 'kind') { const a = customEntry(selKey); if (a) { a.kind = e.target.value; saveDraft(); renderList(); renderPreview(); } }
 });
 document.getElementById('itemForm').addEventListener('click', async e => {
@@ -720,6 +771,7 @@ document.getElementById('itemForm').addEventListener('click', async e => {
   const nb = e.target.closest('[data-nudge]');
   if (nb) {   // 圖片位移：↑↓←→ 一次 1px、歸零
     if (nb.dataset.nudge === '0') { setIconOff('x', 0); setIconOff('y', 0); }
+    else if (nb.dataset.nudge === 'r0') setIconOff('r', 0);   // 圖片斜度歸零
     else if (nb.dataset.nudge === 'i0') { setIconOff('ix', 0); setIconOff('iy', 0); }   // 說明欄的圖片位移歸零
     else { const [axis, d] = nb.dataset.nudge.split(':'); setIconOff(axis, iconOffOf(selKey, axis) + Number(d)); }
     saveDraft(); renderList(); renderPreview(); return;
@@ -966,7 +1018,7 @@ function pvOnPage(key, page) {
   if (isExtra(key)) return key.startsWith('bld:') ? page === 'build' : page === 'up';   // 建築／背包擴充
   if (isMag(key)) return page === 'up';
   if (isAmmo(key)) return page === 'ammo';
-  if (isWeapon(key)) return page === 'up' && pvOwned(key);
+  if (isWeapon(key)) return pvOwned(key) ? page === 'up' : page === 'make' && isDevWeapon(key);   // 狙擊槍：還沒開發放製作裝備頁
   if (pvOwned(key)) return page === 'up' || (page === 'make' && GEAR_V2_ED);   // 新版：開發過的裝備在製作裝備頁也有（再做一件）
   return page === 'make' && !isField(key, getDef(key));   // 只能在後室撿到的（異質探測器…）不放
 }
@@ -975,7 +1027,7 @@ const PV_EMPTY = { make: '所有裝備都已經開發好了', up: '還沒有可�
 const pvTier = lv => ' tier-' + Math.max(1, Math.min(5, lv || 1));
 function pvIcon(key) {   // 格子裡的圖（套用編輯中的圖片大小、位移；跟遊戲一樣，js/workshop-config.js）
   const def = getDef(key), v = itemView(key);
-  const iv = workshopIconVars(iconScaleOf(key), iconOffOf(key, 'x'), iconOffOf(key, 'y')), st = iv ? ' style="' + iv + '"' : '';
+  const iv = workshopIconVars(iconScaleOf(key), iconOffOf(key, 'x'), iconOffOf(key, 'y'), iconOffOf(key, 'r')), st = iv ? ' style="' + iv + '"' : '';
   return v.image ? '<img' + st + ' src="' + esc(v.image) + '" alt="">' : '<i' + st + '>' + esc(def.icon || '') + '</i>';
 }
 function previewTile(key) {
@@ -1000,7 +1052,7 @@ function previewInfo(key) {
   } else if (lv) {
     stats = '<div class="bag-gear-stat"><small>' + L('stats', 'now', '目前效果（Lv' + lv + '）') + '</small><b>' + wsColor(esc(statText(key, lv - 1))) + '</b></div>' +
       (lv < maxLv ? '<div class="bag-gear-stat next"><small>' + L('stats', 'next', '升級後（Lv' + (lv + 1) + '）') + '</small><b>' + wsColor(esc(statText(key, lv))) + '</b></div>' : '');
-    btn = lv < maxLv ? '<button type="button" class="ws-btn">' + L('btn', 'up', '升級') + ' ' + cost(effCost(key, w ? lv - 1 : lv)) + '</button>' : '<button type="button" class="ws-btn" disabled>已達最高等級</button>';
+    btn = lv < maxLv ? '<button type="button" class="ws-btn">' + L('btn', 'up', '升級') + ' ' + cost(effCost(key, wpUpIdx(key, lv))) + '</button>' : '<button type="button" class="ws-btn" disabled>已達最高等級</button>';
   } else if (!isField(key, def)) {
     stats = '<div class="bag-gear-stat next"><small>' + L('stats', 'dev', '開發後（Lv1）') + '</small><b>' + wsColor(esc(statText(key, 0))) + '</b></div>';
     btn = '<button type="button" class="ws-btn">' + L('btn', 'dev', '開發') + ' ' + cost(effCost(key, 0)) + '</button>';
@@ -1009,7 +1061,7 @@ function previewInfo(key) {
     btn = '<button type="button" class="ws-btn" disabled>尚未取得</button>';
   }
   // 經費（跟遊戲一樣：能開發／升級的時候才有，寫在按鈕裡碎片的上面，js/workshop-config.js 的 workshopPriceBtn）
-  const mi = lv ? (lv < maxLv ? (w ? lv - 1 : lv) : -1) : isField(key, def) ? -1 : 0;
+  const mi = lv ? (lv < maxLv ? wpUpIdx(key, lv) : -1) : isField(key, def) ? -1 : 0;
   const cash = mi < 0 ? 0 : workshopMoney(key, mi, effCost(key, mi), cfg);
   let makeBtn = '';   // 新版裝備：研發過了多一顆「製作一件」、標籤加「誰能穿」（跟遊戲一樣，js/gear-v2.js）
   if (GEAR_V2_ED && !w) {
@@ -1017,7 +1069,7 @@ function previewInfo(key) {
     if (makeOnly) { const mk = gearV2MakeNow(key); makeBtn = workshopPriceBtn(workshopInfoBtnStyle(key, '<button type="button" class="ws-btn" data-ws="mk:' + esc(key) + '">製作一件 ' + cost(mk.shards) + '</button>', cfg), mk.money, false); }   // 寬高字級跟「開發」按鈕一樣（跟遊戲一樣）
   }
   const about = v.ownedDesc || v.desc || '';   // 說明只有一段（跟遊戲一樣）
-  const io = workshopInfoImgVars(iconOffOf(key, 'ix'), iconOffOf(key, 'iy'), iconOffOf(key, 'is'));   // 這件自己的圖片位移、大小（編輯中的值）
+  const io = workshopInfoImgVars(iconOffOf(key, 'ix'), iconOffOf(key, 'iy'), iconOffOf(key, 'is'), iconOffOf(key, 'r'));   // 這件自己的圖片位移、大小（編輯中的值）
   const part = p => workshopInfoPartAttr(key, p, cfg);   // 五塊每件各自的位置、大小、字級（編輯中的值）
   return '<div class="bag-detail-image"' + (io ? ' style="' + io + '"' : '') + '>' + img + '</div><div class="ws-info-text"><div class="bag-gear-heading"><h3' + part('name') + '>' + esc(v.name) + '</h3><div class="bag-tags"' + part('tag') + '>' + tags + '</div></div>' +
     (about ? '<p class="bag-desc"' + part('desc') + '>' + wsColor(esc(about)) + '</p>' : '') + '<div class="ws-info-stats"' + part('stats') + '>' + stats + '</div></div><div class="bag-actions"' + part('btn') + '>' + (makeOnly ? makeBtn : workshopPriceBtn(workshopInfoBtnStyle(key, btn, cfg), cash, false)) + '</div>';   // 按鈕本身的寬高字級；按鈕下面接經費框；makeBtn：新版的「製作一件」
@@ -1045,7 +1097,7 @@ function ammoPreviewInfo(key) {
   // 經費：彈匣還能升級／子彈還沒開發的時候才有（寫在按鈕裡碎片的上面）
   const cash = isMag(key) ? (lv < ammoVal(key, 'slots').length ? workshopMoney(key, lv - 1, ammoVal(key, 'cost')[lv - 1], cfg) : 0) : 0;
   const part = p => workshopInfoPartAttr(key, p, cfg);   // 五塊每件各自的位置、大小、字級（編輯中的值）
-  const io = workshopInfoImgVars(iconOffOf(key, 'ix'), iconOffOf(key, 'iy'), iconOffOf(key, 'is'));   // 這件自己的說明欄圖片位移、大小
+  const io = workshopInfoImgVars(iconOffOf(key, 'ix'), iconOffOf(key, 'iy'), iconOffOf(key, 'is'), iconOffOf(key, 'r'));   // 這件自己的說明欄圖片位移、大小
   return '<div class="bag-detail-image"' + (io ? ' style="' + io + '"' : '') + '>' + img + '</div><div class="ws-info-text"><div class="bag-gear-heading"><h3' + part('name') + '>' + esc(v.name) + '</h3><div class="bag-tags"' + part('tag') + '>' + tag + '</div></div>' +
     (about ? '<p class="bag-desc"' + part('desc') + '>' + wsColor(esc(about)) + '</p>' : '') + '<div class="ws-info-stats"' + part('stats') + '>' + stats + '</div></div><div class="bag-actions"' + part('btn') + '>' + (isMag(key) ? workshopPriceBtn(workshopInfoBtnStyle(key, btn, cfg), cash, false) : btn) + '</div>';   // 按鈕本身的寬高字級；按鈕下面接經費框（子彈的購買按鈕自己有總價）
 }
@@ -1066,7 +1118,7 @@ function extraPreviewInfo(key) {
     stats = '<div class="bag-gear-stat next"><small>' + L('stats', 'dev', '開發後（Lv1）') + '</small><b>' + wsColor(esc(x.stat(1))) + '</b></div>';
     btn = '<button type="button" class="ws-btn">' + (x.devLabel || L('btn', 'dev', '開發')) + ' ' + cost(x.devCost) + '</button>'; cash = x.devMoney(key);
   }
-  const part = p => workshopInfoPartAttr(key, p, cfg), io = workshopInfoImgVars(iconOffOf(key, 'ix'), iconOffOf(key, 'iy'), iconOffOf(key, 'is'));
+  const part = p => workshopInfoPartAttr(key, p, cfg), io = workshopInfoImgVars(iconOffOf(key, 'ix'), iconOffOf(key, 'iy'), iconOffOf(key, 'is'), iconOffOf(key, 'r'));
   return '<div class="bag-detail-image"' + (io ? ' style="' + io + '"' : '') + '>' + img + '</div><div class="ws-info-text"><div class="bag-gear-heading"><h3' + part('name') + '>' + esc(v.name) + '</h3><div class="bag-tags"' + part('tag') + '>' + (lv ? '<span class="bag-tag effect">' + L('tag', 'lv', 'Lv' + lv) + '</span>' : '<span class="bag-tag">' + L('tag', 'dev', '未開發') + '</span>') + '</div></div>' +
     '<p class="bag-desc"' + part('desc') + '>' + wsColor(esc(v.ownedDesc)) + '</p><div class="ws-info-stats"' + part('stats') + '>' + stats + '</div></div><div class="bag-actions"' + part('btn') + '>' + workshopPriceBtn(workshopInfoBtnStyle(key, btn, cfg), cash, false) + '</div>';
 }
@@ -1093,7 +1145,7 @@ function renderPreview() {
   const empty = PV_EMPTY[pvTab] || '';
   // 補充彈藥頁：跟遊戲一樣的商店排版（js/workshop-config.js 的 workshopAmmoShopHtml）。預覽：身上 0 發、彈藥包每種放得下 3 組、經費 $99999，購物車可以試按（不會影響遊戲）
   const ammoShop = pvTab === 'ammo' ? workshopAmmoShopHtml({ cash: PV_AMMO_CASH, sel: bullets.includes(selKey) ? selKey.slice(2) : null, items: bullets.map(k => { const id = k.slice(2), set = ammoVal(k, 'max');
-    const io = workshopInfoImgVars(iconOffOf(k, 'ix'), iconOffOf(k, 'iy'), iconOffOf(k, 'is'));   // 下方說明欄：跟遊戲同一套畫面（js/workshop-config.js）
+    const io = workshopInfoImgVars(iconOffOf(k, 'ix'), iconOffOf(k, 'iy'), iconOffOf(k, 'is'), iconOffOf(k, 'r'));   // 下方說明欄：跟遊戲同一套畫面（js/workshop-config.js）
     return { id, key: k, name: ammoVal(k, 'name'), image: ammoVal(k, 'image'), price: ammoVal(k, 'price'), have: 0, room: set * 3, set, n: pvAmmoCart[id] || 0, desc: ammoVal(k, 'desc'),
       source: ammoBase(k).source, infoImg: io ? ' style="' + io + '"' : '', part: p => workshopInfoPartAttr(k, p, cfg) }; }) }) : null;
   const side = ammoShop ? ammoShop.cart : pvTab === 'build' ? '' : pvSideHtml();   // 彈藥、建築頁沒有右邊的紙娃娃（跟遊戲一樣）   // 右側：目前裝備、背包裡的裝備、分解（預覽用，不會影響遊戲）
@@ -1127,7 +1179,7 @@ function pvOwned(key) {
   if (isExtra(key)) return key.startsWith('bag:') || (key.startsWith('bld:') && (previewMode !== 'start' || EXTRA.get(key).starter));   // 背包、彈藥包一開始就有；建築要開發；隊員裝備每次都是製作，永遠在「可開發」
   if (isMag(key)) return true;   // 彈匣一開始就有（Lv1）
   if (isRemoved(key) || pv.scrapped.has(key) || !getDef(key)) return false;
-  return previewMode === 'start' ? isWeapon(key) && !isField(key, getDef(key)) : true;
+  return previewMode === 'start' ? isWeapon(key) && !isField(key, getDef(key)) && !isDevWeapon(key) : true;   // 一開始：只有手槍（狙擊槍要開發）
 }
 const pvLv = key => previewMode === 'start' ? 1 : Math.min(getDef(key).levels.length, +previewMode.slice(2) || 1);
 function pvReset() {   // 換裝備狀態：回到遊戲一開始的穿法（手槍一定帶著；紙娃娃沒有武器格，這裡只用來顯示「穿戴中」）
@@ -1139,7 +1191,8 @@ const pvFits = (slot, key) => !isWeapon(key) && slot.kinds.includes(getDef(key).
 function pvRefund(key) {   // 跟遊戲同一套（js/workshop-config.js 的 workshopScrapRefund）：開發／製作＋每一次升級花的碎片和經費，加起來退一半
   const lv = pvLv(key), w = isWeapon(key), def = getDef(key);
   const step = i => ({ shards: effCost(key, i) || 0, money: workshopMoney(key, i, effCost(key, i) || 0, cfg) });   // cost 的第 i 格（跟升級按鈕一樣）
-  const paid = workshopUpgradePaid(1, lv, l => step(w ? l - 1 : l));   // 升一級：武器花 cost[lv-1]、裝備花 cost[lv]
+  const paid = workshopUpgradePaid(1, lv, l => step(wpUpIdx(key, l)));   // 升一級：手槍花 cost[lv-1]、裝備和狙擊槍花 cost[lv]
+  if (isDevWeapon(key)) paid.push(step(0));   // 狙擊槍：開發費
   if (!w) { if (GEAR_V2_ED) paid.push(gearV2MakeNow(key)); else if (!isField(key, def)) paid.push(step(0)); }   // 新版＝製作一件的費用；舊版＝開發費（戰鬥區域撿到的沒有）
   return workshopScrapRefund(paid);
 }
@@ -1408,13 +1461,15 @@ function exportText() {
       for (const k of Object.keys(v)) if ((typeof v[k] === 'number' && v[k] !== b[k]) || (typeof v[k] === 'string' && v[k] !== '')) out[k] = v[k];   // 文字也存
       return out; });   // 每一級改過的數值（沒寫的＝原本的）
     if (typeof o.iconScale === 'number' && o.iconScale !== ((WORKSHOP_BASE[key] || {}).iconScale || 100)) keep.iconScale = o.iconScale;   // 圖片大小（%）
-    for (const k of ['iconX', 'iconY', 'infoImgX', 'infoImgY', 'infoImgSize']) if (typeof o[k] === 'number' && o[k] !== 0) keep[k] = o[k];   // 圖片位移（px）：格子裡、說明欄裡；說明欄的圖片大小（px）
+    for (const k of ['iconX', 'iconY', 'infoImgX', 'infoImgY', 'infoImgSize', 'iconRot']) if (typeof o[k] === 'number' && o[k] !== 0) keep[k] = o[k];   // 圖片位移（px）：格子裡、說明欄裡；說明欄的圖片大小（px）
     if (costChanged(key)) keep.cost = baseCost(key).map((b, i) => { const n = costEdits(key)[i]; return typeof n === 'number' && n !== b ? n : null; });   // 改過的費用（null＝原本的）
     if (o.infoParts && Object.keys(o.infoParts).length) keep.infoParts = o.infoParts;   // 下方說明欄四塊的位置、大小、字級
     if (o.money != null) keep.money = o.money;   // 自己填的經費（null＝自動）
     // 新版裝備：誰能穿、製作一件的費用、照明頭盔隊員戴時的光（以前漏存，改了存到專案會不見）
     if (typeof o.who === 'string' && o.who !== gearV2BaseWho(key)) keep.who = o.who;
     for (const k of ['make', 'makeMoney', 'squadRange', 'squadBright', 'squadBattery']) if (typeof o[k] === 'number') keep[k] = o[k];
+    if (Array.isArray(o.bullets)) keep.bullets = o.bullets.slice();   // 槍能用哪些子彈（狙擊槍；以前漏存）
+    if (o.feel && Object.keys(o.feel).length) keep.feel = { ...o.feel };   // 槍的射擊手感（只有改過的）
     if (Object.keys(keep).length) items[key] = keep;
   }
   for (const key of AMMO_KEYS) {   // 子彈、彈匣：只寫改過的（陣列裡 null＝原本的）
@@ -1428,7 +1483,7 @@ function exportText() {
     if (o.infoParts && Object.keys(o.infoParts).length) keep.infoParts = o.infoParts;   // 下方說明欄四塊的位置、大小、字級
     if (o.money != null) keep.money = o.money;   // 自己填的經費
     if (typeof o.iconScale === 'number' && o.iconScale !== 100) keep.iconScale = o.iconScale;   // 開發工坊格子裡的圖片大小（%）
-    for (const k of ['iconX', 'iconY', 'infoImgX', 'infoImgY', 'infoImgSize']) if (typeof o[k] === 'number' && o[k] !== 0) keep[k] = o[k];   // 圖片位移、說明欄的圖片大小（px）
+    for (const k of ['iconX', 'iconY', 'infoImgX', 'infoImgY', 'infoImgSize', 'iconRot']) if (typeof o[k] === 'number' && o[k] !== 0) keep[k] = o[k];   // 圖片位移、說明欄的圖片大小（px）
     if (Object.keys(keep).length) items[key] = keep;
   }
   // 背包擴充、彈藥包擴充（bag:items、bag:ammo）、建築（bld:）：圖片大小和位移，還有原本的說明欄版面，照樣寫回去
@@ -1437,14 +1492,14 @@ function exportText() {
   for (const key of Object.keys(cfg.items)) if (isSgear(key)) {
     const o = cfg.items[key] || {}, keep = {};
     if (typeof o.iconScale === 'number' && o.iconScale !== 100) keep.iconScale = o.iconScale;
-    for (const k of ['iconX', 'iconY', 'infoImgX', 'infoImgY', 'infoImgSize']) if (typeof o[k] === 'number' && o[k] !== 0) keep[k] = o[k];
+    for (const k of ['iconX', 'iconY', 'infoImgX', 'infoImgY', 'infoImgSize', 'iconRot']) if (typeof o[k] === 'number' && o[k] !== 0) keep[k] = o[k];
     if (typeof o.cost === 'number') keep.cost = o.cost;
     if (typeof o.aboutTail === 'string') keep.aboutTail = o.aboutTail;
     if (o.infoParts && Object.keys(o.infoParts).length) keep.infoParts = o.infoParts;
     if (Object.keys(keep).length) items[key] = keep;
   }
   const added = cfg.added.map(a => ({ id: a.id, name: a.name, kind: a.kind, icon: a.icon || '🧰', image: a.image || '', source: a.source === 'field' ? 'field' : 'develop',
-    where: a.source === 'field' ? (a.where || '') : '', desc: a.desc || '', ownedDesc: a.ownedDesc || '', ...(a.iconScale && a.iconScale !== 100 ? { iconScale: a.iconScale } : {}), ...(a.iconX ? { iconX: a.iconX } : {}), ...(a.iconY ? { iconY: a.iconY } : {}), ...(a.infoImgX ? { infoImgX: a.infoImgX } : {}), ...(a.infoImgSize ? { infoImgSize: a.infoImgSize } : {}), ...(a.infoImgY ? { infoImgY: a.infoImgY } : {}), ...(a.infoParts && Object.keys(a.infoParts).length ? { infoParts: a.infoParts } : {}), ...(a.money != null ? { money: a.money } : {}), cost: WORKSHOP_LV_INDEX.map(i => Math.max(0, Math.round(Number(a.cost[i]) || 0))), levels: WORKSHOP_LV_INDEX.map(i => String(a.levels[i] ?? '')) }));
+    where: a.source === 'field' ? (a.where || '') : '', desc: a.desc || '', ownedDesc: a.ownedDesc || '', ...(a.iconScale && a.iconScale !== 100 ? { iconScale: a.iconScale } : {}), ...(a.iconX ? { iconX: a.iconX } : {}), ...(a.iconY ? { iconY: a.iconY } : {}), ...(a.infoImgX ? { infoImgX: a.infoImgX } : {}), ...(a.iconRot ? { iconRot: a.iconRot } : {}), ...(a.infoImgSize ? { infoImgSize: a.infoImgSize } : {}), ...(a.infoImgY ? { infoImgY: a.infoImgY } : {}), ...(a.infoParts && Object.keys(a.infoParts).length ? { infoParts: a.infoParts } : {}), ...(a.money != null ? { money: a.money } : {}), cost: WORKSHOP_LV_INDEX.map(i => Math.max(0, Math.round(Number(a.cost[i]) || 0))), levels: WORKSHOP_LV_INDEX.map(i => String(a.levels[i] ?? '')) }));
   const removed = cfg.removed.filter(k => k in BUILTIN);   // 刪掉的原本裝備、武器
   const order = {};   // 排列順序：沒拖曳過就不寫（遊戲照一樣高的自動配對）
   if (orderCustom('gear')) order.gear = gearKeys();       // 拖曳過才寫（遊戲裡也照順序排）

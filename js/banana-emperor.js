@@ -87,12 +87,12 @@ const BANANA_EMPEROR = applyBossSettings('BANANA_EMPEROR', {
     kings: 2,                    // 普通金蕉王幾隻（只負責補血）
   },
 });
-// 金蕉王的圖片路徑 → 大王專用的那張（同檔名、換到 BANANA_EMPEROR.artDir 資料夾）
-const beArt = f => typeof f === 'string' && /\.png$/i.test(f) && BANANA_EMPEROR.artDir ? BANANA_EMPEROR.artDir + f.split('/').pop() : f;
-const BE_ART = {
-  stand: beArt('images/monster/golden-banana-king/golden-banana-king-cast-01.png'),
-  raise: beArt('images/monster/golden-banana-king/golden-banana-king-cast-02.png'),
-  tap: beArt('images/monster/golden-banana-king/golden-banana-king-cast-02-tap.png'),
+// 金蕉王的圖片路徑 → 大王專用的那張（同檔名、換到 BANANA_EMPEROR.artDir 資料夾）（只有困難難度換，js/monster-data.js 的 bossArtDir；其他難度用原本的圖）
+const beArt = f => { const dir = bossArtDir(BANANA_EMPEROR.artDir); return typeof f === 'string' && /\.png$/i.test(f) && dir ? dir + f.split('/').pop() : f; };
+const BE_ART = {   // 每次讀都照現在的難度挑圖（get）
+  get stand() { return beArt('images/monster/golden-banana-king/golden-banana-king-cast-01.png'); },
+  get raise() { return beArt('images/monster/golden-banana-king/golden-banana-king-cast-02.png'); },
+  get tap() { return beArt('images/monster/golden-banana-king/golden-banana-king-cast-02-tap.png'); },
 };
 const beSpot = () => typeof MAP !== 'undefined' && MAP ? BANANA_EMPEROR.maps[MAP.id] || null : null;
 const beAlive = e => !!(e && !e.dead && e.hp > 0 && G.enemies.includes(e));

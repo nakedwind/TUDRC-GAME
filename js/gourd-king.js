@@ -139,8 +139,8 @@ function gourdKingWallSpec(s) {
 }
 // 葫蘆猴王壓頂用的數值：一般葫蘆猴的 GOURD 蓋上 slam；暴怒連跳的小壓頂再蓋上 combo
 // 葫蘆猴的圖片路徑 → 猴王專用的那張（同檔名、換到 GOURD_KING.artDir 資料夾）
-const gkArt = f => typeof f === 'string' && /\.png$/i.test(f) && GOURD_KING.artDir ? GOURD_KING.artDir + f.split('/').pop() : f;
-const GK_SLAM = Object.assign({}, GOURD, GOURD_KING.slam, { art: Object.fromEntries(Object.entries(GOURD.art).map(([k, f]) => [k, gkArt(f)])) });   // art：壓扁／拉長圖換成猴王的
+const gkArt = f => { const dir = bossArtDir(GOURD_KING.artDir); return typeof f === 'string' && /\.png$/i.test(f) && dir ? dir + f.split('/').pop() : f; };   // 只有困難難度換（js/monster-data.js 的 bossArtDir）；其他難度用葫蘆猴原本的圖
+const GK_SLAM = Object.assign({}, GOURD, GOURD_KING.slam, { art: Object.defineProperties({}, Object.fromEntries(Object.keys(GOURD.art).map(k => [k, { get: () => gkArt(GOURD.art[k]), enumerable: true }]))) });   // art 每次讀都照現在的難度挑圖   // art：壓扁／拉長圖換成猴王的
 const GK_SLAM_QUICK = Object.assign({}, GK_SLAM, { crouch: GOURD_KING.combo.crouch, rise: GOURD_KING.combo.rise, hang: GOURD_KING.combo.hang, height: GOURD_KING.combo.height });
 function gourdKingCfg(e) { return e.gm && e.gm.slam && e.gm.slam.quick ? GK_SLAM_QUICK : GK_SLAM; }
 const gkRand = (a, b) => a + Math.random() * (b - a);

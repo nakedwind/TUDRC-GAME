@@ -11,6 +11,7 @@ let slimeCfg = slimeSettings(true);
 let bossCfg = bossSettings(true);   // BOSS 數值（data/monsters.js 的 BOSS_SETTINGS_DEFAULT）
 let difficultyCfg = difficultySettings(true);   // 四段難度＋選難度畫面的文字（data/monsters.js 的 DIFFICULTY_SETTINGS_DEFAULT）
 let eliteCfg = eliteSettings(true);   // 菁英體（data/monsters.js 的 ELITE_SETTINGS_DEFAULT）
+let raidCfg = campRaidSettings(true);   // ⏰ 突襲營地（data/monsters.js 的 CAMP_RAID_SETTINGS_DEFAULT）
 function saveMonsters() {
   try {
     localStorage.setItem(MONSTER_STORAGE_KEY, JSON.stringify(monsters));
@@ -18,6 +19,7 @@ function saveMonsters() {
     localStorage.setItem(BOSS_SETTINGS_STORAGE_KEY, JSON.stringify(bossCfg));
     localStorage.setItem(DIFFICULTY_STORAGE_KEY, JSON.stringify(difficultyCfg));
     localStorage.setItem(ELITE_STORAGE_KEY, JSON.stringify(eliteCfg));
+    localStorage.setItem(CAMP_RAID_STORAGE_KEY, JSON.stringify(raidCfg));
     status('已自動儲存到這台瀏覽器。');
   } catch (_) { status('儲存失敗：瀏覽器暫存空間不足。', true); }
 }
@@ -170,7 +172,10 @@ function exportText() {
     + '\n/* 菁英體（由怪物編輯器「⭐ 菁英體」匯出）：一般怪物的加強版（不是 BOSS），體型更大、更慢、更痛、更耐打。\n'
     + '   all＝所有怪物共用的倍率；each＝個別怪物要改的（只寫要改的那幾項，沒寫的照 all）。\n'
     + '   chance＝核心召喚的一般怪物直接變菁英體的機率（0～1）；營地被定時突襲時，小隊裡一定有一隻菁英體當隊長（js/elite-mob.js）。 */\n'
-    + 'const ELITE_SETTINGS_DEFAULT = ' + JSON.stringify(validEliteSettings(eliteCfg), null, 2) + ';\n';
+    + 'const ELITE_SETTINGS_DEFAULT = ' + JSON.stringify(validEliteSettings(eliteCfg), null, 2) + ';\n'
+    + '\n/* ⏰ 營地定時突襲（由怪物編輯器「⏰ 突襲營地」匯出）：所有開了突襲的地圖共用的數字（js/camp-raid.js）。\n'
+    + '   地圖編輯器只決定哪張地圖要突襲；地圖編輯器的數字格子空白＝照這裡。欄位說明在 js/monster-data.js 的 CAMP_RAID_FIELDS。 */\n'
+    + 'const CAMP_RAID_SETTINGS_DEFAULT = ' + JSON.stringify(validCampRaidSettings(raidCfg), null, 2) + ';\n';
 }
 
 // ================= 史萊姆種類 =================
@@ -257,9 +262,9 @@ document.getElementById('previewGame').addEventListener('click', () => {
 });
 document.getElementById('resetMonsters').addEventListener('click', () => {
   if (!confirm('丟棄這台瀏覽器裡尚未匯出的怪物設定，重新載入 data/monsters.js？')) return;
-  localStorage.removeItem(MONSTER_STORAGE_KEY); localStorage.removeItem(SLIME_SETTINGS_STORAGE_KEY); localStorage.removeItem(BOSS_SETTINGS_STORAGE_KEY); localStorage.removeItem(DIFFICULTY_STORAGE_KEY); localStorage.removeItem(ELITE_STORAGE_KEY);
-  monsters = monsterCatalog(false); selectedId = monsters[0].id; slimeCfg = slimeSettings(false); bossCfg = bossSettings(false); difficultyCfg = difficultySettings(false); eliteCfg = eliteSettings(false);
-  render(); renderSlimeTable(); renderBossPanel(); renderDifficultyTable(); applyDifficultyTexts(difficultyCfg); renderDifficultyTextTable(); renderDifficultyPreviewSelect(); status('已從檔案重新載入。');
+  localStorage.removeItem(MONSTER_STORAGE_KEY); localStorage.removeItem(SLIME_SETTINGS_STORAGE_KEY); localStorage.removeItem(BOSS_SETTINGS_STORAGE_KEY); localStorage.removeItem(DIFFICULTY_STORAGE_KEY); localStorage.removeItem(ELITE_STORAGE_KEY); localStorage.removeItem(CAMP_RAID_STORAGE_KEY);
+  monsters = monsterCatalog(false); selectedId = monsters[0].id; slimeCfg = slimeSettings(false); bossCfg = bossSettings(false); difficultyCfg = difficultySettings(false); eliteCfg = eliteSettings(false); raidCfg = campRaidSettings(false);
+  render(); renderSlimeTable(); renderBossPanel(); renderDifficultyTable(); applyDifficultyTexts(difficultyCfg); renderDifficultyTextTable(); renderDifficultyPreviewSelect(); renderEliteTable(); renderRaidPage(); status('已從檔案重新載入。');
 });
 // 與遊戲共用素材、出土選圖、手部前搖；只繪圖，不寫入遊戲存檔。
 const burrowPreviewImages = new Map();
@@ -694,8 +699,79 @@ document.getElementById('eliteReset').addEventListener('click', () => {
 });
 renderEliteTable();
 
+// ================= ⏰ 突襲營地 =================
+// 所有開了突襲的地圖共用的數字；欄位清單在 js/monster-data.js 的 CAMP_RAID_FIELDS（遊戲、地圖編輯器也讀同一份）
+const RAID_LEVEL_NAMES = { baby: '🍼 寶寶', easy: '🌱 簡單', normal: '⚖️ 普通', hard: '🔥 困難' };
+function raidSet(next) { raidCfg = validCampRaidSettings(next); saveMonsters(); renderRaidPage(); }
+function raidNumInput(value, fileValue, label, step, min) {
+  const input = document.createElement('input');
+  input.type = 'number'; input.step = step; input.min = min; input.value = value; input.setAttribute('aria-label', label);
+  input.classList.toggle('changed', value !== fileValue);
+  return input;
+}
+function renderRaidPage() {
+  const file = campRaidSettings(false);
+  // 一般數字
+  const body = document.querySelector('#raidTable tbody'); body.replaceChildren();
+  for (const f of CAMP_RAID_FIELDS) {
+    const tr = document.createElement('tr'), input = raidNumInput(raidCfg[f.key], file[f.key], f.name, f.step, f.min ?? 0);
+    input.addEventListener('change', () => { const v = input.value === '' ? file[f.key] : Number(input.value); raidSet({ ...raidCfg, [f.key]: v }); });
+    const tdIn = document.createElement('td'); tdIn.append(input, ' ' + f.unit);
+    tr.append(Object.assign(document.createElement('td'), { textContent: f.name }), tdIn, Object.assign(document.createElement('td'), { className: 'desc', textContent: f.desc }));
+    body.append(tr);
+  }
+  // 每批幾隻
+  const bBody = document.querySelector('#raidBatchTable tbody'); bBody.replaceChildren();
+  const head = document.createElement('tr');
+  for (const t of ['難度', '最少', '最多', '一次突襲大約幾隻']) head.append(Object.assign(document.createElement('th'), { textContent: t }));
+  bBody.append(head);
+  for (const lv of Object.keys(raidCfg.batch)) {
+    const tr = document.createElement('tr'), r = raidCfg.batch[lv], fr = file.batch[lv] || [];
+    tr.append(Object.assign(document.createElement('td'), { textContent: RAID_LEVEL_NAMES[lv] || lv }));
+    [0, 1].forEach(i => {
+      const input = raidNumInput(r[i], fr[i], (RAID_LEVEL_NAMES[lv] || lv) + (i ? ' 最多' : ' 最少'), 1, 0);
+      input.max = 60;
+      input.addEventListener('change', () => { const nr = [...r]; nr[i] = input.value === '' ? fr[i] : Number(input.value); raidSet({ ...raidCfg, batch: { ...raidCfg.batch, [lv]: nr } }); });
+      const td = document.createElement('td'); td.append(input, ' 隻'); tr.append(td);
+    });
+    tr.append(Object.assign(document.createElement('td'), { className: 'desc', textContent: (r[0] * raidCfg.batches) + '～' + (r[1] * raidCfg.batches) + ' 隻（' + raidCfg.batches + ' 批）' }));
+    bBody.append(tr);
+  }
+  // 菁英隊長掉的東西
+  const lBody = document.querySelector('#raidLeaderTable tbody'); lBody.replaceChildren();
+  const fileKey = JSON.stringify(file.leaderItems), changed = JSON.stringify(raidCfg.leaderItems) !== fileKey;
+  raidCfg.leaderItems.forEach((it, idx) => {
+    const tr = document.createElement('tr'), sup = SUPPLIES.find(s => s.id === it.id);
+    const img = Object.assign(document.createElement('img'), { src: sup && sup.image ? sup.image : '', alt: '' });
+    const sel = document.createElement('select'); sel.setAttribute('aria-label', '菁英隊長掉的東西');
+    if (changed) sel.classList.add('changed');
+    for (const s of SUPPLIES) sel.append(Object.assign(document.createElement('option'), { value: s.id, textContent: s.name, selected: s.id === it.id }));
+    if (!sup) sel.prepend(Object.assign(document.createElement('option'), { value: it.id, textContent: '（找不到：' + it.id + '）', selected: true }));
+    sel.addEventListener('change', () => { const list = raidCfg.leaderItems.map(x => ({ ...x })); list[idx].id = sel.value; raidSet({ ...raidCfg, leaderItems: list }); });
+    const qty = raidNumInput(it.qty, it.qty, '數量', 1, 1);
+    qty.addEventListener('change', () => { const list = raidCfg.leaderItems.map(x => ({ ...x })); list[idx].qty = Number(qty.value) || 1; raidSet({ ...raidCfg, leaderItems: list }); });
+    const del = Object.assign(document.createElement('button'), { type: 'button', textContent: '刪除' });
+    del.addEventListener('click', () => raidSet({ ...raidCfg, leaderItems: raidCfg.leaderItems.filter((_, k) => k !== idx) }));
+    const tdA = document.createElement('td'); tdA.append(img, ' ', sel);
+    const tdB = document.createElement('td'); tdB.append('×', qty);
+    const tdC = document.createElement('td'); tdC.append(del);
+    tr.append(tdA, tdB, tdC); lBody.append(tr);
+  });
+  if (!raidCfg.leaderItems.length) {
+    const tr = document.createElement('tr');
+    tr.append(Object.assign(document.createElement('td'), { className: 'desc', textContent: '（沒有東西：菁英隊長只掉碎片，不會另外掉物品）' }));
+    lBody.append(tr);
+  }
+}
+document.getElementById('raidLeaderAdd').addEventListener('click', () => raidSet({ ...raidCfg, leaderItems: [...raidCfg.leaderItems, { id: 'firstaid', qty: 1 }] }));
+document.getElementById('raidReset').addEventListener('click', () => {
+  if (!confirm('突襲營地恢復成 data/monsters.js 檔案裡的數字？')) return;
+  raidCfg = campRaidSettings(false); saveMonsters(); renderRaidPage(); status('突襲營地已恢復檔案的數字。');
+});
+renderRaidPage();
+
 // ================= 分頁 =================
-// 🐾 怪物／🟢 史萊姆種類／👑 BOSS／🧩 特殊數值／🎚️ 難度／⭐ 菁英體；記住上次看哪一頁（只記在這台瀏覽器）
+// 🐾 怪物／🟢 史萊姆種類／👑 BOSS／🧩 特殊數值／🎚️ 難度／⭐ 菁英體／⏰ 突襲營地；記住上次看哪一頁（只記在這台瀏覽器）
 const EDITOR_TAB_KEY = 'tudrc_monster_editor_tab_v1';
 function showEditorTab(tab) {
   if (!document.querySelector('.tabs [data-tab="' + tab + '"]')) tab = 'monsters';

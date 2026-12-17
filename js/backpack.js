@@ -79,7 +79,7 @@ function bagCanManageEquipment() {
 }
 // 能不能換防具：只有防具視窗裡、裝備箱旁邊
 const bagCanChangeArmor = () => campArmorOpen || !!armorChestNearPlayer();
-const armorWhereHint = () => '請到裝備箱調整防具';
+const armorWhereHint = () => '請到裝備箱調整裝備';
 const bagTabVisible = category => campArmorOpen ? category === 'equip' : category !== 'equip' && (category !== 'squadgear' || bagCanManageEquipment());   // 防具視窗只有「防具」分頁；背包沒有
 let bagDropQty = 0;   // 「放在地上」旁邊選的數量；0＝還沒調過，用預設（換選別的東西就回到預設）
 // 現在要放幾個：沒調過＝一般物品 1 個、子彈一組（def），最多到身上有的數量
@@ -97,9 +97,9 @@ function itemDesc(item) {
   return '';
 }
 // 「武器」分頁：第一排＝手槍＋彈匣格，下面＝擁有的子彈（拖曳到彈匣格就換子彈，js/magazine.js）
-// 「防具」分頁：列出擁有的部隊長裝備（js/equipment.js 的 equipState），換裝備用左邊的裝備格
+// 「裝備」分頁（裝備箱）：槍、擁有的部隊長裝備（js/equipment.js 的 equipState），換裝備用左邊的裝備格
 const WEAPON_TAB = { id: 'weapon', name: '彈藥包', icon: '🔫' };
-const GEAR_TAB = { id: 'equip', name: '防具', icon: '🛡️' };
+const GEAR_TAB = { id: 'equip', name: '裝備', icon: '🛡️' };
 // 背包分頁、說明欄標籤的小圖示：實心剪影（跟隊員數值、NPC 頭上的圖示同一種風格），顏色跟著文字（currentColor）
 const BAG_ICON = (() => {
   const svg = body => '<svg class="bag-ico" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">' + body + '</svg>';
@@ -125,22 +125,24 @@ function ownedBullets() {
 }
 const bulletEntryById = id => String(id || '').startsWith(BULLET_PREFIX) ? ownedBullets().find(b => b.id === id) || null : null;
 function pistolEntry() { return ownedGear(true).find(g => g.weapon === 'pistol') || null; }
+// 開發好的槍，拿著的那把排第一。身上一次只帶一把：背包「武器」分頁只看得到拿著的那把，其他的放在裝備箱，要到裝備箱換
+function gunEntries() { const all = ownedGear(true).filter(g => g.weapon); return all.filter(g => g.worn).concat(all.filter(g => !g.worn)); }
 function ownedGear(withWeapons) {
   if (typeof EQUIPMENT === 'undefined' || typeof equipState === 'undefined') return [];
   const worn = new Set(Object.values(equipState.equipped || {}).filter(Boolean));
   // 武器排前面（拿到的槍），再來是裝備；wornAs＝裝在哪一格（主武器／副武器）
   const L = equipState.loadout || {};
-  const weapons = typeof WEAPON_UPGRADES === 'undefined' ? [] : Object.entries(WEAPON_UPGRADES).filter(([k, w]) => k === 'pistol' && (equipState.weapons[k] || 0) > 0).map(([k, w]) => ({   // 只有手槍（其他槍改成子彈）
+  const weapons = typeof WEAPON_UPGRADES === 'undefined' ? [] : Object.entries(WEAPON_UPGRADES).filter(([k, w]) => PLAYER_GUNS.includes(k) && !w.removed && (equipState.weapons[k] || 0) > 0).map(([k, w]) => ({   // 手槍、開發好的狙擊槍（其他槍改成子彈）
     id: 'gear:w:' + k, name: w.name, image: w.image, icon: w.icon, gear: w, weapon: k, lv: equipState.weapons[k],
-    worn: true, wornAs: '使用中' }));
+    worn: activeGunId() === k, wornAs: '使用中' }));
   const armor = EQUIPMENT.filter(d => equipState.owned[d.id]).map(d => ({ id: 'gear:' + d.id, name: d.name, image: d.image, icon: d.icon, gear: d, lv: equipState.owned[d.id], worn: worn.has(d.id) }));
   return withWeapons ? weapons.concat(armor) : armor;   // 防具分頁只放裝備；手槍在武器分頁
 }
 const gearById = id => String(id || '').startsWith('gear:') ? ownedGear(true).find(g => g.id === id) || null : null;
 function ownedItems() {
   if (armorForMember()) return squadArmorItems();
-  if (backpackTab === GEAR_TAB.id) return ownedGear();
-  if (backpackTab === WEAPON_TAB.id) return [pistolEntry(), ...ownedBullets()].filter(Boolean);
+  if (backpackTab === GEAR_TAB.id) return [...gunEntries(), ...ownedGear()];   // 裝備箱：槍在最上面
+  if (backpackTab === WEAPON_TAB.id) return [...gunEntries().filter(g => g.worn), ...ownedBullets()].filter(Boolean);
   const items = allItems().filter(item => (supplyInventory.get(item.id) || 0) > 0 && item.category === backpackTab);
   if (backpackTab === 'squadgear') items.sort((a, b) => Number(!!b.squadGear) - Number(!!a.squadGear));
   return items;
@@ -149,8 +151,8 @@ function ownedItems() {
 function renderBackpack() {
   if (!backpackEl) return;
   if (!bagTabVisible(backpackTab)) { backpackTab = 'consumable'; backpackSel = null; }
-  document.getElementById('backpackTitle').textContent = campArmorOpen ? '防具' : '背包';
-  document.getElementById('backpackCount').textContent = armorForMember() ? squadArmorItems().reduce((n, g) => n + g.count, 0) + ' 件' : campArmorOpen ? ownedGear().length + ' 件'
+  document.getElementById('backpackTitle').textContent = campArmorOpen ? '裝備' : '背包';
+  document.getElementById('backpackCount').textContent = armorForMember() ? squadArmorItems().reduce((n, g) => n + g.count, 0) + ' 件' : campArmorOpen ? ownedGear().length + gunEntries().length + ' 件'
     : bagUsedSlots(supplyInventory, backpackTab) + (bagUnlimited(backpackTab) ? ' 格（無上限）' : ' / ' + bagCapacity(backpackTab) + ' 格');
   if (armorForMember()) renderSquadArmorPanel();   // 防具視窗選了隊員：左邊換成那位隊員的 3 格
   else if (typeof renderEquipPanel === 'function') renderEquipPanel();   // 左邊的部隊長裝備（js/equipment.js）
@@ -183,15 +185,15 @@ function renderBackpack() {
   renderBackpackDetail();
 }
 function gearCellHtml(item) {
-  const drag = campArmorOpen && !item.weapon ? ` draggable="true" data-drag-gear="${item.gear.id}"` : '';   // 防具視窗：可以拖到左邊的裝備格
-  return `<button type="button" class="bag-cell gear${item.weapon ? ' weapon' : ''}${equipTier(item.lv)}${item.worn ? ' worn' : ''}${item.id === backpackSel ? ' sel' : ''}" data-bag-item="${item.id}"${drag} aria-label="${item.name} Lv${item.lv}${item.worn ? '（穿戴中）' : ''}" aria-pressed="${item.id === backpackSel}">
-      ${item.image ? `<img src="${item.image}" alt="">` : `<i>${item.icon}</i>`}<b>Lv${item.lv}</b>${item.worn && !item.weapon ? `<u>${item.wornAs || '穿戴中'}</u>` : ''}<span class="bag-cell-name">${item.name}${item.count > 1 ? ' ×' + item.count : ''}</span></button>`;   // count：新版裝備背包裡有幾件（js/gear-v2.js）
+  const drag = !campArmorOpen ? '' : item.weapon ? ` draggable="true" data-drag-gun="${item.weapon}"` : ` draggable="true" data-drag-gear="${item.gear.id}"`;   // 防具視窗：可以拖到左邊的裝備格
+  return `<button type="button" class="bag-cell gear${item.weapon ? ' gun-item' : ''}${equipTier(item.lv)}${item.worn ? ' worn' : ''}${item.id === backpackSel ? ' sel' : ''}" data-bag-item="${item.id}"${drag} aria-label="${item.name} Lv${item.lv}${item.worn ? '（' + (item.wornAs || '穿戴中') + '）' : ''}" aria-pressed="${item.id === backpackSel}">
+      ${item.image ? `<img src="${item.image}" alt="">` : `<i>${item.icon}</i>`}<b>Lv${item.lv}</b>${item.worn ? `<u>${item.wornAs || '穿戴中'}</u>` : ''}<span class="bag-cell-name">${item.name}${item.count > 1 ? ' ×' + item.count : ''}</span></button>`;   // count：新版裝備背包裡有幾件（js/gear-v2.js）
 }
-// ---- 防具分頁：依部位分段，整個分類共 35 格 ----
+// ---- 裝備箱：槍在最上面，下面的防具依部位分段 ----
 function renderGearGrid(items, columns) {
   let html = '';
-  for (const [kind, name] of Object.entries(GEAR_KIND_NAME)) {
-    const group = items.filter(g => g.gear.kind === kind);
+  for (const [kind, name] of [['gun', '武器'], ...Object.entries(GEAR_KIND_NAME)]) {
+    const group = items.filter(g => kind === 'gun' ? g.weapon : !g.weapon && g.gear.kind === kind);
     if (!group.length) continue;
     html += `<p class="bag-weapon-hint bag-gear-group">${name} <small>${group.length} 件</small></p>` + group.map(gearCellHtml).join('');
   }
@@ -201,24 +203,25 @@ function renderGearGrid(items, columns) {
 }
 // ---- 武器分頁：第一排手槍＋彈匣格（可以拖曳子彈上去），下面是子彈 ----
 function bulletCellHtml(b) {
-  return `<button type="button" class="bag-cell bullet${b.loaded && !b.free ? ' loaded' : ''}${(b.stackCount ?? b.count) <= 0 ? ' out' : ''}${b.id === backpackSel ? ' sel' : ''}" data-bag-item="${b.id}" draggable="true" data-drag-bullet="${b.bullet}" style="--bc:${b.def.color}" aria-label="${b.name} ×${b.stackCount ?? b.count}" aria-pressed="${b.id === backpackSel}">
-      ${b.image ? `<img src="${b.image}" alt="">` : `<i>${b.icon}</i>`}<b>${b.stackCount ?? b.count}</b>${b.free ? '<u class="free">不佔格</u>' : b.loaded ? '<u>彈匣中</u>' : ''}<span class="bag-cell-name">${b.name}</span></button>`;
+  const blocked = !gunAllowsBullet(b.bullet);   // 拿著的槍不能用這種子彈（狙擊槍）
+  return `<button type="button" class="bag-cell bullet${blocked ? ' gun-blocked' : ''}${b.loaded && !b.free ? ' loaded' : ''}${(b.stackCount ?? b.count) <= 0 ? ' out' : ''}${b.id === backpackSel ? ' sel' : ''}" data-bag-item="${b.id}" draggable="true" data-drag-bullet="${b.bullet}" style="--bc:${b.def.color}" aria-label="${b.name} ×${b.stackCount ?? b.count}" aria-pressed="${b.id === backpackSel}">
+      ${b.image ? `<img src="${b.image}" alt="">` : `<i>${b.icon}</i>`}<b>${b.stackCount ?? b.count}</b>${blocked ? '<u class="gun-no">' + activeGunDef().name + '不能用</u>' : b.free ? '<u class="free">不佔格</u>' : b.loaded ? '<u>彈匣中</u>' : ''}<span class="bag-cell-name">${b.name}</span></button>`;
 }
 function renderWeaponGrid(items, columns) {
-  const pistol = items.find(x => x.weapon === 'pistol');
+  const pistol = items.find(x => x.weapon);   // 拿著的那把槍（放彈匣左邊）；其他的槍在裝備箱
   const bullets = items.filter(x => x.bullet).flatMap(b => Array.from({ length: bulletStacks(b.bullet, b.count) }, (_, i) => ({ ...b, stackCount: Math.max(0, Math.min(b.max, b.count - i * b.max)) })));   // 超過一組的分成好幾格
   const m = typeof magState === 'function' ? magState() : { load: [] }, n = typeof magSlotCount === 'function' ? magSlotCount() : 0, maxSlots = typeof MAGAZINE !== 'undefined' ? MAGAZINE.slots[MAGAZINE.slots.length - 1] : 0;
-  let row = pistol ? `<button type="button" class="bag-cell gear weapon${equipTier(pistol.lv)}${pistol.id === backpackSel ? ' sel' : ''}" data-bag-item="${pistol.id}" aria-pressed="${pistol.id === backpackSel}"><span class="bag-gun-glow" aria-hidden="true"></span><img src="${pistol.image}" alt=""><b>Lv${pistol.lv}</b><span class="bag-cell-name">${pistol.name}</span></button>` : '';
+  let row = !pistol ? '<span class="bag-cell gear weapon no-gun"><i>＋</i><span class="bag-cell-name">沒有武器</span></span>' : `<button type="button" class="bag-cell gear weapon${equipTier(pistol.lv)}${pistol.id === backpackSel ? ' sel' : ''}" data-bag-item="${pistol.id}" aria-pressed="${pistol.id === backpackSel}"><span class="bag-gun-glow" aria-hidden="true"></span><img src="${pistol.image}" alt=""><b>Lv${pistol.lv}</b><span class="bag-cell-name">${pistol.name}</span></button>`;
   // 彈匣架：手槍右邊一整塊，裡面每一格中間有凹槽（可以把子彈拖進去）
   let slots = '';
   for (let i = 0; i < maxSlots; i++) {
     if (i >= n) { slots += `<span class="bag-cell mag-cell locked" title="到開發工坊升級彈匣"><u>彈匣 ${i + 1}</u><i>🔒</i><span class="bag-cell-name hint">升級解鎖</span></span>`; continue; }
     const id = m.load[i], b = id && typeof BULLETS !== 'undefined' && BULLETS[id];
-    slots += b ? `<button type="button" class="bag-cell mag-cell filled${BULLET_PREFIX + id === backpackSel ? ' sel' : ''}" data-mag-slot="${i}" data-bag-item="${BULLET_PREFIX + id}" draggable="true" data-drag-slot="${i}" style="--bc:${b.color}" aria-label="彈匣第 ${i + 1} 格：${b.name}"><u>彈匣 ${i + 1}</u>${b.image ? `<img src="${b.image}" alt="">` : `<i>${b.icon}</i>`}<b>${bulletCount(id)}</b><span class="bag-cell-name">${b.name}</span></button>`
-      : `<span class="bag-cell mag-cell" data-mag-slot="${i}" title="把下面的子彈拖到這裡"><u>彈匣 ${i + 1}</u><i>＋</i><span class="bag-cell-name hint">拖子彈到這裡</span></span>`;
+    slots += b ? `<button type="button" class="bag-cell mag-cell filled${gunAllowsBullet(id) ? '' : ' gun-blocked'}${BULLET_PREFIX + id === backpackSel ? ' sel' : ''}" data-mag-slot="${i}" data-bag-item="${BULLET_PREFIX + id}" draggable="true" data-drag-slot="${i}" style="--bc:${b.color}" aria-label="彈匣第 ${i + 1} 格：${b.name}"><u>彈匣 ${i + 1}</u>${b.image ? `<img src="${b.image}" alt="">` : `<i>${b.icon}</i>`}<b>${bulletCount(id)}</b>${gunAllowsBullet(id) ? '' : '<em class="gun-no">' + activeGunDef().name + '不能用</em>'}<span class="bag-cell-name">${b.name}</span></button>`
+      : `<span class="bag-cell mag-cell" data-mag-slot="${i}" title="把下面的子彈拖到這裡"><u>彈匣 ${i + 1}</u><i>＋</i><span class="bag-cell-name hint">子彈拖到這</span></span>`;
   }
   const filled = m.load.slice(0, n).filter(Boolean).length;
-  row += `<div class="bag-mag-rack" style="--rack-span:${Math.max(1, columns - (pistol ? 1 : 0))};--mag-max:${Math.min(maxSlots, columns > 4 ? maxSlots : 3)}"><div class="bag-mag-head">彈匣 <b>${filled} / ${n}</b><small>${n < maxSlots ? '開發工坊可以擴充到 ' + maxSlots + ' 格' : '已擴充到最多格'}</small></div><div class="bag-mag-slots">${slots}</div></div>`;
+  row += `<div class="bag-mag-rack" style="--rack-span:${Math.max(1, columns - 1)};--mag-max:${Math.min(maxSlots, columns > 4 ? maxSlots : 3)}"><div class="bag-mag-head">彈匣 <b>${filled} / ${n}</b><small>${n < maxSlots ? '開發工坊可以擴充到 ' + maxSlots + ' 格' : '已擴充到最多格'}</small></div><div class="bag-mag-slots">${slots}</div></div>`;
   let rest = bullets.map(bulletCellHtml).join('');
   const total = Math.max(bagCapacity('weapon'), bullets.length);
   for (let i = bullets.length; i < total; i++) rest += '<span class="bag-cell empty" aria-hidden="true"></span>';
@@ -226,6 +229,11 @@ function renderWeaponGrid(items, columns) {
   // 手槍＋彈匣架包成一排（bag-weapon-top）：往下捲子彈時，這一排會固定在最上面（css/style.css）
   backpackGrid.innerHTML = `<div class="bag-weapon-top">${row}</div>` + `<p class="bag-weapon-hint bag-bullet-hint"><span>子彈</span><small>拖曳到上面的彈匣格就能換子彈；每格最多一組（${BULLET_SET} 發），多的會再佔一格；只有一般子彈不佔格子</small></p>` + rest;
   requestAnimationFrame(() => requestAnimationFrame(() => backpackGrid.classList.remove('no-anim')));
+}
+// 換槍：只能在裝備箱（js/equipment.js 的 setActiveGun）
+function useGunFromChest(id) {
+  if (!campArmorOpen || armorWho !== 'winter') return;
+  if (setActiveGun(id)) { systemNotice('🔫 換成' + WEAPON_UPGRADES[id].name); ammoHudKey = ''; renderBackpack(); }
 }
 function afterMagazineChange() { renderBackpack(); if (typeof updateAmmoHud === 'function' && typeof G !== 'undefined' && G && G.player) { ammoHudKey = ''; updateAmmoHud(); } }
 function loadBulletToMagazine(id, slot) {
@@ -253,6 +261,8 @@ function renderBulletDetail(b) {
 }
 // 裝備按鈕：只有一格能放就「裝備」；可以放兩格（主／副武器、隨身物品 1／2）就各一顆。已經在那格就變「卸下」
 function gearButtons(g) {
+  if (g.weapon && PLAYER_GUNS.includes(g.weapon)) return g.worn || !campArmorOpen ? campArmorOpen ? '<div class="bag-equip-buttons"><button type="button" class="bag-unequip" data-gear-off="w:main">卸下武器</button></div>' : '<p class="bag-note gun-hint">使用中：要換槍請到裝備箱</p>'   // 槍：一次拿一把，只有裝備箱能換、能卸下
+    : `<div class="bag-equip-buttons"><button type="button" class="bag-use" data-gun-use="${g.weapon}">使用這把槍</button></div>` + (typeof MAP_SAFE !== 'undefined' && !MAP_SAFE && g.gear.swap ? '<p class="bag-note">戰鬥中換槍要 ' + g.gear.swap + ' 秒，這段時間不能開槍</p>' : '');
   const kind = g.weapon ? 'weapon' : 'gear', id = g.weapon || g.gear.id;
   const slots = typeof slotsForGear === 'function' ? slotsForGear(kind, id) : [];
   return '<div class="bag-equip-buttons">' + slots.map(s => s.cur
@@ -262,7 +272,8 @@ function gearButtons(g) {
 // 左邊點空格：選第一件能放這格的防具（從背包點：換成防具視窗）
 function showGearForSlot(slotId) {
   if (!bagCanChangeArmor()) { systemNotice(armorWhereHint(), true); return; }
-  const fit = ownedGear().find(g => slotsForGear(g.weapon ? 'weapon' : 'gear', g.weapon || g.gear.id).some(s => s.id === slotId && !s.cur));
+  const guns = slotId.startsWith('w:') ? gunEntries() : null;   // 武器格：有別把就選別把（好換過去），只有一把就選那把
+  const fit = guns ? guns.find(g => !g.worn) || guns[0] : ownedGear().find(g => slotsForGear('gear', g.gear.id).some(s => s.id === slotId && !s.cur));
   if (!campArmorOpen) { openArmorPanel(fit?.id); return; }
   backpackSel = fit ? fit.id : null;
   sfx('switch'); renderBackpack();
@@ -279,10 +290,10 @@ function renderGearDetail(g) {
     <div class="bag-gear-stats"><div class="bag-gear-stat"><small>目前效果</small><b>${d.stat(d.levels[g.lv - 1])}</b></div></div>
     <div class="bag-actions">${gearButtons(g)}${g.lv < d.levels.length ? '<p class="bag-note gear-hint">升級找諾亞</p>' : ''}${g.weapon || g.worn ? '' : armorScrapHTML(d.id)}</div>`;
 }
-// ---- 防具箱的「分解」：跟諾亞的開發工坊同一套規則、退回一樣多（js/gear-v2.js 的 wsScrapInfo、gearScrapNow）----
+// ---- 裝備箱的「分解」：跟諾亞的開發工坊同一套規則、退回一樣多（js/gear-v2.js 的 wsScrapInfo、gearScrapNow）----
 // 穿在身上的要先卸下（說明欄寫原因；最後一件也可以分解）。按「分解」會跳出確認視窗，裡面寫會返還什麼，按視窗裡的「分解」才真的分解
 // 確認視窗跟扭蛋機、衣櫃的分解確認用同一個樣子（css/style.css 的 .gc-confirm）
-// 只有防具視窗（防具箱）才有，一般背包沒有；溫特的防具、隊員的裝備都可以
+// 只有防具視窗（裝備箱）才有，一般背包沒有；溫特的防具、隊員的裝備都可以
 function armorScrapHTML(key) {
   if (!campArmorOpen || typeof gearScrapNow !== 'function' || typeof wsScrapInfo !== 'function') return '';
   const info = wsScrapInfo(key); if (!info || !info.gear) return '';
@@ -315,7 +326,7 @@ function armorScrapDo(key) {
   backpackSel = null; renderBackpack();
   if (typeof systemNotice === 'function') systemNotice('分解了一件「' + info.name + ' Lv' + info.lv + '」，返還 ' + info.refund.shards + ' 個異質碎片' + (info.refund.money ? '、$' + info.refund.money.toLocaleString('en-US') + ' 經費' : ''));
 }
-// ---- 防具視窗：借用背包視窗，只顯示「防具」分頁（排版、外觀跟背包的防具分頁一樣）----
+// ---- 防具視窗（裝備箱）：借用背包視窗，只顯示「裝備」分頁（換槍、穿脫防具）----
 // 只能靠近裝備箱按互動鍵開（基地、戰鬥地圖都一樣；裝備箱放在哪張地圖都可以）
 // 裝備箱：地圖編輯器上傳的 ammo-crate02（素材 ID 或名稱都認）。要讓別的物件也能開防具，加在這裡
 const ARMOR_CHEST = { tiles: ['tile_mvma4ws7', 'tile_mvotwe6t'], names: ['ammo-crate02', 'Poolcore_ammo_crate02'] };   // 池核版：Poolcore_ammo_crate02.png
@@ -324,12 +335,12 @@ function useArmorChestNearPlayer() { if (!armorChestNearPlayer()) return false; 
 function openArmorPanel(selection) {
   if (!G?.player || G.over || !armorChestNearPlayer()) return;
   closeBackpack(true);
-  if (typeof firstHintDone === 'function') firstHintDone('armor');   // 防具箱的首次提示不再飄（js/first-hints.js）
+  if (typeof firstHintDone === 'function') firstHintDone('armor');   // 裝備箱的首次提示不再飄（js/first-hints.js）
   campArmorOpen = true; backpackTab = GEAR_TAB.id; backpackSel = null; armorWho = 'winter'; armorSlotPick = null;
   openBackpack({ camp: true });
   if (!backpackOpen) { campArmorOpen = false; backpackTab = 'consumable'; return; }
   if (selection) { backpackSel = selection; renderBackpack(); backpackGrid.querySelector('.bag-cell.sel')?.focus(); }
-  if (typeof wsTutorialArmorMaybeStart === 'function') wsTutorialArmorMaybeStart();   // 開發工坊教學後第一次開防具箱：教怎麼幫隊友穿裝備（js/workshop-tutorial.js）
+  if (typeof wsTutorialArmorMaybeStart === 'function') wsTutorialArmorMaybeStart();   // 開發工坊教學後第一次開裝備箱：教怎麼幫隊友穿裝備（js/workshop-tutorial.js）
 }
 // 只換選取的格子：不重畫整個背包（重畫會讓格子、溫特立繪重新建立而閃一下）
 function selectBackpackItem(id) {
@@ -410,7 +421,7 @@ function openBackpack(options = {}) {
 }
 function closeBackpack(silent = false) {
   if (!backpackOpen) return; backpackOpen = false; bagDropQty = 0; backpackEl.classList.add('hidden'); if (!silent) sfx('switch');
-  backpackEl.querySelector('.armor-scrap-confirm')?.remove();   // 防具箱的分解確認視窗：跟著背包一起關
+  backpackEl.querySelector('.armor-scrap-confirm')?.remove();   // 裝備箱的分解確認視窗：跟著背包一起關
   if (campArmorOpen) { campArmorOpen = false; backpackTab = 'consumable'; backpackSel = null; }
   // 防具視窗關掉：下次按 B 是一般背包
   if (armorRemote) { const r = armorRemote; armorRemote = null; setTimeout(() => { if (typeof openSquadPageOf === 'function') openSquadPageOf(r.member, r.solo); }, 0); }   // 從 T-Pad 打開的：回到那位隊員的頁面
@@ -422,7 +433,7 @@ backpackEl.addEventListener('click', e => {
   const tab = e.target.closest('[data-bag-tab]');
   if (tab) { if (!bagTabVisible(tab.dataset.bagTab)) return; backpackTab = tab.dataset.bagTab; backpackSel = null; bagDropQty = 0; renderBackpack(); sfx('switch'); return; }
   const scrap = e.target.closest('[data-armor-scrap]');
-  if (scrap) { armorScrapClick(scrap.dataset.armorScrap); return; }   // 防具箱的「分解」（上面 armorScrapClick）
+  if (scrap) { armorScrapClick(scrap.dataset.armorScrap); return; }   // 裝備箱的「分解」（上面 armorScrapClick）
   if (handleSquadArmorClick(e)) return;   // 防具視窗：選人、隊員的格子、穿上／卸下
   const cell = e.target.closest('#backpackGrid [data-bag-item]');   // 只認格子：右邊說明欄身上也有 data-bag-item（js/backpack-layout.js 寫的），不能把說明欄的按鈕當成點格子
   if (cell) { if (backpackSel !== cell.dataset.bagItem) selectBackpackItem(cell.dataset.bagItem); backpackGrid.querySelector('.bag-cell.sel')?.focus(); return; }
@@ -435,6 +446,8 @@ backpackEl.addEventListener('click', e => {
     (backpackDetail.querySelector(`[data-drop-qty="${v}"]:not(:disabled)`) || backpackDetail.querySelector('.bag-drop')).focus();
     return;
   }
+  const gu = e.target.closest('[data-gun-use]');
+  if (gu) { useGunFromChest(gu.dataset.gunUse); return; }   // 換槍（只有裝備箱有這顆按鈕）
   const ge = e.target.closest('[data-gear-equip]');
   if (ge) { equipToSlot(ge.dataset.gearEquip, ge.dataset.gearId); backpackDetail.querySelector('[data-gear-off], [data-gear-equip]')?.focus(); return; }
   const go = e.target.closest('[data-gear-off]');
@@ -448,19 +461,19 @@ backpackEl.addEventListener('click', e => {
 });
 // 拖曳：子彈 → 彈匣格（裝進去／換掉那格）；彈匣格 → 另一格（互換）、拖回下面（拿下）
 // 防具視窗：防具 → 左邊部隊長裝備的格子（能放的格子會亮起來）
-let bagDrag = null;   // { bullet }、{ slot } 或 { gear }
+let bagDrag = null;   // { bullet }、{ slot }、{ gear } 或 { gun }
 backpackGrid.addEventListener('dragstart', e => {
-  const c = e.target.closest('[data-drag-bullet], [data-drag-slot], [data-drag-gear], [data-drag-sgear]'); if (!c) return;
-  bagDrag = c.dataset.dragSgear ? { sgear: c.dataset.dragSgear } : c.dataset.dragGear ? { gear: c.dataset.dragGear } : c.dataset.dragSlot != null ? { slot: Number(c.dataset.dragSlot) } : { bullet: c.dataset.dragBullet };
+  const c = e.target.closest('[data-drag-bullet], [data-drag-slot], [data-drag-gear], [data-drag-gun], [data-drag-sgear]'); if (!c) return;
+  bagDrag = c.dataset.dragSgear ? { sgear: c.dataset.dragSgear } : c.dataset.dragGear ? { gear: c.dataset.dragGear } : c.dataset.dragGun ? { gun: c.dataset.dragGun } : c.dataset.dragSlot != null ? { slot: Number(c.dataset.dragSlot) } : { bullet: c.dataset.dragBullet };
   e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', JSON.stringify(bagDrag));
   backpackGrid.classList.add('dragging');
   if (bagDrag.sgear) document.querySelectorAll('#equipPanel [data-sq-slot]').forEach(s => s.classList.add('drop-ok'));   // 隊員裝備：三格都能放（放在有東西的格子＝換掉）
-  if (bagDrag.gear) for (const s of slotsForGear('gear', bagDrag.gear)) document.querySelector(`#equipPanel [data-equip-slot="${s.id}"]`)?.classList.add('drop-ok');
+  if (bagDrag.gear || bagDrag.gun) for (const s of bagDrag.gun ? slotsForGear('weapon', bagDrag.gun) : slotsForGear('gear', bagDrag.gear)) document.querySelector(`#equipPanel [data-equip-slot="${s.id}"]`)?.classList.add('drop-ok');
 });
 backpackGrid.addEventListener('dragend', () => { bagDrag = null; backpackGrid.classList.remove('dragging'); document.querySelectorAll('#backpackGrid .drop-on, #equipPanel .drop-on, #equipPanel .drop-ok').forEach(c => c.classList.remove('drop-on', 'drop-ok')); });
-const gearDropSlot = e => bagDrag?.gear || bagDrag?.sgear ? e.target.closest?.('#equipPanel .drop-ok') : null;   // 拖到能放這件防具的格子上
+const gearDropSlot = e => bagDrag?.gear || bagDrag?.gun || bagDrag?.sgear ? e.target.closest?.('#equipPanel .drop-ok') : null;   // 拖到能放這件防具的格子上
 document.addEventListener('dragover', e => {
-  if (!bagDrag?.gear && !bagDrag?.sgear) return;
+  if (!bagDrag?.gear && !bagDrag?.gun && !bagDrag?.sgear) return;
   const slot = gearDropSlot(e);
   document.querySelectorAll('#equipPanel .drop-on').forEach(c => { if (c !== slot) c.classList.remove('drop-on'); });
   if (slot) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; slot.classList.add('drop-on'); }
@@ -470,8 +483,8 @@ document.addEventListener('drop', e => {
   e.preventDefault();
   const d = bagDrag; bagDrag = null;
   if (d.sgear) { wearSquadArmor(d.sgear, Number(slot.dataset.sqSlot)); return; }
-  equipToSlot(slot.dataset.equipSlot, d.gear);
-  backpackSel = 'gear:' + d.gear; renderBackpack();
+  equipToSlot(slot.dataset.equipSlot, d.gun || d.gear);
+  backpackSel = 'gear:' + (d.gun ? 'w:' + d.gun : d.gear); renderBackpack();
 });
 // 反過來：左邊穿著東西的格子（部隊長的防具格、隊員的裝備格）拖到右邊的背包＝卸下
 document.addEventListener('dragstart', e => {
@@ -496,7 +509,7 @@ backpackGrid.addEventListener('drop', e => {
   e.preventDefault();
   if (isTakeOff(bagDrag)) {   // 卸下：跟按「卸下」按鈕走同一套（能不能換裝備的限制也一樣）
     const d = bagDrag; bagDrag = null; backpackGrid.classList.remove('drop-off-target', 'drop-off-on');
-    if (d.off != null) { if (equipState.equipped[d.off]) unequipSlot(d.off); return; }
+    if (d.off != null) { if (d.off.startsWith('w:') || equipState.equipped[d.off]) unequipSlot(d.off); return; }
     if (unequipSquadGear(armorWho, d.offSq)) { sfx('switch'); backpackSel = null; } else sfx('error');
     renderBackpack(); return;
   }
@@ -508,7 +521,8 @@ backpackGrid.addEventListener('drop', e => {
   } else if (d.slot != null) unloadMagazineSlot(d.slot);   // 從彈匣拖到其他地方＝拿下
 });
 backpackGrid.addEventListener('dblclick', e => { const cell = e.target.closest('[data-bag-item]'); if (!cell) return;   // 連點兩下直接使用（防具視窗的隊員裝備＝穿上）
-  if (armorForMember() && cell.dataset.bagItem.startsWith(SQ_ARMOR_PREFIX)) wearSquadArmor(cell.dataset.bagItem.slice(SQ_ARMOR_PREFIX.length)); else useBackpackItem(cell.dataset.bagItem); });
+  if (gearById(cell.dataset.bagItem)?.weapon) useGunFromChest(gearById(cell.dataset.bagItem).weapon);   // 裝備箱的槍：換成這把
+  else if (armorForMember() && cell.dataset.bagItem.startsWith(SQ_ARMOR_PREFIX)) wearSquadArmor(cell.dataset.bagItem.slice(SQ_ARMOR_PREFIX.length)); else useBackpackItem(cell.dataset.bagItem); });
 ['backpackButton', 'hudBackpackButton'].forEach(id => document.getElementById(id)?.addEventListener('click', openBackpack));
 
 window.addEventListener('keydown', e => {

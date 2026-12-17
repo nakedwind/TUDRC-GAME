@@ -19,7 +19,7 @@
 */
 const BATTLE_LOG_KEY = 'tudrc_battle_log_v1';
 const BATTLE_LOG_MAX = 100;   // 最多留幾筆（太舊的自動丟掉）
-let blTab = 'all';   // 左邊選的分類：all＝全部、player＝溫特、mates＝隊友、stats＝戰績
+let blTab = 'all';   // 左邊選的分類：all＝全部、player＝溫特、mates＝隊友、stats＝戰績、time＝遊玩時數
 const BATTLE_STATS_KEY = 'tudrc_battle_stats_v1';   // 戰績：{ 角色 id: { kills: 打倒幾隻, soothe: 疏導幾次, heal: 補血幾次 } }
 
 // ---- 戰績 ----
@@ -46,6 +46,67 @@ function battleKillCredit(e) {
   battleStatAdd(e.lastHitter, 'kills');
 }
 
+// ---- 遊玩時數：總時數、待在應變中心的時數、每張戰鬥地圖的作戰時數（秒），顯示在作戰紀錄的「時數」分頁 ----
+// ・每秒加 1；切到別的分頁、視窗縮小、停在開始畫面（封面）時不算；地圖編輯器的「預覽遊戲」不算
+// ・總時數：上面算的全部（包括看劇情、回憶的時間）
+// ・應變中心：在基地裡（安全地圖，訓練室練習中也算在這裡）
+// ・作戰時數：在戰鬥地圖裡，每張地圖分開記（用地圖 id 記，名字跟著地圖現在的名字顯示）
+// ・存在 localStorage 的 PLAY_TIME_KEY：{ total, base, maps: { 地圖id: { name, sec } } }
+//   列在 js/new-game.js 的進度清單裡：跟著存檔欄位走、開新遊戲歸零
+// ・每 10 秒存一次，關網頁、切走分頁時也存一次（最多少算幾秒）
+const PLAY_TIME_KEY = 'tudrc_play_time_v1';
+let playTime = { total: 0, base: 0, maps: {} }, playTimeDirty = 0;
+try {
+  const o = JSON.parse(localStorage.getItem(PLAY_TIME_KEY) || 'null');
+  if (o && typeof o === 'object') playTime = { total: o.total | 0, base: o.base | 0, maps: o.maps && typeof o.maps === 'object' ? o.maps : {} };
+} catch (_) {}
+function playTimeSave() {
+  if (!playTimeDirty) return;
+  playTimeDirty = 0;
+  try { localStorage.setItem(PLAY_TIME_KEY, JSON.stringify(playTime)); } catch (_) {}
+}
+function playTimeCounting() {
+  if (document.hidden || window.STORY_PREVIEW) return false;
+  try { if (typeof PREVIEW !== 'undefined' && PREVIEW) return false; } catch (_) {}
+  const ov = document.getElementById('overlay');   // 開始畫面（封面）不算
+  if (ov && ov.classList.contains('title-screen') && !ov.classList.contains('hidden')) return false;
+  return true;
+}
+setInterval(() => {
+  if (!playTimeCounting()) return;
+  playTime.total++;
+  try {
+    const story = window.STORY_MODE || (typeof MAP_STORY !== 'undefined' && MAP_STORY);
+    const practice = typeof practiceOn === 'function' && practiceOn();
+    if (!story && (MAP_SAFE || practice)) playTime.base++;   // 應變中心（訓練室練習也算）
+    else if (!story && MAP && MAP.id) {                       // 戰鬥地圖
+      const m = playTime.maps[MAP.id] = playTime.maps[MAP.id] || { name: '', sec: 0 };
+      m.sec++; m.name = MAP.name || m.name || MAP.id;
+    }
+  } catch (_) {}
+  if (++playTimeDirty >= 10) playTimeSave();
+}, 1000);
+window.addEventListener('pagehide', playTimeSave);
+document.addEventListener('visibilitychange', () => { if (document.hidden) playTimeSave(); });
+// 秒數 → 「12 小時 05 分」「8 分鐘」
+function playTimeText(sec) {
+  const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60;
+  return h ? h + ' 小時 ' + String(m).padStart(2, '0') + ' 分' : m + ' 分鐘';
+}
+// 「時數」分頁：總時數、應變中心、作戰（全部戰鬥地圖加起來），下面每張戰鬥地圖一列，玩最久的排最上面
+function renderPlayTime(el, side, title) {
+  const maps = Object.entries(playTime.maps).filter(([, m]) => m && m.sec >= 60).sort((a, b) => b[1].sec - a[1].sec);
+  const battle = Object.values(playTime.maps).reduce((n, m) => n + ((m && m.sec) || 0), 0);
+  const big = (label, sec) => '<span class="bl-stat"><small>' + label + '</small><b>' + playTimeText(sec) + '</b></span>';
+  const head = '<div class="ma-row static bl-row bl-stats-row bl-time-sum"><span class="aa-txt"><b>全部</b></span><span class="bl-stat-nums">' +
+    big('總時數', playTime.total) + big('應變中心', playTime.base) + big('作戰', battle) + '</span></div>';
+  const rows = maps.map(([, m]) => '<div class="ma-row static bl-row bl-stats-row">' + mappIco('flag', 'gray') + '<span class="aa-txt"><b>' + mappEsc(m.name) + '</b></span>' +
+    '<span class="bl-stat-nums">' + big('作戰時數', m.sec) + '</span></div>').join('');
+  el.innerHTML = '<div class="aa ma bl">' + side + '<main class="aa-main"><h2 class="aa-title">' + title + '</h2><p class="aa-sub">畫面開著才算；開始畫面、切到別的視窗不算。總時數包括看劇情的時間；不到 1 分鐘的地圖先不列</p>' +
+    '<div class="aa-list">' + head + rows + '</div>' + (rows ? '' : mappNote('還沒有在戰鬥地圖作戰過。')) + '</main></div>';
+  blBindTabs(el);
+}
+
 function battleLogRead() {
   try { const list = JSON.parse(localStorage.getItem(BATTLE_LOG_KEY) || '[]'); return Array.isArray(list) ? list : []; }
   catch (_) { return []; }
@@ -69,12 +130,13 @@ function blTime(at) {
 function renderBattleLogApp(el) {
   const all = battleLogRead(), mine = all.filter(blIsLeader), mates = all.filter(e => !blIsLeader(e));
   const stats = battleStatsRead(), totalKills = Object.values(stats).reduce((n, s) => n + (s.kills || 0), 0);
-  const tabs = [['all', '全部', all.length], ['player', '溫特', mine.length], ['mates', '隊友', mates.length], ['stats', '戰績', totalKills]];
+  const tabs = [['all', '全部', all.length], ['player', '溫特', mine.length], ['mates', '隊友', mates.length], ['stats', '戰績', totalKills], ['time', '時數', Math.floor(playTime.total / 3600) + 'h']];
   const shown = blTab === 'player' ? mine : blTab === 'mates' ? mates : all;
   const side = '<nav class="aa-side ma-side"><div class="ma-now bl-now"><small>倒下次數</small><b>' + all.length + '</b><span>記錄人：溫特</span></div>' +
     tabs.map(([k, label, n]) => '<button type="button" class="aa-tab' + (k === blTab ? ' on' : '') + '" data-bl-tab="' + k + '"><span>' + label + '</span><em>' + n + '</em></button>').join('') + '</nav>';
-  const title = blTab === 'player' ? '溫特' : blTab === 'mates' ? '隊友' : blTab === 'stats' ? '戰績' : '作戰紀錄';
+  const title = blTab === 'player' ? '溫特' : blTab === 'mates' ? '隊友' : blTab === 'stats' ? '戰績' : blTab === 'time' ? '遊玩時數' : '作戰紀錄';
   if (blTab === 'stats') return renderBattleStats(el, side, title, stats);
+  if (blTab === 'time') return renderPlayTime(el, side, title);
   const rows = shown.map(e => {
     const face = typeof charFace === 'function' ? charFace(e.who) : '';
     const icon = face ? '<span class="ma-face"><img src="' + face + '" alt=""></span>' : mappIco('warn', 'gray');

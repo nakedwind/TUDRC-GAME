@@ -547,7 +547,9 @@ function fixMap(m) {
   for (const k of ["waves", "count", "countAdd", "hp", "hpAdd", "speedAdd", "gap", "gapSub", "lives"]) delete m.rules[k];   // 舊的波次規則：已經不用了
   m.name = m.name || '未命名地圖'; m.desc = m.desc || '';
   m.solidOffsets = m.solidOffsets || {};   // 不可穿透格的像素微調：'c,r' → [dx, dy]
-  Object.keys(m.solidOffsets).forEach(k => { if (m.solid.indexOf(k) < 0) delete m.solidOffsets[k]; });   // 沒有紅格就不留微調
+  // 沒有紅格就不留微調；但「🪨 裂開後擋路」的格子也有微調（存在同一個 solidOffsets），要留著
+  // （以前只看紅格，一打開地圖就把台北車站大廳裂縫的微調全清掉了）
+  Object.keys(m.solidOffsets).forEach(k => { if (!nudgeCellOk(m, k)) delete m.solidOffsets[k]; });
   m.safe = !!m.safe;   // 安全場景：遊戲裡不生怪、不套黑幕
   m.npcs = !!m.npcs;   // 場景 NPC：這張地圖會不會出現克莉思、路德等人
   if (!(m.underMap && m.underMap.map)) delete m.underMap;   // 🚇 底下透出的地圖：{ map, dark, blur, dx, dy, aboveDark }（js/under-map.js）
@@ -4597,39 +4599,39 @@ document.getElementById('f_seekBase')?.addEventListener('change', e => {   // �
   e.target.value = p > 0 ? p : '';
   setStatus(p > 0 ? '這張地圖有 ' + p + '% 的怪物沒目標時會去打基地（路上會推開手動門）' : '這張地圖的怪物沒目標時照原本在黑暗處遊蕩', '#8fd3ff');
 });
-// ---- ⏰ 定時突襲營地：數字存在地圖的 raid（js/camp-raid.js 讀）；預設值在 data/camp-raid.js 的 CAMP_RAID_DEFAULT ----
+// ---- ⏰ 定時突襲營地：這張地圖要不要突襲（raid.on）；數字在怪物編輯器「⏰ 突襲營地」（data/monsters.js 的 CAMP_RAID_SETTINGS_DEFAULT，所有地圖共用）----
+// 這裡的數字格子空白＝照共用；填了才存進這張地圖（那張地圖自己的例外）。js/camp-raid.js 讀。
 // 劇情地圖編輯器沒有這一區（raidBox），什麼都不做
-const RAID_NUM_KEYS = ['first', 'warn', 'batches', 'gap', 'near', 'far', 'loot', 'leaderLoot'];
 function loadRaidFields(m) {
   const box = document.getElementById('raidBox'); if (!box) return;
-  const r = m.raid && m.raid.every > 0 ? m.raid : null, d = CAMP_RAID_DEFAULT;
-  document.getElementById('f_raidEvery').value = r ? r.every : '';
-  for (const el of box.querySelectorAll('[data-raid]')) { const k = el.dataset.raid; el.placeholder = d[k]; el.value = r && r[k] != null ? r[k] : ''; el.disabled = !r; }
+  const on = mapRaidOn(m.raid), r = on ? m.raid : {}, d = campRaidSettings(true);   // true：怪物編輯器在這台瀏覽器改了還沒存檔的數字也看得到
+  document.getElementById('f_raidOn').checked = on;
+  for (const el of box.querySelectorAll('[data-raid]')) { const k = el.dataset.raid; el.placeholder = d[k]; el.value = r[k] != null ? r[k] : ''; el.disabled = !on; }
   for (const el of box.querySelectorAll('[data-raid-batch]')) {
-    const lv = el.dataset.raidBatch, i = Number(el.dataset.i), v = r && r.batch && r.batch[lv];
-    el.placeholder = d.batch[lv][i]; el.value = v ? v[i] : ''; el.disabled = !r;
+    const lv = el.dataset.raidBatch, i = Number(el.dataset.i), v = r.batch && r.batch[lv];
+    el.placeholder = d.batch[lv][i]; el.value = v ? v[i] : ''; el.disabled = !on;
   }
 }
 function saveRaidFields() {
   const box = document.getElementById('raidBox'); if (!box) return;
-  pushUndo(); const m = curMap(), d = CAMP_RAID_DEFAULT;
-  const every = Math.round(Math.max(0, Number(document.getElementById('f_raidEvery').value) || 0) * 10) / 10;
+  pushUndo(); const m = curMap(), d = campRaidSettings(true);
   delete m.raidEvery; delete m.raidSize;   // 舊版的欄位（2026-12-16 以前）
-  if (!(every > 0)) { delete m.raid; saveMaps(); loadRaidFields(m); setStatus('這張地圖不會定時突襲營地', '#8fd3ff'); return; }
-  const old = m.raid || {}, raid = { every };
-  const numOf = (el, def) => { const v = Number(el.value); return el.value === '' || !Number.isFinite(v) || v < 0 ? def : v; };
-  for (const el of box.querySelectorAll('[data-raid]')) raid[el.dataset.raid] = numOf(el, old[el.dataset.raid] ?? d[el.dataset.raid]);
-  raid.batches = Math.max(1, Math.floor(raid.batches));
-  raid.far = Math.max(raid.near, raid.far);
-  raid.batch = {};
+  if (!document.getElementById('f_raidOn').checked) { delete m.raid; saveMaps(); loadRaidFields(m); setStatus('這張地圖不會定時突襲營地', '#8fd3ff'); return; }
+  const raid = { on: true }, own = [];
+  const numOf = el => { const v = Number(el.value); return el.value === '' || !Number.isFinite(v) || v < 0 ? null : v; };
+  for (const el of box.querySelectorAll('[data-raid]')) { const v = numOf(el); if (v != null) { raid[el.dataset.raid] = v; own.push(el.dataset.raid); } }
+  if (raid.batches != null) raid.batches = Math.max(1, Math.floor(raid.batches));
   for (const lv of Object.keys(d.batch)) {
-    const ins = [...box.querySelectorAll(`[data-raid-batch="${lv}"]`)].sort((a, b) => a.dataset.i - b.dataset.i), was = (old.batch && old.batch[lv]) || d.batch[lv];
-    const lo = Math.floor(numOf(ins[0], was[0])), hi = Math.max(lo, Math.floor(numOf(ins[1], was[1])));
-    raid.batch[lv] = [lo, hi];
+    const ins = [...box.querySelectorAll(`[data-raid-batch="${lv}"]`)].sort((a, b) => a.dataset.i - b.dataset.i);
+    const lo0 = numOf(ins[0]), hi0 = numOf(ins[1]);
+    if (lo0 == null && hi0 == null) continue;   // 兩格都空白：照共用
+    const lo = Math.floor(lo0 ?? d.batch[lv][0]), hi = Math.max(lo, Math.floor(hi0 ?? d.batch[lv][1]));
+    (raid.batch = raid.batch || {})[lv] = [lo, hi]; own.push('batch');
   }
   m.raid = raid; saveMaps(); loadRaidFields(m);
-  const n = raid.batch.normal;
-  setStatus('這張地圖第 ' + raid.first + ' 分鐘第一次突襲，之後每 ' + every + ' 分鐘；集結 ' + raid.warn + ' 秒後分 ' + raid.batches + ' 批、每 ' + raid.gap + ' 秒一批（普通難度每批 ' + n[0] + '～' + n[1] + ' 隻）', '#8fd3ff');
+  const c = { ...d, ...raid, batch: { ...d.batch, ...(raid.batch || {}) } }, n = c.batch.normal;
+  setStatus('這張地圖第 ' + c.first + ' 分鐘第一次突襲，之後每 ' + c.every + ' 分鐘；集結 ' + c.warn + ' 秒後分 ' + c.batches + ' 批、每 ' + c.gap + ' 秒一批（普通難度每批 ' + n[0] + '～' + n[1] + ' 隻）'
+    + (own.length ? '。這張地圖自己填了 ' + own.length + ' 格，其他照怪物編輯器' : '。全部照怪物編輯器的數字'), '#8fd3ff');
 }
 document.getElementById('raidBox')?.addEventListener('change', e => { if (e.target.matches('input')) saveRaidFields(); });
 const storyField = document.getElementById('f_story');

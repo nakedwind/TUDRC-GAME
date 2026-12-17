@@ -98,6 +98,54 @@ function eliteFor(id, cfg) {
   return { ...cfg.all, ...(cfg.each[id] || {}) };
 }
 
+// ===== ⏰ 營地定時突襲：所有開了突襲的地圖共用的數字（2026-12-17 nakedwind 定：改在怪物編輯器「⏰ 突襲營地」調）=====
+// 數字存在 data/monsters.js 的 CAMP_RAID_SETTINGS_DEFAULT；遊戲（js/camp-raid.js）、地圖編輯器、怪物編輯器都讀這一份。
+// 地圖編輯器只決定「這張地圖要不要突襲」（地圖的 raid.on）；地圖編輯器的數字格子空白＝照這裡，填了才是那張地圖自己的例外。
+const CAMP_RAID_STORAGE_KEY = 'tudrc_camp_raid_settings_v1';   // 編輯器的暫存（預覽遊戲也讀這份）
+// 一般數字欄（編輯器照這個順序排）：int＝只能整數
+const CAMP_RAID_FIELDS = [
+  { key: 'first', name: '第一次突襲', unit: '分鐘', desc: '進地圖後第幾分鐘第一次突襲', step: 1, def: 15 },
+  { key: 'every', name: '之後每隔', unit: '分鐘', desc: '每次「擊退」之後，再過幾分鐘下一次突襲', step: 1, min: .1, def: 25 },
+  { key: 'warn', name: '集結倒數', unit: '秒', desc: '跳「異質體集結中」之後，幾秒開始突襲（營地血條下面倒數；最後 10 秒變紅、響警報）', step: 5, def: 120 },
+  { key: 'batches', name: '分幾批', unit: '批', desc: '怪物分幾批生出來；最後一批裡有一隻菁英隊長', step: 1, min: 1, int: true, def: 6 },
+  { key: 'gap', name: '每批間隔', unit: '秒', desc: '每一批隔幾秒（6 批 × 20 秒＝大約 2 分鐘內出完）', step: 1, def: 20 },
+  { key: 'near', name: '最近生在', unit: '格', desc: '怪物生在離營地幾格以外（走路的步數；太近一出生就貼在營地上）', step: 1, int: true, def: 12 },
+  { key: 'far', name: '最遠生在', unit: '格', desc: '最遠幾格（比「最近」小的話當成跟它一樣）', step: 1, int: true, def: 20 },
+  { key: 'loot', name: '突襲怪掉落', unit: '倍', desc: '突襲怪掉的結晶碎片乘幾倍', step: .5, def: 2 },
+  { key: 'leaderLoot', name: '菁英隊長掉落', unit: '倍', desc: '菁英隊長掉的碎片再乘幾倍（菁英體本身已經掉比較多）', step: .5, def: 5 },
+];
+const CAMP_RAID_BATCH_DEF = { baby: [2, 4], easy: [3, 6], normal: [4, 8], hard: [6, 10] };   // 每批幾隻（照難度；[最少, 最多]）
+const CAMP_RAID_LEADER_DEF = [{ id: 'firstaid', qty: 1 }, { id: 'thermos', qty: 1 }];         // 菁英隊長一定掉一樣（從這幾樣抽；id 見 data/supplies.js）
+function validCampRaidNum(f, v) {
+  let n = Number(v);
+  if (v === null || v === '' || v === undefined || !Number.isFinite(n)) return null;
+  n = Math.max(f.min ?? 0, n);
+  return f.int ? Math.floor(n) : Math.round(n * 100) / 100;
+}
+function validCampRaidSettings(raw) {
+  const base = typeof CAMP_RAID_SETTINGS_DEFAULT !== 'undefined' ? CAMP_RAID_SETTINGS_DEFAULT : {};
+  const src = raw && typeof raw === 'object' ? raw : base, out = {};
+  for (const f of CAMP_RAID_FIELDS) out[f.key] = validCampRaidNum(f, src[f.key]) ?? validCampRaidNum(f, base[f.key]) ?? f.def;
+  out.far = Math.max(out.near, out.far);
+  out.batch = {};
+  for (const [lv, def] of Object.entries(CAMP_RAID_BATCH_DEF)) {
+    const r = (src.batch && Array.isArray(src.batch[lv]) ? src.batch[lv] : null) || (base.batch && Array.isArray(base.batch[lv]) ? base.batch[lv] : null) || def;
+    const lo = Math.max(0, Math.min(60, Math.floor(Number(r[0]) || 0))), hi = Math.max(lo, Math.min(60, Math.floor(Number(r[1]) || 0)));
+    out.batch[lv] = [lo, hi];
+  }
+  const items = Array.isArray(src.leaderItems) ? src.leaderItems : Array.isArray(base.leaderItems) ? base.leaderItems : CAMP_RAID_LEADER_DEF;
+  out.leaderItems = items.filter(it => it && typeof it.id === 'string' && it.id).map(it => ({ id: it.id, qty: Math.max(1, Math.floor(Number(it.qty) || 1)) }));
+  return out;
+}
+function campRaidSettings(useBrowserDraft = false) {
+  if (useBrowserDraft) {
+    try { const saved = typeof DraftSync !== 'undefined' ? DraftSync.load(CAMP_RAID_STORAGE_KEY, (typeof CAMP_RAID_SETTINGS_DEFAULT !== 'undefined' ? CAMP_RAID_SETTINGS_DEFAULT : undefined), { label: '突襲營地' }) : JSON.parse(localStorage.getItem(CAMP_RAID_STORAGE_KEY) || 'null'); if (saved) return validCampRaidSettings(saved); } catch (_) {}
+  }
+  return validCampRaidSettings(null);
+}
+// 這張地圖有沒有開突襲（舊格式：raid.every 有數字也算開）
+const mapRaidOn = raid => !!raid && typeof raid === 'object' && (raid.on === true || Number(raid.every) > 0);
+
 // ---- 四段難度：寶寶／簡單／普通／困難（怪物編輯器「🎚️ 難度」；數值在 data/monsters.js 的 DIFFICULTY_SETTINGS_DEFAULT）----
 // 玩家開新遊戲時選哪一段，存在存檔 DIFFICULTY_CHOICE_KEY（js/new-game.js 的進度清單裡，每個存檔欄位各自記）。
 // 沒選過（舊存檔、第一次玩直接按開始）＝普通。
@@ -197,6 +245,11 @@ function currentDifficultyId() {
 }
 try { difficultyText('title'); } catch (_) {}   // 一載入就把編輯器設定的難度名稱、說明套上去
 const currentDifficulty = () => DIFFICULTY_LEVELS.find(l => l.id === currentDifficultyId());
+// BOSS 的紫藍色專用圖只在困難難度用（2026-12-17 nakedwind 定）；寶寶／簡單／普通難度用原本那隻怪物的圖（原本的顏色）
+// dir＝那隻 BOSS 紫藍色專用圖的資料夾；不是困難難度就回傳空字串（＝不換圖）
+// 用到的地方：鳥頭大隊長、珍珠大童、絲瓜女王、金蕉大王、葫蘆猴王、人面蝶后、花蓮老鼠王、虱目魚王、順順宮主、最終 BOSS 戰的幻影、怪物圖鑑
+const bossPurpleArt = () => currentDifficultyId() === 'hard';
+const bossArtDir = dir => bossPurpleArt() ? (dir || '') : '';
 let difficultyCache = null;
 // 現在這段難度某一個倍率的值（遊戲各處用這個；data/balance.js 的 difficultyOf 也是轉到這裡）
 function difficultyValue(key) {
@@ -236,11 +289,18 @@ function applyEnemyDifficulty(e) {
   const hpMul = difficultyValue('bossHp') / (difficultyValue('monsterHp') || 1);
   const dmgMul = difficultyValue('bossDamage') / (difficultyValue('monsterDamage') || 1);
   if (hpMul !== 1 && e.maxhp > 0) {
+    const oldHp = e.hp, oldMax = e.maxhp;
     const ratio = e.hp / e.maxhp; e.maxhp = Math.max(1, Math.round(e.maxhp * hpMul)); if (e.hp > 0) e.hp = Math.max(1, Math.round(e.maxhp * ratio));
     // 很多 BOSS 是看「這一幀血比上一幀少了多少」來判斷有沒有被打（被打就甦醒、閉殼、減傷…）。
-    // 這裡換倍率讓血變少（例如寶寶難度：BOSS 4 成、一般怪物 5 成）不是受傷：把牠們記的「上一幀血量」一起改成現在的血，
-    // 不然珍珠大童一進地圖就會以為被打、直接開打（2026-12-16 修）
-    for (const k of DIFFICULTY_HP_TRACKERS) if (typeof e[k] === 'number') e[k] = e.hp;
+    // 這裡換倍率讓血變少（例如寶寶難度：BOSS 4 成、一般怪物 5 成）不是受傷：把牠們記的「上一幀血量」一起改成現在的血。
+    // 以前是照名單一個一個改（DIFFICULTY_HP_TRACKERS），新的 BOSS 用了名單外的欄位就漏掉：
+    // 珍珠大童（2026-12-16）、大史萊姆（2026-12-17）都因為這樣，寶寶難度一進地圖就醒來。
+    // 現在改成通用的做法：怪物身上（還有牠底下一層的小資料夾，例如大史萊姆的 bs）凡是記著「舊的血量／舊的最大血量」的數字，
+    // 全部換成新的，以後新增 BOSS 不用再記得加名單（2026-12-17 nakedwind 要求找根本原因）
+    const sync = o => { for (const k of Object.keys(o)) { if (k === 'hp' || k === 'maxhp') continue; if (o[k] === oldHp) o[k] = e.hp; else if (o[k] === oldMax) o[k] = e.maxhp; } };
+    sync(e);
+    for (const k of Object.keys(e)) { const v = e[k]; if (v && typeof v === 'object' && !Array.isArray(v) && Object.getPrototypeOf(v) === Object.prototype && !('hp' in v) && !('x' in v && 'y' in v)) sync(v); }   // 有自己血量或位置的（瞄準的溫特、隊員、核心…）是別人，不動
+    for (const k of DIFFICULTY_HP_TRACKERS) if (typeof e[k] === 'number') e[k] = e.hp;   // 名單照樣留著（保險）
   }
   if (dmgMul !== 1) for (const k of ['playerDamage', 'sentryDamage', 'buildingDamage']) if (typeof e[k] === 'number') e[k] = Math.round(e[k] * dmgMul);
 }

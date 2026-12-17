@@ -905,7 +905,7 @@ function partyFinish(early) {   // early＝按「提早結束」中途散場（�
   const fans = party.guests.filter(g => g.served);
   if (typeof favorPoints !== 'undefined') for (const g of fans) {
     const before = favorPoints[g.id] || 0;
-    favorPoints[g.id] = Math.max(0, before + PARTY.favorPerGuest);
+    g.favorGot = addFavor(g.id, PARTY.favorPerGuest);   // 實際加了幾點，到上限就不再增加（js/gifts.js）
     if (typeof favorSkillUnlockCheck === 'function') favorSkillUnlockCheck(g.id, before, favorPoints[g.id]);   // 好感度跨過門檻：輔助技能解鎖，右上角跳提示卡
   }
   const S = party.stats, moods = partyMoods();
@@ -913,8 +913,8 @@ function partyFinish(early) {   // early＝按「提早結束」中途散場（�
   const fund = partyPayFund(moods, early);
   const row = (k, v) => '<li><span>' + k + '</span><b>' + v + '</b></li>';
   // 好感度：滑鼠移過去才列出是誰加的
-  const favorTip = fans.length ? fans.map(g => '<span>' + partyName(g.id) + ' <b>+' + PARTY.favorPerGuest + '</b></span>').join('') : '<span>這次沒有人加好感度</span>';
-  const favorRow = '<li class="party-favor" tabindex="0"><span>好感度</span><b>' + fans.length + ' 人各 +' + PARTY.favorPerGuest + '</b><div class="party-favor-tip">' + favorTip + '</div></li>';
+  const favorTip = fans.length ? fans.map(g => '<span>' + partyName(g.id) + ' <b>' + favorGainText(PARTY.favorPerGuest, g.favorGot) + '</b></span>').join('') : '<span>這次沒有人加好感度</span>';
+  const favorRow = '<li class="party-favor" tabindex="0"><span>好感度</span><b>' + fans.filter(g => g.favorGot > 0).length + ' 人各 +' + PARTY.favorPerGuest + '</b><div class="party-favor-tip">' + favorTip + '</div></li>';
   const moodRows = moods.map(m => '<li>' + partyFaceTag(m.id) + '<span class="pm-name">' + partyName(m.id) + '</span><span class="pm-bar" title="滿意程度 ' + m.mood + '%"><i style="width:' + m.mood + '%"></i></span><button type="button" class="pm-btn" data-id="' + m.id + '">看評語</button></li>').join('');
   partyPanel('<section class="workshop-card practice-card party-card" role="dialog" aria-modal="true" aria-label="慶功宴結算"><header class="workshop-head"><div class="workshop-title"><small>1F 餐廳・慶功宴</small><h2>慶功宴結算</h2><p>' + partyLine('eldrin', 'partyEnd') + (fund.line ? '<br>' + fund.line : '') + '</p></div></header><div class="workshop-body practice-body"><ul class="party-result">' +
     row('送出餐點', S.served) + row('浪費食物', S.waste) + row('烤焦', S.burnt) + row('讓人等太久', S.late) + row('被克莉思偷吃', S.stolen) + row('用時', Math.round(party.time) + ' 秒') + favorRow + row('送錯餐的次數', S.wrong) + fund.row +

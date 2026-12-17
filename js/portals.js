@@ -65,6 +65,12 @@ function portalLockedSay(pt) {
   if (typeof winterSay === 'function' && winterSay(pt.lockText || (lockedDoorText()))) return;
   flash('鎖住了', x, y - 30, '#ffcf89', 1.8);   // 沒有對話框（不應該發生）：至少飄字
 }
+// 對面的捷運入口還封著：人留在原地，溫特說「另一邊被封住了」（對話編輯器裡溫特的「另一邊被封住」）
+function portalFarSealedSay(pt) {
+  const [x, y] = portalXY(pt);
+  sfxAt('lockedDoor', x, y, .35, 'locked-door');
+  winterSay(farSideSealedText());
+}
 function portalTargetName(pt) { const i = mapIndexById(pt.back && typeof portalDestination === 'function' ? portalDestination(pt).to : pt.to), list = mapList(); return (i >= 0 && list[i] && list[i].name) || '另一張地圖'; }
 function placePlayerNearPortal(portal) {
   if (!portal || !G.player) return;
@@ -165,6 +171,7 @@ function enterPortal(pt) {
   const dest = portalDestination(pt), toId = dest.to;
   if (mapIndexById(toId) < 0) { flash('地圖不存在', G.player.x, G.player.y - 30, '#ff8f8f'); return; }
   const fromId = MAP.id;
+  if (!pt.elevator && !pt.back && mrtFarSideSealed(fromId, toId)) { portalFarSealedSay(pt); return; }   // 對面的入口還封著：過不去（js/mrt-locks.js）
   rememberPortalCameFrom(fromId, pt, toId);   // 要去的地圖有 ↩️ 出口：記下從哪個門口進去
   const pauseHere = !MAP_SAFE && !!mapList()[mapIndexById(toId)]?.story;   // 戰鬥地圖 → 劇情地圖：這裡的戰場暫停保存（js/combat-progress.js）
   const source = { map: MAP, c: pt.c, r: pt.r, cols: MAP.cols, rows: MAP.rows,

@@ -50,3 +50,4 @@ function winterSay(text) {
 const playerLineOr = key => (typeof playerLine === 'function' && playerLine(key)) || '……';
 const lockedDoorText = () => playerLineOr('lockedDoor');
 const lockedNeedKeyText = () => playerLineOr('lockedNeedKey');
+const farSideSealedText = () => playerLineOr('farSideSealed');   // 對面的捷運入口還封著（js/portals.js）

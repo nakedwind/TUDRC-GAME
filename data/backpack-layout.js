@@ -1,5 +1,5 @@
 /* ===== 背包版面（由「🎒 背包編輯器」匯出，整段覆蓋即可）=====
-   elements：每個可以調整的區域／圖片／文字 → { x, y：位移（像素）, w, h：寬高（像素）, font：字級, align：文字對齊 }
+   elements：每個可以調整的區域／圖片／文字 → { x, y：位移（像素）, w, h：寬高（像素）, size：圖片大小（寬）, rot：圖片斜度（度，負數＝逆時針）, font：字級, align：文字對齊 }
    texts：改過的介面文字（分頁、標題、按鈕…）
    沒寫在這裡的就照原本的樣子。套用的程式在 js/backpack-layout.js。 */
 const BACKPACK_LAYOUT = {
@@ -222,6 +222,15 @@ const BACKPACK_LAYOUT = {
       "w": 69,
       "font": 13
     },
+    "item:little-noodles": {
+      "y": -3
+    },
+    "item:corn-snack": {
+      "y": 3
+    },
+    "panel.grid": {
+      "x": 6
+    },
     "btn.bulletDrop": {
       "y": -15,
       "align": "center"
@@ -231,14 +240,17 @@ const BACKPACK_LAYOUT = {
       "w": 69,
       "font": 13
     },
-    "item:little-noodles": {
-      "y": -3
+    "item:gear:w:sniper": {
+      "x": 6,
+      "y": 4,
+      "size": 111
     },
-    "item:corn-snack": {
-      "y": 3
+    "chest:gear:w:sniper": {
+      "y": 3,
+      "size": 88
     },
-    "panel.grid": {
-      "x": 6
+    "detailImg:gear:w:sniper": {
+      "size": 97
     },
     "item:gear:w:pistol": {
       "x": 23,

@@ -3,7 +3,7 @@
    - 燃燒彈：拋過去（會飛過怪物頭上），落地燒出一片火海（js/oil-barrels.js 的火海，敵我都會燙）。
      火海會點燃油汙、油桶，也會把生命體碎掉的那堆燒成灰。
    - 麻醉彈：直線飛出去，打中的怪物睡著（不動、沒有傷害）；打中暴走的隊員：睡一下，醒來恢復正常。
-     打中沒暴走的隊員：一樣睡著（不動、不攻擊），負荷不變。生命體沒有效果，大型怪物睡一半的時間。
+     打中沒暴走的隊員：一樣睡著（不動、不攻擊），負荷不變。生命體沒有效果，大型怪物睡一半的時間；BOSS 只睡 BULLETS.tranq.bossSleep 秒。
    - 分裂彈：一次扇形噴出好幾顆小子彈（每顆各自算打到誰）。
    - 閃光彈：拋過去落地爆出強光，範圍內的怪物暈眩；隊員也會被閃到（站著不動、不攻擊）。生命體沒有效果。落在深水裡沒有效果。
    - 雷電彈：直線打中的怪物觸電受傷、麻痺，電流再跳到附近幾隻；打到的地方旁邊有隊員也會被電到。
@@ -61,11 +61,11 @@ function updateSpecialGun(id, p, dt, aim, canFire) {
   const b = BULLETS[id];
   const fire = { incendiary: fireIncendiary, tranq: fireTranq, split: fireSplit, flash: fireFlashBang, shock: fireShock, heal: fireHeal, sticky: fireSticky, knock: fireKnock, confuse: fireConfuse }[id];
   if (fire) fire(p, aim, b);
-  p.atkCd = b.gap;
+  p.atkCd = gunSpecialGap(b.gap);   // 狙擊槍：兩發至少隔久一點
 }
 function aimPose(p, ang) {
   p.dir = Math.abs(Math.cos(ang)) >= Math.abs(Math.sin(ang)) ? (Math.cos(ang) < 0 ? 'left' : 'right') : (Math.sin(ang) < 0 ? 'back' : 'front');
-  p.gunT = .45; p.recoilT = .14; p.recoilAng = ang;
+  p.gunT = .45; gunSpecialKick(p, ang);   // 後座力（狙擊槍比較大；js/player-attack.js）
   if (typeof ringRecoil === 'function') ringRecoil(p, ang);   // 坐泳圈：每種特殊子彈開一槍也會往後飄（js/water-monsters.js）
 }
 // 沿著瞄準線走，碰到牆就停在牆前；回傳能走多遠
@@ -114,7 +114,7 @@ function incendiaryLandNow(s) {
 
 // ---- 麻醉針 ----
 function fireTranq(p, aim, lv) {
-  const S = SPECIAL_GUN.tranq, ang = Math.atan2(aim.y - p.y, aim.x - p.x), want = S.range * CELL;
+  const S = SPECIAL_GUN.tranq, ang = Math.atan2(aim.y - p.y, aim.x - p.x), want = gunBulletRange(S.range) * CELL;   // gunBulletRange：狙擊槍打出去射程變遠（js/equipment.js）
   aimPose(p, ang);
   const dist = clearDistance(p, ang, want);
   // 沿路線找第一個打到的：怪物、或隊員（暴走的、沒暴走的都會被打到）
@@ -125,7 +125,7 @@ function fireTranq(p, aim, lv) {
   const { x: mx, y: my } = gunMuzzleAt(p, ang);
   let x1 = p.x + Math.cos(ang) * hitD, y1 = p.y + Math.sin(ang) * hitD;
   if (!target) { const cap = shotOpensHangiCap(p, ang, hitD); if (cap) { x1 = cap.x; y1 = cap.y; } }   // 麻醉針打到順順宮帽：打開
-  (G.tranqDarts = G.tranqDarts || []).push({ floor: actorFloor(p), x0: mx, y0: my, x1, y1, ang, t: 0, T: Math.max(.04, hitD / S.speed), target, lv });
+  (G.tranqDarts = G.tranqDarts || []).push({ floor: actorFloor(p), x0: mx, y0: my, x1, y1, ang, t: 0, T: gunShotTime(Math.max(.04, hitD / S.speed)), target, lv });
   G.effects.push({ muzzle: true, x: mx, y: my, ang, life: .05, life0: .05 });
   sfx('shotTranq');   // 以前用 18% 音量播，幾乎聽不到
 }
@@ -143,7 +143,8 @@ function tranqHit(o, lv) {
   }
   if (o.dead || o.hp <= 0) return false;
   if (tranqProof(o)) { flash('沒有效果', o.x, o.y - 40 - (o.mothBoss ? o.slimeLift || 0 : 0), '#9aa4b2'); return false; }   // 生命體（葫蘆猴例外，見 sleepFlashProof）
-  const dur = foeMul(lv.sleep) * ((o.maxhp || 0) >= SPECIAL_GUN.tranq.bigHp ? .5 : 1);   // 隊員睡的秒數在上面，照原本
+  const dur = isDifficultyBoss(o) ? lv.bossSleep : foeMul(lv.sleep) * ((o.maxhp || 0) >= SPECIAL_GUN.tranq.bigHp ? .5 : 1);   // BOSS：固定秒數，不乘倍率、不減半（🔫 彈藥編輯器「對 BOSS 睡眠時間」）
+  if (!(dur > 0)) { flash('沒有效果', o.x, o.y - 40, '#9aa4b2'); return false; }   // 隊員睡的秒數在上面，照原本
   o.stunT = Math.max(o.stunT || 0, dur); o.sleepT = Math.max(o.sleepT || 0, dur); o.shockT = 0;
   o.hitT = Math.max(o.hitT || 0, .12); o.hitColor = '#b9a7ff';
   flash('💤', o.x, o.y - 44, '#b9a7ff', 1);
@@ -310,7 +311,8 @@ function flashBangLand(s) {
   for (const e of liveEnemies()) {
     if (!onFloor(s.floor, e) || Math.hypot(e.x - x, (e.y - y) / .8) > R) continue;   // 不同樓層閃不到
     if (sleepFlashProof(e)) { flash('沒有效果', e.x, e.y - 40, '#9aa4b2'); continue; }   // 生命體（葫蘆猴例外，見 sleepFlashProof）
-    const dur = foeMul(stun) * ((e.maxhp || 0) >= SPECIAL_GUN.tranq.bigHp ? .5 : 1);   // 隊員被閃到的秒數另外設（allyStun），在下面
+    const dur = isDifficultyBoss(e) ? s.lv.bossStun : foeMul(stun) * ((e.maxhp || 0) >= SPECIAL_GUN.tranq.bigHp ? .5 : 1);   // BOSS：固定秒數，不乘倍率、不減半（🔫 彈藥編輯器「對 BOSS 暈眩時間」）
+    if (!(dur > 0)) { flash('沒有效果', e.x, e.y - 40, '#9aa4b2'); continue; }   // 隊員被閃到的秒數另外設（allyStun），在下面
     e.stunT = Math.max(e.stunT || 0, dur); e.dazeT = Math.max(e.dazeT || 0, dur);
     e.hitT = Math.max(e.hitT || 0, .2); e.hitColor = '#ffffff';
   }
@@ -363,7 +365,10 @@ function fireShock(p, aim, b) {
       }
       const dmg = Math.round(foeMul(b.dmg) * (i ? .7 : 1) * (e.shockResist ?? 1) * (typeof elementHitMul === 'function' ? elementHitMul(e, 'shock') : 1));   // 水系怪物雷電傷害 ×1.25   // 波及隊員的傷害在下面，照原本   // 跳出去的弱一點；不怕電的（小丑魚）只吃 shockResist 倍
       bulletHurtEnemy(e, dmg, b.color, p);
-      if (!e.noStun && e.shockResist == null) { e.stunT = Math.max(e.stunT || 0, foeMul(b.stun)); e.shockT = Math.max(e.shockT || 0, foeMul(b.stun)); }
+      if (!e.noStun && e.shockResist == null) {
+        const stun = isDifficultyBoss(e) ? b.bossStun : foeMul(b.stun);   // BOSS：固定秒數，不乘倍率（🔫 彈藥編輯器「對 BOSS 麻痺時間」）
+        e.stunT = Math.max(e.stunT || 0, stun); e.shockT = Math.max(e.shockT || 0, stun);
+      }
       if (typeof waterShockStun === 'function') waterShockStun(e);   // 水系怪物：麻痺 1.5 秒、打斷正在出的招   // 不怕電的不會麻痺
       const bp = bodyPoint(e); spawnLightningBolt(bp.x, bp.y + 10, .6); struck.push(e);
     });
@@ -383,13 +388,13 @@ function fireHeal(p, aim, b) {
   aimPose(p, ang);
   // 隊員優先：瞄準線上只要有隊員，就算前面擋著怪物也直接補到隊員（隊員被怪物圍住時才補得到）；
   // 線上沒有隊員才看怪物。打偏（人面蝶鱗粉）只擲一次。
-  const dist = clearDistance(p, ang, 10 * CELL);
+  const dist = clearDistance(p, ang, gunBulletRange(10) * CELL);   // 狙擊槍：射程變遠
   const missed = typeof mothPlayerMisses === 'function' && mothPlayerMisses(p);
   let r = missed ? { target: null, d: dist } : lineHit(p, ang, dist, G.towers.filter(t => t.hp > 0), 18, true);
   if (!missed && !r.target) r = lineHit(p, ang, dist, liveEnemies(), 18, true);
   const { x: mx, y: my } = gunMuzzleAt(p, ang);
   const end = r.target ? bodyPoint(r.target) : { x: p.x + Math.cos(ang) * r.d, y: p.y + Math.sin(ang) * r.d };
-  G.effects.push({ bullet: true, x1: mx, y1: my, x2: end.x, y2: end.y, life: .14, life0: .14, color: b.color });
+  G.effects.push({ bullet: true, x1: mx, y1: my, x2: end.x, y2: end.y, life: gunShotTime(.14), life0: gunShotTime(.14), color: b.color });
   G.effects.push({ muzzle: true, x: mx, y: my, ang, life: .06, life0: .06 });
   G.effects.push({ ring: true, x: end.x, y: end.y, r: 3, r2: r.target ? 22 : 10, life: .3, life0: .3, color: b.color });
   sfx('shotHeal');
@@ -481,12 +486,12 @@ function drawGluePools(ctx) {
 function fireKnock(p, aim, b) {
   const ang = Math.atan2(aim.y - p.y, aim.x - p.x);
   aimPose(p, ang);
-  const dist = clearDistance(p, ang, b.range * CELL), r = lineHit(p, ang, dist, glueTargets(), 16);
+  const dist = clearDistance(p, ang, gunBulletRange(b.range) * CELL), r = lineHit(p, ang, dist, glueTargets(), 16);   // 狙擊槍：射程變遠
   const pearl = typeof bigPearlOnLine === 'function' ? bigPearlOnLine(p.x, p.y, ang, r.target ? r.d : dist) : null;   // 珍珠大童的大珍珠擋在前面：打中大珍珠（js/pearl-elder.js）
   if (pearl) { r.target = null; r.d = pearl.d; }
   const { x: mx, y: my } = gunMuzzleAt(p, ang);
   const end = r.target ? bodyPoint(r.target) : { x: p.x + Math.cos(ang) * r.d, y: p.y + Math.sin(ang) * r.d };
-  G.effects.push({ bullet: true, x1: mx, y1: my, x2: end.x, y2: end.y, life: .12, life0: .12, color: b.color });
+  G.effects.push({ bullet: true, x1: mx, y1: my, x2: end.x, y2: end.y, life: gunShotTime(.12), life0: gunShotTime(.12), color: b.color });   // 狙擊槍：飛比較快
   G.effects.push({ muzzle: true, x: mx, y: my, ang, life: .08, life0: .08 });
   G.effects.push({ ring: true, x: end.x, y: end.y, r: 3, r2: r.target ? 20 : 9, life: .2, life0: .2, color: b.color });
   sfx('shotKnock');
@@ -524,7 +529,7 @@ function updateKnocks(dt) {
       e.x = nx; e.y = ny;
     }
     if (!k.air && Math.random() < .6) G.effects.push({ ember: true, x: e.x + (Math.random() - .5) * 14, y: e.y + 6, vx: -k.dx * 40, vy: -k.dy * 40 - 10, r: 2 + Math.random() * 2, life: .3, life0: .3, color: '#b9b2a2' });   // 地上擦出的灰
-    if (wall) {   // 撞上去了
+    if (wall && !k.soft) {   // 撞上去了（soft：狙擊槍震退的，撞牆只是停下來）
       const bp = bodyPoint(e);
       const wallDmg = foeMul(b.wallDmg); e.hp -= wallDmg; if (typeof battleMarkHit === 'function') battleMarkHit(e, PLAYER_CHARACTER); flashDmg('-' + wallDmg, e.x, e.y - 26, b.color);
       e.hitT = Math.max(e.hitT || 0, .2); e.hitColor = '#ffffff';
@@ -590,12 +595,12 @@ const confuseImmune = e => !!((e.noStun && e.behavior !== 'gourd') || e.elite ||
 function fireConfuse(p, aim, b) {
   const S = SPECIAL_GUN.tranq, ang = Math.atan2(aim.y - p.y, aim.x - p.x);
   aimPose(p, ang);
-  const dist = clearDistance(p, ang, (b.range || 9) * CELL);
+  const dist = clearDistance(p, ang, gunBulletRange(b.range || 9) * CELL);   // 狙擊槍：射程變遠
   const { target, d: hitD } = lineHit(p, ang, dist, liveEnemies(), S.hitR);
   const { x: mx, y: my } = gunMuzzleAt(p, ang);
   let x1 = p.x + Math.cos(ang) * hitD, y1 = p.y + Math.sin(ang) * hitD;
   if (!target) { const cap = shotOpensHangiCap(p, ang, hitD); if (cap) { x1 = cap.x; y1 = cap.y; } }
-  (G.confuseShots = G.confuseShots || []).push({ x0: mx, y0: my, x1, y1, ang, t: 0, T: Math.max(.04, hitD / S.speed), target, b });
+  (G.confuseShots = G.confuseShots || []).push({ x0: mx, y0: my, x1, y1, ang, t: 0, T: gunShotTime(Math.max(.04, hitD / S.speed)), target, b });
   G.effects.push({ muzzle: true, x: mx, y: my, ang, life: .05, life0: .05 });
   sfx('shotConfuse');
 }

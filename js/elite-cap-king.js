@@ -181,8 +181,9 @@ function capKingSpawnBig(cap) {
   const withCore = cap === G.capKing.coreCap;
   e.capKing = true; e.eliteName = withCore ? CAP_KING.name : B.name;   // 跟核心躲在一起的那隻就是「順順宮主」本人（血條、倒下提示、擊殺統計都用這個名字）
   e.capKingLord = withCore;
-  if (withCore && B.lordArtDir) {   // 只有順順宮主本人換成紫色的專用圖（另外複製一份，不要改到普通夯吉寶共用的設定）；大夯吉寶維持黃色
-    const swap = f => typeof f === 'string' && /\.png$/i.test(f) ? B.lordArtDir + f.split('/').pop() : f;
+  const lordDir = bossArtDir(B.lordArtDir);
+  if (withCore && lordDir) {   // 只有順順宮主本人換成紫色的專用圖（另外複製一份，不要改到普通夯吉寶共用的設定）；大夯吉寶維持黃色（只有困難難度換，js/monster-data.js 的 bossArtDir；其他難度用原本的圖）
+    const swap = f => typeof f === 'string' && /\.png$/i.test(f) ? lordDir + f.split('/').pop() : f;
     e.sprite = swap(e.sprite);
     if (e.frames) e.frames = Object.fromEntries(Object.entries(e.frames).map(([k, f]) => [k, Array.isArray(f) ? f.map(swap) : swap(f)]));
   }

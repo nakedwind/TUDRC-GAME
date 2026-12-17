@@ -22,6 +22,7 @@ const FINAL_FIGHT = applyBossSettings('FINAL_FIGHT', {
   crystals: 60,      // 打倒掉幾顆異質碎片
   crackAt: 0.8,      // 血量剩幾成時地板裂開（0.8＝打掉 1/5）
   platform: [30, 25],   // 裂開後蛇王移到哪一格（影子的位置：[欄, 列]，可以有 .5）
+  wander: { r: 5, speed: 26, rest: [.5, 2] },   // 蛇王平時在原地附近隨機慢慢飄：離原本位置最遠幾格（0＝不動）、飄多快（像素／秒，40＝一格）、每飄到一個地方停幾秒（最短～最長）；裂開後只在高台這一側飄，不會自己越過懸崖
   hitBox: { w: 190, h: 250, up: 40 },   // 被打到的範圍：寬、高（像素，再乘外觀大小）；up＝身體中心比圖片中心高多少
   range: 20,   // 攻擊範圍（格）：離蛇王（影子的位置）超過這麼遠的人不會被當成目標（蛇王自己的招、幻影 BOSS、叫菁英都照這個）
   attackEvery: [9, 14],   // 蛇王自己（紫晶彈幕、毒液池、時間泥沼、落石）每隔幾秒出一招（最短～最長）；主要的攻擊是叫幻影 BOSS（phantom）
@@ -40,7 +41,7 @@ const FINAL_FIGHT = applyBossSettings('FINAL_FIGHT', {
   death: 3,          // 打倒後碎裂表演幾秒
   // 裂開後上高台的方法：大廳下方淹水 → 坐泳圈划到懸崖邊上岸（傳送藤蔓 2026-12-07 拔掉了）
   ascent: { first: 5, every: [28, 38] },   // 裂開後幾秒第一次淹水、之後每隔幾秒（最短～最長）再淹一次（還在淹水中就跳過這次）
-  flood: { hold: 16 },   // 淹水後維持幾秒才退（漲水、退水的秒數和提示照池核的 POOL_TIDE）
+  flood: { hold: 16, bossDown: 2.5 },   // 淹水後維持幾秒才退（漲水、退水要幾秒看下面的 riseSecs、drainSecs）、水漲起來時蛇王跟著往下移幾格（水退了再回到高台；0＝不移動）
   water: { alpha: .5, ripple: .25, cover: .5, riseSecs: 6, drainSecs: 4.5, drop: 27, line: 40, lineAlpha: .7, shine: .6 },   // 淹水的畫面：程式畫的水的濃度（0～1；地圖有「淹水區」圖層時不畫，改用那張圖）、波光亮度、「淹水區」圖一格裡有幾成有顏色才算那格會淹水（0～1）、漲水要幾秒、退水要幾秒、水位最低時比地圖編輯器擺的位置低幾像素（地圖上擺的位置＝最滿；漲水從低處一邊淡入一邊往上升，退水一邊往下降一邊淡出）、水滿時牆和柱子下方染藍幾像素、染藍的濃度（1＝最藍，.7＝減弱三成）、水線上那條淡藍色反光線的濃度（0＝不畫）
   phantom: { first: 10, every: [11, 18], lowAt: .5, few: [1, 2], many: [2, 4], alpha: .62, fade: .6, near: 10, stay: 15, rest: [1.5, 2.8], max: 2, byBoss: [2.5, 4], walkEvery: 40, walkShake: 4, waterSee: .4 },   // 幻影 BOSS：開打後幾秒第一次、之後每隔幾秒（最短～最長）、血量剩幾成以下算「血少」、血多時一次幾隻（最少～最多）、血少時一次幾隻、幻影的不透明度、出現和消失各幾秒、幻影只會出現在蛇王幾格內（目標比較遠時，出現在範圍內最靠近目標的地方）、每隻幻影復活幾秒（這段時間一直輪流出招，時間快到時會閃爍，到了就碎掉消失）、放完一招後至少隔幾秒（最短～最長；走路的時間也算在內）再出下一招、場上最多同時幾隻幻影、金蕉大王和絲瓜女王站在蛇王左右幾格的地方（最近～最遠；牠們的招範圍很大，不用走到目標旁邊）。幻影的大小、走路速度、走路圖、腳步聲和震動都照原本那隻 BOSS；walkEvery／walkShake＝原本那隻 BOSS 走路不會震的（葫蘆猴王、絲瓜女王）幻影走路時每走幾像素踩一步、每一步畫面震多大（貼身時；鳥頭大隊長、順順宮主、金蕉大王、虱目魚王照原本那隻 BOSS 的走路震動）；waterSee＝水中幻影泡在水裡時，水面下的身體看得多清楚（0～1）
   pBird: { aim: 1.3, speed: 260, dist: 6, lane: 46, damage: 20, knock: 2.5 },   // 幻影鳥頭大隊長：衝撞前預告幾秒、衝撞速度（像素／秒）、從目標幾格外衝過來、衝撞路線寬（像素）、傷害（再乘難度）、撞飛幾格
@@ -219,6 +220,7 @@ function updateFinalFight(dt) {
   if (F.sigils) { for (const s of F.sigils) s.t += dt; F.sigils = F.sigils.filter(s => s.t < s.life); }   // 召喚魔法陣
   if (F.cracked && F.phase === 'fight') ffAscentStep(dt);
   ffCliffStep();
+  ffBossMoveStep(dt);   // 蛇王平時慢慢飄、跟著水位往下移，退水時回高台
   F.rubble = F.rubble.filter(r => (r.life -= dt) > 0);
 }
 
@@ -758,6 +760,7 @@ function ffFinishCrack() {
   const F = G.finalFight;
   if (!F.sinkActors) ffSinkGrab(ffCrackLayers());   // 沒演出（或被提早收掉）：下半塊上的人也要往下挪一格
   ffSinkActorsStep(0, 1e9, true);
+  F.wander = null;   // 到高台後從新的位置重新開始飄
   F.cracked = true; F.crackK = 1; F.sinkK = 1; F.phase = 'fight'; F.atkT = 2; F.jx = 0; F.jy = 0;
   if (F.to) { F.pos = { ...F.to }; if (F.boss) { F.boss.x = F.pos.x; F.boss.y = F.pos.y; } }
   // 地圖編輯器「🪨 裂開後擋路」畫的格子變成牆
@@ -966,6 +969,38 @@ function ffCliffStep() {
   }
   if (typeof computeFlow === 'function') computeFlow();
   for (const a of [...(G.towers || []), ...(G.npcs || [])]) { a.navPath = null; a.navGoal = null; a.navFailed = false; }
+}
+// 蛇王的位置＝原本的位置（裂開前在大廳中間、裂開後在高台）＋ 平時慢慢飄的偏移 ＋ 淹水時往下移的距離
+// 淹水：水漲起來往下移 flood.bossDown 格，水退了再移回去（直接照水位算，所以跟漲水、退水同時開始、同時停）
+// 只有戰鬥中才移：打倒後停在倒下的地方，免得埋住牠的柱子、石頭對不上
+function ffBossMoveStep(dt) {
+  const F = G.finalFight; if (F.phase !== 'fight' || !F.boss) return;
+  const base = F.cracked ? F.to : finalBossSpotRaw(); if (!base) return;
+  const w = ffWanderStep(dt, base);
+  const k = F.cracked && ffTideOn() ? ffEase(Math.max(0, Math.min(1, poolTide().deep))) : 0;
+  F.pos = { x: base.x + w.x, y: base.y + w.y + (FINAL_FIGHT.flood.bossDown || 0) * CELL * k };
+  F.boss.x = F.pos.x; F.boss.y = F.pos.y;   // 被打的範圍、攻擊範圍都跟著走
+}
+// 平時慢慢飄：在 wander.r 格內隨機挑一個地方，慢慢加速、慢慢停下，停一下再挑下一個。回傳現在離原本位置幾像素
+function ffWanderStep(dt, base) {
+  const F = G.finalFight, C = FINAL_FIGHT.wander, R = (C.r || 0) * CELL;
+  const w = F.wander || (F.wander = { x: 0, y: 0, from: null, to: null, t: 0, rest: 0 });
+  if (w.to) {
+    w.t += dt;
+    const k = Math.min(1, w.t * Math.max(1, C.speed) / Math.max(1, Math.hypot(w.to.x - w.from.x, w.to.y - w.from.y))), e = ffEase(k);
+    w.x = w.from.x + (w.to.x - w.from.x) * e; w.y = w.from.y + (w.to.y - w.from.y) * e;
+    if (k >= 1) { const [lo, hi] = C.rest; w.to = null; w.rest = lo + Math.random() * Math.max(0, hi - lo); }
+    return w;
+  }
+  if ((w.rest -= dt) > 0 || R <= 0) return w;
+  for (let i = 0; i < 12; i++) {   // 挑到牆裡、地圖外就重挑；都不行就下一幀再試
+    const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * R;
+    const x = Math.cos(a) * d, y = F.cracked ? -Math.abs(Math.sin(a) * d) : Math.sin(a) * d;   // 裂開後只往高台那一側（上面）飄
+    const [c, r] = cellAt(base.x + x, base.y + y);
+    if (!inGrid(c, r) || isWall(c, r)) continue;
+    w.from = { x: w.x, y: w.y }; w.to = { x, y }; w.t = 0; break;
+  }
+  return w;
 }
 // 水滿溢出來（js/pool-surge.js）碰到裂縫懸崖：「🪨 裂開後擋路」那排有時候算牆（例如水正在退、懸崖又變回牆），
 // 原本溢水碰到牆就整格不畫，石壁那一段會是乾的、水的邊緣被切成直角，看起來像破圖；
@@ -1293,10 +1328,24 @@ const FF_PHANTOM_ART = {
 };
 const FF_PEARL_IMG = 'images/monster/pearl-elder/pearl.png';
 const ffPhImgs = {};
-function ffPhImg(src) { if (!ffPhImgs[src]) { const im = new Image(); im.src = src; ffPhImgs[src] = im; } else if (!ffPhImgs[src].naturalWidth && typeof AssetGate !== 'undefined') AssetGate.need(ffPhImgs[src]); return ffPhImgs[src]; }   // 還在排隊：要畫了，插隊
+// 幻影的圖：上面寫的是各 BOSS 的紫藍專用圖；不是困難難度就換回原本那隻怪物同檔名的圖（跟 BOSS 本人一樣，js/monster-data.js 的 bossArtDir）
+const FF_BOSS_ORIGINAL_DIR = {
+  'images/monster/bird-head-elite/': 'images/monster/bird-head/', 'images/monster/pearl-elder/': 'images/monster/pearl-kid/',
+  'images/monster/loofah-queen/': 'images/monster/loofah-lady/', 'images/monster/banana-emperor/': 'images/monster/golden-banana-king/',
+  'images/monster/gourd-king/': 'images/monster/gourd-monkey/', 'images/monster/moth-queen/': 'images/monster/人面蝶/',
+  'images/monster/rat-king/': 'images/monster/burrowing-mouse/', 'images/monster/milkfish-king/': 'images/monster/milkfish-kid/',
+  'images/monster/hangi-bao-big/': 'images/monster/Hangi-Bao/', 'images/monster/fish-king/': 'images/monster/fish-head/',
+};
+const ffBossArt = src => {
+  if (typeof src !== 'string' || bossPurpleArt()) return src;
+  const dir = Object.keys(FF_BOSS_ORIGINAL_DIR).find(d => src.startsWith(d));
+  return dir ? FF_BOSS_ORIGINAL_DIR[dir] + src.slice(dir.length) : src;
+};
+function ffPhImg(src) { src = ffBossArt(src); if (!ffPhImgs[src]) { const im = new Image(); im.src = src; ffPhImgs[src] = im; } else if (!ffPhImgs[src].naturalWidth && typeof AssetGate !== 'undefined') AssetGate.need(ffPhImgs[src]); return ffPhImgs[src]; }   // 還在排隊：要畫了，插隊
 // 紫色半透明的剪影（每張圖做一次存起來）
 const ffGhostCache = new Map();
 function ffGhost(src) {
+  src = ffBossArt(src);   // 換成這個難度要用的圖（快取也照換過的路徑分開存）
   const im = ffPhImg(src); if (!im.complete || !im.naturalWidth) return null;
   if (ffGhostCache.has(src)) return ffGhostCache.get(src);
   const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
@@ -1707,7 +1756,8 @@ function ffPhSpec(kind) {
   const O = FF_PH_ORIGIN[kind]; if (!O) return null;
   const m = typeof ACTIVE_MONSTERS !== 'undefined' && ACTIVE_MONSTERS.find(x => x.id === O.id), B = O.boss();
   if (!m || !B) return null;
-  const swap = f => B.artDir && typeof f === 'string' ? B.artDir + f.split('/').pop() : f;
+  const artDir = bossArtDir(B.artDir);   // 走路圖只有困難難度換成紫藍專用圖
+  const swap = f => artDir && typeof f === 'string' ? artDir + f.split('/').pop() : f;
   const walk = O.noWalk ? null : ((m.frames && m.frames.walkFront) || []).map(swap);
   const walkBack = O.noWalk || !(m.frames && m.frames.walkBack) ? null : m.frames.walkBack.map(swap);   // 背面走路圖（鳥頭大隊長往上走時用）
   if (walk) walk.forEach(ffPhImg);   // 先載好

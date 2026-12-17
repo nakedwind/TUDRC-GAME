@@ -148,7 +148,7 @@ function specialTalkLines(actor) {
   let seen = {}; try { seen = JSON.parse(localStorage.getItem(TALK_SEEN_KEY) || '{}') || {}; } catch (_) {}
   const id = dialogueKey(actor);
   if (first.length && !seen[id]) { seen[id] = 1; try { localStorage.setItem(TALK_SEEN_KEY, JSON.stringify(seen)); } catch (_) {} return first.slice(); }
-  const pool = Math.random() < TALK_CHAT_CHANCE ? chat : talk;   // 四次有一次說「偶爾閒聊」；抽到的那一格沒填就不說話（不借用另一格）
+  const pool = roomLines(id, 'talk') || (Math.random() < TALK_CHAT_CHANCE ? chat : talk);   // 在溫特辦公室、寢室的雷德：只說那個房間專屬的（js/dialogue-data.js 的 ROOM_LINE_KEYS）；其他時候四次有一次說「偶爾閒聊」；抽到的那一格沒填就不說話（不借用另一格）
   return pool.length ? [pool[Math.floor(Math.random() * pool.length)]] : null;
 }
 // 找他說話用哪一格（各用各的，沒填就不說話，不借用別格）：

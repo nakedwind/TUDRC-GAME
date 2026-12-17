@@ -2,12 +2,12 @@
    ・2F應變中心（FIRST_HINT_STYLE.alwaysMaps）的提示一直都在；餐廳的「拿餐盤吃飯」（alwaysIds）也一直在
    ・其他地方（例如寢室的衣櫃）：用過一次就不再飄。用過是「哪張地圖＋哪一項」分開記，
      所以在 A 地圖用過衣櫃，B 地圖的衣櫃還是會飄
-   ・目前有：諾亞（開發工坊）、置物櫃、衣櫃、防具箱（裝備箱）、電腦、射擊練習桌、販賣機、飲料店、商店、餐廳的餐盤架、醫院病床
+   ・目前有：諾亞（開發工坊）、置物櫃、衣櫃、裝備箱、電腦、射擊練習桌、販賣機、飲料店、商店、餐廳的餐盤架、醫院病床
    ・後室（戰鬥地圖）裡的商店、販賣機不飄：只在基地畫，紫色的後室販賣機也排除
    ・只在基地（安全區 MAP_SAFE）畫；溫特走到旁邊、已經出現「按空白鍵」的互動提示時先藏起來，免得兩個框疊在一起
    ・persistent 改成 true＝全部地方都常駐；記錄「用過」的地方（firstHintDone）：
        開發工坊＝js/equipment.js 的 openWorkshop、置物櫃＝js/storage-cabinet.js 的 openCabinet、
-       衣櫃＝js/costumes.js 的 openWardrobe（溫特自己的衣櫃）、防具箱＝js/backpack.js 的 openArmorPanel、
+       衣櫃＝js/costumes.js 的 openWardrobe（溫特自己的衣櫃）、裝備箱＝js/backpack.js 的 openArmorPanel、
        電腦＝js/bestiary.js 的 useBestiaryNearPlayer、射擊練習＝js/target-practice.js 的 useTargetTableNearPlayer、
        販賣機／飲料店／商店＝js/shop.js 的 openVendingMachine／openDrinkShop／openSupplyShop（三個各自分開記）、
        餐廳＝js/meal.js 從餐盤架拿餐盤、病床＝溫特在醫院躺上病床（這個檔的 drawFirstHints 自己檢查）
@@ -17,9 +17,9 @@
    ・溫特走到旁邊換成「按空白鍵」的互動提示時，互動提示也畫在同一個位置（firstHintPromptAt，js/render.js 的 drawInteractPrompt 呼叫）
    ・物件的提示對準「圖片上真的有畫東西的地方」：素材圖四周常有透明空白（例如櫃子只畫在圖的左下角），
      照整張圖的框放會偏一邊、飄太高，所以第一次用到時讀一次圖片的透明度，找出看得到的範圍（hintArtFrac）
-   ・戰鬥地圖的營地（帳篷、物資箱、彈藥箱、防具箱）：只在 FIRST_HINT_STYLE.campMaps 列出的地圖飄（現在有 01. Y25區入口-新手教學、02. Y25區-地下街），
+   ・戰鬥地圖的營地（帳篷、物資箱、彈藥箱、裝備箱）：只在 FIRST_HINT_STYLE.campMaps 列出的地圖飄（現在有 01. Y25區入口-新手教學、02. Y25區-地下街），
      打開過一次就不再飄（一樣每張地圖分開記、記進存檔）。要別張地圖也開：把那張地圖的 id 或名稱加進 campMaps。
-     記錄「用過」：帳篷＝js/camp-interactions.js 的 openCampPlanDialog、物資箱／彈藥箱＝js/camp-supply.js 的 openCampSupply、防具箱同上
+     記錄「用過」：帳篷＝js/camp-interactions.js 的 openCampPlanDialog、物資箱／彈藥箱＝js/camp-supply.js 的 openCampSupply、裝備箱同上
    ・要新增一個提示：在 FIRST_HINTS 加一項（label＝顯示的字、spots＝回傳要畫在哪些位置），再在「打開它」的函式裡呼叫 firstHintDone('那一項的名字')
 */
 const FIRST_HINT_KEY = 'tudrc_first_hints_v1';
@@ -30,7 +30,7 @@ const FIRST_HINT_STYLE = {
   persistent: false,    // true＝所有地方的提示都常駐；false＝只有下面兩種常駐，其他用過一次就不再飄
   alwaysMaps: ['2F應變中心'],   // 這些地圖（地圖名稱）的提示一直都在
   alwaysIds: ['meal', 'partyFridge'],   // 這些提示不管在哪都一直在（meal＝餐廳的拿餐盤、partyFridge＝慶功宴的冰箱）
-  campMaps: ['map_a46c5e1a-9802-4db5-a3b9-486b4649c206', 'map_mvtnqrs7'],   // 戰鬥地圖裡，營地的帳篷、物資箱、彈藥箱、防具箱也飄提示的地圖（地圖 id 或名稱；前面＝01. Y25區入口-新手教學、後面＝02. Y25區-地下街）
+  campMaps: ['map_a46c5e1a-9802-4db5-a3b9-486b4649c206', 'map_mvtnqrs7'],   // 戰鬥地圖裡，營地的帳篷、物資箱、彈藥箱、裝備箱也飄提示的地圖（地圖 id 或名稱；前面＝01. Y25區入口-新手教學、後面＝02. Y25區-地下街）
   campIds: ['tent', 'supply', 'refill', 'armor'],   // 上面那些地圖要飄的是哪幾項（FIRST_HINTS 的名字）
   campRow: [320, 70],   // 營地的提示左右、上下差幾像素以內算同一排：排成一樣高、一起飄（alignCampHints）
   gap: 2,               // 泡泡下面小三角形的尖端離物件（看得到的部分）頂端幾像素
@@ -59,7 +59,7 @@ const FIRST_HINTS = {
     return [{ x: n.x, y: n.y - 80 + (NPC_LABEL_DY[n.id] || 0), near: { left: n.x, right: n.x, top: n.y, bottom: n.y } }];
   } },
   cabinet: { label: '置物櫃', spots: () => boxHintSpots('cabinet') },
-  armor: { label: '防具箱', spots: () => boxHintSpots('armor') },
+  armor: { label: '裝備箱', spots: () => boxHintSpots('armor') },
   // 下面三個只在戰鬥地圖的營地（campMaps）飄，基地不飄（campOnly）
   tent: { label: '帳篷', campOnly: true, spots: () => typeof campInteractionSpots === 'function'   // 帳篷＝作戰計畫（js/camp-interactions.js）
     ? campInteractionSpots().filter(c => c.kind === 'retreat').map(c => rectHintSpot({ x: c.x, top: c.top, x0: c.left, x1: c.right, y0: c.top, y1: c.bottom })) : [] },
@@ -171,7 +171,7 @@ function firstHintPromptAt(cx, topY) {
 // 目前這張是不是要飄營地提示的戰鬥地圖（FIRST_HINT_STYLE.campMaps）
 const firstHintCampMap = () => typeof MAP !== 'undefined' && MAP && !MAP_SAFE
   && (FIRST_HINT_STYLE.campMaps.includes(MAP.id) || FIRST_HINT_STYLE.campMaps.includes(MAP.name));
-// 同一個營地的提示（帳篷、物資箱、彈藥箱、防具箱）排成一樣高：都對齊最高的那一個。離太遠的（地圖上另一個營地）分開算
+// 同一個營地的提示（帳篷、物資箱、彈藥箱、裝備箱）排成一樣高：都對齊最高的那一個。離太遠的（地圖上另一個營地）分開算
 function alignCampHints(list) {
   const left = list.slice();
   while (left.length) {

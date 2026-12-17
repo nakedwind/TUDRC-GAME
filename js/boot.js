@@ -33,5 +33,8 @@ requestAnimationFrame(loop);
 setInterval(syncSortieMoney, 5000);
 addEventListener('pagehide', syncSortieMoney);
 
+// 難度跟上次玩的不一樣：畫面上提醒，並記一筆（js/difficulty.js）
+difficultyWatchBoot();
+
 // 新手區開場的黑幕（js/tutorial.js）：要在上面換到上次玩到的地圖之後才判斷得出「是不是在新手區」，所以放在開機之後
 if (typeof tutOpeningCover === 'function') tutOpeningCover();

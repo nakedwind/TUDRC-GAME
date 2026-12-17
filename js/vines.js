@@ -253,12 +253,9 @@ function vineHangShotTarget(aim) {
 function shootHangVine(p, cap, aim, aimAng) {
   const a = cap.actor, hx = a.x + (cap.sx || 0), hy = cap.ground ? a.y - cap.h + 16 : a.y - cap.h - VINE_BODY.feet - 12;   // 子彈打在腳上面那一段藤蔓（從地面撐起來的：打腳下那一段）
   const m = gunMuzzleAt(p, aimAng), mx = m.x, my = m.y;
-  G.effects.push({ muzzle: true, x: mx, y: my, ang: aimAng, life: .07, life0: .07 });
-  addLightFlash('muzzle', mx, my);
-  spawnShellCasing(mx, my, aimAng);
+  gunShotFx(p, mx, my, aimAng);   // 火光、彈殼、開槍聲、後座力（照拿著的槍；js/player-attack.js）
   G.effects.push({ bullet: true, x1: mx, y1: my, x2: hx, y2: hy, life: .07, life0: .07, color: '#ffe79a' });
   G.effects.push({ ring: true, x: hx, y: hy, r: 2, r2: 9, life: .14, life0: .14, color: '#a6ae52' });
-  sfx('shotPistol');
   for (let i = 0; i < 4; i++) G.effects.push({ particle: true, kind: 'spark', x: hx, y: hy, vx: (Math.random() - .5) * 90, vy: -(10 + Math.random() * 40), r: 1.5 + Math.random(), life: .35, life0: .35, color: i % 2 ? '#7a8432' : '#a6ae52' });
   if (typeof sfxAt === 'function') sfxAt('knock2', hx, hy, .3, 'vine-hit');
   cap.hits = (cap.hits || 0) + 1; cap.kick = aim.x < a.x ? 1 : -1;   // 被打中：晃一下

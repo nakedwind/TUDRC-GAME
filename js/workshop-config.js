@@ -61,7 +61,7 @@ const WORKSHOP_TUTORIAL_LINES = [
   ['freeDev',  '請玩家按免費按鈕', '第一件我送你！按下面的按鈕，免費做一件'],
   ['freeBtn',  '按鈕上取代價錢的字', '免費'],
   ['made',     '做好了', '做好了，放進你的背包了。<br>開發過的裝備就算學會了，之後隨時可以按「<b>製作一件</b>」再做。'],
-  ['squad',    '隊友也能穿', '這件背心<b>全隊都能穿</b>！<br>隊員身上有頭部、上身、隨身物品 3 格，到基地的<b>防具箱</b>點隊員的頭像，就能幫他換上。'],
+  ['squad',    '隊友也能穿', '這件背心<b>全隊都能穿</b>！<br>隊員身上有頭部、上身、隨身物品 3 格，到基地的<b>裝備箱</b>點隊員的頭像，就能幫他換上。'],
   ['clickUp',  '請玩家點「升級裝備」', '接著點「<b>{up}</b>」'],
   ['upgrade',  '升級說明', '手上的每一件裝備都列在這裡，<b>每一件各升各的等級</b>。<br>升得越高，格子的顏色越亮：綠、藍、紫，Lv5 是金色。'],
   ['scrap',    '分解說明', '用不到的裝備，在右邊點一下就能<b>分解</b>，會退回一半的碎片和經費。'],
@@ -70,10 +70,10 @@ const WORKSHOP_TUTORIAL_LINES = [
   ['clickBuild','請玩家點「開發建築物」', '最後點「<b>{build}</b>」'],
   ['build',    '建築說明', '新手區以外的建築都要在這裡<b>開發</b>，開發好會放進建築快捷欄。<br>建築最高可以升到 <b>Lv5</b>，血量和威力都會變強。'],
   ['end',      '結尾', '介紹完了！以後想做什麼再來找我。<br><small>按 × 或 Esc 關掉工坊，會回到跟我的對話</small>'],
-  ['armorWho', '防具箱：請玩家點隊員頭像', '要幫隊友換裝備：先點左邊<b>隊員的頭像</b>'],
-  ['armorItem','防具箱：請玩家點裝備', '點一下背包裡的裝備'],
-  ['armorWear','防具箱：請玩家按穿上', '按「<b>穿上</b>」'],
-  ['armorDone','防具箱：穿好了', '穿好了！之後在防具箱點頭像，就能幫每位隊員換裝備。'],
+  ['armorWho', '裝備箱：請玩家點隊員頭像', '要幫隊友換裝備：先點左邊<b>隊員的頭像</b>'],
+  ['armorItem','裝備箱：請玩家點裝備', '點一下背包裡的裝備'],
+  ['armorWear','裝備箱：請玩家按穿上', '按「<b>穿上</b>」'],
+  ['armorDone','裝備箱：穿好了', '穿好了！之後在裝備箱點頭像，就能幫每位隊員換裝備。'],
 ];
 const WORKSHOP_TUTORIAL_GIFT = 'vest';   // 教學送的裝備（data/equipment.js 的 id；標準防護背心）
 // 讀一句台詞：設定檔（或編輯器正在改的 cfg）有寫就用它，沒寫用預設
@@ -141,12 +141,14 @@ function workshopColorize(text, st) {   // st：外觀設定（編輯器傳編�
 const workshopExtraLook = key => (typeof WORKSHOP_CONFIG !== 'undefined' && WORKSHOP_CONFIG.items && WORKSHOP_CONFIG.items[key]) || {};
 // ---- 開發工坊裡的圖片大小（iconScale，%）：圖示框不變，只放大縮小裡面的圖（css/style.css 的 --ws-img-scale）----
 // 圖片位移（iconX／iconY，px）：正數＝往右／往下（--ws-img-x／--ws-img-y）
-const workshopIconVars = (scale, x, y) => [scale && scale !== 100 ? '--ws-img-scale:' + scale / 100 : '', x ? '--ws-img-x:' + x + 'px' : '', y ? '--ws-img-y:' + y + 'px' : ''].filter(Boolean).join(';');
-const workshopIconStyle = d => { const v = d ? workshopIconVars(d.iconScale, d.iconX, d.iconY) : ''; return v ? ' style="' + v + '"' : ''; };
+// 圖片斜度（iconRot，度）：正數＝順時針，負數＝逆時針（--ws-img-rot）
+const workshopIconVars = (scale, x, y, rot) => [rot ? '--ws-img-rot:' + rot + 'deg' : '', scale && scale !== 100 ? '--ws-img-scale:' + scale / 100 : '', x ? '--ws-img-x:' + x + 'px' : '', y ? '--ws-img-y:' + y + 'px' : ''].filter(Boolean).join(';');
+const workshopIconStyle = d => { const v = d ? workshopIconVars(d.iconScale, d.iconX, d.iconY, d.iconRot) : ''; return v ? ' style="' + v + '"' : ''; };
 // 下方說明欄裡的圖片位移（infoImgX／infoImgY，px，每件分開）：正數＝往右／往下（--ws-info-img-x／--ws-info-img-y）
 // 圖片大小（infoImgSize，px＝圖的寬，高度照比例；沒寫＝原本的 88，武器 100）：用縮放畫，圖片框、文字位置都不會動（--ws-info-img-size）
-const workshopInfoImgVars = (x, y, size) => [x ? '--ws-info-img-x:' + x + 'px' : '', y ? '--ws-info-img-y:' + y + 'px' : '', size > 0 ? '--ws-info-img-size:' + Math.round(size) : ''].filter(Boolean).join(';');
-const workshopInfoImgStyle = d => { const v = d ? workshopInfoImgVars(d.infoImgX, d.infoImgY, d.infoImgSize) : ''; return v ? ' style="' + v + '"' : ''; };
+// 圖片斜度：跟格子裡用同一個 iconRot（--ws-info-img-rot），背包、裝備箱也是（js/backpack-layout.js）
+const workshopInfoImgVars = (x, y, size, rot) => [rot ? '--ws-info-img-rot:' + rot + 'deg' : '', x ? '--ws-info-img-x:' + x + 'px' : '', y ? '--ws-info-img-y:' + y + 'px' : '', size > 0 ? '--ws-info-img-size:' + Math.round(size) : ''].filter(Boolean).join(';');
+const workshopInfoImgStyle = d => { const v = d ? workshopInfoImgVars(d.infoImgX, d.infoImgY, d.infoImgSize, d.iconRot) : ''; return v ? ' style="' + v + '"' : ''; };
 
 // ---- 開發／升級除了異質碎片，也要花經費（錢包的錢，G.money）----
 // 預設＝那一次要花的異質碎片 × WORKSHOP_MONEY_RATE，再取到 10 的倍數（例如 60 個碎片 → $120）；想整體調貴／調便宜改這個數字。
@@ -292,6 +294,8 @@ const WORKSHOP_TEXT_FIELDS = ['name', 'image', 'desc', 'ownedDesc', 'where'];   
 const WORKSHOP_VALUE_INFO = {
   dmg: { label: '傷害', unit: '' }, mag: { label: '彈匣', unit: '發' }, reload: { label: '裝填', unit: '秒' }, reserve: { label: '持有上限', unit: '發' },
   shine: { label: '照明', unit: '秒' },   // 照明彈槍：照明彈亮幾秒
+  shotRange: { label: '射程', unit: '格' }, pierce: { label: '穿透', unit: '隻' }, weak: { label: '弱點傷害', unit: '倍' }, gap: { label: '每發間隔', unit: '秒' },   // 狙擊槍
+  double: { label: '連發機率', unit: '%' },   // 手槍 Lv3 起
   burn: { label: '燃燒', unit: '秒' }, r: { label: '火海半徑', unit: '格' }, ignite: { label: '怪物著火', unit: '秒' },
   sleep: { label: '睡眠', unit: '秒' }, mist: { label: '麻醉霧半徑', unit: '格' },
   light: { label: '照明距離', unit: '格', scale: 1 / 40 }, spread: { label: '光束角度（一半）', unit: '°' }, battery: { label: '一顆電池撐', unit: '秒' },
@@ -332,6 +336,7 @@ function workshopCustomDef(a) {   // 設定檔裡一件新增的裝備 → 遊�
     iconScale: typeof a.iconScale === 'number' && a.iconScale > 0 ? a.iconScale : 100,
     iconX: Number.isFinite(a.iconX) ? a.iconX : 0, iconY: Number.isFinite(a.iconY) ? a.iconY : 0,
     infoImgX: Number.isFinite(a.infoImgX) ? a.infoImgX : 0, infoImgY: Number.isFinite(a.infoImgY) ? a.infoImgY : 0,   // 下方說明欄裡的圖片位移
+    iconRot: Number.isFinite(a.iconRot) ? a.iconRot : 0,   // 圖片斜度（度）：工坊、背包、裝備箱共用
     infoImgSize: Number.isFinite(a.infoImgSize) && a.infoImgSize > 0 ? a.infoImgSize : 0,   // 下方說明欄裡的圖片大小（px，0＝原本的）
     cost: WORKSHOP_LV_INDEX.map(i => cost[i] ?? [50, 100, 160, 240, 340][i] ?? 340),   // [開發, 升到 Lv2, …, 升到最高級]
     stat: lv => lv.text, levels: WORKSHOP_LV_INDEX.map(i => ({ text: String(texts[i] ?? '') })),
@@ -422,15 +427,19 @@ const WORKSHOP_REMOVED = {};   // 被刪掉的原本裝備／武器（key → �
     WORKSHOP_BASE[key].def = def;
     WORKSHOP_BASE[key].cost = Array.isArray(def.cost) ? def.cost.slice() : [];   // 原本的費用（編輯器比對、恢復用）
     WORKSHOP_BASE[key].who = def.who || 'winter';   // 原本誰能穿（新版裝備，編輯器比對、恢復用）
-    for (const k of ['squadRange', 'squadBright', 'squadBattery']) if (typeof def[k] === 'number') WORKSHOP_BASE[key][k] = def[k];   // 照明頭盔原本的隊員倍率（編輯器比對、恢復用）
+    for (const k of ['squadRange', 'squadBright', 'squadBattery']) if (typeof def[k] === 'number') WORKSHOP_BASE[key][k] = def[k];
+    if (def.feel) WORKSHOP_BASE[key].feel = { ...def.feel };   // 槍的射擊手感（編輯器比對、恢復用）
+    if (Array.isArray(def.bullets)) WORKSHOP_BASE[key].bullets = def.bullets.slice();   // 槍能用哪些子彈（狙擊槍；編輯器比對、恢復用）   // 照明頭盔原本的隊員倍率（編輯器比對、恢復用）
     const o = items[key]; if (!o) continue;
     if (typeof o.iconScale === 'number' && o.iconScale > 0) def.iconScale = o.iconScale;   // 開發工坊裡圖片的大小（%）
-    for (const k of ['iconX', 'iconY', 'infoImgX', 'infoImgY']) if (Number.isFinite(o[k])) def[k] = o[k];   // 圖片位移（px）：開發工坊格子裡、下方說明欄裡
+    for (const k of ['iconX', 'iconY', 'infoImgX', 'infoImgY', 'iconRot']) if (Number.isFinite(o[k])) def[k] = o[k];   // 圖片位移（px）：開發工坊格子裡、下方說明欄裡
     if (Number.isFinite(o.infoImgSize) && o.infoImgSize > 0) def.infoImgSize = o.infoImgSize;   // 下方說明欄裡的圖片大小（px）
     // 舊的設定檔只有「還沒拿到時」的說明（desc）：現在說明只有一段，就當成這件的說明（ownedDesc）
     if (typeof o.desc === 'string' && o.desc !== '' && !(typeof o.ownedDesc === 'string' && o.ownedDesc !== '')) def.ownedDesc = o.desc;
     for (const f of WORKSHOP_TEXT_FIELDS) if (typeof o[f] === 'string' && o[f] !== '') def[f] = o[f];
     workshopGearV2Fields(def, o);   // 新版裝備：誰能穿、製作費
+    if (Array.isArray(o.bullets) && Array.isArray(def.bullets)) def.bullets = o.bullets.filter(id => typeof id === 'string');
+    if (o.feel && typeof o.feel === 'object' && def.feel) for (const [k, n] of Object.entries(o.feel)) if (typeof n === 'number' && Number.isFinite(n) && n >= 0) def.feel[k] = n;   // 槍的射擊手感（開發工坊編輯器「🎯 射擊手感」改的）   // 槍能用哪些子彈（開發工坊編輯器勾的；狙擊槍）
     // 每一級的實際數值（傷害、彈匣、裝填秒數…）：直接改進原本的等級資料，遊戲各處讀到的就是新數值，效果說明也會跟著算
     // 開發／升級要花幾個異質碎片：有寫數字的那一格換掉（null＝原本的）
     if (Array.isArray(o.cost) && Array.isArray(def.cost)) o.cost.forEach((n, i) => { if (typeof n === 'number' && Number.isFinite(n) && n >= 0 && i < def.cost.length) def.cost[i] = Math.round(n); });
@@ -483,7 +492,7 @@ const WORKSHOP_REMOVED = {};   // 被刪掉的原本裝備／武器（key → �
 const WORKSHOP_MAG_DESC = '在背包的「武器」分頁把子彈拖進彈匣格，戰鬥中滾輪就換得到。只有一般子彈不佔格子；照明彈也需要一格。';
 const WORKSHOP_AMMO_BASE = {};   // 還沒套用設定檔前的原始資料（編輯器的「恢復原本」用）
 // 子彈、彈匣的圖片：開發工坊格子裡的大小（iconScale，%）、位移（iconX／iconY），下方說明欄的位移、大小（infoImgX／infoImgY／infoImgSize）
-function workshopAmmoImg(d, o) { for (const k of ['iconScale', 'iconX', 'iconY', 'infoImgX', 'infoImgY', 'infoImgSize']) if (typeof o[k] === 'number' && Number.isFinite(o[k])) d[k] = o[k]; }
+function workshopAmmoImg(d, o) { for (const k of ['iconScale', 'iconX', 'iconY', 'infoImgX', 'infoImgY', 'infoImgSize', 'iconRot']) if (typeof o[k] === 'number' && Number.isFinite(o[k])) d[k] = o[k]; }
 (function applyWorkshopAmmo() {
   const items = (typeof WORKSHOP_CONFIG !== 'undefined' && WORKSHOP_CONFIG.items) || {};
   const str = v => typeof v === 'string' && v !== '', num = v => typeof v === 'number' && Number.isFinite(v) && v >= 0;
@@ -510,7 +519,8 @@ function workshopAmmoImg(d, o) { for (const k of ['iconScale', 'iconX', 'iconY',
   }
 })();
 // 背包裡子彈的說明（有沒有換行）要照工坊的說明重算：js/backpack-layout.js 比這個檔早載入，那時還讀不到工坊的設定
-if (typeof applyItemTexts === 'function') applyItemTexts();
+if (typeof applyItemTexts === 'function') { applyItemTexts(); applyBackpackLayout(); }   // 圖片斜度（iconRot）背包也要套
+
 // 開發工坊裡會出現的子彈、彈匣（諾亞開發得出來的子彈＋彈匣）
 const workshopAmmoKeys = () => Object.keys(WORKSHOP_AMMO_BASE).filter(k => k === 'm:magazine' || bulletBuyable(k.slice(2), BULLETS[k.slice(2)]));   // 彈匣＋諾亞賣的子彈（只能在後室找到的不列）
 

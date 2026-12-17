@@ -1246,7 +1246,7 @@ function updateNpcTalk(npc, dt) {
   const battle = !MAP_SAFE && npc.kind === 'tower' && typeof BATTLE_WANDER_LINES !== 'undefined';
   const talkCfg = battle && typeof BATTLE_WANDER_TALK !== 'undefined' ? BATTLE_WANDER_TALK : WANDER_TALK;
   const nextGap = () => talkCfg.minGap + Math.random() * (talkCfg.maxGap - talkCfg.minGap);
-  if (npc.sayWait == null) npc.sayWait = nextGap();
+  if (npc.sayWait == null) npc.sayWait = !battle && roomLines(npc.id || npc.type, 'idle') ? 2 : nextGap();   // 剛走進有專屬台詞的房間（雷德進溫特辦公室、寢室）：兩秒就先說一句
   if (npc.say) {
     if (!npc.say.hurt) npc.say.life -= dt;   // 被攻擊的台詞由 js/mate-hurt-talk.js 倒數
     if (npc.say.life <= 0) { npc.say = null; npc.sayWait = nextGap(); }
@@ -1276,7 +1276,7 @@ function updateNpcTalk(npc, dt) {
     const hospitalGuest = !battle && !away && npc.kind === 'tower' && typeof VITALS !== 'undefined' && MAP && MAP.name === VITALS.hospitalMap
       && (typeof npcLocation !== 'function' || (npcLocation(key) || {}).map !== VITALS.hospitalMap);
     if (hospitalGuest) { npc.sayWait = 4; return; }
-    const lines = battle ? chapterPick(BATTLE_WANDER_LINES[key]) : away ? dialogueLines(key, away) : ((typeof WANDER_LINES !== 'undefined' && chapterPick(WANDER_LINES[key])) || null);   // 各說各的：出勤泡泡沒填就不說（不借用閒晃台詞）
+    const lines = battle ? chapterPick(BATTLE_WANDER_LINES[key]) : away ? dialogueLines(key, away) : roomLines(key, 'idle') || ((typeof WANDER_LINES !== 'undefined' && chapterPick(WANDER_LINES[key])) || null);   // 各說各的：出勤泡泡沒填就不說（不借用閒晃台詞）
     if (lines && lines.length) npc.say = { text: lines[Math.floor(Math.random() * lines.length)], life: talkCfg.duration };
     else npc.sayWait = 4;   // 沒台詞：晚點再檢查
   }

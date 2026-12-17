@@ -123,6 +123,7 @@ const CONTROLS_DOC = {
 
   // ---- 其他 ----
   other: [
+    { id: 'photoMode', keys: ['F8'], does: '截圖模式：藏起人物和介面拍地圖（WASD／拖曳移動、滾輪遠近、Enter 存圖、F8／Esc 離開）', file: 'js/photo-mode.js', when: '只有自己電腦上開遊戲時' },
     { id: 'crispScale', keys: ['F9'], does: '開關「平滑放大」（畫面縮放的鋸齒處理，預設關）', file: 'js/crisp-scale.js' },
   ],
 };

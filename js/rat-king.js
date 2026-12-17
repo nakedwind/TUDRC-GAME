@@ -89,9 +89,12 @@ const RAT_KING = applyBossSettings('RAT_KING', {
 });
 // 老鼠王用的整組圖：身體、眨眼、暈眩、手換成 RAT_KING.artDir 的紫藍版，地洞、土堆照用花蓮版權老鼠的（js/burrowing-mouse.js 的 BURROW_MOUSE_ART）
 const RK_ART_KEYS = ['body', 'bodyHalf', 'bodyClosed', 'dizzy1', 'dizzy2', 'dizzy3', 'dizzy4', 'hand'];
-let rkArtCache = null;
-const rkArt = () => rkArtCache || (rkArtCache = Object.fromEntries(Object.entries(BURROW_MOUSE_ART).map(([k, f]) =>
-  [k, RK_ART_KEYS.includes(k) && RAT_KING.artDir ? RAT_KING.artDir + f.split('/').pop() : f])));
+// 只有困難難度換紫藍版（js/monster-data.js 的 bossArtDir）；其他難度用花蓮版權老鼠原本的圖（拳頭也換回 images/monster/burrowing-mouse/ 的原色版，見 rkFist）
+const rkArtCache = {};
+const rkArt = () => { const dir = bossArtDir(RAT_KING.artDir); return rkArtCache[dir] || (rkArtCache[dir] = Object.fromEntries(Object.entries(BURROW_MOUSE_ART).map(([k, f]) =>
+  [k, RK_ART_KEYS.includes(k) && dir ? dir + f.split('/').pop() : f]))); };
+// 拳頭圖（RAT_KING.art.fist／fistFront 寫的是紫藍版）：不是困難難度就換成花蓮版權老鼠資料夾裡同檔名的原色版
+const rkFist = f => !bossArtDir(RAT_KING.artDir) && typeof f === 'string' ? 'images/monster/burrowing-mouse/' + f.split('/').pop() : f;
 const rkRand = (a, b) => a + Math.random() * (b - a);
 const rkRandInt = ([a, b]) => Math.floor(rkRand(a, b + 1));
 const rkSpot = () => typeof MAP !== 'undefined' && MAP ? RAT_KING.maps[MAP.id] || null : null;
@@ -164,7 +167,7 @@ function seedRatKing() {
   G.ratKing = null;
   if (MAP_SAFE || (typeof practiceOn === 'function' && practiceOn()) || !rkSpot()) return;
   G.ratKing = { phase: 'sleep', t: 0, e: null, hands: [], under: [], digs: [], pops: [], waveT: 0, coreT: 0, miceT: 0, grabCd: 0, cores: 0, flash: 0 };
-  [...Object.values(rkArt()), RAT_KING.art.fist, RAT_KING.art.fistFront, RAT_KING.dig.art].forEach(f => typeof monsterImage === 'function' && monsterImage(f));   // 先載好圖
+  [...Object.values(rkArt()), rkFist(RAT_KING.art.fist), rkFist(RAT_KING.art.fistFront), RAT_KING.dig.art].forEach(f => typeof monsterImage === 'function' && monsterImage(f));   // 先載好圖
   rkWrapCoreDraw();
 }
 // 核心被打到時的震動：在畫核心的程式外面包一層（js/anomalous-core.js 的 drawCore），震動中就左右抖
@@ -1020,13 +1023,13 @@ function rkHandPose(h) {
   return pose;
 }
 function rkHandFile(h) {
-  const open = rkArt().hand, fist = RAT_KING.art.fist, up = h.windup + h.rise;
+  const open = rkArt().hand, fist = rkFist(RAT_KING.art.fist), up = h.windup + h.rise;
   if (h.kind === 'core' || h.kind === 'pop') return h.age < up + h.hold * .35 && h.kind === 'core' ? open : h.kind === 'pop' && h.age >= up + h.hold * .7 ? open : fist;   // 抓核心：張開→握住；放核心：握著→張開
   if (h.kind === 'spit') return h.age < up + .1 ? fist : open;
   return fist;
 }
 function drawRkHand(c, h) {
-  const pose = rkHandPose(h), scale = RAT_KING.hands.scale, file = rkHandFile(h), fist = file === RAT_KING.art.fist;
+  const pose = rkHandPose(h), scale = RAT_KING.hands.scale, file = rkHandFile(h), fist = file === rkFist(RAT_KING.art.fist);
   // 手裡握著的人／核心：夾在拳頭和前面的手指中間（照示意圖：人橫躺、頭從拳頭旁邊露出來）
   const who = rkHandHolding(h), core = (h.kind === 'core' || h.kind === 'pop') && h.core && !h.core.dead ? h.core : null;
   if (who || core) {
@@ -1038,7 +1041,7 @@ function drawRkHand(c, h) {
         ctx.drawImage(coreImg, -cw / 2, -ch / 2, cw, ch); ctx.restore();
       }
     };
-    if (fist) pose.over = RAT_KING.art.fistFront;
+    if (fist) pose.over = rkFist(RAT_KING.art.fistFront);
   }
   drawBurrowMasked(c, monsterImage, rkArt(), h.x, h.y, 110 * scale, 90 * scale, h.side, file, pose);
   if (h.enemy && h.enemy.hp > 0) {   // 抓人的手：小血條＋「打這裡」提示（畫在拳頭上方）

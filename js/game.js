@@ -47,6 +47,8 @@ const CHARACTER_SPRITE_FILES = {
 };
 // 持槍攻擊圖（四個方向各一張靜態圖）；只有這些角色有，避免對其他角色發出 404。
 const GUN_FILES = { gunFront: '0000_Front_withgun.png', gunBack: '0009_back_withgun.png', gunLeft: '0003_Leftside_withgun.png', gunRight: '0006_right-side_withgun.png' };
+// 拿狙擊槍時的持槍圖（只有左右兩張；正面、背面照樣用上面的手槍持槍圖）。只有溫特（winter_B）有
+const SNIPER_GUN_FILES = { winter_B: { gunLeft: '0003_Leftside_Sniper.png', gunRight: '0006_right-side_Sniper.png' } };
 const GUN_FOLDERS = new Set(['theonie_B', 'amber_B', 'eldrin_B', 'chris_B', 'winter_B', 'winter_M', 'eldrin_M']);
 // 近戰揮擊圖（四個方向各兩張：[舉手, 揮下]）；只有列在這裡的角色有，檔名各角色略有不同
 const SWING_FILES = {
@@ -95,6 +97,7 @@ function loadCharacterSprites(folder) {   // folder 例如 'winter_B'
       const img = new Image(); img.src = `images/character/${folder}/${prefix}${GUN_FILES[k]}`; set[k] = [img];
     }
   }
+  if (SNIPER_GUN_FILES[folder]) { set.sniper = {}; for (const [k, f] of Object.entries(SNIPER_GUN_FILES[folder])) { const img = new Image(); img.src = `images/character/${folder}/${prefix}${f}`; set.sniper[k] = img; } }
   if (SWING_FILES[folder]) loadSwingSprites(set, folder, SWING_FILES[folder]);   // 近戰揮擊圖
   if (OUCH_FILES[folder]) { const img = new Image(); img.src = `images/character/${folder}/${prefix}${/^\d{4}_/.test(OUCH_FILES[folder]) ? '' : '0012_'}${OUCH_FILES[folder]}`; set.ouch = img; set.ouchGroundOnly = OUCH_GROUND_ONLY.has(folder); }   // 痛的表情
   if (DROWN_FACE_FOLDERS.has(folder)) set.drown = ['0001_Front-Walking01_drown.png', '0002_Front-Walking02_drown.png'].map(f => { const img = new Image(); img.src = `images/character/${folder}/${prefix}${f}`; return img; });   // 溺水掙扎（js/pool-fall.js）
@@ -311,6 +314,8 @@ function pickCharacterFrame(set, who) {
   }
   if (who.gunT > 0) {   // 攻擊中：用面向目標的持槍圖（沒有該圖就照常）
     const gunKey = { front: 'gunFront', back: 'gunBack', left: 'gunLeft', right: 'gunRight' }[who.dir || 'front'];
+    const sn = set.sniper && who === G.player && typeof PLAYER_ATK !== 'undefined' && PLAYER_ATK.gun === 'sniper' && PLAYER_CHARACTER === 'winter' ? set.sniper[gunKey] : null;   // 溫特拿狙擊槍：左右用狙擊槍的圖
+    if (sn && sn.complete && sn.naturalWidth) return sn;
     const g = set[gunKey] && set[gunKey][0];
     if (g && g.complete && g.naturalWidth) return g;
   }
@@ -429,7 +434,7 @@ window.addEventListener('keydown', e => {
   if (typeof missionBoardOpen !== 'undefined' && missionBoardOpen) return;
   if (typeof workshopOpen !== 'undefined' && workshopOpen) return;   // 開發工坊打開時，按鍵不控制角色   // 作戰桌打開時，按鍵不控制角色（Esc／Enter 在 js/missions.js）
   if (supplyShopOpen || backpackOpen || settingsOpen) {   // 商店、背包、設定打開時：Esc 關閉，其他按鍵不控制角色
-    if (k === 'escape') { e.preventDefault(); if (supplyShopOpen) closeSupplyShop(); else if (!(armorScrapCloseConfirm())) closeBackpack(); }   // 防具箱的分解確認視窗開著：先只關它（js/backpack.js）
+    if (k === 'escape') { e.preventDefault(); if (supplyShopOpen) closeSupplyShop(); else if (!(armorScrapCloseConfirm())) closeBackpack(); }   // 裝備箱的分解確認視窗開著：先只關它（js/backpack.js）
     else if (k.startsWith('arrow') || ((k === ' ' || k === 'enter') && !(e.target instanceof HTMLButtonElement))) e.preventDefault();   // 按鈕上按 Enter／空白鍵照常可以按
     return;
   }
@@ -1042,6 +1047,7 @@ const insideWarningLine = (x, y) => warningLineAreas().some(a => x >= a.x && x <
 function frame(ts) {
   const dt = Math.max(0, Math.min(0.05, (ts - last) / 1000 || 0)); last = ts;   // 最少 0：時間不能倒退，不然特效的壽命會變長、大小算成負數，整格畫面畫到一半就中斷
   if (StoryScene.active()) { StoryScene.tick(dt); return; }
+  if (photoMode) { photoModeFrame(); return; }   // 📷 截圖模式：時間停住，只畫地圖和燈光（js/photo-mode.js）
   const frozen = hitstop > 0; if (frozen) hitstop = Math.max(0, hitstop - dt);   // 命中頓格：短暫凍結戰場
   const sdt = dt * battleTimeScale(dt);   // 哨兵暴走瞬間的慢動作（js/berserk-fx.js）
   const introOpen = (typeof itemIntroOpen !== 'undefined' && itemIntroOpen) || (typeof tutorialAskOpen !== 'undefined' && tutorialAskOpen)
@@ -1440,6 +1446,7 @@ function update(dt) {
     }
     G.acidPools = G.acidPools.filter(p => p.t > 0);
   }
+  updateBulletMarks(dt);   // 彈痕計時（js/attack-fx.js）
   if (G.scorchMarks) {   // 焦痕計時（比傷害區域留得久）
     for (const m of G.scorchMarks) m.t -= dt;
     G.scorchMarks = G.scorchMarks.filter(m => m.t > 0);
@@ -1455,7 +1462,7 @@ function update(dt) {
   }
   bossCoreDefense();   // 核心血越多，守它的 BOSS 受到的傷害越少（js/boss-core-link.js）
   if (typeof applyEnemyDifficulty === 'function') for (const e of G.enemies) if (!e.difficultyDone) applyEnemyDifficulty(e);   // BOSS 出場：血量、攻擊力換成難度的 BOSS 倍率（js/monster-data.js）
-  for (const e of G.enemies) { if (e.hp <= 0 && !e.dead) { if (e.finalPillar) continue;   /* 核心柱：打破由 js/final-pillar.js 處理 */ if ((e.ratKing || e.ratKingHand) && ratKingHoldDeath(e)) continue;   /* 花蓮老鼠王：先照核心護甲算、沒血了等列車撞飛；抓人的手被打掉只放人（js/rat-king.js） */ if (e.undying && lifeformCollapse(e)) continue;   /* 生命體：沒被火燒就只是碎掉（js/lifeform.js） */ e.dead = true; if ((practiceOn())) {} else if (typeof dropShard === 'function') dropShard(e.x, e.y, e.crystals ?? 3, actorFloor(e)); else earnCrystals(e.crystals ?? 3);   /* 打怪不加錢；掉一顆碎片要走過去撿（js/ore.js） */ if (G.battle) { const nm = monsterNameOf(e); G.battle.kills[nm] = (G.battle.kills[nm] || 0) + 1; } onEnemyDeath(e); questEvent('kill', { monster: e.type }); if (e.deathSound && typeof sfxAt === 'function') sfxAt(e.deathSound, e.x, e.y, 0.8, 'monster-death', isBossVoice(e) && (bossVoiceKey(e) || true));   /* BOSS 死掉：低沉、大聲、有回音（js/sfx.js 的 BOSS_VOICE） */ else if (e.type === 'slime' && typeof sfxAt === 'function') sfxAt('monsterDown', e.x, e.y, 0.58, 'slime-death'); else sfx('kill'); } }
+  for (const e of G.enemies) { if (e.hp <= 0 && !e.dead) { if (e.finalPillar) continue;   /* 核心柱：打破由 js/final-pillar.js 處理 */ if ((e.ratKing || e.ratKingHand) && ratKingHoldDeath(e)) continue;   /* 花蓮老鼠王：先照核心護甲算、沒血了等列車撞飛；抓人的手被打掉只放人（js/rat-king.js） */ if (e.undying && lifeformCollapse(e)) continue;   /* 生命體：沒被火燒就只是碎掉（js/lifeform.js） */ e.dead = true; if ((practiceOn())) {} else if (typeof dropShard === 'function') dropShard(e.x, e.y, e.crystals ?? 3, actorFloor(e)); else earnCrystals(e.crystals ?? 3);   /* 打怪不加錢；掉一顆碎片要走過去撿（js/ore.js） */ if (G.battle) { const nm = monsterNameOf(e); G.battle.kills[nm] = (G.battle.kills[nm] || 0) + 1; } enemyDeathKick(e); questEvent('kill', { monster: e.type }); if (e.deathSound && typeof sfxAt === 'function') sfxAt(e.deathSound, e.x, e.y, 0.8, 'monster-death', isBossVoice(e) && (bossVoiceKey(e) || true));   /* BOSS 死掉：低沉、大聲、有回音（js/sfx.js 的 BOSS_VOICE） */ else if (e.type === 'slime' && typeof sfxAt === 'function') sfxAt('monsterDown', e.x, e.y, 0.58, 'slime-death'); else sfx('kill'); } }
   eliteShieldCores();   // 這一幀打在核心上的傷害先套護盾，再判定破掉（js/elite-bird-head.js）
   capKingShieldCore();   // 大夯吉寶活著：核心少受傷（js/elite-cap-king.js）
   mothBossShieldCore();   // 人面蝶后活著：牠的核心少受傷（js/moth-boss.js）

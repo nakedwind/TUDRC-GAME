@@ -36,7 +36,7 @@ _spec.loader.exec_module(smoke)
 
 # 遊戲讀完檔之後，把它記得的進度拿出來
 READ_STATE = """() => ({
-  bag: [...supplyInventory], favor: { ...favorPoints }, favorKeys: { ...favorKeysGiven },
+  bag: [...supplyInventory], favor: { ...favorPoints }, favorMax: Object.fromEntries(Object.keys(favorPoints).map(id => [id, favorMax(id)])), favorKeys: { ...favorKeysGiven },
   missions: missionState, quests: questState, equip: equipState, costumes: costumeState,
   wallet: walletGet(), crystals: training.crystals, skills: training.skills, team: readStoredTeam('winter') || [],
   difficulty: currentDifficultyId(), renamed: OLD_ITEM_IDS,
@@ -130,7 +130,7 @@ def check_progress(data, got):
         note.append('支線已經從遊戲刪掉：' + show(gone))
     rows.append(('支線任務', bad, note, '進行中 %d、完成 %d' % (len(active), len(done))))
 
-    bad = ['%s 的好感應該是 %s，讀到 %s' % (k, v, got['favor'].get(k)) for k, v in (save.get('favor') or {}).items() if got['favor'].get(k) != v]
+    bad = ['%s 的好感應該是 %s，讀到 %s' % (k, v, got['favor'].get(k)) for k, v in (save.get('favor') or {}).items() if got['favor'].get(k) != min(v, got['favorMax'].get(k, v))]   # 超過上限的讀檔時會拉回上限，不算錯
     bad += ['%s 給過的鑰匙數應該是 %s，讀到 %s' % (k, v, got['favorKeys'].get(k)) for k, v in (save.get('favorKeys') or {}).items() if got['favorKeys'].get(k) != v]
     rows.append(('好感', bad, [], '%d 人' % len(save.get('favor') or {})))
 

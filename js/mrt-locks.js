@@ -159,6 +159,20 @@ function mrtPortalBlocked(pt) {
   return (G && G.mrtLocks || []).some(l => !l.open && l.cfg.kind === 'exit' && pt.c >= l.c0 && pt.c <= l.c1 && pt.r >= l.r0 && pt.r <= l.r1);
 }
 
+// 對面的門口是不是被封住了：要去的地圖 toId 裡，通回 fromId 的出入口全部在「還封著的入口」裡面
+//   （例如 Z62 的捷運入口沒解封，就從 R89 走過去）。過去會困在封鎖線後面出不來，所以不讓人過去（js/portals.js 的 enterPortal）
+function mrtFarSideSealed(fromId, toId) {
+  const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+  const map = mapList().find(m => m && same(m.id, toId)); if (!map) return false;
+  const doors = (map.portals || []).filter(p => p.to && same(p.to, fromId)); if (!doors.length) return false;
+  const perm = mrtUnlocked[map.id] || [];
+  const sealed = (map.stamps || []).filter(s => { const cfg = MRT_LOCKS[s.id]; return cfg && cfg.kind === 'exit' && s.lockItem !== 'none' && !perm.includes(mrtToken(s)); });
+  return doors.every(p => sealed.some(s => {
+    const t = mapTileById(s.id) || MAP_DATA_TILES.find(x => x.id === s.id); if (!t) return false;
+    return p.c >= s.c && p.c < s.c + mapTileW(t) && p.r >= s.r && p.r < s.r + mapTileH(t);
+  }));
+}
+
 // ---- 互動 ----
 function mrtLockNearPlayer() {
   const p = G && G.player; if (!p || p.sitting || p.hp <= 0) return null;
