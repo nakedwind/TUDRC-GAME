@@ -3373,12 +3373,12 @@ const CAMP_RAID_SETTINGS_DEFAULT = {
       7
     ],
     "normal": [
-      4,
-      9
+      3,
+      7
     ],
     "hard": [
-      5,
-      11
+      3,
+      7
     ]
   },
   "leaderItems": [
