@@ -213,6 +213,7 @@ function createMonster(spec, x, y, variant) {
     flying: spec.behavior === 'shooter' || spec.behavior === 'moth',   // 飄在空中（珍珠小童、人面蝶）：踩不到地雷
     hasTarget: false, wanderWait: Math.random() * .8, slimeClock: Math.random() * 1.83,
   };
+  campRaidTagKin(monster);   // 突襲中冒出來的（突襲怪生的、分裂的…）記下來，營地被打爆撤退時一起清掉（js/camp-raid.js）
   // 史萊姆變體（分裂／自爆／巨型…），設定在 js/combat-feel.js
   return spec.id === 'slime' ? applySlimeVariant(monster, variant || rollSlimeVariant()) : monster;
 }

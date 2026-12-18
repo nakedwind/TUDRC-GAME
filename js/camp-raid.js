@@ -203,13 +203,27 @@ const campRaidLeft = R => campRaidAlive() + (R.queue || []).reduce((a, b) => a +
 // Z62 只有 5 分鐘，接續後很快又來一次；記在 R.lost＝被打爆過幾次），
 // 不然接續戰場時，那群怪物就在剛修好一半的營地旁邊，一回來營地馬上又被打爆。
 // 不是突襲派來的普通怪物（自己晃去打營地的）照舊留著。
+// 12-19 nakedwind：突襲怪生出來、分裂出來的怪物（珍珠小童、分裂史萊姆、小丑魚寶寶…）沒有突襲的標記，
+// 以前會留在營地旁邊，接續後營地一樣馬上被打爆；現在突襲中新冒出來的怪物都記成 raidKin，一起清掉。
 function campRaidResetAfterCampLost() {
-  const isRaid = e => e && (e.raidSpawn || e.raidLeader);
+  const R0 = G.campRaid, no = R0 && R0.no;
+  // 突襲中冒出來的只清營地附近的（RAID_KIN_NEAR 格內）：遠處的是地圖本來就會補的怪，不是突襲生的
+  const [cx, cy] = playerSpawnPos(), kinNear = RAID_KIN_NEAR * CELL;
+  const isKin = e => no && e.raidKin === no && Math.hypot(e.x - cx, e.y - cy) <= kinNear;
+  const isRaid = e => e && (e.raidSpawn || e.raidLeader || isKin(e));
   for (const e of G.enemies || []) if (isRaid(e)) { e.dead = true; e.hp = 0; }   // 先標成死掉：還抓著人、被瞄準的，各自的程式看到 dead 就會放開
   if (G.enemies) G.enemies = G.enemies.filter(e => !isRaid(e));
   if (G.burrowLurkers) G.burrowLurkers = G.burrowLurkers.filter(e => !isRaid(e));   // 鑽在地底的鑽地鼠不在 G.enemies 裡（js/burrowing-mouse.js）
+  if (G.fishEggs) G.fishEggs = G.fishEggs.filter(egg => !isRaid(egg));   // 突襲中小丑魚下的蛋（js/clownfish.js）
   const R = G.campRaid;
   if (R) Object.assign(R, { phase: 'wait', t: 0, queue: [], sizes: [], wave: 0, alarmed: false, lost: (R.lost || 0) + 1 });   // done（擋下來過幾次）不動
+}
+
+const RAID_KIN_NEAR = 30;   // 營地被打爆時，突襲期間冒出來的怪物離營地幾格內才一起清掉（突襲怪生在 12～20 格，生出來的小怪多半在這附近）
+// 每生一隻怪物都會呼叫（js/game.js 的 createMonster；小丑魚下蛋 js/clownfish.js 也用）：突襲正在進行的話，記下牠是這次突襲期間冒出來的
+function campRaidTagKin(m) {
+  const R = G && G.campRaid;
+  if (R && R.phase === 'raid' && R.no) m.raidKin = R.no;
 }
 
 // ---- 每一幀呼叫（js/game.js 的 update）----
@@ -240,7 +254,7 @@ function updateCampRaid(dt) {
     // 開始突襲：先決定每一批幾隻（剩幾隻才算得出來）
     const [lo, hi] = cfg.batch[currentDifficultyId()] || cfg.batch.normal;
     const sizes = Array.from({ length: cfg.batches }, () => lo + Math.floor(Math.random() * (hi - lo + 1)));
-    Object.assign(R, { phase: 'raid', t: 0, wave: 0, sizes, queue: [], turn: Math.random() * Math.PI * 2 });
+    Object.assign(R, { phase: 'raid', t: 0, wave: 0, sizes, queue: [], turn: Math.random() * Math.PI * 2, no: (R.no || 0) + 1 });   // no＝第幾次突襲（突襲中冒出來的怪物記這個號碼，campRaidTagKin）
     coreBanner('異質體突襲營地！', '守住營地！', '#ff5b4a');
     sfx('campWarning');
   }
