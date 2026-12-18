@@ -2580,6 +2580,8 @@ body.photo-mode #cv { cursor: grab; }
 #tutFocus .tf-card p { margin: 0; }
 #tutFocus.tf-paused { display: none; }   /* 「獲得新東西」說明視窗開著時，教學遮罩先收起來（js/tutorial.js 的 drawTutFocus） */
 #tutFocus .tf-who { align-self: flex-start; margin: -4px 0 -6px; color: #ffd479; font-size: 12px; letter-spacing: 1px; }   /* 卡片最上面：誰說的（例如諾亞） */
+#tutFocus .tf-card:has(> .tf-who) { padding-top: 28px; padding-bottom: 28px; }   /* 有名字的卡片（開發工坊教學）：名字貼在左上角，說的話在卡片裡上下置中 */
+#tutFocus .tf-card:has(> .tf-who) .tf-who { position: absolute; left: 18px; top: 9px; margin: 0; }
 #tutFocus .tf-choices { display: flex; gap: 8px; pointer-events: auto; }   /* 卡片裡的選擇按鈕（開發工坊教學：要不要聽介紹） */
 #tutFocus .tf-choices button { padding: 6px 12px; border: 1px solid rgba(255,212,121,.6); border-radius: 8px; background: #2a2416; color: #ffe7b0; font: 700 13px "Microsoft JhengHei", sans-serif; cursor: pointer; }
 #tutFocus .tf-choices button:hover { background: #3a311c; }

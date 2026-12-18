@@ -444,6 +444,18 @@ const UI_LAYOUT = {
       "scene": "base",
       "w": 170,
       "h": 170
+    },
+    "#supplyShopList > article.shop-item.medical.gift[data-item=\"toolbox\"] > span.shop-effect": {
+      "name": "文字「🔧 附近建築 HP +…」",
+      "scene": "base",
+      "w": 149.8
+    },
+    "#supplyShopList > article.shop-item.medical.gift[data-item=\"battery\"] > div.shop-item-image > img": {
+      "name": "圖片「battery.png」",
+      "scene": "base",
+      "scale": 0.8,
+      "x": 7.8,
+      "y": 13.7
     }
   },
   "texts": {
@@ -480,6 +492,16 @@ const UI_LAYOUT = {
       },
       "快捷欄（預設 {n} 急救包、{n} 杏仁水；新拿到的補品會自動放進空格；打開背包把道具拖到下方就能換）": {
         "to": "快捷欄（打開背包把道具拖到下方就能換）",
+        "scene": "base"
+      }
+    },
+    "#supplyShopList div.shop-item-image > strong": {
+      "純喫茶": {
+        "to": "純吃茶",
+        "scene": "base"
+      },
+      "波蜜果菜汁": {
+        "to": "波米果菜汁",
         "scene": "base"
       }
     }

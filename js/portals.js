@@ -44,9 +44,28 @@ function portalPromptSpot(n) {
     if (n.x < x0 || n.x > x0 + w || n.y < top - CELL || n.y > top + h + CELL) continue;   // 出入口要在門圖範圍內（上下多算一格）
     const x = x0 + w / 2, d = Math.hypot(x - n.x, top + h / 2 - n.y);
     const spot = doorPromptSpot(s);   // 圖上真正有畫門的地方（js/doors.js）
-    if (d < bd) { bd = d; best = spot ? { x: spot.x, y: spot.top - 4 } : { x, y: top - 4 }; }
+    if (d < bd) { bd = d; best = spot ? { x: spot.x, y: spot.top - 4 } : { x: doorRunCenterX(s, x0, x0 + w, top), y: top - 4 }; }
   }
   return best || { x: n.x, y: n.y - CELL / 2 };
+}
+// 雙開門：兩張一格寬的門圖左右並排（例如 1F 餐廳、1F 醫院的「門（電子鎖）」），泡泡要放在整道門的正中間，不是其中一扇。
+// 從這張門往左右找：同一種門、上緣同高、左右剛好接上（差 2 像素內）的都算同一道門
+function doorRunCenterX(s0, l, r, top) {
+  const parts = [];
+  for (const s of (MAP && MAP.stamps) || []) {
+    if (s === s0 || s.id !== s0.id) continue;
+    const t = mapTileById(s.id); if (!t) continue;
+    const x0 = OX + s.c * CELL + (s.ox || 0), y0 = OY + s.r * CELL + (s.oy || 0);
+    if (Math.abs(y0 - top) <= 2) parts.push([x0, x0 + mapStampW(s, t) * CELL]);
+  }
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const [a, b] of parts) {
+      if (a < l && Math.abs(b - l) <= 2) { l = a; grew = true; }
+      if (b > r && Math.abs(a - r) <= 2) { r = b; grew = true; }
+    }
+  }
+  return (l + r) / 2;
 }
 function portalNearPlayer() {
   const p = G.player; if (!p || typeof mapPortals === 'undefined') return null;
