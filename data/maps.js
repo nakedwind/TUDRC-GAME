@@ -194524,13 +194524,6 @@ const BATTLE_MAPS = [
         "oy": 30
       },
       {
-        "id": "tile_mwbro91n",
-        "c": 20,
-        "r": 71,
-        "layer": "object2",
-        "oy": 20
-      },
-      {
         "id": "tile_mrt_train_car_head_purple",
         "c": 13,
         "r": 79,
@@ -196357,6 +196350,21 @@ const BATTLE_MAPS = [
         "c": 29,
         "r": 50,
         "layer": "object2"
+      },
+      {
+        "id": "tile_mvnn2p1x",
+        "c": 20,
+        "r": 71,
+        "layer": "object2",
+        "ox": 20,
+        "oy": 20
+      },
+      {
+        "id": "tile_mvnn2p1x",
+        "c": 22,
+        "r": 71,
+        "layer": "object2",
+        "oy": 20
       }
     ],
     "solid": [

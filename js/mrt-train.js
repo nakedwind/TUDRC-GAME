@@ -695,8 +695,11 @@ function mrtRideFade(on) {
 
 // ===== 捷運站互通、搭下班車的隊員 =====
 const mrtStationOf = id => (MRT_TRAIN.stations || []).find(st => st && st.map === id) || null;
-// 這站的到站音樂（stations 沒設就用音效編輯器的「捷運列車：到站音樂」）
-function mrtArriveSound() { const st = MAP && mrtStationOf(MAP.id); return (st && st.arrive) || MRT_TRAIN.sounds.arrive; }
+// 這站的到站音樂：捷運站照 stations 設的；不是捷運站的地圖（例如台北車站大廳）照 mapArrive 設的；都沒設就用音效編輯器的「捷運列車：到站音樂」
+function mrtArriveSound() {
+  const st = MAP && mrtStationOf(MAP.id);
+  return (st && st.arrive) || (MAP && (MRT_TRAIN.mapArrive || {})[MAP.id]) || MRT_TRAIN.sounds.arrive;
+}
 // 溫特搭車要開去哪：互通車站「輪流」開（不是現在這站、地圖要存在）；現在這站不在名單裡、或沒有別站 → null（開回同一站）
 //   輪流的順序＝data/mrt-train.js 的 stations 排列順序。例如在紅線站：藍 → 綠 → 橘 → 藍 → …
 //   每一站各自記「上一班開去哪」（mrtLastDest），換地圖也記得；第一班從隨機一站開始

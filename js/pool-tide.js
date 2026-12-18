@@ -78,7 +78,12 @@ function poolPumpCheck() {
   if (!poolTideActive() || typeof dynamosAllOn !== 'function' || !dynamosAllOn()) return;
   const s = poolTide(); if (s.pumped) return;
   s.pumped = true;   // 只是通電：要再打開抽水閥才會抽水（usePoolValve）
-  if (typeof systemNotice === 'function') systemNotice('抽水機啟動了，打開抽水閥就能把水抽走。');
+  // 地圖上真的有抽水閥才提示（例如 G11 綠線捷運站有深水區、但沒有抽水閥，不要叫玩家去找）
+  if (poolMapHasValve()) systemNotice('抽水機啟動了，打開抽水閥就能把水抽走。');
+}
+// 這張地圖有沒有擺抽水閥（地圖編輯器勾了「抽水閥」的電源開關，或放在名稱有「抽水閥」的圖層）
+function poolMapHasValve() {
+  return storagePropSpots().some(s => storagePropKindCached(s.id) === 'power' && poolIsValve(s.stamp || { layer: s.layer }));
 }
 // ---- 抽水閥（地圖編輯器勾了「抽水閥」的電源開關）----
 function usePoolValve() {
