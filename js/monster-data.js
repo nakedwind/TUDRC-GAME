@@ -109,6 +109,7 @@ const CAMP_RAID_FIELDS = [
   { key: 'warn', name: '集結倒數', unit: '秒', desc: '跳「異質體集結中」之後，幾秒開始突襲（營地血條下面倒數；最後 10 秒變紅、響警報）', step: 5, def: 120 },
   { key: 'batches', name: '分幾批', unit: '批', desc: '怪物分幾批生出來；最後一批裡有一隻菁英隊長', step: 1, min: 1, int: true, def: 6 },
   { key: 'gap', name: '每批間隔', unit: '秒', desc: '每一批隔幾秒（6 批 × 20 秒＝大約 2 分鐘內出完）', step: 1, def: 20 },
+  { key: 'trickle', name: '同一批每隻間隔', unit: '秒', desc: '同一批的怪物一隻一隻陸續冒出來，大約隔幾秒一隻（會稍微隨機快慢；0＝整批同時出現）', step: .1, def: .8 },
   { key: 'near', name: '最近生在', unit: '格', desc: '怪物生在離營地幾格以外（走路的步數；太近一出生就貼在營地上）', step: 1, int: true, def: 12 },
   { key: 'far', name: '最遠生在', unit: '格', desc: '最遠幾格（比「最近」小的話當成跟它一樣）', step: 1, int: true, def: 20 },
   { key: 'loot', name: '突襲怪掉落', unit: '倍', desc: '突襲怪掉的結晶碎片乘幾倍', step: .5, def: 2 },

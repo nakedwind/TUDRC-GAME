@@ -100,6 +100,8 @@ function partyApproach(rect) {     // 走到這個工作站要站哪裡
   }
   return rect.approach = best || { x: rect.x, y: rect.bottom + 10 };
 }
+// 大家走進餐廳的門口：設定的格子被牆、柱子擋住時（例如地圖改過），改用最近走得到的格子，不然大家會卡在牆裡走不出來
+const partyDoor = () => partyApproachPoint(...center(...PARTY.door));
 const partyStation = kind => (party.stations[kind] || [])[0] || null;
 const partyOrderReach = 92;   // 溫特離座位多近才能幫對方點餐、送餐（像素）
 // 這個座位溫特走得到旁邊嗎？（有些座位被桌子和牆包住，站再近也碰不到，就不安排點餐）
@@ -819,7 +821,7 @@ function partyGoToRestaurant() {
     const eldrin = all.find(a => partyActorId(a) === 'eldrin');
     if (eldrin) { eldrin.x = ex; eldrin.y = ey; eldrin.dir = 'front'; }
     partyBuildStations();
-    const [dx, dy] = center(...PARTY.door);
+    const { x: dx, y: dy } = partyDoor();
     for (const a of all) { a.sitting = null; a.seatGoal = null; a.target = null; a.navPath = null; a.meal = null; a.partyFood = null; a.partyBowl = null; a.partyChat = null; a.partyHome = { x: dx - CELL * 6, y: dy - CELL }; if (a !== eldrin) { a.x = dx; a.y = dy + CELL * 40; } }   // 其他人先在畫面外，等開始才走進來
     partyRenderHud();
     partyTalk(partyLine('eldrin', 'partyReady'), [{ label: '開始！', run: partyBegin }]);
@@ -827,7 +829,7 @@ function partyGoToRestaurant() {
 }
 function partyBegin() {
   const all = [...G.towers, ...G.npcs], byId = id => all.find(a => partyActorId(a) === id);
-  const [dx, dy] = center(...PARTY.door);
+  const { x: dx, y: dy } = partyDoor();
   const addHelper = (id, think) => { const a = byId(id); if (!a) return; party.helpers.push({ a, id, wait: 0, plan: null, think }); if (a.y > dy + CELL) { a.x = dx; a.y = dy; } };
   addHelper('eldrin', partyEldrinThink);
   addHelper('noah', partyNoahThink);   // 諾亞：坐著聊天，艾德林忙不過來時起身幫忙端

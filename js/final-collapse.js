@@ -702,6 +702,31 @@ function finalEscapeRide(tr) {
   G.coreClearWait = Math.max(G.coreClearWait || 0, (typeof CORE_CLEAR !== 'undefined' ? CORE_CLEAR.resultDelay : 2) - .8);
   return true;
 }
+// ---- 逃跑時陣亡：回到蛇王剛倒下那一刻重新逃（2026-12-18 nakedwind 定）----
+// 被柱子砸死、被落石打死、時間到被埋…只要是蛇王倒下之後（倒下表演、大廳崩塌）陣亡，
+// 結算畫面的按鈕就不是「送回醫院」，而是「重新逃跑」：整個戰場放回蛇王剛倒下的那一刻（溫特、隊員的位置和血量也一樣），
+// 重新看倒下表演、重新倒數逃跑，才接得上結局。寶寶／簡單難度的原地復活照樣先用（js/difficulty.js）。
+// 記錄只放在記憶體：重新整理網頁就沒了（那時照舊送回醫院）。用的是存檔欄位同一套整份記下／放回的做法（js/combat-progress.js）。
+let fcEscapeSnap = null;
+function finalEscapeSnapshot() { fcEscapeSnap = snapshotSceneForSlot(); }   // js/final-fight.js 的 ffStartDeath 呼叫（蛇王剛倒下、還沒開始倒下表演）
+function finalEscapeForget() { fcEscapeSnap = null; }
+// 現在陣亡的話能不能重新逃跑：在大廳、蛇王已經倒下（倒下表演或崩塌中）、而且有記下那一刻
+function finalEscapeRetryReady() {
+  const F = G && G.finalFight;
+  return !!(F && (F.phase === 'dying' || F.phase === 'collapse') && fcEscapeSnap && MAP && fcEscapeSnap.mapId === MAP.id);
+}
+// 結算畫面按「重新逃跑」（js/missions.js 的 onOverlayButton）
+function finalEscapeRetry() {
+  const snap = fcEscapeSnap;
+  resetBossCinema();   // 陣亡前如果還在演出，先收掉
+  if (typeof mrtStopArriveMusic === 'function') mrtStopArriveMusic();   // 列車的到站音樂（js/mrt-train.js）
+  document.getElementById('screenShade').classList.remove('player-dying');
+  queueSlotScene(snap);
+  if (!restoreSlotScene('回到蛇王倒下的那一刻，重新逃跑')) return false;   // 放不回去（例如地圖被編輯器改過）：照舊流程
+  hideOverlay(); setPaused(false);
+  G.over = false; G.won = false; G.running = true; G.phase = 'playing'; G.playerDeath = null;
+  return true;   // 下一幀 updateFinalFight 看到蛇王血量 0，會重新開始倒下表演（ffStartDeath）
+}
 function fcPlayerOnTrain(tr) {
   const p = G.player; if (!p || typeof mrtOnTrain !== 'function') return false;
   // 要整個走進車廂裡面才算上車：站在車門那一格就算的話，門一關那格變成牆、溫特被推回月台，門又重新打開，永遠上不了車

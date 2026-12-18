@@ -3354,6 +3354,7 @@ const CAMP_RAID_SETTINGS_DEFAULT = {
   "warn": 100,
   "batches": 13,
   "gap": 5,
+  "trickle": 0.8,
   "near": 12,
   "far": 20,
   "loot": 2,

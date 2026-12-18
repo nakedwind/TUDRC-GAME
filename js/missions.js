@@ -479,6 +479,7 @@ function missionFullControlRewards() {
 const missionCanRetreat = () => !!MAP && !MAP_SAFE && mapIndexOf(MISSION_BASE.map) >= 0;
 // 戰敗結算畫面大按鈕上的字：能撤退就一定要撤退、送回醫院（不能當場重新部署，js/game.js 的 loseOverlay）
 function missionLoseButton() {
+  if (finalEscapeRetryReady()) return '重新逃跑';   // 最終關卡：蛇王倒下後逃跑時陣亡＝回到蛇王倒下那一刻（js/final-collapse.js）
   return missionCanRetreat() ? '送回醫院休養（戰場暫停，之後接續）' : '重新部署';
 }
 // 結算畫面的大按鈕：打贏了就回基地（回傳 true＝這裡處理掉了）
@@ -494,6 +495,7 @@ function keepClearedBattle() {
 }
 function onOverlayButton() {
   if (newbieRetryPending()) { newbieRetry(); return false; }   // 新手區倒下：只能重新挑戰（可以順便換難度，js/difficulty.js），回傳 false＝接著由 begin() 重新開始
+  if (G && G.over && !G.won && finalEscapeRetryReady()) { sfx('button'); if (finalEscapeRetry()) return true; }   // 最終關卡逃跑時陣亡：不送醫院，回到蛇王倒下那一刻重新逃（js/final-collapse.js）
   if (G && G.over && G.won && !MAP_SAFE && missionOfMap(MAP && MAP.id)) { sfx('button'); keepClearedBattle(); returnToBase(); return true; }
   if (G && G.over && !G.won && missionCanRetreat()) { sfx('button'); suspendDefeatedBattle(); returnToHospital(); return true; }   // 戰敗：強制撤退，醒來時躺在 1F醫院的病床上（js/vitals.js），戰場暫停（之後從作戰桌接續或重新部署）
   if (G && G.over && !G.won && !MAP_SAFE && MAP) { redeployCombat(MAP.id); keepBattleMoney(); }   // 沒有應變中心可回（例如測試地圖）：才當場重新部署，一切重來（js/combat-progress.js）

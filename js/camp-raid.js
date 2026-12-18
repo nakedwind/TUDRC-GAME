@@ -4,7 +4,8 @@
    1. 等待：進地圖後 first 分鐘第一次突襲；之後每次「擊退」後再過 every 分鐘。
    2. 集結：畫面跳「異質體集結中」，營地血條下面倒數 warn 秒（最後 10 秒變紅、響警報）。
    3. 突襲：在營地附近（走路 near～far 格）分 batches 批生怪，每 gap 秒一批；每批幾隻照難度（batch）。
-      怪物從這張地圖的「怪物組合」（monsterMix）抽，生出來就往營地走（e.raider，js/enemy-ai.js 的 enemyWantsBase），路上碰到人照樣先打人。
+      同一批不是一口氣冒出來：大約每 trickle 秒冒一隻（快慢稍微隨機），2026-12-18 nakedwind 定。
+      怪物從這張地圖的「怪物組合」（monsterMix）抽（大 BOSS 虱目魚王除外），生出來就往營地走（e.raider，js/enemy-ai.js 的 enemyWantsBase），路上碰到人照樣先打人。
       每一批從不同方向來；最後一批裡有一隻「菁英隊長」（js/elite-mob.js）。
       營地血條下面改顯示「突襲中　剩幾隻」。
    4. 擊退：全部生完、也全部打倒，跳「突襲擊退！」，回到 1。
@@ -17,8 +18,10 @@ const RAID_BOSS_RANGE = 12;      // BOSS 離溫特幾格以內，而且「真的
 const RAID_BOSS_ENGAGE = 15;     // BOSS 最後一次掉血後幾秒內，還算「真的在打」（停手超過這麼久就算打完）
 const RAID_ALARM_AT = 10;        // 集結倒數剩幾秒時倒數框變紅、響警報
 const RAID_AWAY = 6;             // 離溫特、隊員幾格以內不生突襲怪（不要憑空出現在眼前）
-// 會往營地走的怪物種類：沒有 behavior 的一般怪物（史萊姆等）＋這幾種。其他種類有自己的行動方式，不從突襲生出來
-const RAID_BEHAVIORS = ['clownfish', 'fishhead', 'milkfish', 'milkfishSmall'];
+// 突襲不會生的怪物種類（照 behavior 認）：本身就是大 BOSS 的（虱目魚王）。
+// 2026-12-18 nakedwind 定：其他種類全部可以被突襲派出來（12-07 起鳥頭人、葫蘆猴、鑽地鼠…都會自己走去營地了）。
+// 大夯吉寶、金蕉皇帝、葫蘆猴王這些大 BOSS 是核心另外變身出來的，本來就不會從這裡抽到。
+const RAID_NO_BEHAVIORS = ['milkfishKing'];
 
 // 所有地圖共用的突襲數字（怪物編輯器「⏰ 突襲營地」，data/monsters.js 的 CAMP_RAID_SETTINGS_DEFAULT）；
 // 從怪物編輯器按預覽開的遊戲（?previewMonsters=1）讀編輯器暫存的數字
@@ -37,7 +40,7 @@ function campRaidCfg() {
     batch[id] = [lo, hi];
   }
   return {
-    first: num('first'), every: num('every'), warn: num('warn'), batches: Math.max(1, Math.floor(num('batches', 1))), gap: num('gap'),
+    first: num('first'), every: num('every'), warn: num('warn'), batches: Math.max(1, Math.floor(num('batches', 1))), gap: num('gap'), trickle: num('trickle'),
     batch, near: num('near'), far: Math.max(num('near'), num('far')), loot: num('loot'), leaderLoot: num('leaderLoot'),
     leaderItems: Array.isArray(raw.leaderItems) ? raw.leaderItems : d.leaderItems,
   };
@@ -80,9 +83,9 @@ function campRaidBossFight() {
 }
 
 // ---- 生怪 ----
-// 突襲可以生哪些怪：這張地圖的怪物組合裡，會往營地走的那幾種（一種都沒有就用史萊姆）
+// 突襲可以生哪些怪：這張地圖的怪物組合裡，不是大 BOSS 的那些（一種都沒有就用史萊姆）
 function campRaidCatalog() {
-  const list = ACTIVE_MONSTERS.filter(m => !m.behavior || RAID_BEHAVIORS.includes(m.behavior));
+  const list = ACTIVE_MONSTERS.filter(m => !RAID_NO_BEHAVIORS.includes(m.behavior));
   return list.length ? list : ACTIVE_MONSTERS;
 }
 function campRaidMix() {
@@ -113,26 +116,48 @@ function campRaidSpawnSectors(cfg) {
   }
   return sectors.map((all, i) => dark[i].length >= 3 ? dark[i] : all).filter(s => s.length);
 }
-// 生一批；last＝最後一批（裡面有一隻菁英隊長）
+// 排好一批：先決定從哪個方向、哪些格子出來，怪物之後再一隻一隻冒（campRaidTrickle）；last＝最後一批（裡面有一隻菁英隊長）
+// 回傳排了幾隻（找不到位置＝0）
 function campRaidSpawnBatch(cfg, count, last) {
   const R = G.campRaid, sectors = campRaidSpawnSectors(cfg);
-  if (!sectors.length) return 0;
-  const cells = sectors[R.wave % sectors.length].slice(), mix = { monsterMix: campRaidMix() }, catalog = campRaidCatalog();
-  let made = 0, leaderDone = !last;
-  for (let i = 0; i < count && cells.length; i++) {
-    const [cell] = cells.splice(Math.floor(Math.random() * cells.length), 1);
-    const spec = chooseMonster(mix, catalog);
-    const m = createMonster(spec, cell.x + (Math.random() - .5) * 10, cell.y + (Math.random() - .5) * 10);
-    if (hasFloors) m.floor = cell.f;
-    m.raider = true; m.raidSpawn = true;
-    if (!leaderDone && makeEliteMob(m)) { m.raidLeader = true; leaderDone = true; }
-    m.crystals = Math.round((m.crystals ?? 3) * (m.raidLeader ? cfg.leaderLoot : cfg.loot));   // 突襲怪掉比較多（死掉時 js/game.js 照 e.crystals 掉碎片）
-    G.enemies.push(m); made++;
-    // 冒出來的樣子：紫色衝擊環＋一點黑霧
-    G.effects.push({ ring: true, x: m.x, y: m.y, r: 6, r2: 34, life: .45, life0: .45, color: m.raidLeader ? '#ff5b4a' : '#ff9a3c' });
-    if (m.raidLeader) flash('菁英隊長！', m.x, m.y - (m.drawHeight || 52) / 2, '#ff5b4a', 1.6);
+  if (!sectors.length || count <= 0) return 0;
+  const cells = sectors[R.wave % sectors.length].slice();
+  const n = Math.min(count, cells.length);
+  (R.queue = R.queue || []).push({ cells, left: n, wait: 0, leaderDone: !last });   // wait＝再過幾秒冒下一隻（第一隻馬上）
+  return n;
+}
+// 冒出一隻突襲怪（從這批還沒用過的格子隨便挑一格；挑的時候避開離溫特、隊員太近的格子）
+function campRaidSpawnOne(cfg, b) {
+  const people = [G.player, ...G.towers].filter(o => o && o.hp > 0), away = RAID_AWAY * CELL;
+  const ok = b.cells.filter(c => !people.some(o => Math.hypot(c.x - o.x, c.y - o.y) < away));
+  const pool = ok.length ? ok : b.cells;   // 全部都太近了：還是照樣冒（不然這批會永遠生不完）
+  if (!pool.length) return false;
+  const cell = pool[Math.floor(Math.random() * pool.length)];
+  b.cells.splice(b.cells.indexOf(cell), 1);
+  const spec = chooseMonster({ monsterMix: campRaidMix() }, campRaidCatalog());
+  const m = createMonster(spec, cell.x + (Math.random() - .5) * 10, cell.y + (Math.random() - .5) * 10);
+  if (hasFloors) m.floor = cell.f;
+  m.raider = true; m.raidSpawn = true;
+  if (!b.leaderDone && makeEliteMob(m)) { m.raidLeader = true; b.leaderDone = true; }
+  m.crystals = Math.round((m.crystals ?? 3) * (m.raidLeader ? cfg.leaderLoot : cfg.loot));   // 突襲怪掉比較多（死掉時 js/game.js 照 e.crystals 掉碎片）
+  G.enemies.push(m);
+  // 冒出來的樣子：紫色衝擊環＋一點黑霧
+  G.effects.push({ ring: true, x: m.x, y: m.y, r: 6, r2: 34, life: .45, life0: .45, color: m.raidLeader ? '#ff5b4a' : '#ff9a3c' });
+  if (m.raidLeader) flash('菁英隊長！', m.x, m.y - (m.drawHeight || 52) / 2, '#ff5b4a', 1.6);
+  return true;
+}
+// 每一幀：排好的批次照時間一隻一隻冒出來（每隻隔 trickle 秒，快慢 ±40% 隨機，看起來比較自然）
+function campRaidTrickle(cfg, dt) {
+  const R = G.campRaid; if (!R.queue || !R.queue.length) return;
+  for (const b of R.queue) {
+    b.wait -= dt;
+    while (b.left > 0 && b.wait <= 0) {
+      if (!campRaidSpawnOne(cfg, b)) { b.left = 0; break; }
+      b.left--;
+      b.wait += cfg.trickle > 0 ? cfg.trickle * (.6 + Math.random() * .8) : 0;
+    }
   }
-  return made;
+  R.queue = R.queue.filter(b => b.left > 0);
 }
 // 菁英隊長倒下：一定掉一樣好東西（從 leaderItems 抽一樣）
 function campRaidLeaderDrop(e) {
@@ -153,7 +178,7 @@ function campRaidEnemyDown(e) {
 // 突襲怪還有幾隻活著
 const campRaidAlive = () => (G.enemies || []).filter(e => e.raidSpawn && e.hp > 0 && !e.dead).length;
 // 這次突襲還剩幾隻：活著的＋還沒生出來的
-const campRaidLeft = R => campRaidAlive() + R.sizes.slice(R.wave).reduce((a, b) => a + b, 0);
+const campRaidLeft = R => campRaidAlive() + (R.queue || []).reduce((a, b) => a + b.left, 0) + R.sizes.slice(R.wave).reduce((a, b) => a + b, 0);   // queue＝排好了還沒冒出來的
 
 // ---- 每一幀呼叫（js/game.js 的 update）----
 // G.campRaid：phase＝'wait'（等下一次）／'warn'（集結倒數）／'raid'（生怪、打怪中）
@@ -183,7 +208,7 @@ function updateCampRaid(dt) {
     // 開始突襲：先決定每一批幾隻（剩幾隻才算得出來）
     const [lo, hi] = cfg.batch[currentDifficultyId()] || cfg.batch.normal;
     const sizes = Array.from({ length: cfg.batches }, () => lo + Math.floor(Math.random() * (hi - lo + 1)));
-    Object.assign(R, { phase: 'raid', t: 0, wave: 0, sizes, turn: Math.random() * Math.PI * 2 });
+    Object.assign(R, { phase: 'raid', t: 0, wave: 0, sizes, queue: [], turn: Math.random() * Math.PI * 2 });
     coreBanner('異質體突襲營地！', '守住營地！', '#ff5b4a');
     sfx('campWarning');
   }
@@ -194,8 +219,9 @@ function updateCampRaid(dt) {
       campRaidSpawnBatch(cfg, R.sizes[R.wave], last);
       R.wave++; R.t += cfg.gap;
     }
-    if (R.wave >= R.sizes.length && !campRaidAlive()) {
-      Object.assign(R, { phase: 'wait', t: 0, done: R.done + 1 });
+    campRaidTrickle(cfg, dt);
+    if (R.wave >= R.sizes.length && !(R.queue && R.queue.length) && !campRaidAlive()) {
+      Object.assign(R, { phase: 'wait', t: 0, done: R.done + 1, queue: [] });
       coreBanner('突襲擊退！', '營地守住了，去撿掉下來的結晶碎片吧', '#59d26f');
       systemNotice('突襲擊退！營地守住了');
       sfx('itemPickup');

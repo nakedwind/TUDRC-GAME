@@ -230,7 +230,8 @@ function snapshotSceneForSlot() {
 // 讀存檔欄位時（js/new-game.js）先把現場放這裡，等 begin 進場時由 restoreSlotScene 放回去
 let pendingSlotScene = null;
 function queueSlotScene(saved) { pendingSlotScene = saved || null; }
-function restoreSlotScene() {
+// notice＝放回去之後跳的提示（最終關卡「重新逃跑」也用這個放回蛇王倒下那一刻，js/final-collapse.js）
+function restoreSlotScene(notice = '已回到存檔當下的狀態') {
   const saved = pendingSlotScene; pendingSlotScene = null;
   if (!saved || !saved.graph || !MAP || saved.mapId !== MAP.id) return false;
   if (combatSaveOutdated(saved)) { warnRestoreFailed('存檔欄位', '戰場存檔是第 ' + (saved.v || 1) + ' 版，現在是第 ' + COMBAT_SAVE_VERSION + ' 版'); systemNotice('遊戲已更新，存檔當下的現場無法還原，改從地圖起點開始'); return false; }
@@ -246,7 +247,7 @@ function restoreSlotScene() {
     reclaimAddedWalls();
     applyOutfits(); if (typeof syncSanitySP === 'function') syncSanitySP(); else sanitySP = G.guide; rememberGuideSP(); occCache = null; occCacheFor = null;
     computeFlow(); updateCamera(); updateHUD(); updateBuildToggle();
-    systemNotice('已回到存檔當下的狀態');
+    systemNotice(notice);
     return true;
   } catch (error) { warnRestoreFailed('存檔欄位', error.message, error); systemNotice('存檔當下的現場無法還原，改從地圖起點開始', true); return false; }
 }

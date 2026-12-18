@@ -1677,6 +1677,7 @@ const LOSE_TEXT = {
 // cause＝倒下原因（例：「被史萊姆攻擊」），會顯示在結算畫面上
 function loseOverlay(reason, cause) {
   let [title, text] = LOSE_TEXT[reason] || LOSE_TEXT.base;
+  if (reason === 'player' && finalEscapeRetryReady()) text = '溫特沒能逃出崩塌的大廳。<br>回到蛇王倒下的那一刻，再逃一次。';   // 最終關卡逃跑時陣亡（js/final-collapse.js）
   if (reason === 'player' && PLAYER_CHARACTER !== 'winter') { title = '💀 隊長倒下'; text = text.replace('溫特', playerName()); }   // 艾德林帶隊
   const causeLine = cause ? '<span class="lose-cause">倒下原因：<b>' + cause + '</b></span>' : '';
   showOverlay(title, causeLine + text, missionLoseButton());   // 有應變中心可回時，大按鈕＝撤退回應變中心（js/missions.js）
