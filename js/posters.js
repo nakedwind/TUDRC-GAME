@@ -45,7 +45,7 @@ const POSTER_LIVE_ART = {
   tile_restaurant_menu_board: done => typeof mealMenuArt === 'function' && mealMenuArt(done),
 };
 // 對話框左邊不放小圖的物件：餐廳菜單上面已經有大圖了；冰箱不需要圖
-const POSTER_NO_ICON = ['tile_restaurant_menu_board', 'tile_restaurant_storage_cabinet'];   // 菜單板、冰箱
+const POSTER_NO_ICON = ['tile_restaurant_menu_board', 'tile_restaurant_storage_cabinet', 'tile_restaurant_waste_sorting_station'];   // 菜單板、冰箱、餐盤回收區
 function viewPoster(spot) {
   if (!spot || !showPosterDialogue(spot.cfg, spot.tile.file, spot.id)) return false;
   if (typeof achieveRemember === 'function') achieveRemember('posters', spot.id, 'allPosters');   // 成就：看過每一張宣導海報
