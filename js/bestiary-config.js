@@ -117,8 +117,9 @@ const BESTIARY_ELITES = [
 ];
 // 本身就是一種怪物、但遊戲裡換了專用圖的 BOSS：圖鑑也用那組圖（檔名一樣、換資料夾）
 // 菁英怪在圖鑑的一格：art＝整張專用圖的路徑（例如大史萊姆）；artDir＝專用圖的資料夾（檔名跟原本那隻一樣）
+// art 只有是字串才算整張圖（花蓮老鼠王的 RAT_KING.art 是拳頭圖的清單，不是整張圖，要照 artDir／原本那隻的圖）
 // artDir 的紫藍專用圖只有困難難度用（跟遊戲裡一樣，js/monster-data.js 的 bossArtDir）；其他難度圖鑑也顯示原本的顏色
-const bestiaryEliteEntry = (m, d) => { const dir = bossArtDir(d.artDir); return { key: m.id + ':elite', name: d.name, image: d.art || (dir ? dir + m.sprite.split('/').pop() : m.sprite), hue: Number.isFinite(d.hue) ? d.hue : null }; };
+const bestiaryEliteEntry = (m, d) => { const dir = bossArtDir(d.artDir); return { key: m.id + ':elite', name: d.name, image: (typeof d.art === 'string' && d.art) || (dir ? dir + m.sprite.split('/').pop() : m.sprite), hue: Number.isFinite(d.hue) ? d.hue : null }; };
 const BESTIARY_ART_DIR = { milkfish_king: 'images/monster/milkfish-king/' };
 // ---- 打不死的特別怪物：不在怪物編輯器的怪物清單裡，但要放進圖鑑（接在最後面）----
 // 沒寫 encounter＝照一般怪物記消滅次數（打倒時那隻程式要自己呼叫 bestiaryRecordKill，例如最終 BOSS 在 js/final-fight.js 的 ffStartDeath）
