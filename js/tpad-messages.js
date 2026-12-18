@@ -76,7 +76,8 @@ function renderMessageRoom(el, live = false) {
     prevAt = m.at; prevWho = m.who;
   }
   const title = msgEsc(rineRoomName(room)) + (group ? '<small>(' + rineGroupSize(msgSel, chat) + ')</small>' : '');
-  box.innerHTML = '<header class="rine-room-top"><b>' + title + '</b></header><div class="rine-scroll">' + html + '</div>' +
+  const members = group && rineGroupMembers(msgSel);   // 滑鼠停在群組名稱上：列出成員
+  box.innerHTML = '<header class="rine-room-top"><b' + (members ? ' title="成員：' + msgEsc(['溫特', ...members.map(reachName)].join('、')) + '"' : '') + '>' + title + '</b></header><div class="rine-scroll">' + html + '</div>' +
     '<footer class="rine-input"><span>溫特現在還不能回覆</span></footer>';
   const scroll = box.querySelector('.rine-scroll');
   scroll.scrollTop = !live || atBottom ? scroll.scrollHeight : old.scrollTop;   // 一打開就在最新的訊息

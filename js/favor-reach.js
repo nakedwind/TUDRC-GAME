@@ -5,7 +5,8 @@
 //        私訊聊天室：誰傳、每個情境傳什麼（照好感度分段）；群組聊天室：一段一段的聊天
 //    ・頻率：好感度門檻、機率、一次最多幾則在 data/gifts.js 的 FAVOR_REACH.msg（💗 好感編輯器「📱 隊員主動找溫特」）
 //    ・出勤途中發生的事先記下來（reachNote）：救回倒下的他、疏導讓他恢復、溫特倒下、在基地送過他喜歡的東西、一起出勤
-//    ・回到基地（戰鬥地圖 → 基地）時決定誰要傳什麼（reachPlanMessages、reachPlanGroup）：剛發生的事優先，沒事時照好感度抽日常訊息
+//    ・回到基地（戰鬥地圖 → 基地）時決定誰要傳什麼（reachPlanMessages、reachPlanGroup）：剛發生的事優先，沒事時傳日常訊息
+//    ・私訊、群組都照 📱 RINE編輯器裡的順序傳，傳過的不再重複（reach.seen）
 //    ・回來後幾秒內陸續收到（排在 reach.pending，重新整理也不會掉）；收到時從右下角 T-Pad 按鈕彈出預覽（rinePopup）、按鈕上有未讀數字
 //    ・一則訊息可以有好幾個對話框（data/rine.js 寫成 ["第一個", "第二個"]），一起收到；對話框裡可以換行
 //  二、跑來打招呼
@@ -39,8 +40,10 @@ const rineDmOf = who => RINE_ROOMS.find(r => r.type === 'dm' && r.who === who) |
 // 聊天室的資料；data/rine.js 刪掉了、但存檔裡還有訊息的：是角色 id 就當成跟他的私訊，不然當群組
 const rineRoomInfo = id => rineRoom(id) || (CHARACTERS[id] ? { id, type: 'dm', who: id } : { id, type: 'group', name: id });
 const rineRoomName = r => r.type === 'group' ? (r.name || '群組') : reachName(r.who);
-// 群組名稱後面的人數：Y102小組＝Y102 全員（data/balance.js 的 ROSTER，球球不算）＋溫特；其他群組＝目前說過話的人數
-const rineGroupSize = (id, chat) => id === REACH_GROUP && typeof ROSTER !== 'undefined' ? ROSTER.filter(t => t !== 'ball').length + 1 : new Set(chat.map(m => m.who)).size;
+// 群組成員（data/rine.js 的 members，📱 RINE編輯器可以增減；不含溫特）；沒寫的舊資料回傳 null
+const rineGroupMembers = id => { const r = rineRoom(id); return r && Array.isArray(r.members) ? r.members : null; };
+// 群組名稱後面的人數＝成員＋溫特。沒寫成員的舊資料：Y102小組＝Y102 全員（data/balance.js 的 ROSTER，球球不算）＋溫特；其他群組＝目前說過話的人數
+const rineGroupSize = (id, chat) => { const m = rineGroupMembers(id); if (m) return m.length + 1; return id === REACH_GROUP && typeof ROSTER !== 'undefined' ? ROSTER.filter(t => t !== 'ball').length + 1 : new Set(chat.map(m => m.who)).size; };
 // 在不在名單上：kind＝'msg'（有他的私訊聊天室）或 'greet'（跑來打招呼）
 const reachMember = (id, kind = 'msg') => !!id && id !== 'winter' && (kind === 'msg' ? !!rineDmOf(id) : (reachCfg(kind).who || []).includes(id)) && canReceiveGifts(id);
 const reachName = id => (typeof CHARACTERS !== 'undefined' && CHARACTERS[id] && CHARACTERS[id].name) || (TYPES[id] && TYPES[id].name) || id;
@@ -79,41 +82,49 @@ function reachOnMap() {
   reach.events = {};   // 用掉了：下次出勤重新記
   saveReach();
 }
-// 某個情境照好感度挑訊息（data/rine.js 的 [{ favor, texts }]）：好感度到了的段落裡，
-// 大部分（FAVOR_TALK_TIERS.newChance）從「最高的那一段」抽，其他時候從以前的段落抽（跟「平常說話」的 js/favor-bonus.js favorTalkPool 一樣）
-function rineTierPool(tiers, who) {
+// 私訊某個情境的下一則（data/rine.js 的 [{ favor, texts }]，2026-12-18 起照順序、不重複）：
+// 好感度到了的段落，從好感度低的段落到高的、每段由上往下，挑第一則還沒傳過的；傳過的不會再傳（記在 reach.seen），全部傳完就回傳 null
+// 記的是訊息內容（不是第幾則）：編輯器裡換順序、插新的都不影響；改了字就算新的一則
+const rineHash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) >>> 0; return h.toString(36); };
+const rineDmKey = (room, kind, text) => room + ':' + kind + ':' + rineHash(JSON.stringify(text));
+function rineNextDm(room, kind, who) {
   const pts = favorPoints[who] || 0;
-  const ok = (tiers || []).filter(t => (t.favor || 0) <= pts && (t.texts || []).length).sort((a, b) => (b.favor || 0) - (a.favor || 0));
-  if (ok.length <= 1) return ok[0] ? ok[0].texts : [];
-  return Math.random() < (FAVOR_TALK_TIERS.newChance ?? 0.7) ? ok[0].texts : ok.slice(1).flatMap(t => t.texts);
+  const tiers = ((room.lines || {})[kind] || []).filter(t => (t.favor || 0) <= pts).sort((a, b) => (a.favor || 0) - (b.favor || 0));
+  for (const t of tiers) for (const text of t.texts || []) {
+    const key = rineDmKey(room.id, kind, text);
+    if (!reach.seen.includes(key)) return { text, key };
+  }
+  return null;
 }
-const rinePick = list => list[Math.floor(Math.random() * list.length)];
 // 決定誰要傳什麼，排進 reach.pending（照時間陸續收到）
 function reachPlanMessages() {
   const cfg = reachCfg('msg'), all = reach.events['*'] || {}, picks = [];
   for (const room of RINE_ROOMS) {
-    const id = room.who, lines = room.lines || {};
+    const id = room.who;
     if (room.type !== 'dm' || !reachMember(id) || (favorPoints[id] || 0) < (cfg.minFavor ?? 10) || isHospitalized(id)) continue;
     const ev = { ...all, ...(reach.events[id] || {}) };
     let pick = null;
-    for (const kind of REACH_EVENTS) {   // 剛發生的事：照優先順序，有寫訊息、又抽中的那件
+    for (const kind of REACH_EVENTS) {   // 剛發生的事：照優先順序，還有沒傳過的訊息、又抽中的那件
       if (!ev[kind]) continue;
-      const pool = rineTierPool(lines[kind], id);
-      if (pool.length && Math.random() < (cfg.event ?? 0.8)) { pick = { room: room.id, id, text: rinePick(pool), item: typeof ev[kind] === 'string' ? ev[kind] : '', event: true }; break; }
+      const next = rineNextDm(room, kind, id);
+      if (next && Math.random() < (cfg.event ?? 0.8)) { pick = { room: room.id, id, ...next, item: typeof ev[kind] === 'string' ? ev[kind] : '', event: true }; break; }
     }
     if (!pick) {   // 沒事：好感度越高越常傳日常訊息
-      const pool = rineTierPool(lines.daily, id);
-      if (pool.length && Math.random() < (cfg.daily ?? 0.5) * Math.min(1, (favorPoints[id] || 0) / 100)) pick = { room: room.id, id, text: rinePick(pool), item: '' };
+      const next = rineNextDm(room, 'daily', id);
+      if (next && Math.random() < (cfg.daily ?? 0.5) * Math.min(1, (favorPoints[id] || 0) / 100)) pick = { room: room.id, id, ...next, item: '' };
     }
     if (pick) picks.push(pick);
   }
   picks.sort((a, b) => (b.event ? 1 : 0) - (a.event ? 1 : 0) || Math.random() - .5);   // 有事的優先
   const [lo, hi] = Array.isArray(cfg.delay) ? cfg.delay : [4, 40];
   const times = picks.slice(0, cfg.max ?? 2).map(() => lo + Math.random() * Math.max(0, hi - lo)).sort((a, b) => a - b);
-  picks.slice(0, cfg.max ?? 2).forEach((p, i) => reach.pending.push({ room: p.room, id: p.id, text: [].concat(p.text).map(t => String(t).replaceAll('{item}', p.item || '')), due: Date.now() + times[i] * 1000, first: true }));
+  picks.slice(0, cfg.max ?? 2).forEach((p, i) => {
+    reach.seen.push(p.key);   // 傳過了：這則以後不會再傳
+    reach.pending.push({ room: p.room, id: p.id, text: [].concat(p.text).map(t => String(t).replaceAll('{item}', p.item || '')), due: Date.now() + times[i] * 1000, first: true });
+  });
 }
 // 2F應變中心的電腦連續開機太久（data/rine.js 情境 pcLong 的 minutes 分鐘；js/pc-desktop.js 每秒檢查）：
-// 私訊：有寫這段訊息的人裡面，好感度最高的傳一則；群組：每個群組有「電腦開了…分鐘」的段落就挑一段，一句一句傳（不看機率）
+// 私訊：有寫這段訊息的人裡面，好感度最高的傳一則；群組：每個群組有「電腦開了…分鐘」的段落就傳第一段，一句一句傳（不看機率）
 // 整個存檔只傳一次（reach.pcLong）。私訊、群組都沒寫就先不算傳過
 function reachPcLong() {
   if (reach.pcLong || !reachLive()) return;
@@ -122,7 +133,7 @@ function reachPcLong() {
     if (room.type !== 'group') continue;
     const pool = (room.chats || []).filter(c => c && c.when === 'pcLong' && (c.lines || []).some(l => l && l[0] && String(l[1] || '').trim()));
     if (!pool.length) continue;
-    const chat = rinePick(pool), [g0, g1] = Array.isArray(room.gap) ? room.gap : [2, 6];
+    const chat = pool[0], [g0, g1] = Array.isArray(room.gap) ? room.gap : [2, 6];   // 照編輯器順序，第一段
     let t = Date.now() + 1000, first = true;
     for (const [who, text] of chat.lines) {
       if (!who || !String(text || '').trim()) continue;
@@ -135,10 +146,10 @@ function reachPcLong() {
   for (const room of RINE_ROOMS) {
     const id = room.who;
     if (room.type !== 'dm' || !reachMember(id) || isHospitalized(id)) continue;
-    const pool = rineTierPool((room.lines || {}).pcLong, id);
-    if (pool.length && (!best || (favorPoints[id] || 0) > (favorPoints[best.id] || 0))) best = { room: room.id, id, pool };
+    const next = rineNextDm(room, 'pcLong', id);
+    if (next && (!best || (favorPoints[id] || 0) > (favorPoints[best.id] || 0))) best = { room: room.id, id, ...next };
   }
-  if (best) { reachReceive(best.room, best.id, rinePick(best.pool)); sent = true; }   // 私訊馬上收到
+  if (best) { reach.seen.push(best.key); reachReceive(best.room, best.id, best.text); sent = true; }   // 私訊馬上收到
   if (sent) { reach.pcLong = true; saveReach(); }
 }
 // 時間到的訊息送進聊天室（每秒檢查一次；劇情播放、對話中先不跳，等結束再收）
@@ -179,26 +190,24 @@ function reachRefreshBadges() {
 setInterval(reachDeliverTick, 1000);
 
 // ---- 群組聊天（data/rine.js 裡 type "group" 的聊天室，📱 RINE編輯器）----
-// 出勤回到基地時，每個群組各自有 chance 的機率挑一段：這趟溫特倒下了就優先挑「溫特倒下後」的，再來是這趟成功控制地圖就挑「成功控制地圖後」的，其他時候挑「平常」的；
-// 還沒看過的優先，全部看過了再重新輪。一句一句隔幾秒傳進群組
+// 出勤回到基地時，每個群組各自有 chance 的機率來一段：照 📱 RINE編輯器裡段落的順序，挑第一段還沒看過的；看過的不會再出現（全部播完就不再傳）。
+// 先後：這趟溫特倒下了＝「溫特倒下後」的段落 → 這趟成功控制地圖＝專門講那張地圖的「成功控制地圖後」→ 每張地圖都可以的「成功控制地圖後」→「平常」的。
+// 前面那類都看過了（或這趟沒發生），就往下一類找。一句一句隔幾秒傳進群組
 function reachPlanGroup() {
   for (const room of RINE_ROOMS) {
     if (room.type !== 'group') continue;
     const all = (room.chats || []).filter(c => c && (c.lines || []).some(l => l && l[0] && String(l[1] || '').trim()));
     if (!all.length || Math.random() >= (room.chance ?? 0.5)) continue;
     const happened = reach.events['*'] || {}, key = c => room.id + ':' + c.id;
-    let pool = happened.winterDown ? all.filter(c => c.when === 'winterDown') : [];
-    if (!pool.length && happened.cleared) {   // cleared＝js/missions.js 的 missionWinOverlay 記下來的
-      const maps = reachClearedMaps();
-      pool = all.filter(c => c.when === 'cleared' && (!c.map || maps.includes(c.map)));   // 沒指定地圖的＋指定這趟控制的地圖的
-      const own = pool.filter(c => c.map && !reach.seen.includes(key(c)));
-      if (own.length) pool = own;   // 專門講這張地圖、還沒看過的最優先；都看過了就跟不指定地圖的一起輪
-    }
-    if (!pool.length) pool = all.filter(c => (c.when || 'any') === 'any');
-    if (!pool.length) continue;
-    let fresh = pool.filter(c => !reach.seen.includes(key(c)));
-    if (!fresh.length) { reach.seen = reach.seen.filter(k => !pool.some(c => key(c) === k)); fresh = pool; }   // 全部看過：重新輪
-    const chat = rinePick(fresh);
+    const maps = happened.cleared ? reachClearedMaps() : [];   // cleared＝js/missions.js 的 missionWinOverlay 記下來的
+    const order = [   // 照這個先後找；每一類裡面照編輯器的段落順序
+      ...(happened.winterDown ? all.filter(c => c.when === 'winterDown') : []),
+      ...all.filter(c => c.when === 'cleared' && c.map && maps.includes(c.map)),
+      ...(happened.cleared ? all.filter(c => c.when === 'cleared' && !c.map) : []),
+      ...all.filter(c => (c.when || 'any') === 'any'),
+    ];
+    const chat = order.find(c => !reach.seen.includes(key(c)));
+    if (!chat) continue;   // 能播的都播過了：不重複
     reach.seen.push(key(chat));
     const [lo, hi] = Array.isArray(room.delay) ? room.delay : [10, 50], [g0, g1] = Array.isArray(room.gap) ? room.gap : [2, 6];
     let t = Date.now() + (lo + Math.random() * Math.max(0, hi - lo)) * 1000, first = true;

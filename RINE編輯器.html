@@ -43,6 +43,11 @@
   .lines { display: grid; gap: 6px; margin: 8px 0; }
   .settings { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px 14px; margin: 8px 0; }
   .settings label { display: grid; gap: 4px; font-size: 12px; color: #b9cad9; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }   /* 群組成員 */
+  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 4px 2px 2px; border: 1px solid #2a3846; border-radius: 18px; background: #15202b; font-size: 12px; }
+  .chip .face { width: 24px; height: 24px; } .chip.me { padding-right: 10px; color: #8c98a6; } .chip.me .face { background: #06c755; }
+  .chip .x { padding: 0 6px; min-height: 0; border: 0; background: none; color: #ff9b9b; font-size: 11px; cursor: pointer; }
+  .chips select { width: auto; font-size: 12px; } .warn { color: #ffd479; font-weight: 600; }
   .segs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
   .seg { padding: 3px 10px; font-size: 12px; } .seg.on { border-color: #06c755; background: #18301f; } .seg.down { color: #ffb3c1; } .seg.clear { color: #ffd479; } .seg small { margin-left: 5px; color: #aabacc; font-size: 11px; pointer-events: none; } .seg[draggable] { cursor: grab; } .seg.dragging { opacity: .45; } .seg.drop-l { box-shadow: -4px 0 0 #06c755; } .seg.drop-r { box-shadow: 4px 0 0 #06c755; } .seg.add { border-style: dashed; }
   .status { min-height: 18px; margin-top: 8px; font-size: 12px; color: #8be0c2; } .status.error { color: #ff9b9b; }
