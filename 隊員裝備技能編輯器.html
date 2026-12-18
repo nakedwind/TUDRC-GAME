@@ -97,6 +97,8 @@
         <i class="sep"></i>
         <button type="button" id="undoBtn" title="Ctrl+Z">↶ 上一步</button>
         <button type="button" id="redoBtn" title="Ctrl+Y">↷ 下一步</button>
+        <i class="sep"></i>
+        <label title="預覽技能說明卡上的按鈕在不同情況下的樣子（只影響預覽，不會存檔）">培養按鈕：<select id="learnPreview"><option value="">照實際狀況</option><option value="poor">碎片不足</option><option value="away">回基地才能培養</option></select></label>
         <span id="modeHint">點一下選取、拖曳移動；點隊員會換人，點技能會跳出說明卡（點卡片外面關掉）</span>
       </div>
       <div class="stage-wrap" id="stageWrap"><iframe id="game" src="塔防原型.html?squadedit=1" title="Y102隊員頁預覽"></iframe></div>
@@ -125,7 +127,7 @@
   <script src="js/ui-feedback.js"></script>
   <script src="js/project-save.js"></script>
   <script src="data/guide-skills.js"></script>   <!-- 嚮導技能的預設台詞（編輯器顯示用） -->
-  <script src="js/squad-editor.js"></script>
+  <script src="js/squad-editor.js?v=learnlong-20261218"></script>
   <script src="js/editor-nav.js"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
 </body>
 </html>
