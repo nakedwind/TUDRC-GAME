@@ -199,8 +199,8 @@ const campRaidAlive = () => (G.enemies || []).filter(e => e.raidSpawn && e.hp > 
 const campRaidLeft = R => campRaidAlive() + (R.queue || []).reduce((a, b) => a + b.left, 0) + R.sizes.slice(R.wave).reduce((a, b) => a + b, 0);   // queue＝排好了還沒冒出來的
 
 // 營地被打爆、戰敗撤退時呼叫（js/combat-progress.js 的 suspendDefeatedBattle）。2026-12-18 nakedwind 定：
-// 突襲派來的怪物全部清掉、突襲倒數從頭開始，一律等 every 分鐘（12-19 nakedwind：以前第一次突襲就被打爆的照 first 分鐘，
-// Z62 只有 5 分鐘，接續後很快又來一次；記在 R.lost＝被打爆過幾次），
+// 突襲派來的怪物全部清掉，接續戰場一進地圖就重新集結（12-19 nakedwind 定：照樣先倒數 warn 秒（100）才開始生怪，
+// 給玩家時間擺建築；記在 R.again），
 // 不然接續戰場時，那群怪物就在剛修好一半的營地旁邊，一回來營地馬上又被打爆。
 // 不是突襲派來的普通怪物（自己晃去打營地的）照舊留著。
 // 12-19 nakedwind：突襲怪生出來、分裂出來的怪物（珍珠小童、分裂史萊姆、小丑魚寶寶…）沒有突襲的標記，
@@ -216,7 +216,7 @@ function campRaidResetAfterCampLost() {
   if (G.burrowLurkers) G.burrowLurkers = G.burrowLurkers.filter(e => !isRaid(e));   // 鑽在地底的鑽地鼠不在 G.enemies 裡（js/burrowing-mouse.js）
   if (G.fishEggs) G.fishEggs = G.fishEggs.filter(egg => !isRaid(egg));   // 突襲中小丑魚下的蛋（js/clownfish.js）
   const R = G.campRaid;
-  if (R) Object.assign(R, { phase: 'wait', t: 0, queue: [], sizes: [], wave: 0, alarmed: false, lost: (R.lost || 0) + 1 });   // done（擋下來過幾次）不動
+  if (R) Object.assign(R, { phase: 'wait', t: 0, queue: [], sizes: [], wave: 0, alarmed: false, again: true });   // done（擋下來過幾次）不動；again：下一幀就跳「異質體集結中」
 }
 
 const RAID_KIN_NEAR = 30;   // 營地被打爆時，突襲期間冒出來的怪物離營地幾格內才一起清掉（突襲怪生在 12～20 格，生出來的小怪多半在這附近）
@@ -238,8 +238,8 @@ function updateCampRaid(dt) {
   if (R.phase === 'wait') {
     if (bossNow || campRaidCoresGone()) return;   // BOSS 戰中：倒數停住（不跳提示，2026-12-16 nakedwind 定）；核心全破：不再突襲
     R.t += dt;
-    if (R.t >= (R.done || R.lost ? cfg.every : cfg.first) * 60) {   // 擋下來過、或營地被打爆過：等 every 分鐘；都沒有：等 first 分鐘
-      Object.assign(R, { phase: 'warn', t: cfg.warn, alarmed: false });
+    if (R.again || R.t >= (R.done ? cfg.every : cfg.first) * 60) {   // again：營地被打爆後接續，馬上重新集結；擋下來過：等 every 分鐘；還沒：等 first 分鐘
+      Object.assign(R, { phase: 'warn', t: cfg.warn, alarmed: false, again: false });
       coreBanner('異質體集結中', Math.round(cfg.warn) + ' 秒後突襲營地，快回防、擺好建築！', '#ff9a3c');
       systemNotice('⚠ 異質體正在集結，' + Math.round(cfg.warn) + ' 秒後突襲營地', true);
       sfx('campWarning');
