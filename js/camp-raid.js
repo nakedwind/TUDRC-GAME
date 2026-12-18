@@ -35,12 +35,7 @@ function campRaidCfg() {
   const raw = MAP.raid;
   if (!mapRaidOn(raw)) return null;   // 地圖編輯器沒勾「這張地圖要突襲」
   const d = campRaidBase(), num = (k, min = 0) => { const v = Number(raw[k]); return Number.isFinite(v) && v >= min ? v : d[k]; };
-  const batch = {};
-  for (const id of Object.keys(d.batch)) {
-    const r = raw.batch && Array.isArray(raw.batch[id]) ? raw.batch[id] : d.batch[id];
-    const lo = Math.max(0, Math.floor(Number(r[0]) || 0)), hi = Math.max(lo, Math.floor(Number(r[1]) || 0));
-    batch[id] = [lo, hi];
-  }
+  const batch = mapRaidBatch(raw, d);   // 每批幾隻：地圖自己填的，或共用數字 × 這張地圖的倍率（js/monster-data.js）
   return {
     first: num('first'), every: num('every'), warn: num('warn'), batches: Math.max(1, Math.floor(num('batches', 1))), gap: num('gap'), trickle: num('trickle'),
     batch, near: num('near'), far: Math.max(num('near'), num('far')), loot: num('loot'), leaderLoot: num('leaderLoot'),

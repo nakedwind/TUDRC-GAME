@@ -20696,24 +20696,7 @@ const BATTLE_MAPS = [
     "raid": {
       "on": true,
       "first": 10,
-      "batch": {
-        "baby": [
-          2,
-          4
-        ],
-        "easy": [
-          4,
-          6
-        ],
-        "normal": [
-          5,
-          7
-        ],
-        "hard": [
-          6,
-          9
-        ]
-      }
+      "batchScale": 0.6
     },
     "name": "02. Y25區-地下街",
     "desc": "",
