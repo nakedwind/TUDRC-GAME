@@ -59,10 +59,13 @@ const campRaidCoresGone = () => !!(G.cores && G.cores.length && G.cores.every(c 
 // （2026-12-14 修正：以前只要站在 BOSS 附近就算，站在沒在打的鳥頭人旁邊，營地就永遠不會被突襲）
 function campRaidBossFight() {
   if (!G || G.over) return false;
-  if (G.cores && G.cores.some(c => c.awake && !c.dead)) return true;
   const p = G.player;
   if (!p) return false;
   const range = RAID_BOSS_RANGE * CELL, now = G.navClock || 0;   // navClock：遊戲時間（暫停時不會走）
+  // 甦醒的核心：溫特在它 RAID_BOSS_RANGE 格內、同一層樓才算正在打。
+  // 2026-12-18 修：以前只要地圖上有甦醒的核心就算，可是核心醒了就不會再睡，
+  // Y25 這種只有一顆核心的地圖，叫醒核心之後走開，突襲倒數就永遠停住、一直不來。
+  if (G.cores && G.cores.some(c => c.awake && !c.dead && sameFloor(c, p) && Math.hypot(c.x - p.x, c.y - p.y) <= range)) return true;
   let fight = false;
   for (const e of G.enemies || []) {
     if (!isDifficultyBoss(e)) continue;
