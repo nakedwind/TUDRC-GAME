@@ -79,6 +79,9 @@ function storagePropSpots(){
 function storagePropToken(id,c,r,layer,ox=0,oy=0){
   return JSON.stringify([MAP.id || MAP_INDEX,id,c,r,layer,ox,oy]);
 }
+// 圖片裡東西不在正中間的物件：東西本身的中間在圖片寬度的幾成（左邊＝0、右邊＝1）。
+// 置物箱的圖寬 120，櫃子只畫在左邊（關著 0～77、打開 0～87），右邊是透明的；不照這個放，「用鑰匙開啟置物箱」的泡泡會偏右
+const PROP_ART_CX={closed:39/120,open:44/120};
 function storagePropEntries(){
   if(!MAP) return [];
   const entries=[];
@@ -90,7 +93,9 @@ function storagePropEntries(){
     if(isWorldPickup(kind)&&collectedStorageKeys.has(token))return;
     const x0=OX+c*CELL+ox,y0=OY+r*CELL+oy;
     const hidden=isWorldPickup(kind)&&(MAP.hiddenPickups||[]).includes(layer+':'+c+','+r);   // 隱藏的拾取物：沒有亮點，靠近才有提示（地圖編輯器「🙈 隱藏拾取」）
-    entries.push({id,kind,token,stamp,hidden,float:!!t.waterFloat,x:x0+mapTileW(t)*CELL/2,y:y0+mapTileH(t)*CELL-CELL/2,top:y0,
+    const art=PROP_ART_CX[kind],fx=!!stamp?.fx;   // 圖不是畫在正中間的（置物箱）：提示泡泡照圖本身的中間放，左右翻轉的照翻過來的位置
+    const px=art==null?undefined:x0+mapTileW(t)*CELL*(fx?1-art:art);
+    entries.push({id,kind,token,stamp,hidden,float:!!t.waterFloat,x:x0+mapTileW(t)*CELL/2,px,y:y0+mapTileH(t)*CELL-CELL/2,top:y0,
       open:kind==='open'||unlockedStorageLockers.has(token)});
   };
   for(const s of storagePropSpots()) add(s.id,s.c,s.r,s.layer,s.stamp);   // 順序跟以前一樣：先大圖章、再各圖層的格子

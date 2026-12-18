@@ -23,7 +23,7 @@ const INTERACTIONS = [
     prompt: s => ({ x: s.x, y: s.y - 26, label: '拾取' }),
     run: () => pickShardsNearPlayer() },
   { id: '地上的道具', find: () => pickupPropNearPlayer(),   // js/storage-lockers.js
-    prompt: q => ({ x: q.x, y: q.top - 6, label: storagePropPrompt(q) }),
+    prompt: q => ({ x: q.px ?? q.x, y: q.top - 6, label: storagePropPrompt(q) }),   // px：置物箱這類圖不在正中間的，泡泡照圖本身的中間放（js/storage-lockers.js 的 PROP_ART_CX）
     run: () => useStoragePropNearPlayer(isPickupProp) },
   { id: '雞', find: () => chickenPrompt(),   // 放下雞／撿鳥巢的蛋／抱起雞（js/chickens.js）
     prompt: q => ({ x: q.x, y: q.y, label: q.label }),
@@ -70,7 +70,7 @@ const INTERACTIONS = [
 
   // ---- ③ 地圖上的物件 ----
   { id: '置物箱、電源、發電機', find: () => storagePropNearPlayer(),   // js/storage-lockers.js
-    prompt: q => ({ x: q.x, y: q.top - 6, label: storagePropPrompt(q) }),
+    prompt: q => ({ x: q.px ?? q.x, y: q.top - 6, label: storagePropPrompt(q) }),   // px：置物箱這類圖不在正中間的，泡泡照圖本身的中間放（js/storage-lockers.js 的 PROP_ART_CX）
     run: () => useStoragePropNearPlayer() },
   { id: '營地', find: () => campInteractionNearPlayer(),   // js/camp-interactions.js
     prompt: c => ({ x: c.x, y: c.top - 6, label: c.kind === 'retreat' ? '更動作戰計畫' : c.kind === 'supply' ? '物資箱' : '補充彈藥' }),
