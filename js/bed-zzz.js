@@ -58,6 +58,7 @@ function drawHospitalTimer(ctx, t) {
   ctx.lineWidth = 1; ctx.strokeStyle = '#9aa0a8'; ctx.stroke();
   ctx.fillStyle = '#f0f1f3'; ctx.fillText(text, x, y + .5);
   ctx.restore();
+  if (typeof markBubble === 'function') markBubble(t, y - 8);   // 「與 ○○ 對話」等提示泡泡排到倒數上面，不要疊在一起（2026-12-18）
 }
 function drawBedZzz(ctx) {
   const now = performance.now() / 1000;
