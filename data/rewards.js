@@ -73,7 +73,7 @@ const REWARDS_DATA = {
   },
   "allZones": { "money": 10000, "crystals": 1000, "zone": "deep" },
   "party": { "tiers": [
-    { "min": 75, "money": 1500, "line": "大家的士氣很好，上面撥了一筆士氣補助下來，{money} 元已經存進經費了。" },
+    { "min": 75, "money": 2500, "line": "大家的士氣很好，上面撥了一筆士氣補助下來，{money} 元已經存進經費了。" },
     { "min": 45, "money": 500, "line": "上面撥了士氣補助下來，{money} 元已經存進經費了。下次大家再開心一點，說不定會更多喔。" },
     { "min": 0, "money": 200, "line": "上面還是撥了一點士氣補助，{money} 元已經存進經費了。下次我們再多準備一點吧。" }
   ] }
