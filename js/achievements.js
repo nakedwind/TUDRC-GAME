@@ -91,10 +91,11 @@ const ACHIEVE_ALL = {
   squadMaxed: achieveSquadMaxed,   // 富國強兵（2026-12-19）
 };
 // 富國強兵：Y102 每一位隊員（data/balance.js 的 ROSTER 裡有戰鬥能力、有技能樹的人）
+// 不能出勤的（js/team.js 的 MEMBER_UNAVAILABLE，例如負傷中的提諾）、隊員頁沒開技能樹的（js/squad-page.js 的 SQ_SKILL_TREE_HIDDEN）不算；之後提諾歸隊、拿掉這兩個名單後就會自動算進來
 // 技能樹每一格都學了（js/skills.js），而且隊員裝備每一格都穿著（js/squad-gear.js 的 squadGearOf；新版是頭部、上身、隨身物品 3 格）
 // 學技能、穿脫裝備時會重新檢查（js/skills.js 的 learnSkill、js/squad-gear.js 的 afterSquadGearChange）
 function achieveSquadMaxed() {
-  const team = ROSTER.filter(type => TYPES[type] && skillTreeOpen(type));
+  const team = ROSTER.filter(type => TYPES[type] && skillTreeOpen(type) && !MEMBER_UNAVAILABLE[type] && !SQ_SKILL_TREE_HIDDEN.includes(type));
   return team.length > 0 && team.every(type => skillLearnedCount(type) >= skillTotalFor(type) && squadGearOf(type).every(Boolean));
 }
 // 全員（衣櫃裡的每一個人）都戴著這件配件
