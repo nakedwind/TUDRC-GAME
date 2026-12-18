@@ -366,6 +366,7 @@ if (/[?&]uiedit=1(&|$)/.test(location.search)) (() => {
     switchMap(Math.max(0, idx)); newGame();
     G.running = true;
     if (w !== 'base') { ammoHudKey = ''; updateAmmoHud(); setPaused(true); }   // 暫停後遊戲不會自己畫彈藥：先叫它畫一次
+    else for (const it of allItems()) Map.prototype.set.call(supplyInventory, it.id, 3);   // 基地：每種物品都放 3 個，商店（賣出）、背包、送禮這些面板才看得到、調得到所有物品；用原生 set 跳過背包容量限制（js/backpack.js），不然後面的物品放不進去（預覽不會存檔，不會留下來）
     world = w;
   }
   let sceneRun = 0;
