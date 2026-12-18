@@ -2035,7 +2035,12 @@ function ffDrawPhantoms2(ctx) {
     if (ph.kind === 'mk' && ph.state === 'act' && ph.mk && (ph.mk.step === 'spit' ? ph.mk.t < .6 : ph.mk.step === 'run' && ph.mk.togo < FINAL_FIGHT.pMilk.dist * CELL * .25)) src = art.attack;   // 吐東西、快衝到底：張嘴
     let flip = ph.flip;
     const wf = ffPhWalkFrame(ph); if (wf) { src = wf.src; flip = wf.flip; }   // 走路中：換原本那隻 BOSS 的走路圖
-    ghost(src, ph.x + (ph.jx || 0), ph.y - lift, art.w, art.h, a * flick, flip);   // jx：虱目魚王蓄力時發抖
+    let gw = art.w, gh = art.h;
+    if (src === art.attack) {   // 虱目魚王的攻擊圖：尺寸跟站姿圖不同（橫的），照原圖比例換算、腳底中央對齊，不要塞進站姿圖的框被左右壓扁（跟本尊一樣，js/render.js 的 forceAttack）
+      const im = ffGhost(src), base = ffGhost(art.img);
+      if (im && base && base.width) { gw = im.width * art.w / base.width; gh = im.height * art.h / base.height; }   // ffGhost 給的是染色後的畫布，大小跟原圖一樣
+    }
+    ghost(src, ph.x + (ph.jx || 0), ph.y - lift, gw, gh, a * flick, flip);   // jx：虱目魚王蓄力時發抖
   }
   ctx.globalAlpha = 1;
 }
