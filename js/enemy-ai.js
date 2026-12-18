@@ -39,6 +39,7 @@ function enemyAttackObstacle(e, o, dt) {
   o.lastHitBy = 'monster';   // 油桶被怪物打壞只會漏油、不會爆炸
   o.hp -= e.buildingDamage ?? BARRIER.breakDmg;
   o.hitT = HIT_DUR;
+  stoneBlockHitFx(o, e);   // 打的是石頭：噴小石片（js/rocks.js）
   if (o.isBase) warnCampAttack();
   if (e.type === 'slime' && typeof sfxAt === 'function') sfxAt('knock2', e.x, e.y, 0.52, 'slime-building');
   if (o.hp > 0) return;

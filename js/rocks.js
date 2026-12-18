@@ -7,10 +7,52 @@
    js/game.js 開槍時呼叫 rockShotTarget／damageRock；js/render.js 畫障礙物時呼叫 drawRockFlash。
 */
 const ROCK_FX = {
-  chips: 6,          // 每一發噴幾顆碎石
-  breakChips: 16,    // 碎掉時另外噴幾顆碎石
   flashTime: .12,    // 被打中閃白幾秒
 };
+// ---- 小石片（異質礦、普通礦石、地圖石頭、落石變成的擋路大石頭，被打中時都用這個）----
+// 薄薄的尖角石片從被打中的地方噴出去（大多往攻擊者那邊彈回來），翻滾、落地彈一下、慢慢淡掉
+const STONE_CHIP = {
+  hit: 1.5,          // 小的石頭／礦（一格寬）每被打一下平均噴幾片（1.5＝有時 1 片、有時 2 片）
+  hitBig: 2.5,       // 大的（兩格寬以上）每被打一下平均噴幾片
+  break: 6,         // 碎掉時噴幾片
+  size: [.65, 1.3],  // 石片大小（像素）
+  speed: [70, 190],  // 往外飛的速度
+  up: [90, 230],     // 往上彈的速度
+  life: [.7, 1.2],   // 幾秒後消失
+  spread: 1.1,       // 噴的方向張多開（弧度，往攻擊者那邊為中心）
+  gap: .05,          // 同一顆石頭最快幾秒噴一次（射速很快的槍才不會噴太多）
+  max: 260,          // 畫面上石片、石礫總共最多幾顆（太多會卡）
+};
+// 石片顏色：[裡面, 邊框]。異質礦會混幾片紫色結晶
+const STONE_CHIP_GREY = [['#9a8c78', '#2e2820'], ['#d8ccb4', '#4a4034'], ['#6f6454', '#221d17']];
+const STONE_CHIP_CRYSTAL = [['#c47dff', '#6a2fa8'], ['#e3b8ff', '#8a4fd0']];
+// o：被打的石頭；x、y：打中的位置；from：攻擊者（沒有就往四面八方噴）；broke：true＝碎掉那一下
+// 石片跟葫蘆猴的石礫放同一組陣列（G.gourdRocks），更新、繪製都由 js/gourd-monkey.js 處理
+function stoneChipFx(o, x, y, from, broke) {
+  const S = STONE_CHIP, now = performance.now() / 1000, R = (a, b) => a + Math.random() * (b - a);
+  if (!broke && now - (o.chipAt || 0) < S.gap) return;
+  o.chipAt = now;
+  const list = G.gourdRocks = G.gourdRocks || [], big = (o.w || 1) >= 2, crystal = !!o.ore && oreHasCrystals(o);
+  const n = Math.min(Math.floor((broke ? S.break : big ? S.hitBig : S.hit) + Math.random()), S.max - list.length);
+  const back = from && !broke ? Math.atan2(from.y - y, from.x - x) : null, floor = floorAtPoint(x, y);
+  const wide = Math.max(0, (o.w || 1) - 1) * CELL * .3;   // 越寬的石頭：越靠近攻擊者那一側噴出來，不然都被石頭自己擋在中間
+  if (back != null) { x += Math.cos(back) * wide; y += Math.sin(back) * wide * .4; }
+  for (let i = 0; i < n; i++) {
+    const a = back == null || Math.random() < .25 ? Math.random() * Math.PI * 2 : back + R(-S.spread, S.spread);   // 四分之一亂噴，其他往攻擊者那邊
+    const sp = R(S.speed[0], S.speed[1]), len = R(S.size[0], S.size[1]) * (big ? 1.2 : 1), thin = len * R(.35, .6);
+    const cols = crystal && Math.random() < .35 ? STONE_CHIP_CRYSTAL : STONE_CHIP_GREY;
+    list.push({ floor, x: x + R(-6, 6) * (big ? 1.6 : 1) + (back == null ? R(-wide, wide) : 0), y: y + R(-2, 4), z: R(4, 16), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .5, vz: R(S.up[0], S.up[1]),
+      spin: R(-18, 18), rot: Math.random() * 6, pts: [[-len, R(-.3, .3) * thin], [R(-.3, .3) * len, -thin], [len, R(-.5, .5) * thin], [R(-.4, .4) * len, thin]],   // 扁扁的尖角四邊形
+      col: cols[Math.floor(Math.random() * cols.length)], life: R(S.life[0], S.life[1]), bounces: 0, chip: true });
+  }
+}
+// 怪物打擋路的石頭（地圖石頭、葫蘆猴王和蛇王震下來的大石頭 gkBoulder）：一樣噴石片（js/enemy-ai.js、js/gourd-monkey.js 呼叫）
+const isStoneBlock = o => isRock(o) || !!(o && /^gkBoulder/.test(String(o.type || '')));
+function stoneBlockHitFx(o, from) {
+  if (!isStoneBlock(o)) return;
+  const c = rockCenter(o);
+  stoneChipFx(o, c.x, c.y, from, o.hp <= 0);
+}
 const isRock = o => !!(o && o.kind === 'obstacle' && /^rock_/.test(String(o.type || '')));
 // 石頭的圖在畫面上的範圍（瞄準、閃白用）：圖章照圖章的位置和大小；格子素材固定一格（跟地圖畫的一樣）
 function rockArtBox(o) {
@@ -47,7 +89,7 @@ function damageRock(o, amount, source) {
   const c = rockCenter(o);
   o.hp -= amount; o.lastHitBy = source; o.rockFlashT = ROCK_FX.flashTime;
   flashDmg('-' + Math.round(amount), c.x, c.y - 26, '#d8cfc0', { small: true });
-  rockChips(o, ROCK_FX.chips, 1);
+  stoneChipFx(o, c.x, c.y, source === 'player' ? G.player : null);
   if (o.hp > 0) { if (typeof sfxAt === 'function') sfxAt('knock2', c.x, c.y, .5, 'rock-hit'); return; }
   breakRock(o);
 }
@@ -55,20 +97,12 @@ function damageRock(o, amount, source) {
 function breakRock(o) {
   const c = rockCenter(o), b = rockArtBox(o);
   if (typeof mkShatter === 'function') mkShatter(o, b.x + b.w / 2, b.y + b.h);   // 用石頭的圖切成好幾塊（js/milkfish-king.js）
-  rockChips(o, ROCK_FX.breakChips, 1.8);
+  stoneChipFx(o, c.x, c.y, null, true);
   if (typeof rockBurstFx === 'function' && typeof ELITE_BIRD !== 'undefined') rockBurstFx(c.x, b.y + b.h - 4, ELITE_BIRD.runDust);   // 一團灰（js/gourd-monkey.js）
   if (typeof nearbyImpact === 'function') nearbyImpact(c.x, c.y, 3 + Math.min(4, (o.maxhp || o.hp || 150) / 100), 0);
   if (typeof sfxAt === 'function') { sfxAt('knock2', c.x, c.y, 1, 'rock-break'); sfxAt('storySandbagBreak', c.x, c.y, .6, 'rock-break-2'); }
   o.hp = 0;
   if (typeof destroyObstacleNow === 'function') destroyObstacleNow(o); else removeBarrier(o);   // 擋路格拿掉、大家重新找路
-}
-// 碎石：灰灰的小顆粒往外噴
-function rockChips(o, n, power) {
-  const c = rockCenter(o);
-  for (let i = 0; i < n; i++) {
-    const a = -Math.PI / 2 + (Math.random() * 2 - 1) * 1.5, sp = (60 + Math.random() * 90) * power;
-    G.effects.push({ particle: true, kind: 'spark', x: c.x + (Math.random() - .5) * 14, y: c.y - 4, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 1.5 + Math.random() * 2.2, life: .4 + Math.random() * .2, life0: .5, color: i % 3 ? '#9a9286' : '#c9c0b0' });
-  }
 }
 // 被打中時整顆石頭閃白（js/render.js 的 drawObstacle 呼叫；地圖上的石頭是地圖自己畫的，這裡只蓋一層白色）
 const rockWhiteCache = new Map();

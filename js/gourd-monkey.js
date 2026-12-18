@@ -397,6 +397,7 @@ function gourdCrushObstacle(e, o, dmg) {   // 跟 enemyAttackObstacle 一樣扣�
   o.lastHitBy = 'monster';   // 油桶被怪物打壞只會漏油、不會爆炸
   o.hp -= dmg;
   o.hitT = HIT_DUR;
+  stoneBlockHitFx(o, e);   // 壓到石頭：噴小石片（js/rocks.js）
   if (o.isBase) warnCampAttack();
   if (o.hp > 0) return;
   removeBarrier(o);
@@ -674,10 +675,10 @@ function drawGourdTop(ctx) {
     if (!isVisible(r.x, r.y)) continue;
     const a = Math.min(1, r.life / .5);
     ctx.globalAlpha = .3 * a * Math.max(.3, 1 - r.z / 90); ctx.fillStyle = '#120e0a';
-    ctx.beginPath(); ctx.ellipse(r.x, r.y + 2, 3.5, 1.4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(r.x, r.y + 2, r.chip ? 1 : 3.5, r.chip ? .4 : 1.4, 0, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = a; ctx.save(); ctx.translate(Math.round(r.x), Math.round(r.y - r.z)); ctx.rotate(r.rot);
     ctx.beginPath(); r.pts.forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.closePath();
-    ctx.fillStyle = r.col[0]; ctx.fill(); ctx.strokeStyle = r.col[1]; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = r.col[0]; ctx.fill(); ctx.strokeStyle = r.col[1]; ctx.lineWidth = r.chip ? .5 : 1; ctx.stroke();
     ctx.restore();
   }
   ctx.restore();

@@ -152,6 +152,7 @@ function blastHitOre(o, bx, by) {
     G.effects.push({ ember: true, spark: true, x: c.x, y: c.y - 6, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .6 - 50,
       r: 1.3 + Math.random() * 1.5, life: .4 + Math.random() * .3, life0: .7, color: '#a08a6e' });
   }
+  stoneChipFx(o, c.x, c.y, null);   // 小石片（js/rocks.js）
   if (!oreHasCrystals(o) && typeof rockBurstFx === 'function') rockBurstFx(c.x, c.y, ORE_ROCK_BURST.crack);   // 普通礦石：掉一些石塊
   if (typeof sfxAt === 'function') sfxAt('knock2', c.x, c.y, .6, 'ore-hit');
 }
@@ -177,6 +178,7 @@ function breakOre(o, bx, by, msg) {
     G.effects.push({ ember: true, spark: true, x: c.x, y: c.y - 6, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .6 - 60,
       r: 1.5 + Math.random() * 2, life: .5 + Math.random() * .3, life0: .8, color: crystal ? '#c47dff' : '#a08a6e' });
   }
+  stoneChipFx(o, c.x, c.y, null, true);   // 一大把小石片（js/rocks.js）
   if (typeof spawnGoo === 'function') spawnGoo(c.x, c.y - 4, '#6b6372', 8, 1.1);   // 碎石
   if (!crystal && typeof rockBurstFx === 'function') rockBurstFx(c.x, c.y, ORE_ROCK_BURST.break);   // 普通礦石：噴出又大又多的石塊
   if (crystal && typeof LOOT_FX_VERSION !== 'undefined' && LOOT_FX_VERSION === 2) lootV2OreBreak(c.x, c.y - 6);   // V2：水晶碎片、星光、一閃（js/loot-fx-v2.js）
@@ -256,7 +258,7 @@ function pistolHitOre(o, dmg) {
   const need = (ORE_PISTOL[o.type] ?? ORE_PISTOL.default) * oreHardness(o), c = oreCenter(o);   // 很硬的礦要打更多發
   o.gunDmg = (o.gunDmg || 0) + dmg; o.hitT = HIT_DUR * .7; o.gunFlashAt = performance.now();   // 閃白（js/render.js 的 drawObstacle）
   if (o.gunDmg >= need) breakOre(o, G.player.x, G.player.y, '');   // 不跳文字提示
-  else if (typeof sfxAt === 'function') sfxAt('knock2', c.x, c.y, .45, 'ore-hit');
+  else { stoneChipFx(o, c.x, c.y, G.player); sfxAt('knock2', c.x, c.y, .45, 'ore-hit'); }   // 噴小石片（js/rocks.js）
 }
 // 給溫特瞄準用的「假目標」（跟油桶一樣）
 function oreProxy(o) {
@@ -284,6 +286,7 @@ function sentryHitOre(t, point, splashPx) {
     o.hitT = HIT_DUR * .7;
     o.oreHits = (o.oreHits || 0) + (t.berserk ? 2 : 1);
     if (o.oreHits >= ORE_LUTHER.hits * oreHardness(o)) breakOre(o, t.x, t.y, '路德的怪力把礦物震碎了！');
+    else stoneChipFx(o, c.x, c.y, t);   // 還沒碎：噴小石片（js/rocks.js）
   }
 }
 // ---- 腐蝕：礦物泡在腐蝕池裡會慢慢溶解（阿瓦倫的腐蝕池；異質核心腳下的不算）----
