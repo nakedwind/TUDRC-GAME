@@ -28,8 +28,10 @@ const INTERACTIONS = [
   { id: '雞', find: () => chickenPrompt(),   // 放下雞／撿鳥巢的蛋／抱起雞（js/chickens.js）
     prompt: q => ({ x: q.x, y: q.y, label: q.label }),
     run: () => useChickenNearPlayer() },
-  { id: '餐廳', find: () => mealPrompt(),   // 拿餐盤、裝菜、坐下用餐、吃、回收（js/meal.js）
-    prompt: m => ({ x: m.x, y: m.y, label: m.label, dish: m.dish }),   // dish：站在打飯台前＝提示框加上菜的圖和加成
+  // 慶功宴進行中：空白鍵一律交給慶功宴（點餐、送餐、冰箱、爐子……，js/party.js 包在 useMealNearPlayer 裡）。
+  // 慶功宴時 mealPrompt() 故意回傳空的，所以不能拿它判斷「在旁邊」，不然空白鍵整個沒反應；提示由 js/party.js 自己畫。
+  { id: '餐廳', find: () => partyOn() ? { party: true } : mealPrompt(),   // 拿餐盤、裝菜、坐下用餐、吃、回收（js/meal.js）
+    prompt: m => m.party ? null : ({ x: m.x, y: m.y, label: m.label, dish: m.dish }),   // dish：站在打飯台前＝提示框加上菜的圖和加成
     run: () => useMealNearPlayer() },
   { id: '跑來打招呼', find: () => greeterNearPlayer(),   // 好感度高的隊員自己跑來、在等溫特：比旁邊的東西優先，按下去就跟他說話、拿小禮物（js/favor-reach.js）
     prompt: a => ({ x: a.x, y: promptTopAbove(a, a.y - 57 + (a.kind === 'tower' ? 0 : NPC_LABEL_DY[a.id] || 0)), label: '與 ' + (dialogueProfile(a) || { name: '角色' }).name + ' 對話' }),
