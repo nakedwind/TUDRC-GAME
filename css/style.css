@@ -3375,8 +3375,8 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 @keyframes gc-hero-in { 0% { opacity:0; transform:scale(.3) rotateY(180deg); } 100% { opacity:1; transform:none; } }
 @keyframes gc-hero-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
 /* 結果格：SR 一道光掃過、SSR 彩虹邊框流動＋晚一點、彈大一點出場 */
-#gacha .gc-results .gc-item.r-SR, #gacha .gc-results .gc-item.r-SSR { overflow:hidden; }
-#gacha .gc-results .gc-item.r-SR::after, #gacha .gc-results .gc-item.r-SSR::after { content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%); background-size:250% 100%; animation:gc-shine 2.4s calc(var(--i) * 70ms + .4s) ease-in-out infinite; }
+/* SR／SSR 的閃光：不用 overflow:hidden 裁掉（會把左上角凸出去的 NEW 切掉），閃光自己跟卡片一樣圓角 */
+#gacha .gc-results .gc-item.r-SR::after, #gacha .gc-results .gc-item.r-SSR::after { content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%); background-size:250% 100%; animation:gc-shine 2.4s calc(var(--i) * 70ms + .4s) ease-in-out infinite; }
 @keyframes gc-shine { 0% { background-position:150% 0; } 45%,100% { background-position:-100% 0; } }
 #gacha .gc-results .gc-item.r-SSR { animation:gc-card-in-big .6s calc(var(--i) * 70ms + .15s) cubic-bezier(.2,1.5,.4,1) both, gc-ssr-glow 2s linear infinite; }
 @keyframes gc-card-in-big { from { opacity:0; transform:scale(.3) rotateY(180deg); } to { opacity:1; transform:none; } }
