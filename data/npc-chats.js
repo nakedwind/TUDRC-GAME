@@ -518,7 +518,7 @@ const NPC_CHATS = [
     "map": "1F餐廳",
     "who": ["eden", "salem"],
     "stand": {
-      "eden": [8, 22],
+      "eden": [12, 22],
       "salem": [10, 22]
     },
     "talks": [
