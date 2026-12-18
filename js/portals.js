@@ -207,7 +207,7 @@ function enterPortal(pt) {
     mapTransition.classList.add('visible');
     setTimeout(() => {
       setTimeout(() => {
-        if (pauseHere) pauseBattleForStory();
+        if (pauseHere) { pauseBattleForStory(); suspendLeavingBattle(); }   // 戰場也存一份到瀏覽器：在劇情地圖裡重新整理、關掉網頁，回來還接得上（js/combat-progress.js）
         else suspendLeavingBattle();   // 走去別張地圖：這裡的戰場暫停，走回來接著打（js/combat-progress.js）
         if (pauseHere || !resumePausedBattle(toId)) {       // 從劇情地圖走回暫停中的戰場：原樣接著打
           switchMap(mapIndexById(toId));       // 全黑維持半秒後換地圖

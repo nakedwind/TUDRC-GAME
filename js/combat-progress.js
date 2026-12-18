@@ -268,7 +268,9 @@ function executeCampPlan(action) {
 // ---- 劇情地圖（地圖屬性 story，js/maploader.js 的 MAP_STORY）：時間暫停 ----
 // 從戰鬥地圖走出入口進劇情地圖時，把戰場（G：怪物、核心、隊友、計時…）跟牆、門、電源、電梯整份留在記憶體裡；
 // 劇情地圖裡的時間是另一份 G，原本的戰場完全不會動。從劇情地圖走回原地圖時把留著的放回去，接著打。
-// 從劇情地圖走去別張地圖：這場作戰就算結束了（剩下的經費帶回錢包）。重新整理網頁不會留（跟回憶劇情一樣只放記憶體）。
+// 從劇情地圖走去別張地圖：這場作戰就算結束了（剩下的經費帶回錢包）。
+// 進去時也照「走出入口離開戰鬥地圖」存一份到瀏覽器（js/portals.js 呼叫 suspendLeavingBattle）：在劇情地圖裡重新整理、關掉網頁，
+// 記憶體那份沒了，下次回到那張戰鬥地圖照樣接著打（2026-12-19；以前只放記憶體，重新整理就整場重來）。
 let pausedBattle = null;
 function pauseBattleForStory() {
   pausedBattle = { mapId: MAP.id, G, walls: mapWalls, doors: mapDoors, doorWalls: doorAddedWalls, offsets: mapSolidOffsets,
@@ -280,7 +282,9 @@ function pauseBattleForStory() {
     storageWalls: typeof storageAddedWalls !== 'undefined' ? storageAddedWalls : null };
 }
 function dropPausedBattle() {   // 不回原地圖了：暫停的戰場作廢，剩下的作戰經費帶回錢包（同 js/progression.js 的 settleSortieMoney）
-  const g = pausedBattle && pausedBattle.G; pausedBattle = null;
+  const g = pausedBattle && pausedBattle.G;
+  if (pausedBattle) clearCombatProgress(pausedBattle.mapId);   // 進劇情地圖時另外存的那一份也一起作廢
+  pausedBattle = null;
   if (!g || g.moneySettled || window.TEST_MODE || typeof walletSet !== 'function') return;
   g.moneySettled = true; walletSet(Math.max(0, Math.floor(g.money || 0)));
 }
@@ -289,6 +293,7 @@ function resumePausedBattle(toId) {
   if (!pausedBattle) return false;
   if (!MAP_STORY || toId !== pausedBattle.mapId || mapIndexById(toId) < 0) { dropPausedBattle(); return false; }
   const b = pausedBattle; pausedBattle = null;
+  clearCombatProgress(toId);   // 記憶體裡的接上了：進劇情地圖時另外存到瀏覽器的那一份不用了（不然下次來會接到舊的）
   b.G.money = G.money;   // 在劇情地圖蓋燈花掉的經費，算在這場作戰裡
   switchMap(mapIndexById(toId));
   closeElevatorMenu(); closeSupplyShop(true); closeBackpack(true); closeDialogue(true); closeSentryMenu(); closeGroundMenu(); assigning = null; setPaused(false);

@@ -345,8 +345,11 @@ let lastPortalTrip = null;
 // 沒有記錄（例如舊存檔）或那張地圖已經刪掉：照編輯器設的「通往」地圖（portal.to）走。
 // 記錄存在瀏覽器（PORTAL_CAME_FROM_KEY），有加進存檔清單（js/new-game.js），在房間裡存檔讀檔也回得去。
 const PORTAL_CAME_FROM_KEY = 'tudrc_portal_came_from_v1';
+// 這次開遊戲走進去時記的（放記憶體）：瀏覽器空間滿、存不進去時也還記得，以這份為準（2026-12-19）
+const portalCameFromLive = {};
 function portalCameFromAll() {
-  try { const v = JSON.parse(localStorage.getItem(PORTAL_CAME_FROM_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; }
+  let v = {}; try { v = JSON.parse(localStorage.getItem(PORTAL_CAME_FROM_KEY) || '{}'); } catch (e) {}
+  return { ...(v && typeof v === 'object' ? v : {}), ...portalCameFromLive };
 }
 // 這張地圖有沒有「↩️ 回到進來的地方」的出口
 function mapHasBackPortal(mapId) {
@@ -356,7 +359,8 @@ function mapHasBackPortal(mapId) {
 // 從 fromId 這張地圖的 pt 出入口走進去之前呼叫：目的地有 ↩️ 出口才記
 function rememberPortalCameFrom(fromId, pt, toId) {
   if (!pt || pt.elevator || !toId || toId === fromId || !mapHasBackPortal(toId)) return;
-  const all = portalCameFromAll(); all[toId] = { map: fromId, c: pt.c, r: pt.r };
+  portalCameFromLive[toId] = { map: fromId, c: pt.c, r: pt.r };
+  const all = portalCameFromAll();
   try { localStorage.setItem(PORTAL_CAME_FROM_KEY, JSON.stringify(all)); } catch (e) {}
 }
 // 走這個出入口實際要去哪張地圖、到了站哪個門口：↩️ 出口且有記錄＝回原處；其他照 portal.to
