@@ -162,6 +162,41 @@ const StoryKai = (() => {
     return { mob_A: '嚮導', mob_B: '哨兵' }[cast.sprite] || cast.char || '';
   };
 
+  // ---- 藏起來的圖層：上面的床、椅子、物件自帶的擋路格先拿掉（fxApi.layer 呼叫）----
+  // 擋路格是載入地圖時加的（js/maploader.js 的椅子擋路格、js/prop-collisions.js 的物件擋路格），只把圖藏起來的話，
+  // 看不到的床還是會擋路，走路的人在床前面突然拐彎（柯林回憶 01：第 74～80 行走向門口時被藏著的同伴床擋住）。
+  // 拿掉的格子記在 layerFreed，圖層打開時放回去；地圖上本來就畫的不可穿透格（MAP.solid）不動
+  function stampSolidCells(s) {
+    const t = mapTileById(s.id); if (!t) return [];
+    const out = typeof propCellsOfStamp === 'function' ? propCellsOfStamp(s, s.id) : [];   // 物件編輯器設的自帶碰撞
+    const cfg = typeof chairConfig === 'function' && chairConfig(s.id);   // 椅子編輯器設的擋路格（行軍床也算）
+    if (cfg && cfg.solid) {
+      const o = stampSolidOrigin(s), w = mapStampW(s, t), h = mapStampH(s, t);
+      for (const [dx, dy] of mapStampCells(cfg.solid, mapTileW(t), mapTileH(t), mapStampTurn(s))) out.push((o.c + (s.fx ? w - 1 - dx : dx)) + ',' + (o.r + (s.fy ? h - 1 - dy : dy)));
+    }
+    return out;
+  }
+  let layerFreed = new Map(), layerFreedMap = null;   // 拿掉的格子 → 原本的像素微調（沒有就是 null）；是哪張地圖拿掉的
+  function restoreLayerWalls() {   // 重新播放、從中間預覽：地圖不會重新載入，先把上一次拿掉的格子放回去（換過地圖就不用，載入時已經重建）
+    if (layerFreedMap === MAP) for (const [k, off] of layerFreed) { mapWalls.add(k); if (off) mapSolidOffsets[k] = off; }
+    if (layerFreed.size && typeof solidOffsetsChanged === 'function') solidOffsetsChanged();
+    layerFreed = new Map();
+  }
+  function layerStampWalls(stamps, show) {
+    if (layerFreedMap !== MAP) { layerFreed = new Map(); layerFreedMap = MAP; }
+    const freed = layerFreed, drawn = new Set(MAP.solid || []);
+    if (!show && mapSolidOffsets === MAP.solidOffsets) mapSolidOffsets = { ...mapSolidOffsets };   // 別改到地圖資料本身
+    for (const s of stamps) for (const k of stampSolidCells(s)) {
+      if (show) {
+        if (!freed.has(k)) continue;
+        mapWalls.add(k); const off = freed.get(k); if (off) mapSolidOffsets[k] = off; freed.delete(k);
+      } else if (mapWalls.has(k) && !drawn.has(k) && !freed.has(k)) {
+        freed.set(k, mapSolidOffsets[k] || null); mapWalls.delete(k); delete mapSolidOffsets[k];
+      }
+    }
+    if (typeof solidOffsetsChanged === 'function') solidOffsetsChanged();
+  }
+
   // ---- 找路：跟舊播放器一樣，避開地圖上不可穿透的格子 ----
   const open = (c, r) => inGrid(c, r) && !isWall(c, r);
   function clearLine(x1, y1, x2, y2) {
@@ -315,6 +350,7 @@ const StoryKai = (() => {
     const fullW = viewW() / CELL;
     // 第一個黑幕指令是「黑幕淡出」：劇情一開始畫面是黑的，等它慢慢亮起來
     const firstBlack = steps.find(s => s.do === 'blackIn' || s.do === 'blackOut');
+    restoreLayerWalls();   // 上一次播放藏起來的床：擋路格先放回去
     state = { cfg, steps, i: 0, time: 0, playing: false, ending: null, ended: false, waitUntil: 0, talk: null, moveWait: null,
       actors: (cfg.cast || []).filter(c => !isVoice(c)).map(makeActor), monsters: [], items: [], blood: [], cam: { x: COLS / 2, y: ROWS / 2, w: fullW }, camMove: null,
       black: { from: firstBlack?.do === 'blackOut' ? 1 : 0, to: firstBlack?.do === 'blackOut' ? 1 : 0, t: 0, dur: 0 },
@@ -951,6 +987,7 @@ const StoryKai = (() => {
       const { lid, stamps, cells } = fxApi.layerStamps(name);
       for (const s of stamps) show ? G.mapDestroyed.delete(s) : G.mapDestroyed.add(s);
       for (const k of cells) show ? G.mapDestroyed.delete(lid + ':' + k) : G.mapDestroyed.add(lid + ':' + k);
+      layerStampWalls(stamps, show);   // 藏起來的床、椅子不擋路（柯林回憶 01 的同伴床）；打開時再擋回來
     },
     black(to, sec = 0) { fade(state.black, to, sec); },   // 黑幕（跟「黑幕淡入／淡出」同一層，對白框在它上面）
     light(x, y, r) { const L = { x, y, r, fx: true }; state.lights.push(L); return L; },   // 加一個不會動的光源（像素）
