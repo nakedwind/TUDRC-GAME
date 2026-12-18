@@ -45,6 +45,7 @@
 
     <div id="missionText">目前任務：守住營地 <span class="mission-secondary">| 破壞異質核心</span></div>
     <div id="pauseBadge" class="hidden" role="status">⏸ 已暫停<small>按 P 繼續</small></div>
+    <div id="ballPlayHud" class="hidden"><b>丟球遊戲</b><span class="bp-time">0:00 / 1:00</span><i class="bp-bar"><u></u></i><small class="bp-hint">按住左鍵瞄準，放開丟球</small></div>   <!-- 跟球球玩丟球的計時（js/ball-play.js） -->
     <div id="systemNotices" role="status" aria-live="polite" aria-atomic="false"></div>
     <div id="itemPickupNotices" role="status" aria-live="polite" aria-atomic="false"></div>
     <div id="pickupToasts" role="status" aria-live="polite"></div>   <!-- 撿到東西的提示（js/ore.js） -->
@@ -154,6 +155,7 @@
         <button id="dialogueHospital" class="hidden" type="button">🏥 去醫院休息</button>   <!-- 受傷的隊員（js/vitals.js） -->
         <button id="dialogueAshSoothe" class="hidden" type="button">🫶 請亞許疏導</button>   <!-- 疏導室的亞許（js/vitals.js） -->
         <button id="dialogueMealInvite" class="hidden" type="button"><i class="dlg-ic dlg-ic-meal"></i>邀請吃飯</button>   <!-- 基地裡：邀請（或取消邀請）一起去餐廳吃飯（js/meal-invite.js） -->
+        <button id="dialogueBallPlay" class="hidden" type="button"><i class="dlg-ic dlg-ic-ball"></i>丟球遊戲</button>   <!-- 基地裡的球球：開始／不玩了（js/ball-play.js） -->
       </div>
     </div>
     <!-- 送禮選單（對話中按「送禮」打開） -->
@@ -575,6 +577,7 @@
   <script src="js/result-screen.js"></script>   <!-- 結算畫面版面：按鈕放進彈窗、一頁看完 -->
   <script src="data/ending.js"></script>   <!-- 結局的設定：工作人員名單、感謝視窗、時間（🚇 結局編輯器） -->
   <script src="js/final-ending.js"></script>   <!-- 結局：搭上列車後的車廂（跑工作人員名單、隊員閒聊）→ 回應變中心艾德林說話 → 成就 → 感謝視窗（必須在 game.js、missions.js 之後） -->
+  <script src="js/ball-play.js"></script>   <!-- 跟球球玩丟球：拋物線、碰撞彈跳、球球叼回來、加好感 -->
   <script src="js/practice.js"></script>   <!-- B-1 訓練室：練習模式（塔納、沙包） -->
   <script src="data/party.js"></script>   <!-- 慶功宴設定：菜單、時間、台詞 -->
   <script src="js/party.js"></script>   <!-- 慶功宴：食堂出餐小遊戲 -->

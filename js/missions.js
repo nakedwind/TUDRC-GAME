@@ -453,6 +453,7 @@ function spawnBaseWinter() {
 function missionWinOverlay() {
   const m = missionOfMap(MAP && MAP.id); if (!m) return false;
   const first = !missionCleared(m);
+  reachNote('*', 'cleared', [...reachClearedMaps(), m.id]);   // 這趟成功控制了哪一區（搭捷運連打好幾區就都記）：回基地後 RINE 群組可能會聊這件事（js/favor-reach.js 的 reachPlanGroup）
   if (first) { missionState.cleared.push(m.id); saveMissions(); }
   if (first && m.id !== finalZoneId()) checkAchievements('allControlled');   // 最後才控制的是台北車站大廳的話，等看完結局再跳（js/final-ending.js 的 feAchievement）
   // 區域控制獎勵要「徹底控制」（核心全破＋異質體清光）才給：打破核心時剛好也清光了就在這裡給，

@@ -72,12 +72,7 @@ function mealInviteAte(a) {   // 吃完一盤（js/meal.js 的 updateMeal 呼叫
 // 被邀請的人吃完一盤：加好感（點數在 data/gifts.js 的 FAVOR_BATTLE.meal，💗 好感編輯器「戰鬥互動加好感」那區改）
 // 頭上冒「💗 +2」；已經滿了冒「好感已滿」；升級時右上角跳通知（可出勤的人才會接出勤加成，js/gifts.js 的 favorUpBonusText）
 function mealInviteFavor(a, id) {
-  const want = Math.max(0, Math.floor(Number(FAVOR_BATTLE.meal) || 0)); if (!want) return;
-  const before = favorInfo(id), got = addFavor(id, want), after = favorInfo(id);
-  flash('💗 ' + favorGainText(want, got), a.x, a.y - 46, '#ff9ccf', 1.6);
-  if (got <= 0) return;
-  favorSkillUnlockCheck(id, before.points, after.points);   // 跨過門檻：輔助技能解鎖，右上角跳提示卡
-  if (after.lv > before.lv) { SFX.play('favorUp', .8, 'favor-up'); systemNotice('💗 ' + inviteName(a) + '：好感度「' + after.name + '」' + favorUpBonusText(id, after.lv).replace(/\n/g, '　')); }
+  favorWithPop(a, id, FAVOR_BATTLE.meal);   // js/gifts.js
 }
 // 被邀請的人已經吃完了（收餐盤、在餐廳逛、走回去的路上）：跟自己來吃飽的人一樣顯示冷卻倒數，不能再「取消邀請」
 const inviteFinished = a => { const g = mealGuestOf(inviteId(a)); return inviteCdLeft(inviteId(a)) > 0 && (g ? g.stage !== 'follow' : !!a.inviteLeave); };

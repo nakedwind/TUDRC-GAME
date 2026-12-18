@@ -159,6 +159,7 @@ function dropNonTeamTowers() {
     if (!TYPES[t.type] || team.includes(t.type)) return true;
     t.hp = 0; return false;   // 怪物還瞄著他的話，當作倒下
   });
+  if (!team.includes('ball')) G.npcs = G.npcs.filter(n => n.id !== 'ball');   // 球球在 G.npcs，另外拿掉
   return team;
 }
 // 接續時從應變中心回來：在基地準備的東西要算數（換了隊員、帶了補給、休息過）。走出入口直接回來的就不用
@@ -170,8 +171,8 @@ function resumeSquadFromBase(savedSupply) {
   if (missing.length) spawnSentries(missing);
   if (typeof regroupSquadAtCamp === 'function') regroupSquadAtCamp();   // 全員回營地重新出現（不留在上次倒下的地方，js/sentry.js）
   // 球球不在 TYPES（是 G.npcs），上面換人管不到：移出了就帶走，新編入就生在要跟的人旁邊
-  if (!team.includes('ball')) G.npcs = G.npcs.filter(n => n.id !== 'ball');
-  else {
+  // （移出的已經在 dropNonTeamTowers 拿掉）
+  if (team.includes('ball')) {
     if (!G.npcs.some(n => n.id === 'ball')) spawnWanderers(['ball']);
     const dog = G.npcs.find(n => n.id === 'ball'), who = dogFollowAnchor();   // 球球也回到要跟的人（在營地）旁邊
     if (dog) { dog.x = who.x; dog.y = who.y; dog.target = null; dog.moving = false; }

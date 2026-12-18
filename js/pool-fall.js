@@ -326,6 +326,7 @@ function poolFallDropIn(a) {
   if (typeof poolCrownSplash === 'function') poolCrownSplash(G.poolSplash || (G.poolSplash = []), a.x, a.y + 10, POOL_FALL.dropSplash);   // 比自己失足掉下去的小一點
   else poolFallSplash(a.x, a.y + 10, false);
   poolFallSounds(a, 1, 'pool-drop-');
+  if (a.id === 'ball') return true;   // 球球會游泳：噗通下水就好，不會掙扎（js/rescue-dog.js 的 dogSwimming）
   if (a.hp <= 0) return true;   // 倒下的：漂在水上（poolFallPose）
   a.poolFall = { phase: 'struggle', t: 0, dir: 'front', dropped: true, splashAt: .3 };
   a.dir = 'front'; a.drownPath = null; a.moving = false;
@@ -443,6 +444,7 @@ function poolFallAllyCheck(t, dt, x0, y0) {
 // 回傳 { rot：轉幾度、pivot：繞哪裡轉（角色位置往下幾點）、dy：上下移多少、wade：泡水的範圍（掙扎時用） }；平常回傳 null
 function poolFallPose(a) {
   if (!a || a.swimRing) return null;
+  if (dogSwimming(a)) return dogSwimPose(a);   // 球球在深水裡游泳（js/rescue-dog.js）
   const f = a.poolFall, now = performance.now() / 1000;
   if (a.poolSeed == null) a.poolSeed = Math.random() * 10;   // 每個人固定錯開節奏（不能用位置算：游動時位置一直變，節奏會每一幀亂跳、看起來像抽搐）
   const seed = a.poolSeed;

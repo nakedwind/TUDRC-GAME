@@ -1216,6 +1216,7 @@ function draw() {
   for (const c of G.fxCorpses || []) if ((c.fall || c.drop) && isLit(c.x, c.y)) sortables.push({ floor: looseFloor(c), y: c.y + 13, draw: () => drawCorpseSorted(c) });
   // 坐著時沿用椅子的排序值再 +0.5 → 畫在椅子上面（坐進椅子裡而不是被椅背蓋住）
   if (typeof waterPickupSortables === 'function') waterPickupSortables(sortables);   // 水上拾取物：小圖浮在水上（js/storage-lockers.js）
+  ballPlaySortables(sortables);   // 跟球球玩的球（js/ball-play.js）
   if (typeof drawGroundItem === 'function') for (const g of G.groundItems || []) sortables.push({ floor: looseFloor(g), y: g.y + GROUND_ITEMS.sortDy, draw: () => drawGroundItem(ctx, g) });   // 溫特從背包放在地上的東西（js/ground-items.js）
   if (typeof fishEggSortables === 'function') fishEggSortables(sortables);   // 比基尼小丑魚的魚卵（js/clownfish.js）：照底部 Y 跟人、物件排前後
   if (typeof oreShardSortables === 'function') oreShardSortables(sortables);   // 炸開礦物後掉在地上的異質碎片（js/ore.js）：同上
@@ -1341,6 +1342,7 @@ function draw() {
   };
   // 特效
   drawWorldEffects();
+  drawBallPlayAim(ctx);   // 丟球的拋物線（js/ball-play.js）
   // 建築放置預覽（40% 半透明，放不下時紅框）
   if (hoverCell && G.running && G.selType && G.selType.startsWith('build:')) {
     const ob = buildableById(G.selType.slice(6));   // 去掉 'build:' 前綴，跨障礙物/裝飾查找

@@ -255,6 +255,10 @@ const SFX = (() => {
     chickenPickup: '雞/雞2聲.mp3',
     chickenDrop: '雞/雞1聲.mp3',
     ballBark: { mode: 'random', files: ['狗/叫1聲.mp3', '狗/叫2聲.mp3'] },   // 球球叫：叫 1 聲或叫 2 聲隨機（js/ball-poses.js 的 updateBallBark）
+    // 跟球球玩丟球（js/ball-play.js）：丟出去、彈到牆或地板、球球叼住／交到手上
+    ballThrow: '戰鬥/近戰/揮劍.mp3',
+    ballBounce: '戰鬥/命中/小撞擊.mp3',
+    ballCatch: 'pop.mp3',
     milkfishGulp: '怪物/虱目魚小子/虱目魚小子吃人.mp3',   // 虱目魚小子吞下隊友（js/milkfish-kid.js）
     milkfishChew: '怪物/虱目魚小子/虱目魚小子吃人.mp3',   // 虱目魚小子吃掉一格的物品
     milkfishSpit: '怪物/史萊姆/slime-land.mp3',           // 吐出隊友（被打死獲救、被消化到倒下）

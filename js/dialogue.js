@@ -208,6 +208,7 @@ function openDialogue(actor) {
   onDialogueOpenedGear(actor);   // 隊友：隊員資訊按鈕（js/squad-page.js）
   onDialogueOpenedVitals(actor);   // 受傷的隊員：去醫院休息；疏導室的亞許：請亞許疏導（js/vitals.js）
   onDialogueOpenedMealInvite(actor);   // 基地裡：一起去吃飯（js/meal-invite.js）
+  onDialogueOpenedBallPlay(actor);   // 基地裡的球球：丟球遊戲／不玩了（js/ball-play.js）
   onDialogueOpenedGreet(actor);   // 跑來打招呼的人：先給小禮物（js/favor-reach.js）
 }
 // 住院中的隊員：打開對話框，他在睡覺，先說一句（對話編輯器「住院中找他說話（睡覺）」talkHospital，隨機一句；沒填就不說），
@@ -231,7 +232,7 @@ function openTextDialogue({ name, image, lines, kind = 'text' }) {
   dialoguePortrait.src = image || ''; dialoguePortrait.alt = name || '';
   dialoguePortrait.parentElement.dataset.char = kind;   // css：整張圖縮進框裡（不是裁半身像）
   document.querySelectorAll('.dialogue-ws').forEach(b => b.classList.add('hidden'));   // 諾亞的開發工坊四個選項（js/equipment.js）
-  for (const id of ['dialogueGift', 'dialogueWorkshop', 'dialoguePractice', 'dialogueOutfit', 'dialogueGear', 'dialogueHospital', 'dialogueAshSoothe', 'dialogueMealInvite']) document.getElementById(id)?.classList.add('hidden');
+  for (const id of ['dialogueGift', 'dialogueWorkshop', 'dialoguePractice', 'dialogueOutfit', 'dialogueGear', 'dialogueHospital', 'dialogueAshSoothe', 'dialogueMealInvite', 'dialogueBallPlay']) document.getElementById(id)?.classList.add('hidden');
   document.getElementById('dialogueFavor')?.classList.add('hidden');
   dialogueBox.classList.remove('hidden');
   renderDialogueLine(); sfx('menu');

@@ -37,7 +37,8 @@ const FAVOR_SKILL_UNLOCK = {"aux-1":50,"aux-2":80};
 //   zone＝區域控制（打破核心）跳結算畫面時、full＝異質體全部清光（徹底控制）跳結算畫面時：這次出勤的隊員都加（一次清光就兩項一起加）；只算任務地圖
 //   救人、疏導加到時右上角跳「○○ 對你的好感度 +N」，結算的寫在結算畫面上；0＝這一項不加
 //   meal＝邀請一起去餐廳吃飯，對方吃完那一盤時加（頭上冒「💗 +N」）
-const FAVOR_BATTLE = { revive: 3, calm: 2, zone: 3, full: 5, meal: 2 };
+//   ballPlay＝跟球球玩丟球，一次玩滿 1 分鐘時加（js/ball-play.js）
+const FAVOR_BATTLE = { revive: 3, calm: 2, zone: 3, full: 5, meal: 2, ballPlay: 2 };
 // 隊員主動找溫特（js/favor-reach.js）：誰傳私訊、傳什麼、群組聊天在 data/rine.js（📱 RINE編輯器）；打招呼的人寫在 greet.who，台詞在對話編輯器「👋 打招呼」
 //   msg＝T-Pad「訊息」私聊：出勤回到基地時，有私訊聊天室、好感度 minFavor 以上的人可能傳訊息來。剛發生的事（救了他、疏導他、溫特倒下、送過禮、一起出勤）有 event 的機率傳那件事的訊息；
 //        沒事時有 daily ×（好感度 ÷ 100）的機率傳日常訊息；一次回基地最多 max 則，回來後 delay 秒（最少、最多）之間陸續收到

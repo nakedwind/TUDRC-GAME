@@ -1114,6 +1114,7 @@ function update(dt) {
   updateTutorial(dt);   // 新手區教學提示（js/tutorial.js）
   updateCoreFrenzy(dt);   // 核心醒著：異質體狂暴化（js/core-frenzy.js）
   updatePoolTide(dt);   // 池核的抽水、漲潮、溺水（js/pool-tide.js）
+  updateBallPlay(dt);   // 跟球球玩丟球：計時、球的飛行（js/ball-play.js）
   updateWetFloor(dt);   // 池核泳池旁的濕地板：走路有機會滑倒（js/wet-floor.js）
   if (G.player) {
     G.player.hitT = Math.max(0, (G.player.hitT || 0) - dt);
@@ -1178,7 +1179,9 @@ function update(dt) {
     const ox = npc.x, oy = npc.y;
     setFloorCtx(npc);
     if (npc.grabbed || npc.grabFall) { faceNpcFront(npc); continue; }   // 被抓著／正在掉下來（js/grab.js）
+    if (npc.mrtRide) { npc.moving = false; continue; }   // 搭捷運：跟著列車動（js/mrt-train.js）
     if (MAP_SAFE && (npcArrangeMode || npc.npcPosed)) faceNpcFront(npc);
+    else if (npc.id === 'ball') swimRingWithActor(npc, () => updateWanderer(npc, dt));   // 球球會游泳：深水不擋他（js/swim-ring.js 的 deepWaterBlocksAlly）
     else updateWanderer(npc, dt);
     animateSentry(npc, npc.x - ox, npc.y - oy, dt);
   }

@@ -148,15 +148,28 @@ function trackSentryStep(t, dt) {
   const to = t.trackCrossTo;
   if (tin && to && to !== p && to.hp > 0 && !inTrackNow(to) && (G.towers || []).includes(to)) return trackSentryExit(t, to, dt);
   if (pin === tin || p.trackJump) return false;   // 跟溫特在同一邊：照平常的跟隨
-  const sp = ((TYPES[t.type] && TYPES[t.type].walkSpeed) || 80) * MRT_TRACK.sentrySpeedMul;
-  if (pin) {   // 溫特在軌道裡：走到離溫特最近的月台邊、跳進去
-    const e = trackPickEdge(e => Math.hypot(t.x - e.ux, t.y - e.uy) + Math.hypot(p.x - e.dx, p.y - e.dy));
-    if (!e) return false;
-    if (Math.hypot(t.x - e.ux, t.y - e.uy) <= MRT_TRACK.jumpAt) startTrackJump(t, e.dx, e.dy, true);
-    else trackSentryWalk(t, e.ux, e.uy, sp, dt);
-    return true;
-  }
-  return trackSentryExit(t, p, dt);   // 自己在軌道裡、溫特上去了：走到離溫特最近的軌道邊、跳上去
+  return pin ? trackSentryEnter(t, p, dt)   // 溫特在軌道裡：跟著跳進去
+    : trackSentryExit(t, p, dt);   // 自己在軌道裡、溫特上去了：走到離溫特最近的軌道邊、跳上去
+}
+// 球球跟隊友一樣跳進跳出（js/rescue-dog.js 的 dogFieldStep 呼叫）：a＝球球要跟的人
+function trackDogStep(dog, a, dt) {
+  if (stepTrackJump(dog, dt)) return true;
+  if (!trackCells.size || !a || a.trackJump || a.mrtRide) return false;
+  const din = inTrackNow(dog), ain = inTrackNow(a);
+  if (!din && !ain) return trackCrossStep(dog, a, dt);   // 都在月台上：看是不是隔著軌道、要穿過去
+  dog.trackCross = null;
+  if (din === ain) return false;
+  return ain ? trackSentryEnter(dog, a, dt) : trackSentryExit(dog, a, dt);
+}
+// 走去跳點的速度：比平常走路快一點
+const trackWalkSpeed = t => (t.id === 'ball' ? dogFollowSpeed() : (TYPES[t.type] && TYPES[t.type].walkSpeed) || 80) * MRT_TRACK.sentrySpeedMul;
+// 在月台上、a 在軌道裡：走到離 a 最近的月台邊、跳進去
+function trackSentryEnter(t, a, dt) {
+  const e = trackPickEdge(e => Math.hypot(t.x - e.ux, t.y - e.uy) + Math.hypot(a.x - e.dx, a.y - e.dy));
+  if (!e) return false;
+  if (Math.hypot(t.x - e.ux, t.y - e.uy) <= MRT_TRACK.jumpAt) startTrackJump(t, e.dx, e.dy, true);
+  else trackSentryWalk(t, e.ux, e.uy, trackWalkSpeed(t), dt);
+  return true;
 }
 // 隊友走去跳點：跟著人走，暗的地方也照走（跟平常跟著溫特一樣，見 js/sentry.js 的 followDark）
 function trackSentryWalk(t, x, y, sp, dt) {
@@ -165,11 +178,16 @@ function trackSentryWalk(t, x, y, sp, dt) {
 }
 // 在軌道裡：走到離 a 最近的軌道邊、跳上月台
 function trackSentryExit(t, a, dt) {
-  const sp = ((TYPES[t.type] && TYPES[t.type].walkSpeed) || 80) * MRT_TRACK.sentrySpeedMul;
-  const e = trackPickEdge(e => Math.hypot(t.x - e.dx, t.y - e.dy) + Math.hypot(a.x - e.ux, a.y - e.uy));
+  // 有兩條軌道的站（例如 R89）：離 a 最近的軌道邊可能在另一條軌道，走不過去 → 先從離自己最近的地方跳上去
+  t.trackExitNear = Math.max(0, (t.trackExitNear || 0) - dt);
+  const e = trackPickEdge(e => Math.hypot(t.x - e.dx, t.y - e.dy) + (t.trackExitNear > 0 ? 0 : Math.hypot(a.x - e.ux, a.y - e.uy)));
   if (!e) return false;
   if (Math.hypot(t.x - e.dx, t.y - e.dy) <= MRT_TRACK.jumpAt) startTrackJump(t, e.ux, e.uy, false);
-  else trackSentryWalk(t, e.dx, e.dy, sp, dt);
+  else {
+    t.navFailed = false;
+    trackSentryWalk(t, e.dx, e.dy, trackWalkSpeed(t), dt);
+    if (t.navFailed) t.trackExitNear = 5;   // 走不到：接下來 5 秒改挑離自己最近的
+  }
   return true;
 }
 // 隔著軌道：自己和要去的地方（a＝要跟的人，或「前往」的目的地 {x, y}）都在月台上，但月台上走不過去（中間隔著軌道）
@@ -188,9 +206,8 @@ function trackCrossStep(t, a, dt) {
     t.trackCross = null; startTrackJump(t, e.dx, e.dy, true);
     t.trackCrossTo = a;   // 跳進去之後要到誰旁邊跳上來（落地時 setInTrack 不會清掉這個）
   } else {
-    const sp = ((TYPES[t.type] && TYPES[t.type].walkSpeed) || 80) * MRT_TRACK.sentrySpeedMul;
     t.navFailed = false;   // 先清掉之前留下的「找不到路」記號，下面才看得出這次是不是真的走不到
-    trackSentryWalk(t, e.ux, e.uy, sp, dt);
+    trackSentryWalk(t, e.ux, e.uy, trackWalkSpeed(t), dt);
     if (t.navFailed) t.trackCross = null;   // 走不到那個跳點：下次再重挑
   }
   return true;
@@ -417,6 +434,11 @@ function trackTrainHits(tr) {
     t.hp = 0; t.target = null; t.meleeSwing = null; t.gunSwing = null;   // 倒下的隊員照樣會被 updateSentry 帶著飛（js/game.js）
     trainImpactFx(t, tr, '被列車撞到了！', true);
     trainFling(t, tr, a => { if (typeof sentryStatus === 'function') sentryStatus(a, '失去戰鬥能力', '#ff5b6e', true, '被捷運列車撞到'); });
+  }
+  const dog = mrtDog();   // 球球：一樣被撞飛到月台上，但他沒有 HP、不會受傷，落地後繼續跟著走
+  if (dog && !dog.mrtRide && !dog.trackJump && !dog.grabbed && !dog.grabFall && onTrack(dog) && sameF(dog) && inBody(dog)) {
+    trainImpactFx(dog, tr, '被列車撞到了！', true);
+    trainFling(dog, tr);
   }
   for (const e of G.enemies || []) {
     if (e.dead || e.hp <= 0 || e.mrtRide || e.trackJump || trackIsBoss(e) || flyingNow(e) || !onTrack(e) || !sameF(e) || !inBody(e)) continue;

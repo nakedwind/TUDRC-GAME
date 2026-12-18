@@ -24,7 +24,7 @@ const FILE_FAVOR = {
   talkTiers: typeof FAVOR_TALK_TIERS !== 'undefined' ? FAVOR_TALK_TIERS : { talk2: 35, talk3: 75 },
   skillUnlock: typeof FAVOR_SKILL_UNLOCK !== 'undefined' ? FAVOR_SKILL_UNLOCK : { 'aux-1': 50, 'aux-2': 100 },   // 好感度解鎖技能（技能樹右下角兩格）
   reach: typeof FAVOR_REACH !== 'undefined' ? FAVOR_REACH : {},   // 隊員主動找溫特：T-Pad 訊息、跑來打招呼（js/favor-reach.js）
-  battle: typeof FAVOR_BATTLE !== 'undefined' ? FAVOR_BATTLE : { revive: 3, calm: 2, zone: 2, full: 3, meal: 2 },   // 戰鬥裡的互動加好感（js/gifts.js 的 battleFavor）
+  battle: typeof FAVOR_BATTLE !== 'undefined' ? FAVOR_BATTLE : { revive: 3, calm: 2, zone: 2, full: 3, meal: 2, ballPlay: 2 },   // 戰鬥裡的互動加好感（js/gifts.js 的 battleFavor）
   keySteps: typeof KEY_FAVOR_STEPS !== 'undefined' ? KEY_FAVOR_STEPS : [15, 30, 45, 60, 75],
   keyStepsBy: typeof KEY_FAVOR_STEPS_BY !== 'undefined' ? KEY_FAVOR_STEPS_BY : {},   // 個人門檻（例如艾德林 6 把）
   keyGivers: typeof KEY_GIVERS !== 'undefined' ? KEY_GIVERS : {},
@@ -71,7 +71,7 @@ function cleanFavor(d) {
   // 好感度解鎖技能：輔助技能 1、2 各要幾點
   const su = src.skillUnlock || FILE_FAVOR.skillUnlock || {}, skillUnlock = { 'aux-1': int(su['aux-1'] ?? 50), 'aux-2': int(su['aux-2'] ?? 100) };
   // 戰鬥裡的互動加好感：救回倒下、疏導解除暴走、區域控制、徹底控制各加幾點（0＝不加）
-  const bt = src.battle || FILE_FAVOR.battle || {}, battle = { revive: int(bt.revive ?? 3), calm: int(bt.calm ?? 2), zone: int(bt.zone ?? 2), full: int(bt.full ?? 3), meal: int(bt.meal ?? 2) };
+  const bt = src.battle || FILE_FAVOR.battle || {}, battle = { revive: int(bt.revive ?? 3), calm: int(bt.calm ?? 2), zone: int(bt.zone ?? 2), full: int(bt.full ?? 3), meal: int(bt.meal ?? 2), ballPlay: int(bt.ballPlay ?? 2) };
   // 隊員主動找溫特：T-Pad 訊息（msg）、跑來打招呼（greet）；沒寫的用預設值
   const num = (v, def, lo = 0, hi = Infinity) => Math.min(hi, Math.max(lo, Math.round((Number(v ?? def) || 0) * 100) / 100));
   const rc = src.reach || FILE_FAVOR.reach || {}, m = rc.msg || {}, g = rc.greet || {};
@@ -127,6 +127,7 @@ function exportGiftsSource(raw) {
     '//   zone＝區域控制（打破核心）跳結算畫面時、full＝異質體全部清光（徹底控制）跳結算畫面時：這次出勤的隊員都加（一次清光就兩項一起加）；只算任務地圖',
     '//   救人、疏導加到時右上角跳「○○ 對你的好感度 +N」，結算的寫在結算畫面上；0＝這一項不加',
     '//   meal＝邀請一起去餐廳吃飯，對方吃完那一盤時加（頭上冒「💗 +N」）',
+    '//   ballPlay＝跟球球玩丟球，一次玩滿 1 分鐘時加（js/ball-play.js）',
     'const FAVOR_BATTLE = ' + inline(d.battle) + ';',
     '// 隊員主動找溫特（js/favor-reach.js）：誰傳私訊、傳什麼、群組聊天在 data/rine.js（📱 RINE編輯器）；打招呼的人寫在 greet.who，台詞在對話編輯器「👋 打招呼」',
     '//   msg＝T-Pad「訊息」私聊：出勤回到基地時，有私訊聊天室、好感度 minFavor 以上的人可能傳訊息來。剛發生的事（救了他、疏導他、溫特倒下、送過禮、一起出勤）有 event 的機率傳那件事的訊息；',
@@ -304,6 +305,7 @@ function renderRules() {
     field('🚩 區域控制（打破核心）結算時，出勤每人 +', data.battle.zone, i => { data.battle.zone = int(i.value); }, 1, { min: 0 }),
     field('✅ 徹底控制（異質體清光）結算時，出勤每人 +', data.battle.full, i => { data.battle.full = int(i.value); }, 1, { min: 0 }),
     field('🍽️ 邀請一起吃飯，對方吃完時 +', data.battle.meal, i => { data.battle.meal = int(i.value); }, 1, { min: 0 }),
+    field('🎾 跟球球玩丟球，玩滿 1 分鐘時 +', data.battle.ballPlay, i => { data.battle.ballPlay = int(i.value); }, 1, { min: 0 }),
   );
   const req = $('requestRows'); req.replaceChildren();
   req.append(

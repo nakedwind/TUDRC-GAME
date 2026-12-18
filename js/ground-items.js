@@ -159,6 +159,7 @@ function dogCarryImg(c) {
 function drawDogCarry(ctx, npc) {
   const c = npc.carryItem; if (!c) return;
   const [dx, dy] = DOG_MOUTH[npc.dir] || DOG_MOUTH.front, S = DOG_MOUTH.size, x = npc.x + dx, y = npc.y + dy;
+  if (c.playBall) { drawPlayBall(ctx, x, y); return; }   // 跟溫特玩丟球：叼著球（js/ball-play.js）
   ctx.save(); ctx.imageSmoothingEnabled = false;
   if (c.shard) {   // 異質碎片：小顆紫色菱形
     ctx.translate(x, y); ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(3, 0); ctx.lineTo(0, 5); ctx.lineTo(-3, 0); ctx.closePath();

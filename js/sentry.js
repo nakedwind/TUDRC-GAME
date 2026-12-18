@@ -457,7 +457,8 @@ function escapeDarkness(actor, dt) {
   // 自由走動、平常就跟著別人走的隊員也一樣（跟著溫特的大家、跟著艾德林的阿瓦倫）：溫特走進沒開燈的地方（例如 B56 沒開燈的路橋）時，
   // 不然隊員一踩進暗處就被拉回燈下，整隊停在最後一盞燈旁邊不跟（sentryCompanionRule）
   const followAnchor = actor.mode === 'escort' ? G && G.player
-    : (actor.mode === 'free' && G && G.towers && G.towers.includes(actor) ? sentryCompanionRule(actor)?.anchor : null);
+    : (actor.mode === 'free' && G && G.towers && G.towers.includes(actor) ? sentryCompanionRule(actor)?.anchor
+    : actor.id === 'ball' && !MAP_SAFE && getTeam().includes('ball') ? dogFollowAnchor() : null);   // 球球也一樣：跟著人走進暗處、被放在暗處都會自己走回去
   if (followAnchor && G && G.player && !MAP_SAFE) {
     actor.escortRouteT = (actor.escortRouteT || 0) - dt;
     if (actor.escortRouteT <= 0) {
@@ -1378,6 +1379,8 @@ function npcSeatStep(a, dt, speed) {
 }
 
 function updateWanderer(npc, dt) {
+  if (npc.id === 'ball' && dogFieldStep(npc, dt)) { updateNpcTalk(npc, dt); return; }   // 球球：跳軌道、跳裂縫（js/rescue-dog.js）
+  if (npc.id === 'ball' && ballPlayStep(npc, dt)) { updateNpcTalk(npc, dt); return; }   // 球球：正在跟溫特玩丟球（js/ball-play.js）
   if (typeof mealInviteStep === 'function' && mealInviteStep(npc, dt)) return;   // 被邀請一起去吃飯：跟著溫特、吃飯、吃完逛一下再回去（js/meal-invite.js）
   if (greetStep(npc, dt)) return;   // 基地：自己跑來溫特旁邊打招呼（js/favor-reach.js）
   if (typeof ashBusy === 'function' && ashBusy(npc)) return;   // 亞許正在疏導室幫隊員疏導（js/vitals.js）
@@ -1391,7 +1394,8 @@ function updateWanderer(npc, dt) {
     const anchor = dogFollowAnchor();   // 預設跟領犬員；可以改跟別的隊員或溫特（js/rescue-dog.js）
     if (typeof updateDogTunnel === 'function' && updateDogTunnel(npc, anchor, dt)) return;   // 🕳️ 聞到隱藏的地道：跑過去坐下汪汪叫（js/rescue-dog.js）
     if (updateRescueDogPickup(npc, anchor, dt)) return;
-    followTarget(npc, anchor, { dist: CELL * 1.25, speed: 110 * (typeof dogSpeedMul === 'function' ? dogSpeedMul() : 1) }, dt);   // 💨 技能：跑更快
+    npc.followDark = true;   // 跟著人走：中間是暗的也照走（跟隊員一樣）
+    followTarget(npc, anchor, { dist: CELL * 1.25, speed: dogFollowSpeed() }, dt);   // 💨 技能：跑更快
     npc.target = null; npc.waitT = 0;
     return;
   }

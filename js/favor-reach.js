@@ -58,6 +58,9 @@ function reachNote(ids, kind, extra) {
   saveReach();
 }
 
+// 這趟出勤已經控制了哪幾區（任務 id 的清單；js/missions.js 的 missionWinOverlay 記、下面的 reachPlanGroup 用）
+function reachClearedMaps() { const c = (reach.events['*'] || {}).cleared; return Array.isArray(c) ? c : []; }
+
 // ---- 進入地圖時（js/game.js 的 begin 呼叫）：進戰鬥地圖＝出勤開始；出勤完回到基地＝排訊息 ----
 function reachOnMap() {
   greetMapT = 0;   // 剛進地圖幾秒內不會有人跑來打招呼（算遊戲時間，暫停時不算）
@@ -176,15 +179,21 @@ function reachRefreshBadges() {
 setInterval(reachDeliverTick, 1000);
 
 // ---- 群組聊天（data/rine.js 裡 type "group" 的聊天室，📱 RINE編輯器）----
-// 出勤回到基地時，每個群組各自有 chance 的機率挑一段：這趟溫特倒下了就優先挑「溫特倒下後」的，其他時候挑「平常」的；
+// 出勤回到基地時，每個群組各自有 chance 的機率挑一段：這趟溫特倒下了就優先挑「溫特倒下後」的，再來是這趟成功控制地圖就挑「成功控制地圖後」的，其他時候挑「平常」的；
 // 還沒看過的優先，全部看過了再重新輪。一句一句隔幾秒傳進群組
 function reachPlanGroup() {
   for (const room of RINE_ROOMS) {
     if (room.type !== 'group') continue;
     const all = (room.chats || []).filter(c => c && (c.lines || []).some(l => l && l[0] && String(l[1] || '').trim()));
     if (!all.length || Math.random() >= (room.chance ?? 0.5)) continue;
-    const down = !!(reach.events['*'] || {}).winterDown, key = c => room.id + ':' + c.id;
-    let pool = down ? all.filter(c => c.when === 'winterDown') : [];
+    const happened = reach.events['*'] || {}, key = c => room.id + ':' + c.id;
+    let pool = happened.winterDown ? all.filter(c => c.when === 'winterDown') : [];
+    if (!pool.length && happened.cleared) {   // cleared＝js/missions.js 的 missionWinOverlay 記下來的
+      const maps = reachClearedMaps();
+      pool = all.filter(c => c.when === 'cleared' && (!c.map || maps.includes(c.map)));   // 沒指定地圖的＋指定這趟控制的地圖的
+      const own = pool.filter(c => c.map && !reach.seen.includes(key(c)));
+      if (own.length) pool = own;   // 專門講這張地圖、還沒看過的最優先；都看過了就跟不指定地圖的一起輪
+    }
     if (!pool.length) pool = all.filter(c => (c.when || 'any') === 'any');
     if (!pool.length) continue;
     let fresh = pool.filter(c => !reach.seen.includes(key(c)));

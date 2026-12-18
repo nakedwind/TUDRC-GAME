@@ -478,14 +478,14 @@ function renderFieldSquadHud() {
   fieldSquadHud.classList.remove('hidden');
 }
 // 搭捷運還沒到的隊員（js/mrt-train.js 的 mrtAway）：血條那一塊先藏起來，改寫兩行說明＋倒數
-const fieldAwayMembers = () => (typeof mrtAwayList === 'function' ? mrtAwayList() : []).filter(m => TYPES[m.type]);
+const fieldAwayMembers = () => mrtAwayList().filter(m => CHARACTERS[m.type]);   // 球球也在裡面（他不在 TYPES）
 function fieldAwayCard(m) {
-  const spec = TYPES[m.type], s = Math.ceil(m.t), time = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  const spec = CHARACTERS[m.type], dog = m.type === 'ball', s = Math.ceil(m.t), time = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   const line1 = m.why === 'rode' ? '不小心搭上車' : '正在搭下班車';
   const stopped = typeof mrtPowered === 'function' && G && G.mrtTrains && G.mrtTrains.length && !mrtPowered();   // 這站的發電機還沒全開：列車不會來
   const line2 = m.t > 0 ? time + (m.why === 'rode' ? ' 後回站' : ' 後到站') : stopped ? '列車暫停中' : '列車即將進站';
-  return '<article class="field-member mrt-away" data-type="' + m.type + '"><span class="field-member-avatar" data-away="1" title="' + spec.name + '：' + line1 + '"><img src="' + memberPortraitPath(spec) + '" alt="' + spec.name + '"></span>' +
-    '<div class="field-member-status"><b>' + spec.name + roleIconHtml(spec) + '</b><p class="field-away-note">' + line1 + '<br><em>' + line2 + '</em></p></div></article>';
+  return '<article class="field-member mrt-away" data-type="' + m.type + '"><span class="field-member-avatar" data-away="1"' + (dog ? ' data-char="ball"' : '') + ' title="' + spec.name + '：' + line1 + '"><img src="' + memberPortraitPath(spec) + '" alt="' + spec.name + '"></span>' +
+    '<div class="field-member-status"><b>' + spec.name + (dog ? '' : roleIconHtml(TYPES[m.type])) + '</b><p class="field-away-note">' + line1 + '<br><em>' + line2 + '</em></p></div></article>';
 }
 // 嚮導身上還有幾個急救包、杏仁水：顯示在 SP 條下面、置中（基地裡用不到，不顯示；js/camp-supply.js 的 guideKit）
 // 戴照明頭盔的隊友（嚮導、哨兵都算）：同一排再加身上還有幾顆電池（js/squad-battery.js）

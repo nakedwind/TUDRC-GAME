@@ -1,5 +1,6 @@
 /* ===== 抓取隊友／NPC（右鍵按住）=====
    ・右鍵按住隊友（戰鬥區、基地都可以）或應變中心裡的 NPC：抓起來，拖到別的地方放開就掉下去
+   ・出勤的球球在戰鬥地圖也抓得起來（grabList）；快速點一下＝照舊選他要跟誰。放下後繼續跟著要跟的人；丟進深水他會自己游泳
    ・快速點一下右鍵＝照舊打開隊員命令選單；按住超過 GRAB.holdTime 秒、或按著移動滑鼠才算抓
    ・抓著的時候：人物轉正面、跟著滑鼠左右晃；不能攻擊，怪物也不會打他（js/enemy-ai.js 的 enemyNoticesSentry、js/sentry.js 的 sentryDefense）
    ・拖的途中撞到牆或障礙物＝在撞到之前的位置掉下來；滑鼠移太快（超過 GRAB.maxSpeed）＝在原地掉下來（不會穿牆）
@@ -43,9 +44,11 @@ let grabDroppedHeld = false;   // 撞到東西掉下來了，但右鍵還按著�
 let grabQuietMenu = false;     // 這次放開右鍵是「放下抓著的東西」：接著來的右鍵選單吃掉就好，不用說原因
 const grabFalling = [];    // 正在掉下來的人
 
-// 滑鼠底下可以抓的人：隊友（哪裡都可以）、NPC（只有基地裡）
+// 抓得起來的人：隊友（哪裡都可以）、NPC（基地裡全部；戰鬥地圖只有出勤的球球）
+const grabList = () => [...G.towers, ...(MAP_SAFE ? G.npcs : G.npcs.filter(n => n.id === 'ball' && getTeam().includes('ball')))];
+// 滑鼠底下可以抓的人
 function grabActorAt(x, y) {
-  const list = [...G.towers, ...(MAP_SAFE ? G.npcs : [])].filter(a => !a.eatenBy && !a.grabFall && !a.vineCap && (!grab || grab.actor !== a));   // 被藤蔓吊走的抓不到（js/vines.js）
+  const list = grabList().filter(a => !a.eatenBy && !a.grabFall && !a.vineCap && (!grab || grab.actor !== a));   // 被藤蔓吊走的抓不到（js/vines.js）
   return list.sort((a, b) => b.y - a.y).find(a => Math.abs(a.x - x) <= 26 && y >= a.y - 48 && y <= a.y + 18) || null;
 }
 function grabCanStart() {
@@ -57,6 +60,7 @@ function startGrab(actor, press) {
   const p = clientToWorld(press.cx, press.cy);
   if (typeof npcStandUp === 'function') npcStandUp(actor);
   actor.seatGoal = null; actor.npcPosed = false;
+  if (actor.id === 'ball') { clearDogPickup(actor); actor.tunnel = null; }   // 球球正要去撿東西、正在叫地道：先停下來（嘴裡叼著的還在）
   if (typeof playerChannel !== 'undefined' && playerChannel && playerChannel.target === actor) cancelChannel();   // 正在疏導／急救他：中斷
   const fromWater = typeof poolFallGrabbed === 'function' && poolFallGrabbed(actor);   // 從水裡抓起來：掙扎停下來（js/pool-fall.js）
   Object.assign(actor, { grabbed: true, grabFromWater: fromWater, target: null, navPath: null, navGoal: null, knockT: 0, waitT: 0, meleeSwing: null, gunSwing: null });
@@ -84,10 +88,12 @@ function landGrab(a) {
   if (typeof setInTrack === 'function' && typeof trackCells !== 'undefined' && trackCells.size) setInTrack(a, trackCells.has(cellAt(a.x, a.y).join(',')));   // 放在軌道裡＝在軌道裡；放在月台上＝拉出來了（js/mrt-track.js）
   a.target = null; a.navPath = null; a.navGoal = null; a.waitT = .5; a.moving = false;
   if (MAP_SAFE) { a.grabWanderT = GRAB.wanderTime; return; }   // 基地：在附近閒晃一下再回去
-  if (!G.towers.includes(a)) return;
+  const dog = a.id === 'ball';
+  if (!dog && !G.towers.includes(a)) return;
   const fromWater = a.grabFromWater; a.grabFromWater = false;
   if (typeof poolFallDropIn === 'function' && poolFallDropIn(a)) return;   // 放在深水上：掉進水裡（js/pool-fall.js）；游上岸後在岸邊巡邏
   if (fromWater && a.hp > 0) flash(GRAB.rescueText, a.x, a.y - 52, '#9ff0c0', 1.1);   // 從水裡救上岸
+  if (dog) { flash('跟著' + dogFollowName(dogFollowAnchor()), a.x, a.y - 24, '#8fd3ff', 1.1); return; }   // 球球：繼續跟著要跟的人
   // 原本在跟隨護衛／自由走動：放下後照原本的指令繼續（護衛的會自己走回部隊長身邊）
   if ((a.mode === 'escort' || a.mode === 'free') && !a.guardSummoned) {
     Object.assign(a, { anchor: null, leftBehind: false, navFailed: false, escortRouteT: 0, darkResumeTarget: null });
@@ -185,7 +191,7 @@ function updateGrab(dt, paused) {
   stepGrabAfter(dt);
   if (grabPress && !grab) {
     const a = grabPress.actor, moved = grabMouse ? Math.hypot(grabMouse.x - grabPress.cx, grabMouse.y - grabPress.cy) : 0;
-    if (!grabCanStart() || (a.kind === 'obstacle' ? !grabbableBuilding(a) || !G.obstacles.includes(a) : a.eatenBy || a.grabFall || !G.towers.concat(MAP_SAFE ? G.npcs : []).includes(a))) grabPress = null;
+    if (!grabCanStart() || (a.kind === 'obstacle' ? !grabbableBuilding(a) || !G.obstacles.includes(a) : a.eatenBy || a.grabFall || !grabList().includes(a))) grabPress = null;
     else if (now - grabPress.t >= GRAB.holdTime * 1000 || moved > GRAB.moveStart) a.kind === 'obstacle' ? startGrabBuilding(a, grabPress) : startGrab(a, grabPress);
   }
   if (grab) moveGrab(dt);

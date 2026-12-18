@@ -117,7 +117,8 @@ function useCrackJump() {
 function crackSentryStep(t, dt) {
   if (!crackEdges().length || t.hp <= 0 || t.trackJump || t.grabbed || t.grabFall || t.mrtRide || t.eatenBy || t.berserk) { if (t) t.crackCross = null; return false; }
   let a = null;
-  if (t.mode === 'goto' && t.target) a = t.target;   // 「前往」巡邏點、部隊長身邊
+  if (t.id === 'ball') a = dogFollowAnchor();   // 球球：要跟的人（js/rescue-dog.js）
+  else if (t.mode === 'goto' && t.target) a = t.target;   // 「前往」巡邏點、部隊長身邊
   else if (t.mode === 'free' || t.mode === 'escort') { const rule = typeof sentryCompanionRule === 'function' ? sentryCompanionRule(t) : null; a = (rule && rule.anchor) || G.player; }
   if (!a || (a.hp != null && a.hp <= 0) || a.trackJump) { t.crackCross = null; return false; }
   const ts = crackSide(t), as = crackSide(a);

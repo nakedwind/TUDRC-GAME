@@ -49,6 +49,15 @@ function addFavor(id, n) {
   return favorPoints[id] - before;
 }
 // 頭上冒出的加點文字：+6、-2；本來要加但已經滿了就寫「好感已滿」
+// 一起做了什麼事之後加好感（吃完飯、玩丟球）：頭上冒「💗 +2」，已經滿了冒「好感已滿」；升級時右上角跳通知
+function favorWithPop(a, id, points) {
+  const want = Math.max(0, Math.floor(Number(points) || 0)); if (!want) return;
+  const before = favorInfo(id), got = addFavor(id, want), after = favorInfo(id);
+  flash('💗 ' + favorGainText(want, got), a.x, a.y - 46, '#ff9ccf', 1.6);
+  if (got <= 0) return;
+  favorSkillUnlockCheck(id, before.points, after.points);   // 跨過門檻：輔助技能解鎖，右上角跳提示卡
+  if (after.lv > before.lv) { SFX.play('favorUp', .8, 'favor-up'); systemNotice('💗 ' + inviteName(a) + '：好感度「' + after.name + '」' + favorUpBonusText(id, after.lv).replace(/\n/g, '　')); }
+}
 const favorGainText = (want, got) => want > 0 && got <= 0 ? '好感已滿' : (got >= 0 ? '+' : '') + got;
 // favorLevel（點數 → 第幾級）在 js/favor-bonus.js，好感編輯器也用同一份
 function favorInfo(id) {

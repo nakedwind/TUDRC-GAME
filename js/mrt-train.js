@@ -24,6 +24,7 @@
      互通的捷運站（data/mrt-train.js 的 stations）：從其中一站搭車，會輪流開到「其他」車站（換地圖，車上的隊員一起過去）；
        到站時一定坐離營地最近的那台車進站（mrtTrainNearCamp）。不在名單裡的地圖照舊開回同一站。每站的到站音樂也在 stations 設（arrive）。
      沒搭上車的隊員：留在原本那站，nextTrainTime 秒（預設 2 分鐘）後搭下一班車到溫特這站（隊員欄顯示「正在搭下班車」倒數）。
+     球球（搜救犬）也一樣：沒搭上就等下一班、留在車上就被載走（他在 G.npcs 不在 G.towers，所以用 mrtIsMate 一起判斷）。
      溫特沒上車、隊員不小心留在車上：隊員跟著列車開走，nextTrainTime 秒後搭車回站（隊員欄顯示「不小心搭上車」倒數）。
        時間到了以後，等離溫特最近的那台車（同一層優先，mrtNearestReturnTrain）下一班進站時從車上走下來；在沒有捷運的地圖就直接回到營地；回應變中心就全員歸隊。
      發電機：捷運站裡的發電機（js/storage-lockers.js 的 dynamo）全部打開之前，列車停在月台、車門關著不動（狀態 idle）；
@@ -578,8 +579,8 @@ function mrtTrainClearSill(tr, type) {
 // 列車開走前（溫特不在車上）：還在車上的怪物、場景 NPC 請下車（放到列車正下方的月台）；隊員不請下車，會被列車載走（mrtTrainBoard）
 function mrtTrainUnload(tr) {
   const platformY = OY + (tr.bottomRow + 1.5) * CELL;
-  for (const a of mrtTrainActors()) if (a !== G.player && (!G.towers.includes(a) || a.mrtArrivedOn === tr.soundId) && mrtOnTrain(tr, a)) { a.y = platformY; a.navPath = null; a.navGoal = null; }   // 坐這班車來、還沒走下車的隊員也請下車
-  for (const t of G.towers) if (t.mrtArrivedOn === tr.soundId) delete t.mrtArrivedOn;
+  for (const a of mrtTrainActors()) if (a !== G.player && (!mrtIsMate(a) || a.mrtArrivedOn === tr.soundId) && mrtOnTrain(tr, a)) { a.y = platformY; a.navPath = null; a.navGoal = null; }   // 坐這班車來、還沒走下車的隊員也請下車
+  for (const t of mrtMates()) if (t.mrtArrivedOn === tr.soundId) delete t.mrtArrivedOn;
 }
 // 這位隊員是不是坐在「溫特沒坐的那班車」上（被載走、正在開走，或搭下班車正要進站）：跟溫特分開了，
 // 嚮導技能、隨身疏導都不能放、也補不到他（js/guide-skills.js、js/game.js）。跟溫特坐同一班車的不算
@@ -603,7 +604,7 @@ function mrtRiderClip(ctx, a) {
 const mrtPlayerAboard = tr => !!(tr.riders && G.player && tr.riders.some(r => r.a === G.player));
 // ---- 搭車：車上的人跟著列車一起動（a.mrtRide＝搭車中，溫特、隊員、怪物這時不自己動：js/game.js、js/sentry.js、js/enemy-ai.js）----
 function mrtTrainBoard(tr) {
-  for (const t of G.towers) if (t.mrtArrivedOn === tr.soundId) delete t.mrtArrivedOn;   // 跟溫特一起搭車：不用再請下車
+  for (const t of mrtMates()) if (t.mrtArrivedOn === tr.soundId) delete t.mrtArrivedOn;   // 跟溫特一起搭車：不用再請下車
   tr.riders = mrtTrainActors().filter(a => mrtOnTrain(tr, a)).map(a => {
     a.mrtRide = true; a.navPath = null; a.navGoal = null; a.moving = false;
     return { a, x: a.x - tr.off * tr.dir };
@@ -616,7 +617,8 @@ function mrtTrainGetOff(tr) {
   for (const r of tr.riders || []) {
     r.a.mrtRide = false; r.a.navPath = null; r.a.navGoal = null;
     // 坐這班車來的隊員：記下來（開走前還在車上就請下車，不會又被載走），改成跟隨護衛部隊長，自己走下車
-    if (r.a !== G.player && G.towers.includes(r.a)) { r.a.mrtArrivedOn = tr.soundId; if (typeof setSentryEscort === 'function' && !r.a.berserk && r.a.hp > 0) setSentryEscort(r.a); }
+    // （球球只要記下來就好：他本來就會自己跟著要跟的人走）
+    if (r.a !== G.player && mrtIsMate(r.a)) { r.a.mrtArrivedOn = tr.soundId; if (r.a.kind === 'tower' && !r.a.berserk && r.a.hp > 0) setSentryEscort(r.a); }
   }
   tr.riders = null;
   if (mrtRiding) mrtRideFade(false);
@@ -739,6 +741,19 @@ function mrtStationReady(mapId) {
 // 換地圖也記得（不放在 G 裡）；回應變中心就清空（全員歸隊）。隊員欄（js/team.js 的 renderFieldSquadHud）照這份顯示倒數
 let mrtAway = [];
 function mrtAwayList() { return mrtAway; }
+// 會一起搭捷運的隊員：G.towers 裡的大家＋出勤的球球（他在 G.npcs，js/rescue-dog.js）。球球的名單代號是 'ball'
+const mrtDog = () => getTeam().includes('ball') ? (G.npcs || []).find(n => n.id === 'ball') : null;
+const mrtMates = () => [...G.towers, mrtDog()].filter(Boolean);
+const mrtIsMate = a => !!a && (G.towers.includes(a) || a === mrtDog());
+const mrtMateId = a => a.kind === 'tower' ? a.type : a.id;
+const mrtMateNames = list => list.map(a => CHARACTERS[mrtMateId(a)].name).join('、');
+// 球球嘴裡叼著的東西跟著搭車帶走（到站時是重新生出來的一隻，不帶著走的話東西會不見）；回應變中心就清空
+let mrtDogCarry = null;
+function mrtCarryDogItems(dog) {
+  if (!dog.carryItem) return;
+  mrtDogCarry = { carryItem: { ...dog.carryItem, guide: null, age: 0 }, carryMore: dog.carryMore || [] };   // guide：要送給哪位嚮導，到站後重新挑
+  dog.carryItem = null; dog.carryMore = [];
+}
 // 嚮導身上的急救包、杏仁水（t.kit）跟著搭捷運帶走：換地圖或晚一班車回來時隊員是重新生出來的，
 // 不帶著走的話會從新地圖的物資箱重拿（箱子空的就變 0 個）。type → { firstaid, 'almond-water' }；回應變中心就清空
 let mrtKitCarry = {};
@@ -746,11 +761,16 @@ function mrtCarryKit(t) { if (t && t.kit && TYPES[t.type] && TYPES[t.type].guide
 // 這位隊員有帶著走的補給：拿出來（只拿一次）。js/camp-supply.js 的 guideKit 生出隊員第一次要補給時呼叫
 function mrtTakeCarriedKit(type) { const k = mrtKitCarry[type]; if (!k) return null; delete mrtKitCarry[type]; return { ...k }; }
 function mrtSendAway(t, why) {
-  if (!t || !TYPES[t.type] || t.type === PLAYER_CHARACTER || mrtAway.some(m => m.type === t.type)) return;
-  if (typeof getTeam === 'function' && !getTeam().includes(t.type)) return;   // 住院中、沒編入的人：不會搭下一班車過來（到了也不會出現，隊員欄不要顯示倒數）
-  mrtCarryKit(t);   // 晚一班車回來時身上的補給照舊
-  if (typeof vitalsMate === 'function') { const m = vitalsMate(t.type); m.hp = t.hp; m.taint = t.taint || 0; m.berserk = !!t.berserk; }   // HP、負荷照現在的帶走（回來時 spawnSentries 會套回去）
-  mrtAway.push({ type: t.type, t: Math.max(1, +MRT_TRAIN.nextTrainTime || 120), why });
+  if (!t) return;
+  const id = mrtMateId(t);
+  if (id === PLAYER_CHARACTER || mrtAway.some(m => m.type === id)) return;
+  if (!getTeam().includes(id)) return;   // 住院中、沒編入的人：不會搭下一班車過來（到了也不會出現，隊員欄不要顯示倒數）
+  if (id === 'ball') mrtCarryDogItems(t);   // 球球沒有 HP、負荷，只要帶著嘴裡叼的東西
+  else {
+    mrtCarryKit(t);   // 晚一班車回來時身上的補給照舊
+    const m = vitalsMate(t.type); m.hp = t.hp; m.taint = t.taint || 0; m.berserk = !!t.berserk;   // HP、負荷照現在的帶走（回來時 spawnSentries 會套回去）
+  }
+  mrtAway.push({ type: id, t: Math.max(1, +MRT_TRAIN.nextTrainTime || 120), why });
 }
 function updateMrtAway(dt) {
   if (!mrtAway.length || !G || G.over) return;
@@ -761,17 +781,24 @@ function updateMrtAway(dt) {
     if (!due.length) return;
     mrtAway = mrtAway.filter(m => m.t > 0);
     const back = mrtRejoin(due.map(m => m.type));
-    if (back.length) systemNotice(back.map(t => TYPES[t.type].name).join('、') + '回到隊伍了');
+    if (back.length) systemNotice(mrtMateNames(back) + '回到隊伍了');
   }
 }
 // 隊員回到隊伍：照出勤的方式生出來（HP、負荷用記下來的，js/vitals.js），回傳生出來的隊員
 function mrtRejoin(types) {
-  const have = new Set(G.towers.map(t => t.type)), team = typeof getTeam === 'function' ? getTeam() : types;
+  const have = new Set(G.towers.map(t => t.type)), team = getTeam();
   const list = types.filter(id => TYPES[id] && !have.has(id) && team.includes(id) && id !== PLAYER_CHARACTER);
-  if (!list.length) return [];
   const before = G.towers.length;
-  spawnSentries(list);
-  return G.towers.slice(before);
+  if (list.length) spawnSentries(list);
+  const back = G.towers.slice(before);
+  if (types.includes('ball') && team.includes('ball') && !mrtDog()) { spawnWanderers(['ball']); back.push(mrtDog()); }   // 球球不在 G.towers，另外生
+  mrtGiveDogItems();
+  return back;
+}
+// 把帶著走的東西放回球球嘴裡
+function mrtGiveDogItems() {
+  const dog = mrtDog(); if (!dog || !mrtDogCarry) return;
+  Object.assign(dog, mrtDogCarry); mrtDogCarry = null;
 }
 // 列車停在原位時車內地板（.）的格子中心：軌道看得到的範圍裡，離列車中間近的排前面
 function mrtTrainSeats(tr) {
@@ -824,29 +851,31 @@ function mrtTrainBringBack(tr) {
   const back = mrtRejoin(due.map(m => m.type));
   if (!back.length) return;
   mrtTrainSeatRiders(tr, back);
-  systemNotice(back.map(t => TYPES[t.type].name).join('、') + '搭的列車進站了');
+  systemNotice(mrtMateNames(back) + '搭的列車進站了');
 }
 // 溫特沒上車：留在車上的隊員跟著列車開走了 → 從隊伍裡拿掉，nextTrainTime 秒後搭車回站
 function mrtTrainCarryAway(tr) {
   const gone = [];
   for (const r of tr.riders || []) {
     const t = r.a; t.mrtRide = false;
-    if (!G.towers.includes(t)) continue;
+    if (!mrtIsMate(t)) continue;
     mrtSendAway(t, 'rode'); gone.push(t);
   }
   tr.riders = null;
   if (!gone.length) return;
   G.towers = G.towers.filter(t => !gone.includes(t));
-  for (const t of gone) t.hp = 0;   // 怪物還瞄著他的話，當作不在了（HP 已經記下來，回來時照記下來的）
+  G.npcs = G.npcs.filter(n => !gone.includes(n));   // 球球
+  for (const t of gone) if (t.kind === 'tower') t.hp = 0;   // 怪物還瞄著他的話，當作不在了（HP 已經記下來，回來時照記下來的）
   const mins = Math.round((+MRT_TRAIN.nextTrainTime || 120) / 60);
-  systemNotice(gone.map(t => TYPES[t.type].name).join('、') + '不小心搭上捷運了，約 ' + mins + ' 分鐘後回站', true);
+  systemNotice(mrtMateNames(gone) + '不小心搭上捷運了，約 ' + mins + ' 分鐘後回站', true);
 }
 // 溫特搭車開到另一站：沒搭上的隊員留下（搭下班車）、這張地圖的列車回到等車的樣子，換地圖後載著車上的隊員進站
 function mrtRideToStation(tr, dest) {
   const riders = (tr.riders || []).map(r => r.a);
-  const mates = riders.filter(a => G.towers.includes(a) && TYPES[a.type]).map(a => a.type);
+  const mates = riders.filter(mrtIsMate).map(mrtMateId), dog = mrtDog();
   for (const t of G.towers) if (riders.includes(t)) mrtCarryKit(t);   // 同車的嚮導：身上的急救包、杏仁水帶到下一站
-  for (const t of G.towers) if (!riders.includes(t)) mrtSendAway(t, 'missed');
+  if (dog && riders.includes(dog)) mrtCarryDogItems(dog);   // 同車的球球：嘴裡叼著的東西也帶過去
+  for (const t of mrtMates()) if (!riders.includes(t)) mrtSendAway(t, 'missed');
   // 這張地圖的列車整理好（之後走回來接續戰場時才正常）：車上的人放回月台、車廂裡的建築放回去、列車回到隧道裡等下一班
   const platformY = OY + ((tr.bottomRow != null ? tr.bottomRow : Math.round((tr.bottom - OY) / CELL) - 1) + 1.5) * CELL;
   for (const r of tr.riders || []) Object.assign(r.a, { mrtRide: false, x: r.x, y: platformY, navPath: null, navGoal: null });
@@ -884,9 +913,8 @@ function mrtArriveAtStation(mates) {
   if (mates.length) mrtRejoin(mates);   // 接續的戰場裡沒有這位隊員：補上
   // 接續「保留進度」的戰場時，隊員身上還是上次離開這裡時的補給：換成剛剛帶來的數量
   for (const t of G.towers) if (mates.includes(t.type) && mrtKitCarry[t.type]) t.kit = mrtTakeCarriedKit(t.type);
-  const crew = [G.player, ...mates.map(id => G.towers.find(t => t.type === id)).filter(Boolean)];
-  const dog = (G.npcs || []).find(n => n.id === 'ball');   // 球球跟著部隊一起來
-  if (dog) crew.push(dog);
+  mrtGiveDogItems();
+  const crew = [G.player, ...mrtMates().filter(a => mates.includes(mrtMateId(a)))];   // 有搭上車的隊員和球球
   // 別站開過來：不挑被老鼠王卡住的車、不挑指定開去別處的車（例如 O666 的紫黑色列車）、不挑通道列車（一直停著不動）
   // 剩下的車裡，一定挑離營地最近的那台（mrtTrainNearCamp），下車就在營地附近
   const usable = t => !(t.variant && t.variant.dest) && !(typeof ratKingBlocksTrain === 'function' && ratKingBlocksTrain(t));
@@ -946,10 +974,11 @@ function mrtRamArrive(tr, decelMul = 3) {
 }
 // 每次開始一張地圖（js/game.js 的 begin）：回應變中心＝全員歸隊；其他地圖：不在身邊的隊員先不出現
 function mrtAwayOnBegin() {
-  if (typeof MAP_SAFE !== 'undefined' && MAP_SAFE) { mrtAway = []; mrtKitCarry = {}; if (typeof dynamoForget === 'function') dynamoForget(); return; }   // 捷運站的發電機不會關回去（打開過就永遠開著，js/storage-lockers.js）
+  if (typeof MAP_SAFE !== 'undefined' && MAP_SAFE) { mrtAway = []; mrtKitCarry = {}; mrtDogCarry = null; if (typeof dynamoForget === 'function') dynamoForget(); return; }   // 捷運站的發電機不會關回去（打開過就永遠開著，js/storage-lockers.js）
   if (!mrtAway.length || !G || !Array.isArray(G.towers)) return;
   const away = new Set(mrtAway.map(m => m.type));
   G.towers = G.towers.filter(t => !away.has(t.type));
+  if (away.has('ball')) G.npcs = G.npcs.filter(n => n.id !== 'ball');
 }
 
 // ---- 到站音樂：越遠越小聲、靠近的列車同時到站只播一首 ----

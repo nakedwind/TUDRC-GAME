@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <!-- 丟球遊戲：網球，白色剪影；風格跟送禮、邀請吃飯一樣（粗圓、白色實心） -->
+  <defs>
+    <mask id="ballCut">
+      <circle cx="12" cy="12" r="10" fill="#fff"/>
+      <!-- 球上的兩道弧線（挖空） -->
+      <path d="M5.2 3.6C9.6 8 9.6 16 5.2 20.4M18.8 3.6C14.4 8 14.4 16 18.8 20.4" fill="none" stroke="#000" stroke-width="1.9" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <rect width="24" height="24" fill="#fff" mask="url(#ballCut)"/>
+</svg>

@@ -4,13 +4,16 @@
    ・左邊：聊天室清單；「＋ 私訊」「＋ 群組」新增聊天室
    ・私訊：誰傳、每個情境（日常、一起出勤回來、被救回來…）傳什麼；每個情境可以照好感度分好幾段
      每一則訊息可以有好幾個對話框（一次連續傳過來）；對話框裡按 Enter 換行
-   ・群組：群組名稱、出現機率、一段一段的聊天（每句誰說、說什麼）
+   ・群組：群組名稱、出現機率、一段一段的聊天（每句誰說、說什麼）；段落可以拖曳或按「← 往前」「往後 →」換順序
    ・編輯自動存在瀏覽器（tudrc_rine_v1），跟專案檔自動合併（js/draft-sync.js）；「💾 存到專案」寫進 data/rine.js
 */
 const RINE_STORE = 'tudrc_rine_v1';
 // pcLong＝2F 電腦連續開機太久（分鐘數跟私訊同一個：data/rine.js 情境 pcLong 的 minutes），整個存檔一次
 const PC_LONG_MIN = ((typeof RINE_SITUATIONS !== 'undefined' ? RINE_SITUATIONS : []).find(s => s.key === 'pcLong') || {}).minutes || 40;
-const GROUP_WHEN = [['any', '平常（出勤回來都可能）'], ['winterDown', '溫特倒下後（這趟溫特倒下才會出現，優先）'], ['pcLong', '電腦開了 ' + PC_LONG_MIN + ' 分鐘（2F 電腦連續開機這麼久時，整個存檔一次）']];
+const GROUP_WHEN = [['any', '平常（出勤回來都可能）'], ['winterDown', '溫特倒下後（這趟溫特倒下才會出現，最優先）'], ['cleared', '成功控制地圖後（這趟打破全部核心、控制了那一區才會出現，第二優先）'], ['pcLong', '電腦開了 ' + PC_LONG_MIN + ' 分鐘（2F 電腦連續開機這麼久時，整個存檔一次）']];
+// 「成功控制地圖後」可以指定哪張地圖：清單跟作戰桌同一份（data/missions.js 的 MISSIONS）
+const RINE_MAPS = (typeof MISSIONS !== 'undefined' ? MISSIONS : []).filter(m => m.map);
+const mapLabel = id => (RINE_MAPS.find(m => m.id === id) || {}).name || id;
 const $ = id => document.getElementById(id);
 const clone = o => JSON.parse(JSON.stringify(o));
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -37,7 +40,7 @@ function cleanRooms(list, strict = false) {
   const ids = new Set();
   return (Array.isArray(list) ? list : []).filter(r => r && r.id && !ids.has(r.id) && ids.add(r.id)).map(r => {
     if (r.type === 'group') {
-      const chats = (Array.isArray(r.chats) ? r.chats : []).filter(c => c && c.id).map(c => ({ id: String(c.id), when: GROUP_WHEN.some(w => w[0] === c.when) ? c.when : 'any',
+      const chats = (Array.isArray(r.chats) ? r.chats : []).filter(c => c && c.id).map(c => ({ id: String(c.id), when: GROUP_WHEN.some(w => w[0] === c.when) ? c.when : 'any', ...(c.when === 'cleared' && c.map ? { map: String(c.map) } : {}),
         lines: (Array.isArray(c.lines) ? c.lines : []).filter(l => Array.isArray(l)).map(l => [String(l[0] || ''), strict ? trimText(l[1]) : String(l[1] ?? '')]).filter(l => !strict || (l[0] && l[1])) }));
       return { id: String(r.id), type: 'group', name: String(r.name || '群組'), chance: Math.min(1, Math.max(0, Number(r.chance ?? 0.5) || 0)), delay: pair(r.delay, [10, 50]), gap: pair(r.gap, [2, 6]),
         chats: strict ? chats.filter(c => c.lines.length) : chats };
@@ -118,6 +121,15 @@ function renderDm(r, box) {
 }
 
 // ---- 右邊：群組 ----
+// 滑鼠停在段落按鈕上的提示：什麼時候出現＋第一句
+const segHint = x => ((GROUP_WHEN.find(w => w[0] === x.when) || GROUP_WHEN[0])[1]) + (x.map ? '：' + mapLabel(x.map) : '') + '\n' + (x.lines[0] ? personName(x.lines[0][0]) + '：' + x.lines[0][1] : '（還沒有台詞）') + '\n（可以拖曳換順序）';
+// 把一段搬到第 to 個位置（to＝拿掉它之後的位置）；段落的 id 不變，遊戲裡「看過了沒」的紀錄不受影響
+function moveSeg(r, id, to) {
+  const from = r.chats.findIndex(x => x.id === id); if (from < 0) return;
+  const [c] = r.chats.splice(from, 1);
+  r.chats.splice(Math.max(0, Math.min(r.chats.length, to)), 0, c);
+  save(); renderAll();
+}
 function renderGroup(r, box) {
   const c = r.chats.find(x => x.id === segSel[r.id]) || r.chats[0]; if (c) segSel[r.id] = c.id;
   const opts = id => people.map(p => '<option value="' + p.id + '"' + (p.id === id ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('');
@@ -128,11 +140,16 @@ function renderGroup(r, box) {
       '<label>回來後最慢第幾秒開始聊<input type="number" min="0" data-set="delay1" value="' + r.delay[1] + '"></label>' +
       '<label>每句之間最少隔幾秒<input type="number" min="0" step="0.5" data-set="gap0" value="' + r.gap[0] + '"></label>' +
       '<label>每句之間最多隔幾秒<input type="number" min="0" step="0.5" data-set="gap1" value="' + r.gap[1] + '"></label></div>' +
-    '<p class="note">每次出勤回到基地，照機率挑一段聊天，一句一句傳進群組。還沒看過的段落優先，全部看過了再重新輪。一句＝一個對話框，同一個人要連傳好幾個就多加幾句；對話框裡按 <b>Enter</b> 換行。</p>' +
-    '<div class="segs">' + r.chats.map(x => '<button type="button" class="seg' + (c && x.id === c.id ? ' on' : '') + (x.when === 'winterDown' ? ' down' : '') + '" data-seg="' + esc(x.id) + '">' + esc(x.id) + '</button>').join('') +
+    '<p class="note">每次出勤回到基地，照機率挑一段聊天，一句一句傳進群組。還沒看過的段落優先，全部看過了再重新輪。一句＝一個對話框，同一個人要連傳好幾個就多加幾句；對話框裡按 <b>Enter</b> 換行。<br>段落的順序：直接<b>拖曳</b>下面的段落按鈕，或選一段後按「← 往前」「往後 →」。順序只是方便整理，遊戲裡是隨機挑一段。<br>「成功控制地圖後」可以再選<b>哪張地圖</b>：控制那張地圖回來時，會優先聊還沒看過的專屬段落；都看過了，就跟「每張地圖都可以」的段落一起輪。</p>' +
+    '<div class="segs">' + r.chats.map(x => '<button type="button" class="seg' + (c && x.id === c.id ? ' on' : '') + (x.when === 'winterDown' ? ' down' : x.when === 'cleared' ? ' clear' : '') + '" draggable="true" title="' + esc(segHint(x)) + '" data-seg="' + esc(x.id) + '">' + esc(x.id) + (x.map ? '<small>' + esc(mapLabel(x.map)) + '</small>' : '') + '</button>').join('') +
       '<button type="button" class="seg add" id="segNew">＋ 新增一段</button></div>' +
     (c ? '<section class="sit"><div class="row"><label class="row">什麼時候出現 <select id="whenSel">' + GROUP_WHEN.map(([v, t]) => '<option value="' + v + '"' + (c.when === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>' +
-      '<span style="flex:1"></span><button type="button" class="danger small" id="segDel">刪除這一段</button></div>' +
+      (c.when === 'cleared' ? '<label class="row">哪張地圖 <select id="mapSel"><option value="">每張地圖都可以</option>' +
+        (c.map && !RINE_MAPS.some(m => m.id === c.map) ? '<option value="' + esc(c.map) + '" selected>（找不到的地圖：' + esc(c.map) + '）</option>' : '') +
+        RINE_MAPS.map(m => '<option value="' + esc(m.id) + '"' + (c.map === m.id ? ' selected' : '') + '>' + esc(m.name) + '</option>').join('') + '</select></label>' : '') +
+      '<span style="flex:1"></span><button type="button" class="small" id="segPrev" title="這一段往前移一格"' + (r.chats[0] === c ? ' disabled' : '') + '>← 往前</button>' +
+      '<button type="button" class="small" id="segNext" title="這一段往後移一格"' + (r.chats[r.chats.length - 1] === c ? ' disabled' : '') + '>往後 →</button>' +
+      '<button type="button" class="danger small" id="segDel">刪除這一段</button></div>' +
       '<div class="lines">' + c.lines.map((l, i) => '<div class="line">' + faceHtml(l[0]) + '<select data-who="' + i + '">' + opts(l[0]) + '</select>' +
         boxHtml('data-gtext="' + i + '"', l[1], '台詞') +
         '<button type="button" class="small" data-up="' + i + '" title="往上移"' + (i ? '' : ' disabled') + '>↑</button>' +
@@ -147,9 +164,28 @@ function renderGroup(r, box) {
     r.delay = pair(r.delay, [10, 50]); r.gap = pair(r.gap, [2, 6]); save(); renderAll();
   });
   box.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => { segSel[r.id] = b.dataset.seg; renderAll(); });
+  // 拖曳段落換順序：放在某一段的左半邊＝插到它前面，右半邊＝插到它後面（綠線標出會插在哪裡）
+  let dragId = null;
+  const clearMark = () => box.querySelectorAll('.seg').forEach(b => b.classList.remove('drop-l', 'drop-r', 'dragging'));
+  const after = (b, e) => { const q = b.getBoundingClientRect(); return e.clientX > q.left + q.width / 2; };
+  box.querySelectorAll('[data-seg]').forEach(b => {
+    b.ondragstart = e => { dragId = b.dataset.seg; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragId); b.classList.add('dragging'); };
+    b.ondragend = () => { dragId = null; clearMark(); };
+    b.ondragover = e => { if (!dragId) return; e.preventDefault(); const right = after(b, e); b.classList.toggle('drop-l', !right); b.classList.toggle('drop-r', right); };
+    b.ondragleave = () => b.classList.remove('drop-l', 'drop-r');
+    b.ondrop = e => {
+      if (!dragId) return; e.preventDefault();
+      const id = dragId, target = b.dataset.seg, right = after(b, e); dragId = null;
+      if (id === target) { clearMark(); return; }
+      moveSeg(r, id, r.chats.filter(x => x.id !== id).findIndex(x => x.id === target) + (right ? 1 : 0));
+    };
+  });
   $('segNew').onclick = () => { let n = r.chats.length + 1; while (r.chats.some(x => x.id === 'g' + String(n).padStart(2, '0'))) n++; const id = 'g' + String(n).padStart(2, '0'); r.chats.push({ id, when: 'any', lines: [[(people[0] || {}).id || '', '']] }); segSel[r.id] = id; save(); renderAll(); };
   if (!c) return;
-  $('whenSel').onchange = e => { c.when = e.target.value; save(); renderAll(); };
+  $('whenSel').onchange = e => { c.when = e.target.value; if (c.when !== 'cleared') delete c.map; save(); renderAll(); };
+  if ($('mapSel')) $('mapSel').onchange = e => { if (e.target.value) c.map = e.target.value; else delete c.map; save(); renderAll(); };
+  $('segPrev').onclick = () => moveSeg(r, c.id, r.chats.indexOf(c) - 1);
+  $('segNext').onclick = () => moveSeg(r, c.id, r.chats.indexOf(c) + 1);
   $('segDel').onclick = () => { if (!confirm('刪除「' + c.id + '」這一段？')) return; r.chats = r.chats.filter(x => x !== c); segSel[r.id] = null; save(); renderAll(); };
   $('lineAdd').onclick = () => { const prev = c.lines[c.lines.length - 2] || c.lines[c.lines.length - 1]; c.lines.push([(prev && prev[0]) || (people[0] || {}).id || '', '']); save(); renderAll(); box.querySelector('[data-gtext="' + (c.lines.length - 1) + '"]')?.focus(); };
   box.querySelectorAll('[data-who]').forEach(s => s.onchange = () => { c.lines[+s.dataset.who][0] = s.value; save(); renderAll(); });
@@ -178,7 +214,7 @@ function rineExportText() {
          [{ favor: 0, texts: [...] }, { favor: 35, texts: [...] }]＝好感度 0 以上傳第一段、35 以上大部分傳第二段（偶爾也傳以前的段落）
          texts 裡每一則＝一次傳的訊息，寫成 ["第一個對話框", "第二個對話框"]＝連續傳好幾個對話框；對話框裡的 \\n＝換行
        群組（type "group"）：name＝群組名稱；chance＝出勤回到基地時有人聊天的機率；delay＝回來後第幾秒開始（最少、最多）；gap＝每句隔幾秒
-         chats＝一段一段的聊天：when "any"＝平常、"winterDown"＝這趟溫特倒下才會出現（優先）；lines＝[誰, 台詞]（一句＝一個對話框，\\n＝換行）
+         chats＝一段一段的聊天：when "any"＝平常、"winterDown"＝這趟溫特倒下才會出現（最優先）、"cleared"＝這趟成功控制地圖才會出現（第二優先；另外寫 map＝任務 id（data/missions.js 的 MISSIONS）的話，只有控制那張地圖才會出現，沒寫＝每張地圖都可以）、"pcLong"＝電腦開太久；lines＝[誰, 台詞]（一句＝一個對話框，\\n＝換行）
    ・誰傳私訊、傳的頻率：好感度門檻、機率、一次最多幾則在 💗 好感編輯器「📱 隊員主動找溫特」（data/gifts.js 的 FAVOR_REACH.msg）
 */
 const RINE_SITUATIONS = ${JSON.stringify(SITS, null, 2)};

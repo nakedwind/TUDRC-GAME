@@ -43,6 +43,11 @@ const UI_ELEMENTS = [
       P('load', '頭像上的精神負荷條（哨兵）', '#fieldSquadHud .field-load', ['h', 'radius']),
       P('num', '條上的數字', '#fieldSquadHud .field-bar-num', ['font']),
       P('list', '每位隊員之間', '#fieldSquadHud .field-squad-list', ['gap']) ] },
+  { key: 'ballPlay',      group: '畫面中間', label: '丟球遊戲的計時（跟球球玩）', sel: '#ballPlayHud', origin: 'center top', parts: [
+      P('self', '外框', '#ballPlayHud', ['w', 'radius']),
+      P('title', '標題（丟球遊戲）', '#ballPlayHud b', ['font']),
+      P('time', '時間', '#ballPlayHud .bp-time', ['font']),
+      P('hint', '下面的小字', '#ballPlayHud .bp-hint', ['font']) ] },
   { key: 'notices',       group: '畫面中間', label: '系統訊息',         sel: '#systemNotices',           origin: 'center top', parts: [P('text', '文字', '#systemNotices > *', ['font'])] },
   { key: 'pickups',       group: '畫面中間', label: '拾取提示',         sel: '#itemPickupNotices',       origin: 'center top', parts: [P('text', '文字', '#itemPickupNotices > *', ['font'])] },
   { key: 'fundCard',      group: '畫面右邊', label: '作戰經費提示卡（第一次到達地圖）', sel: '#fundCard', origin: 'right center', parts: [
@@ -319,6 +324,7 @@ if (/[?&]uiedit=1(&|$)/.test(location.search)) (() => {
     { id: 'fund', name: '作戰經費提示卡', group: '提示', world: 'combat' },
     { id: 'cards', name: '獎勵卡、任務卡、技能解鎖卡', group: '提示', world: 'combat' },
     { id: 'dialogue', name: '💬 對話框', group: '對話、選單', world: 'base', open: () => { talkTo('red'); finishDialogueTyping(); } },
+    { id: 'ballPlay', name: '🎾 丟球遊戲', group: '對話、選單', world: 'base', open: () => startBallPlay(G.npcs.find(n => n.id === 'ball')) },
     { id: 'gift', name: '🎁 送禮選單', group: '對話、選單', world: 'base', open: () => { talkTo('red'); openGiftPicker(); } },
     { id: 'elevator', name: '🛗 電梯選單', group: '對話、選單', world: 'base', open: () => openElevatorMenu() },
     { id: 'settings', name: '⚙ 設定視窗', group: '對話、選單', world: 'base', open: () => openSettings() },
@@ -337,7 +343,7 @@ if (/[?&]uiedit=1(&|$)/.test(location.search)) (() => {
   ];
   function TPAD_SCENES() { return [['squad', 'Y102隊員'], ['mission', '任務'], ['achieve', '成就'], ['bestiary', '怪物圖鑑'], ['settings', '設定'], ['save', '存檔'], ['map', '地圖'], ['memory', '回憶'], ['battlelog', '作戰紀錄']]; }
   // 表上的 UI 在哪個畫面才看得到（沒寫＝戰鬥區、基地都看得到）
-  const SCENE_OF = { fieldSquad: 'combat', buildBar: 'combat', ammo: 'combat', navMinimap: 'combat', baseMinimap: 'base', resultCard: 'result',
+  const SCENE_OF = { ballPlay: 'ballPlay', fieldSquad: 'combat', buildBar: 'combat', ammo: 'combat', navMinimap: 'combat', baseMinimap: 'base', resultCard: 'result',
     notices: 'notices', pickups: 'notices', fundCard: 'fund', cardStack: 'cards', rewardCard: 'cards', skillUnlockCard: 'cards', questCard: 'cards' };
   // 這些區塊已經有自己的編輯器（位置、大小存在別的檔案）：這裡不能改，免得同一個位置有兩個地方在存
   const OWNERS = [
@@ -347,7 +353,7 @@ if (/[?&]uiedit=1(&|$)/.test(location.search)) (() => {
     { sel: '#overlay .title-story, #overlay .cov-stage', name: '🎬 封面編輯器', file: '封面編輯器.html' },
   ];
   function closePanels() {   // 換畫面前把開著的面板都關掉
-    for (const close of [() => closeGiftPicker(true), () => closeDialogue(true), () => closeTPad(true), () => closeElevatorMenu(), () => closeSettings(true), () => closeMissionBoard(true), () => closeTeamPanel(),
+    for (const close of [() => stopBallPlay(), () => closeGiftPicker(true), () => closeDialogue(true), () => closeTPad(true), () => closeElevatorMenu(), () => closeSettings(true), () => closeMissionBoard(true), () => closeTeamPanel(),
       () => closeWorkshop(true), () => closeSupplyShop(true), () => closeBackpack(true), () => closeWardrobe(), () => closeGacha(), () => closePracticePanel(true), () => closeTargetPractice(), () => closePcDesktop(),
       () => closeCampSupply(), () => closeBestiary(), () => closeAchievementPanel(), () => closeSquadPanel(), () => closeCaptainImpression(), () => closeClawMachine(), () => closeSentryMenu(), () => closeGroundMenu()])
       try { close(); } catch (_) { /* 這個面板還沒建立過，不用關 */ }

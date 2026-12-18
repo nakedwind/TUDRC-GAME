@@ -102,7 +102,8 @@ let swimCurActor = null;
 function swimRingWithActor(t, fn) { const prev = swimCurActor; swimCurActor = t; try { return fn(); } finally { swimCurActor = prev; } }
 const swimMover = () => swimCurActor || (typeof G !== 'undefined' && G ? G.player : null);
 // 隊員的碰撞（js/sentry.js 的 sentryBlocked）：沒坐救生圈的隊員不會下水
-function deepWaterBlocksAlly(x, y) { return !(swimCurActor && (swimCurActor.swimRing || swimCurActor.drowning || swimCurActor.poolFall)) && deepWaterAtPoint(x, y); }   // 溺水中的隊友（js/pool-tide.js）可以自己游出來；失足掉進水裡的（js/pool-fall.js）也不擋，不然會一直被推回岸上、看起來在抽搐
+// 球球會游泳，不用泳圈就能下深水（js/rescue-dog.js 的 DOG_SWIM）
+function deepWaterBlocksAlly(x, y) { return !(swimCurActor && (swimCurActor.id === 'ball' || swimCurActor.swimRing || swimCurActor.drowning || swimCurActor.poolFall)) && deepWaterAtPoint(x, y); }   // 溺水中的隊友（js/pool-tide.js）可以自己游出來；失足掉進水裡的（js/pool-fall.js）也不擋，不然會一直被推回岸上、看起來在抽搐
 // 怪物尋路、建築放置用：這格是深水（不管有沒有人坐救生圈，怪物和建築都不能進去）
 function deepWaterBlocksCell(c, r) { return isDeepWaterCell(c, r); }
 // 溫特的碰撞（js/game.js 的 playerBlocked）：沒坐救生圈就不能從岸上踩進深水；
@@ -119,7 +120,9 @@ function deepWaterBlocksPlayer(x, y) {
 }
 // 划水速度（給 js/build.js 的 slowFactorAt）
 function swimRingSpeedAt(x, y) {
-  const m = swimMover(); if (!m || !m.swimRing || !deepWaterAtPoint(x, y)) return 1;
+  const m = swimMover();
+  if (m && m.id === 'ball') return deepWaterAtPoint(x, y) ? DOG_SWIM.speedMul : 1;   // 球球自己游（js/rescue-dog.js）
+  if (!m || !m.swimRing || !deepWaterAtPoint(x, y)) return 1;
   const v = Number(MAP && MAP.deepWaterSpeed);
   return Math.max(10, Math.min(100, Number.isFinite(v) && v > 0 ? v : SWIM_RING.speed)) / 100;
 }

@@ -8,6 +8,20 @@ const dogSkill = id => typeof hasSkill === 'function' && hasSkill('ball', id);
 // 2026-12-13：原本的「靈敏鼻子（搜尋範圍加大）」「飛奔（移動速度加快）」換成下面兩個，搜尋範圍、速度固定不變
 const dogSearchCells = () => DOG_PICKUP.searchCells;
 const dogSpeedMul = () => 1;
+// 球球會游泳：不用泳圈就能下深水（水池），不會掙扎、溺水；游的時候身體泡在水裡、頭露出來
+const DOG_SWIM = {
+  speedMul: .7,    // 游泳的速度＝平常的幾倍（js/swim-ring.js 的 swimRingSpeedAt 用；深水不再另外算水的減速）
+  sink: .24,       // 水面在圖的哪裡（0＝圖的底部、1＝頂端；越大泡得越深）
+  see: .35,        // 水面下的身體看得多清楚
+  bob: 1.5, bobSpeed: 5,   // 上下浮沉幾像素、多快
+};
+const dogSwimming = a => !!a && a.id === 'ball' && !MAP_SAFE && !a.grabbed && !a.grabFall && !a.mrtRide && !a.trackJump && poolFloatsAt(a.x, a.y);
+// 游泳的姿勢（js/pool-fall.js 的 poolFallPose 交給 js/water.js 畫）
+function dogSwimPose(a) {
+  const t = performance.now() / 1000 * DOG_SWIM.bobSpeed, size = PLAYER.drawSize;
+  return { rot: Math.sin(t * .5) * .03, pivot: 6, dy: Math.sin(t) * DOG_SWIM.bob,
+    wade: { w: { depth: DOG_SWIM.sink, see: DOG_SWIM.see }, bottom: a.y + 18, height: size, width: size * .62 } };
+}
 const dogCarryMax = () => dogSkill('a-1') ? DOG_SKILL.carryMax : 1;   // 🦴 一口叼好幾樣：一趟最多叼幾樣才回來
 const dogBonusQty = () => { if (!dogSkill('b-1')) return 1; const [lo, hi] = DOG_SKILL.bonusQty; return lo + Math.floor(Math.random() * (hi - lo + 1)); };   // 🎁 叼回更多：每樣變成幾個
 // 嘴裡叼著的全部東西（第一樣是 dog.carryItem，學了「一口叼好幾樣」之後多叼的放在 dog.carryMore）
@@ -197,6 +211,14 @@ function dogFollowAnchor() {
   const picked = G.dogFollow && G.towers.find(t => t.type === G.dogFollow);
   if (ok(picked)) return picked;
   return G.towers.find(t => RESCUE_DOG_HANDLERS.includes(t.type) && ok(t)) || G.player;
+}
+const dogFollowSpeed = () => 110 * dogSpeedMul();   // 跟著人走的速度（像素／秒）
+// 戰鬥地圖裡跟隊員一樣的特殊走法（js/sentry.js 的 updateWanderer 最先呼叫），回傳 true＝這一幀由這裡處理：
+//   要跟的人在軌道裡／軌道對面、裂縫對面：跳過去
+function dogFieldStep(dog, dt) {
+  if (MAP_SAFE || !getTeam().includes('ball')) return false;
+  dog.followDark = false;   // 跳軌道、裂縫、跟著人走時才打開
+  return trackDogStep(dog, dogFollowAnchor(), dt) || crackSentryStep(dog, dt);
 }
 const dogFollowName = who => who === G.player ? playerName() : (TYPES[who.type] || {}).name || '隊員';
 // 地圖上點到的球球（只有出勤時）；沒點到＝null
