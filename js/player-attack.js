@@ -256,6 +256,10 @@ function updatePlayerAttack(dt) {
   }
   updateAmmoHud();
   const queued = performance.now() - shotQueuedAt < gunFeel().queue * 1000;   // 剛點了一下（已經放開也算）
+  // 坐著／躺在床上按開槍：先起身，這一下不開槍（跟按移動鍵起身一樣；2026-12-18 月湖的床躺著開槍會維持睡姿、牆上出現彈孔）
+  // 按住不放的話要先放開再按才會開槍，不會一起身就連射
+  if (p.sitting && (aimHeld || queued)) { standUp(); shotQueuedAt = -Infinity; p.sitShotHold = true; return; }
+  if (p.sitShotHold) { if (aimHeld) return; p.sitShotHold = false; }
   const canFire = !(p.hp <= 0 || !(aimHeld || queued) || !aimClient || p.atkCd > 0 || p.soothingT > 0 || p.sleepT > 0 || p.mothWakeT > 0 || p.slipDizzyT > 0 || p.poolJump || p.poolDownT > 0 || p.poolFall || p.vineCap || p.vineDazeT > 0 || G.over || dialogueState || elevatorMenuOpen);   // 疏導中、被藤蔓吊走不開槍
   if (canFire) shotQueuedAt = -Infinity;   // 這一下開了：用掉
   if (wid === 'flare') { updateFlareGun(p, dt, canFire ? clientToWorld(aimClient.x, aimClient.y) : null, canFire); return; }   // 照明彈（js/flare.js）
