@@ -36,7 +36,8 @@ function migrateOldItems(list) {
   }
   return [...out];
 }
-const saveSnapshot = () => JSON.stringify({ inventory: [...supplyInventory], unlockedStorageLockers: [...unlockedStorageLockers], collectedStorageKeys: [...collectedStorageKeys], vendingSold: [...backroomVendingSold], cart: [...shopCart], favor: favorPoints, giftKnown, giftCooldown: [...giftCooldownUntil], favorKeys: favorKeysGiven, spiritKeysDropped: typeof coreKeyState !== 'undefined' ? coreKeyState.spirit : 0, requests: giftRequests, requestsStale });
+const saveSnapshot = () => JSON.stringify({ inventory: [...supplyInventory], unlockedStorageLockers: [...unlockedStorageLockers], collectedStorageKeys: [...collectedStorageKeys], vendingSold: [...backroomVendingSold], cart: [...shopCart], favor: favorPoints, giftKnown, giftCooldown: [...giftCooldownUntil], favorKeys: favorKeysGiven, spiritKeysDropped: typeof coreKeyState !== 'undefined' ? coreKeyState.spirit : 0, requests: giftRequests, requestsStale,
+  memoryDoors: [...memoryDoorsOpened()], memorySeen: [...memoriesSeen()] });   // 解開過的記憶之門、看過的回憶也存一份在主存檔，跟鑰匙存在一起（js/memory-doors.js）
 function saveGame(manual = false) {
   if (window.STORY_MODE || window.STORY_PREVIEW || !saveLoaded) return;
   try {

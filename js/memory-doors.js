@@ -25,33 +25,43 @@ const MEMORY_DOOR_OLD_SPOTS = {
     '30,28': 'memory_kai_02', '30,34': 'Col_memory_01',
   },
 };
+// 舊記法（用位置記的）換成新記法（地圖＋劇情）；不用換的照原樣
+function convertOldMemoryDoorKey(k) {
+  const [mapId, pos] = String(k).split('@'), scene = pos && MEMORY_DOOR_OLD_SPOTS[mapId] && MEMORY_DOOR_OLD_SPOTS[mapId][pos];
+  return scene ? mapId + '#' + scene : String(k);
+}
 (function convertOldMemoryDoors() {
   let list; try { list = JSON.parse(localStorage.getItem(MEMORY_DOOR_STORE) || '[]'); } catch (_) { return; }
   if (!Array.isArray(list)) return;
-  let changed = false;
-  const out = list.map(k => {
-    const [mapId, pos] = String(k).split('@'), scene = pos && MEMORY_DOOR_OLD_SPOTS[mapId] && MEMORY_DOOR_OLD_SPOTS[mapId][pos];
-    if (!scene) return k;
-    changed = true; return mapId + '#' + scene;
-  });
-  if (changed) try { localStorage.setItem(MEMORY_DOOR_STORE, JSON.stringify([...new Set(out)])); } catch (_) {}
+  const out = list.map(convertOldMemoryDoorKey);
+  if (out.some((k, i) => k !== String(list[i]))) try { localStorage.setItem(MEMORY_DOOR_STORE, JSON.stringify([...new Set(out)])); } catch (_) {}
 })();
+// 「解開過的門」「看過的回憶」除了自己那一筆，主存檔（js/save.js 的 saveSnapshot：memoryDoors、memorySeen）也另外存一份，跟鑰匙存在一起。
+// 瀏覽器存檔空間滿的時候，新的那一筆可能寫不進去（鑰匙扣掉了、門卻沒記住，重開又鎖上、T-Pad 也看不到）；兩邊合起來看，任何一邊有記到就算（2026-12-19）
+const memorySavedCopy = field => {
+  try { const v = (JSON.parse(localStorage.getItem('tudrc-save-v1') || 'null') || {})[field]; return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } catch (_) { return []; }
+};
+const memoryStoreList = key => { try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
+const memoryDoorsAdded = new Set(), memorySeenAdded = new Set();   // 這次開遊戲才記的：寫不進瀏覽器時至少這次還記得，下次自動存檔會跟著主存檔存進去
+function memoryStoreWrite(key, set) {
+  try { localStorage.setItem(key, JSON.stringify([...set])); } catch (e) { console.warn('記憶之門的紀錄寫不進瀏覽器（空間可能滿了），改靠主存檔裡的那一份', e); }
+}
 function memoryDoorsOpened() {
-  try { return new Set(JSON.parse(localStorage.getItem(MEMORY_DOOR_STORE) || '[]')); } catch (_) { return new Set(); }
+  return new Set([...memoryStoreList(MEMORY_DOOR_STORE), ...memorySavedCopy('memoryDoors'), ...memoryDoorsAdded].map(convertOldMemoryDoorKey));
 }
 function rememberMemoryDoor(d) {
-  const set = memoryDoorsOpened(); set.add(memoryDoorKey(d));
-  try { localStorage.setItem(MEMORY_DOOR_STORE, JSON.stringify([...set])); } catch (_) {}
+  const k = memoryDoorKey(d); memoryDoorsAdded.add(k);
+  const set = memoryDoorsOpened(); set.add(k); memoryStoreWrite(MEMORY_DOOR_STORE, set);
 }
 // 看過的回憶（劇情 id）：看過的那間房間不再亮光圈
 const MEMORY_SEEN_STORE = 'tudrc_memory_seen_v1';
 function memoriesSeen() {
-  try { return new Set(JSON.parse(localStorage.getItem(MEMORY_SEEN_STORE) || '[]')); } catch (_) { return new Set(); }
+  return new Set([...memoryStoreList(MEMORY_SEEN_STORE), ...memorySavedCopy('memorySeen'), ...memorySeenAdded].map(String));
 }
 // 看完（或跳過）一段回憶：記下來，這張地圖上播同一段的光圈慢慢熄掉（從門進去看、從 T-Pad 重看都算）
 function rememberMemorySeen(scene) {
-  const set = memoriesSeen(); set.add(scene);
-  try { localStorage.setItem(MEMORY_SEEN_STORE, JSON.stringify([...set])); } catch (_) {}
+  memorySeenAdded.add(scene);
+  const set = memoriesSeen(); set.add(scene); memoryStoreWrite(MEMORY_SEEN_STORE, set);
   for (const d of mapDoors) if (d.mode === 'memory' && d.memoryScene === scene && !d.seen) { d.seen = true; d.fadeT = 0; }
 }
 const memoryScene = d => (typeof STORY_SCENES !== 'undefined' && d.memoryScene && STORY_SCENES[d.memoryScene])
