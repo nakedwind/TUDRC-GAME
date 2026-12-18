@@ -127,9 +127,10 @@ function drawCooking(ctx) {
     // 食物：放在爐口上，越煮越焦黃、會抖
     const k = Math.min(1, p.t / cookTime(p)), shake = Math.sin(now * 40 + p.k) * 1.2, img = cookImg(itemById(p.id));
     if (img && img.complete && img.naturalWidth) {
-      const s = 22;
+      // 照圖片原本的比例縮放，放進 22×22 的框（雞蛋這種不是正方形的圖不會被壓扁；2026-12-18），底部貼齊爐口
+      const s = 22, r = Math.min(s / img.naturalWidth, s / img.naturalHeight), w = img.naturalWidth * r, h = img.naturalHeight * r;
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(img, p.x - s / 2 + shake, p.y - s + 4, s, s);
+      ctx.drawImage(img, p.x - w / 2 + shake, p.y - h + 4, w, h);
       ctx.fillStyle = 'rgba(150,80,20,' + (k * .35) + ')'; ctx.beginPath(); ctx.ellipse(p.x + shake, p.y - 6, 9, 5, 0, 0, Math.PI * 2); ctx.fill();   // 焦黃色
     }
     // 進度圈
