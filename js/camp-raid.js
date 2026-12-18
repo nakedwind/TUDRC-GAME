@@ -15,6 +15,7 @@
    - 基地（安全區域）、劇情地圖、訓練室不會突襲；營地被打爆就停。
    - 這張地圖的異質核心全部打破之後不再「開始」新的突襲（正在進行的照樣打完）。 */
 const RAID_BOSS_RANGE = 12;      // BOSS 離溫特幾格以內，而且「真的在打」（見下面），才算「正在打 BOSS」
+const RAID_BOSS_ROOM = 25;       // 醒著的核心、醒著的大 BOSS（畫面上方有血條的）離溫特幾格以內，就算「正在打 BOSS」（不用真的打到）
 const RAID_BOSS_ENGAGE = 15;     // BOSS 最後一次掉血後幾秒內，還算「真的在打」（停手超過這麼久就算打完）
 const RAID_ALARM_AT = 10;        // 集結倒數剩幾秒時倒數框變紅、響警報
 const RAID_AWAY = 6;             // 離溫特、隊員幾格以內不生突襲怪（不要憑空出現在眼前）
@@ -66,7 +67,10 @@ function campRaidBossFight() {
   // 2026-12-18 修：以前只要地圖上有甦醒的核心就算，可是核心醒了就不會再睡，
   // 所以只要叫醒其中一顆核心，就算走開去打別的地方，突襲倒數也會一直停到核心全部打破；全破之後又不再突襲，
   // 結果 Y25（兩顆核心）碰過核心之後突襲就再也不來。
-  if (G.cores && G.cores.some(c => c.awake && !c.dead && sameFloor(c, p) && Math.hypot(c.x - p.x, c.y - p.y) <= range)) return true;
+  // 2026-12-19 nakedwind：12 格太小，R89 叫醒葫蘆猴王和核心後，跟猴王纏鬥時溫特跑出 12 格、猴王又 15 秒沒被打到，突襲就來了。
+  // 改成：醒著的核心、或醒著的大 BOSS（eliteAwake，畫面上方有 BOSS 血條），在溫特 RAID_BOSS_ROOM 格內就算正在打（不管有沒有打到）。
+  const room = RAID_BOSS_ROOM * CELL, inRoom = o => sameFloor(o, p) && Math.hypot(o.x - p.x, o.y - p.y) <= room;
+  if (G.cores && G.cores.some(c => c.awake && !c.dead && inRoom(c))) return true;
   let fight = false;
   for (const e of G.enemies || []) {
     if (!isDifficultyBoss(e)) continue;
@@ -74,6 +78,7 @@ function campRaidBossFight() {
     if (e.raidHpSeen !== undefined && e.hp < e.raidHpSeen) e.raidHitAt = now;
     e.raidHpSeen = e.hp;
     if (fight || !(e.hp > 0)) continue;
+    if (e.eliteAwake && inRoom(e)) { fight = true; continue; }   // 醒著的大 BOSS 在附近（js/gourd-king.js 等設的 eliteAwake）
     if (!sameFloor(e, p)) continue;   // 不同樓層不算
     if (Math.hypot(e.x - p.x, e.y - p.y) > range) continue;
     const hitRecently = e.raidHitAt !== undefined && now - e.raidHitAt < RAID_BOSS_ENGAGE;
