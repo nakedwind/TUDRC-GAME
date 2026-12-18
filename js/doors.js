@@ -222,6 +222,14 @@ function doorNearPlayer() {
   return best;
 }
 // 提示文字（js/render.js）
+// 「進入／開門／關門」泡泡對準的地方：data/doors.js 的 DOOR_PROMPT_SPOTS 有寫這種門就用它（門的正中間、門的上緣），沒寫回傳 null
+function doorPromptSpot(s) {
+  const spot = s && typeof DOOR_PROMPT_SPOTS !== 'undefined' && DOOR_PROMPT_SPOTS[s.id], t = spot && mapTileById(s.id);
+  if (!t) return null;
+  const w = mapStampW(s, t) * CELL, h = mapStampH(s, t) * CELL, k = w / (mapTileW(t) * CELL), ky = h / (mapTileH(t) * CELL), x = spot[0] * k;
+  return { x: OX + s.c * CELL + (s.ox || 0) + (s.fx ? w - x : x), top: OY + s.r * CELL + (s.oy || 0) + spot[1] * ky };
+}
+const doorPromptX = (s, fallback) => (doorPromptSpot(s) || { x: fallback }).x;
 function doorPrompt(d) {
   if (d.mode === 'memory' && d.unlocked) return '進入回憶';
   if (!doorLocked(d)) return d.open ? '關門' : '開門';

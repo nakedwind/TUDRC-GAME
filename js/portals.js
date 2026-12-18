@@ -38,12 +38,13 @@ const portalXY = pt => { const [x, y] = center(pt.c, pt.r); return [x + (pt.ox |
 function portalPromptSpot(n) {
   let best = null, bd = Infinity;
   for (const s of (MAP && MAP.stamps) || []) {
-    if (!PORTAL_DOOR_TILES.has(s.id)) continue;
+    if (!PORTAL_DOOR_TILES.has(s.id) && !DOOR_PROMPT_SPOTS[s.id]) continue;   // 門的素材，或畫了門的大圖（例：大樹的門）
     const t = mapTileById(s.id); if (!t) continue;
     const x0 = OX + s.c * CELL + (s.ox || 0), top = OY + s.r * CELL + (s.oy || 0), w = mapStampW(s, t) * CELL, h = mapStampH(s, t) * CELL;
     if (n.x < x0 || n.x > x0 + w || n.y < top - CELL || n.y > top + h + CELL) continue;   // 出入口要在門圖範圍內（上下多算一格）
     const x = x0 + w / 2, d = Math.hypot(x - n.x, top + h / 2 - n.y);
-    if (d < bd) { bd = d; best = { x, y: top - 4 }; }
+    const spot = doorPromptSpot(s);   // 圖上真正有畫門的地方（js/doors.js）
+    if (d < bd) { bd = d; best = spot ? { x: spot.x, y: spot.top - 4 } : { x, y: top - 4 }; }
   }
   return best || { x: n.x, y: n.y - CELL / 2 };
 }

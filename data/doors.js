@@ -50,4 +50,15 @@ const DOOR_RANDOM = { every: [10, 30] };
 const LOCKED_DOOR_TILES = ['tile_eoc_door', 'tile_eoc_security_door', 'tile_containment_glass_door'];
 // 出入口旁邊有這些門圖的：「進入 ○○」的提示框放在門的上方（js/portals.js 的 portalPromptSpot）；最後一個是月湖的藍色木門（只是圖）
 const PORTAL_DOOR_TILES = new Set([...LOCKED_DOOR_TILES, ...Object.keys(DOOR_TILES), 'tile_forestblue_backroom_door']);
+// 「進入／開門／關門」泡泡要對準的門：素材 id → [門的正中間 x, 門的上緣 y]（圖上的像素，從圖的左上角算；左右翻轉的會自己翻）
+// 沒寫的照原本：門板（或整張圖）的中間、圖的上緣。門只畫在圖的一部分時才要寫（2026-12-18 泡泡歪掉）：
+//   後室木門、回憶之門、藍色後室門：圖 2 格寬，門只畫在左邊 0～42 像素
+//   大樹的門：門在 12×11 格的大樹圖裡面（211～254 像素、上緣 334），四種大樹同一個位置
+//   森林中的小屋：門在 9×9 格的房子圖裡面（165～198 像素、上緣 293），藍色、一般兩種同一個位置
+const DOOR_PROMPT_SPOTS = {
+  tile_bg_backroom_door_wood: [21, 2], tile_forestblue_backroom_door: [21, 2],
+  tile_memory_door_red: [21, 2], tile_memory_door_winter: [21, 2], tile_memory_door_eldrin: [21, 2], tile_memory_door_avaren: [21, 2], tile_memory_door_col: [21, 2],
+  tile_forest_tree_door: [232, 334], tile_forest_tree_door_crimson: [232, 334], tile_forestblue_tree_door: [232, 334], tile_forestblue_tree_door_crimson: [232, 334],
+  tile_forest_bg_outside_house: [181, 293], tile_forestblue_bg_outside_house: [181, 293],
+};
 // 上鎖的門、記憶之門、捷運閘門、封鎖的捷運入口：沒有需要的鑰匙（卡）時溫特說的話＝對話編輯器裡溫特的「沒有鑰匙打不開」（lockedNeedKey）
