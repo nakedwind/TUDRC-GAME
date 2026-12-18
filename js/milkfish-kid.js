@@ -108,7 +108,7 @@ function mfEdible(o) {
 }
 const mfItemCenter = o => ({ x: OX + (o.c + .5) * CELL + obstacleOff(o)[0], y: OY + (o.r + .5) * CELL + obstacleOff(o)[1] });   // 微調過位置的地圖物件也對齊
 // 可以吃的隊友：活著、沒暴走、沒被吃、看得到
-const mfEdibleMate = (e, t) => t.hp > 0 && !t.berserk && !t.eatenBy && enemyNoticesSentry(e, t);
+const mfEdibleMate = (e, t) => t.hp > 0 && !t.berserk && !t.eatenBy && enemySeeks(e, t);
 function mfPickMate(e) {
   if (mfIsSmall(e)) return null;
   let best = null, bestD = MILKFISH.noticeRange * CELL;
@@ -170,7 +170,7 @@ function stepMilkfishEnemy(e, dt) {
   let mate = mf.mate && mfEdibleMate(e, mf.mate) && Math.hypot(mf.mate.x - e.x, mf.mate.y - e.y) <= C.loseRange * CELL ? mf.mate : null;
   if (!mate && mf.cd <= 0) mate = mfPickMate(e);
   mf.mate = mate;
-  const p = G.player, pd = p && p.hp > 0 && !mfIsSmall(e) && sameFloor(e, p) ? Math.hypot(p.x - e.x, p.y - e.y) : Infinity;
+  const p = G.player, pd = p && p.hp > 0 && !mfIsSmall(e) && enemySeeks(e, p) ? Math.hypot(p.x - e.x, p.y - e.y) : Infinity;
   const mateD = mate ? Math.hypot(mate.x - e.x, mate.y - e.y) : Infinity;
   const seesPlayer = Number.isFinite(pd) && hasLineOfSight(e.x, e.y, p.x, p.y);
   if (mf.playerChasing) {

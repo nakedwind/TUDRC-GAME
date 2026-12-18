@@ -15,15 +15,15 @@ const chargerCfg = e => e.chargerCfg || BIRD_HEAD;
 function chargerTargets(e) {
   const list = [];
   const p = G.player;
-  if (p && p.hp > 0 && sameFloor(e, p)) list.push(p);   // 不同樓層的打不到（js/pathfinding.js）
-  for (const t of G.towers) if (t.hp > 0 && !t.berserk && enemyNoticesSentry(e, t)) list.push(t);
+  if (p && p.hp > 0 && enemySeeks(e, p)) list.push(p);   // 不同樓層的打不到（js/pathfinding.js）
+  for (const t of G.towers) if (t.hp > 0 && !t.berserk && enemySeeks(e, t)) list.push(t);
   return list;
 }
 // 選目標：玩家（看得到、或記仇中）一律最優先，哨兵的嘲諷也引不走；玩家不在才找哨兵
 // （先找打過自己的，再找視線內最近的）。
 function chargerPlayerNoticeable(e) {
   const p = G.player;
-  if (!p || p.hp <= 0 || !sameFloor(e, p)) return false;   // 不同樓層（陸橋上／下）的看不到、打不到（js/pathfinding.js）
+  if (!p || p.hp <= 0 || !enemySeeks(e, p)) return false;   // 不同樓層（陸橋上／下）的看不到、打不到（js/pathfinding.js）
   const d = Math.hypot(p.x - e.x, p.y - e.y);
   if ((e.playerAggroT || 0) > 0 && d <= ENEMY_SENSE_RANGE) return true;   // 被溫特打中：18 格內都記仇
   return d <= chargerCfg(e).noticeRange * CELL && hasLineOfSight(e.x, e.y, p.x, p.y);

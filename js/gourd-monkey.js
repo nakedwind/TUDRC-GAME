@@ -101,8 +101,8 @@ function gourdNavigate(e, goalC, goalR, moveDt, key) {
 const gmInArea = (e, x, y) => !e.gourdKing || typeof gkInArea !== 'function' || gkInArea(x, y);
 function gmTargets(e) {
   const list = [], p = G.player;
-  if (p && p.hp > 0 && sameFloor(e, p) && gmInArea(e, p.x, p.y)) list.push(p);   // 不同樓層的打不到（js/pathfinding.js）
-  for (const t of G.towers) if (t.hp > 0 && !t.berserk && enemyNoticesSentry(e, t) && gmInArea(e, t.x, t.y)) list.push(t);
+  if (p && p.hp > 0 && enemySeeks(e, p) && gmInArea(e, p.x, p.y)) list.push(p);   // 不同樓層的打不到（js/pathfinding.js）
+  for (const t of G.towers) if (t.hp > 0 && !t.berserk && enemySeeks(e, t) && gmInArea(e, t.x, t.y)) list.push(t);
   return list;
 }
 function gmPickTarget(e) {

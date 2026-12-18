@@ -35,8 +35,8 @@ function pearlHandPos(e) {
 function shooterTargets(e) {
   const list = [];
   const p = G.player;
-  if (p && p.hp > 0 && sameFloor(e, p)) list.push(p);   // 不同樓層的打不到（js/pathfinding.js）
-  for (const t of G.towers) if (t.hp > 0 && !t.berserk && enemyNoticesSentry(e, t)) list.push(t);
+  if (p && p.hp > 0 && enemySeeks(e, p)) list.push(p);   // 不同樓層的打不到（js/pathfinding.js）
+  for (const t of G.towers) if (t.hp > 0 && !t.berserk && enemySeeks(e, t)) list.push(t);
   return list;
 }
 // 選目標：打過自己的（記仇）＞ 注意範圍內、看得到的最近目標

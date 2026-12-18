@@ -121,8 +121,8 @@ function fishDeathPuddle(e) {
 // ---- 魚頭君的行為（enemy-ai.js 的 stepEnemy 呼叫）----
 function fishTargets(e) {
   const list = [], p = G.player;
-  if (p && p.hp > 0 && sameFloor(e, p)) list.push(p);   // 不同樓層的打不到（js/pathfinding.js）
-  for (const t of G.towers) if (t.hp > 0 && !t.berserk && enemyNoticesSentry(e, t)) list.push(t);
+  if (p && p.hp > 0 && enemySeeks(e, p)) list.push(p);   // 不同樓層的打不到（js/pathfinding.js）
+  for (const t of G.towers) if (t.hp > 0 && !t.berserk && enemySeeks(e, t)) list.push(t);
   return list;
 }
 function fishPickTarget(e) {

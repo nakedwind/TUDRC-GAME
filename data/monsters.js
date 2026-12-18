@@ -2119,6 +2119,10 @@ const BOSS_SETTINGS_DEFAULT = {
     "spawnEnd": 1.5,
     "maxEnemies": 50,
     "eliteChance": 0.1,
+    "campRush": 0.5,
+    "campRushNear": 3,
+    "campRushChase": 3,
+    "campRushRest": 8,
     "spawnRadius": [
       1,
       3

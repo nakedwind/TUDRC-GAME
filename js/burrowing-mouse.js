@@ -116,7 +116,7 @@ function burrowMouseBlinkFrame(art, age) {
 function burrowMouseTargets(e, range, throughWalls = false) {
   const candidates = e.confuseT > 0
     ? G.enemies.filter(o => o !== e && !o.dead && o.hp > 0)
-    : [G.player, ...G.towers.filter(t => !t.berserk && !t.eatenBy && enemyNoticesSentry(e, t))].filter(t => t && sameFloor(e, t));   // 不同樓層（陸橋上／下）的看不到、打不到（js/pathfinding.js）
+    : [G.player, ...G.towers.filter(t => !t.berserk && !t.eatenBy && enemyNoticesSentry(e, t))].filter(t => t && enemySeeks(e, t));   // 不同樓層（陸橋上／下）的看不到、打不到（js/pathfinding.js）
   return candidates.filter(t => t && t.hp > 0 && Math.hypot(t.x - e.x, t.y - e.y) <= range * CELL
     && (throughWalls || hasLineOfSight(e.x, e.y, t.x, t.y))).sort((a, b) => {
       const taunt = t => !e.confuseT && G.towers.includes(t) && (TYPES[t.type]?.taunt || 0) * CELL >= Math.hypot(t.x - e.x, t.y - e.y) ? 1 : 0;

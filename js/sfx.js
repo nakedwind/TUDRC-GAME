@@ -276,6 +276,8 @@ const SFX = (() => {
     timeTickFast: '怪物/迴圈雙蛇/快速滴答.mp3',   // 溫特站在紫色（變快）時間泥沼裡循環播放
     floorCrack: '怪物/迴圈雙蛇/地板裂開.mp3',     // 地板裂痕瞬間出現
     floorDrop: '怪物/迴圈雙蛇/地板掉下來.mp3',   // 下半塊地板突然掉下去
+    escapeTick: '怪物/迴圈雙蛇/時鐘滴答.mp3',    // 蛇王倒下、大廳崩塌要逃去搭捷運的那段：一直循環的時鐘滴答（js/final-collapse.js 的「逃走階段的時鐘聲」）
+    escapeBell: '怪物/迴圈雙蛇/鐘聲.mp3',        // 同上：跟滴答一起循環的鐘聲
     pillarRockFall: '戰鬥/爆炸/石塊掉落.mp3',   // 大廳崩塌：柱子砸下來（js/final-collapse.js）
     pillarRockBreak: '石頭碎裂.mp3',            // 大廳崩塌：柱子砸碎地板（跟上面一起播）
     milkfishKingStep: '戰鬥/heavy-walking-footsteps.mp3',   // 沉重的腳步
@@ -750,7 +752,7 @@ const BOSS_VOICE_SAMPLES = {
   POOL_BOSS: [['clownfishHurt', '被打'], ['clownfishDeath', '死掉']],
   FISH_KING: [['fishHurt', '被打、暴怒、擱淺、麻痺'], ['fishDeath', '死掉']],
   MILKFISH_KING: [['milkfishKingRoar', '甦醒吼叫、衝撞、跳躍'], ['milkfishHurt', '被打'], ['milkfishDeath', '死掉']],
-  FINAL_BOSS: [['snakeEntrance', '登場（亮起蛇眼）'], ['snakeRoar', '大叫（登場、地板裂開）'], ['snakeHiss', '偶爾叫'], ['corrosionImpact', '大吼的衝擊'], ['bigBoom', '裂地、死掉的轟隆'], ['timeTickSlow', '時間泥沼（慢）滴答'], ['timeTickFast', '時間泥沼（快）滴答'], ['pillarNoise', '核心柱打破後的雜音'], ['timeSwamp', '時間泥沼出現'], ['timeRewind', '時間倒帶發招'], ['timeRewindTick', '時間倒帶倒著播（慢滴答）']],
+  FINAL_BOSS: [['snakeEntrance', '登場（亮起蛇眼）'], ['snakeRoar', '大叫（登場、地板裂開）'], ['snakeHiss', '偶爾叫'], ['corrosionImpact', '大吼的衝擊'], ['bigBoom', '裂地、死掉的轟隆'], ['timeTickSlow', '時間泥沼（慢）滴答'], ['timeTickFast', '時間泥沼（快）滴答'], ['pillarNoise', '核心柱打破後的雜音'], ['timeSwamp', '時間泥沼出現'], ['timeRewind', '時間倒帶發招'], ['timeRewindTick', '時間倒帶倒著播（慢滴答）'], ['escapeTick', '崩塌逃走：時鐘滴答（循環）'], ['escapeBell', '崩塌逃走：鐘聲（循環）']],
 };
 // 這隻怪物是哪一隻 BOSS（嗓音代號）；不是 BOSS＝false
 function bossVoiceKey(e) {

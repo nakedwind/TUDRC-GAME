@@ -194,6 +194,12 @@ function enemyNoticesSentry(e, t) {
   if (!TYPES[t.type] || !TYPES[t.type].noAggro) return true;
   return e.sentryAggro === t && e.sentryAggroT > 0;
 }
+// 怪物「要不要去找這個人（溫特或隊員）打」：各種怪物挑目標都問這裡。
+// 平常就是同一層樓、看得到的人；最終關卡「優先衝營地」的怪物不理遠處的人（js/final-stage.js 的 campRushIgnores）
+function enemySeeks(e, a) {
+  if (!a || !(a === G.player ? sameFloor(e, a) : enemyNoticesSentry(e, a))) return false;
+  return !(e.campRush && campRushIgnores(e, a));
+}
 function aggroOnSentry(e, t) {
   if (!e || !t || e.dead || !G.enemies.includes(e) || !G.towers.includes(t)) return;
   e.sentryAggro = t; e.sentryAggroT = SENTRY_AGGRO_TIME;
@@ -792,6 +798,7 @@ function stepEnemy(e, dt) {
   if (e.dummy) { updateEnemyEffects(e, dt); return; }   // 訓練室的沙包：不會動、不會打人（js/practice.js）
   updateEnemyEffects(e, dt);
   if (e.hp <= 0) return;
+  if (e.campRush) campRushTick(e, dt);   // 最終關卡優先衝營地的怪物：被打中追幾秒、放掉太遠的人（js/final-stage.js）
   if (e.finalBoss || e.finalPillar) { e.moving = false; e.knockT = 0; e.target = null; return; }   // 最終 BOSS：不走路、不被擊退，出招由 js/final-fight.js 管
   if (e.trackJump && typeof stepTrackJump === 'function' && stepTrackJump(e, dt)) return;   // 跳進跳出捷運軌道、被列車撞飛在空中（js/mrt-track.js）：不受擊退、硬直影響
   if (e.ratKing) { stepRatKing(e, dt); return; }   // 花蓮老鼠王：卡在鐵軌上、手由 updateRatKing 出（js/rat-king.js）
@@ -870,10 +877,10 @@ function stepEnemy(e, dt) {
     return;
   }
   const moveDt = e.frames ? dt : updateSlimeJump(e, dt);   // 有走路動畫的怪物（鳥頭人）一路走，不像史萊姆一跳一跳
-  const playerDistance = G.player && G.player.hp > 0 && sameFloor(e, G.player) ? Math.hypot(G.player.x - e.x, G.player.y - e.y) : Infinity;
+  const playerDistance = G.player && G.player.hp > 0 && enemySeeks(e, G.player) ? Math.hypot(G.player.x - e.x, G.player.y - e.y) : Infinity;
   // 玩家進入撲擊距離（3 格內）時，比探照燈更優先——否則燈附近的史萊姆永遠不會撲向玩家。
   if (playerDistance <= SLIME_POUNCE.range && enemyPursuePlayer(e, playerDistance, moveDt, dt)) return;
-  const living = G.towers.filter(t => t.hp > 0 && !t.berserk && enemyNoticesSentry(e, t));   // 沒打過牠的阿瓦倫不算目標
+  const living = G.towers.filter(t => t.hp > 0 && !t.berserk && enemySeeks(e, t));   // 沒打過牠的阿瓦倫不算目標
   const sensedSentries = living
     .map(t => ({ t, d: Math.hypot(t.x - e.x, t.y - e.y) }))
     .filter(item => item.d <= ENEMY_SENSE_RANGE * (typeof fogSenseMul === 'function' ? fogSenseMul(e, item.t) : 1))   // 霧裡看不遠（js/fog.js）
@@ -888,15 +895,16 @@ function stepEnemy(e, dt) {
   if (playerAggro && enemyPursuePlayer(e, playerDistance, moveDt, dt)) return;
   // 被哨兵打中（仇恨中）：改追那位攻擊者，探照燈先不管。
   const attacker = !taunter && e.sentryAggroT > 0 ? e.sentryAggro : null;
-  if (attacker && attacker.hp > 0 && !attacker.berserk && G.towers.includes(attacker) && sameFloor(e, attacker)) {   // 打牠的隊員在另一層（陸橋上／下）：追不到，不理
+  if (attacker && attacker.hp > 0 && !attacker.berserk && G.towers.includes(attacker) && enemySeeks(e, attacker)) {   // 打牠的隊員在另一層（陸橋上／下）：追不到，不理
     const d = Math.hypot(attacker.x - e.x, attacker.y - e.y);
     if (d <= ENEMY_SENSE_RANGE) { enemyChaseSentry(e, attacker, d, moveDt, dt); return; }
   }
+  const buildRange = e.campRush && campRushOn(e) ? FINAL_STAGE.campRushNear * CELL : ENEMY_SENSE_RANGE;   // 優先衝營地的怪物：只順手打靠得很近的燈和建築
   // 發光建築是異質體的最高優先目標：先破壞探照燈，讓周圍重新陷入黑暗。
   const lightChoice = G.obstacles
     .filter(o => o.hp > 0 && o.type !== 'camping_lights' && o.type && LIGHT.buildings && LIGHT.buildings[o.type] && sameFloor(e, o))   // 另一層（陸橋上／下）的燈打不到，不去
     .map(o => ({ o, d: enemyObstacleDistance(e, o) }))
-    .filter(item => item.d <= ENEMY_SENSE_RANGE)
+    .filter(item => item.d <= buildRange)
     .sort((a, b) => a.d - b.d)[0];
   // 生命體：隊友或溫特比探照燈近，就先打人（不會從隊友身邊路過、直接去拆燈）
   const personD = Math.min(sensedSentries.length ? sensedSentries[0].d : Infinity, playerDistance);
@@ -928,7 +936,7 @@ function stepEnemy(e, dt) {
   const buildingChoice = G.obstacles
     .filter(o => o.playerBuilt && o.hp > 0 && o.type !== 'camping_lights' && !o.trap && !o.slow && sameFloor(e, o))   // 另一層的建築打不到，不去   // 露營燈、地雷、鐵絲網不會被主動攻擊
     .map(o => ({ o, d: enemyObstacleDistance(e, o) }))
-    .filter(item => item.d <= ENEMY_SENSE_RANGE)
+    .filter(item => item.d <= buildRange)
     .sort((a, b) => a.d - b.d)[0];
   if (buildingChoice) {
     const [gc, gr] = closestObstacleCell(e, buildingChoice.o);

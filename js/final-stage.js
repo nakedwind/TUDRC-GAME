@@ -5,7 +5,8 @@
    - 每一波點亮一顆（順序隨機）：亮的核心會甦醒、朝營地冒怪，血量是平常的 litHpMul 倍。
      亮的核心的能量（血）會自己慢慢耗掉，waveTime 秒耗完；頭上顯示還剩幾秒，打它的血可以讓時間變少。
      亮的核心超級硬（litHpMul 很大），打它只能讓時間少一點點，玩家主要還是回營地防守；
-     核心冒出來的怪物不會回去守核心，一律往營地打（js/core-frenzy.js 的 frenzyCoreGoal）。
+     核心冒出來的怪物不會回去守核心，一律往營地打（js/core-frenzy.js 的 frenzyCoreGoal）；
+     其中 campRush 成（預設一半）優先衝營地、不太理路上的人，其他的照原本看到人就先打人。
      能量耗完（不管是時間到還是被打破）→ 核心碎掉、提示「此顆異質核心的能量已耗盡」，不會長回來、不掉異質鑰匙；
      被玩家打破的才有結晶獎勵（平常核心的 litReward 倍），時間到自己碎掉的沒有。
      碎掉後休息 waveGap 秒，再點亮下一顆。
@@ -33,6 +34,10 @@ const FINAL_STAGE = applyBossSettings('FINAL_STAGE', {
   spawnEnd: 1.5,     // 最後一波快結束時的冒怪速度倍率（中間慢慢變快）
   maxEnemies: 50,    // 場上怪物上限（再乘難度的出現量）
   eliteChance: .1,   // 冒出來的怪物有幾成是菁英體（js/elite-mob.js；0.1＝大約每 10 隻 1 隻；平常地圖照怪物編輯器「⭐ 菁英體」的機率）
+  campRush: .5,      // 冒出來的怪物有幾成「優先衝營地」（0.5＝每兩隻有一隻；0＝全部照原本看到人就打人；金蕉王不算，牠只補血、逃跑）
+  campRushNear: 3,   // 優先衝營地的怪物：人（或燈、建築）靠近到幾格內才順手打（已經貼到營地旁邊的，改成 1 格內才分心，不然隊伍守在營地時牠就不打營地了）
+  campRushChase: 3,  // 優先衝營地的怪物：被打中後回頭追打牠的人幾秒
+  campRushRest: 8,   // 優先衝營地的怪物：追完之後幾秒內再被打也不回頭，繼續往營地走
   spawnRadius: [1, 3],   // 怪物冒在核心旁邊幾格內（最近～最遠）
   litLight: 1.44,     // 亮著的核心照亮的範圍是平常甦醒核心的幾倍（越大照得越遠、越亮）
   litGlow: .8,       // 亮著的核心身上的紫色光暈有多濃（畫在黑暗上面，暗處也看得到；0＝不要）
@@ -192,7 +197,44 @@ function finalStageBuff(m, noElite) {   // noElite：蛇王叫出來的菁英體
   if (m.sizeMul) m.sizeMul *= k;   // 史萊姆：影子跟著變大
   for (const key of ['playerDamage', 'sentryDamage', 'buildingDamage']) if (typeof m[key] === 'number') m[key] = Math.round(m[key] * FINAL_STAGE.atkMul);
   m.fsBuffed = true;
+  if (!noElite) campRushPick(m);
   if (!noElite && typeof makeEliteMob === 'function' && Math.random() < FINAL_STAGE.eliteChance) makeEliteMob(m);   // 最終關卡：菁英體比較多
+}
+// ---- 優先衝營地的怪物（2026-12-18 nakedwind：一半優先衝營地，另一半照原本看到人就打人）----
+// 怪物挑目標時（js/enemy-ai.js 的 enemySeeks）問 campRushIgnores：太遠的人當作沒看到，就會直直往營地走。
+// 輪流分配而不是每隻擲骰子：campRush 是 .5 就剛好一隻衝、一隻照舊，不會運氣不好整批都在衝
+function campRushPick(m) {
+  const S = G.finalStage; if (!S || S.woke || m.behavior === 'healer') return;
+  S.rushAcc = (S.rushAcc ?? Math.random()) + Math.max(0, Math.min(1, FINAL_STAGE.campRush));
+  if (S.rushAcc >= 1) { S.rushAcc -= 1; m.campRush = true; }
+}
+// 現在要不要照「優先衝營地」的規則：波次結束（打核心柱、蛇王）就恢復原本的打法；路擠不過去、暫時走不到營地的時候也照原本的打法
+function campRushOn(e) {
+  const S = G.finalStage; if (!S || S.woke) return false;
+  if (e.seekRestUntil > ((G && G.navClock) || 0) || (e.gm && e.gm.baseRest > 0)) return false;
+  return true;
+}
+// 這個人要不要當作沒看到
+function campRushIgnores(e, a) {
+  if (!campRushOn(e) || Math.hypot(a.x - e.x, a.y - e.y) <= (e.rushAtCamp ? Math.min(1, FINAL_STAGE.campRushNear) : FINAL_STAGE.campRushNear) * CELL) return false;
+  const hitMe = a === G.player ? e.playerAggroT > 0 : a === e.sentryAggro && e.sentryAggroT > 0;
+  return !(e.rushChaseT > 0 && hitMe);   // 剛被他打中：回頭追
+}
+// 每幀：被打中開始追 campRushChase 秒，追完 campRushRest 秒內不再回頭；正在追的人變成「不理」時馬上放掉
+function campRushTick(e, dt) {
+  if (!campRushOn(e)) return;
+  const base = G.obstacles.find(o => o.isBase && o.hp > 0);
+  e.rushAtCamp = !!base && enemyObstacleDistance(e, base) <= CELL * 2;   // 已經貼到營地旁邊
+  if (e.rushRestT > 0) { e.rushRestT -= dt; e.playerAggroT = 0; e.sentryAggroT = 0; }
+  else if (e.rushChaseT > 0) {
+    e.rushChaseT -= dt;
+    if (e.rushChaseT <= 0) { e.rushRestT = FINAL_STAGE.campRushRest; e.playerAggroT = 0; e.sentryAggroT = 0; }
+  } else if (e.playerAggroT > 0 || e.sentryAggroT > 0) e.rushChaseT = FINAL_STAGE.campRushChase;
+  for (const s of [e.pk, e.hb, e.ll, e.cf, e.fh, e.gm, e.mo]) if (s && s.target && campRushIgnores(e, s.target)) s.target = null;   // 各種怪物記著「正在追誰」的地方
+  if (e.ch && e.ch.target && e.ch.state !== 'charge' && campRushIgnores(e, e.ch.target)) {   // 鳥頭人：已經衝出去就讓牠衝完
+    e.ch.target = null;
+    if (e.ch.state === 'notice' || e.ch.state === 'hunt') chargerIdle(e);
+  }
 }
 // 冒怪速度：越後面越快（回傳間隔要乘的數字，越小越快）
 function finalStageSpawnScale() {

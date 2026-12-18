@@ -877,6 +877,31 @@ function drawFinalCollapseHud(ctx, cv) {
   ctx.fillStyle = urgent ? '#ffb0a0' : '#ffe2c8'; ctx.fillText(text, x, y + 1);
   ctx.restore();
 }
+// ---- 逃走階段的時鐘聲：大廳崩塌、倒數搭捷運的那段，時鐘滴答（escapeTick）和鐘聲（escapeBell）一起一直循環 ----
+// 搭上列車開走（畫面黑掉）、時間到被壓死、遊戲結束就在 1 秒內淡掉；音檔和音量在音效編輯器換
+(() => {
+  if (typeof document === 'undefined') return;
+  let unlocked = false;
+  ['pointerdown', 'keydown'].forEach(n => window.addEventListener(n, () => { unlocked = true; }, true));
+  const tracks = { escapeTick: { audio: null, file: '' }, escapeBell: { audio: null, file: '' } };
+  setInterval(() => {
+    if (!unlocked || typeof SFX === 'undefined') return;
+    const F = typeof G !== 'undefined' && G && G.finalFight, p = G && G.player;
+    const on = !!(F && F.phase === 'collapse' && G.running && !G.over && p && p.hp > 0 && SFX.enabled);
+    for (const [name, T] of Object.entries(tracks)) {
+      const it = SFX.list().find(x => x.name === name), file = it && typeof it.file === 'string' ? it.file : '';
+      const want = on && file ? Math.min(1, SFX.volume * (SFX.gainOf(name) ?? 1)) : 0;
+      if (want > 0 && (!T.audio || T.file !== file)) {   // 第一次播，或音效編輯器換了音檔
+        if (T.audio) T.audio.pause();
+        T.audio = new Audio('Sound effects/' + file); T.audio.loop = true; T.audio.volume = 0; T.file = file;
+      }
+      const a = T.audio; if (!a) continue;
+      a.volume = Math.max(0, Math.min(1, a.volume + Math.max(-.1, Math.min(.1, want - a.volume))));   // 每 0.1 秒最多變 0.1：約 1 秒淡入淡出
+      if (want > 0 && a.paused) a.play().catch(() => {});
+      else if (want <= 0 && a.volume <= 0 && !a.paused) { a.pause(); a.currentTime = 0; }
+    }
+  }, 100);
+})();
 // 每幀都要跑的小東西（砸 BOSS 的大石塊；倒下、崩塌、逃出去都會跑）
 function finalCollapseFxStep(dt) {
   const F = G && G.finalFight; if (!F) return;
