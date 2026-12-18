@@ -66674,14 +66674,6 @@ const BATTLE_MAPS = [
         "level": 2
       },
       {
-        "id": "tile_mwbro91n",
-        "c": 67,
-        "r": 24,
-        "layer": "object9",
-        "oy": -20,
-        "level": 2
-      },
-      {
         "id": "tile_mrt_room_pillar",
         "c": 10,
         "r": 40,
@@ -110645,7 +110637,7 @@ const BATTLE_MAPS = [
     "seekBaseChance": 10,
     "raid": {
       "on": true,
-      "first": 15
+      "first": 0
     }
   },
   {
