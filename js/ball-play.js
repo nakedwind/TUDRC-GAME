@@ -1,6 +1,6 @@
 /* ===== 🎾 跟球球玩丟球 =====
    ・在基地裡跟球球說話，對話框右邊多一顆「丟球遊戲」；玩的時候再跟球球說話，同一顆按鈕變成「不玩了」。
-   ・球在手上時：按住滑鼠左鍵瞄準（畫面上出現拋物線，跟真的丟出去的路線一樣），放開就丟出去；按住時按右鍵＝取消。
+   ・球在手上時：按住滑鼠左鍵瞄準（畫面上出現一小段拋物線和落點圈，跟真的丟出去的路線一樣），放開就丟出去；按住時按右鍵＝取消。
    ・球碰到碰撞格、素材的碰撞方框、薄牆、關著的門、深水都會彈開，落地會彈跳，最後慢慢滾到停。
    ・球球會去追球、叼起來、送回溫特手上，然後可以再丟。
    ・一次玩滿 BALL_PLAY.goalSec 秒：好感度 +FAVOR_BATTLE.ballPlay（data/gifts.js，💗 好感編輯器改）。一次遊戲只加一次，想再加就再玩一次。
@@ -227,82 +227,57 @@ function ballPlaySortables(list) {
     } });
   }
 }
-// 瞄準時的拋物線：用真的物理先算一遍（會撞牆彈開的地方也看得到），畫成：
-//   ・空中的弧線：間距一樣的小白點，慢慢往前流動，越接近落點越小越淡
-//   ・地上的影子線：一條淡淡的虛線，看得出球會從地上哪裡經過（分得清是丟遠還是丟高）
-//   ・撞牆的地方：一個小火花
+// 瞄準時的拋物線：用真的物理先算一遍，但只畫出手後的一小段：
+//   ・一條從手邊出發的線，越往前越細、越淡，最後消失（只讓人看出往哪個方向、丟多高）
 //   ・第一次落地的地方：黃色虛線圈（會轉）＋往外擴散的波紋
-//   ・落地後彈起來的那一小段：更小更淡的點
 const BALL_AIM = {
-  gap: 11,          // 弧線上點和點的距離（像素）
-  flow: 26,         // 點往前流動的速度（像素／秒）
-  dot: [3.2, 2],    // 點的大小：出手時、快落地時
-  bounceGap: 7, bounceDot: 1.4,   // 落地後彈跳那段的點距、點大小
-  dotColor: '#fffbe8', edgeColor: 'rgba(40,32,8,.6)',   // 點的顏色、外框
+  part: .45,          // 畫整條路線的幾成（0～1）
+  max: 130, min: 45,  // 線最長、最短幾像素
+  width: [4, 1.2],    // 線的粗細：出手時、尾巴
+  color: '255,251,232', edge: '40,32,8',   // 線的顏色、外框顏色（紅,綠,藍）
   ringColor: '#ffe14a',   // 落點圈的顏色（跟網球同色系）
 };
 function drawBallPlayAim(ctx) {
   if (!ballPlay || !ballPlay.aiming || !ballPlayReady()) return;
   const A = BALL_AIM, b = ballLaunch(), now = performance.now() / 1000;
-  const air = [], hop = [], walls = [], gy = y => y + BALL_FOOT;   // gy：球在地上時的畫面高度
-  const at = () => ({ x: b.x, y: gy(b.y) - 7 - b.z, gx: b.x, gy: gy(b.y) });
-  air.push(at());
-  for (let i = 1; i < 400 && b.lands < 2; i++) {
-    const vx = b.vx, vy = b.vy;
-    ballTick(b);
-    if (vx * b.vx < 0 || vy * b.vy < 0) walls.push(at());   // 速度反過來＝撞牆彈開
-    (b.lands ? hop : air).push(at());
-    if (b.lands && b.z === 0 && b.vz === 0) break;   // 已經在地上滾了：不用再畫
-  }
-  const land = hop[0] || air[air.length - 1];
-  // 沿著一串點，每隔 gap 像素放一個點（用距離算，不用時間算，點才會平均）
-  const along = (pts, gap, off, fn) => {
-    let total = 0; for (let i = 1; i < pts.length; i++) total += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-    let run = 0, next = off;
-    for (let i = 1; i < pts.length && total > 0; i++) {
-      const a = pts[i - 1], c = pts[i], seg = Math.hypot(c.x - a.x, c.y - a.y);
-      while (next <= run + seg) {
-        const k = seg ? (next - run) / seg : 0;
-        fn(a.x + (c.x - a.x) * k, a.y + (c.y - a.y) * k, next / total, next);
-        next += gap;
-      }
-      run += seg;
-    }
-  };
-  const dot = (x, y, r, alpha) => {
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = A.edgeColor; ctx.beginPath(); ctx.arc(x, y, r + 1, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = A.dotColor; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-  };
-  ctx.save(); ctx.lineCap = 'round';
-  // 1. 地上的影子線
-  ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.lineWidth = 2; ctx.setLineDash([2, 5]); ctx.lineDashOffset = -now * A.flow;
-  ctx.beginPath(); air.forEach((p, i) => i ? ctx.lineTo(p.gx, p.gy) : ctx.moveTo(p.gx, p.gy)); ctx.stroke();
-  ctx.setLineDash([]);
-  // 2. 落點：底色、往外擴散的波紋、會轉的虛線圈
-  const lx = land.gx, ly = land.gy;
+  const pts = [], gy = y => y + BALL_FOOT;   // gy：球在地上時的畫面高度
+  const at = () => ({ x: b.x, y: gy(b.y) - 7 - b.z });
+  pts.push(at());
+  for (let i = 1; i < 400 && !b.lands; i++) { ballTick(b); pts.push(at()); }
+  const land = { x: b.x, y: gy(b.y) };
+  // 1. 落點：底色、往外擴散的波紋、會轉的虛線圈
+  ctx.save();
   ctx.globalAlpha = .22; ctx.fillStyle = A.ringColor;
-  ctx.beginPath(); ctx.ellipse(lx, ly, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(land.x, land.y, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
   const w = (now * 1.2) % 1;   // 波紋：從小圈慢慢放大、變淡
   ctx.globalAlpha = (1 - w) * .8; ctx.strokeStyle = A.ringColor; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.ellipse(lx, ly, 12 * (.25 + w), 6 * (.25 + w), 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(land.x, land.y, 12 * (.25 + w), 6 * (.25 + w), 0, 0, Math.PI * 2); ctx.stroke();
   ctx.globalAlpha = .55; ctx.strokeStyle = '#2b2408'; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.ellipse(lx, ly, 13, 6.5, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(land.x, land.y, 13, 6.5, 0, 0, Math.PI * 2); ctx.stroke();
   ctx.globalAlpha = 1; ctx.strokeStyle = A.ringColor; ctx.lineWidth = 2; ctx.setLineDash([5, 3.2]); ctx.lineDashOffset = -now * 12;
-  ctx.beginPath(); ctx.ellipse(lx, ly, 13, 6.5, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(land.x, land.y, 13, 6.5, 0, 0, Math.PI * 2); ctx.stroke();
   ctx.setLineDash([]);
-  // 3. 落地後彈跳的那一小段
-  along(hop, A.bounceGap, (now * A.flow * .6) % A.bounceGap, (x, y, t) => dot(x, y, A.bounceDot, .45 * (1 - t * .6)));
-  // 4. 空中的弧線：出手附近淡入（不蓋住溫特的手），越接近落點越小越淡
-  along(air, A.gap, (now * A.flow) % A.gap, (x, y, t, d) => {
-    dot(x, y, A.dot[0] + (A.dot[1] - A.dot[0]) * t, Math.min(1, Math.max(0, d - 6) / 22) * (1 - t * .35));
-  });
-  // 5. 撞牆的地方：小小的放射狀火花（6 道短線，不要畫成叉叉，免得看起來像「不能丟」）
-  ctx.globalAlpha = 1;
-  for (const p of walls) for (const [col, wd] of [['#2b2408', 3], [A.ringColor, 1.4]]) {
-    ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.beginPath();
-    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; ctx.moveTo(p.x + Math.cos(a) * 2.5, p.y + Math.sin(a) * 2.5); ctx.lineTo(p.x + Math.cos(a) * 5, p.y + Math.sin(a) * 5); }
-    ctx.stroke();
+  // 2. 出手後的一小段線：先算整條多長，取前面幾成
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+  const L = Math.min(cum[cum.length - 1], Math.max(A.min, Math.min(A.max, cum[cum.length - 1] * A.part)));
+  const seg = [];   // 線上的點：位置＋這裡畫多粗（往前漸細）
+  for (let i = 0; i < pts.length && cum[i] <= L; i++) seg.push({ ...pts[i], r: (A.width[0] + (A.width[1] - A.width[0]) * cum[i] / L) / 2 });
+  if (seg.length > 2) {
+    // 把線畫成一條兩邊往內收的帶子（頭粗尾細）
+    const side = [], other = [];
+    seg.forEach((p, i) => {
+      const q = seg[Math.min(i + 1, seg.length - 1)], o = seg[Math.max(i - 1, 0)];
+      const dx = q.x - o.x, dy = q.y - o.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d * p.r, ny = dx / d * p.r;
+      side.push([p.x + nx, p.y + ny]); other.unshift([p.x - nx, p.y - ny]);
+    });
+    ctx.beginPath(); [...side, ...other].forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+    // 顏色從手邊淡入（不蓋住溫特的手）、往尾巴淡出到看不見
+    const s0 = seg[0], s1 = seg[seg.length - 1];
+    const fade = rgb => { const g = ctx.createLinearGradient(s0.x, s0.y, s1.x, s1.y);
+      g.addColorStop(.06, `rgba(${rgb},0)`); g.addColorStop(.28, `rgba(${rgb},1)`); g.addColorStop(1, `rgba(${rgb},0)`); return g; };
+    ctx.lineJoin = 'round'; ctx.lineWidth = 2; ctx.strokeStyle = fade(A.edge); ctx.globalAlpha = .6; ctx.stroke();
+    ctx.globalAlpha = 1; ctx.fillStyle = fade(A.color); ctx.fill();
   }
   ctx.restore();
 }
