@@ -274,9 +274,12 @@ function campSupplyStand(t, spot) {
 
 // ---- 頭上的思考泡泡：身上用完時顯示缺的東西（只畫圖示；以前箱子也沒了會多畫一條紅色斜線，已經拿掉）----
 const supplyIconImgs = {};
+// 圖載入失敗（網路版剛更新、網路不穩…）：隔 1 秒重新載一次；以前失敗一次就一直記著壞掉的圖，嚮導頭上的杏仁水圖示整局都不會出現
 function supplyIcon(k) {
-  if (!supplyIconImgs[k]) { const img = new Image(); img.src = itemById(k).image; supplyIconImgs[k] = img; }
-  return supplyIconImgs[k];
+  let img = supplyIconImgs[k];
+  if (img && img.complete && !img.naturalWidth && performance.now() - img.loadAt > 1000) img = null;
+  if (!img) { img = new Image(); img.loadAt = performance.now(); img.src = itemById(k).image; supplyIconImgs[k] = img; }
+  return img;
 }
 // 思考泡泡平常的頂端；隊員被絲瓜藤纏住時，整個排到小圓點上面（js/squad-battery.js 也用）
 function thoughtBubbleTop(t, h) {
@@ -285,6 +288,7 @@ function thoughtBubbleTop(t, h) {
 }
 function drawGuideSupplyBubbles(ctx) {
   if (MAP_SAFE || !G || !G.towers) return;
+  for (const k of CAMP_SUPPLY.guideItems) supplyIcon(k);   // 先把泡泡會用到的圖示都載好：別人在網路版玩時網路慢，等缺了才開始載，圖示會晚很久才出現
   for (const t of G.towers) {
     if (!TYPES[t.type].guide || t.hp <= 0 || t.berserk || !t.kit) continue;
     const missing = guideMissing(t); if (!missing.length) continue;
