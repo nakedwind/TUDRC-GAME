@@ -456,6 +456,16 @@ function getLights() {
     }
     for (let k = nObs; k < L.length; k++) if (L[k].floor == null) L[k].floor = o.floor === 2 ? 2 : 1;   // 建築的燈：蓋在哪一層就照哪一層（js/build.js 的 o.floor）
   }
+  // 右鍵抓著的燈類建築（探照燈、露營燈…，js/grab.js 的 grabB）：拿起來時已經從 G.obstacles 拿掉了，
+  // 這裡另外補一盞跟著手走的燈，拖曳的路上照樣亮著，不會熄掉
+  const gb = grabB && grabB.G === G ? grabB : null, go = gb && gb.o;
+  const glr = go && go.type && LIGHT.buildings[go.type] && LIGHT.buildings[go.type] * buildBoost(go, 'light');
+  if (glr) {
+    const x = gb.x + (go.w || 1) / 2 * CELL, y = gb.y - gb.lift + (go.h || 1) / 2 * CELL;
+    const visualY = gb.y - gb.lift + Math.min(0.38, (go.h || 1) * 0.3) * CELL + 10;
+    L.push({ x, y, visualX: x, visualY, r: glr, warm: true, cool: lightCoolBuilding(go.type),
+      single: go.type === 'camping_lights', phase: go.lightPhase ?? go.c * 7 + go.r * 13, floor: visualFloor(G.player) === 2 ? 2 : 1 });   // 跟抓著它的溫特同一樓
+  }
   // 長得像臨時基地、但只是圖片的基地（沒有 baseHp、不會被打壞的）：一樣有中央的光和四角的燈。
   // 四盞燈的位置用圖片寬高的比例（池核那張圖比較大）：x 左右、y 上下
   const lightArt = typeof MAP !== 'undefined' && MAP ? lightStampSpecs() : { bases: [], lamps: [] };   // 會發光的圖（換地圖才重新找）
