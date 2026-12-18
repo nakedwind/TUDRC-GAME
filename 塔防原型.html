@@ -536,7 +536,7 @@
   <script src="js/game.js"></script>         <!-- 10. 遊戲主邏輯：主迴圈、狀態、HUD（開機在最後面的 js/boot.js） -->
   <!-- 11. 介面與附加功能：T-Pad、電腦小遊戲、結局、教學…（可以用到 game.js 和前面所有檔案；新增的這類檔案放在 js/boot.js 前面） -->
   <script src="js/dialogue.js"></script>   <!-- NPC 對話：對話框、打字、對話裡的選擇（架構整理階段 5 從 game.js 搬出來；以下 7 個都是） -->
-  <script src="js/portals.js?v=doorcenter-20261218"></script>   <!-- 出入口、電梯、連續拾取、逃生樓梯、同一張地圖裡的傳送點 -->
+  <script src="js/portals.js"></script>   <!-- 出入口、電梯、連續拾取、逃生樓梯、同一張地圖裡的傳送點 -->
   <script src="js/ground-menu.js"></script>   <!-- 地面情境選單（右鍵）：召喚哨兵、建築物選單、叫哨兵休息 -->
   <script src="js/sit.js"></script>   <!-- 坐椅子 -->
   <script src="js/interact.js"></script>   <!-- 空白鍵互動清單：頭上的提示和按下去做的事都讀這份 -->
@@ -556,7 +556,7 @@
   <script src="js/workshop-tutorial.js"></script>   <!-- 開發工坊新手教學：第一次跟諾亞說話時帶玩家看製作、升級、隊友裝備、彈藥、建築（台詞在 js/workshop-config.js，開發工坊編輯器可以改） -->
   <script src="js/story-triggers.js"></script>   <!-- 走進某張地圖時先播劇情（新手區→Y25區地下街：救雷德），依選項換隊伍或回應變中心 -->
   <script src="data/posters.js"></script>   <!-- 可以查看的海報：說明文字（用「🔍 查看編輯器」改） -->
-  <script src="js/posters.js?v=noicon-20261218"></script>   <!-- 查看海報 -->
+  <script src="js/posters.js"></script>   <!-- 查看海報 -->
   <script>document.write('<script src="data/bestiary.js?t=' + Date.now() + '"><\/script>');</script>   <!-- 怪物圖鑑：版面、文字、每隻怪物的介紹（怪物圖鑑編輯器）；每次都讀最新的 -->
   <script src="js/bestiary-config.js"></script>   <!-- 怪物圖鑑的畫面（跟怪物圖鑑編輯器共用） -->
   <script src="js/bestiary.js"></script>   <!-- 怪物圖鑑：2F應變中心的電腦、消滅次數 -->
