@@ -39,6 +39,8 @@ const rineDmOf = who => RINE_ROOMS.find(r => r.type === 'dm' && r.who === who) |
 // 聊天室的資料；data/rine.js 刪掉了、但存檔裡還有訊息的：是角色 id 就當成跟他的私訊，不然當群組
 const rineRoomInfo = id => rineRoom(id) || (CHARACTERS[id] ? { id, type: 'dm', who: id } : { id, type: 'group', name: id });
 const rineRoomName = r => r.type === 'group' ? (r.name || '群組') : reachName(r.who);
+// 群組名稱後面的人數：Y102小組＝Y102 全員（data/balance.js 的 ROSTER，球球不算）＋溫特；其他群組＝目前說過話的人數
+const rineGroupSize = (id, chat) => id === REACH_GROUP && typeof ROSTER !== 'undefined' ? ROSTER.filter(t => t !== 'ball').length + 1 : new Set(chat.map(m => m.who)).size;
 // 在不在名單上：kind＝'msg'（有他的私訊聊天室）或 'greet'（跑來打招呼）
 const reachMember = (id, kind = 'msg') => !!id && id !== 'winter' && (kind === 'msg' ? !!rineDmOf(id) : (reachCfg(kind).who || []).includes(id)) && canReceiveGifts(id);
 const reachName = id => (typeof CHARACTERS !== 'undefined' && CHARACTERS[id] && CHARACTERS[id].name) || (TYPES[id] && TYPES[id].name) || id;

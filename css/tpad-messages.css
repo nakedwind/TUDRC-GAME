@@ -38,6 +38,7 @@
 .rine-name { color: #5d6670; font-size: 11px; }
 .rine-bub-row { display: flex; align-items: flex-end; gap: 6px; }
 .rine-bub { margin: 0; padding: 8px 12px; border-radius: 16px; background: #eef0f3; font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+.rine-at { color: #1F5EEA; }   /* 對話框裡的「@某人」：超連結藍 */
 .rine-line.first .rine-bub { border-top-left-radius: 4px; }   /* 一串的第一個對話框：左上角尖尖的，像從頭像冒出來 */
 .rine-bub-row time { flex: none; color: #a0a7ae; font-size: 10px; white-space: nowrap; }
 .rine-input { padding: 12px 18px; border-top: 1px solid #eceef1; color: #b0b6bd; font-size: 13px; }

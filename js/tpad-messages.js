@@ -50,7 +50,7 @@ function renderMessageList(el) {
     const n = reachUnread(r.id), group = r.room.type === 'group';
     const preview = (group ? reachName(r.last.who) + '：' : '') + r.last.text;
     return '<button type="button" class="rine-row' + (r.id === msgSel ? ' on' : '') + '" data-msg-chat="' + msgEsc(r.id) + '">' + msgRoomFace(r.room) +
-      '<span class="rine-row-txt"><b>' + msgEsc(r.name) + (group ? '<small>(' + new Set(r.chat.map(m => m.who)).size + ')</small>' : '') + '</b><small>' + msgEsc(preview) + '</small></span>' +
+      '<span class="rine-row-txt"><b>' + msgEsc(r.name) + (group ? '<small>(' + rineGroupSize(r.id, r.chat) + ')</small>' : '') + '</b><small>' + msgEsc(preview) + '</small></span>' +
       '<span class="rine-row-side"><time>' + msgListTime(r.last.at) + '</time>' + (n ? '<em>' + (n > 99 ? '99+' : n) + '</em>' : '') + '</span></button>';
   }).join('') || '<p class="rine-empty">' + (q ? '找不到「' + msgEsc(msgQuery.trim()) + '」。' : '還沒有訊息。<br>跟隊員的感情變好之後，出勤回到基地時，他們可能會傳訊息給你。') + '</p>';
   box.scrollTop = keep;
@@ -72,10 +72,10 @@ function renderMessageRoom(el, live = false) {
     const first = m.at - prevAt > 60000 || m.who !== prevWho;   // 換人說話、或隔一分鐘以上＝新的一串：頭像（群組還有名字）再出現一次
     html += '<div class="rine-line' + (first ? ' first' : '') + '">' + (first ? msgFace(m.who) : '<span class="rine-face-gap"></span>') +
       '<div class="rine-col">' + (first && group ? '<small class="rine-name">' + msgEsc(reachName(m.who)) + '</small>' : '') +
-      '<div class="rine-bub-row"><p class="rine-bub">' + msgEsc(m.text) + '</p><time>' + msgClock(m.at) + '</time></div></div></div>';
+      '<div class="rine-bub-row"><p class="rine-bub">' + msgEsc(m.text).replace(/[@＠][^\s@＠，。！？、…]+/g, '<span class="rine-at">$&</span>') + '</p><time>' + msgClock(m.at) + '</time></div></div></div>';
     prevAt = m.at; prevWho = m.who;
   }
-  const title = msgEsc(rineRoomName(room)) + (group ? '<small>(' + new Set(chat.map(m => m.who)).size + ')</small>' : '');
+  const title = msgEsc(rineRoomName(room)) + (group ? '<small>(' + rineGroupSize(msgSel, chat) + ')</small>' : '');
   box.innerHTML = '<header class="rine-room-top"><b>' + title + '</b></header><div class="rine-scroll">' + html + '</div>' +
     '<footer class="rine-input"><span>溫特現在還不能回覆</span></footer>';
   const scroll = box.querySelector('.rine-scroll');
