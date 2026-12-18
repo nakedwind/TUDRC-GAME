@@ -1324,6 +1324,7 @@ body:has(#overlay.title-screen:not(.hidden)) #buildToolbar, body:has(#overlay.bo
 /* 購買按鈕：金色、微微立體（下緣一點點厚度，按下去會沉下去） */
 .shop-buy { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin:4px 0 2px; padding:6px 8px; border:1px solid #e9bd62; border-radius:8px; background:linear-gradient(180deg,#f7d886,#e6b04a); color:#3b2304; cursor:pointer; font:700 14px "Microsoft JhengHei",sans-serif; box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 2px 0 #9a6a20, 0 3px 6px rgba(0,0,0,.3); transition:transform .07s ease, box-shadow .07s ease, filter .12s ease; }
 .shop-buy b { color:#3b2304; font-variant-numeric:tabular-nums; }
+.shop-buy > span, .shop-buy > b { white-space:nowrap; }   /* 「加入 16 發」＋「$320」字多時不要斷行把按鈕撐高（2026-12-18 開發工坊分裂彈） */
 .shop-buy:hover:not(:disabled) { filter:brightness(1.07); }
 .shop-buy:active:not(:disabled) { transform:translateY(2px); box-shadow:inset 0 1px 2px rgba(120,70,10,.3), 0 0 0 #9a6a20; }
 .shop-buy:disabled { border-color:rgba(255,255,255,.08); background:rgba(0,0,0,.28); color:#ff9d8f; cursor:not-allowed; font-size:13px; box-shadow:inset 0 1px 3px rgba(0,0,0,.4); transform:translateY(2px); }   /* 錢不夠：凹下去、沒有厚度 */
