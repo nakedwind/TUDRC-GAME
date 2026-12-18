@@ -487,6 +487,7 @@ function getLights() {
   if (typeof flareLightSources === 'function') L.push(...flareLightSources());   // 燃燒中的照明彈（js/flare.js）
   if (typeof oilFireLightSources === 'function') L.push(...oilFireLightSources());   // 燒著的火海：燃燒彈、油桶、油汙（js/oil-barrels.js）
   if (typeof finalOreLightSources === 'function') L.push(...finalOreLightSources());   // 蛇王落石掉下來的黃色溫暖礦、燒著的橘色礦（js/final-ores.js）
+  L.push(...shardLightSources());   // 地上的異質碎片：真的光源，光圈裡可以蓋建築（js/ore.js）
   const nFix = L.length;
   if (typeof poweredLightSources === 'function') L.push(...poweredLightSources());
   if (typeof flickerLightSources === 'function') L.push(...flickerLightSources());

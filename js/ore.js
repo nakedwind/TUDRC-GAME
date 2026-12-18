@@ -30,7 +30,7 @@ function shardDesc() {
 // crystals：炸開後總共掉幾個異質碎片；shards：分成幾塊掉在地上；glow：黑暗中的紫光亮度
 
 const ORE_BLAST_PAD = .6;   // 爆炸半徑外再多算幾格也會炸到礦物（礦物本身有一格大）
-const SHARD = { reach: 56, delay: .45, wallGap: 16, bounce: .6, slide: 70 };   // reach：可拾取的距離（像素）；delay：落地後幾秒才能撿
+const SHARD = { reach: 56, delay: .45, wallGap: 16, bounce: .6, slide: 70, lightR: 2 };   // reach：可拾取的距離（像素）；delay：落地後幾秒才能撿；lightR：落地停住的碎片照亮幾格（真的光源，光圈裡可以蓋建築；0＝不發光）
 // wallGap：離牆、碰撞格幾像素內就彈開；bounce：彈回去保留幾成速度；slide：一開始就太靠牆時，往外滑的速度（像素／秒）
 // 路德的拳頭剛好波及礦物：hits＝敲幾下會碎（暴走時每下算 2 下）；pad＝攻擊範圍外再多算幾格
 const ORE_LUTHER = { hits: 4, pad: .5 };
@@ -331,6 +331,23 @@ function oreGlowLights() {
   });
   for (const s of G.oreShards || []) lights.push({ x: s.x, y: s.y, r: 44, life: 1, life0: 1, power: .3, color: [190, 110, 255] });
   return lights;
+}
+// ---- 地上異質碎片的「真的光」（js/lighting.js 的 getLights 會呼叫）----
+// 上面的紫光只是畫面上的顏色；這裡的光跟燈一樣算亮處：光圈裡可以蓋建築、隊員看得到。
+// 只有落地停住的碎片才發光（還在飛、在滑的不算，免得光一直跟著動、每幀重算）。
+// 同一格裡有好幾顆碎片只算一盞，地上碎片很多時才不會拖慢。
+function shardLightSources() {
+  const list = G && G.oreShards, R = SHARD.lightR || 0;
+  if (!list || !list.length || R <= 0) return [];
+  const out = [], seen = new Set();
+  for (const s of list) {
+    if (s.picked || !s.still) continue;
+    const key = cellAt(s.x, s.y).join(',') + '|' + (s.floor || 0);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ x: s.x, y: s.y, r: R * CELL, floor: s.floor === 2 ? 2 : s.floor === 1 ? 1 : null });   // 在幾樓就照幾樓（沒分樓層的交給 getLights 自己判斷）
+  }
+  return out;
 }
 
 // ---- 繪製 ----
