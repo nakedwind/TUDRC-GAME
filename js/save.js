@@ -21,6 +21,9 @@ applySettings();
 
 // ---------- 存檔 ----------
 let lastSavedAt = 0, lastSavedSnapshot = '';
+// 讀檔（loadGame）跑完之前不准存檔：網路版第一次開／更新後要重新下載程式，載入要好幾十秒，
+// 這段時間背包還是空的，自動存檔（每 5 秒）或重新整理前的存檔會把空背包蓋掉原本的存檔（2026-12-18 網路版物品全消失）
+let saveLoaded = false;
 // 改名或合併掉的物品：舊存檔讀進來時換成新的 id（數量加在一起）
 // ・塗鴉筆：以前分紅、藍、黑三支，現在只有一支，畫的時候再選顏色（js/graffiti.js）
 const OLD_ITEM_IDS = { 'graffiti-red': 'graffiti', 'graffiti-blue': 'graffiti', 'graffiti-black': 'graffiti', medkit: 'firstaid' };   // medkit：醫療包 11-29 跟急救包合併，一個換一個
@@ -35,7 +38,7 @@ function migrateOldItems(list) {
 }
 const saveSnapshot = () => JSON.stringify({ inventory: [...supplyInventory], unlockedStorageLockers: [...unlockedStorageLockers], collectedStorageKeys: [...collectedStorageKeys], vendingSold: [...backroomVendingSold], cart: [...shopCart], favor: favorPoints, giftKnown, giftCooldown: [...giftCooldownUntil], favorKeys: favorKeysGiven, spiritKeysDropped: typeof coreKeyState !== 'undefined' ? coreKeyState.spirit : 0, requests: giftRequests, requestsStale });
 function saveGame(manual = false) {
-  if (window.STORY_MODE || window.STORY_PREVIEW) return;
+  if (window.STORY_MODE || window.STORY_PREVIEW || !saveLoaded) return;
   try {
     if (typeof rememberGuideSP === 'function') rememberGuideSP();
     const snap = saveSnapshot();
@@ -52,7 +55,7 @@ function saveGame(manual = false) {
 function loadGame() {
   let data = null;
   try { data = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (_) {}
-  if (!data) return;
+  if (!data) { saveLoaded = true; return; }   // 沒有存檔（新玩家）：可以開始存
   const valid = ([id, n]) => itemById(id) && Number.isInteger(n) && n > 0;   // 已經刪掉的物品就不讀
   supplyInventory.clear(); migrateOldItems(data.inventory).filter(valid).forEach(([id, n]) => Map.prototype.set.call(supplyInventory, id, n));
   unlockedStorageLockers.clear(); collectedStorageKeys.clear();
@@ -67,7 +70,7 @@ function loadGame() {
   giftCooldownUntil.clear(); (data.giftCooldown || []).forEach(g => Array.isArray(g) && typeof g[1] === 'number' && giftCooldownUntil.set(g[0], g[1]));   // 送禮冷卻（舊存檔的「這次回基地送過幾次」不用了）
   for (const [id, item] of Object.entries(data.requests || {})) if (itemById(item)) giftRequests[id] = item;   // 今日想吃
   if (typeof data.requestsStale === 'boolean') requestsStale = data.requestsStale;
-  lastSavedAt = data.savedAt || 0; lastSavedSnapshot = saveSnapshot();
+  lastSavedAt = data.savedAt || 0; lastSavedSnapshot = saveSnapshot(); saveLoaded = true;   // 讀完才開始存；讀到一半出錯就不存，至少不會蓋掉原本的存檔
   if (typeof G !== 'undefined' && G) { setupStorageBoxWalls();computeFlow();updateHUD(); }
 }
 // 遊戲程式（js/game.js）都載入完才讀檔
