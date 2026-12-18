@@ -1260,6 +1260,8 @@ function update(dt) {
     if (spec.noAttack) { t.meleeSwing = null; t.gunSwing = null; continue; }   // 不攻擊的嚮導（塔納）：只疏導
     t.cd -= tdt;
     let swingTarget = null;
+    // 被絲瓜小姐的藤綁住（js/loofah-lady.js）又暴走或混亂：綁住優先，不能走過去打人，只能原地掙扎；藤鬆開後才照常暴走／混亂
+    if (t.rootT > 0 && (t.berserk || t.mothConfuseT > 0)) { t.meleeSwing = null; t.gunSwing = null; t.moving = false; continue; }
     if (t.berserk) { t.meleeSwing = null; t.gunSwing = null; updateChaosSentry(t, spec, tdt); continue; }   // 暴走：無差別攻擊
     if (t.mothConfuseT > 0 && typeof mothConfusedSentry === 'function') { t.meleeSwing = null; t.gunSwing = null; mothConfusedSentry(t, spec, tdt); continue; }   // 人面蝶的混亂鱗粉：改打隊友和溫特（js/human-face-butterfly.js）
     if (t.meleeSwing) {
