@@ -27,8 +27,10 @@ function memoryDoorList() {
 // 這段回憶的記憶之門解開過沒（任何一扇播這段劇情的門解開過就算；例如雷德能不能進溫特辦公室：js/meal-invite.js 的 enterRules）
 function memoryUnlocked(scene) {
   const opened = memoryDoorsOpened(), want = storyChainStart(scene);
-  return opened.size > 0 && memoryDoorList().some(d => d.scene === want && opened.has(d.map.id + '@' + d.stamp.c + ',' + d.stamp.r));
+  return opened.size > 0 && memoryDoorList().some(d => d.scene === want && memoryDoorOpenedIn(opened, d));
 }
+// 這扇門解開過沒：跟 js/memory-doors.js 的 memoryDoorKey 一樣用「地圖＋劇情」查（2026-12-17 起的記法），舊存檔用「地圖＋位置」記的也算
+const memoryDoorOpenedIn = (opened, d) => opened.has(d.map.id + '#' + d.scene) || opened.has(d.map.id + '@' + d.stamp.c + ',' + d.stamp.r);
 const memorySceneData = id => (typeof STORY_SCENES !== 'undefined' && STORY_SCENES[id]) || (typeof STORY_KAI !== 'undefined' && STORY_KAI[id]) || null;   // 舊劇情或「劇情編輯器（改）」做的（data/story-kai.js）
 function memoryEntries() {
   const opened = typeof memoryDoorsOpened === 'function' ? memoryDoorsOpened() : new Set(), doors = memoryDoorList(), list = [];
@@ -38,7 +40,7 @@ function memoryEntries() {
     const base = { mk, owner, hasKey, have, locked: hasKey ? 'key' : have ? 'shards' : 'none' };
     const mine = doors.filter(d => d.key === mk.key && memorySceneData(d.scene));
     for (const d of mine) {
-      const unlocked = opened.has(d.map.id + '@' + d.stamp.c + ',' + d.stamp.r);
+      const unlocked = memoryDoorOpenedIn(opened, d);
       list.push({ ...base, id: 'd:' + d.map.id + '@' + d.stamp.c + ',' + d.stamp.r, scene: d.scene, data: memorySceneData(d.scene), title: storyWholeTitle(d.scene), mapName: d.map.name,
         state: unlocked ? 'open' : base.locked });
     }
