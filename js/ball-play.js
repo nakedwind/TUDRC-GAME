@@ -234,6 +234,7 @@ const BALL_AIM = {
   part: .45,          // 畫整條路線的幾成（0～1）
   max: 130, min: 45,  // 線最長、最短幾像素
   width: [4, 1.2],    // 線的粗細：出手時、尾巴
+  body: [26, 50, 24], // 溫特身體的範圍（左右各幾像素、往上幾像素、往下幾像素）：線在這範圍裡不畫，才不會蓋到臉
   color: '255,251,232', edge: '40,32,8',   // 線的顏色、外框顏色（紅,綠,藍）
   ringColor: '#ffe14a',   // 落點圈的顏色（跟網球同色系）
 };
@@ -257,12 +258,15 @@ function drawBallPlayAim(ctx) {
   ctx.globalAlpha = 1; ctx.strokeStyle = A.ringColor; ctx.lineWidth = 2; ctx.setLineDash([5, 3.2]); ctx.lineDashOffset = -now * 12;
   ctx.beginPath(); ctx.ellipse(land.x, land.y, 13, 6.5, 0, 0, Math.PI * 2); ctx.stroke();
   ctx.setLineDash([]);
-  // 2. 出手後的一小段線：先算整條多長，取前面幾成
+  // 2. 出手後的一小段線：從球飛出溫特身體範圍的地方才開始畫（不蓋到臉），取整條路線的前面幾成
+  const P = G.player, B = A.body;
+  const inBody = q => Math.abs(q.x - P.x) < B[0] && q.y > P.y - B[1] && q.y < P.y + B[2];
+  let s = 0; while (s < pts.length - 1 && inBody(pts[s])) s++;
   const cum = [0];
   for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
-  const L = Math.min(cum[cum.length - 1], Math.max(A.min, Math.min(A.max, cum[cum.length - 1] * A.part)));
+  const all = cum[cum.length - 1], L = Math.min(all - cum[s], Math.max(A.min, Math.min(A.max, all * A.part)));
   const seg = [];   // 線上的點：位置＋這裡畫多粗（往前漸細）
-  for (let i = 0; i < pts.length && cum[i] <= L; i++) seg.push({ ...pts[i], r: (A.width[0] + (A.width[1] - A.width[0]) * cum[i] / L) / 2 });
+  for (let i = s; i < pts.length && cum[i] - cum[s] <= L; i++) seg.push({ ...pts[i], r: (A.width[0] + (A.width[1] - A.width[0]) * (cum[i] - cum[s]) / L) / 2 });
   if (seg.length > 2) {
     // 把線畫成一條兩邊往內收的帶子（頭粗尾細）
     const side = [], other = [];
@@ -275,7 +279,7 @@ function drawBallPlayAim(ctx) {
     // 顏色從手邊淡入（不蓋住溫特的手）、往尾巴淡出到看不見
     const s0 = seg[0], s1 = seg[seg.length - 1];
     const fade = rgb => { const g = ctx.createLinearGradient(s0.x, s0.y, s1.x, s1.y);
-      g.addColorStop(.06, `rgba(${rgb},0)`); g.addColorStop(.28, `rgba(${rgb},1)`); g.addColorStop(1, `rgba(${rgb},0)`); return g; };
+      g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(.15, `rgba(${rgb},1)`); g.addColorStop(1, `rgba(${rgb},0)`); return g; };
     ctx.lineJoin = 'round'; ctx.lineWidth = 2; ctx.strokeStyle = fade(A.edge); ctx.globalAlpha = .6; ctx.stroke();
     ctx.globalAlpha = 1; ctx.fillStyle = fade(A.color); ctx.fill();
   }
