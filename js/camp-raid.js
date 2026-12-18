@@ -18,6 +18,8 @@ const RAID_BOSS_RANGE = 12;      // BOSS 離溫特幾格以內，而且「真的
 const RAID_BOSS_ENGAGE = 15;     // BOSS 最後一次掉血後幾秒內，還算「真的在打」（停手超過這麼久就算打完）
 const RAID_ALARM_AT = 10;        // 集結倒數剩幾秒時倒數框變紅、響警報
 const RAID_AWAY = 6;             // 離溫特、隊員幾格以內不生突襲怪（不要憑空出現在眼前）
+const RAID_GIVE_UP = 45;         // 突襲怪連續幾秒沒有更靠近營地（而且附近沒人在跟牠打），就不再算進「剩幾隻」
+const RAID_FIGHT_NEAR = 10;      // 溫特、隊員在幾格以內＝可能正在打，不算卡住
 // 突襲不會生的怪物種類（照 behavior 認）：本身就是大 BOSS 的（虱目魚王）。
 // 2026-12-18 nakedwind 定：其他種類全部可以被突襲派出來（12-07 起鳥頭人、葫蘆猴、鑽地鼠…都會自己走去營地了）。
 // 大夯吉寶、金蕉皇帝、葫蘆猴王這些大 BOSS 是核心另外變身出來的，本來就不會從這裡抽到。
@@ -175,6 +177,23 @@ function campRaidEnemyDown(e) {
   e.raidLootDone = true;
   campRaidLeaderDrop(e);
 }
+// 保險：卡住的突襲怪放掉（2026-12-18，營地被打爆再回來後，有怪物一直不往營地走，突襲「剩 5 隻」結束不了）
+// 每隻突襲怪記下「離營地最近走到幾步」（流場步數）；連續 RAID_GIVE_UP 秒沒有更近、附近也沒有溫特和隊員，
+// 就變回普通怪物（不再往營地衝、不算進剩幾隻、掉落也照一般），突襲才結束得了。
+function campRaidReleaseStuck(dt) {
+  const people = [G.player, ...G.towers].filter(o => o && o.hp > 0), near = RAID_FIGHT_NEAR * CELL;
+  for (const e of G.enemies) {
+    if (!e.raidSpawn || e.dead || !(e.hp > 0)) continue;
+    const [c, r] = cellAt(e.x, e.y), d = flowAt(c, r);
+    if (Number.isFinite(d) && (e.raidBest === undefined || d < e.raidBest)) { e.raidBest = d; e.raidStuckT = 0; continue; }
+    if (people.some(o => Math.hypot(e.x - o.x, e.y - o.y) < near)) { e.raidStuckT = 0; continue; }
+    if (e.swing && performance.now() / 1000 - e.swing.at < 2) { e.raidStuckT = 0; continue; }   // 正在打東西（例如擋路的建築）：不算卡住
+    e.raidStuckT = (e.raidStuckT || 0) + dt;
+    if (e.raidStuckT < RAID_GIVE_UP) continue;
+    e.raidSpawn = false; e.raider = false;
+    if (!e.raidLeader) e.crystals = Math.round((e.crystals ?? 3) / Math.max(1, campRaidCfg()?.loot || 1));   // 掉落變回一般（菁英隊長照舊）
+  }
+}
 // 突襲怪還有幾隻活著
 const campRaidAlive = () => (G.enemies || []).filter(e => e.raidSpawn && e.hp > 0 && !e.dead).length;
 // 這次突襲還剩幾隻：活著的＋還沒生出來的
@@ -220,6 +239,7 @@ function updateCampRaid(dt) {
       R.wave++; R.t += cfg.gap;
     }
     campRaidTrickle(cfg, dt);
+    campRaidReleaseStuck(dt);
     if (R.wave >= R.sizes.length && !(R.queue && R.queue.length) && !campRaidAlive()) {
       Object.assign(R, { phase: 'wait', t: 0, done: R.done + 1, queue: [] });
       coreBanner('突襲擊退！', '營地守住了，去撿掉下來的結晶碎片吧', '#59d26f');
