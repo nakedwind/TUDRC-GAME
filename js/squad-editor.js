@@ -600,7 +600,7 @@ frame.addEventListener('load', () => { gameReady = false; toGame({ type: 'ping' 
 window.addEventListener('message', e => {
   const m = e.data; if (!m || m.src !== 'squadedit-game' || e.source !== frame.contentWindow) return;
   if (m.type === 'ready') { if (!gameReady) { gameReady = true; toGame({ type: 'setup' }); } }
-  else if (m.type === 'opened') { sendState(); toGame({ type: 'mode', play }); if (selKey) toGame({ type: 'select', key: selKey }); }
+  else if (m.type === 'opened') { sendState(); toGame({ type: 'mode', play }); toGame({ type: 'learnPreview', v: $q('learnPreview').value }); if (selKey) toGame({ type: 'select', key: selKey }); }
   else if (m.type === 'parts') { parts = m.list || []; members = m.members || members; nodes = m.nodes || nodes; renderLeft(); }
   else if (m.type === 'pick') { if (m.key !== selKey) { selKey = m.key; if (leftTab === 'parts') renderLeft(); renderProps(); } }
   else if (m.type === 'info') {
@@ -628,6 +628,8 @@ document.querySelector('.modes').addEventListener('click', e => {
   $q('modeHint').textContent = play ? '照遊戲裡的方式點：學技能、換裝備都可以試（不會存檔）；要調整請切回編輯模式' : '點一下選取、拖曳移動；點隊員、技能、裝備格會順便換畫面';
   toGame({ type: 'mode', play });
 });
+// 「培養按鈕」選單：預覽碎片不足、不在基地時說明卡上的按鈕（只影響預覽畫面，不會存檔）
+$q('learnPreview').addEventListener('change', e => toGame({ type: 'learnPreview', v: e.target.value }));
 function nudge(key, shift) {   // 方向鍵微調（Shift＝10px）
   if (!selKey) return;
   const n = shift ? 10 : 1, o = elOf(selKey);

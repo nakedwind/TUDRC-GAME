@@ -36,6 +36,7 @@ function sqParentKey(key) {
   return g && ((typeof SQUAD_LAYOUT !== 'undefined' && SQUAD_LAYOUT.elements) || {})[g] ? g : b;
 }
 let sqSkillTagKey = '', sqLockHintKey = '', sqIntroKey = '';   // 簡介：每位隊員各一個
+let sqLearnPreview = '';   // 編輯器預覽用：'poor'＝假裝碎片不足、'away'＝假裝不在基地；空的＝照實際（遊戲裡永遠是空的）
 const sqIsImgSrc = v => /[./]/.test(String(v || '')) && !/^\p{Extended_Pictographic}/u.test(String(v || ''));
 const sqIcon = (icon, key) => sqIsImgSrc(icon) ? '<img data-sq="' + key + '" src="' + sqEsc(icon) + '" alt="">' : '<span class="sq-emoji" data-sq="' + key + '">' + sqEsc(icon) + '</span>';
 const sqSpriteOf = spec => typeof memberPortraitPath === 'function' ? memberPortraitPath(spec) : '';
@@ -229,7 +230,10 @@ function squadSkillHtml(actor, safe) {
       '<p class="sq-lock-hint" data-sq="text.lockHint">' + hint + '</p>' +
       '<p class="sq-lock-desc" data-sq="text.lockDesc">' + [effect ? sqEsc(effect) : '', note ? sqEsc(note).replace(/\n/g, '<br>') : ''].filter(Boolean).join('<br>') + '</p></div></section>';   // 「技能描述」只在滑鼠停在技能圖示上時顯示，這裡不重複
   } else {
-    const owned = state === 'owned', label = owned ? sqT('btn.learned', '已學會') : !safe ? '回基地才能培養' : afford ? sqT('btn.learn', '培養') : '碎片不足';
+    // 編輯器預覽可以強制看「碎片不足」「回基地才能培養」的按鈕（sqLearnPreview，編輯器上方的選單；遊戲裡永遠是空的＝照實際狀況）
+    const pv = sqLearnPreview, safeL = pv === 'poor' ? true : pv === 'away' ? false : safe, affordL = pv === 'poor' ? false : afford;
+    const owned = state === 'owned', label = owned ? sqT('btn.learned', '已學會') : !safeL ? '回基地才能培養' : affordL ? sqT('btn.learn', '培養') : '碎片不足';
+    const longLabel = !owned && (!safeL || !affordL);   // 比「培養」長的字：按鈕跟著變寬（版面設定的寬度當最小寬度），字不會超出按鈕
     h += '<section class="sq-info" data-sq="panel.skillInfo">' +
       '<span class="sq-info-icon" data-sq="box.skillIcon">' + sqIcon(icon, 'img.skillIcon') + '</span>' +
       '<b class="sq-info-name" data-sq="text.skillName">' + sqEsc(node.name) + '</b><small class="sq-info-tag" data-sq="text.skillTag">' + sqT(sqSkillTagKey = 'skillTag:' + sel, lay.tag) + '</small>' +
@@ -238,7 +242,7 @@ function squadSkillHtml(actor, safe) {
       '<p class="sq-info-note" data-sq="text.skillNote@' + type + '/' + sel + '" data-sq-base="text.skillNote" data-sq-group="text.skillNote@' + (sel === 'trait-1' ? 'trait' : 'other') + '">' + sqEsc(note).replace(/\n/g, '<br>') + '</p>' +
       // V2 的說明卡：不管學了沒，按鈕都放在右下角同一個位置（跟「已學會」一樣，位置也共用 box.learned／btn.learned 的調整）
       '<div class="sq-learn' + (owned || v2 ? ' owned' : '') + '" data-sq="box.learn' + (owned || v2 ? 'ed' : '') + '">' + (owned || v2 ? '' : '<span class="sq-cost"><span data-sq="text.costLabel">' + sqT('text.costLabel', '需要') + '</span><img data-sq="img.costIcon" src="' + SQ_CRYSTAL + '" alt="異質碎片"><b data-sq="text.cost">' + cost + '</b></span>') +
-      '<button type="button" class="sq-learn-btn" data-skill-learn="' + sel + '" data-sq="btn.learn' + (owned || v2 ? 'ed' : '') + '"' + (state === 'open' && safe && afford ? '' : ' disabled') + '>' +
+      '<button type="button" class="sq-learn-btn' + (longLabel ? ' long' : '') + '" data-skill-learn="' + sel + '" data-sq="btn.learn' + (owned || v2 ? 'ed' : '') + '"' + (state === 'open' && safeL && affordL ? '' : ' disabled') + '>' +
       (v2 && !owned ? '<span class="sq-btn-cost"><img src="' + SQ_CRYSTAL + '" alt="異質碎片"><b>' + cost + '</b></span>' : '') + (v2 ? '<span class="sq-btn-label">' + label + '</span>' : label) + '</button></div></section>';   // V2：碎片數量放進按鈕裡（［◆40　培養］）
   }
   return h;
@@ -536,7 +540,7 @@ function squadLayoutCss() {
     if (o.x || o.y || key.includes('@')) r.push('translate:' + (o.x || 0) + 'px ' + (o.y || 0) + 'px !important');   // 每格各自的：0 也要寫，才蓋得過共用的位移
     if (img && o.size > 0) r.push('width:' + o.size + 'px !important', 'height:auto !important', 'max-width:none !important', 'max-height:none !important', 'min-width:0 !important', 'min-height:0 !important', 'font-size:' + Math.round(o.size * .62) + 'px !important');
     if (sq && o.size > 0) r.push('width:' + o.size + 'px !important', 'height:' + o.size + 'px !important', 'max-width:none !important', 'max-height:none !important', 'min-width:0 !important', 'min-height:0 !important', 'flex:none !important');
-    if (!img && !sq && o.w > 0) r.push('width:' + o.w + 'px !important', 'max-width:none !important', 'min-width:0 !important', 'flex:none !important');
+    if (!img && !sq && o.w > 0) r.push('width:' + o.w + 'px !important', 'max-width:none !important', 'min-width:0 !important', 'flex:none !important', '--sq-w:' + o.w + 'px');   // --sq-w：字比較長的培養按鈕拿來當最小寬度（css/squad-page.css 的 .sq-learn-btn.long）
     if (!img && !sq && o.h > 0) r.push('height:' + o.h + 'px !important', 'max-height:none !important', 'min-height:0 !important');
     if (o.font > 0) r.push('font-size:' + o.font + 'px !important');
     if (o.align) r.push('text-align:' + o.align + ' !important', 'justify-content:' + ({ left: 'flex-start', center: 'center', right: 'flex-end' }[o.align] || 'center') + ' !important');
@@ -706,6 +710,7 @@ if (/[?&]squadedit=1(&|$)/.test(location.search)) (() => {
     else if (m.type === 'mode') { play = !!m.play; hoverKey = null; }
     else if (m.type === 'page') { squadPageState.page = m.page === 'gear' ? 'gear' : 'skills'; refreshSquadPage(); if (selKey) sendInfo(selKey); }
     else if (m.type === 'member') { squadPageState.member = m.member; squadPageState.card = m.node ? m.member : null; if (m.node) { squadPageState.skill[m.member] = m.node; squadPageState.page = 'skills'; } refreshSquadPage(); if (selKey) sendInfo(selKey); }
+    else if (m.type === 'learnPreview') { sqLearnPreview = m.v || ''; refreshSquadPage(); if (selKey) sendInfo(selKey); }   // 編輯器上方「培養按鈕」選單：預覽碎片不足、不在基地時的按鈕
     else if (m.type === 'setup') setup();
     else if (m.type === 'ping' && document.readyState !== 'loading') post({ type: 'ready' });
   });
