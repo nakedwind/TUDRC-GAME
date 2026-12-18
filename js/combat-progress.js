@@ -139,6 +139,7 @@ function playerBackToCamp() {
 const DEFEAT_CAMP_HP = .5;
 function suspendDefeatedBattle() {
   G.over = false; G.won = false; G.phase = 'playing'; G.playerDeath = null; G.baseLostT = 0;
+  if (G.destroyedBases?.size) campRaidResetAfterCampLost();   // 營地被打爆：突襲怪清掉、突襲倒數重來（js/camp-raid.js）
   for (const s of [...(G.destroyedBases || [])]) {
     const o = seedBaseObstacle(s); if (o) o.hp = Math.ceil(o.maxhp * DEFEAT_CAMP_HP);
     G.destroyedBases.delete(s);

@@ -199,6 +199,19 @@ const campRaidAlive = () => (G.enemies || []).filter(e => e.raidSpawn && e.hp > 
 // 這次突襲還剩幾隻：活著的＋還沒生出來的
 const campRaidLeft = R => campRaidAlive() + (R.queue || []).reduce((a, b) => a + b.left, 0) + R.sizes.slice(R.wave).reduce((a, b) => a + b, 0);   // queue＝排好了還沒冒出來的
 
+// 營地被打爆、戰敗撤退時呼叫（js/combat-progress.js 的 suspendDefeatedBattle）。2026-12-18 nakedwind 定：
+// 突襲派來的怪物全部清掉、突襲倒數從頭開始（第一次突襲還沒擋下來的照 first 分鐘，擋下來過的照 every 分鐘），
+// 不然接續戰場時，那群怪物就在剛修好一半的營地旁邊，一回來營地馬上又被打爆。
+// 不是突襲派來的普通怪物（自己晃去打營地的）照舊留著。
+function campRaidResetAfterCampLost() {
+  const isRaid = e => e && (e.raidSpawn || e.raidLeader);
+  for (const e of G.enemies || []) if (isRaid(e)) { e.dead = true; e.hp = 0; }   // 先標成死掉：還抓著人、被瞄準的，各自的程式看到 dead 就會放開
+  if (G.enemies) G.enemies = G.enemies.filter(e => !isRaid(e));
+  if (G.burrowLurkers) G.burrowLurkers = G.burrowLurkers.filter(e => !isRaid(e));   // 鑽在地底的鑽地鼠不在 G.enemies 裡（js/burrowing-mouse.js）
+  const R = G.campRaid;
+  if (R) Object.assign(R, { phase: 'wait', t: 0, queue: [], sizes: [], wave: 0, alarmed: false });   // done（擋下來過幾次）不動
+}
+
 // ---- 每一幀呼叫（js/game.js 的 update）----
 // G.campRaid：phase＝'wait'（等下一次）／'warn'（集結倒數）／'raid'（生怪、打怪中）
 function updateCampRaid(dt) {
