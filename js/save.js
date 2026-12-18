@@ -37,7 +37,7 @@ function migrateOldItems(list) {
   return [...out];
 }
 const saveSnapshot = () => JSON.stringify({ inventory: [...supplyInventory], unlockedStorageLockers: [...unlockedStorageLockers], collectedStorageKeys: [...collectedStorageKeys], vendingSold: [...backroomVendingSold], cart: [...shopCart], favor: favorPoints, giftKnown, giftCooldown: [...giftCooldownUntil], favorKeys: favorKeysGiven, spiritKeysDropped: typeof coreKeyState !== 'undefined' ? coreKeyState.spirit : 0, requests: giftRequests, requestsStale,
-  memoryDoors: [...memoryDoorsOpened()], memorySeen: [...memoriesSeen()] });   // 解開過的記憶之門、看過的回憶也存一份在主存檔，跟鑰匙存在一起（js/memory-doors.js）
+  memoryDoors: [...memoryDoorsOpened()], memorySeen: [...memoriesSeen()], memoryKeyRefund: memoryKeyRefundDone });   // 解開過的記憶之門、看過的回憶也存一份在主存檔，跟鑰匙存在一起（js/memory-doors.js）
 function saveGame(manual = false) {
   if (window.STORY_MODE || window.STORY_PREVIEW || !saveLoaded) return;
   try {
@@ -71,7 +71,9 @@ function loadGame() {
   giftCooldownUntil.clear(); (data.giftCooldown || []).forEach(g => Array.isArray(g) && typeof g[1] === 'number' && giftCooldownUntil.set(g[0], g[1]));   // 送禮冷卻（舊存檔的「這次回基地送過幾次」不用了）
   for (const [id, item] of Object.entries(data.requests || {})) if (itemById(item)) giftRequests[id] = item;   // 今日想吃
   if (typeof data.requestsStale === 'boolean') requestsStale = data.requestsStale;
+  memoryKeyRefundDone = !!data.memoryKeyRefund;   // 記憶之門鑰匙的一次性補償做過了沒（js/memory-doors.js 的 refundLostMemoryKeys）
   lastSavedAt = data.savedAt || 0; lastSavedSnapshot = saveSnapshot(); saveLoaded = true;   // 讀完才開始存；讀到一半出錯就不存，至少不會蓋掉原本的存檔
+  refundLostMemoryKeys();   // 以前沒記到的記憶之門：用掉的鑰匙補回來（一次性，js/memory-doors.js）
   if (typeof G !== 'undefined' && G) { setupStorageBoxWalls();computeFlow();updateHUD(); }
 }
 // 遊戲程式（js/game.js）都載入完才讀檔

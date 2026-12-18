@@ -58,6 +58,30 @@ const MEMORY_SEEN_STORE = 'tudrc_memory_seen_v1';
 function memoriesSeen() {
   return new Set([...memoryStoreList(MEMORY_SEEN_STORE), ...memorySavedCopy('memorySeen'), ...memorySeenAdded].map(String));
 }
+// ---- 一次性補償（2026-12-19 nakedwind 定）：以前「解開過的門」可能沒存進去（瀏覽器空間滿），鑰匙扣掉了、門卻又鎖上 ----
+// 每種回憶鑰匙算：拿過幾把（好感度給的 favorKeysGiven＋核心掉的精神的鑰匙）－ 記得開過幾扇門 － 身上還有幾把 ＝ 不見的，補回背包。
+// 門有記住的不補，所以門開著的不會多拿；做過一次就記在主存檔（memoryKeyRefund），之後不再補。背包放不下的下次開遊戲再補
+let memoryKeyRefundDone = false;
+function refundLostMemoryKeys() {
+  if (memoryKeyRefundDone || window.TEST_MODE || window.PREVIEW_UNLOCK) return;
+  const opened = memoryDoorsOpened(), doors = memoryDoorList();
+  const obtained = { [CORE_CLEAR.spiritKey]: coreKeyState.spirit || 0 };
+  for (const [who, keyId] of Object.entries(KEY_GIVERS)) obtained[keyId] = (obtained[keyId] || 0) + (favorKeysGiven[who] || 0);
+  const gave = [];
+  let short = false;
+  for (const [keyId, got] of Object.entries(obtained)) {
+    if (!itemById(keyId)) continue;
+    const used = new Set(doors.filter(d => d.key === keyId && memoryDoorOpenedIn(opened, d)).map(d => d.map.id + '#' + d.scene)).size;   // 同一張地圖同一段劇情的門算一扇
+    const lost = got - used - (supplyInventory.get(keyId) || 0);
+    if (lost <= 0) continue;
+    const back = supplyGain(keyId, lost, true);
+    if (back < lost) short = true;
+    if (back > 0) gave.push(itemById(keyId).name + (back > 1 ? ' ×' + back : ''));
+  }
+  if (!short) memoryKeyRefundDone = true;
+  if (gave.length) systemNotice('🔑 補回之前沒記到的記憶之門用掉的鑰匙：' + gave.join('、') + (short ? '（背包滿了，剩下的下次開遊戲再補）' : ''));
+  if (gave.length || memoryKeyRefundDone) saveGame();
+}
 // 看完（或跳過）一段回憶：記下來，這張地圖上播同一段的光圈慢慢熄掉（從門進去看、從 T-Pad 重看都算）
 function rememberMemorySeen(scene) {
   memorySeenAdded.add(scene);
