@@ -76,6 +76,7 @@ const missionMoneyGiven = mapId => { const m = missionOfMap(mapId); return m ? m
 function markMissionMapCleared(mapId) {
   const m = missionOfMap(mapId); if (!m || missionState.cleared.includes(m.id)) return;
   missionState.cleared.push(m.id); saveMissions();
+  checkAchievements('allControlled');   // 這一區是最後一個沒控制的：解鎖「全部地圖控制成功」
   const got = payZoneRewards(m);   // 區域控制獎勵；這裡只有第一次會跑到（劇情只看一次）
   if (got.length) systemNotice('🏅 ' + got.join('　'));
 }
@@ -453,6 +454,7 @@ function missionWinOverlay() {
   const m = missionOfMap(MAP && MAP.id); if (!m) return false;
   const first = !missionCleared(m);
   if (first) { missionState.cleared.push(m.id); saveMissions(); }
+  if (first && m.id !== finalZoneId()) checkAchievements('allControlled');   // 最後才控制的是台北車站大廳的話，等看完結局再跳（js/final-ending.js 的 feAchievement）
   // 區域控制獎勵要「徹底控制」（核心全破＋異質體清光）才給：打破核心時剛好也清光了就在這裡給，
   // 還沒清光的話，留下來清光時由 missionFullControlRewards 給（js/core-clear.js 呼叫）
   const full = !!G.fullControl || typeof checkCoreClear !== 'function';   // 沒載入 core-clear.js 的頁面：本來就要清光才會打贏

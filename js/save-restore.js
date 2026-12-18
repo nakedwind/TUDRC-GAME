@@ -90,7 +90,7 @@ function applySaveRestore() {
     if (want && !has) { missionState.cleared.push(m.id); for (const k of ['reached', 'briefed']) if (!missionState[k].includes(m.id)) missionState[k].push(m.id); }
     if (!want && has) missionState.cleared = missionState.cleared.filter(id => id !== m.id);
   }
-  saveMissions();
+  saveMissions(); checkAchievements('allControlled');   // 找回全部區域：補發「全部地圖控制成功」
   if (on('storySeen')) {
     if (typeof tutorialState !== 'undefined') { tutorialState.decided = true; tutorialState.skip = true; tutorialSave(); }
     if (typeof STORY_TRIGGERS !== 'undefined') for (const t of STORY_TRIGGERS) markStoryTrigger(t.id);

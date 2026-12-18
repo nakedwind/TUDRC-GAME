@@ -35,6 +35,17 @@ const feRand = (a, b) => a + Math.random() * (b - a);
 const feCfg = () => (typeof ENDING_DATA !== 'undefined' ? ENDING_DATA : {});
 const feWorldW = () => FE_CAR.cars * FE_CAR.w + (FE_CAR.cars - 1) * FE_CAR.gap;
 const feCarX = k => k * (FE_CAR.w + FE_CAR.gap);
+// 右邊跑名單的黑幕（.fe-credits 的漸層）開始變暗的地方，換成車廂裡的 x：溫特、隊員不能走到比這更右邊（不然會走進黑幕裡看不到）
+// 照畫面上實際量到的位置算，名單寬度、畫面大小改了也會跟著變；鏡頭照「走到最右邊時」的位置算
+const FE_DARK_PAD = 26;   // 再留多少空間（車廂圖的像素，約半個人寬）：整個人都在亮的地方
+function feMaxX() {
+  const WW = feWorldW(), cv = FE.cv, panel = FE.panel;
+  if (!cv || !panel || !cv.clientWidth) return WW - 10;
+  const sr = cv.getBoundingClientRect(), dark = panel.getBoundingClientRect().left - sr.left;   // 黑幕左緣，離車廂畫面左邊幾 px
+  const s = sr.height * FE_CAR.viewH / FE_CAR.h, W = sr.width;   // 跟 feDraw 一樣的縮放（這裡用 CSS 像素）
+  const camX = WW * s < W ? (WW * s - W) / 2 : WW * s - W;
+  return Math.max(60, Math.min(WW - 10, (camX + dark) / s - FE_DARK_PAD));
+}
 function finalEndingOn() { return !!FE.on; }   // 音樂、白噪音看這個停下來（js/music.js、js/boss-music.js、js/ambience.js）
 
 // ---- 接上原本的流程 ----
@@ -180,13 +191,13 @@ function feSetupActors(mateTypes) {   // mateTypes：重看時照上次車廂裡
     && typeof CHARACTERS !== 'undefined' && CHARACTERS[type] && ['sentinel', 'guide'].includes(CHARACTERS[type].kind));
   FE.mates = types.map(type => Object.assign(actor(type, sentrySprites[type]), { type, mode: 'stand', t: feRand(2, 8), deck: [] }));
   const nSit = Math.round(FE.mates.length * (cfg.sitRatio ?? .55));
-  const near = FE.seats.filter(s => !s.by).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x));
+  const near = FE.seats.filter(s => !s.by && s.x <= feMaxX()).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x));
   FE.mates.forEach((m, i) => {
     if (i < nSit) {   // 坐著：挑溫特附近的空位（隔一個位子，不會全部擠在一起）
       const s = near.filter(x => !x.by)[Math.min(near.filter(x => !x.by).length - 1, Math.floor(Math.random() * 4))];
       if (s) { feSit(m, s); m.mode = 'sit'; m.t = feRand(8, 18); feDoze(m); return; }
     }
-    m.x = Math.max(20, Math.min(feWorldW() - 20, p.x + feRand(-260, 420)));
+    m.x = Math.max(20, Math.min(feMaxX(), p.x + feRand(-260, 420)));
     m.y = feRand(FE_CAR.floorTop + 4, FE_CAR.floorBot - 4);
     m.dir = ['front', 'left', 'right'][Math.floor(Math.random() * 3)];
     if (Math.random() < .5) feWander(m);
@@ -204,7 +215,7 @@ function feStand(a) {
 }
 function feWander(m) {
   m.mode = 'walk'; m.goSeat = null;
-  m.tx = Math.max(16, Math.min(feWorldW() - 16, m.x + feRand(-300, 300)));
+  m.tx = Math.max(16, Math.min(feMaxX(), m.x + feRand(-300, 300)));
   m.ty = feRand(FE_CAR.floorTop + 4, FE_CAR.floorBot - 4);
 }
 function feMateStep(m, dt) {
@@ -227,7 +238,7 @@ function feMateStep(m, dt) {
     if (Math.random() < .35) { feStand(m); m.mode = 'stand'; feWander(m); } else { m.t = feRand(8, 16); feDoze(m, .4); }
     return;
   }
-  const r = Math.random(), free = FE.seats.filter(s => !s.by).sort((a, b) => Math.abs(a.x - m.x) - Math.abs(b.x - m.x))[0];
+  const r = Math.random(), free = FE.seats.filter(s => !s.by && s.x <= feMaxX()).sort((a, b) => Math.abs(a.x - m.x) - Math.abs(b.x - m.x))[0];
   if (r < .3 && free && Math.abs(free.x - m.x) < 500) {   // 走去坐空位（先佔位，別人不會搶）
     m.mode = 'walk'; free.by = m; m.goSeat = free; m.tx = free.x; m.ty = FE_CAR.floorTop + 2;
   } else if (r < .75) feWander(m);
@@ -262,7 +273,7 @@ function feChatStep(dt) {
 function feNearSeat() {
   const p = FE.p; if (p.y > FE_CAR.floorTop + 26) return null;
   let best = null, bd = 26;
-  for (const s of FE.seats) if (!s.by && Math.abs(s.x - p.x) < bd) { bd = Math.abs(s.x - p.x); best = s; }
+  for (const s of FE.seats) if (!s.by && s.x <= feMaxX() && Math.abs(s.x - p.x) < bd) { bd = Math.abs(s.x - p.x); best = s; }
   return best;
 }
 function feNearMate() {
@@ -289,7 +300,7 @@ function fePlayerStep(dt) {
   if (!dx && !dy) { p.moving = false; return; }
   if (p.seat) feStand(p);
   const cfg = feCfg(), sp = (K.shift ? cfg.runSpeed ?? 170 : cfg.walkSpeed ?? 110) * dt, len = Math.hypot(dx, dy);
-  p.x = Math.max(10, Math.min(feWorldW() - 10, p.x + dx / len * sp));
+  p.x = Math.max(10, Math.min(feMaxX(), p.x + dx / len * sp));   // 右邊到黑幕前就停（feMaxX）
   p.y = Math.max(FE_CAR.floorTop, Math.min(FE_CAR.floorBot, p.y + dy / len * sp * .8));
   p.dir = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'back' : 'front');
   p.moving = true; p.anim += dt * (K.shift ? 1.5 : 1);
@@ -583,12 +594,14 @@ function feReturnTalk(ash) {
     }, (th.achvDelay ?? 1.2) * 1000);
   }, 200);
 }
-// 「全部地圖控制成功」：第一次達成照常解鎖；以前就達成過的（再打一次最終 BOSS），通知照樣跳一次
+// 「全部地圖控制成功」：10 區都控制了才解鎖（js/achievements.js 的 ACHIEVE_ALL）；以前就達成過的（再打一次最終 BOSS），通知照樣跳一次
+//   還有區域沒控制：只打完台北車站大廳不給
 function feAchievement() {
   if (typeof achieveMax !== 'function') return;
   const list = typeof achieveSet === 'function' ? achieveSet().list.filter(a => a.stat === 'allControlled') : [];
   const old = list.filter(a => achieveData.unlocked[a.id]);
-  achieveMax('allControlled', 1);
+  if (!ACHIEVE_ALL.allControlled()) return;
+  checkAchievements('allControlled');
   if (typeof queueAchievementToast === 'function') old.forEach(queueAchievementToast);
 }
 function feShowThanks() {

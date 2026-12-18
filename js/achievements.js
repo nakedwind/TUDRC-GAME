@@ -85,6 +85,8 @@ const ACHIEVE_ALL = {
   allSnacks: () => achieveHas('snacks', (typeof SUPPLIES !== 'undefined' ? SUPPLIES : []).filter(i => i.kind === 'snack' || i.kind === 'drink').map(i => i.id)),
   talkedAll: () => achieveHas('talked', achieveTalkableIds()),
   gachaAll: () => typeof gachaPool === 'function' && typeof costumeCollected === 'function' && gachaPool().length > 0 && gachaPool().every(i => costumeCollected(i.id)),   // 扭蛋收藏全部拿到過（js/gacha.js、js/costumes.js）
+  // 全部地圖控制成功：作戰桌上的每一區（data/missions.js 的 MISSIONS，現在 10 區）都控制了才算（2026-12-18 改；以前看完最終結局就給）
+  allControlled: () => typeof MISSIONS !== 'undefined' && MISSIONS.length > 0 && MISSIONS.every(m => missionCleared(m)),
   allPosters: () => achieveHas('posters', Object.keys(typeof POSTERS !== 'undefined' ? POSTERS : {}).filter(id => POSTERS[id].art)),   // 宣導海報＝有原始大圖的海報
 };
 // 全員（衣櫃裡的每一個人）都戴著這件配件
