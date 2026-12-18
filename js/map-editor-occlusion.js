@@ -65,7 +65,7 @@ function occLineOf(s, t) {
   return { y: stampDepthY(s, OY + s.r * CELL + (s.oy || 0), stampH(s, t) * CELL, depth * CELL), fixed: Number.isFinite(s.sortDepth) || autoPx != null };
 }
 // 遊戲裡真正用的遮擋線（照 js/maploader.js 的 mapOccluders）：
-// 沒有自己設遮擋線的圖，如果跟「下層」一張比較低的圖重疊，會借用那張的線 → 編輯器畫的線跟遊戲不一樣，最容易出事
+// 勾了「貼附在後面的東西上」（素材或單一物件）、又沒有自己設遮擋線的圖，跟「下層」一張比較低的圖重疊時，會借用那張的線
 // 回傳 Map：圖 → { y, from：借了哪一張（沒借＝null） }
 function occGameLines(m) {
   const order = layersOf(m).map(l => l.id), li = id => order.indexOf(id), items = [];
@@ -73,7 +73,7 @@ function occGameLines(m) {
     const t = tileById(s.id), own = occLineOf(s, t); if (!own) continue;
     const x0 = OX + s.c * CELL + (s.ox || 0), y0 = OY + s.r * CELL + (s.oy || 0);
     items.push({ s, t, li: li(s.layer || 'top'), x0, y0, x1: x0 + stampW(s, t) * CELL, y1: y0 + stampH(s, t) * CELL, y: own.y, fixed: own.fixed, from: null,
-      ownBox: typeof tileCollisionBoxes === 'function' && !!(typeof tileStampBoxes === 'function' ? tileStampBoxes(s) : tileCollisionBoxes(s.id)) });   // 有自己碰撞的物件：遊戲裡只看自己的底部，不借
+      attach: typeof s.attach === 'boolean' ? s.attach : !!(t && t.attach) });   // 沒勾貼附＝遊戲裡只看自己的底部，不借
   }
   for (const lid of order) {   // 一格一格放的小圖（物件圖層）也會被借
     if (!/^object\d*$/.test(lid) && lid !== 'overlay') continue;
@@ -81,7 +81,7 @@ function occGameLines(m) {
   }
   items.sort((a, b) => a.li - b.li);
   for (const it of items) {
-    if (it.fixed || it.ownBox || !it.s) continue;
+    if (it.fixed || !it.attach || !it.s) continue;
     for (const other of items) {
       if (other.li >= it.li || other.y <= it.y) continue;
       const overlapX = Math.min(it.x1, other.x1) - Math.max(it.x0, other.x0), overlapY = Math.min(it.y1, other.y1) - Math.max(it.y0, other.y0);
@@ -172,7 +172,7 @@ function renderOcclusionPanel() {
 const escOcc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // 狀態列的修法提示
 function occAdvice(it) {
-  if (it.from && (it.kind === 'hideAll' || it.kind === 'hideSmall')) return '：這張圖沒有自己的遮擋線，遊戲裡借了下層「' + it.from + '」的線，比擋路底邊低 ' + it.gap + 'px。幫它設「人物遮擋線」（設到紅虛線附近），就不會再借。';
+  if (it.from && (it.kind === 'hideAll' || it.kind === 'hideSmall')) return '：這張圖沒有自己的遮擋線，遊戲裡借了下層「' + it.from + '」的線，比擋路底邊低 ' + it.gap + 'px。它勾了「貼附在後面的東西上」：如果它其實是站在地上的，在選取面板把「貼附」改成「站在地上」；或幫它設「人物遮擋線」（設到紅虛線附近），就不會再借。';
   if (it.kind === 'hideAll' || it.kind === 'hideSmall') return '：遮擋線比擋路底邊低 ' + it.gap + 'px。把「人物遮擋線」往上調到紅虛線附近，或把擋路往下補到青線。';
   if (it.kind === 'front') return '：遮擋線比擋路上緣高 ' + it.gap + 'px，後面有空地。把「人物遮擋線」往下調到擋路底邊附近，或把後面的空地補上擋路。';
   return '：這張圖完全沒有擋路，人可以穿過去。如果不是拱門、光影，補上紅格或在物件編輯器設碰撞。';

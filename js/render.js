@@ -1479,6 +1479,7 @@ function draw() {
     ctx.strokeStyle = '#9fddff'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
     ctx.strokeRect(ax + 2, ay + 2, CELL - 4, CELL - 4); ctx.setLineDash([]);
   }
+  drawOcclusionDebug(ctx, sortables);   // 開發用：F7 顯示遮擋線（js/occlusion-debug.js；畫在黑幕上面才看得清楚）
   ctx.restore();   // 世界座標畫完，回到螢幕座標（下面的提示固定在畫面上）
   // 指派巡邏位置中：畫面上方顯示提示
   if (assigning) {

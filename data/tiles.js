@@ -110,6 +110,7 @@ const SHARED_TILES = [
   {
     "id": "tile_decor_medicalkit",
     "name": "醫療箱",
+    "attach": true,
     "role": "floor",
     "file": "images/item-decorate/Medicalkit.png",
     "w": 1,
@@ -222,6 +223,7 @@ const SHARED_TILES = [
   {
     "id": "tile_obstacle_camping_lights",
     "name": "露營燈",
+    "attach": true,
     "role": "floor",
     "file": "images/item-obstacle/07-Camping lights.png",
     "w": 1,
@@ -238,6 +240,7 @@ const SHARED_TILES = [
   {
     "id": "tile_new_bg_wall_front_edge",
     "name": "牆面前緣",
+    "attach": true,
     "role": "floor",
     "file": "images/background/station-wall-front-edge.png",
     "w": 1,
@@ -262,6 +265,7 @@ const SHARED_TILES = [
   {
     "id": "tile_new_bg_window",
     "name": "車站窗戶",
+    "attach": true,
     "role": "floor",
     "file": "images/background/station-window.png",
     "w": 3,
@@ -305,6 +309,7 @@ const SHARED_TILES = [
   {
     "id": "tile_new_decor_coffee_cup",
     "name": "咖啡杯",
+    "attach": true,
     "role": "floor",
     "file": "images/scene-props/coffee-cup.png",
     "w": 1,
@@ -313,6 +318,7 @@ const SHARED_TILES = [
   {
     "id": "tile_new_decor_coffee_machine",
     "name": "咖啡機",
+    "attach": true,
     "role": "floor",
     "file": "images/scene-props/coffee-machine.png",
     "w": 1,
@@ -361,6 +367,7 @@ const SHARED_TILES = [
   {
     "id": "tile_new_decor_fire_extinguisher",
     "name": "滅火器",
+    "attach": true,
     "role": "floor",
     "file": "images/scene-props/fire-extinguisher.png",
     "w": 1,
@@ -369,6 +376,7 @@ const SHARED_TILES = [
   {
     "id": "tile_new_decor_exit_sign",
     "name": "逃生指示燈",
+    "attach": true,
     "role": "floor",
     "file": "images/scene-props/exit-sign.png",
     "w": 1,
@@ -453,6 +461,7 @@ const SHARED_TILES = [
   {
     "id": "tile_new_decor_poster",
     "name": "宣導海報",
+    "attach": true,
     "role": "floor",
     "file": "images/scene-props/anti-harassment-poster.png",
     "w": 2,
@@ -461,6 +470,7 @@ const SHARED_TILES = [
   {
     "id": "tile_new_decor_box_three",
     "name": "三個小箱",
+    "attach": true,
     "role": "floor",
     "file": "images/item-decorate/box-three-small.png",
     "w": 2,
@@ -705,6 +715,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_plant_small_01",
     "name": "小盆栽 1",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/plant-small-01.png",
     "w": 1,
@@ -713,6 +724,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_plant_small_02",
     "name": "小盆栽 2",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/plant-small-02.png",
     "w": 1,
@@ -729,6 +741,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_bubble_tea",
     "name": "珍奶",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/bubble-tea.png",
     "w": 1,
@@ -737,6 +750,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_book_stack",
     "name": "書堆",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/book-stack.png",
     "w": 1,
@@ -745,6 +759,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_tea_tray",
     "name": "茶盤",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/tea-tray.png",
     "w": 1,
@@ -753,6 +768,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_mug",
     "name": "馬克杯",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/mug.png",
     "w": 1,
@@ -769,6 +785,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_pen_holder",
     "name": "筆筒",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/pen-holder.png",
     "w": 1,
@@ -777,6 +794,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_tissue_box",
     "name": "面紙盒",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/tissue-box.png",
     "w": 1,
@@ -785,6 +803,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_binder_row",
     "name": "檔案夾",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/binder-row.png",
     "w": 1,
@@ -801,6 +820,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_first_aid_bag",
     "name": "急救包",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/first-aid-bag.png",
     "w": 1,
@@ -809,6 +829,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_security_camera",
     "name": "監視器",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/security-camera.png",
     "w": 1,
@@ -889,6 +910,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_door",
     "name": "門",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/door.png",
     "w": 2,
@@ -953,6 +975,7 @@ const SHARED_TILES = [
   {
     "id": "tile_bg_wall_front_edge03",
     "name": "牆面前緣 3",
+    "attach": true,
     "role": "floor",
     "file": "images/background/station-wall-front-edge03.png",
     "w": 1,
@@ -1117,6 +1140,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_distance_poster",
     "name": "安全距離海報",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/distance-poster.png",
     "w": 2,
@@ -1322,6 +1346,7 @@ const SHARED_TILES = [
   {
     "id": "tile_counseling_window_blinds",
     "name": "疏導室－百葉窗",
+    "attach": true,
     "role": "floor",
     "file": "images/scene-props/counseling-room/window-blinds.png",
     "w": 3,
@@ -1338,6 +1363,7 @@ const SHARED_TILES = [
   {
     "id": "tile_counseling_medical_kit",
     "name": "疏導室－急救箱",
+    "attach": true,
     "role": "floor",
     "file": "images/scene-props/counseling-room/medical-kit.png",
     "w": 2,
@@ -1418,6 +1444,7 @@ const SHARED_TILES = [
   {
     "id": "tile_counseling_load_monitor",
     "name": "疏導室－負荷監視器",
+    "attach": true,
     "role": "floor",
     "file": "images/scene-props/counseling-room/load-monitor.png",
     "w": 2,
@@ -1458,6 +1485,7 @@ const SHARED_TILES = [
   {
     "id": "tile_prop_tv_monitor",
     "name": "電視",
+    "attach": true,
     "role": "floor",
     "file": "images/scene-props/tv-monitor.png",
     "w": 2,
@@ -1498,6 +1526,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_hydrant_white",
     "name": "消防栓箱（白）",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/fire-hydrant-white.png",
     "w": 2,
@@ -1563,6 +1592,7 @@ const SHARED_TILES = [
   {
     "id": "tile_dorm_desk_lamp",
     "name": "桌燈",
+    "attach": true,
     "role": "floor",
     "file": "images/宿舍/desk-lamp.png",
     "w": 1,
@@ -1636,6 +1666,7 @@ const SHARED_TILES = [
   {
     "id": "tile_dorm_air_conditioner",
     "name": "冷氣",
+    "attach": true,
     "role": "floor",
     "file": "images/宿舍/air-conditioner.png",
     "w": 2,
@@ -1644,6 +1675,7 @@ const SHARED_TILES = [
   {
     "id": "tile_dorm_window_blinds_wide",
     "name": "百葉窗（寬）",
+    "attach": true,
     "role": "floor",
     "file": "images/宿舍/window-blinds-wide.png",
     "w": 3,
@@ -1652,6 +1684,7 @@ const SHARED_TILES = [
   {
     "id": "tile_dorm_window_blinds_narrow",
     "name": "百葉窗（窄）",
+    "attach": true,
     "role": "floor",
     "file": "images/宿舍/window-blinds-narrow.png",
     "w": 2,
@@ -1660,6 +1693,7 @@ const SHARED_TILES = [
   {
     "id": "tile_dorm_binder_set",
     "name": "資料夾組",
+    "attach": true,
     "role": "floor",
     "file": "images/宿舍/binder-set.png",
     "w": 1,
@@ -1668,6 +1702,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_no_entry_poster",
     "name": "禁止進入海報",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/no-entry-poster.png",
     "w": 2,
@@ -1693,6 +1728,7 @@ const SHARED_TILES = [
   {
     "id": "tile_mufv9ytk",
     "name": "Backpack",
+    "attach": true,
     "role": "floor",
     "file": "images/field-camp/Backpack.png",
     "w": 1,
@@ -1738,6 +1774,7 @@ const SHARED_TILES = [
   {
     "id": "tile_mufxpxnl",
     "name": "elevator-light01",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/elevator-light01.png",
     "w": 1,
@@ -2171,6 +2208,7 @@ const SHARED_TILES = [
   {
     "id": "tile_hospital_ward_window_wide",
     "name": "病房窗戶（寬）",
+    "attach": true,
     "role": "floor",
     "file": "images/醫院病房/hospital-ward-window-wide.png",
     "w": 3,
@@ -2316,6 +2354,7 @@ const SHARED_TILES = [
   {
     "id": "tile_containment_wall_top_straight",
     "name": "牆頂（直線）",
+    "attach": true,
     "role": "floor",
     "file": "images/收容觀察室/containment-wall-top-straight.png",
     "w": 1,
@@ -2903,6 +2942,7 @@ const SHARED_TILES = [
   {
     "id": "tile_mrt_poster_moon_lake",
     "name": "海報（月之湖）",
+    "attach": true,
     "role": "floor",
     "file": "images/捷運車站/mrt-poster-moon-lake.png",
     "w": 4,
@@ -2969,6 +3009,7 @@ const SHARED_TILES = [
   {
     "id": "tile_bg_electric_light",
     "name": "日光燈",
+    "attach": true,
     "role": "floor",
     "file": "images/background/electric-light.png",
     "w": 2,
@@ -2977,6 +3018,7 @@ const SHARED_TILES = [
   {
     "id": "tile_bg_road_signs",
     "name": "指示看板",
+    "attach": true,
     "role": "floor",
     "file": "images/background/Road-signs.png",
     "w": 5,
@@ -3271,6 +3313,7 @@ const SHARED_TILES = [
   {
     "id": "tile_cvs_sign_home_mart",
     "name": "招牌（HOME Mart）",
+    "attach": true,
     "role": "floor",
     "file": "images/convenience-store/cvs-sign-home-mart.png",
     "w": 8,
@@ -3962,6 +4005,7 @@ const SHARED_TILES = [
   {
     "id": "tile_interactive_power_switch_on",
     "name": "電源開關（開）",
+    "attach": true,
     "role": "floor",
     "file": "images/scene-props/power-switch-on.png",
     "w": 1,
@@ -3970,6 +4014,7 @@ const SHARED_TILES = [
   {
     "id": "tile_interactive_power_switch_off",
     "name": "電源開關（關）",
+    "attach": true,
     "role": "floor",
     "file": "images/scene-props/power-switch-off.png",
     "w": 1,
@@ -3994,6 +4039,7 @@ const SHARED_TILES = [
   {
     "id": "tile_interactive_electric_light_02",
     "name": "electric-light-02（電源控制燈）",
+    "attach": true,
     "role": "floor",
     "file": "images/background/electric-light-02.png",
     "w": 2,
@@ -4028,6 +4074,7 @@ const SHARED_TILES = [
   {
     "id": "tile_mv5my8dk",
     "name": "electric-light-02",
+    "attach": true,
     "role": "floor",
     "file": "images/background/electric-light-02.png",
     "w": 2,
@@ -4044,6 +4091,7 @@ const SHARED_TILES = [
   {
     "id": "tile_hq_monitor_wall",
     "name": "監控大螢幕",
+    "attach": true,
     "role": "floor",
     "file": "images/指揮部/hq-monitor-wall.png",
     "w": 5,
@@ -4084,6 +4132,7 @@ const SHARED_TILES = [
   {
     "id": "tile_hq_corkboard",
     "name": "軟木公告欄",
+    "attach": true,
     "role": "floor",
     "file": "images/指揮部/hq-corkboard.png",
     "w": 2,
@@ -4132,6 +4181,7 @@ const SHARED_TILES = [
   {
     "id": "tile_hq_sign",
     "name": "指揮部門牌",
+    "attach": true,
     "role": "floor",
     "file": "images/指揮部/hq-sign.png",
     "w": 2,
@@ -4140,6 +4190,7 @@ const SHARED_TILES = [
   {
     "id": "tile_hq_poster",
     "name": "小海報",
+    "attach": true,
     "role": "floor",
     "file": "images/指揮部/hq-poster.png",
     "w": 1,
@@ -4221,6 +4272,7 @@ const SHARED_TILES = [
   {
     "id": "tile_mv9qoz8k",
     "name": "Research-Department",
+    "attach": true,
     "role": "floor",
     "file": "images/研究部/Research-Department.png",
     "w": 2,
@@ -4778,6 +4830,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_floor_sign_1f",
     "name": "樓層標示 1F",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/floor-sign-1F.png",
     "w": 1,
@@ -4786,6 +4839,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_floor_sign_2f",
     "name": "樓層標示 2F",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/floor-sign-2F.png",
     "w": 1,
@@ -4794,6 +4848,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_floor_sign_3f",
     "name": "樓層標示 3F",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/floor-sign-3F.png",
     "w": 1,
@@ -4802,6 +4857,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_floor_sign_4f",
     "name": "樓層標示 4F",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/floor-sign-4F.png",
     "w": 1,
@@ -4810,6 +4866,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_floor_sign_b1",
     "name": "樓層標示 B1",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/floor-sign-B1.png",
     "w": 1,
@@ -4818,6 +4875,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_floor_sign_b2",
     "name": "樓層標示 B2",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/floor-sign-B2.png",
     "w": 1,
@@ -4826,6 +4884,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_floor_sign_b3",
     "name": "樓層標示 B3",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/floor-sign-B3.png",
     "w": 1,
@@ -4834,6 +4893,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_floor_sign_b4",
     "name": "樓層標示 B4",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/floor-sign-B4.png",
     "w": 1,
@@ -4842,6 +4902,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_door_sign_301",
     "name": "門牌 301",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/door-sign-301.png",
     "w": 1,
@@ -4850,6 +4911,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_door_sign_302",
     "name": "門牌 302",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/door-sign-302.png",
     "w": 1,
@@ -4858,6 +4920,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_door_sign_303",
     "name": "門牌 303",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/door-sign-303.png",
     "w": 1,
@@ -4866,6 +4929,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_door_sign_304",
     "name": "門牌 304",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/door-sign-304.png",
     "w": 1,
@@ -4874,6 +4938,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_door_sign_305",
     "name": "門牌 305",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/door-sign-305.png",
     "w": 1,
@@ -4882,6 +4947,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_door_sign_306",
     "name": "門牌 306",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/door-sign-306.png",
     "w": 1,
@@ -4890,6 +4956,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_door_sign_401",
     "name": "門牌 401",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/door-sign-401.png",
     "w": 1,
@@ -4898,6 +4965,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_door_sign_402",
     "name": "門牌 402",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/door-sign-402.png",
     "w": 1,
@@ -4906,6 +4974,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_door_sign_403",
     "name": "門牌 403",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/door-sign-403.png",
     "w": 1,
@@ -4914,6 +4983,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_door_sign_404",
     "name": "門牌 404",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/door-sign-404.png",
     "w": 1,
@@ -4922,6 +4992,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_door_sign_405",
     "name": "門牌 405",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/door-sign-405.png",
     "w": 1,
@@ -4930,6 +5001,7 @@ const SHARED_TILES = [
   {
     "id": "tile_eoc_door_sign_406",
     "name": "門牌 406",
+    "attach": true,
     "role": "floor",
     "file": "images/應變中心/door-sign-406.png",
     "w": 1,
@@ -5486,6 +5558,7 @@ const SHARED_TILES = [
   {
     "id": "tile_halloween_pumpkin_large",
     "name": "南瓜燈（大）",
+    "attach": true,
     "role": "floor",
     "file": "images/萬聖節裝飾/halloween-pumpkin-large.png",
     "w": 1,
@@ -5494,6 +5567,7 @@ const SHARED_TILES = [
   {
     "id": "tile_halloween_pumpkin_medium",
     "name": "南瓜燈（中）",
+    "attach": true,
     "role": "floor",
     "file": "images/萬聖節裝飾/halloween-pumpkin-medium.png",
     "w": 1,
@@ -5510,6 +5584,7 @@ const SHARED_TILES = [
   {
     "id": "tile_halloween_pumpkin_pile",
     "name": "南瓜燈堆",
+    "attach": true,
     "role": "floor",
     "file": "images/萬聖節裝飾/halloween-pumpkin-pile.png",
     "w": 2,
@@ -5518,6 +5593,7 @@ const SHARED_TILES = [
   {
     "id": "tile_halloween_bat",
     "name": "蝙蝠",
+    "attach": true,
     "role": "floor",
     "file": "images/萬聖節裝飾/halloween-bat.png",
     "w": 1,
@@ -5526,6 +5602,7 @@ const SHARED_TILES = [
   {
     "id": "tile_halloween_spider_web",
     "name": "蜘蛛網",
+    "attach": true,
     "role": "floor",
     "file": "images/萬聖節裝飾/halloween-spider-web.png",
     "w": 1,
@@ -5534,6 +5611,7 @@ const SHARED_TILES = [
   {
     "id": "tile_halloween_bunting",
     "name": "萬聖節三角旗",
+    "attach": true,
     "role": "floor",
     "file": "images/萬聖節裝飾/halloween-bunting.png",
     "w": 4,
@@ -7396,6 +7474,7 @@ const SHARED_TILES = [
   {
     "id": "tile_mwfznsia",
     "name": "office-plant-hanging",
+    "attach": true,
     "role": "floor",
     "file": "images/辦公室裝飾/office-plant-hanging.png",
     "w": 0.9,
@@ -7428,6 +7507,7 @@ const SHARED_TILES = [
   {
     "id": "tile_mwfznsie",
     "name": "office-plant-vine",
+    "attach": true,
     "role": "floor",
     "file": "images/辦公室裝飾/office-plant-vine.png",
     "w": 0.9,
@@ -7533,6 +7613,7 @@ const SHARED_TILES = [
   {
     "id": "tile_mwg0mky6",
     "name": "office-cup-shelf",
+    "attach": true,
     "role": "floor",
     "file": "images/辦公室裝飾/office-cup-shelf.png",
     "w": 1.6,
@@ -8092,6 +8173,7 @@ const SHARED_TILES = [
   {
     "id": "tile_ruined_desk_lamp",
     "name": "桌燈（倒下）",
+    "attach": true,
     "role": "floor",
     "file": "images/收容觀察室/毀壞/desk-lamp-fallen.png",
     "w": 1,
@@ -8100,6 +8182,7 @@ const SHARED_TILES = [
   {
     "id": "tile_ruined_book_stack",
     "name": "書堆（毀壞）",
+    "attach": true,
     "role": "floor",
     "file": "images/收容觀察室/毀壞/book-stack-ruined.png",
     "w": 1,
@@ -8108,6 +8191,7 @@ const SHARED_TILES = [
   {
     "id": "tile_ruined_security_camera",
     "name": "監視器（壞掉）",
+    "attach": true,
     "role": "floor",
     "file": "images/收容觀察室/毀壞/security-camera-ruined.png",
     "w": 1,
@@ -8116,6 +8200,7 @@ const SHARED_TILES = [
   {
     "id": "tile_mx8uwcs8",
     "name": "EmergencyLight",
+    "attach": true,
     "role": "floor",
     "file": "images/收容觀察室/EmergencyLight.png",
     "w": 1,
@@ -8200,6 +8285,7 @@ const SHARED_TILES = [
   {
     "id": "tile_kitchen_food_01",
     "name": "一碗濃湯",
+    "attach": true,
     "role": "floor",
     "file": "images/bg_kitchen_night/food_01.png",
     "w": 2,
@@ -8277,6 +8363,7 @@ const SHARED_TILES = [
   {
     "id": "tile_mxj58zei",
     "name": "guagua",
+    "attach": true,
     "role": "floor",
     "file": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAACXBIWXMAAAsTAAALEwEAmpwYAAAFFmlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNi4wLWMwMDIgNzkuMTY0NDg4LCAyMDIwLzA3LzEwLTIyOjA2OjUzICAgICAgICAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIgeG1sbnM6cGhvdG9zaG9wPSJodHRwOi8vbnMuYWRvYmUuY29tL3Bob3Rvc2hvcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RFdnQ9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZUV2ZW50IyIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBQaG90b3Nob3AgMjIuMCAoV2luZG93cykiIHhtcDpDcmVhdGVEYXRlPSIyMDI2LTEyLTExVDIzOjI5OjMyKzA4OjAwIiB4bXA6TW9kaWZ5RGF0ZT0iMjAyNi0xMi0xMVQyMzozMDo1MiswODowMCIgeG1wOk1ldGFkYXRhRGF0ZT0iMjAyNi0xMi0xMVQyMzozMDo1MiswODowMCIgZGM6Zm9ybWF0PSJpbWFnZS9wbmciIHBob3Rvc2hvcDpDb2xvck1vZGU9IjMiIHBob3Rvc2hvcDpJQ0NQcm9maWxlPSJzUkdCIElFQzYxOTY2LTIuMSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDo4MWVmNDA1Yy05YjZhLTJkNDMtOTE0MS04OGFiM2E1YWMzZjQiIHhtcE1NOkRvY3VtZW50SUQ9InhtcC5kaWQ6ODFlZjQwNWMtOWI2YS0yZDQzLTkxNDEtODhhYjNhNWFjM2Y0IiB4bXBNTTpPcmlnaW5hbERvY3VtZW50SUQ9InhtcC5kaWQ6ODFlZjQwNWMtOWI2YS0yZDQzLTkxNDEtODhhYjNhNWFjM2Y0Ij4gPHhtcE1NOkhpc3Rvcnk+IDxyZGY6U2VxPiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0iY3JlYXRlZCIgc3RFdnQ6aW5zdGFuY2VJRD0ieG1wLmlpZDo4MWVmNDA1Yy05YjZhLTJkNDMtOTE0MS04OGFiM2E1YWMzZjQiIHN0RXZ0OndoZW49IjIwMjYtMTItMTFUMjM6Mjk6MzIrMDg6MDAiIHN0RXZ0OnNvZnR3YXJlQWdlbnQ9IkFkb2JlIFBob3Rvc2hvcCAyMi4wIChXaW5kb3dzKSIvPiA8L3JkZjpTZXE+IDwveG1wTU06SGlzdG9yeT4gPC9yZGY6RGVzY3JpcHRpb24+IDwvcmRmOlJERj4gPC94OnhtcG1ldGE+IDw/eHBhY2tldCBlbmQ9InIiPz55Ta+eAAACEUlEQVRYhe2YP2gTURzHPyciDkILrUskVEgxlZSkYF1SFAShLS6Ncwk4dIjW0sFBcA4uDsGqGTq0BGebpbRCQLA0Q22hlmQoKBiKWXTJFlzOIdx5f967y/kEM7zP8n73vffufXjv4B5nmKbJIHPufwuEoQVV0YKqaEFVtKAqWlCV87IbhmGQyY5G+lB/rv80rG/75fitSGN/nO0ZkQQz2VHzdeVhlDl4lH9jAvZEhxe+ue6PfT0DoJWIu/LpX1elz5QKAnz6chhJUIRIysq8uYjQd3B+pcH8SsOXr5fzrJfzoYJXUo99tbdVEhThFAuT/N5cs0Ws2tmGEbjFADsvJ6VyzmypUBGObyXi1D11K1G1W2XB1dltAErv7wGwVKiwGlt09Sm13wrHXtp5xVBsik77OLDl+qJwPPzlFt+5XxDWXvqR67SPA+cKXUFr5Zx8eFd21bIV7EduKDalJujlwccGHZ66M2Dj9qSvryWRztWAGidbd6NO18c7OPPCHcxIOu4/8UV/5KDerZLOwcmWf+uVBC1Ob8wBkDzatWvrWkZv+2rUu1U7S+dqPsl/IugUCZJyknneBSB7ccGWHF5YZuRaktSzU2CCZnFMTbAk2Lp+aRaTpFjuSVZ7clEJFLw5Ph3pYZscuK57q+QWbRaTdu7sI8OQ/foYlOOWVHBQGPgTtRZURQuqogVV0YKqaEFVfgP5CN4eRdsoegAAAABJRU5ErkJggg==",
     "w": 1,

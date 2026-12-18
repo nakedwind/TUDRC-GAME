@@ -1095,16 +1095,15 @@ let occCache = null, occCacheFor = null, stairUpperRects = [];
 let edgeLowerRects = [];
 // 側面的手扶梯（b.side）不算：它上半段的長方形還包含手扶梯後面的一樓地面，站在那裡的人不能被當成 2 樓（會畫到圍欄前面）；
 // 真的站在手扶梯上的人由 js/escalators.js 的 escalatorRiderKey 自己決定畫在哪。燈光（js/lighting.js）還是整塊都算
-// 這張圖有沒有自己的擋路格：置物箱（擋路格在 data/storage-boxes.js）、其他物件（data/prop-collisions.js），都是在物件編輯器設定的。
-// 回傳一個「問某張圖」的小函式；物件編輯器的設定只讀一次，整張地圖共用
-function stampOwnSolidChecker() {
-  const propTiles = new Set();
-  if (typeof propCollisionList === 'function') for (const o of propCollisionList()) if (o && o.tile && o.h && (o.h.solid || []).length) propTiles.add(o.tile);
-  return s => {
-    if (propTiles.has(s.id)) return true;
-    const kind = typeof storagePropKindCached === 'function' ? storagePropKindCached(s.id) : null;
-    return kind === 'closed' || kind === 'open';   // 置物箱（關著、打開的）
-  };
+// 這張圖「貼附在後面的東西上」嗎（會借後面那張圖的底線來跟人排前後）：
+// 單一物件自己設過（地圖上的 s.attach：true＝貼附、false＝站在地上）就照它；沒設照素材（data/tiles.js 的 attach）。
+// 用格子筆刷畫的小圖沒有自己的設定，只看素材
+function stampAttaches(s) {
+  if (s && typeof s.attach === 'boolean') return s.attach;
+  return !!(mapTileById(s && s.id) || {}).attach;
+}
+function itemAttaches(it) {
+  return it.kind === 'stamp' ? stampAttaches(it.stamp) : !!(mapTileById(it.id) || {}).attach;
 }
 function inStairUpper(x, y) { if (hasFloors && MAP) mapOccluders(); for (const b of stairUpperRects) if (!b.side && x >= b.x0 && x < b.x1 && y >= b.y0 && y < b.y1) return true; return false; }
 function mapOccluders() {
@@ -1146,13 +1145,13 @@ function mapOccluders() {
   });
   // items 已依圖層由下往上排好，所以下層的 y 一定先算完；
   // 這裡直接取下層「算完的 y」，疊好幾層也能接力（櫃子 → 咖啡機 → 杯子）。
-  const ownSolid = stampOwnSolidChecker();
   for (const it of items) {
     it.y = it.fixedDepth ? it.sortY : it.y1;
     if (it.fixedDepth) continue;
-    // 有自己擋路格的物件（置物箱、販賣機、營地的箱子…）是「站在地上」的，不是貼在牆上：前後一律只看自己的底部。
-    // 不然放在一面比較長的牆前面，就會借到牆的底部，人物明明站在它前面卻被它蓋住（森林營地上面的置物箱就是這樣）
-    if (it.kind === 'stamp' && ownSolid(it.stamp)) continue;
+    // 借線（2026-12-18 改）：只有勾了「貼附在後面的東西上」的才借（牆上的海報、桌上的杯子…）。
+    // 以前是程式自己猜「有重疊就借」，結果站在樹前面的路燈、礦石也去借樹的底線，把人蓋住；
+    // 現在沒勾的一律只看自己的腳底。勾選在地圖／基地／劇情地圖編輯器（素材整個勾，或單一物件另外設）
+    if (!itemAttaches(it)) continue;
     for (const other of items) {                    // 找它底下那層、又跟它重疊的東西（牆、櫃子…）
       if (other.li >= it.li || other.y <= it.y) continue;
       if (itemOn2F(other) !== itemOn2F(it)) continue;    // 1 樓的東西（例如柱子）不能拿來當 2 樓牆壁的深度，不然 2 樓的牆會蓋住 2 樓的人

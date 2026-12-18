@@ -273,6 +273,7 @@ function mergeDefaultAssetPack(match, storageKey, idOnly = false) {
     if (existing) {
       existing.file = t.file; existing.w = t.w; existing.h = t.h;
       if (t.flat) existing.flat = true; else delete existing.flat;   // 讓「平貼地面」標記同步到編輯器暫存，匯出才不會掉
+      if (t.attach) existing.attach = true; else delete existing.attach;   // 「貼附在後面的東西上」也一樣（js/editor-attach.js）
       if (t.water) existing.water = { ...t.water }; else delete existing.water;   // 「這是水」的設定也一樣
       if (t.pit) existing.pit = { ...t.pit }; else delete existing.pit;   // 「這是坑洞」的設定也一樣
       if (t.baseHp) {
@@ -3205,6 +3206,7 @@ function updateFlatUI() {   // 名稱沿用；現在也負責寬高欄位
   const t = brushTile();
   if (t && !t.builtin) {
     tileFlatCb.checked = !!t.flat;
+    if (typeof refreshTileAttachUI === 'function') refreshTileAttachUI(t);   // 「貼附」勾選框（js/editor-attach.js；那個檔案比這裡晚載入，開編輯器的第一下還沒有）
     updateWaterUI(t);
     updatePitUI(t);
     if (t.systemColor) {
@@ -3992,6 +3994,7 @@ function refreshSelPanel() {
   });
   depthInput.disabled = true;
   depthInput.value = '';
+  if (typeof refreshSelAttachUI === 'function') refreshSelAttachUI();   // 「貼附」選單（js/editor-attach.js；比這裡晚載入）
   if (!selection) {
     refreshDoorControl();
     document.getElementById('selName').textContent = '無'; document.getElementById('selName').title = '';

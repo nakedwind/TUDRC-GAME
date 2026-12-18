@@ -95,6 +95,7 @@
           <span title="目前選取的物件">已選取：<b id="selName">—</b></span>
           <label title="圖層"><select id="selLayer"></select></label>
           <label id="selDepthControl" title="人物遮擋線：由圖片頂端往下數幾格；線上方的人會被物件遮住，線下方的人會顯示在物件前面">遮擋 <input id="selDepthInput" type="number" min="0" max="8" step="0.25" style="width:72px"> 格</label>
+          <label id="selAttachControl" title="這個物件是不是貼在後面的東西上（借後面那張圖的遮擋線）。照素材＝用素材的「貼附在後面的東西上」勾選；貼附／站在地上＝只改這一個">貼附 <select id="selAttach"><option value="">照素材</option><option value="1">貼附</option><option value="0">站在地上</option></select></label>
           <label id="selDoorControl" class="hidden" title="手動門：玩家走到門前按 E 開關。自動門：玩家打不開，異質核心醒來時自動打開。">🚪 門：<select id="selDoorMode"></select></label><label id="selDoorDarkWrap" class="hidden" title="挖空門打開時，門洞裡不露出地板，整個塗黑（門後是一片漆黑的通道）"><input type="checkbox" id="selDoorDark"> 打開後門洞全黑</label>
           <button class="btn" id="selUp" title="上移一層">↑</button>
           <button class="btn" id="selDown" title="下移一層">↓</button>
@@ -154,6 +155,7 @@
         <label>高 <input type="number" id="tileH" min="1" max="20" style="width:64px"> <span id="tileHUnit">格</span></label>
         <label id="tileColorLabel" class="hidden">顏色 <input type="color" id="tileColor"></label>
         <label style="cursor:pointer"><input type="checkbox" id="tileFlat"> 平貼地面（不遮角色）</label>
+        <label style="cursor:pointer" title="勾了＝這張圖貼在後面的東西上（牆上的海報、窗戶、燈，桌上的杯子、櫃子上的咖啡機），遊戲裡借後面那張圖的遮擋線跟人排前後。沒勾＝站在地上，只看自己的遮擋線（路燈、樹、礦石、箱子都不要勾）"><input type="checkbox" id="tileAttach"> 貼附在後面的東西上（海報、桌上小物）</label>
         <!-- 水：角色走進來會泡在水裡（下半身半透明、走路變慢；js/water.js）。數字都用 % -->
         <label style="cursor:pointer"><input type="checkbox" id="tileWater"> 這是水（角色會泡在水裡）</label>
         <span id="tileWaterOpts" class="hidden" style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -271,7 +273,7 @@
   <script src="js/surface-tags.js"></script>
   <script src="js/map-levels.js"></script>   <!-- 地圖的樓層資料規則（遊戲共用） -->
   <script src="js/map-editor-store.js"></script>   <!-- 地圖暫存放在瀏覽器資料庫（地圖編輯器自己的） -->
-  <script>EditorStore.boot(["js/stamp-transform.js?v=merge4-20261115", "js/under-map.js?v=bosslag-20261125", "data/tile-collisions.js?v=screendoor-20261125", "js/tile-collisions.js?v=perf2-20261127", "js/mrt-time-board.js?v=misc-20261125", "js/map-editor.js?v=mapmiasma-202612121500", "js/map-editor-hidezone.js?v=merge4-20261115", "js/map-editor-levels.js?v=levelmenu-20261118", "js/map-editor-transform.js?v=merge4-20261115", "js/map-editor-save.js?v=merge4-20261115", "js/map-editor-tilebox.js?v=mapbox-20261120", "js/map-editor-copy.js?v=merge4-20261115", "js/map-editor-occlusion.js?v=pillarbox-20261120", "js/asset-finder.js?v=merge4-20261115"]);</script>   <!-- 等資料庫讀好再載入編輯器 -->
+  <script>EditorStore.boot(["js/stamp-transform.js?v=merge4-20261115", "js/under-map.js?v=bosslag-20261125", "data/tile-collisions.js?v=screendoor-20261125", "js/tile-collisions.js?v=perf2-20261127", "js/mrt-time-board.js?v=misc-20261125", "js/map-editor.js?v=mapmiasma-202612121500", "js/map-editor-hidezone.js?v=merge4-20261115", "js/map-editor-levels.js?v=levelmenu-20261118", "js/map-editor-transform.js?v=merge4-20261115", "js/map-editor-save.js?v=merge4-20261115", "js/map-editor-tilebox.js?v=mapbox-20261120", "js/map-editor-copy.js?v=merge4-20261115", "js/editor-attach.js", "js/map-editor-occlusion.js?v=pillarbox-20261120", "js/asset-finder.js?v=merge4-20261115"]);</script>   <!-- 等資料庫讀好再載入編輯器 -->
   <script src="js/preview-mute.js"></script>   <!-- 「▶ 預覽遊戲」視窗的背景音開關 -->
   <script src="js/editor-nav.js"></script>   <!-- 最上方的編輯器入口（所有編輯器共用） -->
 </body>
