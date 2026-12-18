@@ -1349,9 +1349,9 @@ const SQUAD_SKILLS = {
       "trait-2": {
         "name": "疏導熟練",
         "desc": "疏導的手法更熟練了。",
-        "effect": "疏導量 +1／秒",
+        "effect": "每秒疏導量 +1",
         "effect2": "",
-        "note": "說明說明說明說明",
+        "note": "",
         "icon": "images/ui/skills/chris/soothing-mastery.png",
         "mods": [
           {
