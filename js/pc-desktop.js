@@ -21,18 +21,18 @@ let pcDesktopOpen = false;
 const pcd = { el: null, z: 10, sel: null, wins: {}, tracks: null, mine: null, clock: 0 };
 const PCD_DEV_ONLY = ['jjgift', 'zukaagift'];   // 私人的生日禮物：只在自己的電腦上出現，網路版（GitHub Pages）的桌面和「開始」選單都沒有（js/config.js 的 ON_DEV_PC）
 const PCD_APPS = [
-  { id: 'music', name: '音樂播放器', icon: '<img class="pcd-app-img" src="images/ui/desktop-icons/48/music-player.png" srcset="images/ui/desktop-icons/96/music-player.png 2x" alt="" draggable="false">', title: '音樂播放器－基地音樂' },
-  { id: 'mines', name: '踩地雷', icon: '<img class="pcd-app-img" src="images/ui/desktop-icons/48/minesweeper.png" srcset="images/ui/desktop-icons/96/minesweeper.png 2x" alt="" draggable="false">', title: '踩地雷' },
-  { id: 'freecell', name: '新接龍', icon: '<img class="pcd-app-img" src="images/ui/desktop-icons/48/freecell.png" srcset="images/ui/desktop-icons/96/freecell.png 2x" alt="" draggable="false">', title: '新接龍' },
-  { id: 'spider', name: '連環新接龍', icon: '<img class="pcd-app-img" src="images/ui/desktop-icons/48/spider-solitaire.png" srcset="images/ui/desktop-icons/96/spider-solitaire.png 2x" alt="" draggable="false">', title: '連環新接龍' },
-  { id: 'gomoku', name: '五子棋', icon: '<img class="pcd-app-img" src="images/ui/desktop-icons/48/gomoku.png" srcset="images/ui/desktop-icons/96/gomoku.png 2x" alt="" draggable="false">', title: '五子棋' },
-  { id: 'snake', name: '貪食蛇', icon: '<img class="pcd-app-img" src="images/ui/desktop-icons/48/snake.png" srcset="images/ui/desktop-icons/96/snake.png 2x" alt="" draggable="false">', title: '貪食蛇' },
-  { id: 'tetris', name: '俄羅斯方塊', icon: '<img class="pcd-app-img" src="images/ui/desktop-icons/48/tetris.png" srcset="images/ui/desktop-icons/96/tetris.png 2x" alt="" draggable="false">', title: '俄羅斯方塊' },
-  { id: 'pinball', name: '彈珠檯', icon: '<img class="pcd-app-img" src="images/ui/desktop-icons/48/pinball.png" srcset="images/ui/desktop-icons/96/pinball.png 2x" alt="" draggable="false">', title: '彈珠檯' },
-  { id: 'jjgift', name: '給JJ的禮物', icon: '<img class="pcd-app-img" src="images/ui/desktop-icons/48/gift.png" srcset="images/ui/desktop-icons/96/gift.png 2x" alt="" draggable="false">' },   // 沒有自己的視窗：用連環新接龍的視窗玩單色版（js/pc-spider.js 的 openJJGift）
-  { id: 'zukaagift', name: '給Zukaa的禮物', icon: '<img class="pcd-app-img" src="images/ui/desktop-icons/48/gift.png" srcset="images/ui/desktop-icons/96/gift.png 2x" alt="" draggable="false">' },   // 同上：雙色、15 分鐘內贏（js/pc-spider.js 的 openZukaaGift）
-  { id: 'stats', name: '遊戲紀錄', icon: '<img class="pcd-app-img" src="images/ui/desktop-icons/48/game-records.png" srcset="images/ui/desktop-icons/96/game-records.png 2x" alt="" draggable="false">', title: '遊戲紀錄' },
-  { id: 'bestiary', name: '怪物圖鑑', icon: '<img class="pcd-app-img" src="images/ui/desktop-icons/48/monster-book.png" srcset="images/ui/desktop-icons/96/monster-book.png 2x" alt="" draggable="false">' },
+  { id: 'music', name: '音樂播放器', icon: '🎵', title: '音樂播放器－基地音樂' },
+  { id: 'mines', name: '踩地雷', icon: '💣', title: '踩地雷' },
+  { id: 'freecell', name: '新接龍', icon: '🃏', title: '新接龍' },
+  { id: 'spider', name: '連環新接龍', icon: '🕷️', title: '連環新接龍' },
+  { id: 'gomoku', name: '五子棋', icon: '⚫', title: '五子棋' },
+  { id: 'snake', name: '貪食蛇', icon: '🐍', title: '貪食蛇' },
+  { id: 'tetris', name: '俄羅斯方塊', icon: '🧱', title: '俄羅斯方塊' },
+  { id: 'pinball', name: '彈珠檯', icon: '🎱', title: '彈珠檯' },
+  { id: 'jjgift', name: '給JJ的禮物', icon: '🎁' },   // 沒有自己的視窗：用連環新接龍的視窗玩單色版（js/pc-spider.js 的 openJJGift）
+  { id: 'zukaagift', name: '給Zukaa的禮物', icon: '🎁' },   // 同上：雙色、15 分鐘內贏（js/pc-spider.js 的 openZukaaGift）
+  { id: 'stats', name: '遊戲紀錄', icon: '📊', title: '遊戲紀錄' },
+  { id: 'bestiary', name: '怪物圖鑑', icon: '📕' },
 ].filter(a => ON_DEV_PC || !PCD_DEV_ONLY.includes(a.id));
 // 列不出資料夾內容時（直接雙擊 HTML 打開、或放到網路上的版本）用這份清單；在本機用 editor-server 開的話會自動讀 music/基地音樂/ 裡實際有的檔案
 // music/基地音樂/ 加了新歌、改了檔名，這份清單也要跟著加（檔名要一模一樣，含大小寫和空白）

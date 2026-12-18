@@ -4,6 +4,7 @@
      原本的符號還留在 <g-i> 裡面（只是看不到），所以讀文字的程式（textContent）、朗讀軟體都照常。
      用 <g-i> 這個自訂的標籤，是為了不要被 CSS 裡「按鈕裡的 span／b／i」這類規則影響到。
    ・畫布上的字（頭上飄的字、大橫幅）：fillText／strokeText／measureText 遇到清單裡的符號，改成畫圖。
+   ・2F 電腦桌面（#pcDesktop：踩地雷、新接龍等小遊戲）例外：照原本的 emoji 顯示，只有撲克牌花色 ♠♥♣♦ 還是用我們的圖。
    ・清單上沒有的符號不會動。編輯器的頁面不載入這個檔案。 */
 const gameIconKey = s => s.replace(/\uFE0F/g, '');
 const GAME_ICON_RE = new RegExp('(?:' + Object.keys(GAME_ICONS).sort((a, b) => b.length - a.length).join('|') + ')\\uFE0F?', 'gu');
@@ -33,12 +34,15 @@ function splitGameIcons(text) {
     'g-i.mono{background:currentColor;-webkit-mask:var(--gi) center/contain no-repeat;mask:var(--gi) center/contain no-repeat}';
   document.head.appendChild(st);
   const SKIP = 'g-i, script, style, textarea, title, option, svg, [contenteditable="true"]';
+  const PC_SUIT = /[♠♥♣♦]/;   // 2F 電腦桌面裡只換這四個花色（牌面是照我們的圖排的），其他保留 emoji
   function fix(node) {
     if (!node.nodeValue || !hasGameIcon(node.nodeValue)) return;
     const el = node.parentElement; if (!el || el.closest(SKIP)) return;
+    const inPc = !!el.closest('#pcDesktop'); if (inPc && !PC_SUIT.test(node.nodeValue)) return;
     const parts = document.createDocumentFragment();
     for (const p of splitGameIcons(node.nodeValue)) {
       if (p.t) { parts.append(p.t); continue; }
+      if (inPc && !PC_SUIT.test(p.icon)) { parts.append(p.raw); continue; }
       const i = document.createElement('g-i'), url = 'url("' + gameIconSrc[p.icon] + '")'; i.textContent = p.raw;
       if (gameIconMono(p.icon)) { i.className = 'mono'; i.style.setProperty('--gi', url); } else i.style.backgroundImage = url;
       parts.append(i);
