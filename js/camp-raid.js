@@ -15,6 +15,7 @@
    - 基地（安全區域）、劇情地圖、訓練室不會突襲；營地被打爆就停。
    - 這張地圖的異質核心全部打破之後不再「開始」新的突襲（正在進行的照樣打完）。 */
 const RAID_BOSS_RANGE = 12;      // BOSS 離溫特幾格以內，而且「真的在打」（見下面），才算「正在打 BOSS」
+const RAID_BOSS_ROOM = 25;       // 醒著的核心離溫特幾格以內，就算「正在打 BOSS」（不用真的打到）；醒著的大 BOSS 不管多遠都算
 const RAID_BOSS_ENGAGE = 15;     // BOSS 最後一次掉血後幾秒內，還算「真的在打」（停手超過這麼久就算打完）
 const RAID_ALARM_AT = 10;        // 集結倒數剩幾秒時倒數框變紅、響警報
 const RAID_AWAY = 6;             // 離溫特、隊員幾格以內不生突襲怪（不要憑空出現在眼前）
@@ -35,12 +36,7 @@ function campRaidCfg() {
   const raw = MAP.raid;
   if (!mapRaidOn(raw)) return null;   // 地圖編輯器沒勾「這張地圖要突襲」
   const d = campRaidBase(), num = (k, min = 0) => { const v = Number(raw[k]); return Number.isFinite(v) && v >= min ? v : d[k]; };
-  const batch = {};
-  for (const id of Object.keys(d.batch)) {
-    const r = raw.batch && Array.isArray(raw.batch[id]) ? raw.batch[id] : d.batch[id];
-    const lo = Math.max(0, Math.floor(Number(r[0]) || 0)), hi = Math.max(lo, Math.floor(Number(r[1]) || 0));
-    batch[id] = [lo, hi];
-  }
+  const batch = mapRaidBatch(raw, d);   // 每批幾隻：地圖自己填的，或共用數字 × 這張地圖的倍率（js/monster-data.js）
   return {
     first: num('first'), every: num('every'), warn: num('warn'), batches: Math.max(1, Math.floor(num('batches', 1))), gap: num('gap'), trickle: num('trickle'),
     batch, near: num('near'), far: Math.max(num('near'), num('far')), loot: num('loot'), leaderLoot: num('leaderLoot'),
@@ -64,10 +60,18 @@ const campRaidCoresGone = () => !!(G.cores && G.cores.length && G.cores.every(c 
 // （2026-12-14 修正：以前只要站在 BOSS 附近就算，站在沒在打的鳥頭人旁邊，營地就永遠不會被突襲）
 function campRaidBossFight() {
   if (!G || G.over) return false;
-  if (G.cores && G.cores.some(c => c.awake && !c.dead)) return true;
   const p = G.player;
   if (!p) return false;
   const range = RAID_BOSS_RANGE * CELL, now = G.navClock || 0;   // navClock：遊戲時間（暫停時不會走）
+  // 甦醒的核心：溫特在它 RAID_BOSS_RANGE 格內、同一層樓才算正在打。
+  // 2026-12-18 修：以前只要地圖上有甦醒的核心就算，可是核心醒了就不會再睡，
+  // 所以只要叫醒其中一顆核心，就算走開去打別的地方，突襲倒數也會一直停到核心全部打破；全破之後又不再突襲，
+  // 結果 Y25（兩顆核心）碰過核心之後突襲就再也不來。
+  // 2026-12-19 nakedwind：12 格太小，R89 叫醒葫蘆猴王和核心後，跟猴王纏鬥時溫特跑出 12 格、猴王又 15 秒沒被打到，突襲就來了。
+  // 改成：醒著的核心在溫特 RAID_BOSS_ROOM 格內就算正在打（不管有沒有打到）；
+  // 醒著的大 BOSS（eliteAwake，畫面上方有 BOSS 血條）只要還活著，整張地圖都算正在打（nakedwind 定：觸發 BOSS 後整張地圖都不突襲，打倒才恢復）。
+  const room = RAID_BOSS_ROOM * CELL, inRoom = o => sameFloor(o, p) && Math.hypot(o.x - p.x, o.y - p.y) <= room;
+  if (G.cores && G.cores.some(c => c.awake && !c.dead && inRoom(c))) return true;
   let fight = false;
   for (const e of G.enemies || []) {
     if (!isDifficultyBoss(e)) continue;
@@ -75,6 +79,7 @@ function campRaidBossFight() {
     if (e.raidHpSeen !== undefined && e.hp < e.raidHpSeen) e.raidHitAt = now;
     e.raidHpSeen = e.hp;
     if (fight || !(e.hp > 0)) continue;
+    if (e.eliteAwake) { fight = true; continue; }   // 醒著的大 BOSS：不管在哪裡、溫特在哪裡（js/gourd-king.js 等設的 eliteAwake）
     if (!sameFloor(e, p)) continue;   // 不同樓層不算
     if (Math.hypot(e.x - p.x, e.y - p.y) > range) continue;
     const hitRecently = e.raidHitAt !== undefined && now - e.raidHitAt < RAID_BOSS_ENGAGE;
@@ -199,6 +204,34 @@ const campRaidAlive = () => (G.enemies || []).filter(e => e.raidSpawn && e.hp > 
 // 這次突襲還剩幾隻：活著的＋還沒生出來的
 const campRaidLeft = R => campRaidAlive() + (R.queue || []).reduce((a, b) => a + b.left, 0) + R.sizes.slice(R.wave).reduce((a, b) => a + b, 0);   // queue＝排好了還沒冒出來的
 
+// 營地被打爆、戰敗撤退時呼叫（js/combat-progress.js 的 suspendDefeatedBattle）。2026-12-18 nakedwind 定：
+// 突襲派來的怪物全部清掉，接續戰場一進地圖就重新集結（12-19 nakedwind 定：照樣先倒數 warn 秒（100）才開始生怪，
+// 給玩家時間擺建築；記在 R.again），
+// 不然接續戰場時，那群怪物就在剛修好一半的營地旁邊，一回來營地馬上又被打爆。
+// 不是突襲派來的普通怪物（自己晃去打營地的）照舊留著。
+// 12-19 nakedwind：突襲怪生出來、分裂出來的怪物（珍珠小童、分裂史萊姆、小丑魚寶寶…）沒有突襲的標記，
+// 以前會留在營地旁邊，接續後營地一樣馬上被打爆；現在突襲中新冒出來的怪物都記成 raidKin，一起清掉。
+function campRaidResetAfterCampLost() {
+  const R0 = G.campRaid, no = R0 && R0.no;
+  // 突襲中冒出來的只清營地附近的（RAID_KIN_NEAR 格內）：遠處的是地圖本來就會補的怪，不是突襲生的
+  const [cx, cy] = playerSpawnPos(), kinNear = RAID_KIN_NEAR * CELL;
+  const isKin = e => no && e.raidKin === no && Math.hypot(e.x - cx, e.y - cy) <= kinNear;
+  const isRaid = e => e && (e.raidSpawn || e.raidLeader || isKin(e));
+  for (const e of G.enemies || []) if (isRaid(e)) { e.dead = true; e.hp = 0; }   // 先標成死掉：還抓著人、被瞄準的，各自的程式看到 dead 就會放開
+  if (G.enemies) G.enemies = G.enemies.filter(e => !isRaid(e));
+  if (G.burrowLurkers) G.burrowLurkers = G.burrowLurkers.filter(e => !isRaid(e));   // 鑽在地底的鑽地鼠不在 G.enemies 裡（js/burrowing-mouse.js）
+  if (G.fishEggs) G.fishEggs = G.fishEggs.filter(egg => !isRaid(egg));   // 突襲中小丑魚下的蛋（js/clownfish.js）
+  const R = G.campRaid;
+  if (R) Object.assign(R, { phase: 'wait', t: 0, queue: [], sizes: [], wave: 0, alarmed: false, again: true });   // done（擋下來過幾次）不動；again：下一幀就跳「異質體集結中」
+}
+
+const RAID_KIN_NEAR = 30;   // 營地被打爆時，突襲期間冒出來的怪物離營地幾格內才一起清掉（突襲怪生在 12～20 格，生出來的小怪多半在這附近）
+// 每生一隻怪物都會呼叫（js/game.js 的 createMonster；小丑魚下蛋 js/clownfish.js 也用）：突襲正在進行的話，記下牠是這次突襲期間冒出來的
+function campRaidTagKin(m) {
+  const R = G && G.campRaid;
+  if (R && R.phase === 'raid' && R.no) m.raidKin = R.no;
+}
+
 // ---- 每一幀呼叫（js/game.js 的 update）----
 // G.campRaid：phase＝'wait'（等下一次）／'warn'（集結倒數）／'raid'（生怪、打怪中）
 function updateCampRaid(dt) {
@@ -211,8 +244,8 @@ function updateCampRaid(dt) {
   if (R.phase === 'wait') {
     if (bossNow || campRaidCoresGone()) return;   // BOSS 戰中：倒數停住（不跳提示，2026-12-16 nakedwind 定）；核心全破：不再突襲
     R.t += dt;
-    if (R.t >= (R.done ? cfg.every : cfg.first) * 60) {
-      Object.assign(R, { phase: 'warn', t: cfg.warn, alarmed: false });
+    if (R.again || R.t >= (R.done ? cfg.every : cfg.first) * 60) {   // again：營地被打爆後接續，馬上重新集結；擋下來過：等 every 分鐘；還沒：等 first 分鐘
+      Object.assign(R, { phase: 'warn', t: cfg.warn, alarmed: false, again: false });
       coreBanner('異質體集結中', Math.round(cfg.warn) + ' 秒後突襲營地，快回防、擺好建築！', '#ff9a3c');
       systemNotice('⚠ 異質體正在集結，' + Math.round(cfg.warn) + ' 秒後突襲營地', true);
       sfx('campWarning');
@@ -227,7 +260,7 @@ function updateCampRaid(dt) {
     // 開始突襲：先決定每一批幾隻（剩幾隻才算得出來）
     const [lo, hi] = cfg.batch[currentDifficultyId()] || cfg.batch.normal;
     const sizes = Array.from({ length: cfg.batches }, () => lo + Math.floor(Math.random() * (hi - lo + 1)));
-    Object.assign(R, { phase: 'raid', t: 0, wave: 0, sizes, queue: [], turn: Math.random() * Math.PI * 2 });
+    Object.assign(R, { phase: 'raid', t: 0, wave: 0, sizes, queue: [], turn: Math.random() * Math.PI * 2, no: (R.no || 0) + 1 });   // no＝第幾次突襲（突襲中冒出來的怪物記這個號碼，campRaidTagKin）
     coreBanner('異質體突襲營地！', '守住營地！', '#ff5b4a');
     sfx('campWarning');
   }

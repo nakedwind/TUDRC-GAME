@@ -3370,15 +3370,15 @@ const CAMP_RAID_SETTINGS_DEFAULT = {
     ],
     "easy": [
       3,
-      7
+      6
     ],
     "normal": [
       3,
-      7
+      6
     ],
     "hard": [
       3,
-      7
+      6
     ]
   },
   "leaderItems": [

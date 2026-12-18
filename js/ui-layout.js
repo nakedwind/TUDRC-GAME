@@ -24,7 +24,7 @@ const UI_ELEMENTS = [
       FX('hoverScale', '滑鼠移上去放大', '%', 100, 150, 1, 108, '--mh-hover-scale', fxPercent),
       FX_COLOR('glowColor', '光的顏色', '#ffbe50', '--mh-glow-color'),
       // 找太久時艾德林問要不要幫忙（js/stuck-hint.js）
-      FX('stuckAskMinutes', '幾分鐘沒有進展，艾德林就問要不要幫忙（暫停不算）', '分鐘', .5, 60, .5, 20),
+      FX('stuckAskMinutes', '幾分鐘沒有進展，艾德林就問要不要幫忙（暫停不算）', '分鐘', .5, 60, .5, 15),   // 2026-12-18 nakedwind 定：20 → 15
       FX('stuckArrowSec', '答應幫忙後，指路的箭頭出現幾秒', '秒', 5, 120, 1, 45) ] },
   // 點任務文字展開的說明卡片（js/mission-hud.js）：放在任務文字裡面，移動任務文字時會一起跟著走；這裡可以再單獨微調。UI 編輯器預覽裡一直開著
   { key: 'missionDetail', group: '畫面左上', label: '目前任務的說明卡片（點任務文字展開）', sel: '#missionDetail', origin: 'left top', parts: [

@@ -146,6 +146,21 @@ function campRaidSettings(useBrowserDraft = false) {
 }
 // 這張地圖有沒有開突襲（舊格式：raid.every 有數字也算開）
 const mapRaidOn = raid => !!raid && typeof raid === 'object' && (raid.on === true || Number(raid.every) > 0);
+// 這張地圖的「每批隻數倍率」（地圖的 raid.batchScale；沒填＝1，跟共用數字一樣多）。
+// 2026-12-18 nakedwind 定：Y25 填 0.6，共用數字以後怎麼改，Y25 都跟著是 0.6 倍，不會再變成比別張多。
+const mapRaidScale = raid => { const v = Number(raid && raid.batchScale); return Number.isFinite(v) && v >= 0 ? v : 1; };
+// 這張地圖每個難度每批幾隻 [最少, 最多]：地圖自己填了隻數就用那個（不乘倍率），沒填＝共用數字 × 倍率（四捨五入）
+// 遊戲（js/camp-raid.js）和地圖編輯器（js/map-editor.js）都用這一個算，兩邊才會一樣
+function mapRaidBatch(raid, shared) {
+  const scale = mapRaidScale(raid), out = {};
+  for (const id of Object.keys(shared.batch)) {
+    const own = raid && raid.batch && Array.isArray(raid.batch[id]) ? raid.batch[id] : null;
+    const r = own || shared.batch[id].map(n => Math.round(n * scale));
+    const lo = Math.max(0, Math.floor(Number(r[0]) || 0)), hi = Math.max(lo, Math.floor(Number(r[1]) || 0));
+    out[id] = [lo, hi];
+  }
+  return out;
+}
 
 // ---- 四段難度：寶寶／簡單／普通／困難（怪物編輯器「🎚️ 難度」；數值在 data/monsters.js 的 DIFFICULTY_SETTINGS_DEFAULT）----
 // 玩家開新遊戲時選哪一段，存在存檔 DIFFICULTY_CHOICE_KEY（js/new-game.js 的進度清單裡，每個存檔欄位各自記）。

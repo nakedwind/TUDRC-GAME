@@ -20696,24 +20696,7 @@ const BATTLE_MAPS = [
     "raid": {
       "on": true,
       "first": 10,
-      "batch": {
-        "baby": [
-          2,
-          4
-        ],
-        "easy": [
-          4,
-          6
-        ],
-        "normal": [
-          5,
-          7
-        ],
-        "hard": [
-          6,
-          9
-        ]
-      }
+      "batchScale": 0.6
     },
     "name": "02. Y25區-地下街",
     "desc": "",
@@ -66691,14 +66674,6 @@ const BATTLE_MAPS = [
         "level": 2
       },
       {
-        "id": "tile_mwbro91n",
-        "c": 67,
-        "r": 24,
-        "layer": "object9",
-        "oy": -20,
-        "level": 2
-      },
-      {
         "id": "tile_mrt_room_pillar",
         "c": 10,
         "r": 40,
@@ -110662,7 +110637,7 @@ const BATTLE_MAPS = [
     "seekBaseChance": 10,
     "raid": {
       "on": true,
-      "first": 15
+      "first": 0
     }
   },
   {

@@ -61,19 +61,19 @@ const REWARDS_DATA = {
   "entryFunds": {
     "y1": 5000,
     "map_a46c5e1a-9802-4db5-a3b9-486b4649c206": 4000,
-    "map_mvtnqrs7": 4000,
-    "map_mvvdbiyx": 4000,
-    "map_mvxz356e": 4000,
+    "map_mvtnqrs7": 5000,
+    "map_mvvdbiyx": 5000,
+    "map_mvxz356e": 5000,
     "map_mw2dn6re": 5000,
-    "map_mwizzi7s": 3000,
-    "map_mwm655e8": 3000,
-    "map_691cf40a-884b-423d-b1df-beef88b16f00": 3000,
+    "map_mwizzi7s": 4000,
+    "map_mwm655e8": 4000,
+    "map_691cf40a-884b-423d-b1df-beef88b16f00": 4000,
     "map_89aacb92-4b89-47ec-a76b-0908972d3fdf": 5000,
     "map_f839e4e7-8234-4eed-9e74-8816d546689c": 5000
   },
   "allZones": { "money": 10000, "crystals": 1000, "zone": "deep" },
   "party": { "tiers": [
-    { "min": 75, "money": 1500, "line": "大家的士氣很好，上面撥了一筆士氣補助下來，{money} 元已經存進經費了。" },
+    { "min": 75, "money": 2500, "line": "大家的士氣很好，上面撥了一筆士氣補助下來，{money} 元已經存進經費了。" },
     { "min": 45, "money": 500, "line": "上面撥了士氣補助下來，{money} 元已經存進經費了。下次大家再開心一點，說不定會更多喔。" },
     { "min": 0, "money": 200, "line": "上面還是撥了一點士氣補助，{money} 元已經存進經費了。下次我們再多準備一點吧。" }
   ] }

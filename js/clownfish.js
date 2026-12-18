@@ -180,7 +180,8 @@ function layFishClutch(e) {
     const a = base + i / size * Math.PI * 2, r = C.clutchSpread * (.45 + Math.random() * .55);
     const x = e.x + Math.cos(a) * r, y = e.y + 6 + Math.sin(a) * r * .55;
     if (typeof enemyBlocked === 'function' && enemyBlocked(x, y)) continue;
-    eggs.push({ x, y, floor: actorFloor(e), vx: 0, vy: 0, arm: C.eggArm, life: C.eggLife, age: 0, fuse: 0, seed: Math.random() * 9, hatch: C.hatch && Math.random() < C.hatchChance });   // hatch：這顆會不會孵化
+    const egg = { x, y, floor: actorFloor(e), vx: 0, vy: 0, arm: C.eggArm, life: C.eggLife, age: 0, fuse: 0, seed: Math.random() * 9, hatch: C.hatch && Math.random() < C.hatchChance };   // hatch：這顆會不會孵化
+    campRaidTagKin(egg); eggs.push(egg);   // 突襲中下的蛋：營地被打爆撤退時一起清掉（js/camp-raid.js）
     laid++;
   }
   if (laid && typeof sfxAt === 'function') sfxAt('pop', e.x, e.y, .55, 'egg-pop');

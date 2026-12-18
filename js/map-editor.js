@@ -4609,10 +4609,11 @@ function loadRaidFields(m) {
   const box = document.getElementById('raidBox'); if (!box) return;
   const on = mapRaidOn(m.raid), r = on ? m.raid : {}, d = campRaidSettings(true);   // true：怪物編輯器在這台瀏覽器改了還沒存檔的數字也看得到
   document.getElementById('f_raidOn').checked = on;
-  for (const el of box.querySelectorAll('[data-raid]')) { const k = el.dataset.raid; el.placeholder = d[k]; el.value = r[k] != null ? r[k] : ''; el.disabled = !on; }
+  for (const el of box.querySelectorAll('[data-raid]')) { const k = el.dataset.raid; el.placeholder = d[k] ?? 1; el.value = r[k] != null ? r[k] : ''; el.disabled = !on; }
+  const scaled = mapRaidBatch({ batchScale: r.batchScale }, d);   // 淡淡的數字＝怪物編輯器的數字 × 這張地圖的倍率（js/monster-data.js）
   for (const el of box.querySelectorAll('[data-raid-batch]')) {
     const lv = el.dataset.raidBatch, i = Number(el.dataset.i), v = r.batch && r.batch[lv];
-    el.placeholder = d.batch[lv][i]; el.value = v ? v[i] : ''; el.disabled = !on;
+    el.placeholder = scaled[lv][i]; el.value = v ? v[i] : ''; el.disabled = !on;
   }
 }
 function saveRaidFields() {
@@ -4632,7 +4633,7 @@ function saveRaidFields() {
     (raid.batch = raid.batch || {})[lv] = [lo, hi]; own.push('batch');
   }
   m.raid = raid; saveMaps(); loadRaidFields(m);
-  const c = { ...d, ...raid, batch: { ...d.batch, ...(raid.batch || {}) } }, n = c.batch.normal;
+  const c = { ...d, ...raid, batch: mapRaidBatch(raid, d) }, n = c.batch.normal;
   setStatus('這張地圖第 ' + c.first + ' 分鐘第一次突襲，之後每 ' + c.every + ' 分鐘；集結 ' + c.warn + ' 秒後分 ' + c.batches + ' 批、每 ' + c.gap + ' 秒一批（普通難度每批 ' + n[0] + '～' + n[1] + ' 隻）'
     + (own.length ? '。這張地圖自己填了 ' + own.length + ' 格，其他照怪物編輯器' : '。全部照怪物編輯器的數字'), '#8fd3ff');
 }
