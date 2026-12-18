@@ -4,7 +4,7 @@
 const STORY_KAI = {
   "Col_memory_01": {
     "map": "map_mw0yxwzb",
-    "title": "柯回憶01",
+    "title": "柯林回憶01",
     "cast": [{ "no": 1, "char": "colyn", "sprite": "colyn_B" }, { "no": 2, "char": "taana", "sprite": "taana_B" }],
     "steps": [
       { "do": "map", "map": "map_mw0yxwzb" },
@@ -477,7 +477,7 @@ const STORY_KAI = {
   },
   "memory_kai_02": {
     "map": "map_zk02_taana_room",
-    "title": "柯回憶02",
+    "title": "柯林回憶02",
     "cast": [
       { "no": 1, "char": "colyn", "sprite": "colyn_B", "look": "bandage" },
       { "no": 2, "char": "taana", "sprite": "taana_A" },
