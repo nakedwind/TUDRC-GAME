@@ -64,7 +64,8 @@ function campRaidBossFight() {
   const range = RAID_BOSS_RANGE * CELL, now = G.navClock || 0;   // navClock：遊戲時間（暫停時不會走）
   // 甦醒的核心：溫特在它 RAID_BOSS_RANGE 格內、同一層樓才算正在打。
   // 2026-12-18 修：以前只要地圖上有甦醒的核心就算，可是核心醒了就不會再睡，
-  // Y25 這種只有一顆核心的地圖，叫醒核心之後走開，突襲倒數就永遠停住、一直不來。
+  // 所以只要叫醒其中一顆核心，就算走開去打別的地方，突襲倒數也會一直停到核心全部打破；全破之後又不再突襲，
+  // 結果 Y25（兩顆核心）碰過核心之後突襲就再也不來。
   if (G.cores && G.cores.some(c => c.awake && !c.dead && sameFloor(c, p) && Math.hypot(c.x - p.x, c.y - p.y) <= range)) return true;
   let fight = false;
   for (const e of G.enemies || []) {
