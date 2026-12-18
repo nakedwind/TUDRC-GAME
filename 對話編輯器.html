@@ -37,6 +37,9 @@
     .more[open] > summary { border-color:#89d3f5 }
     .more-menu { position:absolute; right:0; top:calc(100% + 6px); width:300px; display:grid; gap:7px; padding:12px; background:#18232e; border:1px solid #4a6a82; border-radius:12px; box-shadow:0 12px 30px #000a }
     .more-menu button { text-align:left } .more-menu small { font-size:12px }
+    .talk-menu { width:340px; left:0; right:auto } .talk-menu h3 { margin:4px 0 0; font-size:14px; color:#cfe3f2 }
+    .talk-menu .talk-row { display:grid; grid-template-columns:1fr 84px; align-items:center; gap:8px; font-size:13px }
+    .talk-menu input { width:100%; box-sizing:border-box }
     /* 分頁 */
     .tabs { display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 4px; padding-bottom:12px; border-bottom:1px solid #344e62 }
     .tab { display:flex; align-items:center; gap:6px; padding:7px 12px; background:#16222d; border-color:#2f4759; color:#b9cfdf; border-radius:20px }
@@ -136,6 +139,10 @@
     <label class="blank-only"><input id="blankOnly" type="checkbox"> 只看還沒填的</label>
     <div id="status" role="status" aria-live="polite"></div>
     <span id="saveAnchor" class="primary" hidden></span>   <!-- 「💾 存到專案」按鈕會自動放在這裡（js/project-save.js） -->
+    <details class="more" id="talkMenu">   <!-- 角色頭上隨機說話的頻率（data/dialogues.js 的 talkTiming；遊戲在 data/balance.js 讀） -->
+      <summary>⏱ 頭上說話頻率 ▾</summary>
+      <div class="more-menu talk-menu" id="talkTimingBox"></div>
+    </details>
     <details class="more" id="moreMenu">
       <summary>更多 ▾</summary>
       <div class="more-menu">

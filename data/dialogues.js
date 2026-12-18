@@ -1,5 +1,17 @@
 /* 對話資料：所有角色的台詞與說話情境。請用「對話編輯器.html」編輯，下載後取代這個檔案。 */
 const DIALOGUES = {
+  "talkTiming": {
+    "base": {
+      "minGap": 20,
+      "maxGap": 25,
+      "duration": 3.4
+    },
+    "battle": {
+      "minGap": 20,
+      "maxGap": 25,
+      "duration": 3.2
+    }
+  },
   "characters": {
     "winter": {
       "talk": [

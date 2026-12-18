@@ -155,9 +155,17 @@ const dialogueTable = key => Object.fromEntries(Object.values(CHARACTERS)
 const WANDER_LINES = dialogueTable('idle');
 // 戰鬥區專用泡泡台詞。安全區仍使用上面的日常內容。
 const BATTLE_WANDER_LINES = dialogueTable('battle');
-const WANDER_TALK_GAP = { minGap: 13, maxGap: 18 };   // 每隔 13~18 秒說一次：應變中心和戰鬥地圖共用
-const WANDER_TALK = { ...WANDER_TALK_GAP, duration: 3.4 };   // 應變中心（不用戰鬥的地圖）：泡泡顯示 3.4 秒
-const BATTLE_WANDER_TALK = { ...WANDER_TALK_GAP, duration: 3.2 };   // 戰鬥地圖：泡泡顯示 3.2 秒
+// 角色頭上隨機說話的頻率：在「對話編輯器」工具列的「⏱ 頭上說話頻率」調（存在 data/dialogues.js 的 talkTiming）
+// minGap～maxGap＝說完一句後隨機等幾秒才說下一句；duration＝泡泡顯示幾秒。下面是對話資料沒寫時用的預設
+const WANDER_TALK_DEFAULT = { base: { minGap: 13, maxGap: 18, duration: 3.4 }, battle: { minGap: 13, maxGap: 18, duration: 3.2 } };
+const wanderTalkTiming = kind => {
+  const own = (typeof DIALOGUES !== 'undefined' && DIALOGUES.talkTiming && DIALOGUES.talkTiming[kind]) || {}, d = WANDER_TALK_DEFAULT[kind];
+  const num = (v, def, min) => Number.isFinite(Number(v)) && v !== '' && v !== null ? Math.max(min, Number(v)) : def;
+  const minGap = num(own.minGap, d.minGap, 1), maxGap = Math.max(minGap, num(own.maxGap, d.maxGap, 1));
+  return { minGap, maxGap, duration: num(own.duration, d.duration, .5) };
+};
+const WANDER_TALK = wanderTalkTiming('base');   // 應變中心（不用戰鬥的地圖）
+const BATTLE_WANDER_TALK = wanderTalkTiming('battle');   // 戰鬥地圖
 
 // ---- 玩家主動與 NPC 對話 ----
 // 玩家走近角色後按 Space 開始對話；陣列中的每一項就是一句台詞。

@@ -88,7 +88,15 @@ const ACHIEVE_ALL = {
   // 全部地圖控制成功：作戰桌上的每一區（data/missions.js 的 MISSIONS，現在 10 區）都控制了才算（2026-12-18 改；以前看完最終結局就給）
   allControlled: () => typeof MISSIONS !== 'undefined' && MISSIONS.length > 0 && MISSIONS.every(m => missionCleared(m)),
   allPosters: () => achieveHas('posters', Object.keys(typeof POSTERS !== 'undefined' ? POSTERS : {}).filter(id => POSTERS[id].art)),   // 宣導海報＝有原始大圖的海報
+  squadMaxed: achieveSquadMaxed,   // 富國強兵（2026-12-19）
 };
+// 富國強兵：Y102 每一位隊員（data/balance.js 的 ROSTER 裡有戰鬥能力、有技能樹的人）
+// 技能樹每一格都學了（js/skills.js），而且隊員裝備每一格都穿著（js/squad-gear.js 的 squadGearOf；新版是頭部、上身、隨身物品 3 格）
+// 學技能、穿脫裝備時會重新檢查（js/skills.js 的 learnSkill、js/squad-gear.js 的 afterSquadGearChange）
+function achieveSquadMaxed() {
+  const team = ROSTER.filter(type => TYPES[type] && skillTreeOpen(type));
+  return team.length > 0 && team.every(type => skillLearnedCount(type) >= skillTotalFor(type) && squadGearOf(type).every(Boolean));
+}
 // 全員（衣櫃裡的每一個人）都戴著這件配件
 function achieveAllWear(accId) {
   if (typeof wardrobePeople !== 'function' || typeof costumeState === 'undefined' || typeof ACC_BY_ID === 'undefined') return false;

@@ -158,5 +158,6 @@ function afterSquadGearChange(type) {
   if (typeof applySkills === 'function') applySkills();
   if (typeof refreshLiveSentries === 'function') refreshLiveSentries(type);
   if (typeof saveGame === 'function') saveGame();   // 背包數量也存起來
+  checkAchievements('squadMaxed');   // 成就「富國強兵」：Y102 全員技能點滿、裝備穿滿（js/achievements.js）
 }
 if (typeof applySkills === 'function') applySkills();

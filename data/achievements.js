@@ -95,7 +95,8 @@ const ACHIEVEMENT_DATA = {
     { "id": "custom_30", "group": "隱藏成就", "name": "好吃的瓜", "stat": "chatsHeard", "goal": 30, "secret": true, "desc": "聽別人的閒聊 30 次", "note": "點擊「聽閒聊」算 1 次" },
     { "id": "custom_10_15", "group": "隱藏成就", "name": "狗勾！那裡有隻可愛的狗勾！", "stat": "ballInteracts", "goal": 20, "secret": true, "desc": "跟球球互動 20 次" },
     { "id": "meals_row_3", "group": "隱藏成就", "name": "大胃王", "stat": "mealsInRow", "goal": 3, "secret": true, "desc": "在餐廳連續吃三次飯", "note": "溫特吃完 3 盤，中間沒有進入戰鬥地圖就算；在基地裡走動、換樓層、重開遊戲都不影響，進了戰鬥地圖才重新算。" },
-    { "id": "demolish_100", "group": "隱藏成就", "name": "守財奴", "stat": "demolishes", "goal": 100, "secret": true, "desc": "拆除已經蓋好的建築物 100 次", "note": "只算自己蓋的建築；拆地圖上本來就有的障礙物、訓練室裡拆的都不算。" }
+    { "id": "demolish_100", "group": "隱藏成就", "name": "守財奴", "stat": "demolishes", "goal": 100, "secret": true, "desc": "拆除已經蓋好的建築物 100 次", "note": "只算自己蓋的建築；拆地圖上本來就有的障礙物、訓練室裡拆的都不算。" },
+    { "id": "squad_maxed", "group": "隱藏成就", "name": "富國強兵", "stat": "squadMaxed", "goal": 1, "secret": true, "desc": "Y102 每位隊員的技能都點滿，而且都穿上裝備", "note": "有技能樹的隊員（不含支援人員）：技能樹每一格都學了，隊員裝備的每一格（頭部、上身、隨身物品）都穿著。學技能、穿脫裝備時檢查。" }
   ],
   "board": [
     { "stat": "slimeKills", "label": "討伐史萊姆" },

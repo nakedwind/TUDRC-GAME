@@ -200,6 +200,7 @@ function learnSkill(type, id) {
   if (typeof addStat === 'function') addStat('crystalsSpent', cost);   // 成就：花掉的異質碎片
   (training.skills[type] = training.skills[type] || []).push(id);
   applySkills(); saveTraining(); refreshLiveSentries(type); if (typeof updateHUD === "function") updateHUD();   // 右下角的異質碎片馬上跟著變
+  checkAchievements('squadMaxed');   // 成就「富國強兵」：Y102 全員技能點滿、裝備穿滿（js/achievements.js）
   return true;
 }
 // 重置技能：退回這位隊員學技能花掉的全部碎片

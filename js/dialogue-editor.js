@@ -836,6 +836,31 @@ $d('blankOnly').addEventListener('change', e => { view.blankOnly = e.target.chec
 document.addEventListener('click', e => {
   for (const d of document.querySelectorAll('details.more[open], details.box-menu[open]')) if (!d.contains(e.target)) d.open = false;
 });
-function renderAll() { renderList(); renderEditor(); }
+// ---- ⏱ 頭上說話頻率：角色在應變中心、戰鬥地圖頭上隨機說話（idle、battle 台詞）多久說一次、泡泡顯示多久 ----
+// 存在 draft.talkTiming（匯出到 data/dialogues.js），遊戲在 data/balance.js 的 wanderTalkTiming 讀
+const TALK_TIMING_DEFAULT = { base: { minGap: 13, maxGap: 18, duration: 3.4 }, battle: { minGap: 13, maxGap: 18, duration: 3.2 } };
+const TALK_TIMING_KINDS = [['base', '應變中心（日常 idle 台詞）'], ['battle', '戰鬥地圖（battle 台詞）']];
+const TALK_TIMING_FIELDS = [['minGap', '說完後最少等幾秒', 1], ['maxGap', '最多等幾秒', 1], ['duration', '泡泡顯示幾秒', .5]];
+function talkTiming() {   // 草稿是舊的（還沒有這一項）：用檔案裡的，再沒有就用預設
+  if (!draft.talkTiming) draft.talkTiming = clone((typeof DIALOGUES !== 'undefined' && DIALOGUES.talkTiming) || TALK_TIMING_DEFAULT);
+  for (const [k] of TALK_TIMING_KINDS) draft.talkTiming[k] = { ...TALK_TIMING_DEFAULT[k], ...(draft.talkTiming[k] || {}) };
+  return draft.talkTiming;
+}
+function renderTalkTiming() {
+  const T = talkTiming(), box = $d('talkTimingBox');
+  box.innerHTML = TALK_TIMING_KINDS.map(([k, name]) => '<h3>' + name + '</h3>' + TALK_TIMING_FIELDS.map(([f, label, min]) =>
+    '<label class="talk-row">' + label + '<input type="number" step="0.1" min="' + min + '" data-talk="' + k + '.' + f + '" value="' + T[k][f] + '"></label>').join('')).join('') +
+    '<small>每個角色說完一句後，在「最少」和「最多」之間隨機等一段時間才說下一句；數字越大越少說話。狂戰士人格的隊員會比較多話（另外縮短）。改完按「💾 存到專案」遊戲才會變。</small>';
+}
+$d('talkTimingBox').addEventListener('change', e => {
+  const inp = e.target.closest('[data-talk]'); if (!inp) return;
+  const [k, f] = inp.dataset.talk.split('.'), T = talkTiming(), min = TALK_TIMING_FIELDS.find(x => x[0] === f)[2];
+  let v = Number(inp.value); if (!Number.isFinite(v) || inp.value === '') v = TALK_TIMING_DEFAULT[k][f];
+  T[k][f] = Math.max(min, Math.round(v * 10) / 10);
+  if (T[k].maxGap < T[k].minGap) { if (f === 'minGap') T[k].maxGap = T[k].minGap; else T[k].minGap = T[k].maxGap; }   // 最多不能比最少小
+  renderTalkTiming(); changed(false);
+  setStatus('說話頻率已改（' + TALK_TIMING_KINDS.find(x => x[0] === k)[1] + '）；按「💾 存到專案」遊戲才會變。');
+});
+function renderAll() { renderList(); renderEditor(); renderTalkTiming(); }
 renderAll();
 if (usingDraft) setStatus('已載入這台瀏覽器裡的暫存（如果還沒存到專案，記得按「💾 存到專案」）。');
