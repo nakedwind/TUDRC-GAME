@@ -167,7 +167,7 @@ const STORY_SCENES = {
         "textSize": 23
       },
       { "speaker": "耶魯的母親", "text": "我的寶貝兒子……當初就不該讓你從軍……\n嗚嗚嗚……", "wait": 0.3, "textSize": 17, "tremble": { "red": true } },
-      { "speaker": "耶魯的父親", "text": "他跟我們約好下次放假……要帶我們去海邊玩水的……", "wait": 0.3, "textSize": 17, "tremble": { "red": true } },
+      { "speaker": "耶魯的父親", "text": "他跟我們約好下次放假……要帶我們去海邊玩水的……", "wait": 0.3, "textSize": 17, "tremble": { "father": true } },
       {
         "speaker": "",
         "text": "溫特沒有做任何辯解。\n他站在原地，替雷德擔下了這個無處安放的悲痛。他知道現在說什麼也對情況無濟於事，已然逝去的生命是不會再回來的。身後的雷德緊緊抱著紙箱，低著頭，一語不發。",

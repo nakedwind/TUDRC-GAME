@@ -26,7 +26,7 @@ const POSTERS = {
   tile_mxj42rs7: { title: '花束', text: '由薄荷、洋甘菊、薰衣草做成的花束。', maps: ['map_mvnjr2ze'] },
   tile_mxj4pbyo: { title: '指虎', text: '沾滿血的指虎', maps: ['map_mvnjr2ze'] },
   tile_kitchen_food_01: { title: '一碗濃湯', text: '一碗充滿心意的藥草湯。', maps: ['map_mvnjr2ze'] },
-  tile_mxj58zei: { title: '呱呱', text: '受歡迎的零食。', maps: ['map_mvnjr2ze'] },
+  tile_mxj58zei: { title: '零食', text: '受歡迎的零食。', maps: ['map_mvnjr2ze'] },
   tile_eoc_binder_row: { title: '檔案夾', text: '【檔案編號】TSARC-S-013 \n被詳細整理的觀察報告，裡面的數值十分穩定。', maps: ['map_mvnjr2ze'] },
   tile_mwg0mky6: { title: '杯架', text: '熱門咖啡廳的咖啡。', maps: ['map_mvnjr2ze'] },
   tile_mxj36yc0: { title: '遺物', text: '裡面有一封沒寫完的明信片，和一包沒吃完的乖乖。', maps: ['map_mvnjr2ze'] },
