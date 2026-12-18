@@ -581,8 +581,12 @@ function seekPixelPath(e, x1, y1) {
 }
 const seekClosedDoor = k => typeof mapDoors !== 'undefined' ? mapDoors.find(d => !d.open && d.own.includes(k)) || null : null;
 // 下一步：回傳 { next: [欄, 列], pt: 要走到的點 } 或 null（附近沒有更靠近基地、身體過得去的格子）
+// 「先避開這格／先遊蕩一下」的倒數一律用遊戲時間 G.navClock（會跟著戰場一起存檔）。
+// 2026-12-18 修正：以前用網頁開了多久（performance.now），戰場存起來、重新整理網頁再接續時時鐘歸零，
+// 怪物會以為「還要遊蕩很久」，一直不往營地走（突襲剩幾隻卡著結束不了）
+const seekClock = () => (G && G.navClock) || 0;
 function seekBaseNext(e, c, r, here) {
-  const from = c + ',' + r, now = performance.now() / 1000;
+  const from = c + ',' + r, now = seekClock();
   if (e.seekStep && e.seekStep.from === from) return e.seekStep.step;
   // 每一幀最多花 SEEK_MS 毫秒幫怪物算下一步（開局、開門時一大群一起算會頓一下）：
   // 時間用完了就先站著，下一幀再接著算（算到一半的「站得下的位置」都存起來了，下次很快）
@@ -590,7 +594,7 @@ function seekBaseNext(e, c, r, here) {
   if (t0 - seekBudget.at > 10) seekBudget = { at: t0, spent: 0 };
   if (seekBudget.spent >= SEEK_MS) return SEEK_WAIT;
   const overtime = () => performance.now() - t0 + seekBudget.spent > SEEK_MS;
-  const banned = k => e.seekBan && e.seekBan.get(k) > now;
+  const banned = k => { const t = e.seekBan && e.seekBan.get(k); return t > now && t - now <= SEEK_BAN; };   // 舊存檔記的是網頁時鐘，太大的當作沒有
   const fits = (cc, rr, k) => {
     if (!inGrid(cc, rr) || !Number.isFinite(flowAt(cc, rr)) || banned(k)) return false;
     if (typeof mrtBigBlockedCell === 'function' && mrtBigBlockedCell(e, cc, rr)) return false;   // 大型怪物：不穿過停著的捷運車廂
@@ -642,11 +646,11 @@ function enemySeekBase(e, moveDt, dt) {
     else if (nav.reached) enemyAttackObstacle(e, base, dt);
     return true;
   }
-  if (e.seekRestUntil > performance.now() / 1000) return false;   // 剛剛發現過不去：先遊蕩一下
+  if (e.seekRestUntil > seekClock() && e.seekRestUntil - seekClock() <= SEEK_REST) return false;   // 第二個條件：舊存檔記的是網頁時鐘，太大的當作沒有   // 剛剛發現過不去：先遊蕩一下
   const step = seekBaseNext(e, c, r, here);
   // 附近沒有身體過得去的路（例如大體型擠不進一格寬的窄道）：先照舊遊蕩 SEEK_REST 秒再試，不然會在窄道口來回抖
   if (step === SEEK_WAIT) return true;   // 還沒輪到算：這一幀先站著
-  if (!step) { e.seekRestUntil = performance.now() / 1000 + SEEK_REST; e.seekStep = null; return false; }
+  if (!step) { e.seekRestUntil = seekClock() + SEEK_REST; e.seekStep = null; return false; }
   e.aiPath = null;   // 沿流場走，不用找路的路線
   const [nc, nr] = step.next, k = nc + ',' + nr;
   const door = seekClosedDoor(k);   // 下一格是關著的門：站在門前推一下就打開
@@ -666,7 +670,7 @@ function enemySeekBase(e, moveDt, dt) {
   // 卡住：一直沒動就把那一格先避開，改走別條路
   if (Math.hypot(e.x - x0, e.y - y0) < .05 && moveDt > 0) {
     e.seekStill = (e.seekStill || 0) + moveDt;
-    if (e.seekStill > SEEK_STUCK) { (e.seekBan = e.seekBan || new Map()).set(k, performance.now() / 1000 + SEEK_BAN); e.seekStep = null; e.seekStill = 0; }
+    if (e.seekStill > SEEK_STUCK) { (e.seekBan = e.seekBan || new Map()).set(k, seekClock() + SEEK_BAN); e.seekStep = null; e.seekStill = 0; }
   } else e.seekStill = 0;
   return true;
 }
