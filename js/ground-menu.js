@@ -289,28 +289,63 @@ function avoidOilFires(t, dt, moved = false) {
     t.navPath = null;
   }
 }
-function updateChaosSentry(t, spec, dt) {
-  let best = null, bestD = Infinity;   // t.cd 已在呼叫前扣過
-  const consider = (o, x, y) => { const d = Math.hypot(x - t.x, y - t.y); if (d < bestD) { bestD = d; best = { o, x, y }; } };
-  for (const e of G.enemies) if (!e.dead) consider(e, e.x, e.y);
-  for (const o of G.towers) if (o !== t && o.hp > 0 && !chaosSpares(t, o)) consider(o, o.x, o.y);   // chaosSpares：暴走時也不打的人（data/balance.js 的 CHAOS_SPARE，例如阿瓦倫不打艾德林）
-  if (G.player && G.player.hp > 0) consider(G.player, G.player.x, G.player.y);
-  for (const o of G.obstacles) if (o.isBase && o.hp > 0) consider(o, (o.artX ?? OX + o.c * CELL) + o.w * CELL / 2, (o.artY ?? OY + o.r * CELL) + o.h * CELL / 2);
-  for (const c of G.cores) if (!c.dead && c.awake && !c.hidden && !c.carried && !(poolCoreSubmerged(c))) consider(c, c.x, c.y);   // carried：抱在珍珠大童身上（js/pearl-elder.js）
-  if (!best) return;
-  const range = spec.range * CELL;
-  const canSee = hasLineOfSight(t.x, t.y, best.x, best.y);
-  if (bestD > range * 0.9 || !canSee) {                        // 走向目標（直線步進、撞牆改走單軸）；隔牆看不到也繼續走
-    const sp = (spec.walkSpeed || 80) * dt, dx = best.x - t.x, dy = best.y - t.y, d = bestD || 1;
-    const nx = t.x + dx / d * sp, ny = t.y + dy / d * sp;
-    const [cc, cr] = cellAt(nx, ny);
-    if (sentryCellWalkable(cc, cr)) { t.x = nx; t.y = ny; }
-    else { const [ac] = cellAt(nx, t.y); if (sentryCellWalkable(ac, cellAt(t.x, t.y)[1])) t.x = nx; else { const [, br] = cellAt(t.x, ny); if (sentryCellWalkable(cellAt(t.x, t.y)[0], br)) t.y = ny; } }
-    t.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'back' : 'front');
-  } else if (t.cd <= 0) {
-    t.cd = 1 / (spec.rate * (1 + sortieBuff(t, 'spd')));
-    applyChaosDamage(t, best, spec);
+// ---- 暴走：無差別攻擊（怪物、隊友、溫特、營地、醒著的核心）----
+// 1. 打得到的（射程內、沒隔牆）先打，挑最近的
+// 2. 都打不到：照隊員平常的找路（js/sentry.js 的 moveSentryWithPath）走去最近的目標，會繞過牆
+// 3. 走不到、或走到了還是打不到（隔牆、在暗處）：CHAOS_SKIP 秒內先不管它，換下一個
+// 2026-12-18 修正：以前只認直線距離最近的那一個、只會直直走，隔著牆有怪物時就卡在牆邊，自己人和營地都不打
+const CHAOS_SKIP = 6;
+const CHAOS_KEEP = 3;   // 走向同一個目標最多幾秒，就重新挑一次最近的（目標會動）
+// 營地很大：瞄準離他最近的那一邊，不是正中間（不然近戰永遠靠不到）
+function chaosBasePoint(t, o) {
+  let best = null, bestD = Infinity;
+  for (const [dc, dr] of obstacleSolidCells(o)) {
+    const x0 = OX + (o.c + dc) * CELL, y0 = OY + (o.r + dr) * CELL;
+    const x = Math.max(x0, Math.min(x0 + CELL, t.x)), y = Math.max(y0, Math.min(y0 + CELL, t.y)), d = Math.hypot(x - t.x, y - t.y);
+    if (d < bestD) { bestD = d; best = { x, y }; }
   }
+  return best || { x: (o.artX ?? OX + o.c * CELL) + o.w * CELL / 2, y: (o.artY ?? OY + o.r * CELL) + o.h * CELL / 2 };
+}
+function chaosTargets(t) {
+  const list = [], add = (o, x, y) => list.push({ o, x, y, d: Math.hypot(x - t.x, y - t.y) });
+  for (const e of G.enemies) if (!e.dead && e.hp > 0) add(e, e.x, e.y);
+  for (const o of G.towers) if (o !== t && o.hp > 0 && !o.eatenBy && !chaosSpares(t, o)) add(o, o.x, o.y);   // chaosSpares：暴走時也不打的人（data/balance.js 的 CHAOS_SPARE，例如阿瓦倫不打艾德林）
+  if (G.player && G.player.hp > 0) add(G.player, G.player.x, G.player.y);
+  for (const o of G.obstacles) if (o.isBase && o.hp > 0) { const p = chaosBasePoint(t, o); add(o, p.x, p.y); }
+  for (const c of G.cores) if (!c.dead && c.awake && !c.hidden && !c.carried && !(poolCoreSubmerged(c))) add(c, c.x, c.y);   // carried：抱在珍珠大童身上（js/pearl-elder.js）
+  return list.sort((a, b) => a.d - b.d);
+}
+function updateChaosSentry(t, spec, dt) {   // t.cd 已在呼叫前扣過
+  const list = chaosTargets(t), reach = spec.range * CELL * .9, now = G.navClock || 0;
+  const hit = list.find(a => a.d <= reach && hasLineOfSight(t.x, t.y, a.x, a.y));
+  if (hit) {
+    t.chaosGoal = null; t.navPath = null; t.chaosAnim = 0;
+    const dx = hit.x - t.x, dy = hit.y - t.y;
+    t.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'back' : 'front');
+    if (t.cd <= 0) {
+      t.cd = 1 / (spec.rate * (1 + sortieBuff(t, 'spd')));
+      applyChaosDamage(t, hit, spec);
+    }
+    return;
+  }
+  // 走過去：先跳過剛剛發現走不到的
+  t.chaosSkip = (t.chaosSkip || []).filter(s => s.until > now && s.until - now <= CHAOS_SKIP);
+  const open = list.filter(a => !t.chaosSkip.some(s => s.o === a.o));
+  let goal = t.chaosGoal && now < t.chaosGoal.until && open.find(a => a.o === t.chaosGoal.o);
+  if (!goal) {
+    goal = open[0];
+    if (!goal) { t.chaosGoal = null; return; }   // 全部都走不到：站著，等 CHAOS_SKIP 秒後再試
+    if (!t.chaosGoal || t.chaosGoal.o !== goal.o) t.navPath = null;
+    t.chaosGoal = { o: goal.o, until: now + CHAOS_KEEP };
+  }
+  const ox = t.x, oy = t.y; let arrived = false;
+  t.navFailed = false; sentryFireWalker = t;
+  onFloorDo(t, () => { arrived = moveSentryWithPath(t, goal.x, goal.y, spec.walkSpeed || 80, dt); });   // 照自己那一層的牆走
+  sentryFireWalker = null;
+  if (arrived || t.navFailed) { t.chaosSkip.push({ o: goal.o, until: now + CHAOS_SKIP }); t.chaosGoal = null; t.navPath = null; }
+  t.anim = t.chaosAnim || 0;   // game.js 前面的 animateSentry 每幀會把走路動畫歸零（那時還沒走），所以自己記著
+  animateSentry(t, t.x - ox, t.y - oy, dt);
+  t.chaosAnim = t.moving ? t.anim : 0;
 }
 function applyChaosDamage(t, best, spec) {
   const rageMul = sentryDamageMul(t), o = best.o, dmg = spec.dmg * rageMul;   // 暴走時汙染 100：路德的亂打也是最痛的
