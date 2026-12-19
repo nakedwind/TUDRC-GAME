@@ -195,7 +195,8 @@ function trackSentryExit(t, a, dt) {
 function trackCrossStep(t, a, dt) {
   if (!a || a.hp <= 0 || a.trackJump || inTrackNow(a) || Math.hypot(a.x - t.x, a.y - t.y) <= MRT_TRACK.crossNear * CELL) { t.trackCross = null; return false; }   // 已經在旁邊：照平常的跟隨
   // 就算還在跟隨範圍內也要過去：隔著軌道時治療、照顧人都走不到對面（例如艾德林問「有人受傷嗎」卻過不去）
-  if ((t.trackCrossT = (t.trackCrossT || 0) - dt) <= 0) {   // 不要每一幀都找路：隔一下才重新判斷
+  // 一開始的等待時間隨機錯開（跟怪物一樣）：不然整隊的人同一幀一起找路，遊戲會頓一下（O666 出過）
+  if ((t.trackCrossT = (t.trackCrossT == null ? Math.random() * MRT_TRACK.crossCheck : t.trackCrossT) - dt) <= 0) {   // 不要每一幀都找路：隔一下才重新判斷
     t.trackCrossT = MRT_TRACK.crossCheck;
     t.trackCross = buildSentryPath(t, a.x, a.y, true) === null ? trackCrossPick(t, a.x, a.y, true) : null;   // true：要經過的那條軌道列車快來了就先不跳
   }
@@ -214,7 +215,19 @@ function trackCrossStep(t, a, dt) {
 }
 // 挑穿過軌道的跳點：自己這邊走得到的月台邊，而且對面有跳點離 (gx, gy) 夠近、從那裡走得到 (gx, gy)（不然表示目的地根本不在軌道對面）
 // avoidTrain：列車快經過的軌道不挑（下指令時檢查走不走得到不用管這個，等車過去就會走）
+// 找不到跳點時記下來：同一個人從同一格、要去同一格，這段時間內（遊戲秒數）不再重找。
+// 不然隊員走不到溫特身邊、溫特又站在軌道附近時，每秒都要把好幾條必定走不通的路重找一遍，遊戲一頓一頓的（O666 出過）
+const TRACK_CROSS_MISS_WAIT = 3;
 function trackCrossPick(t, gx, gy, avoidTrain = false) {
+  const now = (G && G.navClock) || 0;
+  const missKey = cellAt(t.x, t.y).join(',') + ',' + actorFloor(t) + '>' + cellAt(gx, gy).join(',') + (avoidTrain ? 't' : '');
+  const miss = t._trackCrossMiss;
+  if (miss && miss.key === missKey && now >= miss.at && now - miss.at < TRACK_CROSS_MISS_WAIT) return null;   // now < at：重新開局時鐘歸零，舊的記錄不算
+  const e = trackCrossPickNow(t, gx, gy, avoidTrain);
+  t._trackCrossMiss = e ? null : { key: missKey, at: now };
+  return e;
+}
+function trackCrossPickNow(t, gx, gy, avoidTrain) {
   const ok = e => !trackStopped(e.dk) && !(avoidTrain && trainComingSoon(e.dx, e.dy, MRT_TRACK.crossWarn));
   const outs = trackEdges().filter(e => ok(e) && Math.hypot(gx - e.ux, gy - e.uy) <= MRT_TRACK.crossExit * CELL)
     .sort((x, y) => Math.hypot(gx - x.ux, gy - x.uy) - Math.hypot(gx - y.ux, gy - y.uy));
@@ -223,10 +236,41 @@ function trackCrossPick(t, gx, gy, avoidTrain = false) {
   const list = trackEdges().filter(ok)
     .map(e => ({ e, v: Math.hypot(t.x - e.ux, t.y - e.uy) * 2 + Math.hypot(out.dx - e.dx, out.dy - e.dy) }))   // 自己走到跳點的路程算重一點（優先挑自己這邊的）
     .sort((x, y) => x.v - y.v);
+  // mine：自己走得到的格子。第一個跳點找路失敗之後才算（通常第一個就走得到，不用多花時間）；
+  // 只有一層、沒有側面手扶梯的地圖才算得出來，其他地圖＝null，照舊一個一個找路
+  let mine, failed = false;
   for (const { e } of list.slice(0, 6)) {   // 最多試 6 個，免得一直找路卡頓
-    if (Math.hypot(t.x - e.ux, t.y - e.uy) <= CELL || buildSentryPath(t, e.ux, e.uy, true) !== null) return e;
+    if (Math.hypot(t.x - e.ux, t.y - e.uy) <= CELL) return e;
+    if (failed) {
+      if (mine === undefined) mine = trackOwnArea(t);
+      if (mine) {   // 先看跳點是不是在自己這一區：不在的話必定走不到，不用真的去找路
+        const g = nearestSentryGoal(...cellAt(e.ux, e.uy), true);
+        if (!g || !mine.has(g[1] * COLS + g[0])) continue;
+      }
+    }
+    if (buildSentryPath(t, e.ux, e.uy, true) !== null) return e;
+    failed = true;
   }
   return null;
+}
+// 隊員 t 現在走得到的所有格子（格子編號 列×COLS＋欄）。規則跟 js/sentry.js 的 buildSentryPath（只有一層的地圖那一段）一樣，
+// 只是不找特定目的地、把整區一次走完：挑跳點時查一下就知道在不在自己這邊，不用每個跳點各找一次路。
+// 有 2 樓或側面手扶梯的地圖找路規則比較複雜，回傳 null（照舊一個一個找路）
+function trackOwnArea(t) {
+  if (hasFloors || sentryHasSideEscalators()) return null;
+  const [sc, sr] = cellAt(t.x, t.y);
+  if (!inGrid(sc, sr)) return null;
+  const seen = new Set([sr * COLS + sc]), queue = [[sc, sr]];
+  for (let head = 0; head < queue.length; head++) {
+    const [c, r] = queue[head];
+    for (const [dc, dr] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
+      const nc = c + dc, nr = r + dr, i = nr * COLS + nc;
+      if (!inGrid(nc, nr) || seen.has(i) || edgeBetween(c, r, nc, nr)) continue;
+      seen.add(i);   // 走不過的格子也記成「看過了」，不會被旁邊四格重複判斷（不會被當成走得到：下面只把走得過的放進隊伍）
+      if (sentryCellWalkable(nc, nr, false, true)) queue.push([nc, nr]);
+    }
+  }
+  return new Set(queue.map(([c, r]) => r * COLS + c));
 }
 // 假裝隊員 t 站在 (x0, y0)，找不找得到路走到 (gx, gy)（不會動到 t 本人）
 function trackProbePath(t, x0, y0, gx, gy) {
