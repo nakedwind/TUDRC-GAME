@@ -227,7 +227,7 @@ function campRaidResetAfterCampLost() {
   if (G.fishEggs) G.fishEggs = G.fishEggs.filter(egg => !isRaid(egg));   // 突襲中小丑魚下的蛋（js/clownfish.js）
   if (G.lifePiles) G.lifePiles = G.lifePiles.filter(pile => !isRaid(pile));   // 生命體碎掉的那堆：過一陣子會復活（js/lifeform.js）
   const R = G.campRaid;
-  if (R) Object.assign(R, { phase: 'wait', t: 0, queue: [], sizes: [], wave: 0, alarmed: false, again: true });   // done（擋下來過幾次）不動；again：下一幀就跳「異質體集結中」
+  if (R) Object.assign(R, { phase: 'wait', t: 0, queue: [], sizes: [], wave: 0, alarmed: false, again: true, half: true });   // done（擋下來過幾次）不動；again：下一幀就跳「異質體集結中」；half：這一波每批隻數減半
 }
 
 const RAID_CAMP_CLEAR = 15;   // 營地被打爆時，營地幾格內的怪物不管是不是突襲來的都清掉（大 BOSS 除外）
@@ -265,7 +265,9 @@ function updateCampRaid(dt) {
     if (R.t > 0) return;
     // 開始突襲：先決定每一批幾隻（剩幾隻才算得出來）
     const [lo, hi] = cfg.batch[currentDifficultyId()] || cfg.batch.normal;
-    const sizes = Array.from({ length: cfg.batches }, () => lo + Math.floor(Math.random() * (hi - lo + 1)));
+    let sizes = Array.from({ length: cfg.batches }, () => lo + Math.floor(Math.random() * (hi - lo + 1)));
+    // 營地被打爆後接續的那一波：每批隻數減半（12-19 nakedwind 定，營地只修回一半血，完整一波太難）
+    if (R.half) { sizes = sizes.map(n => Math.max(1, Math.round(n / 2))); R.half = false; }
     Object.assign(R, { phase: 'raid', t: 0, wave: 0, sizes, queue: [], turn: Math.random() * Math.PI * 2, no: (R.no || 0) + 1 });   // no＝第幾次突襲（突襲中冒出來的怪物記這個號碼，campRaidTagKin）
     coreBanner('異質體突襲營地！', '守住營地！', '#ff5b4a');
     sfx('campWarning');
