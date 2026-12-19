@@ -135057,62 +135057,6 @@ const BATTLE_MAPS = [
         "oy": -6.666667
       },
       {
-        "id": "tile_poolcore_deep_water",
-        "c": 89,
-        "r": 14,
-        "layer": "object8",
-        "fx": true
-      },
-      {
-        "id": "tile_poolcore_deep_water",
-        "c": 90,
-        "r": 14,
-        "layer": "object8",
-        "fx": true
-      },
-      {
-        "id": "tile_poolcore_deep_water",
-        "c": 91,
-        "r": 14,
-        "layer": "object8",
-        "fx": true
-      },
-      {
-        "id": "tile_poolcore_deep_water",
-        "c": 92,
-        "r": 14,
-        "layer": "object8",
-        "fx": true
-      },
-      {
-        "id": "tile_poolcore_deep_water",
-        "c": 92,
-        "r": 15,
-        "layer": "object8",
-        "fx": true
-      },
-      {
-        "id": "tile_poolcore_deep_water",
-        "c": 91,
-        "r": 15,
-        "layer": "object8",
-        "fx": true
-      },
-      {
-        "id": "tile_poolcore_deep_water",
-        "c": 90,
-        "r": 15,
-        "layer": "object8",
-        "fx": true
-      },
-      {
-        "id": "tile_poolcore_deep_water",
-        "c": 89,
-        "r": 15,
-        "layer": "object8",
-        "fx": true
-      },
-      {
         "id": "tile_mv1cfh6l",
         "c": 93,
         "r": 8,
