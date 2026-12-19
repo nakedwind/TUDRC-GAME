@@ -314,7 +314,7 @@ function partyPlayerAction() {
     }
   }
   // 打飯台
-  const pan = mealPanAt(p.x, p.y, 30);
+  const pan = mealPanAt(p.x, p.y, 30), panFrom = opts.length;
   if (pan) {
     const r = spot(pan.x, pan.y, 16), nm = (dishOf(pan.key) || {}).name || '菜', isSoup = pan.key === PARTY.soupPan;
     // 下面的 -10：人都站在這盤前面了，比旁邊的空檯子優先（除非正面向後面的料理台）
@@ -328,6 +328,7 @@ function partyPlayerAction() {
       else if (tray.foods.some(f => f.key === pan.key)) add(r, '已經裝過' + nm, () => partyError('這道菜裝過了'), yy, -10, p.x);
       else add(r, '裝' + nm + '（' + tray.foods.length + '/' + MEAL.maxDishes + '）', () => partyAddToTray(tray, partyPanFoodByKey(pan.key)), yy, -10, p.x);
     } else if (handsFree) add(r, nm + '：先拿餐盤', () => partyError('要先拿餐盤才能打菜'), yy, 30, p.x);
+    for (let i = panFrom; i < opts.length; i++) opts[i].dish = pan.key;   // 打飯台的提示：跟平常吃飯一樣用卡片，看得到這格是什麼菜（js/meal.js 的 drawMealDishPrompt）
   }
   // 餐盤架、碗
   for (const kind of ['plate', 'bowl']) {
@@ -713,7 +714,7 @@ function partyDraw(c) {
   if (party.bowl) partyDrawBowl(c, P.x + 12, P.y + 2, 18, party.bowl.soup, party.bowl.dirty);
   for (const h of party.helpers) { if (h.a.partyFood) partyDrawFoodPic(c, h.a.partyFood, h.a.x, h.a.y - 62, 20); if (h.a.partyBowl) partyDrawBowl(c, h.a.x + 12, h.a.y + 2, 18, h.a.partyBowl.soup, h.a.partyBowl.dirty); }
   c.restore();
-  if (partyPlaying() && !dialogueState && !partyPanelOpen && !partyPickerEl) { const a = partyPlayerAction(); if (a && typeof drawInteractPrompt === 'function') drawInteractPrompt(a.x, a.y, a.label); }
+  if (partyPlaying() && !dialogueState && !partyPanelOpen && !partyPickerEl) { const a = partyPlayerAction(); if (a) { if (a.dish) drawMealDishPrompt(a.x, a.y, a.label, a.dish); else drawInteractPrompt(a.x, a.y, a.label); } }
 }
 
 // ===== 畫面（左上角訂單、計時）=====
