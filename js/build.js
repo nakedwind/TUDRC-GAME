@@ -52,6 +52,7 @@ function removeBarrier(o) {
     const key = (o.c + dc) + ',' + (o.r + dr);
     if (G.grid[key] === o) delete G.grid[key];
   });
+  for (const k of o.underWalls || []) mapWalls.add(k);   // 礦底下原本畫的不可穿透格：礦挖掉後放回去（js/maploader.js 記的）
   if (o.mapSource) G.mapDestroyed.add(o.mapSource);
   G.obstacles = G.obstacles.filter(x => x !== o);
   if (typeof onObstacleRemoved === 'function') onObstacleRemoved(o);   // 油桶／油箱：爆炸或漏油（js/oil-barrels.js）

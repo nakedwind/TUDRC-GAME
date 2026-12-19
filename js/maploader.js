@@ -618,6 +618,9 @@ function seedOtherMapObstacles() {
     if (stamp) { const ox = stamp.ox || 0, oy = stamp.oy || 0, off = [ox - Math.round(ox / CELL) * CELL, oy - Math.round(oy / CELL) * CELL]; if (off[0] || off[1]) { o.off = off; if (typeof gridOffNearCache !== 'undefined') gridOffNearCache.grid = null; } }   // 有微調過的：js/build.js 的加速表要重算
     for (const [dc, dr] of solid) {
       const key = (c + dc) + ',' + (r + dr);
+      // 礦物蓋到地圖上畫的不可穿透格（礦擺在牆邊、圖比較大）：先記下來，礦被挖掉時放回去（js/build.js 的 removeBarrier），
+      // 不然挖完那一格就空了，溫特會走進牆裡（F307 77,86 的大型異質礦）
+      if (o.ore && mapWalls.has(key)) (o.underWalls || (o.underWalls = [])).push(key);
       mapWalls.delete(key); // 舊地圖若另畫了固定碰撞，改由可破壞物件接管。
       G.grid[key] = o;
     }
