@@ -381,6 +381,7 @@ const CAMP_BOXES = {
     put(k, n) { const box = campBox(), bag = supplyInventory.get(k) || 0; n = Math.min(n, bag, campBoxRoom(k)); if (n <= 0) return 0;
       if (bag - n <= 0) supplyInventory.delete(k); else supplyInventory.set(k, bag - n); box[k] = (box[k] || 0) + n; return n; },
     save: () => saveCampSupply(),
+    fillAll: true,   // 「全部補滿」：箱子裡的東西全部拿進背包（背包沒上限）
     footer: () => { const guides = (G.towers || []).filter(t => TYPES[t.type].guide && t.kit);
       const lamps = typeof squadHelmetLight === 'function' && typeof squadBattery === 'function' ? (G.towers || []).filter(t => squadHelmetLight(t)) : [];   // 戴照明頭盔的隊友身上幾顆電池（js/squad-battery.js）
       return guides.map(t => TYPES[t.type].name + '身上：急救包 ' + (t.kit.firstaid || 0) + '・杏仁水 ' + (t.kit['almond-water'] || 0) + (lamps.includes(t) ? '・電池 ' + squadBattery(t).n : ''))
