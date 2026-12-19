@@ -705,7 +705,12 @@ function partyDraw(c) {
     if (g.state === 'order') {
       c.fillStyle = '#fff6c9'; c.strokeStyle = '#6d5a24'; c.lineWidth = 1.5; c.beginPath(); c.arc(a.x, y - 6, 9 + Math.sin(now * 5), 0, Math.PI * 2); c.fill(); c.stroke();
       c.font = 'bold 13px sans-serif'; c.textAlign = 'center'; c.fillStyle = '#6d5a24'; c.fillText('?', a.x, y - 1);
-      const k = g.wait / g.waitMax; partyVBar(c, a.x + 15, y + 4, 20, k, partyBarCol(k));   // 問號右邊
+      // 等待條＝問號外面的一圈：從正上方開始順時針，剩越少圈越短（2026-12-19）
+      const k = Math.max(0, Math.min(1, g.wait / g.waitMax)), R = 13, top = -Math.PI / 2;
+      c.lineCap = 'round'; c.lineWidth = 3.5;
+      c.strokeStyle = 'rgba(0,0,0,.55)'; c.beginPath(); c.arc(a.x, y - 6, R, 0, Math.PI * 2); c.stroke();
+      if (k > 0) { c.strokeStyle = partyBarCol(k); c.beginPath(); c.arc(a.x, y - 6, R, top, top + Math.PI * 2 * k); c.stroke(); }
+      c.lineCap = 'butt';
     }
     if (g.state === 'food' && g.order) {
       const k = g.wait / g.waitMax;
