@@ -26,10 +26,10 @@ for (const name of ['interactionNearPlayer', 'seatNearPlayer', 'portalNearPlayer
   const orig = window[name]; if (typeof orig !== 'function') continue;
   window[name] = function (...args) { if (partyOn()) return name === 'tryStartMeal' || name === 'npcChatStep' ? false : null; return orig.apply(this, args); };
 }
-// 轉場時全員都到餐廳（住院的人除外）
+// 轉場時全員都到餐廳（住院的人、座位不夠這場沒來的人除外）
 const partyOrigHomeHere = window.npcHomeHere;
 window.npcHomeHere = function (id) {
-  if (partyOn()) return !(typeof isHospitalized === 'function' && isHospitalized(id));
+  if (partyOn()) return !(typeof isHospitalized === 'function' && isHospitalized(id)) && !(party.away && party.away.has(id));
   return partyOrigHomeHere.apply(this, arguments);
 };
 // 互動鍵：活動中全部交給這裡
@@ -812,7 +812,9 @@ function partyGoToRestaurant() {
   if (mapTransitioning) return;
   party.stage = 'setup'; party.stats = null;
   practiceTravel(() => {
+    party.away = null;
     switchMap(idx); begin(false);
+    if (partyPickAway()) { switchMap(idx); begin(false); }   // 座位不夠：多出來的人這場不來，重新佈置一次
     if (typeof stairArmed !== 'undefined') stairArmed = false;
     Object.assign(party, { pots: [], steam: [], dishesAtTable: [], guests: [], helpers: [], arrive: [], foods: [], bowl: null, time: 0, arriveT: 0, idleT: 0, avarenRefused: false, winterSay: null, stock: { plate: PARTY.plates, bowl: PARTY.bowls }, stats: { served: 0, burnt: 0, late: 0, stolen: 0, waste: 0, wrong: 0 } });
     const [wx, wy] = center(...PARTY.start.winter); G.player.x = wx; G.player.y = wy; G.player.dir = 'back'; G.player.tray = null; G.player.sitting = null;
@@ -826,6 +828,17 @@ function partyGoToRestaurant() {
     partyRenderHud();
     partyTalk(partyLine('eldrin', 'partyReady'), [{ label: '開始！', run: partyBegin }]);
   });
+}
+// 座位不夠坐時，挑出這場不來的人（記在 party.away）；有人不來就回傳 true
+// 要坐位子的人＝全部的人扣掉艾德林（站著幫忙）、球球（不坐椅子）；諾亞也要一個位子。
+// 優先點餐的人（PARTY.mustGuests）、艾德林、諾亞、球球一定來，其他人隨機挑，每場不一樣
+function partyPickAway() {
+  const seats = mapSeats().filter(s => !s.bed && seatApproachPoint(s)).length;
+  const ids = [...G.towers, ...G.npcs].map(partyActorId).filter(id => id !== 'eldrin' && id !== 'ball');
+  const extra = ids.length - seats; if (extra <= 0) return false;
+  const pool = ids.filter(id => id !== 'noah' && !PARTY.mustGuests.includes(id)).sort(() => Math.random() - .5);
+  party.away = new Set(pool.slice(0, extra));
+  return true;
 }
 function partyBegin() {
   const all = [...G.towers, ...G.npcs], byId = id => all.find(a => partyActorId(a) === id);
@@ -950,7 +963,7 @@ function partyPayFund(moods, early) {
 }
 function partyLeave() {   // 全部還原，回到平常的餐廳
   practiceTravel(() => {
-    party.stage = null; party.guests = []; party.helpers = []; party.pots = []; party.slots = []; party.dishesAtTable = []; party.foods = []; party.bowl = null;
+    party.stage = null; party.away = null; party.guests = []; party.helpers = []; party.pots = []; party.slots = []; party.dishesAtTable = []; party.foods = []; party.bowl = null;
     if (partyHudEl) { partyHudEl.remove(); partyHudEl = null; }
     const home = mapList().findIndex(m => m && m.name === PARTY.homeMapName);   // 回到平常的 1F餐廳（找不到就留在原地重新佈置）
     switchMap(home >= 0 ? home : MAP_INDEX); begin(false);
