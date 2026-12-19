@@ -234,7 +234,7 @@ function partyIsWrong(g, who, what) {
 function partyDeliver(g, who, what) {
   if (g.id === 'avaren' && !(who !== 'player' && partyActorId(who) === 'eldrin')) {   // 阿瓦倫只吃艾德林拿來的
     partySay(g.a, partyLine(g.id, 'partyRefuse'));
-    if (who === 'player') {   // 被拒絕過一次之後，艾德林才會開始幫他裝餐（js 的 partyEldrinThink）
+    if (who === 'player') {   // 溫特端去會被拒絕（艾德林一看到阿瓦倫點好餐就會自己去準備，partyEldrinThink）
       sfx('error'); systemNotice(PARTY.lines.refuseNotice, true);
       party.avarenRefused = true; partyRenderTickets();
     }
@@ -559,11 +559,11 @@ function partySlotPlan(h, canServe) {
   }
   return null;
 }
-function partyEldrinThink(h) {   // 艾德林挑工作的順序：檯子上做好的餐（有人在等、一趟就好）→ 阿瓦倫拒絕過溫特之後幫他裝餐 → 收髒盤
+function partyEldrinThink(h) {   // 艾德林挑工作的順序：阿瓦倫點好餐就馬上去幫他準備（2026-12-19 起不用等阿瓦倫拒絕溫特）→ 檯子上做好的餐（有人在等、一趟就好）→ 收髒盤
+  const a = h.a, ava = party.guests.find(g => g.id === 'avaren' && g.state === 'food' && g.order);
+  if (ava && partyEldrinHasBox(ava.order)) { h.plan = partyEldrinPlan(h, ava); return; }
   h.plan = partySlotPlan(h, () => true);
   if (h.plan) return;
-  const a = h.a, ava = party.avarenRefused && party.guests.find(g => g.id === 'avaren' && g.state === 'food' && g.order);
-  if (ava && partyEldrinHasBox(ava.order)) { h.plan = partyEldrinPlan(h, ava); return; }
   const g = party.guests.find(o => partyHasDirty(o) && !party.helpers.some(q => q !== h && q.target === o));
   if (g) {
     h.plan = [
@@ -750,7 +750,7 @@ function partyRenderTickets() {
     if (o.type === 'tray') body = '<div class="ph-ings">' + o.items.map(partyTicketChip).join('') + '</div>';
     else if (o.type === 'soup') body = '<div class="ph-kind">一碗湯（要拿碗）</div><div class="ph-ings">' + partyTicketChip(PARTY.soupPan) + '</div>';
     else body = '<div class="ph-kind">' + partyFood(o.type).name + '（不用裝盤）</div><div class="ph-ings">' + partyTicketChip(o.type) + '</div>';
-    return '<div class="ph-ticket" data-g="' + g.id + '"><div class="ph-bar"><i></i></div>' + who + body + (g.id === 'avaren' && party.avarenRefused ? '<div class="ph-note">艾德林會處理</div>' : '') + '</div>';
+    return '<div class="ph-ticket" data-g="' + g.id + '"><div class="ph-bar"><i></i></div>' + who + body + (g.id === 'avaren' && g.state === 'food' ? '<div class="ph-note">艾德林會處理</div>' : '') + '</div>';
   }).join('');
 }
 function partyUpdateBars() {
@@ -934,7 +934,7 @@ function partyFinish(early) {   // early＝按「提早結束」中途散場（�
   const favorRow = '<li class="party-favor" tabindex="0"><span>好感度</span><b>' + fans.filter(g => g.favorGot > 0).length + ' 人各 +' + PARTY.favorPerGuest + '</b><div class="party-favor-tip">' + favorTip + '</div></li>';
   const moodRows = moods.map(m => '<li>' + partyFaceTag(m.id) + '<span class="pm-name">' + partyName(m.id) + '</span><span class="pm-bar" title="滿意程度 ' + m.mood + '%"><i style="width:' + m.mood + '%"></i></span><button type="button" class="pm-btn" data-id="' + m.id + '">看評語</button></li>').join('');
   partyPanel('<section class="workshop-card practice-card party-card" role="dialog" aria-modal="true" aria-label="慶功宴結算"><header class="workshop-head"><div class="workshop-title"><small>1F 餐廳・慶功宴</small><h2>慶功宴結算</h2><p>' + partyLine('eldrin', 'partyEnd') + (fund.line ? '<br>' + fund.line : '') + '</p></div></header><div class="workshop-body practice-body"><ul class="party-result">' +
-    row('送出餐點', S.served) + row('浪費食物', S.waste) + row('烤焦', S.burnt) + row('讓人等太久', S.late) + row('被克莉思偷吃', S.stolen) + row('用時', Math.round(party.time) + ' 秒') + favorRow + row('送錯餐的次數', S.wrong) + fund.row +
+    row('送出餐點', S.served) + row('浪費食物', S.waste) + row('烤焦', S.burnt) + row('讓人等太久', S.late) + row('被克莉思偷吃', S.stolen) + row('用時', Math.round(party.time) + ' 秒') + favorRow + row('送錯餐的次數', S.wrong) + row('整體滿意度', fund.avg + '%') + fund.row +   // 整體滿意度＝全場每個人滿意程度的平均（士氣補助看的也是這個）
     '</ul><h3>大家的滿意程度</h3><ul class="party-moods">' + moodRows + '</ul><div class="pr-actions"><button type="button" class="ws-btn pp-go">結束</button></div></div></section>', el => {
     el.querySelector('.pp-go').addEventListener('click', () => { sfx('button'); partyClosePanel(); partyLeave(); });
     el.addEventListener('click', e => {
@@ -959,6 +959,7 @@ function partyPayFund(moods, early) {
   }
   const tip = '全場平均滿意程度 ' + avg + '%';
   return {
+    avg,   // 全場平均滿意程度（結算畫面的「整體滿意度」也用這個）
     row: '<li title="' + tip + '"><span>士氣補助</span><b>' + (money > 0 ? '$' + money.toLocaleString() : early ? '沒有（提早結束）' : '沒有') + '</b></li>',
     line: money > 0 ? (tier.line || '').replace(/\{money\}/g, money.toLocaleString()) : (window.TEST_MODE ? '' : partyLine('eldrin', early ? 'partyEarlyNoFund' : 'partyNoFund')),
   };
