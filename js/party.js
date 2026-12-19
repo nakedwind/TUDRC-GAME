@@ -808,7 +808,7 @@ function partyAsk() {
 }
 function partyGoToRestaurant() {
   const idx = mapList().findIndex(m => m && m.name === PARTY.mapName);
-  if (idx < 0) { systemNotice('找不到餐廳地圖', true); return; }
+  if (idx < 0) { systemNotice('找不到慶功宴地圖', true); return; }
   if (mapTransitioning) return;
   party.stage = 'setup'; party.stats = null;
   practiceTravel(() => {
@@ -948,11 +948,12 @@ function partyPayFund(moods, early) {
     line: money > 0 ? (tier.line || '').replace(/\{money\}/g, money.toLocaleString()) : (window.TEST_MODE ? '' : partyLine('eldrin', early ? 'partyEarlyNoFund' : 'partyNoFund')),
   };
 }
-function partyLeave() {   // 全部還原，重新佈置成平常的餐廳
+function partyLeave() {   // 全部還原，回到平常的餐廳
   practiceTravel(() => {
     party.stage = null; party.guests = []; party.helpers = []; party.pots = []; party.slots = []; party.dishesAtTable = []; party.foods = []; party.bowl = null;
     if (partyHudEl) { partyHudEl.remove(); partyHudEl = null; }
-    const idx = MAP_INDEX; switchMap(idx); begin(false);
+    const home = mapList().findIndex(m => m && m.name === PARTY.homeMapName);   // 回到平常的 1F餐廳（找不到就留在原地重新佈置）
+    switchMap(home >= 0 ? home : MAP_INDEX); begin(false);
     const [wx, wy] = center(...PARTY.start.winter); G.player.x = wx; G.player.y = wy;
     systemNotice('慶功宴結束，大家都回去了');
   });

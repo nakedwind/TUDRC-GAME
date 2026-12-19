@@ -298,7 +298,9 @@
       }
       if (window.TEST_MODE) grantEverything();
       if (resumeScene && typeof MAPS_DEFAULT !== 'undefined' && !PREVIEW) {
-        const index = MAPS_DEFAULT.findIndex(m => m.id === resumeScene.mapId);
+        let index = MAPS_DEFAULT.findIndex(m => m.id === resumeScene.mapId);
+        // 在慶功宴進行中存的檔：讀回來時宴會已經不在了，改回平常的 1F餐廳（data/party.js 的 homeMapName）
+        if (index >= 0 && MAPS_DEFAULT[index].name === PARTY.mapName) { index = MAPS_DEFAULT.findIndex(m => m.name === PARTY.homeMapName); resumeScene = { mapId: (MAPS_DEFAULT[index] || {}).id }; }
         if (index >= 0) switchMap(index);
       }
       if (resumeScene?.battle && typeof queueSlotScene === 'function') queueSlotScene(resumeScene.battle);   // 存檔欄位記了當下的現場：進場時整份放回去
