@@ -9,16 +9,16 @@
 #partyHud .ph-end { pointer-events: auto; padding: 2px 9px; border: 1px solid rgba(255,255,255,.2); border-radius: 7px; background: rgba(37,43,51,.7); color: #c9d3dc; font: inherit; font-size: 12px; cursor: pointer; }
 #partyHud .ph-end:hover { border-color: rgba(255,212,121,.6); color: #fff8e7; }
 #partyHud .ph-tickets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; zoom: 1.2; }   /* 大家的點餐卡片整體放大 1.2 倍（2026-12-19） */
-.ph-ticket { min-width: 118px; padding-bottom: 5px; overflow: hidden; border: 1px solid rgba(255,212,121,.38); border-radius: 10px; background: linear-gradient(160deg, rgba(29,34,41,.96), rgba(12,17,23,.98)); color: #e8eef3; text-align: center; }
+.ph-ticket { min-width: 118px; padding-bottom: 3px; overflow: hidden; border: 1px solid rgba(255,212,121,.38); border-radius: 10px; background: linear-gradient(160deg, rgba(29,34,41,.96), rgba(12,17,23,.98)); color: #e8eef3; text-align: center; }
 .ph-bar { height: 5px; background: rgba(255,255,255,.1); }
 .ph-bar i { display: block; width: 100%; height: 100%; }
-.ph-who { display: flex; align-items: center; justify-content: center; gap: 4px; padding-top: 3px; color: #ffe3a1; font-size: 13px; font-weight: 700; }
-.ph-face { display: inline-block; flex: none; width: 22px; height: 22px; border: 1px solid rgba(255,212,121,.38); border-radius: 50%; background-color: #202730; background-position: 50% 0; background-repeat: no-repeat; background-size: 150%; image-rendering: pixelated; }
+.ph-who { display: flex; align-items: center; justify-content: center; gap: 4px; padding-top: 2px; color: #ffe3a1; font-size: 13px; font-weight: 700; }
+.ph-face { display: inline-block; flex: none; width: 26px; height: 26px; border: 1px solid rgba(255,212,121,.38); border-radius: 50%; background-color: #202730; background-position: 50% 0; background-repeat: no-repeat; background-size: 150%; image-rendering: pixelated; }
 .ph-face[data-char="ball"] { background-position: 8% 61%; background-size: 220%; }   /* 球球是狗：頭在圖的左邊 27%、高度 56% 的地方，放大後對準它（跟隊員名單同一個裁法） */
 .ph-kind { margin-top: 2px; color: #c9d3dc; font-size: 11px; line-height: 1.2; }
 .ph-note { color: #d8ae5d; font-size: 11px; }
 .ph-ings .ib.pan { width: 24px; height: 22px; padding: 0; background-repeat: no-repeat; border: 1px solid rgba(143,211,255,.3); image-rendering: pixelated; }
-.ph-ings { display: flex; justify-content: center; gap: 2px; margin-top: 3px; }
+.ph-ings { display: flex; justify-content: center; gap: 2px; margin-top: 2px; }   /* 四格餐盤不寫「四格餐盤」那行字，卡片比較扁（2026-12-19） */
 .ph-ings .stack { display: flex; flex-direction: column; align-items: center; }
 .ph-ings .ib { display: block; padding: 1px; border-radius: 5px; background: rgba(143,211,255,.16); line-height: 0; }
 .ph-ings .ib img { width: 26px; height: 26px; object-fit: contain; image-rendering: pixelated; }

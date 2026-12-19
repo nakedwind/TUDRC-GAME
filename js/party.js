@@ -747,7 +747,7 @@ function partyRenderTickets() {
   partyHudEl.querySelector('.ph-tickets').innerHTML = open.map(g => {
     const o = g.order, who = '<div class="ph-who">' + partyFaceTag(g.id) + partyName(g.id) + '</div>';
     let body;
-    if (o.type === 'tray') body = '<div class="ph-kind">四格餐盤</div><div class="ph-ings">' + o.items.map(partyTicketChip).join('') + '</div>';
+    if (o.type === 'tray') body = '<div class="ph-ings">' + o.items.map(partyTicketChip).join('') + '</div>';
     else if (o.type === 'soup') body = '<div class="ph-kind">一碗湯（要拿碗）</div><div class="ph-ings">' + partyTicketChip(PARTY.soupPan) + '</div>';
     else body = '<div class="ph-kind">' + partyFood(o.type).name + '（不用裝盤）</div><div class="ph-ings">' + partyTicketChip(o.type) + '</div>';
     return '<div class="ph-ticket" data-g="' + g.id + '"><div class="ph-bar"><i></i></div>' + who + body + (g.id === 'avaren' && party.avarenRefused ? '<div class="ph-note">艾德林會處理</div>' : '') + '</div>';
