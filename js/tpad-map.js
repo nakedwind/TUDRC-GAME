@@ -517,12 +517,13 @@ function tmapRadarLayer(vx, vy, vw, vh, u) {
 // ・營地（地圖上的營地建築，js/game.js 的 isBase）：一直顯示；在右下小地圖範圍外時，邊緣畫一個黃色箭頭指回營地
 // ・其他：走過（導航記錄器記過那一格）才顯示；怎麼認出是哪一種店，跟 js/shop.js、js/claw-machine.js 走過去能用的判斷是同一份
 // 相鄰的同一種（例如並排的幾台販賣機、好幾格的櫃台）合成一個。
+// tpadOnly：只畫在 T-Pad 地圖、右下小地圖不畫（夾娃娃機：有些地圖一張就有 6～7 台，小地圖會太擠；2026-12-19 nakedwind 定）
 const TMAP_SPOTS = [
   { id: 'camp', ch: '營', name: '營地', color: '#f2c94c' },
   { id: 'shop', ch: '店', name: '商店', color: '#2ec4a6', match: id => SHOP_COUNTER.match(id) || BACKROOM_SHOP.match(id) },
   { id: 'drink', ch: '飲', name: '飲料店', color: '#ff7eb6', match: id => DRINK_SHOP.match(id) },
   { id: 'vending', ch: '販', name: '販賣機', color: '#ffa45c', match: (id, t) => VENDING.match(id, t) },
-  { id: 'claw', ch: '夾', name: '夾娃娃機', color: '#c58bff', match: (id, t) => CLAW_MACHINE.tiles.includes(id) || /夾娃娃機/.test(t.name || '') },
+  { id: 'claw', ch: '夾', name: '夾娃娃機', color: '#c58bff', tpadOnly: true, match: (id, t) => CLAW_MACHINE.tiles.includes(id) || /夾娃娃機/.test(t.name || '') },
 ];
 const TMAP_SPOT_JOIN = 2.5;   // 同一種、中心距離幾格內合成一個
 // 店類（地圖上的素材，不會變）：每張地圖算一次記起來 → [{ kind, c, r: 中心（格）, cells: 蓋住的格子 }]
@@ -861,6 +862,7 @@ function tmapMiniUpdate() {
     ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 4, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 4, y); ctx.closePath(); ctx.fill();
   }
   for (const x of tmapSpots(st)) {   // 地標：範圍內畫圓圈＋字；營地在範圍外時，邊緣畫黃色箭頭指回營地
+    if (x.kind.tpadOnly) continue;
     const px = ox + x.c * S, py = oy + x.r * S, R = 6;
     if (px >= R && py >= R && px <= W - R && py <= H - R) { tmapSpotCanvas(ctx, x, px, py); continue; }
     if (x.kind.id !== 'camp') continue;
