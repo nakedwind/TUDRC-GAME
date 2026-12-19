@@ -126,11 +126,12 @@ function favorSkillNeed(type, id) {
 // 好感度夠了沒（沒設門檻的格子一律算夠）
 function favorSkillReady(type, id) {
   const need = favorSkillNeed(type, id); if (need == null) return true;
+  if (SQ_SKILL_TREE_HIDDEN.includes(type)) return false;   // 技能樹還沒開放的隊員（js/squad-page.js，例如負傷中的提諾）：好感度再高也不解鎖
   return (typeof favorPoints !== 'undefined' ? favorPoints[type] || 0 : 0) >= need;
 }
 // 好感度從 before 點變成 after 點時，這位隊員剛好解鎖了哪幾格（右上角提示卡用，js/task-card.js）
 function favorSkillsUnlockedBetween(type, before, after) {
-  if (!skillTreeOpen(type)) return [];
+  if (!skillTreeOpen(type) || SQ_SKILL_TREE_HIDDEN.includes(type)) return [];   // 技能樹還沒開放的隊員（例如提諾）：不跳「技能已解鎖」卡
   return skillLayoutFor(type).filter(n => { const need = favorSkillNeed(type, n.id); return need != null && need > 0 && before < need && after >= need; }).map(n => n.id);
 }
 const skillLearnedCount = type => skillLayoutFor(type).filter(n => hasSkill(type, n.id)).length;
