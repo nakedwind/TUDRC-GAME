@@ -500,8 +500,10 @@ function squadStatTipHtml(type, statId) {
 }
 // 小視窗放在 el 的正上方
 function placeSquadTip(body, tip, el) {
-  const canvas = body.querySelector('.sq-canvas'), s = sqScale(canvas), cr = canvas.getBoundingClientRect(), r = el.getBoundingClientRect();
-  const x = Math.min(SQ_W - tip.offsetWidth - 6, Math.max(6, (r.left + r.width / 2 - cr.left) / s - tip.offsetWidth / 2));
+  const canvas = body.querySelector('.sq-canvas'), s = sqScale(canvas), cr = canvas.getBoundingClientRect(), r = el.getBoundingClientRect(), br = body.getBoundingClientRect();
+  // 左右限制在看得到的範圍裡（只看一位隊員時整頁往左移了 42px，畫布左邊有一截在外框外面）
+  const minX = Math.max(0, (br.left - cr.left) / s) + 6, maxX = Math.min(SQ_W, (br.right - cr.left) / s) - tip.offsetWidth - 6;
+  const x = Math.min(maxX, Math.max(minX, (r.left + r.width / 2 - cr.left) / s - tip.offsetWidth / 2));
   tip.style.left = x + 'px'; tip.style.top = Math.max(4, (r.top - cr.top) / s - tip.offsetHeight - 8) + 'px';
 }
 // 滑鼠停在技能格上：小視窗馬上顯示名稱和「技能描述」（第一格＝原本的特性）
