@@ -4254,6 +4254,13 @@ em.r-N { color: #b9c6d3 !important; } em.r-R { color: #6fc3ff !important; backgr
 .meal-buff-panel .mbp-thumb { flex: none; display: block; border-radius: 4px; background-repeat: no-repeat; image-rendering: pixelated; }
 .meal-buff-panel footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; white-space: nowrap; margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,.08); color: #8e9aa7; font-size: 11px; }
 
+/* 2F 電腦桌面的圖示：用自己畫的透明 PNG（高解析度版給高畫質螢幕） */
+.pcd-app-img { display: inline-block; width: 20px; height: 20px; object-fit: contain; vertical-align: middle; }
+.pcd-ico { display: block; width: 40px; height: 40px; font-size: 0; }
+.pcd-ico .pcd-app-img { display: block; width: 40px; height: 40px; }
+.pcd-start-list .pcd-app-img { width: 24px; height: 24px; }
+.pcd-ticon .pcd-app-img, .pcd-task .pcd-app-img { width: 18px; height: 18px; }
+
 /* ===== 備份／找回進度（js/save-restore.js）：跟背包同一種深色半透明面板 ===== */
 #saveRestore { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; background: rgba(4,7,11,.6); }
 #saveRestore.hidden { display: none; }
