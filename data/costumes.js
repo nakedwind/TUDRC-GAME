@@ -43,9 +43,9 @@ const COSTUME_SKINS = [
   { id: 'eldrin-maid', char: 'eldrin', name: '女僕裝', folder: 'eldrin_M', rarity: 'SSR', sortie: true },
   { id: 'eldrin-sailor', char: 'eldrin', name: '水手服', folder: 'eldrin_N', rarity: 'SSR', sortie: true },
   { id: 'taana-sailor', char: 'taana', name: '水手服', folder: 'taana_S', rarity: 'SSR', sortie: true },
-  { id: 'red-sailor', char: 'red', name: '水手服', folder: 'red_N', rarity: 'SSR', wear: 'base' },
-  { id: 'avaren-sailor', char: 'avaren', name: '水手服', folder: 'avaren_N', rarity: 'SSR', wear: 'base' },
-  { id: 'colyn-sailor', char: 'colyn', name: '水手服', folder: 'colyn_N', rarity: 'SSR', wear: 'base' },
+  { id: 'red-sailor', char: 'red', name: '水手服', folder: 'red_N', rarity: 'SR', wear: 'base' },
+  { id: 'avaren-sailor', char: 'avaren', name: '水手服', folder: 'avaren_N', rarity: 'SR', wear: 'base' },
+  { id: 'colyn-sailor', char: 'colyn', name: '水手服', folder: 'colyn_N', rarity: 'SR', wear: 'base' },
 ];
 // 配件
 const COSTUME_ACCESSORIES = [
