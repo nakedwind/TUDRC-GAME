@@ -41,6 +41,7 @@ const COSTUME_SKINS = [
   { id: 'eldrin-student-long', char: 'eldrin', name: '學生制服（長袖）', folder: 'eldrin_L', rarity: 'SR', wear: 'base' },
   { id: 'eldrin-student-short', char: 'eldrin', name: '學生制服（短袖）', folder: 'eldrin_S', rarity: 'SR', wear: 'base' },
   { id: 'eldrin-maid', char: 'eldrin', name: '女僕裝', folder: 'eldrin_M', rarity: 'SSR', sortie: true },
+  { id: 'eldrin-sailor', char: 'eldrin', name: '水手服', folder: 'eldrin_N', rarity: 'SSR', sortie: true },
 ];
 // 配件
 const COSTUME_ACCESSORIES = [
