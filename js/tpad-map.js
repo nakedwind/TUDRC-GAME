@@ -771,6 +771,7 @@ function tmapMiniUpdate() {
     (MINIMAP_UIEDIT || (typeof equipLv === 'function' && !!equipLv('navrecorder')));   // UI 編輯器預覽：沒帶記錄器也顯示，才能調位置
   tmapMiniOn = !!on;
   if (!on) { if (tmapMiniEl) { tmapMiniEl.style.display = 'none'; tmapMiniShowBtn.style.display = 'none'; } if (ammo) ammo.style.right = ''; return; }
+  tmapTrailTick();   // 足跡、面向：小地圖收起來也照記，打開時就有
   if (!tmapMiniEl) tmapMiniBuild();
   const hidden = tmapMiniHidden && !MINIMAP_UIEDIT;
   tmapMiniEl.style.display = hidden ? 'none' : '';
@@ -796,6 +797,7 @@ function tmapMiniUpdate() {
     ctx.fillStyle = isOpen ? '#4c5869' : '#2a313c';   // 地面跟 T-Pad 戰鬥地圖同色；牆：小地圖 #2a313c、T-Pad 地圖 #1f242d
     ctx.fillRect(Math.round(ox + c * S), Math.round(oy + r * S), S, S);
   }
+  tmapMiniTrail(ctx, ox, oy, S);   // 最近走過的足跡（畫在地板上面、其他記號下面）
   ctx.fillStyle = '#5fd38a';   // 出入口
   for (const p of m.portals || []) if (tmapSeen(st, p.c, p.r) && !st.hidden.has(p.c + ',' + p.r) && !(p.hidden && typeof portalUsable === 'function' && !portalUsable(p))) ctx.fillRect(Math.round(ox + p.c * S) + 1, Math.round(oy + p.r * S) + 1, S - 2, S - 2);
   ctx.fillStyle = '#b77cff';   // 還沒打碎的異質核心
@@ -829,8 +831,43 @@ function tmapMiniUpdate() {
   }
   ctx.globalAlpha = 1;
   tmapMiniCampAlert(ctx, ox, oy, S, W, H);
-  ctx.beginPath(); ctx.arc(W / 2, H / 2, 4, 0, Math.PI * 2);   // 自己
-  ctx.fillStyle = '#4aa3ff'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.stroke();
+  // 自己：藍色箭頭，尖端指向溫特最近移動的方向（站著不動就停在最後走的方向）
+  ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(tmapTrail.heading);
+  ctx.beginPath(); ctx.moveTo(7, 0); ctx.lineTo(-4.5, -5); ctx.lineTo(-2, 0); ctx.lineTo(-4.5, 5); ctx.closePath();
+  ctx.fillStyle = '#4aa3ff'; ctx.fill(); ctx.lineWidth = 1.5; ctx.lineJoin = 'round'; ctx.strokeStyle = '#fff'; ctx.stroke();
+  ctx.restore();
+}
+
+// ================= 小地圖：溫特的面向＋最近走過的足跡 =================
+// 每 0.1 秒（跟著小地圖更新）看一次溫特的位置：離上一個足跡點超過 TMAP_TRAIL.step 格就記一個新點，最多留 TMAP_TRAIL.max 個（舊的丟掉）。
+// 足跡在小地圖上畫成一條淡淡的線，越舊越淡；一下子跳很遠（傳送、換樓層、劇情移位）就斷開，不會畫一條穿牆的直線。
+// 面向＝最近一段移動的方向（不是滑鼠瞄準的方向），用來知道自己正往哪走。
+// 只記在記憶體裡：換地圖、重新整理就清掉（足跡是「剛剛怎麼走的」，不需要存）。
+const TMAP_TRAIL = { step: .6, max: 150, jump: 4, color: '143,211,255' };   // 幾格記一點、最多幾點（150×0.6≈90 格的路）、跳超過幾格算斷開、線的顏色（RGB）
+const tmapTrail = { mapId: null, pts: [], heading: -Math.PI / 2 };   // pts：{ c, r, cut: 這一點跟前一點斷開 }；heading 一開始朝上
+function tmapTrailTick() {
+  const [c, r] = tmapCellOf(G.player), T = tmapTrail;
+  if (T.mapId !== MAP.id) { T.mapId = MAP.id; T.pts = [{ c, r, cut: true }]; return; }
+  const last = T.pts[T.pts.length - 1];
+  if (!last) { T.pts.push({ c, r, cut: true }); return; }
+  const d = Math.hypot(c - last.c, r - last.r);
+  if (d < TMAP_TRAIL.step) return;
+  const cut = d > TMAP_TRAIL.jump;
+  if (!cut) T.heading = Math.atan2(r - last.r, c - last.c);
+  T.pts.push({ c, r, cut });
+  if (T.pts.length > TMAP_TRAIL.max) T.pts.splice(0, T.pts.length - TMAP_TRAIL.max);
+}
+function tmapMiniTrail(ctx, ox, oy, S) {
+  const pts = tmapTrail.pts, n = pts.length; if (n < 2) return;
+  const [pc, pr] = tmapCellOf(G.player);
+  ctx.save(); ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (let i = 1; i <= n; i++) {   // 一段一段畫，透明度從舊（0.08）到新（0.6）；最後一段接到溫特現在的位置
+    const a = pts[i - 1], b = i < n ? pts[i] : { c: pc, r: pr, cut: Math.hypot(pc - a.c, pr - a.r) > TMAP_TRAIL.jump };
+    if (b.cut) continue;
+    ctx.strokeStyle = 'rgba(' + TMAP_TRAIL.color + ',' + (.08 + .52 * i / n).toFixed(3) + ')';
+    ctx.beginPath(); ctx.moveTo(ox + a.c * S, oy + a.r * S); ctx.lineTo(ox + b.c * S, oy + b.r * S); ctx.stroke();
+  }
+  ctx.restore();
 }
 // 營地被打（js/game.js 的 warnCampAttack 最近 TMAP_CAMP_ALERT 秒內響過）：營地位置畫閃爍的紅圈＋隻數；
 // 有菁英時圈比較大、字寫「菁英」。營地在小地圖範圍外：貼在邊緣畫紅色箭頭指過去。怪物都走了就不畫。
