@@ -267,7 +267,15 @@ function newbieRetry() {
     setTimeout(() => systemNotice('難度已換成：' + lv.icon + ' ' + lv.name), 600);
   }
   newbieRetryPick = null;
-  redeployCombat(MAP.id); keepBattleMoney();
+  redeployCombat(MAP.id); newbieRetryMoney();
+}
+// 重新挑戰時錢也回到這一關剛開始的樣子（2026-12-19）：
+// 一般地圖重新部署是「剩多少留多少」（js/combat-progress.js 的 keepBattleMoney），新手區整關重來，花掉的錢要還回來。
+// 開場時的錢記在 G.battle.budget（js/game.js 的 newGame）；作戰經費只給一次，所以把它放進錢包，下一次開場就是同樣的數字
+function newbieRetryMoney() {
+  const start = G && G.battle && G.battle.budget;
+  if (!Number.isFinite(start) || window.TEST_MODE) { keepBattleMoney(); return; }   // 舊存檔沒記到開場的錢：照舊留剩下的
+  G.moneySettled = true; walletSet(Math.max(0, Math.floor(start)));
 }
 
 // ---- 難度被換掉時提醒、留紀錄（2026-12-17 nakedwind：普通存檔進去變成寶寶難度，查不出是哪裡換的）----
