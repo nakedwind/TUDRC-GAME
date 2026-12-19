@@ -42,6 +42,10 @@ const COSTUME_SKINS = [
   { id: 'eldrin-student-short', char: 'eldrin', name: '學生制服（短袖）', folder: 'eldrin_S', rarity: 'SR', wear: 'base' },
   { id: 'eldrin-maid', char: 'eldrin', name: '女僕裝', folder: 'eldrin_M', rarity: 'SSR', sortie: true },
   { id: 'eldrin-sailor', char: 'eldrin', name: '水手服', folder: 'eldrin_N', rarity: 'SSR', sortie: true },
+  { id: 'taana-sailor', char: 'taana', name: '水手服', folder: 'taana_S', rarity: 'SSR', sortie: true },
+  { id: 'red-sailor', char: 'red', name: '水手服', folder: 'red_N', rarity: 'SSR', wear: 'base' },
+  { id: 'avaren-sailor', char: 'avaren', name: '水手服', folder: 'avaren_N', rarity: 'SSR', wear: 'base' },
+  { id: 'colyn-sailor', char: 'colyn', name: '水手服', folder: 'colyn_N', rarity: 'SSR', wear: 'base' },
 ];
 // 配件
 const COSTUME_ACCESSORIES = [
@@ -123,7 +127,10 @@ const GACHA = {
 };
 
 // 保留服裝代號供動作表使用，水手服直接讀取美術原檔。
+const SAILOR_SPRITES = { taana_S: 'taana', red_N: 'red', avaren_N: 'avaren', colyn_N: 'colyn' };
 function costumeSpriteSrc(folder, file = '0000_Front.png') {
+  const sailor = SAILOR_SPRITES[folder];
+  if (sailor) return 'images/costumes/03.body/' + sailor + '_sailor/' + sailor + 'S_' + file;
   if (folder === 'eldrin_N') {
     if (file === '0010_back-walking01.png') file = '0009_back_Walking01.png';
     if (file === '0011_back-walking02.png') file = '0009_back_Walking02.png';

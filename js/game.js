@@ -47,9 +47,10 @@ const CHARACTER_SPRITE_FILES = {
 };
 // 持槍攻擊圖（四個方向各一張靜態圖）；只有這些角色有，避免對其他角色發出 404。
 const GUN_FILES = { gunFront: '0000_Front_withgun.png', gunBack: '0009_back_withgun.png', gunLeft: '0003_Leftside_withgun.png', gunRight: '0006_right-side_withgun.png' };
-// 拿狙擊槍時的持槍圖（只有左右兩張；正面、背面照樣用上面的手槍持槍圖）。艾德林的 eldrin_N 和溫特的 winter_B、winter_M、winter_S 有（winter_M 2026-12-17 補、winter_S 水手服 2026-12-19 補）
-const SNIPER_GUN_FILES = { winter_B: { gunLeft: '0003_Leftside_Sniper.png', gunRight: '0006_right-side_Sniper.png' }, winter_M: { gunLeft: '0003_Leftside_Sniper.png', gunRight: '0006_right-side_Sniper.png' }, winter_S: { gunLeft: '0003_Leftside_Sniper.png', gunRight: '0006_right-side_Sniper.png' }, eldrin_N: { gunLeft: '0003_Leftside_Sniper.png', gunRight: '0006_right-side_Sniper.png' } };
-const GUN_FOLDERS = new Set(['theonie_B', 'amber_B', 'eldrin_B', 'chris_B', 'winter_B', 'winter_M', 'winter_S', 'eldrin_N', 'eldrin_M']);
+// 狙擊槍只有左右兩張，正背面沿用手槍圖。
+const SNIPER_GUN_FILES = Object.fromEntries(['winter_B', 'winter_M', 'winter_S', 'eldrin_N', 'taana_S'].map(folder =>
+  [folder, { gunLeft: '0003_Leftside_Sniper.png', gunRight: '0006_right-side_Sniper.png' }]));
+const GUN_FOLDERS = new Set(['theonie_B', 'amber_B', 'eldrin_B', 'chris_B', 'winter_B', 'winter_M', 'winter_S', 'eldrin_N', 'taana_S', 'eldrin_M']);
 // 近戰揮擊圖（四個方向各兩張：[舉手, 揮下]）；只有列在這裡的角色有，檔名各角色略有不同
 const SWING_FILES = {
   avaren_B: { swingFront: ['0000_Front_attack.png', '0000_Front_attack02.png'], swingBack: ['0009_back_attack01.png', '0009_back_attack02.png'], swingLeft: ['0003_Leftside_attack.png', '0003_Leftside_attack02.png'], swingRight: ['0006_right-side_attack.png', '0006_right-side_attack02.png'] },
@@ -67,15 +68,15 @@ function loadSwingSprites(set, folder, files) {
   }
 }
 // 失去戰鬥能力時的倒地圖（<資料夾>/<資料夾去掉底線>_fail.png）；有些角色用別張就寫在值裡（艾德林：躺在地上的那張，躺擔架的是 eldrinB_fail.png）
-const FAIL_FILES = { winter_B: 'fail.png', theonie_B: 'fail.png', amber_B: 'fail.png', red_B: 'fail.png', luther_B: 'fail.png', avaren_B: 'fail.png', eldrin_B: 'fail02.png', chris_B: 'fail.png', colyn_A: 'fail.png', colyn_B: 'fail.png', taana_B: 'fail.png', winter_M: 'fail.png', winter_S: 'fail.png', eldrin_N: 'fail.png', eldrin_M: 'fail.png' };
+const FAIL_FILES = { winter_B: 'fail.png', theonie_B: 'fail.png', amber_B: 'fail.png', red_B: 'fail.png', luther_B: 'fail.png', avaren_B: 'fail.png', eldrin_B: 'fail02.png', chris_B: 'fail.png', colyn_A: 'fail.png', colyn_B: 'fail.png', taana_B: 'fail.png', winter_M: 'fail.png', winter_S: 'fail.png', eldrin_N: 'fail.png', ...Object.fromEntries(Object.keys(SAILOR_SPRITES).map(folder => [folder, 'fail.png'])), eldrin_M: 'fail.png' };
 // 痛的表情（正面）：被藤蔓纏住／拉走／摔到地上、被絲瓜小姐的藤綁住時用（js/vines.js、js/loofah-lady.js）；沒有這張圖的角色照舊（藤蔓摔地＝閉眼）
-const OUCH_FILES = { amber_B: 'ouch.png', avaren_B: 'ouch.png', chris_B: 'ouch.png', colyn_A: 'ouch.png', colyn_B: 'ouch.png', eldrin_B: 'ouch.png', red_B: 'ouch.png', taana_B: 'ouch.png', theonie_B: 'OUCH.png', winter_B: 'ouch.png', winter_M: '0000_ouch.png', winter_S: 'ouch.png', eldrin_N: 'ouch.png', eldrin_M: '0000_ouch.png' };   // 寫 4 位數字開頭的＝完整檔名（前面不再加 0012_）
+const OUCH_FILES = { amber_B: 'ouch.png', avaren_B: 'ouch.png', chris_B: 'ouch.png', colyn_A: 'ouch.png', colyn_B: 'ouch.png', eldrin_B: 'ouch.png', red_B: 'ouch.png', taana_B: 'ouch.png', theonie_B: 'OUCH.png', winter_B: 'ouch.png', winter_M: '0000_ouch.png', winter_S: 'ouch.png', eldrin_N: 'ouch.png', taana_S: 'ouch.png', eldrin_M: '0000_ouch.png' };   // 寫 4 位數字開頭的＝完整檔名（前面不再加 0012_）
 const OUCH_GROUND_ONLY = new Set(['avaren_B']);
 // 溺水掙扎的 >< 表情（正面走路圖換成 >< 的頭：<前綴>_0001_Front-Walking01_drown.png、0002_Front-Walking02_drown.png）
 // 圖是手畫的（放在各角色資料夾裡）；新的角色畫好這兩張圖後，把資料夾名稱加進這個清單（沒列的角色掙扎時照用原本的圖）
-const DROWN_FACE_FOLDERS = new Set(['amber_B', 'ash_B', 'avaren_B', 'cael_C', 'chris_B', 'colyn_A', 'colyn_B', 'eden_B', 'eldrin_B', 'eldrin_M', 'kakuma_C', 'luther_B', 'mob_B', 'noah_B', 'red_B', 'rowan_C', 'saku_B', 'salem_B', 'taana_B', 'theonie_B', 'tino_B', 'tino_C', 'winter_B', 'winter_M', 'winter_S', 'eldrin_N']);   // 只有摔在地上暈的時候才用 ouch（被纏住、拉走、倒吊、掉下來、絲瓜藤綁住照舊）
-// 側面坐下圖（tools/make-sit-sprites.py 用柯林的腿做的）：腿是出勤制服的褲子，所以只有 B 款有（柯林出勤穿 A，另外做了 A 款的）；溫特和艾德林的水手服 有手畫的坐下圖；球球有自己的坐下圖（js/ball-poses.js）
-const hasSitPose = folder => folder === 'colyn_A' || folder === 'winter_S' || folder === 'eldrin_N' || (/_B$/.test(folder) && !/^ball_/.test(folder));
+const DROWN_FACE_FOLDERS = new Set(['amber_B', 'ash_B', 'avaren_B', 'cael_C', 'chris_B', 'colyn_A', 'colyn_B', 'eden_B', 'eldrin_B', 'eldrin_M', 'kakuma_C', 'luther_B', 'mob_B', 'noah_B', 'red_B', 'rowan_C', 'saku_B', 'salem_B', 'taana_B', 'theonie_B', 'tino_B', 'tino_C', 'winter_B', 'winter_M', 'winter_S', 'eldrin_N', 'taana_S']);   // 只有摔在地上暈的時候才用 ouch（被纏住、拉走、倒吊、掉下來、絲瓜藤綁住照舊）
+// 側面坐下圖（tools/make-sit-sprites.py 用柯林的腿做的）：腿是出勤制服的褲子，所以只有 B 款有（柯林出勤穿 A，另外做了 A 款的）；水手服 有手畫的坐下圖；球球有自己的坐下圖（js/ball-poses.js）
+const hasSitPose = folder => folder === 'colyn_A' || folder === 'winter_S' || folder === 'eldrin_N' || folder in SAILOR_SPRITES || (/_B$/.test(folder) && !/^ball_/.test(folder));
 const SIT_POSE_DROP = 4;   // 坐下圖的上半身比站著低幾像素：衣櫃配件跟著往下
 function sitPoseFrame(set, who) {   // 坐在椅子上、朝左或朝右才有；沒有這張圖就回傳 null（照舊用站著的圖）
   if (!who || !who.sitting || who.sitting.bed || !set || !set.sit) return null;
