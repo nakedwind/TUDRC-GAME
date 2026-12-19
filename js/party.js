@@ -441,7 +441,7 @@ function partyGuestStep(g, dt) {
   if (g.state === 'outside') { a.moving = false; return; }
   if (g.state === 'walk') {
     if (moveSentryWithPath(a, g.approach.x, g.approach.y, partySpeed(a) * 1.25, dt) || (a.navFailed && (g.fail = (g.fail || 0) + dt) > 2)) {
-      partySeatGuest(g); g.state = 'think'; g.t = partyRand(PARTY.thinkTime);
+      partySeatGuest(g); g.state = 'think'; g.t = partyRand(PARTY.thinkTime) + party.guests.indexOf(g) * PARTY.firstOrderGap;   // 開場第一次點餐：一個接一個錯開（溫特閒著時 idleGap 會讓人提早點）
     }
     return;
   }
