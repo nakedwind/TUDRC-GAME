@@ -61,6 +61,10 @@
   .bv-sample { display:grid; grid-template-columns:1fr auto auto; gap:8px; align-items:center; padding:5px 0; border-top:1px solid #29384a }
   .bv-sample button { padding:6px 10px } .bv-sample small { display:block; font-size:11px }
   .bv-group { font-size:12.5px; color:#9bd2ff; margin:10px 0 2px }
+  /* 🎵 基地音樂名稱：每一首一列（試聽、名稱欄、檔名） */
+  .mn-row { display:grid; grid-template-columns:84px minmax(160px,1fr) minmax(160px,1.2fr) auto; gap:10px; align-items:center; padding:6px 8px; border-radius:8px }
+  .mn-row + .mn-row { border-top:1px solid #29384a } .mn-row.changed { background:#22323f }
+  .mn-row small { font-size:11.5px; word-break:break-all } .mn-row .reset { padding:6px 9px } .mn-row .play { white-space:nowrap; padding:7px 8px }
   @media (max-width:760px) { .bv { grid-template-columns:1fr } .bv-field { grid-template-columns:1fr 70px } .bv-field input[type=range] { grid-column:1 / -1; grid-row:2 } }
 </style>
 </head>
@@ -100,6 +104,11 @@
         <div id="bossVoiceSamples"></div>
       </div>
     </div>
+  </section>
+  <!-- 🎵 基地音樂名稱：基地電腦「音樂播放器」裡每首歌顯示的名字，存在 data/sound-settings.js 的 musicNames（js/sound-editor.js 的 renderMusicNames；遊戲 js/pc-desktop.js 的 pcdTrackName） -->
+  <section class="panel"><h2>🎵 基地音樂名稱</h2>
+    <small>基地電腦「音樂播放器」裡每首歌顯示的名字。空白＝顯示檔名（不含副檔名）。歌放在 <code>music/基地音樂/</code>，改名字不用動檔案。</small>
+    <div id="musicNameList" style="margin-top:10px"></div>
   </section>
   <section class="panel"><h2>＋ 加入更多音效</h2>
     <div class="new-sound">

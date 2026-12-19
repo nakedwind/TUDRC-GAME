@@ -2,7 +2,7 @@
    ・在電腦前按 Space 打開（js/bestiary.js 的 useBestiaryNearPlayer）；Esc＝關掉最上面的視窗，沒有視窗時＝關機回遊戲
    ・開著電腦時遊戲不暫停（住院回血、隊員走動照常，js/game.js 的 pcOpen），只有溫特不能動
    ・桌面圖示點兩下打開（手機點一下）：
-       🎵 音樂播放器：換基地的背景音樂（music/基地音樂/ 裡的檔案；js/music.js 的 MUSIC.setBaseTrack，記在瀏覽器）
+       🎵 音樂播放器：換基地的背景音樂（music/基地音樂/ 裡的檔案；js/music.js 的 MUSIC.setBaseTrack，記在瀏覽器）；歌名在音效編輯器「🎵 基地音樂名稱」取
        💣 踩地雷：左鍵翻開、右鍵插旗、點已翻開的數字＝旗子插夠了就把旁邊的一起翻開；笑臉＝重新開始
        🃏 新接龍：FreeCell，牌局在 js/pc-freecell.js
        🕷️ 連環新接龍：Spider（單色／雙色／四色），牌局在 js/pc-spider.js
@@ -53,7 +53,7 @@ const PCD_TRACK_FALLBACK = [
 ];
 const PCD_LEVELS = { easy: { name: '初級', w: 9, h: 9, n: 10 }, mid: { name: '中級', w: 16, h: 16, n: 40 } };
 const pcdEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const pcdTrackName = f => f.replace(/\.[^.]+$/, '');   // 顯示時不要副檔名
+const pcdTrackName = f => (typeof SOUND_SETTINGS !== 'undefined' && SOUND_SETTINGS.musicNames && SOUND_SETTINGS.musicNames[f]) || f.replace(/\.[^.]+$/, '');   // 音效編輯器「🎵 基地音樂名稱」取的名字（data/sound-settings.js 的 musicNames）；沒取的顯示檔名、不要副檔名
 
 function buildPcDesktop() {
   const el = pcd.el = document.createElement('div');

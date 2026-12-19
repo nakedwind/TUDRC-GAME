@@ -57,6 +57,34 @@ let voiceSel='default';   // 現在在調哪一隻：default＝共用的一組
 const FILE_BOSS_VOICE=typeof SOUND_SETTINGS!=='undefined'?(SOUND_SETTINGS.bossVoice||{}):{};
 let clips=cleanClips(loadJson(SFX.CLIP_KEY,FILE_CLIPS));
 let bossVoice=cleanBossVoice(loadJson(SFX.BOSS_VOICE_KEY,FILE_BOSS_VOICE));
+// ---- 🎵 基地音樂名稱：{ 檔名: 顯示名稱 }，存在 data/sound-settings.js 的 musicNames；遊戲的 js/pc-desktop.js（基地電腦的音樂播放器）照這個顯示 ----
+const MUSIC_NAME_KEY='tudrc_sound_musicnames_v1',BASE_MUSIC_DIR='music/基地音樂/';
+const FILE_MUSIC_NAMES=typeof SOUND_SETTINGS!=='undefined'?(SOUND_SETTINGS.musicNames||{}):{};
+function cleanMusicNames(map){const out={};for(const[k,v]of Object.entries(map||{})){const t=typeof v==='string'?v.trim():'';if(k&&t)out[k]=t;}return out;}
+let musicNames=cleanMusicNames(loadJson(MUSIC_NAME_KEY,FILE_MUSIC_NAMES)),musicTracks=[],musicAudio=null,musicPlaying='';
+function saveMusicNames(){musicNames=cleanMusicNames(musicNames);try{localStorage.setItem(MUSIC_NAME_KEY,JSON.stringify(musicNames));status('音樂名稱已自動儲存到這台瀏覽器。');}catch(_){status('儲存失敗：瀏覽器暫存空間不足。',true);}}
+async function loadMusicTracks(){   // 讀 music/基地音樂/ 的資料夾列表（跟遊戲 js/pc-desktop.js 的 loadPcTracks 一樣）；讀不到就只列已經取過名字的
+  const list=new Set(Object.keys(musicNames));
+  try{const res=await fetch(BASE_MUSIC_DIR.split('/').map(encodeURIComponent).join('/'));if(res.ok&&(res.headers.get('content-type')||'').includes('html')){const doc=new DOMParser().parseFromString(await res.text(),'text/html');
+    for(const a of doc.querySelectorAll('a[href]')){let n;try{n=decodeURIComponent(a.getAttribute('href'));}catch(_){continue;}if(n&&!/[/?#]/.test(n)&&/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(n))list.add(n);}}}catch(_){}
+  musicTracks=[...list].sort((a,b)=>a.localeCompare(b));renderMusicNames();
+}
+function stopMusicPreview(){if(musicAudio){musicAudio.pause();musicAudio=null;}musicPlaying='';}
+function renderMusicNames(){
+  const box=document.getElementById('musicNameList');if(!box)return;box.replaceChildren();
+  if(!musicTracks.length){box.innerHTML='<small>讀不到 music/基地音樂/ 的檔案（要用本機伺服器開這個編輯器）。</small>';return;}
+  for(const f of musicTracks){
+    const row=document.createElement('div');row.className='mn-row'+(musicNames[f]?' changed':'');
+    const play=document.createElement('button');play.type='button';play.className='play';play.dataset.uiSound='none';play.textContent=musicPlaying===f?'■ 停':'▶ 試聽';
+    play.onclick=()=>{const was=musicPlaying===f;stopMusicPreview();if(!was){musicAudio=new Audio(BASE_MUSIC_DIR+f);musicAudio.play().catch(()=>status('播放失敗：找不到這個音檔。',true));musicPlaying=f;musicAudio.onended=()=>{stopMusicPreview();renderMusicNames();};}renderMusicNames();};
+    const input=document.createElement('input');input.type='text';input.value=musicNames[f]||'';input.placeholder=f.replace(/\.[^.]+$/,'');input.setAttribute('aria-label',f+' 的顯示名稱');
+    input.oninput=()=>{if(input.value.trim())musicNames[f]=input.value;else delete musicNames[f];row.classList.toggle('changed',!!input.value.trim());reset.disabled=!input.value.trim();saveMusicNames();};
+    const name=document.createElement('small');name.textContent=f;
+    const reset=document.createElement('button');reset.type='button';reset.className='reset';reset.textContent='↺';reset.title='清空（顯示檔名）';reset.disabled=!musicNames[f];
+    reset.onclick=()=>{delete musicNames[f];saveMusicNames();renderMusicNames();};
+    row.append(play,input,name,reset);box.appendChild(row);
+  }
+}
 function status(text,error=false){const el=document.getElementById('status');el.textContent=text;el.style.color=error?'#ffb4b4':'#84ddbd';}
 function saveGains(){gains=cleanGains(gains);SFX.setGains(gains);try{localStorage.setItem(SFX.GAIN_KEY,JSON.stringify(gains));status('音量已自動儲存到這台瀏覽器。');}catch(_){status('儲存失敗：瀏覽器暫存空間不足。',true);}}
 function saveClips(){clips=cleanClips(clips);SFX.setClips(clips);try{localStorage.setItem(SFX.CLIP_KEY,JSON.stringify(clips));status('剪輯設定已自動儲存到這台瀏覽器。');}catch(_){status('儲存失敗：瀏覽器暫存空間不足。',true);}}
@@ -195,7 +223,7 @@ const range=document.createElement('input');range.type='range';range.min=0;range
 function setSoundFile(sound,file){if(!file||file==='程式合成')return;if(sound.custom)fileConfig.extras[sound.name]=file;else if(file===defaultFiles[sound.name])delete fileConfig.overrides[sound.name];else fileConfig.overrides[sound.name]=file;saveFiles();render();preview({...sound,file});}
 function addSoundLayer(sound,file){if(!file)return;const next=[...new Set([...soundFiles(assignedFile(sound.name)),file])];if(sound.custom)fileConfig.extras[sound.name]=next;else fileConfig.overrides[sound.name]=next;saveFiles();render();preview({...sound,file:next});}
 function download(name,content){const url=URL.createObjectURL(new Blob([content],{type:'text/javascript'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-function settingsExport(){const sorted=Object.fromEntries(Object.entries(cleanGains(gains)).sort(([a],[b])=>a.localeCompare(b))),settings={gains:sorted,files:cleanFiles(fileConfig),clips:Object.fromEntries(Object.entries(cleanClips(clips)).sort(([a],[b])=>a.localeCompare(b))),bossVoice:cleanBossVoice(bossVoice)};return'/* 音效設定（由音效編輯器匯出）。音檔可放在 Sound effects 的分類子資料夾。 */\nconst SOUND_SETTINGS = '+JSON.stringify(settings,null,2)+';\n';}
+function settingsExport(){const sorted=Object.fromEntries(Object.entries(cleanGains(gains)).sort(([a],[b])=>a.localeCompare(b))),settings={gains:sorted,files:cleanFiles(fileConfig),clips:Object.fromEntries(Object.entries(cleanClips(clips)).sort(([a],[b])=>a.localeCompare(b))),bossVoice:cleanBossVoice(bossVoice)};const mn=cleanMusicNames(musicNames);if(Object.keys(mn).length)settings.musicNames=Object.fromEntries(Object.entries(mn).sort(([a],[b])=>a.localeCompare(b)));return'/* 音效設定（由音效編輯器匯出）。音檔可放在 Sound effects 的分類子資料夾。 */\nconst SOUND_SETTINGS = '+JSON.stringify(settings,null,2)+';\n';}
 document.getElementById('search').addEventListener('input',render);
 document.getElementById('loadLibrary').addEventListener('click',()=>document.getElementById('libraryFolder').click());
 document.getElementById('libraryFolder').addEventListener('change',e=>{library.clear();[...e.target.files].filter(f=>f.type.startsWith('audio/')||/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(f.name)).forEach(f=>library.set(libraryPath(f),f));document.getElementById('libraryStatus').textContent=`已載入 ${library.size} 個音效檔（包含分類子資料夾），可在每一列的選單中直接改選。`;render();status('音效素材清單已載入。');});
@@ -203,7 +231,8 @@ document.getElementById('addSound').addEventListener('click',()=>{const id=docum
 document.getElementById('exportSettings').addEventListener('click',()=>{const c=settingsExport();document.getElementById('exportOut').value=c;download('sound-settings.js',c);status('已下載 sound-settings.js；請放進 data，並把使用到的音檔放進 Sound effects。');});
 document.getElementById('previewGame').addEventListener('click',()=>{saveGains();saveFiles();saveClips();saveBossVoice();window.open('塔防原型.html?previewSounds=1','sound_preview');status('已開啟使用暫存設定的遊戲預覽。');});
 document.getElementById('resetAll').addEventListener('click',()=>{if(!confirm('把所有音量恢復成 100%，並清除替換、自訂音效和剪輯？'))return;gains={};fileConfig={overrides:{},extras:{},meta:{}};clips={};saveGains();saveFiles();saveClips();render();});
-document.getElementById('reloadFile').addEventListener('click',()=>{if(!confirm('丟棄瀏覽器裡尚未匯出的設定，重新載入 data/sound-settings.js？'))return;localStorage.removeItem(SFX.GAIN_KEY);localStorage.removeItem(SFX.FILE_KEY);localStorage.removeItem(SFX.CLIP_KEY);localStorage.removeItem(SFX.BOSS_VOICE_KEY);gains=cleanGains(FILE_GAINS);fileConfig=cleanFiles(FILE_SOUNDS);clips=cleanClips(FILE_CLIPS);bossVoice=cleanBossVoice(FILE_BOSS_VOICE);SFX.setGains(gains);SFX.setFiles(fileConfig);SFX.setClips(clips);SFX.setBossVoice(bossVoice);render();renderBossVoice();status('已從 sound-settings.js 重新載入。');});
+document.getElementById('reloadFile').addEventListener('click',()=>{if(!confirm('丟棄瀏覽器裡尚未匯出的設定，重新載入 data/sound-settings.js？'))return;localStorage.removeItem(SFX.GAIN_KEY);localStorage.removeItem(SFX.FILE_KEY);localStorage.removeItem(SFX.CLIP_KEY);localStorage.removeItem(SFX.BOSS_VOICE_KEY);localStorage.removeItem(MUSIC_NAME_KEY);musicNames=cleanMusicNames(FILE_MUSIC_NAMES);renderMusicNames();gains=cleanGains(FILE_GAINS);fileConfig=cleanFiles(FILE_SOUNDS);clips=cleanClips(FILE_CLIPS);bossVoice=cleanBossVoice(FILE_BOSS_VOICE);SFX.setGains(gains);SFX.setFiles(fileConfig);SFX.setClips(clips);SFX.setBossVoice(bossVoice);render();renderBossVoice();status('已從 sound-settings.js 重新載入。');});
 SFX.setGains(gains);SFX.setFiles(fileConfig);SFX.setClips(clips);SFX.setBossVoice(bossVoice);render();renderBossVoice();
+loadMusicTracks();
 // 索引好之後：已經設定好、但只有檔名的音效自動補上資料夾
 if(location.protocol.startsWith('http'))indexSoundFolder().then(()=>indexMusicFolder()).then(()=>{const before=JSON.stringify(fileConfig);fileConfig=cleanFiles(fileConfig);if(JSON.stringify(fileConfig)!==before){saveFiles();render();status('有音效只寫了檔名、沒有資料夾，已自動補上完整路徑（例如 獎勵/成就.mp3）。記得存檔／匯出。');}}).catch(()=>{});

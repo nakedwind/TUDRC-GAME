@@ -850,9 +850,10 @@ function drawDemolishPreview() {
   ctx.fillStyle = refund ? '#ffd479' : '#b9c3cd'; ctx.fillText(label, tx + tw / 2, ty + 11.5);
   ctx.restore();
 }
-function drawInteractPrompt(cx, topY, label) {
+function drawInteractPrompt(cx, topY, label, person) {
   // 這個物件頭上本來就有飄名字（js/first-hints.js）：互動提示放在同一個位置，靠近時才不會跳到別的地方
-  if (typeof firstHintPromptAt === 'function') { const at = firstHintPromptAt(cx, topY); if (at) { cx = at.x; topY = at.topY; } }
+  // person＝跟人對話的提示：人站在置物櫃、沙發這類有飄名字的物件旁邊時，不要被吸到物件那邊去
+  if (!person && typeof firstHintPromptAt === 'function') { const at = firstHintPromptAt(cx, topY); if (at) { cx = at.x; topY = at.topY; } }
   ctx.textBaseline='alphabetic';ctx.font='bold 13px sans-serif';
   const pad=9,boxW=ctx.measureText(label).width+pad*2,boxH=24;
   const x=Math.round(cx-boxW/2),y=Math.round(topY-boxH-3);
@@ -1336,7 +1337,7 @@ function draw() {
       if (downed) drawTowerPrompts(downed, downed.y - 57);
       else if (actor && actor.kind === 'tower' && !MAP_SAFE) drawTowerPrompts(actor, actor.y - 57);
     }
-    if (spot) { if (spot.dish) drawMealDishPrompt(spot.x, spot.y, spot.label, spot.dish); else drawInteractPrompt(spot.x, spot.y, spot.label); }   // 打飯台：有菜圖和加成的大提示（js/meal.js）
+    if (spot) { if (spot.dish) drawMealDishPrompt(spot.x, spot.y, spot.label, spot.dish); else drawInteractPrompt(spot.x, spot.y, spot.label, spot.person); }   // 打飯台：有菜圖和加成的大提示（js/meal.js）
   }
   if (G.player && G.player.sitting && !G.over && !dialogueState) { const spot = interactionPrompt(); if (spot) drawInteractPrompt(spot.x, spot.y, spot.label); }   // 坐著：「開動！」（js/meal.js）
   };
