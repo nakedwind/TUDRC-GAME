@@ -663,6 +663,12 @@ function partyBar(c, x, y, w, k, col) {
   c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(x - w / 2 - 1, y - 1, w + 2, 6);
   c.fillStyle = col; c.fillRect(x - w / 2, y, w * Math.max(0, Math.min(1, k)), 4);
 }
+// 直立的等待條：畫在頭上圖示的右邊（x＝條的中間、bottom＝條的底），從下往上滿；放旁邊才不會蓋住名字（2026-12-19）
+function partyVBar(c, x, bottom, h, k, col) {
+  const fill = Math.round(h * Math.max(0, Math.min(1, k)));
+  c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(x - 3, bottom - h - 1, 6, h + 2);
+  c.fillStyle = col; c.fillRect(x - 2, bottom - fill, 4, fill);
+}
 const partyBarCol = k => k > .5 ? '#5fb35a' : k > .22 ? '#e0b03c' : '#d9553f';
 function partyDraw(c) {
   if (party.stage === 'setup' && !party.stats) return;   // 還在轉場、餐廳還沒佈置好
@@ -699,14 +705,14 @@ function partyDraw(c) {
     if (g.state === 'order') {
       c.fillStyle = '#fff6c9'; c.strokeStyle = '#6d5a24'; c.lineWidth = 1.5; c.beginPath(); c.arc(a.x, y - 6, 9 + Math.sin(now * 5), 0, Math.PI * 2); c.fill(); c.stroke();
       c.font = 'bold 13px sans-serif'; c.textAlign = 'center'; c.fillStyle = '#6d5a24'; c.fillText('?', a.x, y - 1);
-      const k = g.wait / g.waitMax; partyBar(c, a.x, y + 6, 26, k, partyBarCol(k));
+      const k = g.wait / g.waitMax; partyVBar(c, a.x + 15, y + 4, 20, k, partyBarCol(k));   // 問號右邊
     }
     if (g.state === 'food' && g.order) {
       const k = g.wait / g.waitMax;
       if (g.preview) drawMealTray(c, a.x, y - 8, g.preview, .6, false);
       else if (g.order.type === 'soup') partyDrawBowl(c, a.x, y - 8, 18, true);
       else partyDrawFoodPic(c, g.order.type, a.x, y - 8, 22);
-      partyBar(c, a.x, y + 6, 26, k, partyBarCol(k));
+      partyVBar(c, a.x + 17, y + 2, 20, k, partyBarCol(k));   // 餐點圖右邊
     }
   }
   // 手上的食材、碗：頭上（餐盤 meal.js 會畫在胸前）
