@@ -256,12 +256,12 @@ function mealPlayerAction(dry) {   // dry＝只問現在按互動鍵會做什麼
 const mealPrompt = () => mealPlayerAction(true);
 // ---- 站在打飯台前的提示：一張比較大的卡片，左邊是這道菜的圖（跟牆上菜單同一份裁切），右邊是「裝○○（幾/4）」和加成 ----
 const MEAL_DISH_PROMPT = { icon: 38, pad: 6, gap: 8, title: 'bold 13px sans-serif', eff: 'bold 11px sans-serif', effGap: 8, titleY: 16, effY: 33 };   // icon＝菜圖多大、titleY／effY＝兩行字離框頂多遠（px）
-function drawMealDishPrompt(cx, topY, label, key) {
+function drawMealDishPrompt(cx, topY, label, key, noEff) {   // noEff＝不寫加成（慶功宴是打菜給別人吃，js/party.js），字放在中間
   const [id, k] = String(key).split('#'), dish = dishOf(key), tile = mapTileById(id);
   if (!dish || !tile) { drawInteractPrompt(cx, topY, label); return; }
   if (typeof firstHintPromptAt === 'function') { const at = firstHintPromptAt(cx, topY); if (at) { cx = at.x; topY = at.topY; } }
   const { icon: S, pad, gap } = MEAL_DISH_PROMPT;
-  const effs = Object.entries(dish.eff || {}).map(([kind, v]) => { const e = MEAL_EFF[kind] || { name: kind, color: '#fff' }; return { text: e.name + ' +' + Math.round(v * 100) + '%', color: e.color }; });
+  const effs = noEff ? [] : Object.entries(dish.eff || {}).map(([kind, v]) => { const e = MEAL_EFF[kind] || { name: kind, color: '#fff' }; return { text: e.name + ' +' + Math.round(v * 100) + '%', color: e.color }; });
   ctx.save(); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
   ctx.font = MEAL_DISH_PROMPT.title; const titleW = ctx.measureText(label).width;
   ctx.font = MEAL_DISH_PROMPT.eff; const effW = effs.reduce((w, e) => w + ctx.measureText(e.text).width + MEAL_DISH_PROMPT.effGap, -MEAL_DISH_PROMPT.effGap);
@@ -283,7 +283,7 @@ function drawMealDishPrompt(cx, topY, label, key) {
   }
   // 文字：上面「裝○○（幾/4）」，下面加成（每種加成用菜單上同一個顏色）
   const tx = ix + S + gap;
-  ctx.font = MEAL_DISH_PROMPT.title; ctx.fillStyle = '#e6ebf2'; ctx.fillText(label, tx, y + pad + MEAL_DISH_PROMPT.titleY);
+  ctx.font = MEAL_DISH_PROMPT.title; ctx.fillStyle = '#e6ebf2'; ctx.fillText(label, tx, y + pad + (effs.length ? MEAL_DISH_PROMPT.titleY : Math.round((S + 13) / 2) - 1));
   ctx.font = MEAL_DISH_PROMPT.eff; let ex = tx;
   for (const e of effs) { ctx.fillStyle = e.color; ctx.fillText(e.text, ex, y + pad + MEAL_DISH_PROMPT.effY); ex += ctx.measureText(e.text).width + MEAL_DISH_PROMPT.effGap; }
   ctx.restore();

@@ -714,7 +714,8 @@ function partyDraw(c) {
   if (party.bowl) partyDrawBowl(c, P.x + 12, P.y + 2, 18, party.bowl.soup, party.bowl.dirty);
   for (const h of party.helpers) { if (h.a.partyFood) partyDrawFoodPic(c, h.a.partyFood, h.a.x, h.a.y - 62, 20); if (h.a.partyBowl) partyDrawBowl(c, h.a.x + 12, h.a.y + 2, 18, h.a.partyBowl.soup, h.a.partyBowl.dirty); }
   c.restore();
-  if (partyPlaying() && !dialogueState && !partyPanelOpen && !partyPickerEl) { const a = partyPlayerAction(); if (a) { if (a.dish) drawMealDishPrompt(a.x, a.y, a.label, a.dish); else drawInteractPrompt(a.x, a.y, a.label); } }
+  // 打飯台的提示用菜色卡片；最後的 true＝慶功宴是打菜給別人吃，不顯示加成
+  if (partyPlaying() && !dialogueState && !partyPanelOpen && !partyPickerEl) { const a = partyPlayerAction(); if (a) { if (a.dish) drawMealDishPrompt(a.x, a.y, a.label, a.dish, true); else drawInteractPrompt(a.x, a.y, a.label); } }
 }
 
 // ===== 畫面（左上角訂單、計時）=====
