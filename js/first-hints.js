@@ -74,7 +74,8 @@ const FIRST_HINTS = {
   meal: { label: '拿餐盤吃飯', spots: () => typeof mealMapReady === 'function' && mealMapReady() && !(G.player && G.player.tray)   // 餐廳：從餐盤架開始；手上已經拿著餐盤就不飄（不然會蓋到打飯台的菜卡片）
     ? MAP.stamps.filter(s => MEAL.trayTiles.includes(s.id) && mapTileById(s.id)).map(s => { const r = mealStampRect(s);
       return rectHintSpot({ x: r.x, top: r.top, x0: r.x0, x1: r.x0 + r.w, y0: r.y0, y1: r.bottom, stamp: s }); }) : [] },
-  partyFridge: { label: '食材', merge: 90, spots: () => party.stage === 'play'   // 慶功宴進行中：冰箱上面飄「食材」，每場都飄（js/party.js）；並排的兩台合成一個
+  partyFridge: { label: '食材', merge: 90, icons: () => Object.values(PARTY.foods).filter(f => f.fridge).map(f => f.img),   // icons：泡泡裡不寫字，改排冰箱裡食材的圖（data/party.js 的 foods 裡 fridge: true 的，2026-12-19）
+    spots: () => party.stage === 'play'   // 慶功宴進行中：冰箱上面飄，每場都飄（js/party.js）；並排的兩台合成一個
     ? (party.stations.fridge || []).map(r => rectHintSpot({ x: r.x, top: r.y0, x0: r.x0, x1: r.x0 + r.w, y0: r.y0, y1: r.bottom, stamp: r.s })) : [] },
   hospital: { label: '病床', spots: () => {   // 醫院：只在第一張沒人躺的病床上飄一個（5 張都飄太擠）
     if (typeof onHospitalMap !== 'function' || !onHospitalMap() || typeof mapSeats !== 'function') return [];
@@ -181,6 +182,27 @@ function alignCampHints(list) {
     const y = Math.min(...group.map(h => h.baseY)); group.forEach(h => { h.baseY = y; });
   }
 }
+// 圖示泡泡：外框、小三角形跟文字泡泡（js/render.js 的 drawSpeechBubble）一樣，裡面改成一排小圖
+const ICON_BUBBLE = { size: 24, gap: 3, pad: 6 };   // 每張圖多大、圖之間的距離、圖和框邊的距離（px）
+const iconBubbleImgs = {};
+const iconBubbleWidth = n => Math.ceil((n * ICON_BUBBLE.size + (n - 1) * ICON_BUBBLE.gap + ICON_BUBBLE.pad * 2) / 2) * 2;
+function drawIconBubble(cx, bottomY, srcs, col, tailX) {
+  const c = !col ? BUBBLE_DEFAULT : typeof col === 'string' ? { ...BUBBLE_DEFAULT, bd: col } : col, tail = 6, rad = 9, { size: S, gap, pad } = ICON_BUBBLE;
+  cx = Math.round(cx);
+  const w = iconBubbleWidth(srcs.length), h = S + pad, x = cx - w / 2, y = Math.round(bottomY - tail - h);
+  ctx.fillStyle = c.bg; roundRect(x, y, w, h, rad); ctx.fill();
+  ctx.strokeStyle = c.bd; ctx.lineWidth = 1.2; roundRect(x, y, w, h, rad); ctx.stroke();
+  ctx.fillStyle = c.bd;
+  const tx = tailX == null ? cx : Math.round(Math.max(x + rad + 5, Math.min(x + w - rad - 5, tailX)));
+  ctx.beginPath(); ctx.moveTo(tx - 5, y + h); ctx.lineTo(tx + 5, y + h); ctx.lineTo(tx, y + h + tail); ctx.closePath(); ctx.fill();
+  ctx.imageSmoothingEnabled = false;   // 像素圖放大不要糊掉
+  srcs.forEach((src, i) => {
+    let im = iconBubbleImgs[src]; if (!im) { im = iconBubbleImgs[src] = new Image(); im.src = src; }
+    if (!im.complete || !im.naturalWidth) return;
+    const k = S / Math.max(im.naturalWidth, im.naturalHeight), iw = im.naturalWidth * k, ih = im.naturalHeight * k;
+    ctx.drawImage(im, x + pad + i * (S + gap) + (S - iw) / 2, y + pad / 2 + (S - ih) / 2, iw, ih);
+  });
+}
 function drawFirstHints(ctx) {
   firstHintPlaced = [];
   if (typeof MAP_SAFE === 'undefined' || !G || !G.player || G.over) return;
@@ -203,9 +225,10 @@ function drawFirstHints(ctx) {
       const b = s.near, label = s.label || hint.label;
       const baseY = Math.min(s.y, (s.artBottom ?? b.bottom) - 14);   // 固定在物件頭上（圖很矮時不要飄到物件下面去）；不跟著鏡頭移動
       ctx.font = 'bold 14px sans-serif';
-      const w = Math.ceil((ctx.measureText(label).width + 24) / 2) * 2;   // 泡泡寬度（跟 js/render.js 的 drawSpeechBubble 同一個算法）
+      const icons = hint.icons ? hint.icons() : null;
+      const w = icons ? iconBubbleWidth(icons.length) : Math.ceil((ctx.measureText(label).width + 24) / 2) * 2;   // 泡泡寬度（跟 js/render.js 的 drawSpeechBubble 同一個算法）
       const d = Math.hypot(Math.max(b.left - p.x, 0, p.x - b.right), Math.max(b.top - p.y, 0, p.y - b.bottom));
-      list.push({ id, s, k, label, baseY, w, bx: s.x, near: d < FIRST_HINT_STYLE.hideNear });   // near：溫特已經在旁邊，讓位給互動提示
+      list.push({ id, s, k, label, icons, baseY, w, bx: s.x, near: d < FIRST_HINT_STYLE.hideNear });   // near：溫特已經在旁邊，讓位給互動提示
     }
   });
   if (camp) { alignCampHints(list); list = list.filter(h => showing(h.id)); }
@@ -221,11 +244,12 @@ function drawFirstHints(ctx) {
       a.bx -= a.near ? 0 : c.near ? over : over / 2; c.bx += c.near ? 0 : a.near ? over : over / 2;
     }
   }
-  for (const { s, k, label, baseY, bx, near } of list) {
+  for (const { s, k, label, icons, baseY, bx, near } of list) {
     if (s.obj) firstHintPlaced.push({ x: bx, y: baseY, near: s.near });
     if (near) continue;   // 溫特已經在旁邊：讓位給互動提示（互動提示會畫在同一個位置）
     const y = Math.round(baseY + Math.sin(now * 3 + k) * 2.5);   // 上下輕輕飄（每一項錯開一點；營地的四個同步）
-    drawSpeechBubble(bx, y + 17, label, FIRST_HINT_STYLE.color, s.x);   // 跟隊友的對話泡泡同一個畫法；y＝泡泡中間，y+17＝下面小三角形的尖端（指著物件 s.x）
+    if (icons) drawIconBubble(bx, y + 17, icons, FIRST_HINT_STYLE.color, s.x);   // 圖示泡泡（慶功宴冰箱）：一樣的框，裡面排圖
+    else drawSpeechBubble(bx, y + 17, label, FIRST_HINT_STYLE.color, s.x);   // 跟隊友的對話泡泡同一個畫法；y＝泡泡中間，y+17＝下面小三角形的尖端（指著物件 s.x）
   }
   ctx.restore();
 }
