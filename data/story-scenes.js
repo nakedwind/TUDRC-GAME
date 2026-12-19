@@ -173,7 +173,8 @@ const STORY_SCENES = {
         "text": "溫特沒有做任何辯解。\n他站在原地，替雷德擔下了這個無處安放的悲痛。他知道現在說什麼也對情況無濟於事，已然逝去的生命是不會再回來的。身後的雷德緊緊抱著紙箱，低著頭，一語不發。",
         "screen": "black",
         "screenFade": 3.5,
-        "wait": 0.6
+        "wait": 0.6,
+        "tremble": { "red": false }
       },
       {
         "speaker": "",
