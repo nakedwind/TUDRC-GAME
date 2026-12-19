@@ -363,6 +363,16 @@ function isRooted(a) { return !!(a && a.rootT > 0); }
 // 隊員頭上有小圓點時，名字上方的其他東西要再往上讓幾像素（js/render.js 的對話泡泡、急救選項，js/camp-supply.js 的思考泡泡）
 function vineDotsLift(t) { return isRooted(t) && t.hp > 0 ? 12 : 0; }
 
+// 藤蔓長出來的比例（0＝剛破土，1＝長好）。
+// 2026-12-19 修正：冒出來的時間 eruptAt 用的是網頁開著多久的時鐘；保留進度後重新打開遊戲，時鐘從 0 重算，
+// 存檔裡的 eruptAt 會比「現在」大很多，算出負的大小，畫地上的洞時出錯 → 每一幀都畫不出來，整個畫面黑掉（F307 農田的藤蔓）。
+// 遇到這種「比現在還晚」的時間，就當成早就長好了，並把時間改回現在以前。
+function loofahVineGrow(v, now) {
+  if (v.state === 'retract') return Math.max(0, Math.min(1, 1 - (v.rt || 0) / .35));
+  if (!Number.isFinite(v.eruptAt) || v.eruptAt > now + 1) v.eruptAt = now - 1;
+  return Math.max(0, Math.min(1, (now - v.eruptAt) / .22));
+}
+
 // ---- 繪圖 ----
 // 地面：鑽地時的裂痕（畫在角色下面）
 function drawLoofahGround(ctx) {
@@ -370,7 +380,7 @@ function drawLoofahGround(ctx) {
   for (const v of G.loofahVines || []) {
     if (fxSkip(v.floor)) continue;   // 另一層的藤蔓裂痕這一輪不畫
     if (v.state !== 'dig' && !v.done && isVisible(v.x, v.y)) {   // 藤蔓冒出來的地方：地上破開的洞（畫在角色底下）
-      const grow = v.state === 'retract' ? Math.max(0, 1 - v.rt / .35) : Math.min(1, (now - v.eruptAt) / .22);
+      const grow = loofahVineGrow(v, now);
       ctx.save(); ctx.globalAlpha = .55; ctx.fillStyle = '#3a2d1c';
       ctx.beginPath(); ctx.ellipse(v.x, v.y + 6, 16 * grow + 4, 6 * grow + 2, 0, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
@@ -394,7 +404,7 @@ function drawLoofahVines(ctx) {
   const now = performance.now() / 1000;
   for (const v of G.loofahVines || []) {
     if (v.state === 'dig' || v.done || !isVisible(v.x, v.y)) continue;
-    const grow = v.state === 'retract' ? Math.max(0, 1 - v.rt / .35) : Math.min(1, (now - v.eruptAt) / .22);
+    const grow = loofahVineGrow(v, now);
     ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';   // 地上破開的洞畫在地面層（drawLoofahGround），不然洞在人的上方時會蓋到臉上
     if (v.caught.length) for (const a of v.caught) if (a.rootT > 0) drawWrap(ctx, a, grow, now, v.seed);   // 只畫還被纏著的人（掙脫、時間到的人身上不留藤蔓）
     const p = G.player;
