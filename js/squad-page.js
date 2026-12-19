@@ -52,7 +52,7 @@ const SQ_PARTS = {
   'text.loadValue': ['角色資料', 'SP／負荷 數字'], 'bar.load': ['角色資料', 'SP／負荷 條'], 'box.stats': ['角色資料', '數值區'],
   'text.progress': ['技能樹頁', '已學幾格'], 'text.crystals': ['技能樹頁', '持有的異質碎片'], 'img.crystalsIcon': ['技能樹頁', '異質碎片圖示（持有）'],
   'text.switchLabel': ['技能樹頁', '「切換技能樹／裝備」'],   // 原本的「A系列－生存」「B系列－攻擊」標題拿掉了：分類只寫在程式裡（js/skills.js 的 tag）
-  'btn.switch': ['技能樹頁', '切換按鈕'], 'text.noSkill': ['技能樹頁', '「支援人員沒有技能樹…」（選到支援人員時）'], 'img.switch': ['技能樹頁', '切換按鈕的圖'], 'btn.reset': ['技能樹頁', '「重置技能」'], 'svg.lines': ['技能樹頁', '技能之間的連線（整組）'],
+  'btn.switch': ['技能樹頁', '切換按鈕'], 'text.noSkill': ['技能樹頁', '「支援人員沒有技能樹…」（選到支援人員時）'], 'text.injured': ['技能樹頁', '「負傷中，無法出勤。」（選到負傷中的隊員時）'], 'img.switch': ['技能樹頁', '切換按鈕的圖'], 'btn.reset': ['技能樹頁', '「重置技能」'], 'svg.lines': ['技能樹頁', '技能之間的連線（整組）'],
   'box.skillIcon': ['技能說明', '技能圖示的框'], 'img.skillIcon': ['技能說明', '技能圖示'], 'text.skillName': ['技能說明', '技能名稱'], 'text.skillTag': ['技能說明', '技能分類（Lv1、A 系列…）'],
 'text.skillEffect': ['技能說明', '技能效果（數值）・所有技能一起'], 'text.skillEffect2': ['技能說明', '技能效果 2・所有技能一起'],'text.skillNote': ['技能說明', '補充說明（效果下面）'], 'box.learn': ['技能說明', '培養區塊（還沒學）'], 'box.learned': ['技能說明', '已學會：按鈕區塊'], 'text.costLabel': ['技能說明', '「需要」'],
   'img.costIcon': ['技能說明', '異質碎片圖示（價格）'], 'text.cost': ['技能說明', '價格數字'], 'btn.learn': ['技能說明', '「培養」的字（按鈕位置跟「已學會」共用）'], 'btn.learned': ['技能說明', '「已學會」按鈕'],
@@ -100,6 +100,8 @@ function squadPart(key) {
 // ---- 畫面 ----
 // 可以出勤的隊員（data/balance.js 的 ROSTER，球球也算）；其他是不可出勤的人員，名單裡放在下面的「不可出勤」區塊
 // 劇情上暫時不能出勤的（js/team.js 的 MEMBER_UNAVAILABLE，例如負傷中的堤諾）也放「不可出勤」；那邊拿掉就會自動回到上面
+// 負傷中（MEMBER_UNAVAILABLE 有寫的）：角色卡跟支援人員一樣只有頭像、名字、狀態，右邊只寫「負傷中，無法出勤。」，不能看技能、不能穿裝備
+const sqInjured = m => typeof MEMBER_UNAVAILABLE !== 'undefined' && !!MEMBER_UNAVAILABLE[m.type];
 const sqCanSortie = m => (typeof MEMBER_UNAVAILABLE === 'undefined' || !MEMBER_UNAVAILABLE[m.type]) && (typeof ROSTER !== 'undefined' ? ROSTER.includes(m.type) : !m.noncombat);
 // 隊員的名字（球球不在 TYPES：用角色資料 data/characters.js 的名字）
 const sqMemberName = t => ((typeof TYPES !== 'undefined' && TYPES[t]) || (typeof CHARACTERS !== 'undefined' && CHARACTERS[t]) || {}).name || (t === 'ball' ? '球球' : t);
@@ -131,7 +133,8 @@ function renderSquadPage(body) {
   if (!actor) html += '<section class="sq-profile" data-sq="panel.profile"><p class="sq-empty">本次任務沒有攜帶隊員。</p></section>';
   else {
     html += squadProfileHtml(actor, safe);
-    if ((actor.noncombat || !TYPES[actor.type]) && !isDogTree(actor.type)) html += '<section class="sq-main" data-sq="panel.tree"><p class="sq-empty" data-sq="text.noSkill">' + sqT('text.noSkill', '支援人員沒有技能樹，也沒有隊員裝備。') + '</p></section>';
+    if (sqInjured(actor)) html += '<section class="sq-main" data-sq="panel.tree"><p class="sq-empty" data-sq="text.injured">' + sqT('text.injured', '負傷中，無法出勤。') + '</p></section>';
+    else if ((actor.noncombat || !TYPES[actor.type]) && !isDogTree(actor.type)) html += '<section class="sq-main" data-sq="panel.tree"><p class="sq-empty" data-sq="text.noSkill">' + sqT('text.noSkill', '支援人員沒有技能樹，也沒有隊員裝備。') + '</p></section>';
     else if (sqV2()) html += squadV2Html(actor, safe);
     else if (st.page === 'gear' || SQ_SKILL_TREE_HIDDEN.includes(actor.type)) html += squadGearHtml(actor, safe);
     else html += squadSkillHtml(actor, safe);
@@ -152,12 +155,14 @@ function squadFavorHtml(type) {
 function squadProfileHtml(actor, safe) {
   const spec = TYPES[actor.type] || actor.profile || {}, ch = (typeof CHARACTERS !== 'undefined' && CHARACTERS[actor.type]) || {};
   const cond = typeof memberCondition === 'function' ? memberCondition(actor, safe) : { text: '', cls: '' };
+  const plain = actor.noncombat || sqInjured(actor);   // 支援人員、負傷中：簡單的角色卡
   let h = '<section class="sq-profile" data-sq="panel.profile">' +
-    (!actor.noncombat ? '<button type="button" class="sq-more" data-impression="' + actor.type + '" data-sq="btn.more">' + sqT('btn.more', '深入了解') + '</button>' : '') +
+    (!plain ? '<button type="button" class="sq-more" data-impression="' + actor.type + '" data-sq="btn.more">' + sqT('btn.more', '深入了解') + '</button>' : '') +
     '<div class="sq-portrait" data-sq="box.portrait"><img data-sq="img.portrait" src="' + sqSpriteOf(spec) + '" alt=""></div>' +
-    (!actor.noncombat ? squadFavorHtml(actor.type) : '') +   // 好感度小標籤（js/favor-bonus.js）
-    (!actor.noncombat && typeof ROLE_ICON !== 'undefined' ? '<span class="sq-job" data-sq="box.job"><img data-sq="img.job" src="' + (spec.guide ? ROLE_ICON.guide : ROLE_ICON.sentinel) + '" alt="' + (spec.guide ? '嚮導' : '哨兵') + '"></span>' : '') +
+    (!plain || isDogTree(actor.type) ? squadFavorHtml(actor.type) : '') +   // 好感度小標籤（js/favor-bonus.js）；球球是非戰鬥人員，但也有好感度
+    (!plain && typeof ROLE_ICON !== 'undefined' ? '<span class="sq-job" data-sq="box.job"><img data-sq="img.job" src="' + (spec.guide ? ROLE_ICON.guide : ROLE_ICON.sentinel) + '" alt="' + (spec.guide ? '嚮導' : '哨兵') + '"></span>' : '') +
     '<div class="sq-name-row"><b class="sq-name" data-sq="text.name">' + sqEsc(spec.name || actor.type) + '</b><em class="sq-status ' + cond.cls + '" data-sq="text.status">' + sqEsc(cond.text) + '</em></div>';
+  if (sqInjured(actor)) return h + '</section>';   // 負傷中：沒有說明
   if (actor.noncombat) return h + '<p class="sq-intro" data-sq="text.intro">' + sqT(sqIntroKey = 'intro:' + actor.type, ch.intro || (actor.profile && actor.profile.intro) || '') + '</p></section>';
   const live = actor.live, hp = live ? Math.max(0, Math.round(live.hp)) : spec.hp, maxhp = live ? live.maxhp : spec.hp;
   const guide = !!spec.guide, sp = guide && typeof guideSPFor === 'function' ? Math.floor(guideSPFor(actor.type)) : 0, spMax = guide && typeof guideSPMax === 'function' ? guideSPMax(actor.type) : 100;
@@ -694,6 +699,7 @@ if (/[?&]squadedit=1(&|$)/.test(location.search)) (() => {
     if (p === 'gearBarImg' && !squadGearOf(st.member)[id]) { const g = squadGearList().find(x => supplyInventory.get(x.id) > 0 && squadGearFits(x.id, Number(id))); if (g) equipSquadGear(st.member, Number(id), g.id); }   // 這一格是空的：先穿一件才看得到圖
     if (isCardPart(key)) st.card = st.member;   // 說明卡裡的東西：打開說明卡
     if (key === 'text.noSkill') { const m = squadMemberList().find(x => x.noncombat || !TYPES[x.type]); if (m) st.member = m.type; }   // 換到一位支援人員
+    if (key === 'text.injured') { const m = squadMemberList().find(sqInjured); if (m) st.member = m.type; }   // 換到負傷中的隊員
     if (/^box\.(locked|lockIcon)$|^img\.lockIcon$|^text\.lock/.test(key)) { const n = skillLayoutFor(st.member).find(x => skillStateOf(st.member, x.id) === 'locked'); if (n) st.skill[st.member] = n.id; }
     if (/^(box\.skillIcon|img\.skillIcon|text\.skill|(box|btn)\.learn$|text\.cost|img\.costIcon)/.test(key)) {   // 培養按鈕、價格：要換到還沒學的格子；其他：不是鎖住的就好
       const n = skillLayoutFor(st.member).find(x => skillStateOf(st.member, x.id) === 'open'), cur = skillStateOf(st.member, st.skill[st.member]);
