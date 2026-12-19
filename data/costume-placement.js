@@ -8,6 +8,7 @@
    layers[配件]＝圖層：同時戴好幾個配件時數字大的蓋在上面（沒寫＝下身 1、背部 2、手部 3、頭飾 4、臉部 5）
    names[配件]＝配件名稱（服裝編輯器改的，蓋過 data/costumes.js 的 name；遊戲裡也用這個名字）
    rarity[配件]＝稀有等級（N／R／SR／SSR，扭蛋機的機率看這個；蓋過 data/costumes.js 的 rarity）
+   dismantle[稀有度]＝扭蛋機／衣櫃「收藏」分解 1 個重複的服裝換回幾個異質碎片（蓋過 data/costumes.js 的 GACHA.dismantle；沒寫＝照 data/costumes.js）
    added＝服裝編輯器「＋ 新增配件」加的配件（寫法跟 data/costumes.js 的 COSTUME_ACCESSORIES 一樣；blink＝偶爾換成第 2 張圖）
    artFill[配件]＝{ art, blink }：編輯器打開時自動找到、幫 data/costumes.js 的配件補上的側面／背面／第 2 張圖 */
 const COSTUME_PLACEMENT_DEFAULT = {
@@ -5382,6 +5383,14 @@ const COSTUME_PLACEMENT_DEFAULT = {
         "left": {"x":25,"y":30},
         "right": {"x":39,"y":30}
       }
+    },
+    "sailor_hat": {
+      "winter": {
+        "back": {"x":27,"y":12},
+        "front": {"x":39,"y":10},
+        "left": {"x":40,"y":12},
+        "right": {"x":24,"y":12}
+      }
     }
   },
   "bob": {
@@ -5418,9 +5427,11 @@ const COSTUME_PLACEMENT_DEFAULT = {
   "names": {},
   "rarity": {},
   "artFill": {},
+  "dismantle": {},
   "added": [
     {"id":"acc-mvmpnysg","name":"OK蹦","slot":"head","rarity":"R","art":{"front":"images/costumes/01.head/Band-Aid/Band_Aid.png"}},
     {"id":"acc-mvny1gen","name":"一坨草莓奶油","slot":"head","rarity":"SR","art":{"front":"images/costumes/01.head/strawberry_cream/strawberry_cream.png"}},
-    {"id":"acc-mvzlxxxu","name":"鳥頭頭套","slot":"head","rarity":"N","art":{"front":"images/costumes/01.head/birdhead/birdhead_front.png","side":"images/costumes/01.head/birdhead/birdhead_side.png","back":"images/costumes/01.head/birdhead/birdhead_back.png"}}
+    {"id":"acc-mvzlxxxu","name":"鳥頭頭套","slot":"head","rarity":"N","art":{"front":"images/costumes/01.head/birdhead/birdhead_front.png","side":"images/costumes/01.head/birdhead/birdhead_side.png","back":"images/costumes/01.head/birdhead/birdhead_back.png"}},
+    {"id":"sailor_hat","name":"水手帽","slot":"head","rarity":"SSR","art":{"front":"images/costumes/01.head/Sailor_hat/Sailor_hat_front.png","side":"images/costumes/01.head/Sailor_hat/Sailor_hat_side.png","back":"images/costumes/01.head/Sailor_hat/Sailor_hat_back.png"}}
   ]
 };
