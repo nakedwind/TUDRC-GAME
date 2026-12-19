@@ -190,16 +190,23 @@ function reachRefreshBadges() {
 setInterval(reachDeliverTick, 1000);
 
 // ---- 群組聊天（data/rine.js 裡 type "group" 的聊天室，📱 RINE編輯器）----
-// 出勤回到基地時，每個群組各自有 chance 的機率來一段：照 📱 RINE編輯器裡段落的順序，挑第一段還沒看過的；看過的不會再出現（全部播完就不再傳）。
+// 出勤回到基地時，所有群組加起來**只會來一段**（2026-12-19 改；私訊不受影響，照舊各自傳）：
+// 每個群組先各自用自己的 chance 抽「這次想不想聊」，抽中又還有沒看過的段落的群組才算候選，候選裡挑一個群組播一段。
+// 每個群組挑哪段：照 📱 RINE編輯器裡段落的順序，挑第一段還沒看過的；看過的不會再出現（全部播完就不再傳）。
 // 先後：這趟溫特倒下了＝「溫特倒下後」的段落 → 這趟成功控制地圖＝專門講那張地圖的「成功控制地圖後」→ 每張地圖都可以的「成功控制地圖後」→「平常」的。
-// 前面那類都看過了（或這趟沒發生），就往下一類找。一句一句隔幾秒傳進群組
+// 前面那類都看過了（或這趟沒發生），就往下一類找。好幾個群組都抽中時，講這趟發生的事（前三類）的群組優先，一樣的就隨機挑。
+// 上一段群組聊天還沒傳完（還排在 reach.pending 裡）就這次先不排，免得疊在一起。一句一句隔幾秒傳進群組
 function reachPlanGroup() {
+  const isGroup = id => rineRoomInfo(id).type === 'group';
+  if (reach.pending.some(m => isGroup(m.room))) return;   // 上一段還沒傳完
+  const happened = reach.events['*'] || {};
+  const maps = happened.cleared ? reachClearedMaps() : [];   // cleared＝js/missions.js 的 missionWinOverlay 記下來的
+  const picks = [];
   for (const room of RINE_ROOMS) {
     if (room.type !== 'group') continue;
     const all = (room.chats || []).filter(c => c && (c.lines || []).some(l => l && l[0] && String(l[1] || '').trim()));
     if (!all.length || Math.random() >= (room.chance ?? 0.5)) continue;
-    const happened = reach.events['*'] || {}, key = c => room.id + ':' + c.id;
-    const maps = happened.cleared ? reachClearedMaps() : [];   // cleared＝js/missions.js 的 missionWinOverlay 記下來的
+    const key = c => room.id + ':' + c.id;
     const order = [   // 照這個先後找；每一類裡面照編輯器的段落順序
       ...(happened.winterDown ? all.filter(c => c.when === 'winterDown') : []),
       ...all.filter(c => c.when === 'cleared' && c.map && maps.includes(c.map)),
@@ -208,14 +215,18 @@ function reachPlanGroup() {
     ];
     const chat = order.find(c => !reach.seen.includes(key(c)));
     if (!chat) continue;   // 能播的都播過了：不重複
-    reach.seen.push(key(chat));
-    const [lo, hi] = Array.isArray(room.delay) ? room.delay : [10, 50], [g0, g1] = Array.isArray(room.gap) ? room.gap : [2, 6];
-    let t = Date.now() + (lo + Math.random() * Math.max(0, hi - lo)) * 1000, first = true;
-    for (const [who, text] of chat.lines) {
-      if (!who || !String(text || '').trim()) continue;
-      reach.pending.push({ room: room.id, id: who, text: [String(text)], due: t, first });
-      first = false; t += (g0 + Math.random() * Math.max(0, g1 - g0)) * 1000;
-    }
+    picks.push({ room, chat, key: key(chat), event: (chat.when || 'any') !== 'any' });
+  }
+  if (!picks.length) return;
+  const best = picks.some(p => p.event) ? picks.filter(p => p.event) : picks;   // 講這趟發生的事的優先
+  const { room, chat, key } = best[Math.floor(Math.random() * best.length)];
+  reach.seen.push(key);
+  const [lo, hi] = Array.isArray(room.delay) ? room.delay : [10, 50], [g0, g1] = Array.isArray(room.gap) ? room.gap : [2, 6];
+  let t = Date.now() + (lo + Math.random() * Math.max(0, hi - lo)) * 1000, first = true;
+  for (const [who, text] of chat.lines) {
+    if (!who || !String(text || '').trim()) continue;
+    reach.pending.push({ room: room.id, id: who, text: [String(text)], due: t, first });
+    first = false; t += (g0 + Math.random() * Math.max(0, g1 - g0)) * 1000;
   }
 }
 
