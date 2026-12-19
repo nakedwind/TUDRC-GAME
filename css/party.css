@@ -6,6 +6,7 @@
 #partyHud .ph-top b { color: #fff8e7; }
 #partyHud .ph-time { color: #ffd479; font-variant-numeric: tabular-nums; }
 #partyHud .ph-stock { color: #929dab; font-size: 13px; }
+#partyHud .ph-wait { padding: 1px 8px; border-radius: 7px; background: rgba(255,170,60,.18); color: #ffc46b; font-size: 13px; font-weight: 700; }   /* 幾個人在等點餐 */
 #partyHud .ph-end { pointer-events: auto; padding: 2px 9px; border: 1px solid rgba(255,255,255,.2); border-radius: 7px; background: rgba(37,43,51,.7); color: #c9d3dc; font: inherit; font-size: 12px; cursor: pointer; }
 #partyHud .ph-end:hover { border-color: rgba(255,212,121,.6); color: #fff8e7; }
 #partyHud .ph-tickets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; zoom: 1.2; }   /* 大家的點餐卡片整體放大 1.2 倍（2026-12-19） */
@@ -64,3 +65,6 @@
 .pm-comment { position: absolute; z-index: 5; width: min(300px, calc(100% - 16px)); padding: 9px 12px; border: 1px solid rgba(255,212,121,.5); border-radius: 12px; background: linear-gradient(160deg, #1d2229, #0c1117); box-shadow: 0 14px 34px rgba(0,0,0,.55); color: #e8eef3; }
 .pm-comment-who { display: flex; align-items: center; gap: 6px; color: #ffe3a1; font-size: 14px; font-weight: 700; }
 .pm-comment p { margin: 5px 0 0; font-size: 14px; line-height: 1.5; }
+.pm-score { margin-left: auto; color: #ffd479; font-size: 13px; }   /* 評語視窗右上角：這個人的分數 */
+.pm-why { margin: 7px 0 0; padding: 6px 0 0 16px; border-top: 1px solid rgba(255,255,255,.1); color: #b9c4cf; font-size: 12px; line-height: 1.55; }   /* 扣分原因 */
+.pm-why li:last-child { color: #8793a1; }   /* 最後一行「這個人最高幾分」淡一點 */

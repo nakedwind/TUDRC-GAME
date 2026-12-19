@@ -8738,7 +8738,6 @@ const BASE_MAPS = [
         "2,5": "tile_new_bg_wall_front_edge"
       },
       "object5": {},
-      "object6": {},
       "object7": {},
       "object8": {
         "7,19": "tile_restaurant_condiment_bottles",
@@ -9609,164 +9608,6 @@ const BASE_MAPS = [
         "oy": 30
       },
       {
-        "id": "tile_restaurant_waste_sorting_station",
-        "c": 6,
-        "r": 12,
-        "layer": "object6"
-      },
-      {
-        "id": "tile_mw5yx368",
-        "c": 12,
-        "r": 14,
-        "layer": "object6",
-        "ox": 14,
-        "oy": 30
-      },
-      {
-        "id": "tile_restaurant_kitchen_workstation_clear",
-        "c": 16,
-        "r": 11,
-        "layer": "object6",
-        "ox": 10
-      },
-      {
-        "id": "tile_restaurant_kitchen_workstation_clear",
-        "c": 14,
-        "r": 11,
-        "layer": "object6",
-        "ox": 28
-      },
-      {
-        "id": "tile_restaurant_kitchen_workstation_clear",
-        "c": 13,
-        "r": 11,
-        "layer": "object6",
-        "ox": 6
-      },
-      {
-        "id": "tile_mw5jkg1u",
-        "c": 10,
-        "r": 11,
-        "layer": "object6",
-        "ox": 20
-      },
-      {
-        "id": "tile_restaurant_soup_warmer",
-        "c": 16,
-        "r": 11,
-        "layer": "object6",
-        "ox": 14,
-        "oy": 20
-      },
-      {
-        "id": "tile_restaurant_green_tea",
-        "c": 17,
-        "r": 11,
-        "layer": "object6",
-        "oy": 20,
-        "ox": 6
-      },
-      {
-        "id": "tile_restaurant_serving_counter",
-        "c": 19,
-        "r": 14,
-        "layer": "object6",
-        "ox": 12,
-        "oy": 30
-      },
-      {
-        "id": "tile_restaurant_tray_stack",
-        "c": 19,
-        "r": 13,
-        "layer": "object6",
-        "oy": 34,
-        "ox": 30
-      },
-      {
-        "id": "tile_restaurant_bowl_stack",
-        "c": 21,
-        "r": 14,
-        "layer": "object6",
-        "oy": 32,
-        "ox": 0
-      },
-      {
-        "id": "tile_restaurant_storage_cabinet",
-        "c": 19,
-        "r": 10,
-        "layer": "object6",
-        "ox": 22,
-        "oy": 38
-      },
-      {
-        "id": "tile_restaurant_storage_cabinet",
-        "c": 21,
-        "r": 10,
-        "layer": "object6",
-        "ox": 4,
-        "oy": 38
-      },
-      {
-        "id": "tile_restaurant_trash_bin_small",
-        "c": 18,
-        "r": 12,
-        "layer": "object6",
-        "ox": 34,
-        "oy": 32
-      },
-      {
-        "id": "tile_new_decor_water_dispenser",
-        "c": 17,
-        "r": 11,
-        "layer": "object6",
-        "oy": 38,
-        "ox": 38
-      },
-      {
-        "id": "tile_mw5zi7xa",
-        "c": 14,
-        "r": 10,
-        "layer": "object6",
-        "ox": 10
-      },
-      {
-        "id": "tile_mw5zi7xa",
-        "c": 10,
-        "r": 10,
-        "layer": "object6",
-        "ox": 10
-      },
-      {
-        "id": "tile_mw5zi7xa",
-        "c": 6,
-        "r": 10,
-        "layer": "object6",
-        "ox": 10
-      },
-      {
-        "id": "tile_mw5zi7xa",
-        "c": 18,
-        "r": 10,
-        "layer": "object6",
-        "ox": 10
-      },
-      {
-        "id": "tile_mw60u20k",
-        "c": 9,
-        "r": 14,
-        "layer": "object6",
-        "ox": 2,
-        "oy": 30
-      },
-      {
-        "id": "tile_mw628w22",
-        "c": 15,
-        "r": 14,
-        "layer": "object6",
-        "ox": 26,
-        "oy": 30
-      },
-      {
         "id": "tile_cvs_famiport",
         "c": 6,
         "r": 5,
@@ -10336,11 +10177,7 @@ const BASE_MAPS = [
       },
       {
         "id": "object5",
-        "name": "普通膳檯（慶功宴時隱藏）"
-      },
-      {
-        "id": "object6",
-        "name": "慶功宴膳檯（慶功宴時顯現）"
+        "name": "膳檯"
       },
       {
         "id": "object2",
@@ -10962,7 +10799,6 @@ const BASE_MAPS = [
         "2,6": "tile_new_bg_wall_front_edge",
         "2,5": "tile_new_bg_wall_front_edge"
       },
-      "object5": {},
       "object6": {},
       "object7": {},
       "object8": {},
@@ -11091,20 +10927,6 @@ const BASE_MAPS = [
         "layer": "ground"
       },
       {
-        "id": "tile_restaurant_waste_sorting_station",
-        "c": 6,
-        "r": 12,
-        "layer": "object5"
-      },
-      {
-        "id": "tile_restaurant_storage_cabinet",
-        "c": 19,
-        "r": 10,
-        "layer": "object5",
-        "ox": 22,
-        "oy": 38
-      },
-      {
         "id": "tile_restaurant_water_dispenser_02",
         "c": 13,
         "r": 17,
@@ -11144,14 +10966,6 @@ const BASE_MAPS = [
         "layer": "object",
         "ox": 28,
         "oy": -4
-      },
-      {
-        "id": "tile_restaurant_trash_bin_small",
-        "c": 18,
-        "r": 12,
-        "layer": "object5",
-        "ox": 34,
-        "oy": 32
       },
       {
         "id": "tile_restaurant_water_dispenser_02",
@@ -11205,22 +11019,6 @@ const BASE_MAPS = [
         "ox": 4,
         "oy": 68,
         "sortDepth": 1
-      },
-      {
-        "id": "tile_new_decor_water_dispenser",
-        "c": 18,
-        "r": 11,
-        "layer": "object5",
-        "oy": 38,
-        "ox": -2
-      },
-      {
-        "id": "tile_restaurant_storage_cabinet",
-        "c": 21,
-        "r": 10,
-        "layer": "object5",
-        "ox": 4,
-        "oy": 38
       },
       {
         "id": "tile_restaurant_water_dispenser_01",
@@ -11688,100 +11486,6 @@ const BASE_MAPS = [
         "layer": "object",
         "ox": 20,
         "oy": 30
-      },
-      {
-        "id": "tile_restaurant_kitchen_workstation_clear",
-        "c": 13,
-        "r": 11,
-        "layer": "object5",
-        "ox": 6,
-        "oy": 0
-      },
-      {
-        "id": "tile_mw5jkg1u",
-        "c": 10,
-        "r": 11,
-        "layer": "object5",
-        "ox": 20
-      },
-      {
-        "id": "tile_restaurant_kitchen_workstation_clear",
-        "c": 14,
-        "r": 11,
-        "layer": "object5",
-        "ox": 28,
-        "oy": 0
-      },
-      {
-        "id": "tile_restaurant_serving_counter",
-        "c": 19,
-        "r": 14,
-        "layer": "object5",
-        "ox": 6,
-        "oy": 16
-      },
-      {
-        "id": "tile_restaurant_bowl_stack",
-        "c": 21,
-        "r": 14,
-        "layer": "object5",
-        "oy": 18
-      },
-      {
-        "id": "tile_restaurant_buffet_counter_02",
-        "c": 15,
-        "r": 14,
-        "layer": "object5",
-        "ox": 26,
-        "oy": 16
-      },
-      {
-        "id": "tile_restaurant_buffet_counter_01",
-        "c": 12,
-        "r": 14,
-        "layer": "object5",
-        "ox": 24,
-        "oy": 16
-      },
-      {
-        "id": "tile_musg7iyr",
-        "c": 9,
-        "r": 14,
-        "layer": "object5",
-        "ox": 22,
-        "oy": 16
-      },
-      {
-        "id": "tile_restaurant_tray_stack",
-        "c": 19,
-        "r": 13,
-        "layer": "object5",
-        "ox": 30,
-        "oy": 20
-      },
-      {
-        "id": "tile_restaurant_kitchen_workstation_clear",
-        "c": 16,
-        "r": 11,
-        "layer": "object5",
-        "ox": 10,
-        "oy": 0
-      },
-      {
-        "id": "tile_restaurant_green_tea",
-        "c": 17,
-        "r": 11,
-        "layer": "object5",
-        "oy": 20,
-        "ox": 6
-      },
-      {
-        "id": "tile_restaurant_soup_warmer",
-        "c": 16,
-        "r": 11,
-        "layer": "object5",
-        "ox": 14,
-        "oy": 20
       },
       {
         "id": "tile_restaurant_waste_sorting_station",
@@ -12474,12 +12178,8 @@ const BASE_MAPS = [
         "name": "餐桌"
       },
       {
-        "id": "object5",
-        "name": "普通膳檯（慶功宴時隱藏）"
-      },
-      {
         "id": "object6",
-        "name": "慶功宴膳檯（慶功宴時顯現）"
+        "name": "膳檯"
       },
       {
         "id": "object2",

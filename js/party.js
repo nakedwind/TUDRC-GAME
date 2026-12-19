@@ -216,7 +216,9 @@ function partyMealScore(id, orderWait, foodWait, wrong) {
   return Math.max(M.min, n.start - orderLoss - foodLoss - (wrong ? M.wrongPenalty * n.wrong : 0));
 }
 function partyServed(g, burnt, wrong) {
-  (g.scores = g.scores || []).push(partyMealScore(g.id, g.orderWait || 0, party.time - (g.t0 == null ? party.time : g.t0), wrong));
+  const foodWait = party.time - (g.t0 == null ? party.time : g.t0);
+  (g.scores = g.scores || []).push(partyMealScore(g.id, g.orderWait || 0, foodWait, wrong));
+  (g.meals = g.meals || []).push({ orderWait: g.orderWait || 0, foodWait, wrong: !!wrong });   // 結算「看評語」列出扣分原因用（partyMoodWhy）
   g.served = true; party.stats.served++; if (g.wait < 0) party.stats.late++;
   if (wrong) party.stats.wrong++;
   if (wrong) { g.a.say = null; flash(PARTY.lines.wrongFlash, g.a.x, g.a.y - 64, '#ff8f7a', 1.8, true); }   // 送錯了：被送餐的人頭上跳提示（先收掉剛才的對話泡泡才不會蓋住）
@@ -735,7 +737,7 @@ const partyFaceTag = id => '<span class="ph-face" data-char="' + id + '" style="
 function partyRenderHud() {
   if (!partyHudEl) {
     partyHudEl = document.createElement('div'); partyHudEl.id = 'partyHud';
-    partyHudEl.innerHTML = '<div class="ph-top"><b>🎉 慶功宴</b><span class="ph-time"></span><span class="ph-stock"></span><button type="button" class="ph-end" title="提早結束就沒有士氣補助">提早結束</button></div><div class="ph-tickets"></div>';
+    partyHudEl.innerHTML = '<div class="ph-top"><b>🎉 慶功宴</b><span class="ph-time"></span><span class="ph-stock"></span><span class="ph-wait" hidden></span><button type="button" class="ph-end" title="提早結束就沒有士氣補助">提早結束</button></div><div class="ph-tickets"></div>';
     partyHudEl.querySelector('.ph-end').addEventListener('click', e => { e.currentTarget.blur(); partyFinish(true); });   // 中途結束：不給士氣補助
     document.getElementById('wrap').appendChild(partyHudEl);
   }
@@ -757,6 +759,8 @@ function partyUpdateBars() {
   if (!partyHudEl) return;
   const left = Math.max(0, PARTY.timeLimit - party.time), m = Math.floor(left / 60), s = Math.floor(left % 60);
   partyHudEl.querySelector('.ph-time').textContent = '剩 ' + m + ':' + String(s).padStart(2, '0');
+  const asking = party.guests.filter(g => g.state === 'order' && !g.sneak).length, waitEl = partyHudEl.querySelector('.ph-wait');   // 舉手等人來點餐的人數（頭上有問號的）
+  waitEl.hidden = !asking; if (asking) waitEl.textContent = '🙋 ' + asking + ' 人等點餐';
   for (const g of party.guests) {
     if (g.state !== 'food') continue;
     const bar = partyHudEl.querySelector('.ph-ticket[data-g="' + g.id + '"] .ph-bar i'); if (!bar) continue;
@@ -828,7 +832,9 @@ function partyGoToRestaurant() {
     const { x: dx, y: dy } = partyDoor();
     for (const a of all) { a.sitting = null; a.seatGoal = null; a.target = null; a.navPath = null; a.meal = null; a.partyFood = null; a.partyBowl = null; a.partyChat = null; a.partyHome = { x: dx - CELL * 6, y: dy - CELL }; if (a !== eldrin) { a.x = dx; a.y = dy + CELL * 40; } }   // 其他人先在畫面外，等開始才走進來
     partyRenderHud();
-    partyTalk(partyLine('eldrin', 'partyReady'), [{ label: '開始！', run: partyBegin }]);
+    // 座位不夠、這場沒來的人：艾德林開場順便說一聲（台詞在對話編輯器「慶功宴」→ 有人沒來）
+    const away = party.away && party.away.size ? (pickDialogueLine('eldrin', 'partyAway') || '').replace(/\{names\}/g, [...party.away].map(partyName).join('、')) : '';
+    partyTalk(partyLine('eldrin', 'partyReady') + (away ? ' ' + away : ''), [{ label: '開始！', run: partyBegin }]);
   });
 }
 // 座位不夠坐時，挑出這場不來的人（記在 party.away）；有人不來就回傳 true
@@ -874,6 +880,8 @@ function partyBegin() {
   });
   const noah = party.helpers.find(h => h.id === 'noah'), noahSeat = freeSeats[chatters.length];   // 諾亞也留一個位子，沒事就坐著聊天
   if (noah && noahSeat) { noah.seat = { seat: noahSeat, approach: seatApproachPoint(noahSeat) }; noah.a.seatGoal = noah.seat; }
+  // 有坐上餐桌的人（點餐的、坐著聊天的、有位子的諾亞）：結算只列這些人，整體滿意度也只算他們；艾德林、球球不坐椅子，不算
+  party.diners = new Set([...party.guests.map(g => g.id), ...chatters.filter(a => a.partyChat).map(partyActorId), ...(noah && noah.seat ? ['noah'] : [])]);
   for (const a of all) if (!party.guests.some(g => g.a === a) && !party.helpers.some(h => h.a === a) && !a.partyChat && a.y > dy + CELL) { a.x = dx; a.y = dy; }   // 球球不坐椅子，直接進來走動
   party.stage = 'play'; partyRenderHud(); partyRenderTickets();
   systemNotice('慶功宴開始！客人頭上出現問號時，走過去按空白鍵點餐');
@@ -896,7 +904,30 @@ function partyMoods() {
   const rated = party.guests.filter(g => byId[g.id] != null);
   const loss = rated.length ? avg(rated.map(g => partyNature(g.id).start - byId[g.id])) : 100 - M.noMeal;
   const onlooker = id => { const n = partyNature(id); return Math.max(M.min, n.start - loss * n.food * .6); };
-  return [...G.towers, ...G.npcs].map(partyActorId).map(id => ({ id, mood: Math.round(byId[id] == null ? onlooker(id) : byId[id]) })).sort((a, b) => b.mood - a.mood);
+  const ids = [...G.towers, ...G.npcs].map(partyActorId).filter(id => party.diners ? party.diners.has(id) : id !== 'eldrin' && id !== 'ball');
+  return ids.map(id => ({ id, mood: Math.round(byId[id] == null ? onlooker(id) : byId[id]), why: partyMoodWhy(id, byId[id] == null ? loss : null) })).sort((a, b) => b.mood - a.mood);
+}
+// 「看評語」裡列出的原因：分數被扣在哪裡。crowdLoss＝沒吃到餐、看氣氛算分的人，點餐的人平均被扣幾分
+function partyMoodWhy(id, crowdLoss) {
+  const M = PARTY.mood, n = partyNature(id), g = party.guests.find(o => o.id === id), out = [];
+  if (crowdLoss != null) {
+    const drop = Math.round(crowdLoss * n.food * .6);
+    const head = g ? '剛點的餐還沒上就結束了，分數看大家的氣氛' : '沒有點餐';   // 點餐的人一餐都還沒吃、也還沒等太久：照聊天的人一樣算
+    out.push(drop >= 1 ? head + '；大家等餐等太久，心情也跟著 -' + drop + ' 分' : head + (g ? '' : '，坐著聊得很開心'));
+  } else {
+    const meals = g.meals || [];
+    if (meals.length) out.push('吃了 ' + meals.length + ' 份');
+    const maxOrder = Math.max(0, ...meals.map(m => m.orderWait)), maxFood = Math.max(0, ...meals.map(m => m.foodWait));
+    if (maxOrder > M.orderGrace / n.order) out.push('等人來點餐最久等了 ' + Math.round(maxOrder) + ' 秒');
+    if (maxFood > M.foodGrace / n.food) out.push('等上菜最久等了 ' + Math.round(maxFood) + ' 秒');
+    const wrong = meals.filter(m => m.wrong).length; if (wrong) out.push('送錯餐 ' + wrong + ' 次');
+    const waiting = g.state === 'order' || g.state === 'food';
+    if (waiting && party.time - (g.t0 == null ? party.time : g.t0) > M.foodGrace / n.food) out.push(meals.length ? '最後一份時間到了還沒吃到' : '一餐都沒吃到');
+    else if (!meals.length && !g.joined) out.push('一餐都沒吃到');
+    if (out.length <= 1) out.push('每一餐都很準時');
+  }
+  out.push('這個人最高 ' + n.start + ' 分');   // 個性決定的上限（data/party.js 的 natures）
+  return out;
 }
 function partyCommentOf(m) {   // 依滿意程度挑這個人的評語（對話編輯器「慶功宴」的評語）
   const M = PARTY.mood;
@@ -908,7 +939,8 @@ function partyToggleComment(el, btn, m) {   // 看評語：小視窗跳在按鈕
   if (same) return;
   sfx('menu');
   const c = document.createElement('div'); c.className = 'pm-comment'; c.dataset.id = m.id;
-  c.innerHTML = '<div class="pm-comment-who">' + partyFaceTag(m.id) + partyName(m.id) + '</div><p>' + partyCommentOf(m) + '</p>';
+  c.innerHTML = '<div class="pm-comment-who">' + partyFaceTag(m.id) + partyName(m.id) + '<b class="pm-score">' + m.mood + '%</b></div><p>' + partyCommentOf(m) + '</p>' +
+    '<ul class="pm-why">' + (m.why || []).map(w => '<li>' + w + '</li>').join('') + '</ul>';   // 扣分原因（partyMoodWhy）
   el.appendChild(c);
   // 位置：放在按鈕下面，下面放不下就放上面（畫面可能有縮放，所以要換算）
   const P = el.getBoundingClientRect(), B = btn.getBoundingClientRect(), k = P.width / el.offsetWidth || 1;
@@ -966,7 +998,7 @@ function partyPayFund(moods, early) {
 }
 function partyLeave() {   // 全部還原，回到平常的餐廳
   practiceTravel(() => {
-    party.stage = null; party.away = null; party.guests = []; party.helpers = []; party.pots = []; party.slots = []; party.dishesAtTable = []; party.foods = []; party.bowl = null;
+    party.stage = null; party.away = null; party.diners = null; party.guests = []; party.helpers = []; party.pots = []; party.slots = []; party.dishesAtTable = []; party.foods = []; party.bowl = null;
     if (partyHudEl) { partyHudEl.remove(); partyHudEl = null; }
     const home = mapList().findIndex(m => m && m.name === PARTY.homeMapName);   // 回到平常的 1F餐廳（找不到就留在原地重新佈置）
     switchMap(home >= 0 ? home : MAP_INDEX); begin(false);

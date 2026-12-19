@@ -150,6 +150,7 @@ const SITUATIONS = [
   { group: '慶功宴', who: ['eldrin'], key: 'partyYes', label: '決定要辦', sub: '🎤 主持慶功宴', short: '選「辦慶功宴」之後說，說完就去餐廳。', when: '選「辦慶功宴」之後說，說完就去餐廳。 有好幾句就隨機說一句。' },
   { group: '慶功宴', who: ['eldrin'], key: 'partyNo', label: '決定不辦', sub: '🎤 主持慶功宴', short: '選「不辦」之後說。', when: '選「不辦」之後說。 有好幾句就隨機說一句。' },
   { group: '慶功宴', who: ['eldrin'], key: 'partyReady', label: '開始前的說明', sub: '🎤 主持慶功宴', short: '到餐廳後、按「開始！」之前的說明。', when: '到餐廳後、按「開始！」之前的說明。 有好幾句就隨機說一句。' },
+  { group: '慶功宴', who: ['eldrin'], key: 'partyAway', label: '有人沒來', sub: '🎤 主持慶功宴', vars: {names: '沒來的人（用「、」隔開）'}, short: '座位不夠、有人這場沒來時，接在「開始前的說明」後面說。', when: '座位不夠、有人這場沒來時，接在「開始前的說明」後面說。 有好幾句就隨機說一句。' },
   { group: '慶功宴', who: ['eldrin'], key: 'partyEnd', label: '結束（結算畫面）', sub: '🎤 主持慶功宴', short: '結算畫面最上面的一句。拿到補助時多說的話在 🏅 獎勵編輯器「慶功宴士氣補助」改。', when: '結算畫面最上面的一句。拿到補助時多說的話在 🏅 獎勵編輯器「慶功宴士氣補助」改。 有好幾句就隨機說一句。' },
   { group: '慶功宴', who: ['eldrin'], key: 'partyNoFund', label: '沒有補助', sub: '🎤 主持慶功宴', short: '大家不太開心、補助是 $0 時，結算多說的一句。', when: '大家不太開心、補助是 $0 時，結算多說的一句。 有好幾句就隨機說一句。' },
   { group: '慶功宴', who: ['eldrin'], key: 'partyEarlyNoFund', label: '提早結束、沒有補助', sub: '🎤 主持慶功宴', short: '按「提早結束」散場時，結算多說的一句。', when: '按「提早結束」散場時，結算多說的一句。 有好幾句就隨機說一句。' },
