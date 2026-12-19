@@ -5390,6 +5390,132 @@ const COSTUME_PLACEMENT_DEFAULT = {
         "front": {"x":39,"y":10},
         "left": {"x":40,"y":12},
         "right": {"x":24,"y":12}
+      },
+      "theonie": {
+        "back": {"x":27,"y":18},
+        "front": {"x":39,"y":16},
+        "left": {"x":36,"y":17},
+        "right": {"x":29,"y":17}
+      },
+      "amber": {
+        "back": {"x":27,"y":15},
+        "front": {"x":39,"y":14},
+        "left": {"x":39,"y":14},
+        "right": {"x":27,"y":15}
+      },
+      "red": {
+        "back": {"x":27,"y":12},
+        "front": {"x":40,"y":12},
+        "left": {"x":40,"y":12},
+        "right": {"x":25,"y":12}
+      },
+      "avaren": {
+        "back": {"x":27,"y":12},
+        "front": {"x":39,"y":11},
+        "left": {"x":40,"y":12},
+        "right": {"x":26,"y":12}
+      },
+      "luther": {
+        "back": {"x":27,"y":12},
+        "front": {"x":39,"y":11},
+        "left": {"x":39,"y":12},
+        "right": {"x":26,"y":12}
+      },
+      "eldrin": {
+        "back": {"x":27,"y":12},
+        "front": {"x":38,"y":10},
+        "left": {"x":39,"y":12},
+        "right": {"x":25,"y":12}
+      },
+      "chris": {
+        "back": {"x":27,"y":14},
+        "front": {"x":39,"y":14},
+        "left": {"x":40,"y":14},
+        "right": {"x":26,"y":14}
+      },
+      "tino": {
+        "back": {"x":27,"y":13},
+        "front": {"x":39,"y":12},
+        "left": {"x":40,"y":12},
+        "right": {"x":26,"y":12}
+      },
+      "claire": {
+        "back": {"x":27,"y":13},
+        "front": {"x":38,"y":13},
+        "left": {"x":39,"y":13},
+        "right": {"x":27,"y":14}
+      },
+      "muomn": {
+        "back": {"x":27,"y":14},
+        "front": {"x":39,"y":12},
+        "left": {"x":39,"y":12},
+        "right": {"x":28,"y":12}
+      },
+      "noah": {
+        "back": {"x":27,"y":12},
+        "front": {"x":39,"y":11},
+        "left": {"x":40,"y":12},
+        "right": {"x":26,"y":12}
+      },
+      "ash": {
+        "back": {"x":27,"y":12},
+        "front": {"x":39,"y":11},
+        "left": {"x":40,"y":12},
+        "right": {"x":25,"y":12}
+      },
+      "eden": {
+        "back": {"x":27,"y":12},
+        "front": {"x":39,"y":10},
+        "left": {"x":40,"y":12},
+        "right": {"x":24,"y":12}
+      },
+      "salem": {
+        "back": {"x":27,"y":12},
+        "front": {"x":39,"y":10},
+        "left": {"x":37,"y":12},
+        "right": {"x":27,"y":12}
+      },
+      "ball": {
+        "back": {"x":27,"y":12},
+        "front": {"x":39,"y":10},
+        "left": {"x":40,"y":12},
+        "right": {"x":24,"y":12}
+      },
+      "taana": {
+        "back": {"x":27,"y":13},
+        "front": {"x":39,"y":12},
+        "left": {"x":40,"y":13},
+        "right": {"x":24,"y":13}
+      },
+      "colyn": {
+        "back": {"x":27,"y":15},
+        "front": {"x":39,"y":14},
+        "left": {"x":38,"y":15},
+        "right": {"x":27,"y":15}
+      },
+      "rowan": {
+        "back": {"x":27,"y":13},
+        "front": {"x":39,"y":12},
+        "left": {"x":40,"y":13},
+        "right": {"x":26,"y":12}
+      },
+      "cael": {
+        "back": {"x":27,"y":12},
+        "front": {"x":39,"y":10},
+        "left": {"x":42,"y":12},
+        "right": {"x":24,"y":12}
+      },
+      "saku": {
+        "back": {"x":27,"y":12},
+        "front": {"x":39,"y":12},
+        "left": {"x":40,"y":12},
+        "right": {"x":26,"y":12}
+      },
+      "kakuma": {
+        "back": {"x":27,"y":12},
+        "front": {"x":39,"y":11},
+        "left": {"x":40,"y":12},
+        "right": {"x":24,"y":12}
       }
     }
   },
@@ -5422,10 +5548,10 @@ const COSTUME_PLACEMENT_DEFAULT = {
     "amber": {"x":0,"y":3},
     "taana": {"x":0,"y":2}
   },
-  "blocked": {"angel-wings":["ball"],"devil-horns":["ball"],"round-glasses":["ball"],"sunglasses":["ball"],"bear-hood":["ball"],"white-wings":["ball"],"devil-wings":["ball"],"devil-tail":["ball"],"star-wand":["ball"],"striped-bag":["ball"],"large-bow-red":["ball"],"large-bow-blue":["ball"],"large-bow-white":["ball"],"minnie-ribbon":["ball"],"maid-headdress":["ball"],"devil-horns-black":["ball"],"acc-mvzlxxxu":["ball"],"birthday-glasses":["ball"]},
+  "blocked": {"angel-wings":["ball"],"devil-horns":["ball"],"round-glasses":["ball"],"sunglasses":["ball"],"bear-hood":["ball"],"white-wings":["ball"],"devil-wings":["ball"],"devil-tail":["ball"],"star-wand":["ball"],"striped-bag":["ball"],"large-bow-red":["ball"],"large-bow-blue":["ball"],"large-bow-white":["ball"],"minnie-ribbon":["ball"],"maid-headdress":["ball"],"devil-horns-black":["ball"],"acc-mvzlxxxu":["ball"],"birthday-glasses":["ball"],"sailor_hat":["ball"]},
   "layers": {"star-wand":7},
   "names": {},
-  "rarity": {},
+  "rarity": {"sailor_hat":"SR"},
   "artFill": {},
   "dismantle": {},
   "added": [
