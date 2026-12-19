@@ -35,6 +35,7 @@ const COSTUME_SKINS = [
   // 原圖在 images/costumes/03.body/，切好的 15 張在 images/character/<folder>/
   // sortie: true＝在基地穿著，出勤時也穿這套（要有持槍圖、倒地圖：資料夾加進 js/game.js 的 GUN_FOLDERS、FAIL_FILES）
   { id: 'winter-maid', char: 'winter', name: '女僕裝', folder: 'winter_M', rarity: 'SSR', sortie: true },
+  { id: 'winter-sailor', char: 'winter', name: '水手服', folder: 'winter_S', rarity: 'SR', sortie: true },   // 原圖在 images/costumes/03.body/winter_sailor/
   { id: 'avaren-student-long', char: 'avaren', name: '學生制服（長袖）', folder: 'avaren_L', rarity: 'SR', wear: 'base' },
   { id: 'avaren-student-short', char: 'avaren', name: '學生制服（短袖）', folder: 'avaren_S', rarity: 'SR', wear: 'base' },
   { id: 'eldrin-student-long', char: 'eldrin', name: '學生制服（長袖）', folder: 'eldrin_L', rarity: 'SR', wear: 'base' },
