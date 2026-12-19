@@ -10965,11 +10965,7 @@ const BASE_MAPS = [
       "object5": {},
       "object6": {},
       "object7": {},
-      "object8": {
-        "7,19": "tile_restaurant_condiment_bottles",
-        "7,20": "tile_restaurant_napkin_holder",
-        "7,21": "tile_restaurant_chopsticks_holder"
-      },
+      "object8": {},
       "object9": {}
     },
     "stamps": [
@@ -11109,20 +11105,12 @@ const BASE_MAPS = [
         "oy": 38
       },
       {
-        "id": "tile_restaurant_partition_tall",
-        "c": 7,
-        "r": 18,
-        "layer": "object8",
-        "ox": -12,
-        "oy": -22
-      },
-      {
         "id": "tile_restaurant_water_dispenser_02",
         "c": 13,
         "r": 17,
         "layer": "object8",
         "ox": -10,
-        "oy": 6
+        "oy": 36
       },
       {
         "id": "tile_restaurant_water_dispenser_02",
@@ -11130,7 +11118,7 @@ const BASE_MAPS = [
         "r": 17,
         "layer": "object8",
         "ox": 4,
-        "oy": 6,
+        "oy": 36,
         "sortDepth": 1.75
       },
       {
@@ -11139,7 +11127,7 @@ const BASE_MAPS = [
         "r": 17,
         "layer": "object8",
         "ox": -12,
-        "oy": 6
+        "oy": 36
       },
       {
         "id": "tile_restaurant_water_dispenser_02",
@@ -11147,7 +11135,15 @@ const BASE_MAPS = [
         "r": 17,
         "layer": "object8",
         "ox": 16,
-        "oy": 6
+        "oy": 36
+      },
+      {
+        "id": "tile_restaurant_water_dispenser_02",
+        "c": 9,
+        "r": 18,
+        "layer": "object",
+        "ox": 28,
+        "oy": -4
       },
       {
         "id": "tile_restaurant_trash_bin_small",
@@ -11163,7 +11159,7 @@ const BASE_MAPS = [
         "r": 17,
         "layer": "object8",
         "ox": -4,
-        "oy": 6,
+        "oy": 36,
         "sortDepth": 1.75
       },
       {
@@ -11173,7 +11169,16 @@ const BASE_MAPS = [
         "layer": "object8",
         "sortDepth": 1.25,
         "ox": -16,
-        "oy": -2
+        "oy": 28
+      },
+      {
+        "id": "tile_musc5wyq",
+        "c": 7,
+        "r": 19,
+        "layer": "object8",
+        "sortDepth": 1.25,
+        "ox": 14,
+        "oy": 28
       },
       {
         "id": "tile_restaurant_water_dispenser_02",
@@ -11181,7 +11186,7 @@ const BASE_MAPS = [
         "r": 17,
         "layer": "object8",
         "ox": 0,
-        "oy": 6
+        "oy": 36
       },
       {
         "id": "tile_musc5wyq",
@@ -11189,57 +11194,17 @@ const BASE_MAPS = [
         "r": 19,
         "layer": "object8",
         "ox": -6,
-        "oy": -2,
+        "oy": 28,
         "sortDepth": 1.25
       },
       {
         "id": "tile_musc5wyq",
-        "c": 19,
-        "r": 19,
+        "c": 17,
+        "r": 18,
         "layer": "object8",
-        "ox": -76,
-        "oy": -2,
+        "ox": 4,
+        "oy": 68,
         "sortDepth": 1
-      },
-      {
-        "id": "tile_restaurant_booth_seating_vertical",
-        "c": 6,
-        "r": 17,
-        "layer": "object8",
-        "ox": -10,
-        "oy": -22
-      },
-      {
-        "id": "tile_restaurant_chair_side",
-        "c": 9,
-        "r": 17,
-        "layer": "object8",
-        "ox": -16,
-        "oy": 0
-      },
-      {
-        "id": "tile_restaurant_chair_side",
-        "c": 9,
-        "r": 19,
-        "layer": "object8",
-        "ox": -16,
-        "oy": -28
-      },
-      {
-        "id": "tile_restaurant_chair_side",
-        "c": 9,
-        "r": 21,
-        "layer": "object8",
-        "ox": -16,
-        "oy": -48
-      },
-      {
-        "id": "tile_restaurant_chair_side",
-        "c": 9,
-        "r": 23,
-        "layer": "object8",
-        "ox": -16,
-        "oy": -72
       },
       {
         "id": "tile_new_decor_water_dispenser",
@@ -11263,7 +11228,15 @@ const BASE_MAPS = [
         "r": 20,
         "layer": "object8",
         "ox": 14,
-        "oy": -4
+        "oy": 26
+      },
+      {
+        "id": "tile_restaurant_water_dispenser_01",
+        "c": 8,
+        "r": 20,
+        "layer": "object8",
+        "oy": 26,
+        "ox": 8
       },
       {
         "id": "tile_restaurant_water_dispenser_01",
@@ -11271,7 +11244,7 @@ const BASE_MAPS = [
         "r": 20,
         "layer": "object8",
         "ox": -12,
-        "oy": -4
+        "oy": 26
       },
       {
         "id": "tile_restaurant_water_dispenser_01",
@@ -11279,7 +11252,7 @@ const BASE_MAPS = [
         "r": 20,
         "layer": "object8",
         "ox": -14,
-        "oy": -4
+        "oy": 26
       },
       {
         "id": "tile_restaurant_water_dispenser_01",
@@ -11287,7 +11260,7 @@ const BASE_MAPS = [
         "r": 20,
         "layer": "object8",
         "ox": -2,
-        "oy": -4
+        "oy": 26
       },
       {
         "id": "tile_restaurant_water_dispenser_01",
@@ -11295,7 +11268,7 @@ const BASE_MAPS = [
         "r": 20,
         "layer": "object8",
         "ox": -6,
-        "oy": -4
+        "oy": 26
       },
       {
         "id": "tile_restaurant_water_dispenser_01",
@@ -11303,7 +11276,7 @@ const BASE_MAPS = [
         "r": 20,
         "layer": "object8",
         "ox": 4,
-        "oy": -4
+        "oy": 26
       },
       {
         "id": "tile_new_decor_poster",
@@ -11526,11 +11499,10 @@ const BASE_MAPS = [
       },
       {
         "id": "tile_new_decor_fire_extinguisher",
-        "c": 20,
+        "c": 6,
         "r": 23,
         "layer": "overlay",
-        "ox": 26,
-        "oy": 0
+        "ox": 6
       },
       {
         "id": "tile_eoc_security_door",
@@ -11812,28 +11784,6 @@ const BASE_MAPS = [
         "oy": 20
       },
       {
-        "id": "tile_restaurant_chopsticks_holder",
-        "c": 7,
-        "r": 19,
-        "layer": "object8"
-      },
-      {
-        "id": "tile_restaurant_condiment_bottles",
-        "c": 7,
-        "r": 19,
-        "layer": "object8",
-        "oy": 10,
-        "ox": 20
-      },
-      {
-        "id": "tile_restaurant_napkin_holder",
-        "c": 7,
-        "r": 19,
-        "layer": "object8",
-        "ox": 10,
-        "oy": 30
-      },
-      {
         "id": "tile_restaurant_waste_sorting_station",
         "c": 6,
         "r": 12,
@@ -11841,11 +11791,11 @@ const BASE_MAPS = [
       },
       {
         "id": "tile_mw5yx368",
-        "c": 12,
-        "r": 14,
+        "c": 11,
+        "r": 15,
         "layer": "object6",
-        "ox": 14,
-        "oy": 30
+        "ox": -2,
+        "oy": 20
       },
       {
         "id": "tile_restaurant_kitchen_workstation_clear",
@@ -11893,27 +11843,27 @@ const BASE_MAPS = [
       },
       {
         "id": "tile_restaurant_serving_counter",
-        "c": 19,
-        "r": 14,
+        "c": 18,
+        "r": 15,
         "layer": "object6",
-        "ox": 12,
-        "oy": 30
+        "ox": -4,
+        "oy": 20
       },
       {
         "id": "tile_restaurant_tray_stack",
         "c": 19,
-        "r": 13,
+        "r": 14,
         "layer": "object6",
-        "oy": 34,
-        "ox": 30
+        "oy": 24,
+        "ox": -26
       },
       {
         "id": "tile_restaurant_bowl_stack",
-        "c": 21,
-        "r": 14,
+        "c": 20,
+        "r": 15,
         "layer": "object6",
-        "oy": 32,
-        "ox": 0
+        "oy": 22,
+        "ox": -16
       },
       {
         "id": "tile_restaurant_storage_cabinet",
@@ -11977,19 +11927,19 @@ const BASE_MAPS = [
       },
       {
         "id": "tile_mw60u20k",
-        "c": 9,
-        "r": 14,
+        "c": 8,
+        "r": 15,
         "layer": "object6",
-        "ox": 2,
-        "oy": 30
+        "ox": -14,
+        "oy": 20
       },
       {
         "id": "tile_mw628w22",
-        "c": 15,
-        "r": 14,
+        "c": 14,
+        "r": 15,
         "layer": "object6",
-        "ox": 26,
-        "oy": 30
+        "ox": 10,
+        "oy": 20
       },
       {
         "id": "tile_cvs_famiport",
@@ -11997,10 +11947,25 @@ const BASE_MAPS = [
         "r": 5,
         "layer": "object9",
         "oy": 20
+      },
+      {
+        "id": "tile_restaurant_water_dispenser_02",
+        "c": 8,
+        "r": 18,
+        "layer": "object",
+        "ox": 10,
+        "oy": -4
+      },
+      {
+        "id": "tile_restaurant_water_dispenser_01",
+        "c": 9,
+        "r": 20,
+        "layer": "object8",
+        "ox": 22,
+        "oy": 26
       }
     ],
     "solid": [
-      "5,12",
       "6,12",
       "7,12",
       "8,12",
@@ -12033,36 +11998,8 @@ const BASE_MAPS = [
       "8,13",
       "7,13",
       "6,13",
-      "5,13",
       "10,13",
       "9,13",
-      "12,15",
-      "11,15",
-      "14,15",
-      "15,15",
-      "16,15",
-      "17,15",
-      "18,15",
-      "13,15",
-      "19,15",
-      "20,15",
-      "21,15",
-      "10,15",
-      "11,19",
-      "12,19",
-      "13,19",
-      "14,19",
-      "15,19",
-      "16,19",
-      "17,19",
-      "19,19",
-      "20,19",
-      "18,19",
-      "7,18",
-      "7,20",
-      "7,19",
-      "7,21",
-      "7,22",
       "28,13",
       "28,14",
       "28,15",
@@ -12074,16 +12011,6 @@ const BASE_MAPS = [
       "28,21",
       "28,22",
       "28,23",
-      "5,14",
-      "5,15",
-      "5,16",
-      "5,17",
-      "5,18",
-      "5,19",
-      "5,20",
-      "5,21",
-      "5,22",
-      "5,23",
       "23,13",
       "5,7",
       "15,7",
@@ -12115,7 +12042,6 @@ const BASE_MAPS = [
       "20,3",
       "21,2",
       "20,2",
-      "5,11",
       "6,11",
       "7,11",
       "8,11",
@@ -12141,7 +12067,6 @@ const BASE_MAPS = [
       "23,22",
       "23,23",
       "22,23",
-      "21,23",
       "5,10",
       "6,10",
       "7,10",
@@ -12228,8 +12153,6 @@ const BASE_MAPS = [
       "11,13",
       "13,7",
       "14,7",
-      "7,17",
-      "9,15",
       "5,1",
       "5,2",
       "0,0",
@@ -12405,21 +12328,6 @@ const BASE_MAPS = [
       "31,7",
       "0,13",
       "1,13",
-      "2,13",
-      "3,13",
-      "4,13",
-      "4,14",
-      "4,15",
-      "4,16",
-      "4,17",
-      "4,18",
-      "4,19",
-      "4,20",
-      "4,21",
-      "4,22",
-      "4,23",
-      "3,23",
-      "2,23",
       "1,23",
       "1,22",
       "0,22",
@@ -12432,21 +12340,6 @@ const BASE_MAPS = [
       "0,15",
       "0,14",
       "1,14",
-      "2,14",
-      "3,14",
-      "3,15",
-      "3,16",
-      "2,19",
-      "2,20",
-      "2,21",
-      "2,22",
-      "3,22",
-      "3,21",
-      "3,20",
-      "3,19",
-      "2,17",
-      "2,16",
-      "2,15",
       "1,15",
       "1,17",
       "1,18",
@@ -12455,9 +12348,34 @@ const BASE_MAPS = [
       "1,21",
       "0,23",
       "1,16",
-      "2,18",
-      "3,18",
-      "3,17"
+      "5,11",
+      "5,12",
+      "19,20",
+      "18,20",
+      "17,20",
+      "16,20",
+      "15,20",
+      "14,20",
+      "13,20",
+      "12,20",
+      "11,20",
+      "10,20",
+      "9,20",
+      "8,20",
+      "20,20",
+      "20,16",
+      "19,16",
+      "18,16",
+      "17,16",
+      "16,16",
+      "15,16",
+      "14,16",
+      "13,16",
+      "12,16",
+      "11,16",
+      "10,16",
+      "9,16",
+      "8,16"
     ],
     "breakable": [],
     "coreSpots": [],
@@ -12493,12 +12411,8 @@ const BASE_MAPS = [
         -9,
         0
       ],
-      "7,17": [
-        0,
-        18
-      ],
-      "9,15": [
-        25,
+      "20,20": [
+        -8,
         0
       ]
     },
