@@ -512,6 +512,57 @@ function tmapRadarLayer(vx, vy, vw, vh, u) {
     '<rect x="' + vx + '" y="' + vy + '" width="' + vw + '" height="' + vh + '" fill="url(#tmfGridS)"/><rect x="' + vx + '" y="' + vy + '" width="' + vw + '" height="' + vh + '" fill="url(#tmfGridL)"/>';
 }
 
+// ================= 地標：營地、商店、飲料店、販賣機、夾娃娃機（戰鬥地圖，要帶慣性導航記錄器）=================
+// 右下小地圖和 T-Pad 地圖都讀這一份：有顏色的圓圈＋一個字。
+// ・營地（地圖上的營地建築，js/game.js 的 isBase）：一直顯示；在右下小地圖範圍外時，邊緣畫一個黃色箭頭指回營地
+// ・其他：走過（導航記錄器記過那一格）才顯示；怎麼認出是哪一種店，跟 js/shop.js、js/claw-machine.js 走過去能用的判斷是同一份
+// 相鄰的同一種（例如並排的幾台販賣機、好幾格的櫃台）合成一個。
+const TMAP_SPOTS = [
+  { id: 'camp', ch: '營', name: '營地', color: '#f2c94c' },
+  { id: 'shop', ch: '店', name: '商店', color: '#2ec4a6', match: id => SHOP_COUNTER.match(id) || BACKROOM_SHOP.match(id) },
+  { id: 'drink', ch: '飲', name: '飲料店', color: '#ff7eb6', match: id => DRINK_SHOP.match(id) },
+  { id: 'vending', ch: '販', name: '販賣機', color: '#ffa45c', match: (id, t) => VENDING.match(id, t) },
+  { id: 'claw', ch: '夾', name: '夾娃娃機', color: '#c58bff', match: (id, t) => CLAW_MACHINE.tiles.includes(id) || /夾娃娃機/.test(t.name || '') },
+];
+const TMAP_SPOT_JOIN = 2.5;   // 同一種、中心距離幾格內合成一個
+// 店類（地圖上的素材，不會變）：每張地圖算一次記起來 → [{ kind, c, r: 中心（格）, cells: 蓋住的格子 }]
+const tmapStampSpotsCache = new Map();
+function tmapStampSpots(m) {
+  if (tmapStampSpotsCache.has(m)) return tmapStampSpotsCache.get(m);
+  const out = [];
+  for (const s of m.stamps || []) {
+    const t = mapTileById(s.id); if (!t) continue;
+    const kind = TMAP_SPOTS.find(k => k.match && k.match(s.id, t)); if (!kind) continue;
+    const w = mapTileW(t), h = mapTileH(t), c0 = s.c + (s.ox || 0) / CELL, r0 = s.r + (s.oy || 0) / CELL;
+    const cells = []; for (let dc = 0; dc < w; dc++) for (let dr = 0; dr < h; dr++) cells.push([Math.floor(c0 + dc), Math.floor(r0 + dr)]);
+    const c = c0 + w / 2, r = r0 + h / 2, g = out.find(q => q.kind === kind && Math.hypot(q.c - c, q.r - r) <= TMAP_SPOT_JOIN);
+    if (g) { g.c = (g.c * g.k + c) / (g.k + 1); g.r = (g.r * g.k + r) / (g.k + 1); g.k++; g.cells.push(...cells); }
+    else out.push({ kind, c, r, k: 1, cells });
+  }
+  tmapStampSpotsCache.set(m, out);
+  return out;
+}
+// 這一刻要畫的地標：營地（還沒被打爛的營地建築）＋走過的店類
+function tmapSpots(st) {
+  const out = [], camp = TMAP_SPOTS[0];
+  for (const o of G.obstacles || []) {
+    if (!o.isBase || !(o.hp > 0)) continue;
+    const c = o.c + (o.w || 1) / 2, r = o.r + (o.h || 1) / 2, g = out.find(q => Math.hypot(q.c - c, q.r - r) <= 6);   // 營地好幾棟建築合成一個
+    if (g) { g.c = (g.c * g.k + c) / (g.k + 1); g.r = (g.r * g.k + r) / (g.k + 1); g.k++; } else out.push({ kind: camp, c, r, k: 1 });
+  }
+  for (const x of tmapStampSpots(MAP)) if (x.cells.some(([c, r]) => c >= 0 && r >= 0 && c < st.cols && r < st.rows && tmapSeen(st, c, r) && !st.hidden.has(c + ',' + r))) out.push(x);
+  return out;
+}
+function tmapSpotSvg(x, mk) {
+  return '<g class="tm-spot" transform="translate(' + x.c.toFixed(2) + ' ' + x.r.toFixed(2) + ') scale(' + mk + ')"><title>' + x.kind.name + '</title>' +
+    '<circle r="1.15" fill="' + x.kind.color + '"/><text>' + x.kind.ch + '</text></g>';
+}
+function tmapSpotCanvas(ctx, x, px, py) {
+  ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fillStyle = x.kind.color; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#0b0e12'; ctx.stroke();
+  ctx.font = 'bold 8px "Microsoft JhengHei", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#0b0e12'; ctx.fillText(x.kind.ch, px, py + .5);
+  ctx.textAlign = 'start';
+}
+
 // 無線電＋慣性導航記錄器都帶著：地圖上（T-Pad、右下小地圖）看得到隊員在哪（被虱目魚小子吃掉的畫成紫色，位置就是那隻魚）
 const tmapSquadOn = () => typeof equipLv === 'function' && !!equipLv('radio') && !!equipLv('navrecorder');
 const tmapSquad = () => (G.towers || []).filter(t => TYPES[t.type]);
@@ -573,6 +624,8 @@ function renderFieldMapApp(el) {
     if ((!tmapSeen(st, Math.floor(c), Math.floor(r)) || st.hidden.has(Math.floor(c) + ',' + Math.floor(r)))) continue;
     marks.push('<g class="tm-core" transform="translate(' + c + ' ' + r + ') scale(' + mk + ')"><title>異質核心</title><path d="M0 -1.2 1 0 0 1.2 -1 0Z"/></g>');
   }
+  const spots = tmapSpots(st);
+  for (const x of spots) marks.push(tmapSpotSvg(x, mk));   // 地標：營地、商店、飲料店…
   const squad = tmapSquadOn();
   if (squad) for (const t of tmapSquad()) marks.push(tmapMateMark(t, mk));   // 無線電＋導航：隊員的位置（沒走過的地方也看得到）：只寫名字
   const umarks = tmapMarks(m.id), editI = tmapMarkEdit && tmapMarkEdit.i;
@@ -594,7 +647,7 @@ function renderFieldMapApp(el) {
   const main = '<main class="tm-main"><div class="tm-head"><h2 class="aa-title">' + tmapEsc(m.name) + '</h2><p class="aa-sub">離線模式・導航記錄中</p></div>' +
     '<svg class="tm-svg" style="--u:' + u.toFixed(3) + '" viewBox="' + [vx, vy, vw, vh].join(' ') + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + tmapEsc(m.name) + ' 已探索的地圖">' +
     tmapRadarLayer(vx, vy, vw, vh, u) + '<rect class="tm-hitbox" x="' + vx + '" y="' + vy + '" width="' + vw + '" height="' + vh + '"/>' + (wall ? '<path class="tm-wall" d="' + wall + '"/>' : '') + (open ? '<path class="tm-floor" d="' + open + '"/>' : '') + tmapTrailSvg() + (squad ? TMAP_MATE_CLIP : '') + marks.join('') + me + '</svg>' +
-    '<div class="tm-legend"><span><i class="lg-me"></i>你</span><span><i class="lg-door"></i>出入口</span><span><i class="lg-core"></i>異質核心</span>' + (squad ? '<span><i class="lg-mate"></i>隊員</span>' : '') + (foeR ? '<span><i class="lg-foe"></i>怪物（' + foeR + ' 格內）</span>' : '') + '<span><i class="lg-umark"></i>我的標記</span><span><i class="lg-trail"></i>走過的足跡</span><span><i class="lg-fog"></i>還沒走過</span></div>' + tmapMarkPopup(umarks) + '</main>';
+    '<div class="tm-legend"><span><i class="lg-me"></i>你</span><span><i class="lg-door"></i>出入口</span><span><i class="lg-core"></i>異質核心</span>' + (squad ? '<span><i class="lg-mate"></i>隊員</span>' : '') + (foeR ? '<span><i class="lg-foe"></i>怪物（' + foeR + ' 格內）</span>' : '') + TMAP_SPOTS.filter(k => spots.some(x => x.kind === k)).map(k => '<span><i class="lg-spot" style="background:' + k.color + '">' + k.ch + '</i>' + k.name + '</span>').join('') + '<span><i class="lg-umark"></i>我的標記</span><span><i class="lg-trail"></i>走過的足跡</span><span><i class="lg-fog"></i>還沒走過</span></div>' + tmapMarkPopup(umarks) + '</main>';
   el.innerHTML = '<div class="aa tm tmf">' + side + main + '</div>';
   tmapMarkPlacePopup(el);
   const note = el.querySelector('.tm-up-note');
@@ -806,6 +859,16 @@ function tmapMiniUpdate() {
     const [c, r] = tmapCellOf(core); if ((!tmapSeen(st, Math.floor(c), Math.floor(r)) || st.hidden.has(Math.floor(c) + ',' + Math.floor(r)))) continue;
     const x = ox + c * S, y = oy + r * S;
     ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 4, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 4, y); ctx.closePath(); ctx.fill();
+  }
+  for (const x of tmapSpots(st)) {   // 地標：範圍內畫圓圈＋字；營地在範圍外時，邊緣畫黃色箭頭指回營地
+    const px = ox + x.c * S, py = oy + x.r * S, R = 6;
+    if (px >= R && py >= R && px <= W - R && py <= H - R) { tmapSpotCanvas(ctx, x, px, py); continue; }
+    if (x.kind.id !== 'camp') continue;
+    const dx = px - W / 2, dy = py - H / 2, k = Math.min((W / 2 - 8) / Math.abs(dx || 1e-6), (H / 2 - 8) / Math.abs(dy || 1e-6));
+    ctx.save(); ctx.translate(W / 2 + dx * k, H / 2 + dy * k); ctx.rotate(Math.atan2(dy, dx));
+    ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(-4, -5); ctx.lineTo(-4, 5); ctx.closePath();
+    ctx.fillStyle = x.kind.color; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#0b0e12'; ctx.stroke();
+    ctx.restore();
   }
   for (const mark of tmapMarks(m.id)) {   // 自己做的標記：範圍內畫圖示、範圍外在邊緣畫箭頭指過去
     const x = ox + mark.c * S, y = oy + mark.r * S, R = 5;

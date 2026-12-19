@@ -103,6 +103,11 @@
 .tmf .tm-floor { fill: #4c5869; }
 .tmf .tm-wall { fill: #1f242d; }   /* 沿著走過的地板外圍畫的牆（右下小地圖的牆是 #2a313c） */
 .tmf .tm-legend .lg-fog { background: #00040a; }
+/* 地標：營地、商店、飲料店、販賣機、夾娃娃機（js/tpad-map.js 的 TMAP_SPOTS，顏色、字寫在那裡） */
+.tm-spot { pointer-events: none; }
+.tm-spot circle { stroke: #0b0e12; stroke-width: .22; }
+.tm-spot text { font-size: 1.35px; font-weight: 800; fill: #0b0e12; text-anchor: middle; dominant-baseline: central; font-family: "Microsoft JhengHei", sans-serif; }
+.tm-legend .lg-spot { width: 13px; height: 13px; border-radius: 50%; color: #0b0e12; font: 800 9px/13px "Microsoft JhengHei", sans-serif; font-style: normal; text-align: center; }
 /* 溫特走過的足跡（js/tpad-map.js 的 tmapTrailSvg）：線寬固定 2px，不跟著地圖縮放；顏色、透明度寫在程式的 TMAP_TRAIL */
 .tm-trail { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 .tm-legend .lg-trail { width: 16px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, rgba(143,211,255,.15), rgba(143,211,255,.75)); }
