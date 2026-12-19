@@ -113,12 +113,12 @@ function costumePlacementText() {
 const ceSprites = {};   // 資料夾 → { front: [3 張], … }
 function ceSet(folder) {
   if (ceSprites[folder]) return ceSprites[folder];
-  const prefix = folder.replace('_', '') + '_', set = ceSprites[folder] = {};
-  for (const d of CE_DIRS) set[d] = CE_FILES[d].map(f => { const img = new Image(); img.src = `images/character/${folder}/${prefix}${f}`; return img; });
+  const set = ceSprites[folder] = {};
+  for (const d of CE_DIRS) set[d] = CE_FILES[d].map(f => { const img = new Image(); img.src = costumeSpriteSrc(folder, f); return img; });
   return set;
 }
 const ceReady = img => img && img.complete && img.naturalWidth;
-const ceFace = folder => `images/character/${folder}/${folder.replace('_', '')}_0000_Front.png`;
+const ceFace = folder => costumeSpriteSrc(folder);
 // 這個角色可以穿的 skin：原本的 A、B、C（有圖的）＋專屬 skin
 const ceSkinProbe = {};
 function ceSkins(id) {

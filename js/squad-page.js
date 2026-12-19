@@ -291,7 +291,7 @@ function squadLookItem(type, slot) {   // 這一格外觀現在穿的：{ id, na
   if (slot === 'skin') {
     const id = typeof wdSkinOf === 'function' ? wdSkinOf(type, safe ? 'base' : 'battle') : null;
     const s = typeof costumeSkinsFor === 'function' ? costumeSkinsFor(type).find(x => x.id === id) : null;
-    return s ? { id: s.id, name: s.name, image: 'images/character/' + s.folder + '/' + s.folder.replace('_', '') + '_0000_Front.png', builtin: s.builtin } : null;
+    return s ? { id: s.id, name: s.name, image: costumeSpriteSrc(s.folder), builtin: s.builtin } : null;
   }
   const a = eq[slot] && typeof ACC_BY_ID !== 'undefined' && ACC_BY_ID[eq[slot]];
   return a ? { id: a.id, name: a.name, image: a.art.front } : null;
@@ -303,7 +303,7 @@ function squadAvailList(type) {   // 下面「可用裝備」：選的是隊員�
   const sl = squadPageState.slot;
   if (sl.kind === 'gear') return squadGearList().filter(g => (supplyInventory.get(g.id) || 0) > 0 && squadGearFits(g.id, sl.id)).map(g => ({ id: g.id, ref: { kind: 'gear', id: g.typeId || g.id }, name: g.name, image: squadGearImage(g), n: supplyInventory.get(g.id), lv: typeof squadGearLv === 'function' ? squadGearLv(g.id) : 0, desc: g.desc, stat: squadGearEffect(g) }));   // 新版裝備一件一筆：lv＝這一件的等級；typeId＝它是哪一種（編輯器改字是照種類）
   if (typeof costumeSkinsFor === 'undefined') return [];
-  if (sl.id === 'skin') return costumeSkinsFor(type).map(s => ({ id: 'skin-' + s.id, wear: s.id, name: s.name, image: 'images/character/' + s.folder + '/' + s.folder.replace('_', '') + '_0000_Front.png', ref: { kind: 'look', id: s.id }, desc: sqLookText(s.id, 'desc', s.builtin ? '原本的服裝。' : '扭蛋得到的服裝' + (s.rarity ? '（' + s.rarity + '）' : '') + '。'), stat: sqLookText(s.id, 'stat', '外觀裝備，不影響數值') }));
+  if (sl.id === 'skin') return costumeSkinsFor(type).map(s => ({ id: 'skin-' + s.id, wear: s.id, name: s.name, image: costumeSpriteSrc(s.folder), ref: { kind: 'look', id: s.id }, desc: sqLookText(s.id, 'desc', s.builtin ? '原本的服裝。' : '扭蛋得到的服裝' + (s.rarity ? '（' + s.rarity + '）' : '') + '。'), stat: sqLookText(s.id, 'stat', '外觀裝備，不影響數值') }));
   return COSTUME_ACCESSORIES.filter(a => accFitsSlot(a, sl.id) && costumeCanWear(type, a.id)).map(a => ({ id: a.id, wear: a.id, name: a.name, image: a.art.front, ref: { kind: 'look', id: a.id }, desc: sqLookText(a.id, 'desc', '扭蛋得到的配件' + (a.rarity ? '（' + a.rarity + '）' : '') + '。'), stat: sqLookText(a.id, 'stat', '外觀裝備，不影響數值') }));
 }
 function squadGearHtml(actor, safe) {

@@ -121,3 +121,13 @@ const GACHA = {
   dismantle: { N: 5, R: 15, SR: 40, SSR: 100 },   // 分解 1 個重複的換回幾個異質碎片（每樣至少留 1 個）；服裝編輯器「扭蛋分解」改的會蓋過這裡（存在 data/costume-placement.js 的 dismantle）
   machineTiles: ['tile_street_capsule_toy_machines'],   // 可以轉的地圖素材（名稱有「扭蛋機」的也算）
 };
+
+// 保留服裝代號供動作表使用，水手服直接讀取美術原檔。
+function costumeSpriteSrc(folder, file = '0000_Front.png') {
+  if (folder === 'eldrin_N') {
+    if (file === '0010_back-walking01.png') file = '0009_back_Walking01.png';
+    if (file === '0011_back-walking02.png') file = '0009_back_Walking02.png';
+    return 'images/costumes/03.body/eldrin_sailor/eldrinS_' + file;
+  }
+  return 'images/character/' + folder + '/' + folder.replace('_', '') + '_' + file;
+}

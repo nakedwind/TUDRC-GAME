@@ -83,27 +83,26 @@ function sitPoseFrame(set, who) {   // 坐在椅子上、朝左或朝右才有�
   return g && g.complete && g.naturalWidth ? g : null;
 }
 function loadCharacterSprites(folder) {   // folder 例如 'winter_B'
-  const prefix = folder.replace('_', '') + '_';
   const revision = folder === 'chris_A' ? '?v=chris-a-20261021-2' : '';
   const set = {};
   for (const k of Object.keys(CHARACTER_SPRITE_FILES)) {
     set[k] = CHARACTER_SPRITE_FILES[k].map(file => {
-      const img = new Image(); img.src = `images/character/${folder}/${prefix}${file}${revision}`; return img;
+      const img = new Image(); img.src = costumeSpriteSrc(folder, file) + revision; return img;
     });
   }
-  if (FAIL_FILES[folder]) { const img = new Image(); img.src = `images/character/${folder}/${prefix}${FAIL_FILES[folder]}`; set.fail = img; }   // 倒地圖
+  if (FAIL_FILES[folder]) { const img = new Image(); img.src = costumeSpriteSrc(folder, FAIL_FILES[folder]); set.fail = img; }   // 倒地圖
   if (GUN_FOLDERS.has(folder)) {   // 攻擊時用的持槍圖
     for (const k of Object.keys(GUN_FILES)) {
-      const img = new Image(); img.src = `images/character/${folder}/${prefix}${GUN_FILES[k]}`; set[k] = [img];
+      const img = new Image(); img.src = costumeSpriteSrc(folder, GUN_FILES[k]); set[k] = [img];
     }
   }
-  if (SNIPER_GUN_FILES[folder]) { set.sniper = {}; for (const [k, f] of Object.entries(SNIPER_GUN_FILES[folder])) { const img = new Image(); img.src = `images/character/${folder}/${prefix}${f}`; set.sniper[k] = img; } }
+  if (SNIPER_GUN_FILES[folder]) { set.sniper = {}; for (const [k, f] of Object.entries(SNIPER_GUN_FILES[folder])) { const img = new Image(); img.src = costumeSpriteSrc(folder, f); set.sniper[k] = img; } }
   if (SWING_FILES[folder]) loadSwingSprites(set, folder, SWING_FILES[folder]);   // 近戰揮擊圖
-  if (OUCH_FILES[folder]) { const img = new Image(); img.src = `images/character/${folder}/${prefix}${/^\d{4}_/.test(OUCH_FILES[folder]) ? '' : '0012_'}${OUCH_FILES[folder]}`; set.ouch = img; set.ouchGroundOnly = OUCH_GROUND_ONLY.has(folder); }   // 痛的表情
-  if (DROWN_FACE_FOLDERS.has(folder)) set.drown = ['0001_Front-Walking01_drown.png', '0002_Front-Walking02_drown.png'].map(f => { const img = new Image(); img.src = `images/character/${folder}/${prefix}${f}`; return img; });   // 溺水掙扎（js/pool-fall.js）
+  if (OUCH_FILES[folder]) { const img = new Image(); img.src = costumeSpriteSrc(folder, (/^\d{4}_/.test(OUCH_FILES[folder]) ? '' : '0012_') + OUCH_FILES[folder]); set.ouch = img; set.ouchGroundOnly = OUCH_GROUND_ONLY.has(folder); }   // 痛的表情
+  if (DROWN_FACE_FOLDERS.has(folder)) set.drown = ['0001_Front-Walking01_drown.png', '0002_Front-Walking02_drown.png'].map(f => { const img = new Image(); img.src = costumeSpriteSrc(folder, f); return img; });   // 溺水掙扎（js/pool-fall.js）
   if (hasSitPose(folder)) {
     set.sit = {};
-    for (const [dir, file] of [['left', '0003_Leftside'], ['right', '0006_right-side']]) { const img = new Image(); img.src = `images/character/${folder}/${prefix}${file}_sit.png`; set.sit[dir] = img; }
+    for (const [dir, file] of [['left', '0003_Leftside'], ['right', '0006_right-side']]) { const img = new Image(); img.src = costumeSpriteSrc(folder, file + '_sit.png'); set.sit[dir] = img; }
   }
   return set;
 }

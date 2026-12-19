@@ -147,7 +147,7 @@ function costumeGive(who, id) {
   return true;
 }
 // 禮物選單、扭蛋收藏裡的小圖
-const costumeIconSrc = item => item.icon || (item.slot ? item.art.front : `images/character/${item.folder}/${item.folder.replace('_', '')}_0000_Front.png`);
+const costumeIconSrc = item => item.icon || (item.slot ? item.art.front : costumeSpriteSrc(item.folder));
 
 // ---- 地圖上某種素材（衣櫃、扭蛋機）的位置；test(素材id, 素材) 決定要哪些；safeOnly＝只在基地（安全區）找 ----
 function costumeSpots(test, safeOnly = true) {
@@ -249,7 +249,7 @@ function wdSlotCards(id, slot) {
     // 限定場合、這一邊不能穿的 skin：照樣列出來但變灰、不能點，標出能在哪裡穿
     return costumeSkinsFor(id).map(s => { const ok = costumeSkinFitsMode(s, wd.mode);
       return '<button type="button" class="wd-item' + (s.id === cur ? ' on' : '') + (ok ? '' : ' wd-off') + '" data-wear="' + s.id + '"' + tag + (ok ? '' : ' disabled title="' + COSTUME_WEAR_NAMES[s.wear] + '"') + '>'
-      + '<span class="wd-face"><img src="images/character/' + s.folder + '/' + s.folder.replace('_', '') + '_0000_Front.png" alt=""></span><b>' + s.name + '</b>'
+      + '<span class="wd-face"><img src="' + costumeSpriteSrc(s.folder) + '" alt=""></span><b>' + s.name + '</b>'
       + (s.rarity ? '<em class="r-' + s.rarity + '">' + s.rarity + '</em>' : '')
       + (s.wear ? '<small class="wd-wear">' + COSTUME_WEAR_NAMES[s.wear] + '</small>' : '') + '</button>'; }).join('');
   }

@@ -203,7 +203,7 @@ function gachaBookClick(b, e, host, done) {
 // ---- 介面 ----
 function gachaArt(item) {   // 配件：正面圖；skin：那套的正面胸像
   if (item.slot) return '<span class="gc-icon"><img src="' + costumeIconSrc(item) + '" alt=""></span>';
-  return '<span class="wd-face gc-skin" data-char="' + item.char + '"><img src="images/character/' + item.folder + '/' + item.folder.replace('_', '') + '_0000_Front.png" alt=""></span>';
+  return '<span class="wd-face gc-skin" data-char="' + item.char + '"><img src="' + costumeSpriteSrc(item.folder) + '" alt=""></span>';
 }
 function gachaKind(item) {
   if (item.slot) return ((s => s && (s.short || s.name))(COSTUME_SLOTS.find(s => s.id === item.slot))) || item.slot;
