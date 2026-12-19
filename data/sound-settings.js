@@ -160,7 +160,8 @@ const SOUND_SETTINGS = {
       "WalkOnWater": "走在水中.mp3",
       "StepEcho": "腳步回音.mp3",
       "Jumpscare": "Jumpscare - Sound Effect_320k.mp3",
-      "FootstepEcho": "腳步回音.mp3"
+      "FootstepEcho": "腳步回音.mp3",
+      "HorrorDark": "../music/戰鬥地圖音樂/dkfilms-horror-dark-silence-ambience-383321.mp3"
     },
     "meta": {
       "TryingToOpenDoor": {
@@ -182,6 +183,10 @@ const SOUND_SETTINGS = {
       "FootstepEcho": {
         "label": "腳步回音（池核走路）",
         "group": "溫特"
+      },
+      "HorrorDark": {
+        "label": "HorrorDark",
+        "group": "場景與物件"
       }
     }
   },
@@ -263,5 +268,20 @@ const SOUND_SETTINGS = {
         "wet": 0.15
       }
     }
+  },
+  "musicNames": {
+    "calm-piano.mp3": "應變中心（下班）",
+    "cute-and-lovely-smiles-sunny_師版.mp3": "應變中心（上班）",
+    "fluffy -cute piano.mp3": "毛茸茸",
+    "gentle-peaceful-gentle.mp3": "和平日常",
+    "harumachimusic-a-mysterious-little-box-ancient-like-folk-music-233859.mp3": "月之湖",
+    "monument_music-gentle-fields-194622.mp3": "靜謐的原野",
+    "relaxing-piano-music.mp3": "舊鋼琴",
+    "snowfall-music-box.mp3": "雪花音樂盒",
+    "soft-piano.mp3": "新的一天",
+    "soft-piano02.mp3": "暖冬",
+    "spring-day.mp3": "春日",
+    "sunset-piano-music.mp3": "日落",
+    "wiggle-until-you-giggle.mp3": "扭扭笑"
   }
 };
