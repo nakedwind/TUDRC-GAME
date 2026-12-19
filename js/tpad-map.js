@@ -593,8 +593,8 @@ function renderFieldMapApp(el) {
       : '') + '<p class="tm-umark-tip">點地圖放標記・遊戲中按 N 在腳下標記（站在標記上再按＝刪掉）</p></nav>';
   const main = '<main class="tm-main"><div class="tm-head"><h2 class="aa-title">' + tmapEsc(m.name) + '</h2><p class="aa-sub">離線模式・導航記錄中</p></div>' +
     '<svg class="tm-svg" style="--u:' + u.toFixed(3) + '" viewBox="' + [vx, vy, vw, vh].join(' ') + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + tmapEsc(m.name) + ' 已探索的地圖">' +
-    tmapRadarLayer(vx, vy, vw, vh, u) + '<rect class="tm-hitbox" x="' + vx + '" y="' + vy + '" width="' + vw + '" height="' + vh + '"/>' + (wall ? '<path class="tm-wall" d="' + wall + '"/>' : '') + (open ? '<path class="tm-floor" d="' + open + '"/>' : '') + (squad ? TMAP_MATE_CLIP : '') + marks.join('') + me + '</svg>' +
-    '<div class="tm-legend"><span><i class="lg-me"></i>你</span><span><i class="lg-door"></i>出入口</span><span><i class="lg-core"></i>異質核心</span>' + (squad ? '<span><i class="lg-mate"></i>隊員</span>' : '') + (foeR ? '<span><i class="lg-foe"></i>怪物（' + foeR + ' 格內）</span>' : '') + '<span><i class="lg-umark"></i>我的標記</span><span><i class="lg-fog"></i>還沒走過</span></div>' + tmapMarkPopup(umarks) + '</main>';
+    tmapRadarLayer(vx, vy, vw, vh, u) + '<rect class="tm-hitbox" x="' + vx + '" y="' + vy + '" width="' + vw + '" height="' + vh + '"/>' + (wall ? '<path class="tm-wall" d="' + wall + '"/>' : '') + (open ? '<path class="tm-floor" d="' + open + '"/>' : '') + tmapTrailSvg() + (squad ? TMAP_MATE_CLIP : '') + marks.join('') + me + '</svg>' +
+    '<div class="tm-legend"><span><i class="lg-me"></i>你</span><span><i class="lg-door"></i>出入口</span><span><i class="lg-core"></i>異質核心</span>' + (squad ? '<span><i class="lg-mate"></i>隊員</span>' : '') + (foeR ? '<span><i class="lg-foe"></i>怪物（' + foeR + ' 格內）</span>' : '') + '<span><i class="lg-umark"></i>我的標記</span><span><i class="lg-trail"></i>走過的足跡</span><span><i class="lg-fog"></i>還沒走過</span></div>' + tmapMarkPopup(umarks) + '</main>';
   el.innerHTML = '<div class="aa tm tmf">' + side + main + '</div>';
   tmapMarkPlacePopup(el);
   const note = el.querySelector('.tm-up-note');
@@ -838,36 +838,50 @@ function tmapMiniUpdate() {
   ctx.restore();
 }
 
-// ================= 小地圖：溫特的面向＋最近走過的足跡 =================
-// 每 0.1 秒（跟著小地圖更新）看一次溫特的位置：離上一個足跡點超過 TMAP_TRAIL.step 格就記一個新點，最多留 TMAP_TRAIL.max 個（舊的丟掉）。
-// 足跡在小地圖上畫成一條淡淡的線，越舊越淡；一下子跳很遠（傳送、換樓層、劇情移位）就斷開，不會畫一條穿牆的直線。
-// 面向＝最近一段移動的方向（不是滑鼠瞄準的方向），用來知道自己正往哪走。
-// 只記在記憶體裡：換地圖、重新整理就清掉（足跡是「剛剛怎麼走的」，不需要存）。
-const TMAP_TRAIL = { step: .6, max: 150, jump: 4, color: '143,211,255' };   // 幾格記一點、最多幾點（150×0.6≈90 格的路）、跳超過幾格算斷開、線的顏色（RGB）
-const tmapTrail = { mapId: null, pts: [], heading: -Math.PI / 2 };   // pts：{ c, r, cut: 這一點跟前一點斷開 }；heading 一開始朝上
+// ================= 溫特的面向＋走過的足跡（右下小地圖、T-Pad 地圖）=================
+// 每 0.1 秒（跟著小地圖更新）看一次溫特的位置：離上一個足跡點超過 TMAP_TRAIL.step 格就記一個新點。
+// 足跡畫成一條淡藍色的線：最新的最亮（maxA），往前 TMAP_TRAIL.fade 個點慢慢變淡，再更舊的一律停在最淡（minA＝3%），不會完全消失。
+// 一下子跳很遠（傳送、換樓層、劇情移位）就斷開，不會畫一條穿牆的直線。
+// 每張地圖各自記，離開再回來還在；只記在記憶體裡，重新整理網頁就清掉。最多 TMAP_TRAIL.max 個點（太多才丟掉最舊的，避免越玩越慢）。
+// 面向＝最近一段移動的方向（不是滑鼠瞄準的方向），用來知道自己正往哪走（只畫在右下小地圖）。
+const TMAP_TRAIL = { step: .6, fade: 150, max: 6000, jump: 4, minA: .03, maxA: .6, color: '143,211,255' };   // 幾格記一點、從最亮淡到最淡要經過幾點（150×0.6≈90 格的路）、最多幾點、跳超過幾格算斷開、最淡／最亮的不透明度、線的顏色（RGB）
+const tmapTrail = { byMap: {}, heading: -Math.PI / 2 };   // byMap：地圖 id → [{ c, r, cut: 這一點跟前一點斷開 }]；heading 一開始朝上
 function tmapTrailTick() {
-  const [c, r] = tmapCellOf(G.player), T = tmapTrail;
-  if (T.mapId !== MAP.id) { T.mapId = MAP.id; T.pts = [{ c, r, cut: true }]; return; }
-  const last = T.pts[T.pts.length - 1];
-  if (!last) { T.pts.push({ c, r, cut: true }); return; }
+  const [c, r] = tmapCellOf(G.player), T = tmapTrail, pts = T.byMap[MAP.id] || (T.byMap[MAP.id] = []);
+  const last = pts[pts.length - 1];
+  if (!last) { pts.push({ c, r, cut: true }); return; }
   const d = Math.hypot(c - last.c, r - last.r);
   if (d < TMAP_TRAIL.step) return;
   const cut = d > TMAP_TRAIL.jump;
   if (!cut) T.heading = Math.atan2(r - last.r, c - last.c);
-  T.pts.push({ c, r, cut });
-  if (T.pts.length > TMAP_TRAIL.max) T.pts.splice(0, T.pts.length - TMAP_TRAIL.max);
+  pts.push({ c, r, cut });
+  if (pts.length > TMAP_TRAIL.max) pts.splice(0, pts.length - TMAP_TRAIL.max);
+}
+// 這張地圖的足跡，一段一段交給 draw(起點, 終點, 不透明度)；最後一段接到溫特現在的位置
+function tmapTrailEach(draw) {
+  const pts = tmapTrail.byMap[MAP.id] || [], n = pts.length; if (n < 1) return;
+  const [pc, pr] = tmapCellOf(G.player), T = TMAP_TRAIL;
+  for (let i = 1; i <= n; i++) {
+    const a = pts[i - 1], b = i < n ? pts[i] : { c: pc, r: pr, cut: Math.hypot(pc - a.c, pr - a.r) > T.jump };
+    if (b.cut) continue;
+    draw(a, b, Math.max(T.minA, T.maxA - (T.maxA - T.minA) * (n - i) / T.fade));
+  }
 }
 function tmapMiniTrail(ctx, ox, oy, S) {
-  const pts = tmapTrail.pts, n = pts.length; if (n < 2) return;
-  const [pc, pr] = tmapCellOf(G.player);
   ctx.save(); ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  for (let i = 1; i <= n; i++) {   // 一段一段畫，透明度從舊（0.08）到新（0.6）；最後一段接到溫特現在的位置
-    const a = pts[i - 1], b = i < n ? pts[i] : { c: pc, r: pr, cut: Math.hypot(pc - a.c, pr - a.r) > TMAP_TRAIL.jump };
-    if (b.cut) continue;
-    ctx.strokeStyle = 'rgba(' + TMAP_TRAIL.color + ',' + (.08 + .52 * i / n).toFixed(3) + ')';
+  tmapTrailEach((a, b, al) => {
+    ctx.strokeStyle = 'rgba(' + TMAP_TRAIL.color + ',' + al.toFixed(3) + ')';
     ctx.beginPath(); ctx.moveTo(ox + a.c * S, oy + a.r * S); ctx.lineTo(ox + b.c * S, oy + b.r * S); ctx.stroke();
-  }
+  });
   ctx.restore();
+}
+// T-Pad 地圖（SVG）的足跡：同樣透明度的線段合成一條路徑（很舊的都是 3%，會合成一條），線寬固定 2px 不跟著地圖縮放
+function tmapTrailSvg() {
+  const byA = new Map();
+  tmapTrailEach((a, b, al) => { const k = al.toFixed(2); byA.set(k, (byA.get(k) || '') + 'M' + a.c.toFixed(2) + ' ' + a.r.toFixed(2) + 'L' + b.c.toFixed(2) + ' ' + b.r.toFixed(2)); });
+  let out = '';
+  for (const [k, d] of byA) out += '<path class="tm-trail" d="' + d + '" stroke="rgb(' + TMAP_TRAIL.color + ')" stroke-opacity="' + k + '"/>';
+  return out;
 }
 // 營地被打（js/game.js 的 warnCampAttack 最近 TMAP_CAMP_ALERT 秒內響過）：營地位置畫閃爍的紅圈＋隻數；
 // 有菁英時圈比較大、字寫「菁英」。營地在小地圖範圍外：貼在邊緣畫紅色箭頭指過去。怪物都走了就不畫。
