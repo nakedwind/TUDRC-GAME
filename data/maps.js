@@ -148566,7 +148566,8 @@ const BATTLE_MAPS = [
         "r": 87,
         "layer": "object2",
         "doorMode": "picture",
-        "sortDepth": 0.25
+        "sortDepth": 0.25,
+        "oy": 1.333333
       },
       {
         "id": "tile_bg_backroom_door_wood",
@@ -148574,7 +148575,8 @@ const BATTLE_MAPS = [
         "r": 87,
         "layer": "object2",
         "doorMode": "picture",
-        "sortDepth": 0.25
+        "sortDepth": 0.25,
+        "oy": 1.333333
       },
       {
         "id": "tile_bg_backroom_door_wood",
@@ -148582,7 +148584,8 @@ const BATTLE_MAPS = [
         "r": 87,
         "layer": "object2",
         "doorMode": "picture",
-        "sortDepth": 0.25
+        "sortDepth": 0.25,
+        "oy": 1.333333
       },
       {
         "id": "tile_new_decor_plant02",
