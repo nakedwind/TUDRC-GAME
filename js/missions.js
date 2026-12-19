@@ -514,6 +514,22 @@ const missionSeen = m => missionState.reached.includes(m.id) || missionCleared(m
 const missionShotHtml = (m, label) => (missionSeen(m) && m.shot   // label：疊在圖上的狀態標籤（左上）、地名（左下）
   ? '<div class="mission-shot"><img src="' + m.shot + '" alt="' + m.name + '的營地附近">'
   : '<div class="mission-shot unknown"><b>???</b>') + label + '</div>';
+// 資訊欄的進度提示（2026-12-19）：
+//   ・核心還沒打完：「還剩 N 顆異質核心」。有暫停中的戰場就照存檔數；沒有就照地圖設定（js/anomalous-core.js 的 seedCores 同一套算法）
+//   ・核心都打破了，但這一區通往下一區的捷運入口還封著：提醒去找入口、用異質鑰匙解封
+const missionCoreTotal = m => {
+  const map = mapList().find(x => x && sameMapId(x.id, m.map)); if (!map || map.noCores) return 0;
+  const count = Math.max(1, Math.min(20, Math.floor(Number(map.coreCount) || Math.max(1, Math.min(5, Number(map.difficulty) || 1)))));
+  return Array.isArray(map.coreSpots) && map.coreSpots.length ? Math.min(count, new Set(map.coreSpots).size) : count;
+};
+function missionProgressHint(m, st, kept) {
+  if (!m.map || st === 'locked') return '';
+  const cleared = missionCleared(m), saved = kept ? combatSavedCoresLeft(kept) : null;
+  const left = saved !== null ? saved : cleared ? 0 : missionCoreTotal(m);   // 已控制、又沒有暫停的戰場：再出擊是全新的戰場，不用提核心
+  const sealed = cleared ? mrtSealedNextMissions(m.map) : [];
+  return (left > 0 ? '<p class="mission-paused">💠 還剩 <b>' + left + '</b> 顆異質核心要打破。</p>' : '') +
+    (sealed.length ? '<p class="mission-paused">🔒 核心已全破。找到這一區封鎖的捷運入口、用異質鑰匙解封，才能前往' + sealed.map(x => '「' + missionName(x) + '」').join('、') + '。</p>' : '');
+}
 function ensureMissionBoard() {
   if (missionBoard) return;
   missionBoard = document.createElement('div');
@@ -571,7 +587,7 @@ function renderMissionBoard() {
           '<span class="mission-progress"><small>主線進度</small><b>' + cleared + ' / ' + MISSIONS.length + '</b></span></div>' +   // 主線進度：放在地圖左上角
         '<aside class="mission-detail">' +
           missionShotHtml(sel, '<em class="mission-status ' + st + '">' + (sel.boss ? '⚠ BOSS 反應・' : '') + missionStatusText(sel, st) + '</em><h3>' + missionName(sel) + '</h3>') +   // 地圖截圖，上面疊狀態標籤和地名
-          '<div class="mission-detail-main">' +
+          '<div class="mission-detail-main">' + missionProgressHint(sel, st, kept) +   // 還剩幾顆核心／要去解封捷運入口：放最上面，不用捲動就看得到
             '<p>' + (st === 'locked' ? (sel.metroOnly ? '要' + metroRideHint() + '才到得了這裡。' : '先控制前面的區域，才能前往這裡。') : sel.desc) + '</p>' +
             (metroLocked(sel) && st !== 'locked' ? '<p class="mission-paused">🚇 這一區只能' + metroRideHint() + '，作戰桌不能直接出擊。</p>' : '') + (paused ? '<p class="mission-paused">' + (keptControl ? '✅ 已控制：戰場保持你離開時的樣子。' : '⏸ 戰場暫停中：門、核心、建築都跟離開時一樣。') + '</p>' : '') + '</div>' +
           '<div class="mission-team-row"><span>' + (split ? SQUADS[squad].name + (lead !== 'winter' ? '・隊長 ' + teamProfile(lead).name : '') + '<br>' : '') + '出勤人員 ' + team.length + ' 位</span><button type="button" class="mission-team">🧑‍🤝‍🧑 出勤配置</button>' +   // 按鈕放在人數旁邊，省下的高度給地圖截圖
