@@ -216,15 +216,21 @@ function campRaidResetAfterCampLost() {
   // 突襲中冒出來的只清營地附近的（RAID_KIN_NEAR 格內）：遠處的是地圖本來就會補的怪，不是突襲生的
   const [cx, cy] = playerSpawnPos(), kinNear = RAID_KIN_NEAR * CELL;
   const isKin = e => no && e.raidKin === no && Math.hypot(e.x - cx, e.y - cy) <= kinNear;
-  const isRaid = e => e && (e.raidSpawn || e.raidLeader || isKin(e));
+  // 12-19 nakedwind（F307 接續後營地裡還是一堆怪）：營地 RAID_CAMP_CLEAR 格內的怪物不管是不是突襲來的，一律清掉（大 BOSS 除外），
+  // 不再只靠「是不是突襲標記」判斷：突襲前就在的、生命體碎塊復活的、舊存檔沒標記的，都不會再留在營地旁邊
+  const campClear = RAID_CAMP_CLEAR * CELL;
+  const atCamp = e => !isDifficultyBoss(e) && Math.hypot(e.x - cx, e.y - cy) <= campClear;
+  const isRaid = e => e && (e.raidSpawn || e.raidLeader || isKin(e) || atCamp(e));
   for (const e of G.enemies || []) if (isRaid(e)) { e.dead = true; e.hp = 0; }   // 先標成死掉：還抓著人、被瞄準的，各自的程式看到 dead 就會放開
   if (G.enemies) G.enemies = G.enemies.filter(e => !isRaid(e));
   if (G.burrowLurkers) G.burrowLurkers = G.burrowLurkers.filter(e => !isRaid(e));   // 鑽在地底的鑽地鼠不在 G.enemies 裡（js/burrowing-mouse.js）
   if (G.fishEggs) G.fishEggs = G.fishEggs.filter(egg => !isRaid(egg));   // 突襲中小丑魚下的蛋（js/clownfish.js）
+  if (G.lifePiles) G.lifePiles = G.lifePiles.filter(pile => !isRaid(pile));   // 生命體碎掉的那堆：過一陣子會復活（js/lifeform.js）
   const R = G.campRaid;
   if (R) Object.assign(R, { phase: 'wait', t: 0, queue: [], sizes: [], wave: 0, alarmed: false, again: true });   // done（擋下來過幾次）不動；again：下一幀就跳「異質體集結中」
 }
 
+const RAID_CAMP_CLEAR = 15;   // 營地被打爆時，營地幾格內的怪物不管是不是突襲來的都清掉（大 BOSS 除外）
 const RAID_KIN_NEAR = 30;   // 營地被打爆時，突襲期間冒出來的怪物離營地幾格內才一起清掉（突襲怪生在 12～20 格，生出來的小怪多半在這附近）
 // 每生一隻怪物都會呼叫（js/game.js 的 createMonster；小丑魚下蛋 js/clownfish.js 也用）：突襲正在進行的話，記下牠是這次突襲期間冒出來的
 function campRaidTagKin(m) {

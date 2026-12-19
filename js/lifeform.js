@@ -64,8 +64,10 @@ function lifeformCollapse(e) {
     tx: (Math.random() - .5) * 46, ty: (Math.random() - .3) * 14, rot: (Math.random() - .5) * 3.2,
     delay: Math.random() * .18,
   }));
-  lifePiles().push({ x: e.x, y: e.y, floor: actorFloor(e), spec: ACTIVE_MONSTERS.find(m => m.id === e.type), t: LIFEFORM.revive, born: lifeNow(),
-    pieces, tint: e.tint || null, state: 'collapse', file });   // file：碎塊用的怪物圖（保留進度存檔後圖片會不見，畫的時候靠它找回來）
+  const pile = { x: e.x, y: e.y, floor: actorFloor(e), spec: ACTIVE_MONSTERS.find(m => m.id === e.type), t: LIFEFORM.revive, born: lifeNow(),
+    pieces, tint: e.tint || null, state: 'collapse', file };   // file：碎塊用的怪物圖（保留進度存檔後圖片會不見，畫的時候靠它找回來）
+  if (e.raidSpawn) pile.raidSpawn = true; else campRaidTagKin(pile);   // 突襲怪碎掉、或突襲中碎掉的：營地被打爆撤退時一起清掉（js/camp-raid.js）
+  lifePiles().push(pile);
   e.dead = true; e.lifeformPiled = true;
   if (typeof sfxAt === 'function') sfxAt('lifeformDeath', e.x, e.y, .72, 'lifeform-collapse');
   if (typeof nearbyImpact === 'function') nearbyImpact(e.x, e.y, 5, .05);

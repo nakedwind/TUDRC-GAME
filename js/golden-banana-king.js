@@ -367,6 +367,8 @@ function drawBananaPeels(ctx) {
 function bkSpawnSquad(e) {
   const C = BANANA_KING;
   e.bkSquad = true;
+  // 12-19 nakedwind（F307 突襲「突破地獄難度」）：突襲派出來的金蕉王不帶隊，不然一波 9 隻金蕉王就多出 27 隻，遠超過怪物編輯器設的隻數（js/camp-raid.js）
+  if (e.raidSpawn) return;
   if (MAP_SAFE || (typeof MONSTER_PREVIEW_ID !== 'undefined' && MONSTER_PREVIEW_ID) || (typeof practiceOn === 'function' && practiceOn())) return;
   const pool = C.squadPool.map(id => ACTIVE_MONSTERS.find(m => m.id === id)).filter(Boolean);
   if (!pool.length || C.squadSize <= 0) return;
