@@ -180,8 +180,10 @@ function squadEquipLv(who, type) {
   const key = ((squadGearState.equip || {})[who] || []).find(k => k && gearTypeOf(k) === type); if (!key) return null;
   const d = equipDef(key); return (d && d.levels[gearKeyLv(key) - 1]) || null;
 }
-// 防毒面具（隊員戴）：這位隊員受到腐蝕池、酸液、毒液池的傷害倍率（溫特自己的看 equipAcidMul）
-const squadAcidMul = t => { const v = t && squadEquipLv(t.type, 'mask'); return v && v.filter ? 1 - v.filter : 1; };
+// 防毒面具、防腐鞋（隊員穿）：這位隊員受到腐蝕池、酸液、毒液池的傷害倍率，兩件都穿就疊加（溫特自己的看 equipAcidMul）
+const squadAcidMul = t => { const v = t && squadEquipLv(t.type, 'mask'), b = t && squadEquipLv(t.type, 'acidboots'); return (v && v.filter ? 1 - v.filter : 1) * (b && b.corrode ? 1 - b.corrode : 1); };
+// 防火鞋（隊員穿）：這位隊員受到火海燙傷的倍率（溫特自己的看 equipFireMul；js/oil-barrels.js）
+const squadFireMul = t => { const v = t && squadEquipLv(t.type, 'fireboots'); return v && v.fire ? 1 - v.fire : 1; };
 // 疏導降負荷的倍率：嚮導（疏導的人）和哨兵（被疏導的人）身上的共感手環相加（溫特疏導、嚮導光環、嚮導技能都用這個）
 const equipSootheMul = (guide, sentry) => 1 + braceletBoost(guide) + braceletBoost(sentry);
 // 戰術手套：溫特的攻擊力（手槍、特殊子彈；艾德林帶隊時不算溫特的裝備）

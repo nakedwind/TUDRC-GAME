@@ -338,7 +338,7 @@ function updateOil(dt) {
     if (t.hp <= 0) continue;
     if (typeof sentryFireTrait === 'function' && sentryFireTrait(t) === 'immune') continue;   // 希奧妮不怕火
     const d = fireTick(t); if (!d) continue;
-    const def = Math.max(0, Math.min(.75, TYPES[t.type]?.defense || 0)), hurt = d * (1 - def) * (typeof difficultyHazardMul === 'function' ? difficultyHazardMul() : 1);   // × 難度的「火燒、摔傷」
+    const def = Math.max(0, Math.min(.75, TYPES[t.type]?.defense || 0)), hurt = d * (1 - def) * squadFireMul(t) * (typeof difficultyHazardMul === 'function' ? difficultyHazardMul() : 1);   // 隊員穿防火鞋也減傷（js/equipment.js）；× 難度的「火燒、摔傷」
     t.hp = Math.max(0, t.hp - hurt); t.hitT = Math.max(t.hitT || 0, .2); t.hitColor = '#ff8a3a';
     flashDmg('-' + Math.round(hurt), t.x, t.y - 30, '#ff9a3c');
     if (t.hp <= 0) { t.target = null; sentryStatus(t, '失去戰鬥能力', '#ff5b6e', true, '被火燒傷'); }

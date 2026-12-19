@@ -78,10 +78,11 @@ const EQUIPMENT = [
   { id: 'sneakers', name: '輕量跑鞋', kind: 'legs', who: 'all', icon: '👟', image: 'images/裝備/lightweight-sneakers.png', source: 'develop', cost: [40, 90, 160, 240, 330],
     ownedDesc: '提高移動速度。',
     stat: lv => '移動速度 +' + Math.round(lv.speed * 100) + '%', levels: [{ speed: .08 }, { speed: .12 }, { speed: .16 }, { speed: .2 }, { speed: .24 }] },
-  { id: 'fireboots', name: '防火鞋', kind: 'legs', icon: '🥾', image: 'images/裝備/fire-resistant-boots.png', source: 'develop', cost: [60, 120, 200, 290, 390],
+  // 防火鞋、防腐鞋（12-19 改成全隊可穿）：隊員穿效果一樣，減少他的火海燙傷（js/equipment.js 的 squadFireMul）、腐蝕池／酸液／毒液池傷害（squadAcidMul，可跟防毒面具疊加）
+  { id: 'fireboots', name: '防火鞋', kind: 'legs', who: 'all', icon: '🥾', image: 'images/裝備/fire-resistant-boots.png', source: 'develop', cost: [60, 120, 200, 290, 390],
     ownedDesc: '減少火海燙傷，不抵擋爆炸傷害。',
     stat: lv => '火海燙傷 −' + Math.round(lv.fire * 100) + '%', levels: [{ fire: .4 }, { fire: .6 }, { fire: .8 }, { fire: .85 }, { fire: .9 }] },
-  { id: 'acidboots', name: '防腐鞋', kind: 'legs', icon: '🥾', image: 'images/裝備/resistant-boots.png', source: 'develop', cost: [60, 120, 200, 290, 390],
+  { id: 'acidboots', name: '防腐鞋', kind: 'legs', who: 'all', icon: '🥾', image: 'images/裝備/resistant-boots.png', source: 'develop', cost: [60, 120, 200, 290, 390],
     ownedDesc: '減少踩到腐蝕池、酸液的傷害；可以跟防毒面具疊加。',
     stat: lv => '腐蝕池、酸液傷害 −' + Math.round(lv.corrode * 100) + '%', levels: [{ corrode: .4 }, { corrode: .6 }, { corrode: .8 }, { corrode: .85 }, { corrode: .9 }] },
   { id: 'radio', name: '無線電', kind: 'acc', icon: '📻', image: 'images/裝備/handheld-radio.png', source: 'develop', cost: [60, 120, 200, 290, 390],
