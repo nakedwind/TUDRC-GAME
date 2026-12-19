@@ -54,12 +54,26 @@ function suspendCombatProgress() {
   const all = readCombatProgress(), state = { ...G, effects: [] };
   COMBAT_SKIP_CACHES.forEach(k => delete state[k]);
   all[MAP.id] = { v: COMBAT_SAVE_VERSION, signature: combatMapSignature(), control: !!G.fullControl,   // control＝存的時候已經徹底控制（作戰桌的說明改成「已控制」，js/missions.js）
+    cores: (G.cores || []).filter(c => !c.dead).length,   // 還沒打破的異質核心有幾顆（作戰桌說明「還剩幾顆」用，js/missions.js）
     graph: combatGraphEncode({
     state, walls: mapWalls, doors: mapDoors, doorWalls: doorAddedWalls,
     offsets: mapSolidOffsets, activeSupply: sortie.active, power: [...mapPowerOn], elevator: openElevatorStamp,
     dynamos: typeof dynamoSnapshot === 'function' ? dynamoSnapshot() : null,   // 開著的發電機（js/storage-lockers.js）
   }, MAP.stamps || []) };
   localStorage.setItem(COMBAT_PROGRESS_KEY, JSON.stringify(all));
+}
+// 暫停中的戰場還剩幾顆核心沒打破（作戰桌說明用）。新存的直接記在 cores；
+// 以前存的沒有記，就到存好的資料裡找 state.cores，數 dead 不是 true 的。找不到回傳 null
+function combatSavedCoresLeft(saved) {
+  if (!saved) return null;
+  if (typeof saved.cores === 'number') return saved.cores;
+  try {
+    const g = saved.graph, node = ref => ref && typeof ref === 'object' && 'r' in ref ? g.nodes[ref.r] : null;
+    const field = (n, k) => n && n.type === 'object' ? (n.data.find(([x]) => x === k) || [])[1] : undefined;
+    const list = node(field(node(field(node(g.root), 'state')), 'cores'));
+    if (!list || list.type !== 'array') return null;
+    return list.data.filter(ref => { const c = node(ref); return c && field(c, 'dead') !== true; }).length;
+  } catch (_) { return null; }
 }
 // 舊的作戰進度瘦身：從存好的資料裡拿掉上面那些快取，再丟掉沒人用到的節點（其他內容原封不動）
 function compactCombatGraph(graph) {
